@@ -196,3 +196,44 @@ Done instead:
 - Created `docs/PROGRESS.md` as the resume point: phase status, the next action each answer unblocks, and a session log.
 
 **Undo:** delete `docs/PROGRESS.md` if the master prompt brings its own progress format.
+
+---
+---
+
+# V2 (brief: `docs/RAHAL-V2-MASTER-PROMPT.md`, started 2026-12-04)
+
+The V2 brief **overrides** CLAUDE.md, the rahal-ui skill and the V1 decisions above wherever they conflict. V1 is kept as the baseline commit `8a177f6` on `main`. All V2 work is on branch `v2`. Entries are numbered `V2-xx`.
+
+## Phase 0 · Setup
+
+### V2-01 · Git: repo created, V1 baseline on `main`, work on `v2`
+The folder was not a git repository. Done: `git init`; V1 committed as the baseline (`8a177f6`); branch `v2` created. Commits use the existing global git identity. A repo-level `.gitattributes` pins LF line endings, which silences the Windows `autocrlf` warnings without changing system settings. Nothing is ever pushed.
+
+### V2-02 · What V1 code is reusable in V2
+| V1 piece | V2 fate |
+|---|---|
+| Tokens (`styles/index.css` `@theme`), motion tokens (`lib/motion.ts`) | **Keep**, then extend: display type scale up to 112px, new colour-block rhythm (§6) |
+| `useDialog`, `Sheet`, `Bidi`, `Logo` (live SVG), `Icon` (Material, RTL-mirroring flag), `Button` (button or link), `SplitWords`, `Reveal`, `CountUp`, `LottieSlot` | **Port** into the V2 component library. They become direction-agnostic, because `/en` is LTR |
+| `HandoffSheet` | **Rework**: add the prepared summary (trip card, plan, offer code), the 3 "what happens next" steps, "ما عندك SuperQi؟" store links, and a QR on desktop (§5.8) |
+| `config.superQiHref` | **Keep and extend**: UTMs per page and placement (§5.8) |
+| `scripts/shot.mjs` | **Generalise**: multi-page, multi-locale, 5 widths |
+| V1 sections (Hero, Services, Steps, Faq, …) | **Pattern reference only.** V2 pages are rebuilt around the signature features (§5) |
+| `site.ts` single content file | **Replace** with per-page, per-locale content files and typed collections |
+| `index.html` + Vite SPA, the `vite.config.ts` meta plugin | **Replace** with Astro static pages (decided in Phase 3) |
+| V1 docs | **Keep** as history. V2 adds the docs the brief lists |
+
+### V2-03 · Tools
+| Tool | Status |
+|---|---|
+| Playwright MCP | ✓ Loaded rahal.net and listed network requests. That is how the live API was found (V2-04) |
+| Playwright (Node, devDependency) | ✓ Used for the crawler and QA scripts |
+| Mobbin MCP | Loaded. Used in Phase 2 research |
+| Figma MCP | Not used: §11 lists no Figma links (and the connector isn't authorised in this session) |
+| `frontend-design` skill | **Not installed** here (the only plugin is Mobbin). Design direction comes from the rahal-ui skill and brief §6 |
+| axe MCP | Failed to connect. Phase 5 uses `@axe-core/playwright` instead (justified when added) |
+
+### V2-04 · The live site runs on a public JSON API, so the importer uses it
+Rendering the homepage showed it is built from `https://www.rahal.net/api/*`: `flights?direction=Departure|Arrival`, `faqs`, `testimonials`, `home-offers`, `blogs`, `categories`, `wanderlist-settings`, and `ui-content?section=…` (services, stats, app_showcase, partners, travel_squad, partner_cta, …). Most payloads carry `_ar/_en/_ku` fields. The importer reads this structured data wherever it exists and falls back to rendered DOM blocks for everything else. Details: `docs/data-sources.md`.
+
+### V2-05 · The crawler never sends analytics
+The live site loads GA4 (`G-PTFPLJHC1J`), Google Ads (`AW-16896468145`) and PostHog. The crawler blocks all tracker hosts, so about 300 headless renders don't appear as fake visits in Rahal's analytics. V2 keeps the same tags (§5.8, Phase 3).
