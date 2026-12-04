@@ -9,7 +9,7 @@ Branch: `v2` (V1 baseline = `8a177f6` on `main`). Never push or deploy.
 |---|---|---|
 | 0 · Setup | ✅ 2026-12-04 | git + `v2` branch, repo audit (V2-02), tools (V2-03), live API found (V2-04) |
 | 1 · Discovery (rendered, ar/en/ku) | ✅ 2026-12-04 | 345 captures, 29 endpoints, 239 images, 40 audit shots. V2-06…13. Re-run: `node scripts/import-live.ts crawl` then `docs` |
-| 2 · Research synthesis | ⏳ | references.md ✅, v2-concept.md ✅ (draft), pages/*.md ✅ (14 specs) — critique pending |
+| 2 · Research synthesis | ✅ 2026-12-04 | references.md, v2-concept.md, pages/*.md (14 specs), critique V2-14 |
 | 3 · Foundations | ☐ | Astro + islands, i18n, tokens, illustrations, components, importer build |
 | 4 · Pages | ☐ | order: home, esim, flights, hotels, payments, services hub, offers, help, app, guides, visa, staycation, blog, about, maktab, careers, privacy, ads, 404 → then en/ku |
 | 5 · QA gate | ☐ | docs/QA.md |

@@ -290,3 +290,21 @@ The live site renders «احمد — الخبير الذكي» and «ندى — 
 
 ### V2-13 · Inconsistencies found (also in QUESTIONS)
 Instagram handles (Q16) · app-link patterns (V2-12) · "24/7" usage (Q12) · bilingual meta reused on en/ku (Q22) · untranslated Arabic on 109 en/ku pages (Q21) · persona names (Q11) · the stats (Q9) · Zain Cash only in Kurdish (Q15) · services meta lists visas and religious travel (Q10) · 15 broken internal links (Q18) · staycation page removed (Q17) · the November draw still "active" (V2-09) · eSIM calls/texts and activation wording (Q14) · the FAQ typo «رخّال» (fixed in V1). The typo «متطبات» from the brief wasn't found; it looks already fixed live.
+
+## Phase 2 · Research synthesis
+
+### V2-14 · Arguing against the concept, and the revisions
+| Risk: what the team could still say | Revision now baked into the specs |
+|---|---|
+| "The home page is just the old skeleton, nicer" (hero, app block, why, offers, stats, FAQ, team, blog, newsletter) | Every old block is replaced by something you **do or see**. "Why Rahal" text cards become «رحّال بثواني» UI fragments. Static stats become the live departures board and the route map. The home FAQ becomes help search plus persona cards. The newsletter moves to the footer. The blog teaser becomes the guides carousel on the map. |
+| "Too long and wordy on a phone" (13 chapters) | **Home copy budget: ≤ 25 words per chapter** outside the planner. Each chapter leads with a visual or an interaction. Chapters are joined by the route line, so scrolling feels like a journey, not a list. |
+| "Why plan a trip with no prices?" | The planner is framed as «جهّز رحلتك» (prepare, don't search). The result is a **trip card** that is saved locally («رحلتك اللي خططتها») and repeated in the handoff sheet, so the visitor arrives in the app knowing exactly what to pick. Departures rows and guides **prefill** it, so it's connected to real data. |
+| "Colour blocks again, like V1" | V1 had two colours of blocks. V2 leads with **photography** (hero destination strip, guide photos, city photos), the **ticket shape**, **coded product UI** and **large Arabic display type**. Blocks are the frame, not the content. |
+| "The illustrations look generic" | Illustrations never stand alone. Each is paired with a UI fragment or real data (a boarding pass showing a real departure from `/api/flights`, a chip→QR morph tied to the real install steps). |
+| "The app preview is fake" | It's built on the **4 real app screenshots** from the live API. Coded fragments only fill gaps and are captioned «واجهة توضيحية» (Q1). |
+| "Guides are the same long text" | The guide template adds: hero photo with location caption, sticky section chips, reading progress, daily-cost lines turned into chips, the «للمسافر العراقي» box styled as a boarding pass, accordion FAQ, the country on the route map, and «خطّط هالرحلة» prefill. |
+| "It's slow on 4G" | Astro static HTML. Islands hydrate `client:visible` or `client:idle`. AVIF/WebP with `srcset`. The map is pre-projected at build time (no map JS). GSAP only on the two pages with scroll stories. |
+
+### V2-15 · Research inputs
+- **Team reference (Holafly):** captured at 390px. Its order becomes the eSIM page order (`docs/references.md`).
+- **Mobbin:** one targeted pull for mobile flight date pickers (American Airlines, CLEAR, Skyscanner, Fly Delta, Expedia, Agoda; iOS). It decided the date-sheet design: two date pills + nights, vertical months, a pinned confirm, **no prices in the calendar**. The other patterns already have curated references in the brief, so no further pulls were needed.
