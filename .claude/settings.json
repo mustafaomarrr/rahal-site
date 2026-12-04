@@ -1,0 +1,12 @@
+{
+  "enabledMcpjsonServers": ["playwright"],
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run shot)",
+      "Bash(REDUCED=1 npm run shot)"
+    ]
+  }
+}

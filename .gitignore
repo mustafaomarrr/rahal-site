@@ -1,0 +1,14 @@
+node_modules
+dist
+shots
+.DS_Store
+public/fonts/*.woff2
+public/fonts/*.woff
+public/fonts/*.otf
+public/fonts/*.ttf
+.astro
+.cache
+test-results
+playwright-report
+blob-report
+*.log
