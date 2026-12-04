@@ -237,3 +237,56 @@ Rendering the homepage showed it is built from `https://www.rahal.net/api/*`: `f
 
 ### V2-05 · The crawler never sends analytics
 The live site loads GA4 (`G-PTFPLJHC1J`), Google Ads (`AW-16896468145`) and PostHog. The crawler blocks all tracker hosts, so about 300 headless renders don't appear as fake visits in Rahal's analytics. V2 keeps the same tags (§5.8, Phase 3).
+
+## Phase 1 · Discovery
+
+### V2-06 · Crawl scope and outputs
+- **Rendered with Playwright** (390px, trackers blocked): all 88 sitemap URLs × ar/en/ku, plus `/visa`, `/blog/offers`, `/uae-staycation-deals`, `/openapp/rahal` and `/app`, plus 72 internal paths discovered one level deep. **345 captures: 300 OK, 45 are 404s** (15 broken paths × 3 locales).
+- **Outputs:**
+  - `docs/content-inventory.md`: the index, global template strings and untranslated-text report.
+  - `docs/inventory/<lang>/*.md`: exact text of every page in reading order.
+  - `docs/data-sources.md`: 29 endpoints plus hand-written findings.
+  - `docs/assets.md`: 239 images.
+  - `docs/audit/`: 40 full-page screenshots (key templates at 390 and 1280 in ar; home, eSIM and Türkiye at 390 in en and ku).
+- **Screenshot scope:** all 345 pages × 2 widths would be about 100 MB of images. The audit covers each template instead.
+
+### V2-07 · Content source order for V2
+1. **Structured live API**, in all three locales where present: `/api/blogs`, `/api/travel-guides`, `/api/faqs`, `/api/ui-content?section=…`, `/api/ads/*`.
+2. **Rendered DOM** (`.cache/live/pages`) for content that has no API: guide bodies, visa guides, sitemap posts missing from `/api/blogs`.
+3. **EDU / NEW MICROCOPY** written by us, marked for review.
+Rahal-specific facts come only from steps 1 and 2.
+
+### V2-08 · Facts V2 shows, and facts it refuses
+| Claim | Evidence | V2 |
+|---|---|---|
+| 190+ eSIM countries | eSIM meta (ar/en), About, Kurdish service text | **Shown** (counter) |
+| Flights from BGW, EBL, BSR, NJF to 200+ destinations, IQD | flights meta (ar/en) | **Shown** (counter) |
+| Hotels payable in IQD or international cards | hotels meta | Shown |
+| 0% installments over 3 / 5 / 10 months, Rafidain-salaried employees and retirees with Qi Card | live article | Shown with «حسب شروط الحملة» (Q4) |
+| 263 countries · 54,353 cities · 7,462 destinations | stats API | **Refused**: 263 exceeds the number of countries (Q9) |
+| 1.2M hotels / 450+ airlines vs 700+ airlines / 1M+ hotels vs the brief's 500,000+ / 700+ | stats API vs Kurdish copy vs brief | **Refused** until confirmed (Q9) |
+| Testimonials | ids follow a seeded placeholder pattern | **Refused** (Q8) |
+| UAE staycation AED prices | the page now redirects to home; no data anywhere | **Refused**; empty module, URL → `/services/hotels` (Q17) |
+| "Iraq's #1 travel app" | meta description only | **Refused** (unverified superlative) |
+
+### V2-09 · Offer status rule
+**Rule:** show the live `offer_status`, except that an offer whose own text sets an end date that has passed is shown as **ended** (logged per offer).
+**As of 2026-12-04:**
+- **Active:** AHLAN31 (31,000 IQD off the first international booking, new users) and PAYDAY40 / LOYAL40 (25% / 10% up to 40,000 IQD).
+- **Ended by its own dates:** the November draw ran "during November", with the final draw on 30 Nov.
+- **Finished per the API:** 11 others. The brief's "PAYDAY40 ended" refers to a different post (`rahal-payday-travel-offer`), which is finished.
+
+### V2-10 · Support personas use the live rendered names
+The live site renders «احمد — الخبير الذكي» and «ندى — خبير المساعدة المتميز». The image files are `omar.png` and `layla.png`, and the brief says عمر / ليلى. The live render is the source of truth (Appendix A says so), so V2 uses احمد / ندى and the live photos. Q11.
+
+### V2-11 · Departures board uses the live API, same-origin
+`/api/flights` is public, but it sends no CORS headers. V2 calls it same-origin:
+- **Dev and preview:** a Vite proxy forwards `/api` to rahal.net.
+- **Production:** `/api/*` must keep reaching the current backend (Q7, Q26).
+- **Fallback:** a snapshot captured at build time, labelled «بيانات محفوظة» when live data can't load.
+
+### V2-12 · Canonical deep link = `link.qi.iq`, live UTM convention
+`/openapp/rahal` is only an interstitial that links to `link.qi.iq`, so V2 links straight to `link.qi.iq`. UTMs use the single `utm_source=website_<placement>_<page>[_<detail>]_<locale>` the live site already uses, so existing reports keep working. No intent parameters are sent (Q3). `/openapp/rahal` stays as a URL and forwards with UTMs. Code: `src/lib/handoff.ts`, tested in `tests/unit/handoff.test.ts`.
+
+### V2-13 · Inconsistencies found (also in QUESTIONS)
+Instagram handles (Q16) · app-link patterns (V2-12) · "24/7" usage (Q12) · bilingual meta reused on en/ku (Q22) · untranslated Arabic on 109 en/ku pages (Q21) · persona names (Q11) · the stats (Q9) · Zain Cash only in Kurdish (Q15) · services meta lists visas and religious travel (Q10) · 15 broken internal links (Q18) · staycation page removed (Q17) · the November draw still "active" (V2-09) · eSIM calls/texts and activation wording (Q14) · the FAQ typo «رخّال» (fixed in V1). The typo «متطبات» from the brief wasn't found; it looks already fixed live.

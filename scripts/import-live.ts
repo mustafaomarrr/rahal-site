@@ -13,19 +13,9 @@
  * Runs with plain Node 22 (native TypeScript type stripping). Never writes outside this repo.
  */
 import { chromium, type Browser, type BrowserContext, type Page, type Response } from 'playwright'
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-export const CACHE = join(ROOT, '.cache', 'live')
-const ORIGIN = 'https://www.rahal.net'
-export const LOCALES = [
-  { id: 'ar', prefix: '' },
-  { id: 'en', prefix: '/en' },
-  { id: 'ku', prefix: '/ku' },
-] as const
-export type LocaleId = (typeof LOCALES)[number]['id']
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { CACHE, LOCALES, ORIGIN, ROOT, ensureDir, slugOf, stripLocale, type LocaleId } from './live-shared.ts'
 
 const args = process.argv.slice(2)
 const flag = (name: string) => args.find((a) => a === `--${name}` || a.startsWith(`--${name}=`))
@@ -37,23 +27,12 @@ const EXTRA_PATHS = ['/visa', '/blog/offers', '/uae-staycation-deals', '/openapp
 /** Key templates screenshotted for docs/audit (ar at 390 + 1280; en/ku at 390). */
 const AUDIT = {
   ar: ['/', '/about', '/services', '/services/flights', '/services/hotels', '/services/esim', '/blog/offers', '/travel-guide',
-    '/travel-guide/turkey', '/visa', '/blog', '/blog/what-is-rahal-esim', '/maktab-rahal', '/careers', '/privacy', '/app',
+    '/travel-guide/turkiye', '/visa', '/blog', '/blog/what-is-rahal-esim', '/maktab-rahal', '/careers', '/privacy', '/app',
     '/ads/rahal-welcome-promo-code'],
-  en: ['/', '/travel-guide/turkey', '/services/esim'],
-  ku: ['/', '/travel-guide/turkey', '/services/esim'],
+  en: ['/', '/travel-guide/turkiye', '/services/esim'],
+  ku: ['/', '/travel-guide/turkiye', '/services/esim'],
 } as Record<LocaleId, string[]>
 
-export const slugOf = (path: string) =>
-  path === '/' || path === '' ? 'home' : path.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9؀-ۿ-]+/gi, '__')
-
-const stripLocale = (path: string) => {
-  for (const l of LOCALES) if (l.prefix && (path === l.prefix || path.startsWith(l.prefix + '/'))) return path.slice(l.prefix.length) || '/'
-  return path
-}
-
-function ensureDir(p: string) {
-  mkdirSync(p, { recursive: true })
-}
 
 // ───────────────────────────────── crawl ─────────────────────────────────
 async function sitemapPaths(): Promise<string[]> {
@@ -225,7 +204,7 @@ async function hideOverlays(page: Page) {
   }).catch(() => {})
 }
 
-async function auditShots(browser: Browser) {
+async function auditShots(browser: Browser, only = '') {
   const outDir = join(ROOT, 'docs', 'audit')
   ensureDir(outDir)
   for (const width of [390, 1280]) {
@@ -238,7 +217,7 @@ async function auditShots(browser: Browser) {
     await blockTrackers(ctx)
     for (const l of LOCALES) {
       if (width === 1280 && l.id !== 'ar') continue
-      for (const path of AUDIT[l.id]) {
+      for (const path of AUDIT[l.id].filter((p) => !only || p.includes(only))) {
         const page = await ctx.newPage()
         try {
           await page.goto(ORIGIN + l.prefix + (path === '/' ? (l.prefix ? '' : '/') : path), { waitUntil: 'domcontentloaded', timeout: 60000 })
@@ -330,7 +309,7 @@ async function crawl() {
     console.log(`crawled ${index.length} pages, ${apiSink.size} API payloads, discovered ${discovered} extra paths`)
     await ctx.close()
   }
-  if (!flag('no-shots') && !only) await auditShots(browser)
+  if (!flag('no-shots') && (!only || flag('shots-only'))) await auditShots(browser, only)
   await browser.close()
 }
 
@@ -342,14 +321,4 @@ else if (cmd === 'build') await (await import('./import-live-build.ts')).buildCo
 else {
   console.log('usage: node scripts/import-live.ts <crawl|docs|build> [--only=…] [--concurrency=4] [--no-shots] [--shots-only]')
   process.exitCode = 1
-}
-
-// Shared helpers for the docs/build stages.
-export function readCapture(locale: LocaleId, path: string) {
-  const f = join(CACHE, 'pages', locale, slugOf(path) + '.json')
-  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null
-}
-export function listCaptures(locale: LocaleId): string[] {
-  const dir = join(CACHE, 'pages', locale)
-  return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')) : []
 }
