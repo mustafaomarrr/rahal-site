@@ -1,0 +1,413 @@
+[
+ {
+  "slug": "rahal-welcome-promo-code",
+  "status": "active",
+  "liveStatus": "active",
+  "statusNote": null,
+  "codes": [
+   "AHLAN31"
+  ],
+  "title": {
+   "ar": "31K IQD خصم على الحجوزات",
+   "en": "31K IQD Off Your Booking",
+   "ku": "31 هەزار دیناری عێراقی داشکاندن لەسەر حجزەکەت"
+  },
+  "excerpt": {
+   "ar": "استخدم كود AHLAN31 عند حجز أول رحلة طيران أو فندق دولي من رحّال داخل سوبركي واحصل على خصم 31 ألف دينار عراقي فوراً.",
+   "en": "Use code AHLAN31 on your first international flight or hotel booking through Rahal inside SuperQi and get an instant 31,000 IQD discount.",
+   "ku": "بەکارهێنانی کۆدی **AHLAN31** لە یەکەم حجزی فڕینی نێودەوڵەتی یان هوتێل لە ڕەحال لە ناو **SuperQi**، و دەستبەجێ 31 هەزار دیناری عێراقی داشکاندن وەربگرە."
+  },
+  "bullets": [
+   "يسري على الطيران والفنادق الدولية",
+   "للمستخدمين الجدد على أول حجز فقط",
+   "من رحّال داخل تطبيق سوبركي حصراً",
+   "افتح رحّال داخل تطبيق سوبركي"
+  ],
+  "tags": [
+   "flights",
+   "hotels"
+  ],
+  "cover": "live/posts/rahal-welcome-promo-code.webp",
+  "updated": "2026-11-11"
+ },
+ {
+  "slug": "rahal-payday40-promo-code",
+  "status": "active",
+  "liveStatus": "active",
+  "statusNote": null,
+  "codes": [
+   "PAYDAY40",
+   "LOYAL40"
+  ],
+  "title": {
+   "ar": "عرض الراتب: كود PAYDAY40 وLOYAL40 خصم لحد 40 ألف دينار على الطيران والفنادق",
+   "en": null,
+   "ku": null
+  },
+  "excerpt": {
+   "ar": "عرض الراتب من رحّال داخل سوبركي: استخدم كود PAYDAY40 للمستخدمين الجدد أو LOYAL40 للمستخدمين الحاليين، وحصّل خصم لحد 40 ألف دينار على حجز الطيران والفنادق",
+   "en": null,
+   "ku": null
+  },
+  "bullets": [
+   "يسري على الطيران والفنادق",
+   "للمستخدمين الجدد فقط",
+   "من رحّال داخل تطبيق سوبركي حصراً",
+   "يسري على الطيران والفنادق"
+  ],
+  "tags": [
+   "flights",
+   "hotels"
+  ],
+  "cover": "live/posts/rahal-payday40-promo-code.webp",
+  "updated": "2026-10-25"
+ },
+ {
+  "slug": "rahal-get-free-esim",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "شريحة انترنيت إلكترونية (eSIM) مجانية مع كل حجز دولي - هديتنا لكل مسافر رحّال!",
+   "en": "Free eSIM With Every International Booking - Our Gift to Every Rahal Traveler!",
+   "ku": "**eSIM** ـێکی خۆڕایی لەگەڵ هەر حجزێکی نێودەوڵەتی — دیارییەکەی ڕەحال بۆ هەموو گەشتیارەکان!"
+  },
+  "excerpt": {
+   "ar": "احجز أي رحلة طيران أو فندق دولي عبر رحّال واحصل على شريحة eSIM مجانية بسعة 1 جيجابايت صالحة 3 أيام. تواصل معنا على واتساب قبل 5 أيام من رحلتك",
+   "en": "Book any international flight or hotel through Rahal and get a free eSIM with 1GB valid for 3 days. Message us on WhatsApp at least 5 days before your trip.",
+   "ku": "هەر فڕین یان هوتێلێکی نێودەوڵەتی لە ڕێگەی ڕەحال حجز بکە و **eSIM** ـێکی خۆڕایی بە **1GB** داتا، بە ماوەی **3 ڕۆژ** وەربگرە. تکایە لانیکەم **5 ڕۆژ** پێش گەشتەکەت لە ڕێگەی **WhatsApp** پەیوەندیمان پێوە بکە."
+  },
+  "bullets": [
+   "الحجوزات الدولية فقط - أي رحلة طيران أو فندق تكون وجهته خارج العراق.",
+   "شريحة انترنيت إلكترونية واحدة لكل حجز - إذا كان حجزك يضم أكثر من شخص، فستُمنح الشريحة للمسافر الأساسي.",
+   "استخدام واحد لكل مستخدم - يحق لكل مستخدم الاستفادة من العرض مرة واحدة فقط خلال فترة الحملة بالكامل.",
+   "1 جيجابايت من بيانات الإنترنت."
+  ],
+  "tags": [
+   "flights",
+   "hotels",
+   "esim"
+  ],
+  "cover": "live/posts/rahal-get-free-esim.webp",
+  "updated": "2026-11-25"
+ },
+ {
+  "slug": "rahal-november-draw-win-million-dinar",
+  "status": "ended",
+  "liveStatus": "active",
+  "statusNote": "The draw ran during November with the final draw on 30 Nov 2026 (post text); live status still says active.",
+  "codes": [],
+  "title": {
+   "ar": "سحبة نوفمبر من رحّال: كل أسبوع هدية وآخرها مليون دينار",
+   "en": null,
+   "ku": null
+  },
+  "excerpt": {
+   "ar": "كل حجز طيران أو فندق من رحّال داخل سوبركي هالشهر يدخلك بسحبة نوفمبر: سحبة كل اثنين بكود خصم 250 ألف دينار، والسحبة الكبرى يوم 30 نوفمبر بمليون دينار.",
+   "en": null,
+   "ku": null
+  },
+  "bullets": [
+   "حاجز 3 تذاكر؟ إلك 3 فرص",
+   "حاجز طيران وفندق؟ صارت فرصتين",
+   "حتى إذا ما حالفك الحظ بأول سحبة، اسمك يدخل مرة ثانية بباقي السحبات",
+   "كل يوم إثنين"
+  ],
+  "tags": [
+   "flights",
+   "hotels"
+  ],
+  "cover": "live/posts/rahal-november-draw-win-million-dinar.webp",
+  "updated": "2026-11-17"
+ },
+ {
+  "slug": "budget-travel-for-iraqis-2026",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "عروض السفر لصيف 2026: سافر لأحلى الوجهات بأقل التكاليف مع أقساط رحّال وخصومات ماستركارد!",
+   "en": "Summer 2026 Travel Deals: Go to the Best Destinations for Less with Rahal Installments and Mastercard Discounts!",
+   "ku": "پێشکەشکراوەکانی گەشتی هاوینی 2026: بە کەمترین تێچوو بڕۆ بۆ باشترین شوێنەکان لەگەڵ قیستی ڕەحاڵ و دابەزینی ماستەرکارد!"
+  },
+  "excerpt": {
+   "ar": "عروض سفر صيف 2026، سفر العراقيين بدون فيزا، حجز طيران بالتقسيط العراق، أقساط رحال سوبر كي، وجهات رخيصة للعراقيين، فيزا لبنان للعراقيين، السفر إلى ماليزيا للعراقيين، سريلانكا للعراقيين، فيزا جورجيا، صلالة في شهر آب، عروض شرم الشيخ، خصومات ماستركارد رحال، كي ماستركارد، شروط وأحكام ماستركارد، سياحة اقتصادية للعوائل.",
+   "en": "Summer 2026 travel deals, visa free travel for Iraqis, flight booking in installments Iraq, Rahal SuperQi installments, cheap destinations for Iraqis, Lebanon visa for Iraqis, travel to Malaysia for Iraqis, Sri Lanka for Iraqis, Georgia visa, Salalah in August, Sharm El Sheikh offers, Rahal Mastercard discounts, Qi Mastercard, Mastercard terms and conditions, budget tourism for families.",
+   "ku": "پێشکەشکراوەکانی گەشتی هاوینی 2026، گەشتی عێراقییەکان بەبێ ڤیزا، پاڕێزگەکردنی فڕۆکە بە قیست لە عێراق، قیستی ڕەحاڵ لە سوپەرکیو، شوێنە هەرزانەکان بۆ عێراقییەکان، ڤیزای لوبنان بۆ عێراقییەکان، گەشت بۆ مالیزیا، سریلانکا بۆ عێراقییەکان، ڤیزای جۆرجیا، سەلالە لە مانگی ئاب، پێشکەشکراوەکانی شەرم الشێخ، دابەزینی ماستەرکاردی ڕەحاڵ، Qi Mastercard، مەرج و ڕێساکانی ماستەرکارد، گەشتیاری هەرزان بۆ خێزانەکان."
+  },
+  "bullets": [
+   "للمسافرين الجدد: إذا هاي أول مرة تحجز من رحّال، استخدم كود (MC50) عند الدفع، وراح تحصل على خصم 25% (يوصل لحد 50,000 دينار عراقي).",
+   "للمسافرين الدائمين: إذا حاجز وي رحّال قبل، الك حصة همين! استخدم كود (MC25)، واستمتع بـ خصم 10% (يوصل لحد 25,000 دينار عراقي).",
+   "7. مصر 🇪🇬 (شرم الشيخ أو الغردقة): منتجعات فخمة على البحر الأحمر بأسعار تنافسية. (الفيزا تطلع كـ \"موافقة أمنية\" عن طريق الشركات السياحية).",
+   "8. سلطنة عُمان 🇴🇲 (صلالة): بشهر آب، صلالة تعيش فصل \"الخريف\" بأجواء ممطرة وباردة وغابات خضراء. وجهة عائلية بامتياز. (الفيزا إلكترونية وسهلة)."
+  ],
+  "tags": [
+   "flights",
+   "hotels",
+   "qi"
+  ],
+  "cover": "live/posts/budget-travel-for-iraqis-2026.webp",
+  "updated": "2026-09-16"
+ },
+ {
+  "slug": "qimastercard-rahal-campaign",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "عروض السفر لصيف 2026: شلون تسافر وي عائلتك بأقل التكاليف مع ماستركارد ورحال؟",
+   "en": "Summer 2026 Travel Deals: How Do You Travel with Your Family for Less with Mastercard and Rahal?",
+   "ku": "پێشکەشکراوەکانی گەشتی هاوینی 2026: چۆن لەگەڵ خێزانەکەت بە کەمترین تێچوو گەشت بکەیت لەگەڵ ماستەرکارد و ڕەحاڵ؟"
+  },
+  "excerpt": {
+   "ar": "سافر بأقل التكاليف هذا الصيف! اكتشف أفضل الوجهات السياحية للعراقيين واحجز طيران وفنادق بخصومات ماستركارد ورحال الحصرية، مع إمكانية التقسيط بدون فوائد.",
+   "en": "Travel for less this summer! Discover the best destinations for Iraqis and book flights and hotels with exclusive Mastercard and Rahal discounts, with interest free installments available.",
+   "ku": "ئەم هاوینە بە کەمترین تێچوو گەشت بکە! باشترین شوێنە گەشتیارییەکان بۆ عێراقییەکان بدۆزەرەوە و فڕۆکە و هۆتێل پاڕێزگە بکە بە دابەزینی تایبەتی ماستەرکارد و ڕەحاڵ، لەگەڵ دەرفەتی قیستی بێ سوو."
+  },
+  "bullets": [
+   "الخصم: خصم قوي بنسبة 25% على إجمالي حجزك (للطيران والفنادق).",
+   "أعلى حد للخصم: يوصل لحد 50,000 دينار عراقي.",
+   "الكود: بس استخدم الرمز MC50 من توصل لصفحة الدفع.",
+   "الخصم: خصم 10% على حجوزاتك (طيران وفنادق)."
+  ],
+  "tags": [
+   "flights",
+   "hotels",
+   "qi"
+  ],
+  "cover": "live/posts/qimastercard-rahal-campaign.webp",
+  "updated": "2026-09-07"
+ },
+ {
+  "slug": "rahal-careem-door-to-door-airport-pickup",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "رحّال × كريم: من باب البيت لباب الطيارة",
+   "en": "Rahal × Careem: From Your Front Door to the Plane Door",
+   "ku": "ڕەحال × **Careem**: لە دەرگای ماڵەوە تا دەرگای فڕۆکە."
+  },
+  "excerpt": {
+   "ar": "سفر، طيران، تكسي المطار، تكسي، مطار، الخطوط الجوية العراقية",
+   "en": "Book any trip via Rahal and get a 10,000 IQD discount code for Careem rides to and from Baghdad International Airport.",
+   "ku": "هەر گەشتێک لە ڕێگەی ڕەحال حجز بکە، و کۆدی داشکاندنی 10 هەزار دیناری عێراقی بۆ گەیاندنی **Careem** بۆ و لە فڕۆکەخانەی نێودەوڵەتی بەغدا وەربگرە."
+  },
+  "bullets": [
+   "قيمة حقيقية: خصم فوري بقيمة 10,000 دينار عراقي على رحلتك إلى المطار.",
+   "مرونة كاملة: رمز الخصم صالح للاستخدام حتى 1 أيلول (سبتمبر) 2026، حتى لو غيّرت موعد سفرك.",
+   "توصيل فوري وآمن: يصلك رمز الخصم مباشرة عبر واتساب إلى رقم هاتفك المسجّل.",
+   "حصري لك: كل رمز خصم مرتبط برقم هاتفك الشخصي لضمان أمان وحماية تجربتك."
+  ],
+  "tags": [],
+  "cover": "live/posts/rahal-careem-door-to-door-airport-pickup.webp",
+  "updated": "2026-09-06"
+ },
+ {
+  "slug": "rahal-world-cup-esim",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "دليلك للاتصال في كأس العالم: شريحة رحّال (eSIM) لتغطية شاملة في أمريكا، كندا، والمكسيك",
+   "en": "Your Guide to Staying Connected at the World Cup: Rahal eSIM for Full Coverage in the US, Canada, and Mexico",
+   "ku": "ڕێبەری تۆ بۆ مانەوە بە پەیوەندی لە کاتی جامی جیهان:(eSIM) رحال  بۆ داپۆشینی تەواو لە ئەمریکا، کەنەدا و مەکسیک."
+  },
+  "excerpt": {
+   "ar": "شريحة رحّال الإلكترونية (eSIM) لكأس العالم 2026: إنترنت ومكالمات في أمريكا وكندا والمكسيك بدون رسوم تجوال. تفعيل فوري عبر تطبيق سوبر كي. اطلبها الآن!",
+   "en": "Rahal eSIM for the 2026 World Cup: data, calls, and messages across the US, Canada, and Mexico with no roaming fees. Instant activation via SuperQi. Get yours now!",
+   "ku": "**Rahal eSIM** بۆ جامی جیهانی 2026: داتا، پەیوەندی و نامە لە سەرانسەری ئەمریکا، کەنەدا و مەکسیک، بەبێ هیچ کرێی ڕۆمینگ. چالاککردنی دەستبەجێ لە ڕێگەی **SuperQi**. ئێستا هی خۆت وەربگرە!"
+  },
+  "bullets": [
+   "التغطية: تغطية شاملة في الولايات المتحدة، كندا، والمكسيك.",
+   "الميزة: إنترنت سريع ومستقر يتيح لك التنقل بحرية بين الدول الثلاث دون انقطاع أو الحاجة لتغيير الإعدادات، وبأسعار تنافسية جداً.",
+   "التغطية: هذه الباقات مدمجة مع باقات الولايات المتحدة الأمريكية الخاصة بنا، لتمنحك حلاً متكاملاً.",
+   "الميزة: توفر لك هذه الباقة الشاملة كل ما تحتاجه من بيانات سريعة، اتصال صوتي، ورسائل نصية قصيرة (SMS)، مما يمنحك راحة بال تامة وتواصلاً مرناً كما لو كنت من سكان البلد."
+  ],
+  "tags": [
+   "esim"
+  ],
+  "cover": "live/posts/rahal-world-cup-esim.webp",
+  "updated": "2026-08-17"
+ },
+ {
+  "slug": "rahal-flash-hotel-deal-40-off",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "خصومات لحد 40% على الفنادق لمدة 72 ساعة",
+   "en": "Discounts Up to 40% on Hotels for 72 Hours",
+   "ku": "داشکاندنی تا 40٪ لە هۆتێلەکان بۆ ماوەی 72 کاتژمێر"
+  },
+  "excerpt": {
+   "ar": "عرض عالسريع من رحّال! خصومات توصل لحد 40% على الفنادق بأشهر الوجهات، لمدة 72 ساعة بس من خلال سوبر كي.",
+   "en": "Quick offer! Discounts up to 40% on hotels in top destinations, for 72 hours only through SuperQi.",
+   "ku": "ئۆفەری خێرا! داشکاندنی تا 40٪ لە هۆتێلەکانی شوێنە گەشتیارییە بەناوبانگەکان، تەنها بۆ ماوەی 72 کاتژمێر لە ڕێگەی سوپەرکی."
+  },
+  "bullets": [
+   "فترة الحجز: من 1 يوليو إلى 3 يوليو",
+   "فترة السفر: من 1 يوليو إلى 26 أغسطس",
+   "السعودية: الرياض وجدة",
+   "الأردن: عمّان"
+  ],
+  "tags": [
+   "flights",
+   "hotels"
+  ],
+  "cover": "live/posts/rahal-flash-hotel-deal-40-off.webp",
+  "updated": "2026-07-20"
+ },
+ {
+  "slug": "rahal-payday-travel-offer",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "سافر ووفر ويا نزلة الراتب! أقوى عروض السفر من \"رحّال\" بكود PAYDAY40G",
+   "en": "Travel and Save Right After Payday! The Strongest Travel Offers from \"Rahal\" with Code PAYDAY40G",
+   "ku": "گەشت بکە و پاش مووچە وەفر بکە! بەهێزترین ئۆفەرەکانی گەشتی \"ڕەحال\" بە کۆدی **PAYDAY40G**."
+  },
+  "excerpt": {
+   "ar": "خصم 40 الف دينار على الطيران والفنادق مع رحّال! استخدم كود PAYDAY40 واحصل على eSIM مجاني وخصم كريم. احجز هسه عبر سوبركي.",
+   "en": "Get 40,000 IQD off flights and hotels with Rahal! Use code PAYDAY40G for a free eSIM and Careem discount too. Book now via SuperQi.",
+   "ku": "40 هەزار دیناری عێراقی داشکاندن لەسەر فڕین و هوتێلەکان لەگەڵ ڕەحال! کۆدی **PAYDAY40G** بەکاربهێنە و هەروەها **eSIM** ـێکی خۆڕایی و داشکاندنی **Careem** وەربگرە. ئێستا لە ڕێگەی **SuperQi** حجز بکە."
+  },
+  "bullets": [
+   "فترة العرض: العرض فعال لفترة محدودة جداً، يبدأ من 23 حزيران ويخلص يوم 30 بالشهر⏳.",
+   "المرونة: كود الخصم PAYDAY40G يشتغل على كل الخطوط والفنادق والوجهات.",
+   "شريحة الإنترنت: تخص الحجوزات الدولية حصراً وتصدر تلقائياً بعد الحجز.",
+   "خصم كريم: يشمل الرحلات من او إلى مطار بغداد الدولي فقط."
+  ],
+  "tags": [
+   "flights",
+   "hotels",
+   "esim"
+  ],
+  "cover": "live/posts/rahal-payday-travel-offer.webp",
+  "updated": "2026-07-20"
+ },
+ {
+  "slug": "rahal-free-world-cup-ticket",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "احجز عبر رحّال واحصل على تذكرة مجانية لمباراة العراق ضد النرويج في كأس العالم",
+   "en": "Book Through Rahal and Get a Free Ticket to Iraq vs. Norway at the World Cup",
+   "ku": "گەشتەکەت لە ڕەحال حجز بکە و بلیتێکی خۆڕایی بۆ یاریی عێراق بەرامبەر نەرویج لە جامی جیهان وەربگرە."
+  },
+  "excerpt": {
+   "ar": "احجز رحلتك إلى الولايات المتحدة عبر رحّال في سوبركي بين 1 مايو و15 يونيو واحصل على تذكرة مجانية لمباراة العراق ضد النرويج في كأس العالم العدد محدود!",
+   "en": "Book your US flight through Rahal on SuperQi between May 1 and June 15 and get a free ticket to Iraq vs. Norway at the World Cup. Limited quantity!",
+   "ku": "فڕینەکەت بۆ ئەمریکا لە ڕێگەی ڕەحال لە **SuperQi** لە نێوان 1ی مانگی 5 تا 15ی مانگی 6 حجز بکە و بلیتێکی خۆڕایی بۆ یاریی عێراق بەرامبەر نەرویج لە جامی جیهان وەربگرە. ژمارەکە سنووردارە!"
+  },
+  "bullets": [
+   "افتح تطبيق SuperQi واضغط على رحّال للبحث عن رحلات إلى الولايات المتحدة",
+   "اختر رحلة تغادر بين 1 مايو – 15 يونيو",
+   "أكمل حجزك عبر رحّال كالمعتاد",
+   "استلم تذكرتك المجانية للعراق ضد النرويج — إلى اللقاء في الملعب"
+  ],
+  "tags": [
+   "flights"
+  ],
+  "cover": "live/posts/rahal-free-world-cup-ticket.webp",
+  "updated": "2026-07-20"
+ },
+ {
+  "slug": "rahal-eid-travel-discount",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "خصم 60 ألف دينار عراقي على جميع حجوزاتك!",
+   "en": "60,000 IQD Off All Your Bookings!",
+   "ku": "60 هەزار دیناری عێراقی داشکاندن لەسەر هەموو حجزەکانت!"
+  },
+  "excerpt": {
+   "ar": "احجز رحلتك أو فندقك عبر رحّال واحصل على خصم 60 ألف دينار عراقي باستخدام كود EID العرض ساري حتى 7 يونيو 2026 على جميع الحجوزات.",
+   "en": "Book your flight or hotel through Rahal and get 60,000 IQD off using code EID. Offer valid until June 7, 2026 on all bookings.",
+   "ku": "فڕین یان هوتێلەکەت لە ڕێگەی ڕەحال حجز بکە و بە کۆدی **EID**، 60 هەزار دیناری عێراقی داشکاندن وەربگرە. ئەم ئۆفەرە تا 7ی حوزەیرانی 2026 بۆ هەموو حجزەکان بەردەستە."
+  },
+  "bullets": [
+   "فترة صلاحية العرض: العرض متاح بدءاً من اليوم ومستمر حتى تاريخ 7 يونيو 2026. لا تدع الوقت يفوتك!",
+   "حدود الاستخدام: كود `EID` صالح للاستخدام مرة واحدة فقط لكل حساب.",
+   "الشمولية: يسري هذا الخصم على كل الحجوزات فنادق ام رحلات طيران."
+  ],
+  "tags": [
+   "flights",
+   "hotels"
+  ],
+  "cover": "live/posts/rahal-eid-travel-discount.webp",
+  "updated": "2026-07-20"
+ },
+ {
+  "slug": "cashback-rahal-qicard",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "عروض الجمعة البيضاء من رحّال ✨ لحد 100,000 دينار ترجعلك بالمحفظة!… عرض يسهلك السفر وية جية العطلة! ✈️",
+   "en": "Rahal's White Friday Offers: Up to 100,000 IQD Cashback in Your Wallet!",
+   "ku": "ئۆفەرەکانی **White Friday** ـی ڕەحال: تا **100 هەزار دیناری عێراقی** کاشباک لە ناو کیفەپارەکەت!"
+  },
+  "excerpt": {
+   "ar": "احجز أول رحلة طيران أو فندق دولي عبر رحّال وادفع ببطاقة ماستركارد من كي كارد، واسترجع كاش باك يصل إلى 100,000 دينار في محفظة سوبركي خلال 7 أيام.",
+   "en": "Book your first international flight or hotel through Rahal, pay with a Qi Card Mastercard, and get up to 100,000 IQD cashback in your SuperQi wallet within 7 days.",
+   "ku": "یەکەم فڕین یان هوتێلی نێودەوڵەتی خۆت لە ڕێگەی ڕەحال حجز بکە، بە **Qi Card Mastercard** پارەکەی بدە، و تا **100 هەزار دیناری عێراقی** کاشباک لە ناو کیفەپارەی **SuperQi** ـت وەربگرە. کاشباکەکە لە ماوەی **7 ڕۆژ**دا زیاد دەکرێت."
+  },
+  "bullets": [
+   "تريد مدينة تمشي بيها وتضيع بشوارعها؟ إسطنبول 🇹🇷",
+   "تريد جو دافي وبحر وراحة؟ دبي 🇦🇪",
+   "تريد أجواء، أكل، وتجارب رخيصة؟ القاهرة 🇪🇬",
+   "تريد طبيعة وهواء نقي؟ تبليسي 🇬🇪"
+  ],
+  "tags": [
+   "flights",
+   "hotels",
+   "qi"
+  ],
+  "cover": "live/posts/cashback-rahal-qicard.webp",
+  "updated": "2026-07-20"
+ },
+ {
+  "slug": "khasm-25-qi-card-mastercard-rahal",
+  "status": "ended",
+  "liveStatus": "finished",
+  "statusNote": null,
+  "codes": [],
+  "title": {
+   "ar": "العرض الاقوى من رحّال وكي ماستركارد! أحصل على خصم 25٪ على كل الحجوزات!",
+   "en": "Rahal's Strongest Offer with Qi Card Mastercard! Get 25% Off All Bookings",
+   "ku": "بەهێزترین ئۆفەری ڕەحال لەگەڵ **Qi Card Mastercard**! 25٪ داشکاندن لەسەر هەموو حجزەکان وەربگرە."
+  },
+  "excerpt": {
+   "ar": "احجز أول رحلة طيران أو فندق دولي عبر رحّال وادفع ببطاقة ماستركارد من كي كارد واحصل على كاش باك 25% بحد أقصى 50,000 دينار عراقي خلال 7 أيام عمل.",
+   "en": "Book your first international flight or hotel through Rahal, pay with your Qi Card Mastercard, and get 25% cashback up to 50,000 IQD within 7 business days.",
+   "ku": "یەکەم فڕین یان هوتێلی نێودەوڵەتی خۆت لە ڕێگەی ڕەحال حجز بکە، بە **Qi Card Mastercard** پارەکەی بدە، و **25٪ کاشباک** تا سەقفێکی **50 هەزار دیناری عێراقی** وەربگرە. کاشباکەکە لە ماوەی **7 ڕۆژی کاری**دا بۆ کیفەپارەکەت زیاد دەکرێت."
+  },
+  "bullets": [
+   "رحلة لأسطنبول: بدل سعر التذكرة 116,000 دينار، راح تدفع 87,000 دينار فقط!",
+   "حجز فندق في دبي: فندق بـ 250,000 دينار؟ راح يصير عليك بـ 200,000 دينار فقط!",
+   "للمستخدمين الجدد فقط: هذا العرض ساري فقط لمستخدمي رحّال الجدد (أول حجز لك على الإطلاق).",
+   "لحاملي بطاقة ماستركارد من كي كارد: يجب أن تدفع ببطاقتك \"ماستركارد من كي كارد\" حصراً."
+  ],
+  "tags": [
+   "flights",
+   "hotels",
+   "qi"
+  ],
+  "cover": "live/posts/khasm-25-qi-card-mastercard-rahal.webp",
+  "updated": "2026-07-20"
+ }
+]

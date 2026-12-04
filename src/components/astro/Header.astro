@@ -1,0 +1,197 @@
+---
+/**
+ * Site header (static HTML).
+ * - Desktop (lg): top nav + services mega-menu (<details>, works without JS) + language + CTA.
+ * - Mobile: burger → native <dialog> full-screen menu (built-in focus trap, Esc, inert page behind).
+ * - Hides on scroll down, returns on scroll up (tiny script; instant with reduced motion).
+ */
+import { Logo } from '../ui/Logo'
+import { Icon } from '../ui/Icon'
+import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../../lib/i18n'
+import { superQiLink } from '../../lib/handoff'
+import { ui } from '../../i18n/ui'
+
+interface Props {
+  locale: Locale
+  path: string
+  pageId: string
+}
+const { locale, path, pageId } = Astro.props
+const t = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'))
+
+const services = [
+  { href: '/services/flights', label: t.nav.flights, icon: 'takeoff' as const },
+  { href: '/services/hotels', label: t.nav.hotels, icon: 'hotel' as const },
+  { href: '/services/esim', label: t.nav.esim, icon: 'sim' as const },
+  { href: '/services/payments', label: t.nav.payments, icon: 'payments' as const },
+]
+const nav = [
+  { href: '/blog/offers', label: t.nav.offers },
+  { href: '/travel-guide', label: t.nav.guide },
+  { href: '/blog', label: t.nav.blog },
+  { href: '/help', label: t.nav.help },
+  { href: '/about', label: t.nav.about },
+]
+const cta = superQiLink({ page: pageId, placement: 'header', locale })
+---
+
+<header id="site-header" class="sticky top-0 z-40 border-b border-line bg-paper transition-transform duration-300 ease-out-rahal">
+  <div class="container-x flex h-16 items-center justify-between gap-3">
+    <a href={L('/')} aria-label={t.a11y.home} class="-ms-2 grid min-h-12 place-items-center px-2 text-forest">
+      <Logo className="h-7 w-16" />
+    </a>
+
+    <nav aria-label={t.nav.services} class="hidden items-center gap-1 lg:flex">
+      <details class="mega relative">
+        <summary class:list={['flex min-h-12 items-center gap-1 rounded-pill px-4 font-medium hover:bg-mint', isCurrent('/services') && 'bg-mint']}>
+          {t.nav.services}
+          <Icon name="chevronDown" className="size-5" />
+        </summary>
+        <div class="absolute start-0 top-full z-50 mt-2 w-[36rem] rounded-card border border-line bg-paper p-3">
+          <ul class="grid grid-cols-2 gap-2">
+            {services.map((s) => (
+              <li>
+                <a href={L(s.href)} class="flex min-h-16 items-center gap-3 rounded-chip p-3 hover:bg-mint" aria-current={isCurrent(s.href) ? 'page' : undefined}>
+                  <span class="grid size-11 place-items-center rounded-full bg-volt"><Icon name={s.icon} className="size-6" /></span>
+                  <span class="font-medium">{s.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href={L('/services')} class="mt-2 flex min-h-12 items-center justify-between rounded-chip bg-mint px-4 font-medium">
+            <span>{t.nav.servicesBlurb}</span>
+            <Icon name="arrowForward" className="size-5" />
+          </a>
+        </div>
+      </details>
+      {nav.map((n) => (
+        <a href={L(n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined} class:list={['grid min-h-12 place-items-center rounded-pill px-4 font-medium hover:bg-mint', isCurrent(n.href) && 'bg-mint']}>
+          {n.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-1">
+      <details class="lang relative hidden lg:block">
+        <summary class="flex min-h-12 items-center gap-1 rounded-pill px-3 font-medium hover:bg-mint" aria-label={t.a11y.language}>
+          <Icon name="globe" className="size-5" />
+          <span>{LOCALE_META[locale].label}</span>
+        </summary>
+        <ul class="absolute end-0 top-full z-50 mt-2 min-w-40 rounded-card border border-line bg-paper p-2">
+          {LOCALES.map((l) => (
+            <li>
+              <a href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} aria-current={l === locale ? 'true' : undefined} class:list={['flex min-h-12 items-center rounded-chip px-3 hover:bg-mint', l === locale && 'font-bold']}>
+                {LOCALE_META[l].label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="header" class="btn btn-primary btn-sm hidden sm:inline-flex">
+        {t.common.downloadApp}
+      </a>
+      <button id="menu-open" type="button" class="-me-2 grid size-12 place-items-center rounded-pill lg:hidden" aria-label={t.a11y.menuOpen} aria-haspopup="dialog" aria-controls="site-menu">
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="site-menu" class="site-menu surface-forest m-0 h-dvh max-h-none w-full max-w-none p-0 text-paper" aria-label={t.brand}>
+  <div class="flex h-full flex-col">
+    <div class="container-x flex h-16 shrink-0 items-center justify-between">
+      <span class="text-volt"><Logo className="h-7 w-16" /></span>
+      <button type="button" data-menu-close class="-me-2 grid size-12 place-items-center rounded-pill" aria-label={t.a11y.close}>
+        <Icon name="close" />
+      </button>
+    </div>
+    <nav class="container-x flex-1 overflow-y-auto pb-6 pt-2" aria-label={t.brand}>
+      <ul class="menu-links space-y-1">
+        <li><a href={L('/')} class="block py-2 text-h1 font-bold">{t.nav.home}</a></li>
+        <li>
+          <a href={L('/services')} class="block py-2 text-h1 font-bold">{t.nav.services}</a>
+          <ul class="mb-2 grid grid-cols-2 gap-2">
+            {services.map((s) => (
+              <li>
+                <a href={L(s.href)} class="flex min-h-12 items-center gap-2 rounded-chip border border-line-dark px-3 py-2 text-small font-medium">
+                  <Icon name={s.icon} className="size-5 text-volt" />
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+        {nav.map((n) => (
+          <li><a href={L(n.href)} class="block py-2 text-h1 font-bold">{n.label}</a></li>
+        ))}
+        <li><a href={L('/help') + '#contact-us'} class="block py-2 text-h2 font-bold text-mint">{t.nav.contact}</a></li>
+      </ul>
+      <ul class="mt-6 flex gap-2" aria-label={t.a11y.language}>
+        {LOCALES.map((l) => (
+          <li>
+            <a href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} class:list={['chip', l === locale && 'is-active']}>
+              {LOCALE_META[l].label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="container-x shrink-0 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+      <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="menu" class="btn btn-primary btn-block text-lead font-bold">{t.common.downloadApp}</a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .site-menu::backdrop { background: color-mix(in srgb, var(--color-forest) 60%, transparent); }
+  .site-menu[open] { animation: menu-in 0.32s var(--ease-out-rahal); }
+  .site-menu[open] .menu-links > li { animation: menu-link 0.5s var(--ease-out-rahal) both; }
+  .site-menu[open] .menu-links > li:nth-child(2) { animation-delay: 0.04s; }
+  .site-menu[open] .menu-links > li:nth-child(3) { animation-delay: 0.08s; }
+  .site-menu[open] .menu-links > li:nth-child(4) { animation-delay: 0.12s; }
+  .site-menu[open] .menu-links > li:nth-child(5) { animation-delay: 0.16s; }
+  .site-menu[open] .menu-links > li:nth-child(6) { animation-delay: 0.2s; }
+  .site-menu[open] .menu-links > li:nth-child(n + 7) { animation-delay: 0.24s; }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+  @keyframes menu-link { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .mega > summary::-webkit-details-marker, .lang > summary::-webkit-details-marker { display: none; }
+  .is-hidden { transform: translateY(-100%); }
+</style>
+
+<script>
+  const menu = document.getElementById('site-menu') as HTMLDialogElement | null
+  const opener = document.getElementById('menu-open')
+  opener?.addEventListener('click', () => menu?.showModal())
+  menu?.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement
+    if (t === menu || t.closest('[data-menu-close]') || t.closest('a')) menu.close()
+  })
+  // Close open <details> menus when clicking elsewhere or pressing Esc.
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll<HTMLDetailsElement>('details.mega[open], details.lang[open]').forEach((d) => {
+      if (!d.contains(e.target as Node)) d.open = false
+    })
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    document.querySelectorAll<HTMLDetailsElement>('details.mega[open], details.lang[open]').forEach((d) => {
+      d.open = false
+      d.querySelector('summary')?.focus()
+    })
+  })
+  // Hide on scroll down, show on scroll up.
+  const header = document.getElementById('site-header')
+  let last = window.scrollY
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY
+      const anyOpen = document.querySelector('details.mega[open], details.lang[open]')
+      header?.classList.toggle('is-hidden', y > last && y > 140 && !anyOpen)
+      last = y
+    },
+    { passive: true },
+  )
+</script>

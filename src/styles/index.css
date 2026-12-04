@@ -1,85 +1,162 @@
 @import "tailwindcss";
 
 /* ───────────────────────── Fonts ─────────────────────────
-   Graphik Arabic is a licensed font: put the files in /public/fonts
-   (see public/fonts/README.md). Until then the fallback stack is used. */
-@font-face {
-  font-family: "Graphik Arabic";
-  src: url("/fonts/GraphikArabic-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Graphik Arabic";
-  src: url("/fonts/GraphikArabic-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Graphik Arabic";
-  src: url("/fonts/GraphikArabic-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
+   Graphik Arabic is licensed: put the files in /public/fonts (see public/fonts/README.md).
+   Until then the fallback stack is used (Q19). Kurdish (ckb) gets a stack that is known to
+   cover ڕ ڵ ۆ ێ ە (V2 brief §3.2). */
+/* @font-face rules live in public/fonts/fonts.css and are linked only when the files exist (no 404s). */
 
 /* ───────────────────────── Design tokens ─────────────────────────
-   Flat colour only. No gradients, glow, shadows, bevels or 3D. */
+   Flat colour only: no gradients, glow, shadows, glass, bevels or 3D. */
 @theme {
-  --color-forest: #003E2B;      /* primary: text on light, backgrounds */
-  --color-forest-900: #002519;  /* pressed state of forest */
-  --color-volt: #00FF99;        /* accent: flat fills only, never glow */
-  --color-volt-600: #00D680;    /* pressed state of volt */
-  --color-mint: #E5FFE4;        /* soft surface */
+  --color-forest: #003E2B;
+  --color-forest-900: #002519;
+  --color-forest-700: #0B5A41;
+  --color-volt: #00FF99;
+  --color-volt-600: #00D680;
+  --color-mint: #E5FFE4;
+  --color-mint-600: #C9F5CF;
   --color-paper: #FFFFFF;
-  /* Secondary text. Name kept for compatibility, but the mix is 72% forest (not 60%):
-     60% measured 3.8:1 on white and 3.5:1 on mint, which fails WCAG AA for body text.
-     72% measures 5.3:1 on white and 5.0:1 on mint. See docs/DECISIONS.md D-10. */
+  /* Secondary text: 72% forest (60% failed AA). 5.3:1 on white, 5.0:1 on mint. */
   --color-ink-60: color-mix(in srgb, #003E2B 72%, white);
   --color-line: color-mix(in srgb, #003E2B 14%, white);
+  --color-line-dark: color-mix(in srgb, #E5FFE4 18%, #003E2B);
+  /* Status colours for the departures board, always paired with a text label. */
+  --color-status-ok: #00FF99;
+  --color-status-wait: #FFE066;
+  --color-status-alert: #FF8A8A;
 
-  --font-sans: "Graphik Arabic", "Segoe UI", Tahoma, "Geeza Pro", system-ui, sans-serif;
+  --font-sans: "Graphik Arabic", "Segoe UI", "SF Arabic", Tahoma, "Geeza Pro", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-ku: "Graphik Arabic", "Noto Sans Arabic UI", "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 
-  /* Type scale for a 390px screen (Arabic needs generous line-height) */
-  --text-display: 2.25rem;  --text-display--line-height: 1.3;
-  --text-h1: 1.75rem;       --text-h1--line-height: 1.35;
+  /* Type scale. Display sizes are large on purpose: typography as image (§6.5). */
+  --text-mega: 3.5rem;      --text-mega--line-height: 1.12;
+  --text-display: 2.5rem;   --text-display--line-height: 1.18;
+  --text-h1: 1.875rem;      --text-h1--line-height: 1.3;
   --text-h2: 1.375rem;      --text-h2--line-height: 1.4;
-  --text-statement: 1.625rem; --text-statement--line-height: 1.55;
-  --text-body: 1rem;        --text-body--line-height: 1.7;
+  --text-h3: 1.125rem;      --text-h3--line-height: 1.5;
+  --text-lead: 1.125rem;    --text-lead--line-height: 1.75;
+  --text-body: 1rem;        --text-body--line-height: 1.75;
   --text-small: 0.875rem;   --text-small--line-height: 1.6;
+  --text-micro: 0.75rem;    --text-micro--line-height: 1.5;
 
+  /* Shape: deliberately varied (not the same radius everywhere, §6 checklist). */
+  --radius-chip: 0.75rem;
   --radius-card: 1.25rem;
+  --radius-block: 2rem;
   --radius-sheet: 1.75rem;
   --radius-pill: 999px;
 
-  /* Motion tokens (mirror of src/lib/motion.ts). Use with `ease-out-rahal` etc. */
   --ease-out-rahal: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-rahal: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --breakpoint-xs: 22.5rem;
+}
+
+@media (min-width: 64rem) {
+  :root { --text-mega: 7rem; --text-display: 4rem; --text-h1: 2.5rem; --text-h2: 1.625rem; }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  :root { --text-mega: 5rem; --text-display: 3.25rem; --text-h1: 2.125rem; }
 }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; }
-  body {
-    @apply bg-paper text-forest font-sans text-body antialiased;
-    text-rendering: optimizeLegibility;
-  }
-  /* Latin numbers/brand names inside Arabic text */
+  html { -webkit-tap-highlight-color: transparent; scroll-padding-top: 5rem; }
+  body { @apply bg-paper text-forest font-sans text-body antialiased; text-rendering: optimizeLegibility; }
+  :lang(ckb) body, :lang(ckb) { font-family: var(--font-ku); }
+  /* Latin runs inside Arabic: <bdi> or .ltr */
   .ltr { direction: ltr; unicode-bidi: isolate; }
-  :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
-  /* Dark surfaces: a forest ring would be invisible, so switch to volt. */
-  .surface-dark :focus-visible { outline-color: var(--color-volt); }
-  /* In-page anchors land below the fixed header (h-16 + breathing room). */
-  [id] { scroll-margin-top: 5rem; }
+  :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; border-radius: 4px; }
+  .surface-forest :focus-visible, .surface-dark :focus-visible { outline-color: var(--color-volt); }
+  img { max-width: 100%; height: auto; }
+  [hidden] { display: none !important; }
+  /* Native disclosure widgets (FAQ) — keep the marker accessible but hide the default triangle. */
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+@layer components {
+  /* Colour blocks (§6.4). Never two identical backgrounds in a row. */
+  .surface-forest { --surface: var(--color-forest); background: var(--surface); color: var(--color-paper); }
+  .surface-mint { --surface: var(--color-mint); background: var(--surface); color: var(--color-forest); }
+  .surface-volt { --surface: var(--color-volt); background: var(--surface); color: var(--color-forest); }
+  .surface-paper { --surface: var(--color-paper); background: var(--surface); color: var(--color-forest); }
+  .surface-forest .text-soft { color: color-mix(in srgb, var(--color-mint) 82%, transparent); }
+  .text-soft { color: var(--color-ink-60); }
+
+  .container-x { margin-inline: auto; width: 100%; max-width: 80rem; padding-inline: 1.25rem; }
+  @media (min-width: 64rem) { .container-x { padding-inline: 2.5rem; } }
+  .container-read { margin-inline: auto; width: 100%; max-width: 44rem; padding-inline: 1.25rem; }
+
+  /* The route-line motif (§6.6): a dotted volt line that travels between chapters. */
+  .route-line { border-inline-start: 4px dotted var(--color-volt); width: 0; }
+  .surface-volt .route-line, .surface-mint .route-line, .surface-paper .route-line { border-inline-start-color: var(--color-forest); }
+
+  /* The ticket shape (§6.7): two notch circles painted in the surrounding surface colour,
+     cut where the stub starts. Flat: no masks, no gradients. --stub sets the stub width. */
+  .ticket { --notch: 0.8rem; --stub: 30%; position: relative; border-radius: var(--radius-card); }
+  .ticket > .ticket-notch { position: absolute; inset-inline-end: calc(var(--stub) - var(--notch)); width: calc(var(--notch) * 2); height: calc(var(--notch) * 2); border-radius: 999px; background: var(--surface, var(--color-paper)); z-index: 1; }
+  .ticket > .ticket-notch.top { top: calc(var(--notch) * -1); }
+  .ticket > .ticket-notch.bottom { bottom: calc(var(--notch) * -1); }
+  .ticket-stub-line { border-inline-start: 2px dashed currentColor; opacity: 0.35; }
+
+  /* Photos: optional flat forest duotone as a solid colour layer with a blend mode (not a gradient). */
+  .duotone { position: relative; isolation: isolate; overflow: hidden; }
+  .duotone::after { content: ""; position: absolute; inset: 0; background: var(--color-forest); mix-blend-mode: multiply; opacity: 0.55; pointer-events: none; }
+  .duotone-soft::after { opacity: 0.35; }
+
+  /* Flat mint skeleton (no shimmer). */
+  .skeleton { background: var(--color-mint); border-radius: var(--radius-chip); }
+
+  /* Long-form content migrated from the live site (guides, posts, visa, privacy). */
+  .prose-rahal { font-size: var(--text-lead); line-height: 1.85; }
+  .prose-rahal > * + * { margin-top: 1.1em; }
+  .prose-rahal h2 { font-size: var(--text-h1); line-height: 1.3; font-weight: 700; margin-top: 2.2em; }
+  .prose-rahal h3 { font-size: var(--text-h2); font-weight: 700; margin-top: 1.8em; }
+  .prose-rahal h4 { font-size: var(--text-h3); font-weight: 700; margin-top: 1.5em; }
+  .prose-rahal a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--color-volt-600); }
+  .prose-rahal ul, .prose-rahal ol { padding-inline-start: 1.4em; }
+  .prose-rahal ul { list-style: disc; } .prose-rahal ol { list-style: decimal; }
+  .prose-rahal li + li { margin-top: 0.4em; }
+  .prose-rahal li::marker { color: var(--color-forest-700); }
+  .prose-rahal blockquote { border-inline-start: 6px solid var(--color-volt); background: var(--color-mint); padding: 1rem 1.25rem; border-radius: var(--radius-chip); font-weight: 500; }
+  .prose-rahal img { border-radius: var(--radius-card); }
+  .prose-rahal table { width: 100%; border-collapse: collapse; font-size: var(--text-body); }
+  .prose-rahal th, .prose-rahal td { border-bottom: 1px solid var(--color-line); padding: 0.6rem 0.5rem; text-align: start; vertical-align: top; }
+  .prose-rahal strong { font-weight: 700; }
+  .prose-rahal .md-cta { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: var(--radius-pill); background: var(--color-volt); color: var(--color-forest); font-weight: 700; text-decoration: none; }
+  .prose-rahal p:has(> .md-cta:only-child) { text-align: center; }
 }
 
+@layer components {
+  /* Buttons shared by Astro and React. Weights 500/700 only. Outlines are real borders (no box-shadow). */
+  .btn { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: var(--radius-pill); font-weight: 500; font-size: var(--text-body); line-height: 1.2; border: 2px solid transparent; transition: background-color 0.2s, color 0.2s, transform 0.12s var(--ease-out-rahal); text-decoration: none; cursor: pointer; }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--color-volt); color: var(--color-forest); }
+  .btn-primary:hover { background: var(--color-volt-600); }
+  .btn-forest { background: var(--color-forest); color: var(--color-paper); }
+  .btn-forest:hover { background: var(--color-forest-700); }
+  .btn-outline { border-color: currentColor; background: transparent; }
+  .btn-outline:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .btn-paper { background: var(--color-paper); color: var(--color-forest); }
+  .btn-sm { min-height: 2.75rem; padding-inline: 1rem; font-size: var(--text-small); }
+  .btn-block { width: 100%; }
+  .chip { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; padding-inline: 1rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-line); font-weight: 500; font-size: var(--text-small); white-space: nowrap; }
+  .surface-forest .chip { border-color: var(--color-line-dark); }
+  .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip.is-active { background: var(--color-volt); color: var(--color-forest); border-color: var(--color-volt); }
+  .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--text-small); font-weight: 700; letter-spacing: 0; }
+  .card { border-radius: var(--radius-card); }
+  .link-u { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+}
+
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

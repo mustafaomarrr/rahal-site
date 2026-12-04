@@ -1,0 +1,90 @@
+---
+/** Site footer (static). Live strings per locale; the newsletter form waits for an endpoint (Q25). */
+import { Image } from 'astro:assets'
+import { Logo } from '../ui/Logo'
+import { Icon } from '../ui/Icon'
+import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../../lib/i18n'
+import { ui } from '../../i18n/ui'
+import { CONTACT, SOCIALS, whatsappLink } from '../../lib/site'
+import { liveImage } from '../../lib/images'
+import site from '../../data/site.json'
+
+interface Props {
+  locale: Locale
+  path: string
+}
+const { locale, path } = Astro.props
+const t = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+const iata = liveImage(site.iata)
+const cols = [
+  { title: t.footer.servicesTitle, links: [['/services/flights', t.nav.flights], ['/services/hotels', t.nav.hotels], ['/services/esim', t.nav.esim], ['/services/payments', t.nav.payments]] },
+  { title: t.footer.guidesTitle, links: [['/travel-guide', t.nav.guide], ['/visa', t.nav.visa], ['/blog/offers', t.nav.offers], ['/blog', t.nav.blog]] },
+  { title: t.footer.helpTitle, links: [['/help', t.nav.help], ['/help#contact-us', t.nav.contact], ['/app', t.nav.app]] },
+  { title: t.footer.companyTitle, links: [['/about', t.nav.about], ['/maktab-rahal', t.nav.maktab], ['/careers', t.nav.careers], ['/privacy', t.nav.privacy]] },
+]
+---
+
+<footer class="surface-forest pb-[max(2rem,env(safe-area-inset-bottom))] pt-14">
+  <div class="container-x">
+    <div class="flex flex-col gap-6 border-b border-line-dark pb-10 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-md">
+        <span class="text-volt"><Logo className="h-10 w-24" /></span>
+        <p class="mt-4 text-lead text-soft">{t.footer.tagline}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        {iata && (
+          <span class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-paper px-4 text-small font-bold text-forest">
+            <Image src={iata} alt="" width={44} height={22} class="h-5 w-auto" />
+            {t.footer.iata}
+          </span>
+        )}
+        <span class="inline-flex min-h-12 items-center rounded-pill border border-line-dark px-4 text-small font-medium">{t.footer.partOf}</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-x-6 gap-y-8 py-10 md:grid-cols-4 lg:grid-cols-6">
+      {cols.map((c) => (
+        <nav aria-label={c.title}>
+          <h2 class="text-small font-bold text-volt">{c.title}</h2>
+          <ul class="mt-3 space-y-1">
+            {c.links.map(([href, label]) => (
+              <li><a href={L(href)} class="flex min-h-11 items-center hover:underline hover:underline-offset-4">{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+      <div class="col-span-2">
+        <h2 class="text-small font-bold text-volt">{t.footer.contactTitle}</h2>
+        <ul class="mt-3 space-y-1">
+          <li class="flex min-h-11 items-center gap-2"><Icon name="place" className="size-5 text-volt" />{t.footer.city}</li>
+          <li><a href={CONTACT.phone.href} class="flex min-h-11 items-center gap-2"><Icon name="phone" className="size-5 text-volt" /><bdi dir="ltr">{CONTACT.phone.label}</bdi></a></li>
+          <li><a href={CONTACT.email.href} class="flex min-h-11 items-center gap-2"><Icon name="mail" className="size-5 text-volt" /><bdi dir="ltr">{CONTACT.email.label}</bdi></a></li>
+          <li><a href={whatsappLink()} class="flex min-h-11 items-center gap-2" rel="noopener" target="_blank"><Icon name="chat" className="size-5 text-volt" /><bdi dir="ltr">WhatsApp</bdi></a></li>
+        </ul>
+        <ul class="mt-4 flex gap-2">
+          {SOCIALS.map((s) => (
+            <li>
+              <a href={s.href} aria-label={s.label} rel="noopener" target="_blank" class="grid size-12 place-items-center rounded-full border border-line-dark hover:bg-volt hover:text-forest">
+                <Icon name={s.id} className="size-5" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4 border-t border-line-dark pt-6 md:flex-row md:items-center md:justify-between">
+      <ul class="flex gap-2" aria-label={t.a11y.language}>
+        {LOCALES.map((l) => (
+          <li>
+            <a href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} class:list={['chip', l === locale && 'is-active']} aria-current={l === locale ? 'true' : undefined}>
+              {LOCALE_META[l].label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="text-small text-soft">{t.footer.copyright}</p>
+    </div>
+  </div>
+</footer>

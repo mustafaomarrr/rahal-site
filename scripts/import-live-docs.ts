@@ -11,7 +11,6 @@ import { CACHE, LOCALES, ROOT, ensureDir, listCaptures, slugOf, type Block, type
 
 const KU_LETTERS = /[ڕڵۆێەڤگپچژکی]/
 const AR_ONLY = /[ةىإأؤثذضظ]/
-const LATIN_HEAVY = /[A-Za-z]{3,}/
 
 const md = (s: string) => s.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim()
 
@@ -183,6 +182,7 @@ export async function writeDocs() {
       '|---|---|---|---|',
       ...dsRows,
       '',
+      dsNotes,
     ].join('\n'),
   )
 

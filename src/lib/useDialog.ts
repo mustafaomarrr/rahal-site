@@ -9,7 +9,9 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input,select,textarea,[tabinde
  */
 export function useDialog(open: boolean, ref: RefObject<HTMLElement | null>, onClose: () => void) {
   const close = useRef(onClose)
-  close.current = onClose
+  useEffect(() => {
+    close.current = onClose
+  })
 
   useEffect(() => {
     if (!open) return

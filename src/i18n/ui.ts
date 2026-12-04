@@ -1,0 +1,183 @@
+/**
+ * Global UI copy (header, footer, handoff sheet, planner, shared controls).
+ * Sources, marked per group:
+ *   LIVE        = verbatim from live rahal.net in that locale (docs/inventory)
+ *   BRIEF       = Arabic wording given by the team in the V2 brief
+ *   NEW MICROCOPY – review = written for V2 (English by us; Kurdish = draft, see QUESTIONS Q20)
+ * Missing en/ku keys fall back to Arabic (lib/i18n.ts → docs/i18n-missing.md).
+ */
+import type { Localized } from '../lib/i18n'
+
+export type UiCopy = typeof ar
+
+const ar = {
+  brand: 'رحّال',
+  // LIVE
+  a11y: { skip: 'تخطَّ إلى المحتوى', home: 'رحّال، الصفحة الرئيسية', menuOpen: 'فتح القائمة', close: 'إغلاق', language: 'اللغة' },
+  // LIVE (home, about, services, blog, guide, careers, contact) + NEW MICROCOPY (offers, help, app, payments)
+  nav: {
+    home: 'الرئيسية', about: 'من نحن', services: 'خدماتنا', offers: 'العروض', guide: 'دليل السفر', blog: 'مدونة رحّال',
+    help: 'المساعدة', app: 'التطبيق', contact: 'تواصل معنا', careers: 'الوظائف', maktab: 'مكتب رحّال', privacy: 'سياسة الخصوصية',
+    flights: 'حجز تذاكر الطيران', hotels: 'حجز فنادق', esim: 'رحّال eSIM', payments: 'الدفع والأقساط', visa: 'متطلبات الدخول',
+    servicesBlurb: 'رحلتك لا تبدأ في المطار. تبدأ حين تقرر أن تذهب.',
+  },
+  // LIVE footer
+  footer: {
+    tagline: 'رحّال بوابتك لتجارب سفر استثنائية من العراق الى العالم',
+    newsletterTitle: 'النشرة الإخبارية', newsletterBody: 'اشترك للحصول على عروض حصرية وتحديثات السفر.', newsletterCta: 'اشتراك',
+    quickLinks: 'روابط سريعة', servicesTitle: 'خدماتنا', contactTitle: 'تواصل معنا', city: 'بغداد',
+    copyright: '© 2026 رحّال للسياحة والسفر، جميع الحقوق محفوظة. جزء من منظومة SuperQi.',
+    iata: 'وكيل معتمد من IATA', partOf: 'جزء من منظومة SuperQi',
+    guidesTitle: 'دليل السفر', companyTitle: 'الشركة', helpTitle: 'المساعدة',
+  },
+  // Handoff sheet: BRIEF (steps, no SuperQi, QR line is LIVE), NEW MICROCOPY for the rest
+  handoff: {
+    title: 'كمّل برحّال داخل سوبركي',
+    prepared: 'اللي جهّزته',
+    nextTitle: 'شنو يصير بعدين',
+    steps: ['يفتح SuperQi', 'تدخل رحّال', 'تكمل الحجز'],
+    openNote: 'راح نفتحلك رحّال، كمّل من هناك',
+    cta: 'افتح رحّال بالتطبيق',
+    noApp: 'ما عندك SuperQi؟',
+    noAppBody: 'نزّل تطبيق سوبركي من المتجر، وبعدها ادخل على رحّال.',
+    appStore: 'App Store',
+    playStore: 'Google Play',
+    downloadOn: 'التحميل من',
+    getItOn: 'احصل عليه من',
+    qrTitle: 'امسح الرمز بكاميرا تلفونك',
+    qrBody: 'ينفتح التطبيق أو المتجر مباشرة',
+    codeLabel: 'كود الخصم',
+    codeNote: 'استخدم الكود بخانة الرمز الترويجي وقت الدفع.',
+    illustrative: 'واجهة توضيحية',
+  },
+  // Trip Planner: BRIEF (title, tabs, phone question, CTA, saved trip, note) + NEW MICROCOPY
+  planner: {
+    title: 'خطّط رحلتك',
+    tabs: { flights: 'طيران', hotels: 'فنادق', esim: 'eSIM' },
+    from: 'من وين', to: 'لوين', swap: 'بدّل الاتجاه',
+    tripType: { round: 'ذهاب وعودة', oneway: 'ذهاب فقط' },
+    depart: 'الذهاب', ret: 'العودة', dates: 'التواريخ', datesPick: 'اختار التاريخ',
+    passengers: 'المسافرين', adults: 'بالغين', adultsHint: '12 سنة وأكثر', children: 'أطفال', childrenHint: 'من 2 إلى 11', infants: 'رضّع', infantsHint: 'أقل من سنتين',
+    city: 'المدينة', checkIn: 'الدخول', checkOut: 'الخروج', guests: 'النزلاء', rooms: 'الغرف', nights: 'ليالي', night: 'ليلة',
+    country: 'البلد', days: 'مدة السفرة', dayUnit: 'يوم', phoneCheck: 'هل تلفونك يدعم eSIM؟',
+    searchPlaceholder: 'ابحث عن مدينة أو بلد', noResults: 'ما لگينا هالمكان. جرّب اسم مدينة ثانية.', popular: 'وجهات مشهورة',
+    cta: 'كمّل الحجز بالتطبيق', prepare: 'جهّز رحلتك', missing: 'كمّل هالخانات حتى نجهّز بطاقتك',
+    saved: 'رحلتك اللي خططتها', clear: 'امسح', edit: 'عدّل',
+    done: 'تم', confirm: 'تأكيد', cancel: 'إلغاء', clearDates: 'امسح التواريخ',
+    tripCard: 'بطاقة رحلتك', boarding: 'بطاقة صعود', passengerCount: 'مسافر',
+    pricesInApp: 'الأسعار المحدثة داخل التطبيق',
+    originNote: 'حسب توفر الرحلات بالتطبيق',
+    minus: 'نقّص', plus: 'زيد',
+  },
+  // NEW MICROCOPY (shared controls) + BRIEF (learn more, start in app, use in app, available in app)
+  common: {
+    learnMore: 'اعرف أكثر', startInApp: 'ابدأ بالتطبيق', availableInApp: 'متوفر داخل التطبيق', downloadApp: 'حمل التطبيق',
+    copy: 'انسخ الكود', copied: 'تم النسخ ✓', copiedLong: 'تم نسخ الكود ✓', useInApp: 'استخدمه بالتطبيق',
+    search: 'ابحث', showAll: 'شوف الكل', showLess: 'أقل', listView: 'قائمة', mapView: 'خريطة', readGuide: 'اقرأ الدليل', planTrip: 'خطّط رحلة',
+    readMore: 'اقرأ المقال', backToTop: 'للأعلى', loading: 'جارٍ التحميل…', retry: 'جرّب مرة ثانية',
+    arabicOnly: 'هذا المحتوى متوفر بالعربية حالياً.', updated: 'آخر تحديث', source: 'المصدر', minutes: 'دقائق قراءة',
+    active: 'فعّال', ended: 'منتهي', all: 'الكل',
+    prev: 'السابق', next: 'التالي', of: 'من',
+  },
+}
+
+const en: Localized<UiCopy>['en'] = {
+  brand: 'Rahal',
+  a11y: { skip: 'Skip to content', home: 'Rahal, home page', menuOpen: 'Open menu', close: 'Close', language: 'Language' },
+  nav: {
+    home: 'Home', about: 'About Us', services: 'Services', offers: 'Offers', guide: 'Travel Guide', blog: 'Blog',
+    help: 'Help', app: 'App', contact: 'Contact Us', careers: 'Careers', maktab: 'Maktab Rahal', privacy: 'Privacy Policy',
+    flights: 'Flights', hotels: 'Hotels', esim: 'Rahal eSIM', payments: 'Payments & installments', visa: 'Entry requirements',
+    servicesBlurb: "Your trip doesn't start at the airport. It starts when you decide to go.",
+  },
+  footer: {
+    tagline: 'Rahal is your gateway to exceptional travel experiences from Iraq to the world.',
+    newsletterTitle: 'Our Newsletter', newsletterBody: 'Subscribe to get exclusive deals and travel updates delivered to your inbox.', newsletterCta: 'Subscribe',
+    quickLinks: 'Quick Links', servicesTitle: 'Our Services', contactTitle: 'Contact Us', city: 'Baghdad',
+    copyright: '© 2026 Rahal Tourism & Travel - All rights reserved. Part of the SuperQi ecosystem.',
+    iata: 'IATA accredited agent', partOf: 'Part of the SuperQi ecosystem',
+    guidesTitle: 'Travel Guide', companyTitle: 'Company', helpTitle: 'Help',
+  },
+  handoff: {
+    title: 'Continue with Rahal inside SuperQi', prepared: 'What you prepared', nextTitle: 'What happens next',
+    steps: ['SuperQi opens', 'You enter Rahal', 'You finish booking'],
+    openNote: "We'll open Rahal for you. Continue from there.", cta: 'Open Rahal in the app',
+    noApp: "Don't have SuperQi?", noAppBody: 'Download the SuperQi app from your store, then open Rahal inside it.',
+    appStore: 'App Store', playStore: 'Google Play', downloadOn: 'Download on the', getItOn: 'GET IT ON',
+    qrTitle: "Scan the code with your phone's camera", qrBody: 'The app or the store opens straight away',
+    codeLabel: 'Promo code', codeNote: 'Enter the code in the promo-code field at checkout.', illustrative: 'Illustrative interface',
+  },
+  planner: {
+    title: 'Plan your trip', tabs: { flights: 'Flights', hotels: 'Hotels', esim: 'eSIM' },
+    from: 'From', to: 'To', swap: 'Swap direction', tripType: { round: 'Round trip', oneway: 'One way' },
+    depart: 'Departure', ret: 'Return', dates: 'Dates', datesPick: 'Choose dates',
+    passengers: 'Travellers', adults: 'Adults', adultsHint: '12 years and over', children: 'Children', childrenHint: 'Ages 2–11', infants: 'Infants', infantsHint: 'Under 2',
+    city: 'City', checkIn: 'Check-in', checkOut: 'Check-out', guests: 'Guests', rooms: 'Rooms', nights: 'nights', night: 'night',
+    country: 'Country', days: 'Trip length', dayUnit: 'days', phoneCheck: 'Does your phone support eSIM?',
+    searchPlaceholder: 'Search a city or country', noResults: "We couldn't find that place. Try another city.", popular: 'Popular destinations',
+    cta: 'Continue booking in the app', prepare: 'Prepare your trip', missing: 'Fill these in to prepare your card',
+    saved: 'The trip you planned', clear: 'Clear', edit: 'Edit',
+    done: 'Done', confirm: 'Confirm', cancel: 'Cancel', clearDates: 'Clear dates',
+    tripCard: 'Your trip card', boarding: 'Boarding pass', passengerCount: 'travellers',
+    pricesInApp: 'Up-to-date prices are in the app', originNote: 'Subject to flights available in the app', minus: 'Decrease', plus: 'Increase',
+  },
+  common: {
+    learnMore: 'Learn more', startInApp: 'Start in the app', availableInApp: 'Available in the app', downloadApp: 'Get the app',
+    copy: 'Copy code', copied: 'Copied ✓', copiedLong: 'Code copied ✓', useInApp: 'Use it in the app',
+    search: 'Search', showAll: 'See all', showLess: 'Less', listView: 'List', mapView: 'Map', readGuide: 'Read the guide', planTrip: 'Plan a trip',
+    readMore: 'Read the article', backToTop: 'Back to top', loading: 'Loading…', retry: 'Try again',
+    arabicOnly: 'This content is currently available in Arabic.', updated: 'Last updated', source: 'Source', minutes: 'min read',
+    active: 'Active', ended: 'Ended', all: 'All', prev: 'Previous', next: 'Next', of: 'of',
+  },
+}
+
+/** Kurdish: LIVE strings where the live /ku site has them; the rest are drafts for review (Q20). */
+const ku: Localized<UiCopy>['ku'] = {
+  brand: 'رەحال',
+  a11y: { skip: 'بازدان بۆ ناوەڕۆک', home: 'رحّال، لاپەڕەی سەرەکی', menuOpen: 'کردنەوەی لیست', close: 'داخستن', language: 'زمان' },
+  nav: {
+    home: 'سەرەتا', about: 'دەربارەمان', services: 'خزمەتگوزارییەکان', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', blog: 'بلۆگی رەحال',
+    help: 'یارمەتی', app: 'ئەپ', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی رەحال', privacy: 'سیاسەتی تایبەتمەندی',
+    flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'رەحال eSIM', payments: 'پارەدان و قیست', visa: 'مەرجەکانی چوونەژوورەوە',
+  },
+  footer: {
+    tagline: 'رەحال دەروازەکەتە بۆ ئەزموونی گەشتی نایاب لە عێراقەوە بۆ جیهان',
+    newsletterTitle: 'نامەی هەواڵ', newsletterBody: 'بەشداری بکە بۆ وەرگرتنی ئۆفەری تایبەت و نوێکارییەکانی گەشت.', newsletterCta: 'بەشداری بکە',
+    quickLinks: 'بەستەرە خێراکان', servicesTitle: 'خزمەتگوزارییەکانمان', contactTitle: 'پەیوەندیمان پێوە بکە', city: 'بەغدا',
+    copyright: '© 2026 رەحال بۆ گەشت و گوزار، هەموو مافەکان پارێزراون. بەشێکە لە سیستەمی SuperQi.',
+    partOf: 'بەشێکە لە سیستەمی SuperQi', guidesTitle: 'ڕێبەری گەشت', companyTitle: 'کۆمپانیا', helpTitle: 'یارمەتی',
+  },
+  handoff: {
+    title: 'لە ناو SuperQi بەردەوام بە لەگەڵ رەحال', prepared: 'ئەوەی ئامادەت کرد', nextTitle: 'دواتر چی ڕوودەدات',
+    steps: ['SuperQi دەکرێتەوە', 'دەچیتە ناو رەحال', 'حجزەکە تەواو دەکەیت'],
+    openNote: 'رەحالت بۆ دەکەینەوە، لەوێ بەردەوام بە', cta: 'رەحال لە ئەپەکە بکەرەوە',
+    noApp: 'SuperQi ـت نییە؟', noAppBody: 'ئەپی SuperQi لە ستۆر دابەزێنە، پاشان بچۆ ناو رەحال.',
+    downloadOn: 'دایبەزێنە لەسەر', getItOn: 'وەریبگرە لەسەر',
+    qrTitle: 'کۆدەکە بە کامێرای مۆبایلەکەت سکان بکە', qrBody: 'ئەپەکە یان ستۆرەکە ڕاستەوخۆ دەکرێتەوە',
+    codeLabel: 'کۆدی داشکاندن', codeNote: 'کۆدەکە لە کاتی پارەداندا لە خانەی کۆدی بەرزکردنەوە بنووسە.', illustrative: 'ڕووکاری ڕوونکەرەوە',
+  },
+  planner: {
+    title: 'گەشتەکەت پلان بکە', tabs: { flights: 'فڕین', hotels: 'هوتێل', esim: 'eSIM' },
+    from: 'لە کوێوە', to: 'بۆ کوێ', swap: 'ئاراستە بگۆڕە', tripType: { round: 'چوون و گەڕانەوە', oneway: 'تەنها چوون' },
+    depart: 'چوون', ret: 'گەڕانەوە', dates: 'بەروارەکان', datesPick: 'بەروار هەڵبژێرە',
+    passengers: 'گەشتیاران', adults: 'گەورە', adultsHint: '12 ساڵ و زیاتر', children: 'منداڵ', childrenHint: '2 تا 11 ساڵ', infants: 'کۆرپە', infantsHint: 'کەمتر لە 2 ساڵ',
+    city: 'شار', checkIn: 'چوونەژوورەوە', checkOut: 'دەرچوون', guests: 'میوانەکان', rooms: 'ژوورەکان', nights: 'شەو', night: 'شەو',
+    country: 'وڵات', days: 'ماوەی گەشت', dayUnit: 'ڕۆژ', phoneCheck: 'ئایا مۆبایلەکەت پشتگیری eSIM دەکات؟',
+    searchPlaceholder: 'بەدوای شار یان وڵاتێکدا بگەڕێ', noResults: 'ئەو شوێنەمان نەدۆزییەوە. شارێکی تر تاقی بکەرەوە.', popular: 'شوێنە بەناوبانگەکان',
+    cta: 'حجزەکە لە ئەپەکە تەواو بکە', prepare: 'گەشتەکەت ئامادە بکە', missing: 'ئەم خانانە پڕ بکەرەوە بۆ ئامادەکردنی کارتەکەت',
+    saved: 'ئەو گەشتەی پلانت کرد', clear: 'سڕینەوە', edit: 'دەستکاری',
+    done: 'تەواو', confirm: 'دڵنیاکردنەوە', cancel: 'هەڵوەشاندنەوە', clearDates: 'بەروارەکان بسڕەوە',
+    tripCard: 'کارتی گەشتەکەت', boarding: 'کارتی سواربوون', passengerCount: 'گەشتیار',
+    pricesInApp: 'نرخە نوێکان لە ناو ئەپەکەدان', originNote: 'بەپێی فڕینە بەردەستەکان لە ئەپەکە', minus: 'کەمکردنەوە', plus: 'زیادکردن',
+  },
+  common: {
+    learnMore: 'زیاتر بزانە', startInApp: 'لە ئەپەکە دەست پێبکە', availableInApp: 'لە ناو ئەپەکە بەردەستە', downloadApp: 'ئەپەکە دابەزێنە',
+    copy: 'کۆدەکە کۆپی بکە', copied: 'کۆپی کرا ✓', copiedLong: 'کۆدەکە کۆپی کرا ✓', useInApp: 'لە ئەپەکە بەکاری بهێنە',
+    search: 'گەڕان', showAll: 'هەمووی ببینە', showLess: 'کەمتر', listView: 'لیست', mapView: 'نەخشە', readGuide: 'ڕێبەرەکە بخوێنەوە', planTrip: 'گەشتێک پلان بکە',
+    readMore: 'بابەتەکە بخوێنەوە', backToTop: 'بۆ سەرەوە', loading: 'بارکردن…', retry: 'دووبارە هەوڵ بدەرەوە',
+    arabicOnly: 'ئەم ناوەڕۆکە ئێستا تەنها بە عەرەبی بەردەستە.', updated: 'دوایین نوێکردنەوە', source: 'سەرچاوە', minutes: 'خولەک خوێندنەوە',
+    active: 'چالاک', ended: 'کۆتایی هات', all: 'هەموو', prev: 'پێشوو', next: 'دواتر', of: 'لە',
+  },
+}
+
+export const ui: Localized<UiCopy> = { ar, en, ku }

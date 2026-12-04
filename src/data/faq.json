@@ -1,0 +1,322 @@
+[
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000012",
+  "category": "account",
+  "liveCategory": "support",
+  "q": {
+   "ar": "هل تقدمون تأمين سفر؟",
+   "en": "Do you offer travel insurance?",
+   "ku": "ئایا بیمەی گەشت پێشکەش دەکەن؟"
+  },
+  "a": {
+   "ar": "نعم، يمكن إضافة تأمين سفر شامل عند إتمام أي حجز.",
+   "en": "Yes, comprehensive travel insurance can be added when completing any booking.",
+   "ku": "بەڵێ، دەتوانیت لە کاتی تەواوکردنی هەر حجزێکدا بیمەی گەشتی گشتگیر زیاد بکەیت."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000005",
+  "category": "booking",
+  "liveCategory": "booking",
+  "q": {
+   "ar": "هل يمكنني تعديل حجزي؟",
+   "en": "Can I modify my booking?",
+   "ku": "دەتوانم حجزەکەم بگۆڕم؟"
+  },
+  "a": {
+   "ar": "نعم، وفقاً لسياسة الناقل. التفاصيل متاحة مع كل حجز قبل الدفع.",
+   "en": "Yes, according to the carrier's policy. Details are provided with each booking before payment.",
+   "ku": "بەڵێ، بەپێی سیاسەتی کۆمپانیای فڕۆکەوانییەکە. وردەکارییەکان لەگەڵ هەر حجزێک پێش پارەدان دەبینیت."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000002",
+  "category": "account",
+  "liveCategory": "general",
+  "q": {
+   "ar": "كيف أصبح شريكاً مع رحّال؟",
+   "en": "How do I become a partner with Rahal?",
+   "ku": "چۆن دەبمە هاوبەشی ڕەحال؟"
+  },
+  "a": {
+   "ar": "تواصل معنا عبر نموذج الشراكة وسيتواصل معك فريقنا خلال 48 ساعة.",
+   "en": "Contact us via the partnership form and our team will get back to you within 48 hours.",
+   "ku": "لە ڕێگەی فۆڕمی هاوبەشی پەیوەندیمان پێوە بکە، تیمەکەمان لە ماوەی **48 کاتژمێر**دا وەڵامت دەداتەوە."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000008",
+  "category": "payments",
+  "liveCategory": "payments",
+  "q": {
+   "ar": "هل معلوماتي المالية آمنة؟",
+   "en": "Is my financial info safe?",
+   "ku": "زانیارییە داراییەکانم پارێزراون؟"
+  },
+  "a": {
+   "ar": "نعم. نستخدم بروتوكولات تشفير عالية المستوى وبوابات دفع معتمدة.",
+   "en": "Yes. We use high-level encryption protocols and certified payment gateways.",
+   "ku": "بەڵێ. پرۆتۆکۆڵی کۆدکردنی ئاستی بەرز و دەروازەی پارەدانی بڕوانامەدار بەکاردەهێنین."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000001",
+  "category": "account",
+  "liveCategory": "general",
+  "q": {
+   "ar": "ما هو رحّال؟",
+   "en": "What is Rahal?",
+   "ku": "ڕەحال چییە؟"
+  },
+  "a": {
+   "ar": "منصّة سفر إلكترونية داخل تطبيق سوبركي، توفر خدمات حجز الطيران والفنادق لجميع دول العالم، وبرامج سياحية شاملة لأفضل الوجهات، إضافة إلى شرائح الإنترنت والمكالمات الإلكترونية eSIM- ، مع خدمة دعم متوفرة على مدار 24 ساعة لضمان تجربة حجز آمنة وسهلة.",
+   "en": "Rahal is the first tourism app in Iraq integrated within the SuperQi ecosystem.",
+   "ku": "ڕەحال یەکەم ئەپی گەشتیارییە لە عێراق کە لەناو سیستەمی سوپەرکی یەکخراوە."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000004",
+  "category": "booking",
+  "liveCategory": "booking",
+  "q": {
+   "ar": "كيف أحجز تذكرة؟",
+   "en": "How do I book a ticket?",
+   "ku": "چۆن بلیتێک حجز بکەم؟"
+  },
+  "a": {
+   "ar": "من داخل رخّال بسوبركي، ومن خانة الطيران، اختر وجهتك وتاريخ السفر. قارن الاسعار واتم الدفع مباشرة من داخل التطبيق. تذكرتك ستصل مباشرة في خانة \"حجوزاتي\".",
+   "en": "Choose your destination and travel date, compare prices, and complete payment. The ticket arrives instantly.",
+   "ku": "شوێنی مەبەست و بەرواری گەشتەکەت هەڵبژێرە، نرخەکان بەراورد بکە، و پارەدان تەواو بکە. بلیتەکەت دەستبەجێ دەگات."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000010",
+  "category": "account",
+  "liveCategory": "support",
+  "q": {
+   "ar": "كيف أتواصل مع الدعم؟",
+   "en": "How can I contact support?",
+   "ku": "چۆن دەتوانم پەیوەندی بە پشتیوانییەوە بکەم؟"
+  },
+  "a": {
+   "ar": "فريقنا متاح 24/7 عبر واتساب والتطبيق وأيضاً عبر البريد الإلكتروني. اتصل أو راسلنا على +9647805022222.",
+   "en": "Our team is available 24/7 via WhatsApp, the app, and also via email. Call or message us on +9647805022222.",
+   "ku": "تیمی ئێمە 24 کاتژمێر لە 7 ڕۆژدا لە ڕێگەی واتساپ، ئەپەکە و هەروەها ئیمەیڵ ئامادەی یارمەتیدانە. پەیوەندیمان پێوە بکە یان نامەمان بۆ بنێرە لەسەر +9647805022222."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000007",
+  "category": "payments",
+  "liveCategory": "payments",
+  "q": {
+   "ar": "ما هي طرق الدفع المتاحة؟",
+   "en": "What payment methods are available?",
+   "ku": "چ شێوازەکانی پارەدان بەردەستن؟"
+  },
+  "a": {
+   "ar": "دفع مباشر عن طريق البطاقة او المحفظة في سوبركي، او الدفع بالاقساط لاشخاص الموظفين رواتبهم على مصرف الرافدين.",
+   "en": "Zain Cash, AsiaHawala, Visa / Mastercard, and Cash on Delivery.",
+   "ku": "زەین کاش، ئاسیاحەواڵە، ڤیزا / ماستەرکارد، و پارەدان لە کاتی وەرگرتندا."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000006",
+  "category": "booking",
+  "liveCategory": "booking",
+  "q": {
+   "ar": "ما هي المستندات المطلوبة؟",
+   "en": "What documents are required?",
+   "ku": "کام بەڵگەنامانە پێویستن؟"
+  },
+  "a": {
+   "ar": "تختلف حسب الوجهة. فريق رحّال يرشدك بشأن المستندات الضرورية.",
+   "en": "Varies by destination. The Rahal team guides you regarding necessary documents.",
+   "ku": "بەپێی شوێنی مەبەست جیاوازە. تیمی ڕەحال ڕێنماییت دەکات سەبارەت بە هەموو بەڵگەنامە پێویستەکان."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000011",
+  "category": "account",
+  "liveCategory": "support",
+  "q": {
+   "ar": "ماذا أفعل في حالات الطوارئ؟",
+   "en": "What to do in emergencies?",
+   "ku": "لە دۆخی لەناکاودا چی بکەم؟"
+  },
+  "a": {
+   "ar": "تواصل فوراً مع خط طوارئ رحّال المتاح 24 ساعة. اتصل على +9647805022222.",
+   "en": "Immediately contact Rahal's emergency line, available 24 hours. Call +9647805022222.",
+   "ku": "لە دۆخی لەناکاودا، دەستبەجێ پەیوەندی بە هێڵی فریاکەوتنی ڕەحالەوە بکە، کە 24 کاتژمێر ئامادەی یارمەتیدانە. پەیوەندی بکە بە +9647805022222."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000009",
+  "category": "payments",
+  "liveCategory": "payments",
+  "q": {
+   "ar": "كيف تتم عمليات الاسترداد؟",
+   "en": "How are refunds processed?",
+   "ku": "پارە گەڕاندنەوە چۆن ئەنجام دەدرێت؟"
+  },
+  "a": {
+   "ar": "تتم معالجة الاسترداد خلال 5-10 أيام عمل وفقاً لسياسة الإلغاء المحددة.",
+   "en": "Refunds are processed within 5-10 business days according to the specific cancellation policy.",
+   "ku": "پارە گەڕاندنەوە لە ماوەی 5 تا 10 ڕۆژی کاردا ئەنجام دەدرێت، بەپێی سیاسەتی هەڵوەشاندنەوەی تایبەت."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "bbbbbbbb-0001-0001-0001-000000000003",
+  "category": "account",
+  "liveCategory": "general",
+  "q": {
+   "ar": "ما الذي يميز رحّال؟",
+   "en": "What makes Rahal unique?",
+   "ku": "چی ڕەحال جیاواز دەکاتەوە؟"
+  },
+  "a": {
+   "ar": "رحّال مصمم خصيصاً للمسافر العراقي — يدعم المدفوعات المحلية ويتكامل مع SuperQi.",
+   "en": "Rahal is designed specifically for the Iraqi traveler — supporting local payments and integrating with SuperQi.",
+   "ku": "ڕەحال تایبەت بۆ گەشتیاری عێراقی دیزاین کراوە، پشتگیری لە پارەدانە ناوخۆییەکان دەکات و لەگەڵ سوپەرکی یەکخراوە."
+  },
+  "source": "api:/api/faqs"
+ },
+ {
+  "id": "what-is-rahal-esim-0",
+  "category": "esim",
+  "liveCategory": "post",
+  "q": {
+   "ar": "لازم أطلع شريحتي الأصلية حتى أستخدم eSIM؟",
+   "en": "Do I have to remove my normal SIM to use an eSIM?",
+   "ku": "دەبێت سیمکارتە ئاساییەکەم دەربهێنم بۆ بەکارهێنانی eSIM؟"
+  },
+  "a": {
+   "ar": "لا. الشريحة الإلكترونية تشتغل جنباً إلى جنب مع شريحتك الحالية، وتبقى شريحتك الأصلية بمكانها.",
+   "en": "No. The eSIM runs alongside the SIM you already have, and your physical card stays in the phone.",
+   "ku": "نەخێر. eSIM ەکە لەتەنیشت ئەو سیمکارتەی هەتە کار دەکات، و کارتە ڕاستەقینەکەت لە مۆبایلەکەدا دەمێنێتەوە."
+  },
+  "source": "post:/blog/what-is-rahal-esim"
+ },
+ {
+  "id": "what-is-rahal-esim-1",
+  "category": "esim",
+  "liveCategory": "post",
+  "q": {
+   "ar": "شلون أشتري شريحة رحّال eSIM؟",
+   "en": "How do I buy a Rahal eSIM?",
+   "ku": "چۆن eSIM ی ڕەحاڵ بکڕم؟"
+  },
+  "a": {
+   "ar": "من داخل تطبيق سوبر كي بضغطة زر. تختار الباقة المناسبة لوجهتك وتدفع بالدينار العراقي.",
+   "en": "Inside the SuperQi app in one tap. Pick the bundle that suits your destination and pay in Iraqi dinars.",
+   "ku": "لە ناو ئەپی سوپەرکیو بە یەک کرتە. ئەو پاکێجە هەڵبژێرە کە لەگەڵ شوێنەکەت دەگونجێت و بە دیناری عێراقی پارەی بدە."
+  },
+  "source": "post:/blog/what-is-rahal-esim"
+ },
+ {
+  "id": "what-is-rahal-esim-2",
+  "category": "esim",
+  "liveCategory": "post",
+  "q": {
+   "ar": "شوكت أقدر أفعّل الشريحة؟",
+   "en": "When can I activate the eSIM?",
+   "ku": "کەی دەتوانم eSIM ەکە چالاک بکەم؟"
+  },
+  "a": {
+   "ar": "أول ما تهبط طيارتك وتوصل المطار، تقدر تفعّلها وتنربط بالإنترنت فوراً.",
+   "en": "As soon as your plane lands. You can switch it on at the airport and be online straight away.",
+   "ku": "هەر کە فڕۆکەکەت دادەبەزێت. دەتوانیت لە فڕۆکەخانە چالاکی بکەیت و ڕاستەوخۆ سەرهێڵ بیت."
+  },
+  "source": "post:/blog/what-is-rahal-esim"
+ },
+ {
+  "id": "what-is-rahal-esim-3",
+  "category": "esim",
+  "liveCategory": "post",
+  "q": {
+   "ar": "الباقات بيها مكالمات لو إنترنت بس؟",
+   "en": "Do the bundles include calls, or only data?",
+   "ku": "پاکێجەکان پەیوەندییان تێدایە یان تەنها داتا؟"
+  },
+  "a": {
+   "ar": "بكثير من الباقات أكو خدمة اتصال ورسائل مو بس إنترنت، حتى تبقى متواصل مع أهلك.",
+   "en": "Many bundles include calls and messaging as well as data, so you stay reachable for family.",
+   "ku": "زۆرێک لە پاکێجەکان پەیوەندی و نامەشیان تێدایە جگە لە داتا، بۆ ئەوەی بۆ خێزانەکەت بەردەست بیت."
+  },
+  "source": "post:/blog/what-is-rahal-esim"
+ },
+ {
+  "id": "summer-shakar-latin-america-rahal-ambassador-0",
+  "category": "travel",
+  "liveCategory": "post",
+  "q": {
+   "ar": "شنو كود خصم سمر شاكر بتطبيق رحّال؟",
+   "en": "What is Summer Shakar's Rahal discount code?",
+   "ku": "کۆدی داشکاندنی سەمەر شاکر لە ڕەحاڵ چییە؟"
+  },
+  "a": {
+   "ar": "الكود هو SUMMER35، ينطي خصم 25% بحد أقصى 35 ألف دينار على الطيران والفنادق، لأول استخدام داخل رحّال.",
+   "en": "The code is SUMMER35. It gives 25% off flights and hotels, capped at 35,000 IQD, on your first booking inside Rahal.",
+   "ku": "کۆدەکە SUMMER35ە. 25% داشکاندن لەسەر فڕین و هوتێل دەدات، تا سنووری 35 هەزار دینار، بۆ یەکەم حجزت لە ناو ڕەحاڵ."
+  },
+  "source": "post:/blog/summer-shakar-latin-america-rahal-ambassador"
+ },
+ {
+  "id": "summer-shakar-latin-america-rahal-ambassador-1",
+  "category": "travel",
+  "liveCategory": "post",
+  "q": {
+   "ar": "شلون أقدم على فيزا كولومبيا من العراق؟",
+   "en": "How do I apply for a Colombia visa from Iraq?",
+   "ku": "چۆن داوای ڤیزای کۆلۆمبیا لە عێراقەوە بکەم؟"
+  },
+  "a": {
+   "ar": "التقديم أونلاين وتصدر خلال أسبوع إلى 10 أيام. تحتاج تذاكر ذهاب وعودة، صور جواز عن سفرات سنتين، حجز فندق، كشف حساب، وخطاب تفرغ من العمل.",
+   "en": "You apply online and it is issued within a week to 10 days. You need return tickets, passport pages covering the last 2 years of travel, a hotel booking, a bank statement and a letter of leave from work.",
+   "ku": "داواکارییەکە ئۆنلاینە و لە ماوەی هەفتەیەک تا 10 ڕۆژ دەردەچێت. پێویستت بە بلیتی چوون و گەڕانەوە، لاپەڕەکانی پاسپۆرت بۆ 2 ساڵی ڕابردوو، حجزی هوتێل، دەرچوونی هەژمار، و نامەی مۆڵەتی کار هەیە."
+  },
+  "source": "post:/blog/summer-shakar-latin-america-rahal-ambassador"
+ },
+ {
+  "id": "summer-shakar-latin-america-rahal-ambassador-2",
+  "category": "travel",
+  "liveCategory": "post",
+  "q": {
+   "ar": "فيزا البيرو تنطى من العراق؟",
+   "en": "Can I get a Peru visa from Iraq?",
+   "ku": "دەتوانم ڤیزای پیرۆ لە عێراقەوە وەربگرم؟"
+  },
+  "a": {
+   "ar": "مو من العراق مباشرة. المقيمين بالعراق يقدمون عبر السفارة البيروفية بمصر، والمغتربين يقدمون من بلد إقامتهم.",
+   "en": "Not directly from Iraq. Residents of Iraq apply through the Peruvian embassy in Egypt, and expatriates apply from their country of residence.",
+   "ku": "ڕاستەوخۆ لە عێراقەوە نا. نیشتەجێبووانی عێراق لە ڕێگەی باڵیۆزخانەی پیرۆ لە میسر داوا دەکەن، و دەرەوەنشینەکان لە وڵاتی نیشتەجێبوونیانەوە."
+  },
+  "source": "post:/blog/summer-shakar-latin-america-rahal-ambassador"
+ },
+ {
+  "id": "summer-shakar-latin-america-rahal-ambassador-3",
+  "category": "travel",
+  "liveCategory": "post",
+  "q": {
+   "ar": "ليش ممكن يمنعوني من الطيارة للسلفادور؟",
+   "en": "Why might I be refused boarding to El Salvador?",
+   "ku": "بۆچی لەوانەیە ڕێگەم پێنەدرێت بۆ ئێلسالڤادۆر سەربکەوم؟"
+  },
+  "a": {
+   "ar": "لأن السلفادور تشترط تذاكر ذهاب وعودة حقيقية ومدفوعة. إذا تذكرتك وهمية، ممكن يمنعوك من صعود الطائرة.",
+   "en": "El Salvador requires real, paid return tickets. If yours is a dummy ticket you may be refused boarding.",
+   "ku": "ئێلسالڤادۆر داوای بلیتی چوون و گەڕانەوەی ڕاستەقینە و پارەدراو دەکات. ئەگەر بلیتەکەت فێڵ بێت لەوانەیە ڕێگەت پێنەدرێت سەربکەویت."
+  },
+  "source": "post:/blog/summer-shakar-latin-america-rahal-ambassador"
+ }
+]

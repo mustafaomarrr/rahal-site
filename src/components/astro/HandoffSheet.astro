@@ -1,0 +1,118 @@
+---
+/**
+ * The one core path (V2 §5.8): a single handoff sheet per page, static markup + a small vanilla
+ * controller (src/scripts/handoff.ts). No React, so content pages stay light (V2-18).
+ * Mobile: bottom sheet. Desktop: centred panel + QR code of the exact link.
+ * Opened by <a data-handoff …>, by raw app links inside content, or by the "rahal:handoff" event.
+ */
+import { pick, type Locale } from '../../lib/i18n'
+import { ui } from '../../i18n/ui'
+import { Icon } from '../ui/Icon'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = pick(ui, locale, 'ui')
+const h = t.handoff
+---
+
+<dialog id="handoff" class="handoff-sheet m-0 p-0 text-forest" aria-labelledby="handoff-title" data-copy={t.common.copy} data-copied={t.common.copied}>
+  <div class="handoff-panel flex max-h-[88dvh] flex-col bg-paper">
+    <div class="shrink-0 touch-none px-5 pb-3" data-handoff-grab>
+      <div class="flex h-6 items-center justify-center lg:hidden" aria-hidden="true"><span class="h-1.5 w-10 rounded-pill bg-line"></span></div>
+      <div class="flex items-start justify-between gap-3">
+        <h2 id="handoff-title" class="text-h2 font-bold">{h.title}</h2>
+        <button type="button" data-handoff-close class="-me-2 grid size-12 shrink-0 place-items-center rounded-pill" aria-label={t.a11y.close}>
+          <Icon name="close" />
+        </button>
+      </div>
+    </div>
+
+    <div class="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-5">
+      <section id="handoff-summary" aria-label={h.prepared} hidden>
+        <p class="mb-2 text-small font-bold text-soft">{h.prepared}</p>
+        <div data-slot></div>
+      </section>
+
+      <section aria-labelledby="handoff-next">
+        <h3 id="handoff-next" class="text-small font-bold text-soft">{h.nextTitle}</h3>
+        <ol class="handoff-steps mt-3 grid grid-cols-3 gap-2">
+          {h.steps.map((s, i) => (
+            <li class="flex flex-col items-center gap-2 rounded-chip bg-mint px-2 py-3 text-center">
+              <span class="grid size-8 place-items-center rounded-full bg-forest text-small font-bold text-volt tabular">{i + 1}</span>
+              <span class="text-small font-medium leading-snug">{s}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-3 text-small text-soft">{h.openNote}</p>
+      </section>
+
+      <section id="handoff-qr" class="hidden items-center gap-4 rounded-card border-2 border-forest p-4">
+        <div class="grid size-36 shrink-0 place-items-center rounded-card border-2 border-forest bg-paper p-2" role="img" aria-label={h.qrTitle}>
+          <div data-qr class="skeleton size-full [&>svg]:size-full"></div>
+        </div>
+        <div>
+          <p class="font-bold">{h.qrTitle}</p>
+          <p class="mt-1 text-small text-soft">{h.qrBody}</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="shrink-0 border-t border-line px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
+      <a id="handoff-cta" href="#" data-handoff-direct="true" class="btn btn-primary btn-block text-lead font-bold">
+        {h.cta}
+        <Icon name="arrowForward" className="size-5" />
+      </a>
+      <details class="handoff-noapp mt-2">
+        <summary class="btn btn-block underline underline-offset-4">{h.noApp}</summary>
+        <p class="pb-2 pt-1 text-small text-soft">{h.noAppBody}</p>
+        <div class="grid grid-cols-2 gap-2 pb-1">
+          <a id="handoff-appstore" href="#" data-handoff-direct="true" class="btn btn-forest btn-sm" rel="noopener">
+            <span class="text-start leading-tight"><span class="block text-micro opacity-80">{h.downloadOn}</span><bdi dir="ltr" class="block font-bold">App Store</bdi></span>
+          </a>
+          <a id="handoff-playstore" href="#" data-handoff-direct="true" class="btn btn-forest btn-sm" rel="noopener">
+            <span class="text-start leading-tight"><span class="block text-micro opacity-80">{h.getItOn}</span><bdi dir="ltr" class="block font-bold">Google Play</bdi></span>
+          </a>
+        </div>
+      </details>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  .handoff-sheet { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 40rem; margin-inline: auto; background: transparent; border: 0; overflow: visible; }
+  .handoff-sheet::backdrop { background: color-mix(in srgb, var(--color-forest) 55%, transparent); }
+  .handoff-panel { border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
+  .handoff-sheet[open] .handoff-panel { animation: sheet-in 0.46s cubic-bezier(0.22, 1.12, 0.36, 1); }
+  .handoff-sheet[open]::backdrop { animation: fade-in 0.3s ease-out; }
+  .handoff-sheet.is-closing .handoff-panel { animation: sheet-out 0.24s cubic-bezier(0.4, 0, 1, 1) forwards; }
+  .handoff-sheet.is-closing::backdrop { animation: fade-out 0.24s ease-in forwards; }
+  .handoff-sheet[open] .handoff-steps > li { animation: step-in 0.4s var(--ease-out-rahal) both; }
+  .handoff-sheet[open] .handoff-steps > li:nth-child(2) { animation-delay: 0.07s; }
+  .handoff-sheet[open] .handoff-steps > li:nth-child(3) { animation-delay: 0.14s; }
+  .handoff-noapp > summary::-webkit-details-marker { display: none; }
+  @media (min-width: 64rem) {
+    .handoff-sheet { inset: 0; margin: auto; height: fit-content; max-width: 34rem; }
+    .handoff-panel { border-radius: var(--radius-block); }
+    .handoff-sheet[open] .handoff-panel { animation-name: panel-in; }
+    .handoff-sheet.is-closing .handoff-panel { animation-name: panel-out; }
+  }
+  @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes sheet-out { to { transform: translateY(100%); } }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @keyframes panel-out { to { opacity: 0; transform: translateY(16px); } }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes step-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes stub-tear { to { transform: rotate(-9deg) translate(6px, 12px); opacity: 0; } }
+  .is-torn .ticket-stub { animation: stub-tear 0.3s var(--ease-out-rahal) forwards; transform-origin: top center; }
+  @media (prefers-reduced-motion: reduce) {
+    .handoff-sheet[open] .handoff-panel, .handoff-sheet.is-closing .handoff-panel { animation-name: fade-in; }
+    .handoff-sheet.is-closing .handoff-panel { animation-name: fade-out; }
+  }
+</style>
+
+<script>
+  import '../../scripts/handoff'
+</script>

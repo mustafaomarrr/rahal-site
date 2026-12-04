@@ -294,7 +294,9 @@ async function crawl() {
                 discovered++
                 enqueue(path, task.locale)
               }
-            } catch {}
+            } catch {
+              /* not a URL we can follow */
+            }
           }
         }
       }

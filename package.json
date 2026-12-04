@@ -1,32 +1,59 @@
 {
   "name": "rahal-site",
   "private": true,
-  "version": "0.1.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
-    "build": "vite build",
-    "preview": "vite preview --host",
-    "typecheck": "tsc --noEmit",
-    "shot": "node scripts/shot.mjs"
+    "dev": "astro dev --host",
+    "build": "astro build",
+    "preview": "astro preview --host",
+    "typecheck": "astro check",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "shot": "node scripts/shot.mjs",
+    "qa": "node scripts/qa.mjs",
+    "import:crawl": "node scripts/import-live.ts crawl",
+    "import:docs": "node scripts/import-live.ts docs",
+    "import:build": "node scripts/import-live.ts build",
+    "map": "node scripts/build-map.ts"
   },
   "dependencies": {
+    "@astrojs/react": "7.1.0",
     "@gsap/react": "^2.1.2",
     "@lottiefiles/dotlottie-react": "^0.22.3",
+    "astro": "7.4.1",
     "gsap": "^3.15.1",
     "lenis": "^1.3.30",
     "motion": "^14.14.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/d3-geo": "^3.1.0",
+    "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@types/topojson-client": "^3.1.5",
+    "d3-geo": "^3.1.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "playwright": "^1.65.2",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "topojson-client": "^3.1.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
+  },
+  "engines": {
+    "node": ">=22.22.0"
   }
 }

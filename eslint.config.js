@@ -1,0 +1,29 @@
+// @ts-check
+import js from '@eslint/js'
+import tseslint from 'typescript-eslint'
+import astro from 'eslint-plugin-astro'
+import reactHooks from 'eslint-plugin-react-hooks'
+
+export default [
+  { ignores: ['dist/**', '.astro/**', 'node_modules/**', '.cache/**', 'shots/**', 'public/**', 'test-results/**', 'playwright-report/**'] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  ...astro.configs.recommended,
+  {
+    files: ['**/*.{ts,tsx}'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+    },
+  },
+  {
+    files: ['scripts/**/*.{ts,mjs}', '*.config.{js,ts,mjs}'],
+    languageOptions: { globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly', fetch: 'readonly', URL: 'readonly', performance: 'readonly' } },
+  },
+  {
+    files: ['scripts/**/*.mjs', 'scripts/**/*.ts'],
+    languageOptions: { globals: { window: 'readonly', document: 'readonly', getComputedStyle: 'readonly', innerHeight: 'readonly', HTMLElement: 'readonly', HTMLImageElement: 'readonly', HTMLIFrameElement: 'readonly', HTMLTableElement: 'readonly', HTMLAnchorElement: 'readonly', HTMLLinkElement: 'readonly', HTMLDetailsElement: 'readonly', NodeFilter: 'readonly', Element: 'readonly' } },
+  },
+]
