@@ -49,7 +49,6 @@ You chose **A** and asked for the good V2 work back. Here is A with the planner 
 ### What I still need
 - **Your photos in `assets/brand/` (Q46).** A wide landscape crop for the hero works at both sizes.
 - **Approvals:** the wording list in Q45, persona names (Q44), offer end dates (Q43), and a sample fare for the installments example (Q42).
-- **Figma sign-in:** run `claude` in a terminal, then `/mcp` → figma → authenticate. After that I move these boards into the Figma file.
 
 ---
 
@@ -59,9 +58,9 @@ You chose **A** and asked for the good V2 work back. Here is A with the planner 
 
 ## Where to look
 
-> **Figma isn't connected yet.** The claude.ai Figma connector needs authorizing (Settings → Connectors → Figma, Q32), and this run couldn't do the OAuth step. Until then, the three Figma pages exist as boards in `design/boards/`. Once it's connected, the next run captures them into the file "Rahal.net Redesign: Design Directions" so you can edit them in Figma.
+> The boards in `design/boards/` are the design source. Review them in the browser; there is no Figma step.
 
-| Figma page | Board (live) | Image |
+| Board | Live | Image |
 |---|---|---|
 | 01 Moodboard | `design/boards/01-moodboard.html` | [01-moodboard-1440.png](boards/01-moodboard-1440.png) |
 | 02 Foundations | `design/boards/02-foundations.html` | [02-foundations-1440.png](boards/02-foundations-1440.png) |
@@ -198,22 +197,21 @@ The detector still reports 0 findings.
 - **A** only makes sense with a proper photo set of real Iraqi travellers.
 
 ## What I need from you
-1. **The direction:** A, B, C, or a mix such as "B + C's app screens" (my recommendation). Edit the boards or the Figma file freely.
-2. **Figma:** authorize the connector (Q32).
-3. **Assets:**
+1. **The direction:** A, B, C, or a mix such as "B + C's app screens" (my recommendation). Send notes on the boards.
+2. **Assets:**
    - fresh app screenshots in `assets/app-screens/` (Q34)
    - the SuperQi / Qi Card logos (Q35)
    - original photos (Q36)
-4. **Copy decisions:**
+3. **Copy decisions:**
    - the H1 split and the hand-off label «افتح رحّال بالتطبيق» vs «افتح رحّال في سوبركي» (Q37)
    - one SuperQi spelling (Q37)
    - the installments eligibility line (Q38)
    - search box or button only (Q40)
-5. **Data:** the real eSIM coverage list and whether Iran is covered (Q33). I already removed Israel from the coverage search; it was a legal risk (DF-13).
+4. **Data:** the real eSIM coverage list and whether Iran is covered (Q33). I already removed Israel from the coverage search; it was a legal risk (DF-13).
 
 All open questions are batched in [../QUESTIONS.md](../QUESTIONS.md) (Q32–Q41 for this phase).
 
 ## Next (brief §7, after your pick)
-1. Design the key pages in Figma in the chosen direction at 390 and 1440: Home, Services hub, eSIM, Flights, Hotels, Payments, Offers, Help, App, the travel guide index and the guide template. Then get your approval again.
+1. Design the key pages as boards in the chosen direction at 390 and 1440: Home, Services hub, eSIM, Flights, Hotels, Payments, Offers, Help, App, the travel guide index and the guide template. Then get your approval again.
 2. Rebuild only the visual layer in code from the approved frames, reusing all the existing logic, data and i18n.
 3. Keep motion minimal and purposeful (Emil's principles): one authored moment per page, fast and consistent.

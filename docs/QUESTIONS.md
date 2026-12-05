@@ -89,8 +89,6 @@ Evidence for each finding is in `docs/content-inventory.md`, `docs/data-sources.
 
 ## E · Design-first reset (2026-12-05)
 
-**Q32 · Figma.** Please authorize the **Figma connector** in claude.ai (Settings → Connectors → Figma). With it, the next run captures the boards into the Figma file "Rahal.net Redesign: Design Directions", where Mustafa can edit them. Until then, the boards are at `design/boards/` and the PNGs at `docs/design/`.
-
 **Q33 · eSIM coverage (P0 follow-up).**
 - What is the real country list from Rahal's eSIM provider, and is **Iran** covered?
 - Until we have the list, the coverage search must not claim specific countries.
@@ -179,3 +177,12 @@ Any other names are fine too; the next run maps them.
 - service captions in the app preview
 
 Note on register: the help and FAQ answers on the live site are in formal Arabic, while the headings are in Iraqi dialect. Pick one register per layer.
+
+## G · Round 3 (2026-12-05)
+
+**Q47 · Support personas.** Please pick one:
+- (a) They are real people. Send their real photos, names and hours, and the support section comes back.
+- (b) They are not real. They stay cut, and the plain WhatsApp rows remain.
+
+**Q48 · Photos.** `assets/brand/` isn't in the project. Please save the photos in `c:\Users\memeo\Downloads\rahal-site\rahal-site\assets\brand\`. Naming them by slot (Q46) makes the boards pick them up automatically.
+

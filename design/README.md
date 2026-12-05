@@ -2,10 +2,10 @@
 
 These are throwaway design boards for the design-first reset (`docs/RAHAL-DESIGN-FIRST-PROMPT.md`).
 - Nothing here ships: they are not part of the Astro build.
-- They stand in for the Figma file "Rahal.net Redesign: Design Directions" until the Figma connector is authorized.
-- The approved direction gets designed in Figma, and only then rebuilt in `src/`.
+- They are the design source: Mustafa reviews them in the browser and sends notes (there is no Figma step).
+- Pages are rebuilt in `src/` only after the boards are approved.
 
-| Board | Figma page it stands in for |
+| Board | What it shows |
 |---|---|
 | `boards/01-moodboard.html` | 01 Moodboard |
 | `boards/02-foundations.html` | 02 Foundations |
@@ -24,6 +24,3 @@ node scripts/render-boards.mjs 01-moodboard.html,02-foundations.html,03-directio
 - **Icons:** Lucide 1.88, ISC licence (`boards/icons/`).
 - **QR code:** a real code for the SuperQi link (`scripts/design-qr.mjs`).
 
-## Into Figma
-1. **With the Figma connector authorized** (claude.ai → Settings → Connectors → Figma): the next run captures these served pages into a new Figma file, "Rahal.net Redesign: Design Directions". Each page becomes a Figma page, and each frame becomes an editable frame at 390 and 1440.
-2. **Without it:** import a page with the html.to.design Figma plugin from `http://127.0.0.1:4400/design/boards/frames/a.html` (set the import width to 390, then 1440), or place the PNGs from `docs/design/directions/`.

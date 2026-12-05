@@ -718,3 +718,54 @@ Mustafa chose **Direction A (quiet photography)** as the base and asked to bring
 - A 768px tablet layout isn't drawn.
 - Persona names wait on the team (Q44).
 - The reviewer suggests remembering the last-used origin for frequent travellers: an engine feature for the build.
+
+## Round 3: the remaining pages in Direction A (2026-12-05)
+
+### DF-25 · A approved; one hand-off at a time
+**Mustafa's review:**
+- A is approved, and merging the chips into the planner tabs is fine.
+- New rule: never two competing CTAs.
+
+**How it works:**
+- `design/boards/js/sticky.js` treats the planner's button and the closing band as primary hand-offs (`data-cta`).
+- The phone sticky bar (`data-sticky`) and the desktop header button (`data-header-cta`) appear only while no primary is at least half on screen.
+- The desktop header is sticky, so its button covers the middle of the page.
+- On phones, dates and travellers share one row again, wrapping rather than clipping, so the planner's button sits inside the first 844px screen.
+
+**Verified** with `scripts/cta-check.mjs`: at most 1 hand-off visible at every scroll position, at 390×844, 360×740, 390×664 and 1440×900.
+
+### DF-26 · Support personas: still cut
+Mustafa's reply contained both options of the template ("real people → bring them back with real photos / not real → keep cut") without choosing one. Until he picks, the plain contact rows stay and no person is shown. If they're real, real photos and names are needed (Q44).
+
+### DF-27 · Two blockers this round, and what was done instead
+**1. Photos.** `assets/brand/` doesn't exist anywhere in the project.
+- I didn't search the rest of Downloads for images: that would be guessing, and it holds unrelated personal files.
+- The photo slots keep their labelled placeholders and pick the photos up automatically once they're saved there.
+- The second critique of A runs once the photos are in, so it judges the real imagery.
+
+**2. Figma.**
+- The `figma@claude-plugins-official` plugin is installed and enabled.
+- Its MCP server was refused with the stored sign-in, and the claude.ai Figma connector isn't connected in this session either.
+- The ten pages are designed as boards first, the same as A. They move into the Figma file together with A once this session can reach Figma.
+
+### DF-28 · How the ten pages are designed
+- **Four designers in parallel:**
+  - Services hub, Payments, Offers
+  - eSIM, App
+  - Flights, Hotels
+  - Help, Travel guide index, Guide template
+- **The same rulebook for all four:**
+  - A's components and tokens only
+  - real content only, with new wording listed for approval
+  - real assets only
+  - one hand-off at a time
+  - the AI-tells list banned
+  - no edits to shared files
+- **Their own checks:** each designer checks its renders at 390 and 1440, runs `cta-check` and the detector, and fixes what they find.
+- **Critique:** isolated reviewers then critique every page, and one fix round follows.
+
+### DF-29 · Figma dropped
+Mustafa: "Skip Figma completely." The boards in `design/boards/` are the design source. He reviews them in the browser and sends notes.
+- **Removed:** the Figma step from PROGRESS, REVIEW and `design/README.md`; Q32 and Q49 from QUESTIONS.md.
+- **Kept as history:** the earlier Figma decisions (DF-06, DF-27).
+- **Plugin:** the Figma plugin stays installed and unused. Uninstalling it is Mustafa's call.
