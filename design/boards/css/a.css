@@ -42,7 +42,10 @@
 .pfield > span { min-width: 0; flex: 1; }
 .pfield .i { color: var(--forest-700); }
 .pfield .lbl { display: block; font-size: 14px; line-height: 20px; color: var(--ink-2); }
-.pfield .val { display: block; font-size: 16px; line-height: 26px; font-weight: 500; }
+.pfield .val { display: block; font-size: 16px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
+.p-fields { display: grid; gap: 12px; }
+.p-fields.three { grid-template-columns: 1fr 1fr; }
+.p-fields.three > :first-child { grid-column: 1 / -1; }
 .pfield .val.ph { color: var(--ink-2); font-weight: 400; }
 .p-row { display: grid; gap: 12px; }
 .p-act { display: grid; gap: 10px; margin-top: 4px; }
@@ -181,6 +184,9 @@
   .p-tabs { grid-template-columns: repeat(3, auto); justify-content: start; gap: 28px; }
   .p-tabs button { padding-inline: 4px; }
   .p-row { grid-template-columns: 1.2fr 1fr; }
+  .p-fields.three { grid-template-columns: 1.4fr 1fr 0.8fr; }
+  .p-fields.three > :first-child { grid-column: auto; }
+  header.hdr { position: sticky; top: 0; z-index: 20; background: var(--white); }
   .p-act { grid-template-columns: auto 1fr; align-items: center; gap: 20px; }
   .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
   .svc li + li { border: 0; }
