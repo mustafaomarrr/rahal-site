@@ -1,0 +1,247 @@
+---
+/**
+ * /services/flights (V2 §8 flights structure). Hero + full Trip Planner → airports → how booking works
+ * (4 live steps with coded mini screens) → routes from Baghdad (planner prefill) → airline network
+ * (live list + logos) → departures board → payments → note for Iraqi travellers → changes and
+ * cancellations → FAQ → app band. Careem pickup and free eSIM offers are ended, so not featured (V2-25).
+ */
+import Base from '../../../layouts/Base.astro'
+import Section from '../../../components/astro/Section.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import Faq from '../../../components/astro/Faq.astro'
+import AppBand from '../../../components/astro/AppBand.astro'
+import MiniScreen from '../../../components/astro/MiniScreen.astro'
+import Photo from '../../../components/astro/Photo.astro'
+import TripPlanner from '../../../components/islands/TripPlanner'
+import DeparturesBoard from '../../../components/islands/DeparturesBoard'
+import { Image } from 'astro:assets'
+import { Icon } from '../../../components/ui/Icon'
+import { PayCard, Passport } from '../../../components/illustrations'
+import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { plannerProps } from '../../../lib/planner-props'
+import { liveImage } from '../../../lib/images'
+import { whatsappLink } from '../../../lib/site'
+import { flightsPage } from '../../../i18n/pages/flights'
+import { home } from '../../../i18n/pages/home'
+import { ui } from '../../../i18n/ui'
+import { IRAQI_AIRPORTS, PLACES } from '../../../data/places'
+import site from '../../../data/site.json'
+import guides from '../../../data/guides.json'
+import faq from '../../../data/faq.json'
+import departures from '../../../data/departures.json'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(flightsPage, locale, 'flights')
+const h = pick(home, locale, 'home')
+const u = pick(ui, locale, 'ui')
+const page = 'flights'
+const L = (p: string) => localePath(locale, p)
+const planner = await plannerProps(locale, page, 'full', 'flights')
+
+// Booking steps: one coded screen each (search → results with live airline logos → pay → ticket).
+const logoOf = (id: string) => liveImage(site.partners.airlines.find((a) => a.id === id)?.image)
+const stepLogos = ['iraqi-airways', 'turkish-airlines', 'flydubai'].map(logoOf).filter(Boolean) as NonNullable<ReturnType<typeof liveImage>>[]
+const stepScreens = ['search', 'results', 'pay', 'ticket'] as const
+// Airlines named on the live flights page.
+const named = ['iraqi-airways', 'turkish-airlines', 'emirates', 'fly-erbil', 'qatar-airways', 'flydubai'].map((id) => site.partners.airlines.find((a) => a.id === id)).filter(Boolean) as typeof site.partners.airlines
+const routes = PLACES.filter((p) => p.popular && p.guide).slice(0, 8).map((p) => ({ p, g: guides.find((g) => g.slug === p.guide)! }))
+const faqItems = faq.filter((f) => f.category === 'booking' || f.category === 'payments').map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) }))
+---
+
+<Base locale={locale} path="/services/flights" pageId={page} title={t.meta.title} description={t.meta.description}>
+  <!-- Hero + full planner -->
+  <section class="surface-mint overflow-hidden pb-12 pt-2 lg:pb-16">
+    <div class="container-x">
+      <Breadcrumbs locale={locale} items={[{ label: u.nav.services, href: '/services' }, { label: t.hero.eyebrow }]} />
+      <div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start lg:gap-12">
+        <div class="lg:pt-4">
+          <p class="eyebrow"><Icon name="plane" className="size-5" /><bdi>{t.hero.eyebrow}</bdi></p>
+          <h1 class="mt-3 text-display font-bold"><bdi>{t.hero.title}</bdi></h1>
+          <p class="mt-4 max-w-[40ch] text-lead text-soft"><bdi>{t.hero.lead}</bdi></p>
+          <ul class="mt-6 hidden flex-wrap gap-2 lg:flex" aria-hidden="true">
+            {named.slice(0, 4).map((a) => { const img = liveImage(a.image); return <li class="grid h-12 w-24 place-items-center rounded-chip bg-paper p-2">{img && <Image src={img} alt="" width={96} height={40} class="max-h-7 w-auto object-contain" />}</li> })}
+          </ul>
+        </div>
+        <div id="planner" class="min-w-0 scroll-mt-24"><TripPlanner client:load {...planner} /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 · Airports -->
+  <Section surface="paper" chapter={{ n: 1, label: t.airports.chapter }} labelledby="airports-title">
+    <div class="container-x">
+      <h2 id="airports-title" class="text-display font-bold"><bdi>{t.airports.title}</bdi></h2>
+      <p class="mt-3 text-lead text-soft"><bdi>{t.airports.lead}</bdi></p>
+      <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {
+          IRAQI_AIRPORTS.map((a, i) => (
+            <li>
+              <a href="#planner" data-plan data-plan-origin={a.id} class:list={['group flex h-full flex-col justify-between gap-6 rounded-block p-5 transition-transform active:scale-[0.98]', i === 0 ? 'surface-forest' : 'bg-mint']}>
+                <span class="flex gap-1" dir="ltr" aria-hidden="true">
+                  {[...a.iata].map((ch) => <span class:list={['grid h-11 w-9 place-items-center rounded-md font-mono text-h2 font-bold', i === 0 ? 'bg-forest-900 text-volt' : 'bg-paper text-forest']}>{ch}</span>)}
+                </span>
+                <span>
+                  <span class="block text-h2 font-bold"><bdi>{a.name[locale]}</bdi><span class="sr-only"> ({a.iata})</span></span>
+                  {'note' in a && a.note && <span class="mt-1 block text-micro font-bold text-soft">{t.airports.note}</span>}
+                  <span class="mt-3 inline-flex items-center gap-1.5 text-small font-bold underline-offset-4 group-hover:underline">{t.airports.plan}<Icon name="arrowForward" className="size-4" /></span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  <!-- 02 · How booking works: live steps + coded screens -->
+  <Section surface="forest" chapter={{ n: 2, label: t.how.chapter }} labelledby="how-title">
+    <div class="container-x">
+      <h2 id="how-title" class="max-w-[22ch] text-display font-bold"><bdi>{t.how.title}</bdi></h2>
+      <p class="mt-3 max-w-[48ch] text-lead text-soft"><bdi>{t.how.lead}</bdi></p>
+      <ol class="no-scrollbar -mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+        {
+          t.how.steps.map((s, i) => (
+            <li class="w-[16rem] shrink-0 snap-start rounded-block bg-mint p-4 text-forest lg:w-auto" data-reveal>
+              <MiniScreen screen={stepScreens[i]} labels={t.how.screen} logos={stepLogos} />
+              <p class="mt-4 flex items-center gap-3">
+                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-forest text-small font-bold text-volt tabular">{i + 1}</span>
+                <span class="text-h3 font-bold"><bdi>{s.title}</bdi></span>
+              </p>
+              <p class="mt-2 text-small"><bdi>{s.body}</bdi></p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="mt-6 inline-flex items-center gap-2 font-bold"><Icon name="chat" className="size-5 text-volt" /><bdi>{t.how.human}</bdi></p>
+      <p class="mt-2 text-micro text-soft">{t.how.screen.label}</p>
+    </div>
+  </Section>
+
+  <!-- 03 · Routes from Baghdad (prefill the planner) -->
+  <Section surface="paper" chapter={{ n: 3, label: t.routes.chapter }} labelledby="routes-title">
+    <div class="container-x">
+      <h2 id="routes-title" class="text-display font-bold"><bdi>{t.routes.title}</bdi></h2>
+      <p class="mt-3 text-lead text-soft"><bdi>{t.routes.lead}</bdi></p>
+      <ul class="no-scrollbar -mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+        {
+          routes.map(({ p, g }) => (
+            <li class="w-[17rem] shrink-0 snap-start overflow-hidden rounded-block bg-mint sm:w-auto">
+              <div class="relative">
+                <Photo src={g.photo ?? g.hero} alt="" widths={[400, 800]} sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw" class="aspect-[16/10]" />
+                <span class="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-pill bg-forest px-3 py-1 text-small font-bold text-paper" dir="ltr">BGW<Icon name="plane" className="size-4 rotate-90 text-volt" />{p.iata}</span>
+              </div>
+              <div class="p-4">
+                <p class="text-h2 font-bold"><bdi>{p.name[locale]}</bdi></p>
+                <p class="text-small text-soft"><bdi>{tr(g.country, locale)}</bdi></p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <a href="#planner" data-plan data-plan-place={p.id} data-plan-origin="BGW" class="btn btn-forest btn-sm">{t.routes.plan}</a>
+                  <a href={L(`/travel-guide/${g.slug}`)} class="btn btn-outline btn-sm">{t.routes.guide}</a>
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  <!-- 04 · Airline network (live) -->
+  <Section surface="mint" chapter={{ n: 4, label: t.network.chapter }} labelledby="network-title">
+    <div class="container-x grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-start">
+      <div>
+        <h2 id="network-title" class="text-display font-bold"><bdi>{t.network.title}</bdi></h2>
+        <p class="mt-3 text-lead text-soft"><bdi>{t.network.lead}</bdi></p>
+        <ul class="mt-6 grid grid-cols-3 gap-2">
+          {named.map((a) => { const img = liveImage(a.image); return <li class="grid h-16 place-items-center rounded-chip bg-paper p-3">{img && <Image src={img} alt={a.alt} width={120} height={48} class="max-h-9 w-auto object-contain" />}</li> })}
+        </ul>
+      </div>
+      <ol class="space-y-3">
+        {
+          t.network.regions.map((r, i) => (
+            <li class:list={['rounded-block p-5', i === 1 ? 'surface-forest' : 'bg-paper']} data-reveal>
+              <p class="flex items-center gap-3">
+                <span class:list={['grid size-10 shrink-0 place-items-center rounded-full', i === 1 ? 'bg-volt text-forest' : 'bg-mint']}><Icon name={(['place', 'globe', 'takeoff'] as const)[i]} className="size-5" /></span>
+                <span class="text-h2 font-bold"><bdi>{r.title}</bdi></span>
+              </p>
+              <p class="mt-2 text-soft"><bdi>{r.body}</bdi></p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </Section>
+
+  <!-- 05 · Departures board -->
+  <Section surface="forest" chapter={{ n: 5, label: t.board.chapter }} labelledby="board-title">
+    <div class="container-x">
+      <h2 id="board-title" class="text-display font-bold"><bdi>{t.board.chapter}</bdi></h2>
+      <div class="mt-8"><DeparturesBoard client:visible copy={h.board} locale={locale} snapshot={departures} /></div>
+    </div>
+  </Section>
+
+  <!-- 06 · Payments -->
+  <Section surface="volt" chapter={{ n: 6, label: t.pay.chapter }} labelledby="pay-title">
+    <div class="container-x grid gap-8 lg:grid-cols-2 lg:items-center">
+      <div>
+        <h2 id="pay-title" class="text-display font-bold"><bdi>{t.pay.title}</bdi></h2>
+        <p class="mt-3 text-lead"><bdi>{t.pay.body}</bdi></p>
+        <a href={L('/services/payments')} class="btn btn-forest mt-6">{t.pay.cta}<Icon name="arrowForward" className="size-5" /></a>
+      </div>
+      <div class="relative grid place-items-center rounded-block bg-paper p-8" aria-hidden="true">
+        <PayCard className="w-56" />
+        <ul class="mt-6 flex flex-wrap justify-center gap-2">
+          {t.pay.chips.map((c, i) => <li class:list={['rounded-pill px-4 py-2 font-bold', i === t.pay.chips.length - 1 ? 'bg-volt' : 'bg-mint']}><bdi>{c}</bdi></li>)}
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 07 · For Iraqi travellers (live) -->
+  <Section surface="paper" chapter={{ n: 7, label: t.iraqi.chapter }} labelledby="iraqi-title">
+    <div class="container-x grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+      <div>
+        <h2 id="iraqi-title" class="text-display font-bold"><bdi>{t.iraqi.title}</bdi></h2>
+        <p class="mt-3 text-lead text-soft"><bdi>{t.iraqi.lead}</bdi></p>
+        <ul class="mt-6 space-y-2">
+          {t.iraqi.questions.map((q) => <li class="flex items-start gap-3 rounded-chip bg-mint p-3 font-bold"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-forest text-volt" aria-hidden="true">?</span><bdi class="self-center">{q}</bdi></li>)}
+        </ul>
+        <p class="mt-5 text-lead font-bold"><bdi>{t.iraqi.answer}</bdi></p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href={L('/visa')} class="btn btn-forest"><Icon name="info" className="size-5" />{t.iraqi.visaCta}</a>
+          <a href={whatsappLink(t.iraqi.whatsappText)} class="btn btn-outline" target="_blank" rel="noopener" data-handoff-direct="true"><Icon name="chat" className="size-5" />{t.iraqi.whatsapp}</a>
+        </div>
+      </div>
+      <div class="hidden place-items-center rounded-block bg-mint p-10 lg:grid" aria-hidden="true"><Passport className="w-40" /></div>
+    </div>
+  </Section>
+
+  <!-- 08 · Changes and cancellations (live) -->
+  <Section surface="mint" chapter={{ n: 8, label: t.changes.chapter }} labelledby="changes-title">
+    <div class="container-x grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+      <div>
+        <h2 id="changes-title" class="text-display font-bold"><bdi>{t.changes.title}</bdi></h2>
+        <p class="mt-3 text-lead font-bold"><bdi>{t.changes.lead}</bdi></p>
+        <p class="mt-3 max-w-[52ch] text-soft"><bdi>{t.changes.body}</bdi></p>
+        <p class="mt-4 inline-flex items-center gap-2 rounded-pill bg-paper px-4 py-2 font-bold"><Icon name="shield" className="size-5" /><bdi>{t.changes.note}</bdi></p>
+      </div>
+      <div class="rounded-block bg-paper p-6"><MiniScreen screen="bookings" labels={t.changes.screen} /></div>
+    </div>
+  </Section>
+
+  <!-- 09 · FAQ -->
+  <Section surface="paper" chapter={{ n: 9, label: t.faq.chapter }} labelledby="faq-title">
+    <div class="container-x grid gap-8 lg:grid-cols-[1fr_2fr]">
+      <h2 id="faq-title" class="text-display font-bold"><bdi>{t.faq.title}</bdi></h2>
+      <Faq items={faqItems} />
+    </div>
+  </Section>
+
+  <Section surface="volt" pad="lg">
+    <AppBand locale={locale} page={page} title={t.band.title} body={t.band.body} />
+  </Section>
+</Base>
+
+<script>
+  import '../../../scripts/plan'
+</script>

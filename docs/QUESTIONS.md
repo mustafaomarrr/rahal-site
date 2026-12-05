@@ -57,6 +57,8 @@ Evidence for each finding is in `docs/content-inventory.md`, `docs/data-sources.
 
 **Q27 · Board city names.** For some destinations (e.g. Copenhagen) the live `/api/flights` returns only a Latin name, even in `destAr`. V2 maps known IATA codes to Arabic and Kurdish names and shows the API value otherwise. Can the API return Arabic names for all airports?
 
+**Q30 · English flights page.** The live `/en/services/flights` is a different, older text from the ar/ku pages. It claims "700 international airlines" and has three steps. V2 uses the ar/ku structure for all three locales (English translated from Arabic) and does not use the 700 figure. Is 700 airlines a confirmed number?
+
 ## C · Content approval
 **Q19 · Graphik Arabic.** The font files aren't in `public/fonts`. Please send `GraphikArabic-Regular/Medium/Bold.woff2`, and confirm the Kurdish letters (ڕ ڵ ۆ ێ ە) are covered.
 *Today:* system fallback, with a Kurdish-specific fallback stack on `/ku`.

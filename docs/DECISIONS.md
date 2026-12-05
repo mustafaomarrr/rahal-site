@@ -420,3 +420,31 @@ The live home page has a WebGL globe. V2 uses a flat, pre-projected SVG map (V2-
 | Install steps are our wording, not Rahal's | Marked EDU – review, with the note that menu names differ per phone (Q28) |
 | The explainer has big empty gaps on phones in a static screenshot | Expected: the stage is sticky while scrolling (checked mid-scroll at 390 and 1280). The text that used to show above the sticky stage is now covered |
 | The QR in the explainer overflowed the small phone | Sizes are now relative to the phone, and the scan line moves inside a clipped track |
+
+### V2-25 · `/services/flights` (Phase 4 · page 3)
+**Built:**
+1. Mint hero: the live title and lead, and the **full** Trip Planner.
+2. Five airport tiles (split-flap IATA letters). A tile press prefills the planner's origin. ISU is marked «حسب التوفر بالتطبيق» (Q13).
+3. The live «خطوات واضحة» steps, each with a coded screen. MiniScreen gained `search`, `results` (live partner logos), `pay`, `ticket` and `bookings`.
+4. Eight routes from Baghdad with guide photos. «خطّط هالرحلة» prefills the planner (`data-plan` + `scripts/plan.ts`); «اقرأ الدليل» links to the guide.
+5. The live airline network: six named airlines as logos, plus three region cards.
+6. Departures board.
+7. Payments, linking to `/services/payments`.
+8. The live note for Iraqi travellers (three questions), linking to the entry requirements at `/visa` and to WhatsApp with a prefilled message.
+9. The live changes and cancellation text, with a coded "my bookings" screen.
+10. FAQ (live booking + payments).
+11. App band.
+
+**Decisions:**
+- **English copy:** the live `/en/services/flights` is a different, older text. It claims "700 international airlines", which the ar and ku pages don't make. English here translates the live Arabic, and the 700 figure is not used (Q30).
+- **Ended offers left out:** the Careem pickup and free eSIM offers are ended, so neither is featured (§8 flights items 7–8).
+- **Grid items:** they now use `minmax(0, 1fr)` columns. A wrapped island (planner) inside an `auto` track had pushed the hero off-canvas at 390.
+- **Routes on phones:** a swipe row (17 rem cards, snap), and a grid from `sm`. Eight stacked cards were ~3000 px.
+- **JS:** 138 KB gzip (heavy template, budget 200).
+
+**Self-critique: "same as before" / "not visual enough"**
+| Finding | Action |
+|---|---|
+| The live flights page is text blocks («card-green», «card-dark») | Each block is now an interaction or a coded screen: tiles prefill the planner, steps have screens, regions are cards with logos |
+| The airport tiles have no photos (Rahal has no city photos; Q23) | Split-flap IATA letters make them ownable without stock photos |
+| The decorative passport block took a full phone screen | Shown from `lg` only |
