@@ -374,3 +374,103 @@ All four are listed in `docs/design/CUT-LIST.md` with reasons. If you want one b
 - **Visitors already inside SuperQi.** Many arrive in SuperQi's own browser, and the site still tells them «يفتح SuperQi» and «ما عندك SuperQi؟». Can the SuperQi team tell us how a page can detect that (a user-agent string or a JavaScript bridge)? There, the button could open the mini-app with no extra words.
 - **When the link doesn't open.** Some in-app browsers (Instagram, Facebook) don't pass links to other apps. Should the sheet offer a fallback ("didn't open? copy the link / open in the browser")? It needs approved wording.
 
+
+## I · Merge round (2026-12-06)
+
+**Q60 (more) · New wording from the merge round.** Please approve, change or strike:
+- **Booking steps (home "كيف يعمل الحجز", app "شنو يصير بعدين"):**
+  - Step 1's line: «زر «افتح رحّال بالتطبيق» يفتحلك رحّال داخل SuperQi، وإذا ما عندك التطبيق يوديك للمتجر.» It says what the tap does.
+  - The titles «افتح رحّال بـ SuperQi», «اختار رحلتك» and «كمّل وادفع» and the other two lines are live.
+- **Destination cards (flights, hotels):** «اختار وجهة وتنعبى بالبحث.»
+- **Home search:** the origin line under «لوين», for example «من بغداد BGW».
+- **Banners (for screen readers):**
+  - «عروض رحّال» (the carousel's name)
+  - «1 من 2» (each banner's position)
+  - «البانر السابق» and «البانر التالي» (desktop arrows)
+  - «بانر» (the placeholder's label)
+- **eSIM step titles over the four live lines:** «تأكّد من تلفونك», «ادخل على رحّال eSIM», «اختار باقتك», «ادفع وفعّل».
+- **Hotels step 3:** «دفع مرن بالدينار العراقي أو البطاقات الدولية، والأقساط عبر أقساطي.» (two live lines joined).
+
+**Q64 · The example banner.** The Aqsati / New Year banner isn't in the repo: there is no `assets/banners/` folder, and git has no copy. The board shows two labelled 3:1 slots instead. To see the real one, save it as `assets/banners/aqsati-new-year.jpg` (3:1, about 1800×600, and a 2:1 phone crop if you have one) and send:
+1. All the Arabic text written on it, for its `alt`.
+2. The campaign's SuperQi deep link, if it opens a specific page in the app.
+3. Its start and end dates.
+4. The campaign name for analytics.
+
+The entry's dates and link are placeholders until then.
+
+**Q65 · Who adds banners each week?** The system needs one image and one entry (`assets/banners/README.md`). Is that marketing, design or a developer? If marketing, should the list move to a small admin screen later (the site is static today)?
+
+**Q66 · Banners on the Offers page too?** Today banners appear only on home. A customer who saw last week's banner may look for it under «العروض». Showing the active banners there too costs nothing: same file, same carousel.
+
+**Q67 · New packages for the site (CLAUDE.md: ask before adding one).** Rebuilding the site from the boards (MERGE-PLAN §6) needs the shadcn system's packages:
+- `radix-ui`
+- `cmdk`
+- `vaul`
+- `react-day-picker`
+- `sonner`
+- `embla-carousel-react`
+- `lucide-react`
+- `class-variance-authority`
+- `clsx`
+- `tailwind-merge`
+- `tw-animate-css`
+
+`motion` stays. `gsap` would no longer be used. OK to add these, and to remove GSAP later?
+
+**Q68 · No autoplay on the banners: keep?**
+- **Why it's off:** banners don't rotate on their own. Phones show a peek of the next one and dots, and you swipe. Autoplay is against our motion rules, and it would need a pause button (WCAG 2.2.2).
+- **If marketing needs every banner seen without a swipe:** it can be added at 6 seconds or more. It would pause on touch, hover and focus, and be off with reduced motion.
+
+**Q69 · The search's picks don't reach the app (Q3, raised again by two reviewers as P1).**
+- **The problem:** on flights, hotels and home, visitors fill 3–5 fields, then the sheet says «بالتطبيق اختار نفس الرحلة». The effort feels wasted.
+- **Done this round:**
+  - Each step list now starts with "results open in SuperQi".
+  - The note under the button now says «الأسعار والحجز داخل تطبيق SuperQi», before the tap.
+- **Your choice:**
+  - **(a)** Ask the SuperQi team to pass at least the destination (and the service) into the mini-app.
+  - **(b)** If that can't happen soon, cut the home search to the service tabs plus «لوين».
+  - **(c)** Keep the full search as it is.
+
+**Q70 · Offer rules and terms.**
+- **PAYDAY40 / LOYAL40:** "25% of what", the cap, any minimum, and whether AHLAN31 combines with them.
+- **Terms text:** for each offer. The live AHLAN31 page only repeats «تطبق الشروط والأحكام.», so there is nothing to link to yet.
+- **End dates:** still Q43.
+
+**Q71 · Turning on installments (blocking for the payments page).** Step 2 says the Qi Card needs the installment service switched on («مفعلة بيها خدمة الدفع بالتقسيط»), but not where or how.
+1. Where does a customer switch it on?
+2. Which cards does Rahal accept: Qi Card only, or Visa/Mastercard too? Hotels used to say «البطاقات الدولية».
+3. One name for installments across the site: «أقساطي» or «الدفع بالأقساط»?
+
+**Q72 · eSIM install method (Q53, now blocking).** The install steps describe scanning a QR code. The comparison table's install cell now waits on this (✎). If the QR arrives inside SuperQi on the same phone, that phone can't scan it. Is it QR, direct install from the app, or manual? And what is the one-phone route?
+
+**Q73 · Answers only the team can give.**
+- **Visas:** one honest FAQ line, «رحّال ما يطلّع فيزا…», with where Iraqi travellers apply. Help's search for «فيزا» finds nothing, and the guide's «تحتاج فيزا مسبقة» has no next step.
+- **Support:** where support lives inside Rahal, so the «فريق الدعم داخل التطبيق» row can show the path.
+- **eSIM:**
+  - Does one eSIM cover a trip through several countries?
+  - What should someone whose phone has no eSIM do next?
+- **Hotel cities:** Karbala in the hotel search (Q54). The H1 says «من النجف…», but hotels can only find airport cities.
+- **Children and rooms:** in the travellers and guests pickers. The board now drops «غرفة واحدة» rather than claim one room for nine guests.
+
+**Q74 · Copy rules.** Reviewers flagged mixed register on the same screen, for example the dialect title «كمّل وادفع» over the MSA line «تُكمل بياناتك…», and MSA FAQs beside dialect ones. Two decisions would settle it:
+1. **Register:** Iraqi dialect everywhere, or MSA for legal and FAQ text?
+2. **Spelling:** «يكدر» or «يگدر»? Today «يكدر» sits beside «تلگى»/«لگينا».
+
+Once you decide, the strings can be aligned in one pass.
+
+**Q75 · Page-specific closing bands.** Every page ends on the same «احصل على رحّال داخل تطبيق SuperQi»:
+- On help, a support visit ends on a booking pitch. «ما لگيت جوابك؟» may fit better.
+- On the Türkiye guide, the band doesn't mention Türkiye.
+
+`CtaBand` already takes a title and a line per page. Lines needed.
+
+**Q61 (more) · Photos the reviewers flagged.** Several imported guide photos don't show their country, or are too dark or small (600×630px, soft on phones):
+- France: a tree
+- Indonesia: sea
+- Cape Verde: a hillside
+- Germany: dark trees
+- Azerbaijan: a night skyline
+- Istanbul: a near-black silhouette
+
+Brand photos named `assets/brand/guide-<slug>.jpg` replace them automatically.

@@ -17,7 +17,11 @@ node scripts/assemble-cta-check.mjs [pages] [sizes]  # one hand-off at a time at
 sh .claude/skills/impeccable/scripts/impeccable detect --json --viewport 390x844 http://127.0.0.1:4400/design/boards/assemble/home.html
 node scripts/assemble-compare.mjs                    # board beside its reference → docs/design/compare/ (local)
 node scripts/assemble-team-pdf.mjs                   # → docs/design/TEAM-REVIEW.pdf
+node scripts/banners-check.mjs                       # the home banners list (assets/banners/README.md)
 ```
+The captures run with reduced motion (the reveal would leave unscrolled sections blank); the one-hand-off check runs with motion on.
+
+**Merge round (2026-12-06):** the boards now carry the purposeful motion from the V2 site and the UX-pass reorder (`docs/design/MERGE-PLAN.md`, `docs/design/UX-PASS.md`), and home has the promo banner carousel (`assets/banners/README.md`).
 While working, `cd kit && npx vite` serves the boards on port 4410; pass `BASE=http://127.0.0.1:4410` to the scripts.
 
 ## Earlier: the design-first boards (Direction A and before)

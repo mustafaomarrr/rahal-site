@@ -1,4 +1,5 @@
 import * as React from "react"
+import { cn } from "cn"
 import { ArrowRight, Check, Info, Smartphone, X } from "lucide-react"
 import devices from "@engine/data/esim-devices.json"
 import { Button } from "@/components/ui/button"
@@ -35,8 +36,18 @@ export function EsimCheck() {
   const Icon = model ? ICON[model.esim] : Smartphone
   const title = model ? t.verdict[model.esim] : t.how.title
   const lines = model
-    ? [model.esim === "region" ? t.regionBody : "", model.note?.ar ?? "", model.esim === "region" ? t.how.text : ""].filter(Boolean)
+    ? model.esim === "region"
+      ? [model.note?.ar ?? t.regionBody, t.how.text]
+      : [model.note?.ar ?? ""].filter(Boolean)
     : [t.how.text]
+
+  // A new answer scrolls clear of the phone's sticky bar (critique: the bar covered its last lines).
+  const answer = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    if (!model) return
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    answer.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" })
+  }, [model])
 
   return (
     <Card className="max-w-3xl">
@@ -84,8 +95,9 @@ export function EsimCheck() {
           </Field>
         </div>
 
-        <div aria-live="polite">
-          <Item variant="muted" className="items-start">
+        <div ref={answer} aria-live="polite" className="scroll-mb-28">
+          {/* V2's enter-rise (MERGE-PLAN §2): a new answer rises 12px into place (keyed, so each answer enters once). */}
+          <Item key={model ? `${model.id}-${model.esim}` : "how"} variant="muted" className={cn("items-start", model && "animate-in duration-320 ease-out fade-in slide-in-from-bottom-3")}>
             <ItemMedia className="size-10">
               <Icon className="size-6" aria-hidden />
             </ItemMedia>
@@ -98,8 +110,8 @@ export function EsimCheck() {
                   <Bidi text={line} />
                 </ItemDescription>
               ))}
-              {/* The answer leads somewhere (critique): yes → the page's one action; no → a person to ask. */}
-              {model?.esim === "yes" && (
+              {/* The answer leads somewhere (critique): yes or depends → the page's one action; no → a person to ask. */}
+              {(model?.esim === "yes" || model?.esim === "region") && (
                 <HandoffButton primary page="esim" placement="device_check" className="mt-3 self-start">
                   {site.cta.open}
                   <ArrowRight className="rtl:-scale-x-100" />

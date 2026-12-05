@@ -11,6 +11,9 @@ import {
 import { Bidi } from "@/components/site/bidi"
 import { PageShell, Section } from "@/components/site/page"
 import { OfferCard, PageHero } from "@/components/site/sections"
+import { BannerCarousel } from "@/components/site/banners"
+import banners from "@/data/banners.json"
+import { activeBanners, type Banner } from "@/lib/banners"
 import {
   Empty,
   EmptyHeader,
@@ -31,9 +34,12 @@ import {
  * cards: the value as the title, the conditions, one button, the terms. Three sections: hero (no button,
  * the offer buttons are the main action) · active offers (OfferCard, hand-off mode) · ended offers as quiet
  * divided rows (shadcnblocks list2, system Items) with their real end dates.
+ * The week's banners open the active offers too (critique: home's «أهم العروض» links here, so "all offers" must
+ * include them). Same file, same carousel; hidden when none is in its dates.
  */
 export default function Offers() {
   const { hero, active, ended } = offers
+  const live = activeBanners(banners as Banner[], { locale: "ar" })
   return (
     <PageShell page="offers" current="offers">
       <PageHero
@@ -46,7 +52,12 @@ export default function Offers() {
       />
 
       {/* Booking puts the cards right under the page heading, so this section continues the hero (no top padding). */}
-      <Section id="active" title={active.title} className="pt-0 lg:pt-0">
+      <Section id="active" title={active.title} hideTitle className="pt-0 lg:pt-0">
+        {live.length > 0 && (
+          <div className="mb-8 lg:mb-12">
+            <BannerCarousel page="offers" banners={live} />
+          </div>
+        )}
         {active.items.length ? (
           // One list of parallel actions (one per code): the one-hand-off rule counts it once (DF-33).
           <div data-cta-group className="grid gap-4 md:grid-cols-2 lg:gap-6">
@@ -79,9 +90,7 @@ export default function Offers() {
         <Accordion type="single" collapsible className="max-w-3xl">
           <AccordionItem value="ended">
             <AccordionTrigger className="text-base font-semibold hover:no-underline">
-              <h2>
-                <Bidi text={ended.title} />
-              </h2>
+              <Bidi text={ended.title} />
             </AccordionTrigger>
             <AccordionContent>
               <ItemGroup className="max-w-3xl gap-0">

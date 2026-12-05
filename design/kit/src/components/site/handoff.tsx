@@ -9,7 +9,6 @@ import iata from "@live/brand/iata.svg"
 import { site } from "@/content/site"
 import { superQiLink } from "@/lib/engine"
 import { DESKTOP, useMediaQuery } from "@/lib/use-media"
-import qrSuperQi from "@boards/assets/qr-superqi.svg"
 import { Bidi, plain } from "./bidi"
 
 /**
@@ -31,6 +30,36 @@ type Request = {
   hint?: string
   /** Different "what happens next" steps for this hand-off (e.g. support inside the app). */
   steps?: readonly string[]
+  /** The exact link to open, when it isn't the page's own (a banner's campaign link). The QR encodes it too. */
+  href?: string
+  /** What the visitor tapped, shown first (a banner's own text), so the QR has a subject. */
+  note?: string
+}
+
+const linkOf = (r: Pick<Request, "page" | "placement" | "href">) => r.href ?? superQiLink({ page: r.page, placement: r.placement, locale: "ar" })
+
+/**
+ * The QR of the exact link (V2's hand-off does the same with uqr, loaded on demand). Drawn in the text colour on a
+ * clear ground, so it takes the theme's forest on white without a colour in code.
+ */
+function QrCode({ value, label }: { value: string; label: string }) {
+  const [svg, setSvg] = React.useState("")
+  React.useEffect(() => {
+    let live = true
+    import("uqr").then(({ renderSVG }) => live && setSvg(renderSVG(value, { border: 1, whiteColor: "transparent", blackColor: "currentColor" })))
+    return () => {
+      live = false
+    }
+  }, [value])
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className="size-46 rounded-xl border bg-background p-2 text-foreground [&>svg]:size-full"
+      // uqr's own SVG markup, built from our link
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  )
 }
 
 type HandoffApi = {
@@ -39,6 +68,23 @@ type HandoffApi = {
   rememberCode: (code: string, hint?: string) => void
   /** True once a code was copied on this page, so phones still get the sheet that shows it. */
   hasCode: () => boolean
+}
+
+/**
+ * The hand-off rule for any element that isn't a Button (a banner): on a phone with nothing to carry, let the link
+ * open SuperQi (one tap); on desktop, open the dialog with the QR of that exact link.
+ */
+export function useHandoffLink(r: Pick<Request, "page" | "placement" | "href" | "note">) {
+  const { open, hasCode } = useHandoff()
+  const desktop = useMediaQuery(DESKTOP)
+  return {
+    href: linkOf(r),
+    onClick: (e: React.MouseEvent) => {
+      if (!desktop && !hasCode()) return
+      e.preventDefault()
+      open(r)
+    },
+  }
 }
 
 const HandoffContext = React.createContext<HandoffApi | null>(null)
@@ -63,7 +109,7 @@ const copy = async (text: string) => {
   }
 }
 
-const noAppHref = () => (document.documentElement.dataset.page === "app" ? "#no-superqi" : "app.html")
+const noAppHref = () => (document.documentElement.dataset.page === "app" ? "#no-superqi" : "app.html#no-superqi")
 
 export function HandoffProvider({ children }: { children: React.ReactNode }) {
   const desktop = useMediaQuery(DESKTOP)
@@ -85,7 +131,10 @@ export function HandoffProvider({ children }: { children: React.ReactNode }) {
         const code = r.code ?? saved.current?.code
         const hint = r.code ? r.hint : saved.current?.hint
         setCopied(Boolean(!r.code && saved.current))
-        if (r.code) copy(r.code).then(setCopied)
+        if (r.code) {
+          saved.current = { code: r.code, hint: r.hint }
+          copy(r.code).then(setCopied)
+        }
         setRequest({ ...r, code, hint })
         setOpen(true)
       },
@@ -100,7 +149,8 @@ export function HandoffProvider({ children }: { children: React.ReactNode }) {
     []
   )
 
-  const title = <Bidi text={site.handoff.title} />
+  const carries = Boolean(request?.trip || request?.code)
+  const title = <Bidi text={carries ? site.handoff.title : site.handoff.titleOpen} />
   const body = request ? <HandoffBody request={request} desktop={desktop} copied={copied} onNoApp={() => setOpen(false)} /> : null
 
   return (
@@ -133,12 +183,13 @@ export function HandoffProvider({ children }: { children: React.ReactNode }) {
                   </Button>
                 </DrawerClose>
               </DrawerHeader>
-              <DrawerDescription className="sr-only">{plain(site.handoff.title)}</DrawerDescription>
+              <DrawerDescription className="sr-only">{plain(carries ? site.handoff.title : site.handoff.titleOpen)}</DrawerDescription>
               <div className="overflow-y-auto px-4">{body}</div>
               {request && (
                 <DrawerFooter>
+                  <Trust />
                   <Button size="lg" className="w-full" asChild>
-                    <a href={superQiLink({ page: request.page, placement: request.placement, locale: "ar" })}>
+                    <a href={linkOf(request)}>
                       {site.cta.open}
                       <ArrowRight className="rtl:-scale-x-100" />
                     </a>
@@ -158,16 +209,37 @@ export function HandoffProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** Trust at the moment of leaving (critique): the live IATA and SuperQi lines from the footer. */
+function Trust() {
+  return (
+    <p className="flex items-center gap-3 text-sm text-muted-foreground">
+      <img src={iata} alt="" className="h-6 w-auto" />
+      <span>
+        <Bidi text={site.footer.iata} /> · <Bidi text={site.footer.superqi} />
+      </span>
+    </p>
+  )
+}
+
 function HandoffBody({ request, desktop, copied, onNoApp }: { request: Request; desktop: boolean; copied: boolean; onNoApp: () => void }) {
   const steps = request.steps ?? (desktop ? site.handoff.stepsDesk : site.handoff.stepsPhone)
   return (
     <div className={desktop ? "grid grid-cols-[1fr_auto] gap-8" : "flex flex-col gap-4 pb-2"}>
       <div className="flex flex-col gap-4">
+        {request.note && (
+          <Item variant="muted">
+            <ItemContent>
+              <ItemDescription className="line-clamp-3">
+                <Bidi text={request.note} />
+              </ItemDescription>
+            </ItemContent>
+          </Item>
+        )}
         {request.trip && (
           <Item variant="muted" className="flex-col items-stretch">
             <ItemContent>
               <ItemDescription>{site.handoff.tripLabel}</ItemDescription>
-              <ItemTitle className="text-base">
+              <ItemTitle className="text-base select-all">
                 <Bidi text={request.trip} />
               </ItemTitle>
               <ItemDescription>{site.handoff.tripNote}</ItemDescription>
@@ -175,9 +247,8 @@ function HandoffBody({ request, desktop, copied, onNoApp }: { request: Request; 
             {!desktop && (
               <Button
                 variant="outline"
-                size="sm"
                 className="self-start"
-                onClick={() => copy(plain(request.trip ?? "")).then((ok) => ok && toast(site.handoff.copied))}
+                onClick={() => copy(plain(request.trip ?? "")).then((ok) => toast(ok ? site.handoff.copied : site.handoff.copyFailed))}
               >
                 <Copy />
                 {site.handoff.copyTrip}
@@ -205,20 +276,16 @@ function HandoffBody({ request, desktop, copied, onNoApp }: { request: Request; 
         <div>
           <h3 className="mb-2 text-base font-semibold">{site.handoff.next}</h3>
           <ol className="flex list-inside list-decimal flex-col gap-1 text-base text-muted-foreground marker:text-foreground">
-            {steps.map((s) => (
-              <li key={s}>
+            {steps.map((s, i) => (
+              // V2's hand-off stagger (MERGE-PLAN §2): "what happens next" reads in order, 8px up, 40ms apart
+              <li key={s} style={{ animationDelay: `${120 + i * 40}ms` }} className="animate-in duration-320 ease-out fill-mode-both fade-in slide-in-from-bottom-2">
                 <Bidi text={s} />
               </li>
             ))}
           </ol>
         </div>
-        {/* Trust at the moment of leaving (critique): the live IATA and SuperQi lines from the footer. */}
-        <p className="flex items-center gap-3 text-sm text-muted-foreground">
-          <img src={iata} alt="" className="h-6 w-auto" />
-          <span>
-            <Bidi text={site.footer.iata} /> · <Bidi text={site.footer.superqi} />
-          </span>
-        </p>
+        {/* On phones the trust line sits in the sheet's footer instead (never cut by the scroll area). */}
+        {desktop && <Trust />}
         {desktop && (
           <Button variant="link" className="self-start px-0" asChild>
             <a href={noAppHref()} onClick={onNoApp}>
@@ -229,7 +296,7 @@ function HandoffBody({ request, desktop, copied, onNoApp }: { request: Request; 
       </div>
       {desktop && (
         <figure className="flex w-56 flex-col items-center gap-2 text-center">
-          <img src={qrSuperQi} alt={plain(site.handoff.qrAlt)} width={184} height={184} className="size-46 rounded-xl border p-2" />
+          <QrCode value={linkOf(request)} label={plain(site.handoff.qrAlt)} />
           <figcaption className="text-sm text-muted-foreground">{site.handoff.qrNote}</figcaption>
         </figure>
       )}
@@ -249,6 +316,7 @@ export function HandoffButton({
   code,
   hint,
   steps,
+  href,
   primary = false,
   children,
   ...props
@@ -259,6 +327,8 @@ export function HandoffButton({
   code?: string
   hint?: string
   steps?: readonly string[]
+  /** A link other than the page's own (see Request.href). */
+  href?: string
   primary?: boolean
 }) {
   const { open, hasCode } = useHandoff()
@@ -266,13 +336,13 @@ export function HandoffButton({
   return (
     <Button {...props} asChild>
       <a
-        href={superQiLink({ page, placement, locale: "ar" })}
+        href={linkOf({ page, placement, href })}
         data-cta={primary ? "" : undefined}
         onClick={(e) => {
           const summary = trip?.() ?? ""
           if (!desktop && !summary && !code && !hasCode() && !steps) return // nothing to carry: go straight in
           e.preventDefault()
-          open({ page, placement, trip: summary || undefined, code, hint, steps })
+          open({ page, placement, trip: summary || undefined, code, hint, steps, href })
         }}
       >
         {children}

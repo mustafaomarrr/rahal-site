@@ -118,7 +118,7 @@ export const guide = {
     title: "دليل تركيا", // A
     lead: live.tagline.ar, // LIVE
     action: "خطّط رحلتك لتركيا", // A (the guide board's planner heading; Tripadvisor's one "Plan your trip")
-    photoAlt: "عبّارة تعبر مضيق البوسفور في إسطنبول وقت الغروب", // LIVE (the guide image's alt)
+    photoAlt: "غروب الشمس خلف مسجد في إسطنبول", // A (Q60): the live alt described a ferry the photo doesn't show (critique)
   },
   facts: {
     title: "قبل ما تسافر إلى تركيا", // LIVE (the guide's own section title)

@@ -1,6 +1,15 @@
 # Progress — V2
 
-## ▶ Assemble reset (current) · brief: [RAHAL-ASSEMBLE-PROMPT.md](RAHAL-ASSEMBLE-PROMPT.md)
+## ▶ Merge round (current) · Mustafa's review notes, 2026-12-06
+| # | Step | Status | Output |
+|---|---|---|---|
+| 1 | One result: the boards' structure + V2's purposeful motion; merge plan | ✅ | [design/MERGE-PLAN.md](design/MERGE-PLAN.md), AS-17 |
+| 2 | Senior UX pass on every board (Playwright MCP, 390 + 1440, tapped through), then fixes | ✅ | [design/UX-PASS.md](design/UX-PASS.md), AS-18, AS-19 |
+| 3 | Home promo-banner carousel, data-driven | ✅ banners under the search; `banners.json` (kit until approval), `assets/banners/README.md`, `scripts/banners-check.mjs` | AS-20, Q64–Q68 |
+| 4 | Update the boards; re-run detector, critique, overflow, 48px, one hand-off | ✅ 2026-12-06 · isolated critique (19/28–28/40; 116 findings, 9 P1), one fix round; checks 22/22, 55/55, detector 0/22 | [design/REVIEW.md](design/REVIEW.md) (merge round), AS-22, Q69–Q75 |
+| — | **STOP: Mustafa reviews; still no `src/` changes** | ⏸ waiting | Then: his notes → rebuild the site from the boards (MERGE-PLAN §6) |
+
+## Assemble reset · brief: [RAHAL-ASSEMBLE-PROMPT.md](RAHAL-ASSEMBLE-PROMPT.md)
 **No site code until Mustafa approves.** The boards are built in `design/kit/` (not in `src/`) into `design/boards/assemble/`. Decisions are `AS-xx` in DECISIONS.md; questions are Q60–Q63.
 
 | § | Step | Status | Output |

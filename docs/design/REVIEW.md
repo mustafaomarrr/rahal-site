@@ -1,5 +1,107 @@
 # Design review: rahal.net
 
+## Merge round · One result from the boards and V2, a UX pass, banners (2026-12-06)
+
+Your notes asked for four things. Here is where each one is:
+
+| You asked | Where it is |
+|---|---|
+| One result: the boards' calm structure + V2's polish, without V2's problems | [MERGE-PLAN.md](MERGE-PLAN.md): every V2 motion with keep/drop and why, then page by page. The kept motion is in the boards now |
+| A senior UX pass on every board: where explanation and steps belong, what comes next | [UX-PASS.md](UX-PASS.md): the walk-through at 390 and 1440 in a real browser, page by page, then what changed |
+| Promo banners under the home search | On home (and on Offers). How to add one: [assets/banners/README.md](../../assets/banners/README.md) |
+| Re-run every check, then stop | Below |
+
+**Stop: this is the point for your review. Nothing in `src/` changed.**
+
+**How to look:**
+- **The boards:** <http://127.0.0.1:4400/design/boards/assemble/>. If it doesn't load, run `node scripts/serve-design.mjs`.
+- **Motion:** to feel it, scroll a page:
+  - content rises into place;
+  - the phone header steps aside on scroll down and returns on scroll up;
+  - on home, switch the service tabs;
+  - on flights, tap a destination card;
+  - press any button.
+- **The banners:** at 390, swipe them, or use the arrow keys after Tab. At 1440 they sit side by side.
+- **The example Aqsati banner isn't in the repo** (no `assets/banners/` folder existed), so both banners are labelled 3:1 slots. Save the file as `assets/banners/aqsati-new-year.jpg` and rebuild to see it (Q64).
+- **For the team:** [TEAM-REVIEW.pdf](TEAM-REVIEW.pdf), one page per board at 390px, notes updated for this round.
+
+### What changed on the boards
+- **"How it works" moved to where the question comes up.**
+  - **Home:** after the banners.
+  - **Flights, hotels:** under the search.
+  - **eSIM, app:** right after the hero.
+  - **Services hub:** no steps of its own.
+  - Every step now has a real line from the live site. Step 1 says what the button does on a phone and on a computer.
+- **Banners:**
+  - Under the home search, from `banners.json`.
+  - One tap opens SuperQi on a phone; desktop shows the QR of that banner's link.
+  - No autoplay. They also open the Offers page.
+- **V2's motion that has a job:**
+  - press feedback;
+  - the reveal;
+  - the sliding service tabs;
+  - the panel fade;
+  - the hand-off and menu stagger;
+  - the phone header;
+  - the eSIM answer rising in;
+  - the field highlight after a destination card;
+  - smooth in-page jumps.
+
+  Dropped from V2: the dotted-route ticket, the route map, the departures board, the eSIM scroll story and its endless loop, the counters, the collages and the chapter numbers.
+- **Critique fix round:** the list is in DECISIONS AS-22. The biggest fixes:
+  - FAQ rows show keyboard focus.
+  - The emergency number is a 48px call button.
+  - Deep links land on their section.
+  - Payments shows what 0% excludes, one tap from the 0%.
+  - The eSIM "depends" answer gets the button.
+  - The 48px targets in the pickers are fixed.
+  - The desktop pages no longer leave half the width empty.
+
+| Page | Sections | Critique score before the fix round |
+|---|---|---|
+| Home | 6: search · banners · how booking works · services · trust · band | 25/36 |
+| Services | 3: hero · services · band | 21/24 |
+| Flights | 5: search · steps · destinations · FAQ · band | 27/40 |
+| Hotels | 5: search · steps · destinations · FAQ · band | 25/40 |
+| eSIM | 7: hero (with "your Iraqi number stays") · four steps · check · SIM vs eSIM · install · FAQ · band | 28/40 |
+| Payments | 5: hero · ways to pay · who qualifies · FAQ (terms open) · band | 23/32 |
+| Offers | 3: hero · banners + active offers · ended | 26/36 |
+| Help | 5: search · topics · questions · contact · band | 28/40 |
+| App | 4: hero · what happens next · no SuperQi? · FAQ | 24/32 |
+| Guides | 3: hero + search · 34 guides · band | 28/36 |
+| Guide | 5: hero · before you travel (ends with the button) · article · neighbours · band | 19/28 |
+| Shared parts | header, footer, sticky bar, hand-off, focus, motion | 27/36 |
+
+- **How it was reviewed:**
+  - Three isolated reviewers, plus a detector-and-overlay agent.
+  - 116 findings, 9 of them P1.
+  - Fixed: every P1 that needed no new facts, most P2s and the quick P3s.
+  - Held for the team: Q69 to Q75.
+  - Not re-scored after the fixes, as last round.
+
+### Checks (built boards, after the fixes)
+- **Board checks** at 390 and 1440, 22 of 22: no overflow, no broken images, no console errors, no target under 48px, sections within the limits, and the busy test passes on every first phone screen.
+- **One hand-off at a time** at five sizes: 55 of 55 page/size runs, never more than one, and no gaps.
+- **Impeccable detector:** 0 findings on 22 scans (positive control: a deliberately bad page gives 8).
+- **Overlay:** 0 on 4 pages, by the detector agent.
+- **Type-check and build:** pass. **Banner list:** `node scripts/banners-check.mjs` passes. It warns that the two image files and phone crops are still missing.
+
+### What I need from you
+1. Your notes on the boards, the motion and the banners.
+2. The Aqsati banner file, its text, link and dates (Q64).
+3. Who adds banners each week (Q65).
+4. Whether to keep autoplay off (Q68).
+5. The decisions only the team can make:
+   - the search's picks reaching the app (Q69);
+   - offer rules (Q70);
+   - turning on installments (Q71);
+   - the eSIM install method (Q72);
+   - the answers in Q73;
+   - the copy register (Q74);
+   - band lines (Q75).
+6. Approval of the new wording (Q60, more) and of the site's new packages (Q67).
+
+
 ## Assemble round · Built from a system, free blocks and one big-company page each (2026-12-06)
 
 You said the A pages had too much going on and that parts still looked AI-made. Every page is now assembled:

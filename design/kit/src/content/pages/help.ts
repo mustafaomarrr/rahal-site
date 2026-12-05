@@ -15,6 +15,8 @@ export type HelpQuestion = {
   steps?: readonly string[]
   /** One link under the answer. */
   link?: { label: string; href: string }
+  /** Actions the answer names (a number to call, WhatsApp), as 48px buttons. */
+  actions?: readonly { label: string; href: string }[]
 }
 
 export type HelpGroup = {
@@ -24,6 +26,9 @@ export type HelpGroup = {
 }
 
 const phone = "{+964 780 502 2222}" // LIVE
+/** The two actions the support answers name (critique P1). «اتصل» is new wording (Q60); the number and WhatsApp link are live. */
+const call = { label: `اتصل ${phone}`, href: "tel:+9647805022222" }
+const whatsapp = { label: "واتساب", href: "https://wa.me/9647805022222" }
 
 export const help = {
   hero: {
@@ -41,6 +46,7 @@ export const help = {
     none: "ما لگينا سؤال بهالكلمة.", // A
     reset: "امسح البحث", // A
     ask: "تواصل معنا", // A
+    entry: "متطلبات الدخول", // LIVE (footer): says why the guides are offered when a visa search finds nothing (critique)
     /** Open on arrival: the hand-off question (A). */
     open: "start",
     /** Words that find each other in the search (A). Search data, never shown. */
@@ -49,7 +55,7 @@ export const help = {
       ["استرجاع", "استرداد", "الغاء"],
       ["رقم", "تلفون", "هاتف", "واتساب", "تواصل"], // critique: «رقم» found nothing
       ["ساعات", "دوام", "متى"],
-      ["دينار", "دولار", "عملة", "فلوس", "دفع"],
+      ["دينار", "دولار", "عملة", "فلوس"], // «دفع» dropped: it pulled in most answers (critique)
     ],
   },
   groups: [
@@ -158,11 +164,13 @@ export const help = {
           id: "reach",
           q: "كيف أتواصل مع الدعم؟",
           a: `فريقنا متاح ✎ {24/7} عبر واتساب والتطبيق وأيضاً عبر البريد الإلكتروني. اتصل أو راسلنا على ${phone}.`,
+          actions: [call, whatsapp],
         }, // LIVE (hours ✎, Q12)
         {
           id: "emergency",
           q: "ماذا أفعل في حالات الطوارئ؟",
           a: `تواصل فوراً مع خط طوارئ رحّال المتاح ✎ 24 ساعة. اتصل على ${phone}.`,
+          actions: [call, whatsapp],
         }, // LIVE (hours ✎, Q12)
       ],
     },

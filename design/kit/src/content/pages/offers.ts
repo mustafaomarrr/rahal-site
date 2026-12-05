@@ -28,8 +28,9 @@ export const offers = {
         value: "خصم لحد 40 ألف دينار", // LIVE
         terms: "على الطيران والفنادق.", // LIVE
         codes: [
-          { code: "PAYDAY40", who: "للمستخدمين الجدد، خصم {25%}" }, // A (Q50)
-          { code: "LOYAL40", who: "للمستخدمين الحاليين، خصم {10%}" }, // A (Q50)
+          // Each code carries its own paste hint (critique: the sheet listed both after the visitor chose one).
+          { code: "PAYDAY40", who: "للمستخدمين الجدد، خصم {25%}", hint: "أدخل الكود {PAYDAY40} في خانة الرمز الترويجي" }, // A (Q50); hint A (the live AHLAN31 step)
+          { code: "LOYAL40", who: "للمستخدمين الحاليين، خصم {10%}", hint: "أدخل الكود {LOYAL40} في خانة الرمز الترويجي" }, // A (Q50); hint A
         ],
         hint: "أدخل الكود المناسب لك {PAYDAY40} أو {LOYAL40} في خانة الرمز الترويجي", // A
         ends: "✎ ينتهي: بانتظار التاريخ", // placeholder (Q43)

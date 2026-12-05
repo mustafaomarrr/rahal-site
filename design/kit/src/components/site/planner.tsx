@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { planner as t, site } from "@/content/site"
 import { dateRange, IRAQI_AIRPORTS, PLACES, score, shortDate, toISO, type Place } from "@/lib/engine"
+import { flash } from "@/lib/motion"
 import { DESKTOP, useMediaQuery } from "@/lib/use-media"
 import { Bidi, plain } from "./bidi"
 import { HandoffButton } from "./handoff"
@@ -51,21 +52,27 @@ function PickerField({
   icon: Icon,
   label,
   value,
+  hint,
   placeholder,
   title,
   children,
   open,
   onOpenChange,
+  dest = false,
   className,
 }: {
   icon: typeof MapPin
   label: string
   value?: string
+  /** A quiet second line under the value (home: the origin, once a destination is set). */
+  hint?: string
   placeholder?: string
   title: string
   children: React.ReactNode
   open: boolean
   onOpenChange: (v: boolean) => void
+  /** The destination field: a destination card fills it, and it shows the change once (MERGE-PLAN §2). */
+  dest?: boolean
   className?: string
 }) {
   const desktop = useMediaQuery(DESKTOP)
@@ -74,7 +81,7 @@ function PickerField({
   const change = (v: boolean) => {
     if (v && desktop && ref.current) {
       const room = window.innerHeight - ref.current.getBoundingClientRect().bottom
-      if (room < 440) window.scrollBy({ top: 440 - room, behavior: "instant" as ScrollBehavior })
+      if (room < 480) window.scrollBy({ top: 480 - room, behavior: "instant" as ScrollBehavior })
     }
     onOpenChange(v)
   }
@@ -82,8 +89,9 @@ function PickerField({
     <Button
       ref={ref}
       variant="outline"
+      data-dest={dest || undefined}
       className={cn("h-auto min-h-16 w-full justify-start gap-3 rounded-3xl px-4 py-2 text-start font-normal", className)}
-      aria-label={`${plain(label)}: ${plain(value ?? placeholder ?? "")}`}
+      aria-label={`${plain(label)}: ${plain(value ?? placeholder ?? "")}${hint ? `، ${plain(hint)}` : ""}`}
     >
       <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       <span className="flex min-w-0 flex-col">
@@ -93,6 +101,11 @@ function PickerField({
         <span className={cn("line-clamp-2 text-base text-balance", !value && "text-muted-foreground")}>
           <Bidi text={value ?? placeholder ?? ""} />
         </span>
+        {hint && (
+          <span className="text-sm text-muted-foreground">
+            <Bidi text={hint} />
+          </span>
+        )}
       </span>
     </Button>
   )
@@ -234,10 +247,32 @@ export function Planner({
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       root.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" })
       root.current?.querySelector<HTMLElement>("[data-cta]")?.focus({ preventScroll: true })
+      // Orientation (UX pass): the page jumped up, so the field that changed says so once.
+      flash(root.current?.querySelector<HTMLElement>("[data-dest]") ?? null)
     }
     window.addEventListener(PICK, onPick)
     return () => window.removeEventListener(PICK, onPick)
   }, [])
+
+  // V2's sliding pill (Segmented.tsx, MERGE-PLAN §2): one indicator moves to the chosen service. The tabs are equal
+  // width, so only its position animates (transform, 320ms, ease-in-out: it moves between two places).
+  const list = React.useRef<HTMLDivElement>(null)
+  const [pill, setPill] = React.useState<{ x: number; w: number; ready: boolean } | null>(null)
+  React.useLayoutEffect(() => {
+    const el = list.current
+    if (!el) return
+    const place = () => {
+      const on = el.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+      if (on) setPill((p) => ({ x: on.offsetLeft, w: on.offsetWidth, ready: p !== null }))
+    }
+    place()
+    const ro = new ResizeObserver(place)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [service])
+  // The panel fades in only after a switch, never on page load (the first screen doesn't wait).
+  const [switched, setSwitched] = React.useState(false)
+  const fade = switched ? "animate-in fade-in duration-200 ease-out" : undefined
 
   const airport = IRAQI_AIRPORTS.find((a) => a.id === origin) ?? IRAQI_AIRPORTS[0]
   const iso = (d?: Date) => (d ? toISO(d) : "")
@@ -250,7 +285,7 @@ export function Planner({
       ? shortDate(iso(date), "ar")
       : undefined
   const paxValue = pax === 1 ? t.pax.one : `${pax} ${t.pax.many}`
-  const guestsValue = `${arabicCount(guests, t.guests.forms)}، ${t.guests.room}`
+  const guestsValue = arabicCount(guests, t.guests.forms)
   const daysValue = arabicCount(days, t.days.unit)
   const countryName = (p: Place) => new Intl.DisplayNames(["ar"], { type: "region" }).of(p.cc) ?? p.cc
 
@@ -318,13 +353,37 @@ export function Planner({
   const panelTab = services.length > 1 ? undefined : -1 // one service: no tab list, so the panel isn't a tab stop
 
   return (
-    <Tabs ref={root} value={service} onValueChange={(v) => setService(v as Service)} className="gap-3 lg:gap-4" aria-label={t.label} role="region">
+    <Tabs
+      ref={root}
+      value={service}
+      onValueChange={(v) => (setService(v as Service), setSwitched(true))}
+      className="gap-3 lg:gap-4"
+      aria-label={t.label}
+      role="region"
+    >
       {services.length > 1 && (
-        <TabsList className="w-full lg:w-fit">
+        <TabsList
+          ref={list}
+          onPointerDown={() => list.current?.setAttribute("data-pointer", "")}
+          onKeyDown={() => list.current?.removeAttribute("data-pointer")}
+          className="relative grid w-full grid-cols-3 lg:w-[24rem]"
+        >
+          <span
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute inset-y-[3px] rounded-xl border border-input bg-input/30",
+              pill?.ready && "transition-transform duration-320 ease-in-out"
+            )}
+            style={pill ? { left: 0, width: pill.w, transform: `translateX(${pill.x}px)` } : { opacity: 0 }}
+          />
           {t.tabs
             .filter((tab) => services.includes(tab.id as Service))
             .map((tab) => (
-              <TabsTrigger key={tab.id} value={tab.id} className="text-base">
+              <TabsTrigger
+                key={tab.id}
+                value={tab.id}
+                className="z-10 text-base focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground group-data-pointer/tabs-list:focus-visible:outline-none dark:data-active:border-transparent dark:data-active:bg-transparent"
+              >
                 {tab.id === "flights" ? <PlaneTakeoff /> : tab.id === "hotels" ? <BedDouble /> : <Smartphone />}
                 <Bidi text={tab.label} />
               </TabsTrigger>
@@ -334,7 +393,7 @@ export function Planner({
       <Card className="light gap-4 p-4 ring-0 lg:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-2">
           <div className="lg:min-w-0 lg:flex-1">
-            <TabsContent value="flights" tabIndex={panelTab} className="flex flex-col gap-3">
+            <TabsContent value="flights" tabIndex={panelTab} className={cn("flex flex-col gap-3", fade)}>
               {!compact && tripToggle}
               <div className={cn("grid grid-cols-2 gap-2", compact ? "lg:grid-cols-[1.4fr_1.1fr_0.9fr]" : "lg:grid-cols-[1fr_1fr_1.1fr_0.9fr]")}>
                 {!compact && (
@@ -360,8 +419,10 @@ export function Planner({
                   icon={PlaneLanding}
                   label={t.to.label}
                   value={dest ? `${dest.name.ar} {${dest.iata}}` : undefined}
+                  hint={compact ? `${t.from.short} ${airport.name.ar} {${airport.iata}}` : undefined}
                   placeholder={t.to.placeholder}
                   title={t.to.label}
+                  dest
                   className="col-span-2 lg:col-span-1"
                   {...field("to")}
                 >
@@ -375,8 +436,8 @@ export function Planner({
               </div>
             </TabsContent>
 
-            <TabsContent value="hotels" tabIndex={panelTab} className="grid grid-cols-2 gap-2 lg:grid-cols-[1.4fr_1fr_1fr]">
-              <PickerField icon={MapPin} label={t.city.label} value={dest?.name.ar} placeholder={t.to.placeholder} title={t.city.label} className="col-span-2 lg:col-span-1" {...field("city")}>
+            <TabsContent value="hotels" tabIndex={panelTab} className={cn("grid grid-cols-2 gap-2 lg:grid-cols-[1.4fr_1fr_1fr]", fade)}>
+              <PickerField icon={MapPin} label={t.city.label} value={dest?.name.ar} placeholder={t.to.placeholder} title={t.city.label} className="col-span-2 lg:col-span-1" dest {...field("city")}>
                 <PlaceList pool={ALL_PLACES} onPick={(p) => (setDest(p), setOpenField(null))} />
               </PickerField>
               {datesField}
@@ -386,9 +447,9 @@ export function Planner({
               </PickerField>
             </TabsContent>
 
-            <TabsContent value="esim" tabIndex={panelTab}>
+            <TabsContent value="esim" tabIndex={panelTab} className={fade}>
               <div className="grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1fr]">
-                <PickerField icon={MapPin} label={t.country.label} value={dest ? countryName(dest) : undefined} placeholder={t.to.placeholder} title={t.country.label} className="col-span-2 lg:col-span-1" {...field("country")}>
+                <PickerField icon={MapPin} label={t.country.label} value={dest ? countryName(dest) : undefined} placeholder={t.to.placeholder} title={t.country.label} className="col-span-2 lg:col-span-1" dest {...field("country")}>
                   <PlaceList countriesOnly onPick={(p) => (setDest(p), setOpenField(null))} />
                 </PickerField>
                 <PickerField icon={CalendarDays} label={t.days.label} value={daysValue} title={t.days.label} className="col-span-2 lg:col-span-1" {...field("days")}>
@@ -407,7 +468,7 @@ export function Planner({
         <div className="flex flex-wrap items-center justify-between gap-x-6">
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <Info className="size-4" aria-hidden />
-            {site.priceNote}
+            <Bidi text={site.priceNote} />
           </p>
           {service === "esim" && (
             <Button variant="link" className="px-0" asChild>

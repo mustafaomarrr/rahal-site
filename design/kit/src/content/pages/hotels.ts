@@ -11,14 +11,23 @@ export const hotels = {
     title: "حجز فنادق، من النجف إلى طوكيو",
     lead: "داخل تطبيق {SuperQi}، وادفع بالدينار أو بالأقساط.", // A
   },
-  /** The three live facts (hotels meta + page, as on src/i18n home), each with one live line from the hotels page. */
-  facts: [
-    { id: "world", title: "فنادق حول العالم", text: "من الاقتصادي إلى الفاخر، الخيار لك" }, // LIVE (meta) + LIVE (hotel categories)
-    { id: "pay", title: "دفع مرن بالدينار العراقي أو البطاقات الدولية", text: "الأقساط عبر أقساطي، لأن الإقامة الجيدة لا يجب أن تنتظر" }, // LIVE (meta) + LIVE (payments)
-    { id: "price", title: "الأسعار الكاملة قبل الدفع", text: "لا رسوم تظهر في آخر الخطوة" }, // LIVE (page) + LIVE (how booking works)
-  ],
+  /**
+   * Straight under the search (UX pass): the live hotels page's own "how booking works", its line and its paragraph
+   * split into three steps. The three facts it replaces are inside it (full prices; flexible payment).
+   */
+  how: {
+    title: "كيف يعمل الحجز", // LIVE (hotels page section)
+    lead: "بحث، مقارنة، حجز، بدون تعقيد", // LIVE
+    screenAlt: "بحث الفنادق في رحّال: المدينة، التواريخ والنزلاء", // A (Q60)
+    steps: [
+      { title: "بحث", text: "حدّد وجهتك، أدخل تاريخ الوصول والمغادرة، واختر عدد النزلاء." }, // LIVE (title from the line above)
+      { title: "مقارنة", text: "ستظهر لك الفنادق المتاحة مع أسعارها الكاملة، لا رسوم تظهر في آخر الخطوة." }, // LIVE
+      { title: "حجز", text: "بعد اختيار الفندق المناسب، تُكمل بياناتك وتدفع بالطريقة التي تريحك." }, // A: the live flights line with «الفندق» (critique: «البطاقات الدولية» and «أقساطي» appear nowhere else; payments is linked under the steps)
+    ],
+  },
   destinations: {
     title: "وجهات مشهورة", // A («الوجهات» › «وجهات مشهورة»)
+    lead: "اختار وجهة وتنعبى بالبحث.", // NEW (Q60), as on flights
     /**
      * A's list, except Beirut and Cairo: their guide photos crop to plain sky (Cairo reads as an orange blur), so Doha
      * and Amsterdam take their places, both from the live hotels destinations list. Every city is on that list.

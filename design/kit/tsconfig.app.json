@@ -27,7 +27,8 @@
       "@engine/*": ["../../src/*"],
       "@live/*": ["../../src/assets/live/*"],
       "@boards/*": ["../boards/*"],
-      "@brand/*": ["../../assets/brand/*"]
+      "@brand/*": ["../../assets/brand/*"],
+      "@banners/*": ["../../assets/banners/*"]
     }
   },
   "include": ["src"],

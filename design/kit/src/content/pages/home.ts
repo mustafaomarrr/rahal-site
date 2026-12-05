@@ -15,33 +15,14 @@ export const home = {
       { id: "esim", title: "رحّال {eSIM}", text: "تعمل في أكثر من 190 دولة، بدون شريحة مادية", href: "esim.html", slot: "esim", need: "مسافر يستخدم تلفونه" }, // LIVE
     ],
   },
+  // Straight after the banners (UX pass): the answer to "what happens when I tap?" sits next to the tap.
   how: {
-    title: "شنو يصير بعدين", // A (the sheet's heading): the steps are the hand-off, not "how to book" (critique)
-    steps: ["يفتح {SuperQi}", "تدخل رحّال", "تكمل الحجز"], // BRIEF (the hand-off steps)
+    title: "كيف يعمل الحجز", // LIVE (flights and hotels pages)
   },
+  // The promo banners replace the offer cards here (Mustafa's note 3); their text is in src/data/banners.json.
   offers: {
     title: "أهم العروض", // LIVE («اهم العروض»)
     all: "كل العروض", // LIVE
-    copy: "انسخ الكود", // A
-    items: [
-      {
-        value: "خصم 31 ألف دينار", // LIVE
-        terms: "على أول حجز طيران أو فندق دولي، للمستخدمين الجدد.", // LIVE
-        codes: [{ code: "AHLAN31" }],
-        hint: "أدخل الكود {AHLAN31} في خانة الرمز الترويجي", // A
-        ends: "✎ ينتهي: بانتظار التاريخ", // placeholder (Q43)
-      },
-      {
-        value: "خصم لحد 40 ألف دينار", // LIVE
-        terms: "على الطيران والفنادق.", // LIVE
-        codes: [
-          { code: "PAYDAY40", who: "للمستخدمين الجدد، خصم {25%}" }, // LIVE
-          { code: "LOYAL40", who: "للمستخدمين الحاليين، خصم {10%}" }, // LIVE
-        ],
-        hint: "أدخل الكود المناسب لك {PAYDAY40} أو {LOYAL40} في خانة الرمز الترويجي", // A
-        ends: "✎ ينتهي: بانتظار التاريخ", // placeholder (Q43)
-      },
-    ],
   },
   trust: {
     title: "ليش تثق برحّال", // A

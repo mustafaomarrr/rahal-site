@@ -175,3 +175,21 @@ An element that maps to none of them is deleted or replaced with a system compon
 | Related guides (countries bordering Turkey) | Keep, three cards | (b) feature72 → MediaCard | Tripadvisor's "more" row |
 | Closing: the planner with the destination filled in | Replace | (b) cta10 → CtaBand | One hand-off style; the planner lives on home, flights and hotels |
 
+
+## Merge round (2026-12-06)
+Mustafa's notes: merge the boards with V2's motion, a UX pass on every board, and promo banners. Full reasons: `docs/DECISIONS.md` AS-17 to AS-21. The V2 motion kept and dropped: `docs/design/MERGE-PLAN.md` §2.
+
+| Element | Decision | Source now | Reason |
+|---|---|---|---|
+| Home offer cards (AHLAN31, PAYDAY40/LOYAL40) | Replace | shadcn Carousel of the week's banners (`banners.json`) under the search; Booking's offers carousel | Mustafa's note 3. The codes still live on Offers, one tap away via «كل العروض» |
+| Home and app steps as bare titles | Replace | The same three steps with a line each (live campaign page + live flights page) | Three words each gave no new information |
+| Services hub steps | Delete | — | The hub has no action to explain. Each service page explains its own path right after its search |
+| Services as tall photo cards on phones | Replace | MediaCard `layout="row"` (photo beside the text below 768px) | Home's section shrank from 1,093px to 589px. Same card from 768px |
+| Hotels' three unlabelled facts | Replace | The live «كيف يعمل الحجز» as Steps | A section without a heading. The facts' content is inside the steps |
+| eSIM «تلفونك يشغّل الشريحتين» as its own section | Merge | The SIM vs eSIM section's lead line + its two items | It is one row of the comparison. Keeps the page at seven sections with the four live steps added |
+| Guide hero button | Move | End of «قبل ما تسافر» | Readers come to read; the ask now follows the reason |
+| Flights «شلون تشتغل الأقساط» link beside the steps' heading | Move | Under the steps (`Steps next`) | The next question goes after the answer |
+| V2 ticket card (dotted route line, tear-off stub) | Delete | — | Mustafa's example of a V2 design problem |
+| V2 eSIM scroll story (stage, SIM, plane, bars, endless scan line) | Delete | The four live steps | Invented illustration. The loop breaks the motion rules |
+| V2 coverage pins on a dotted map, route-map arcs, departures flip board, app preview | Delete | — | Dotted decoration and invented pieces (some cut in AS-13 already) |
+| V2 hotel filter demo, installment chips, payments collage, count-up numbers, chapter numbers | Delete | — | Invented data or decoration (MERGE-PLAN §2) |

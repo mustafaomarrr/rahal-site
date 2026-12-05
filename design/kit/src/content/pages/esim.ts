@@ -12,6 +12,20 @@ export const esim = {
     lead: "شريحة إلكترونية مدمجة توفرلك باقات إنترنت دولية تشتغل بأي مكان بالعالم تقريباً.", // A (LIVE post, internet only until Q14)
     screen: { slot: "esim-home", need: "رحّال {eSIM} داخل {SuperQi}" }, // A (alt of the eSIM screen); a placeholder until Q34
   },
+  /**
+   * How to get it, straight after the hero (UX pass): the live eSIM page's "أربع خطوات قبل الإقلاع". The page explained
+   * eSIM but not how to buy it in Rahal. Titles are A (short names for each live line); the lines are LIVE.
+   */
+  steps: {
+    title: "أربع خطوات قبل الإقلاع", // LIVE
+    items: [
+      { title: "تأكّد من تلفونك", text: "تأكّد أن هاتفك يدعم الـ {eSIM}. معظم الهواتف الحديثة تدعمها، لكن تحقق من الإعدادات قبل الشراء." }, // A + LIVE
+      { title: "ادخل على رحّال {eSIM}", text: "افتح تطبيق {SuperQi} وادخل على رحّال {eSIM}." }, // A + LIVE
+      { title: "اختار باقتك", text: "اختر وجهتك والباقة التي تناسبك من حيث الحجم والمدة." }, // A + LIVE
+      { title: "ادفع وفعّل", text: "أكمل الدفع مباشرة من التطبيق وستصلك تفاصيل التفعيل فورًا." }, // A + LIVE
+    ],
+  },
+  /** Under the hero's line (critique A2-F34): "your Iraqi number keeps working" is the first worry, so it is answered first. */
   dual: {
     title: "تلفونك يشغّل الشريحتين بنفس الوقت", // A (LIVE service page, shortened)
     items: [
@@ -69,7 +83,7 @@ export const esim = {
     cols: { sim: "الشريحة العادية", esim: "رحّال {eSIM}" }, // A (EDU)
     rows: [
       { what: "منين تشتريها", sim: "من محل بالمطار أو بالبلد", esim: "من {SuperQi} قبل ما تسافر" },
-      { what: "التثبيت", sim: "تطلع شريحتك وتبدّلها", esim: "تمسح رمز {QR}" },
+      { what: "التثبيت", sim: "تطلع شريحتك وتبدّلها", esim: "✎ بانتظار طريقة التثبيت (Q53)" }, // placeholder: was «تمسح رمز QR», unconfirmed
       { what: "الدفع", sim: "بعملة البلد", esim: "بالدينار العراقي" },
     ], // A (EDU)
     note: "معلومات عامة للتوضيح.", // A (EDU)

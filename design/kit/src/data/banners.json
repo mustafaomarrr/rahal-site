@@ -1,0 +1,22 @@
+[
+  {
+    "id": "aqsati-new-year",
+    "image": "aqsati-new-year.jpg",
+    "alt": "✎ بانر أقساطي لرأس السنة: النص الكامل المكتوب على البانر، بانتظار ملف البانر",
+    "link": "https://link.qi.iq/app/3488020199034012/h5/%2Findex.html",
+    "utm_campaign": "aqsati_new_year",
+    "startDate": "2026-01-01",
+    "endDate": "2027-12-31",
+    "locale": "ar"
+  },
+  {
+    "id": "next-week",
+    "image": "next-week.jpg",
+    "alt": "✎ مكان بانر الأسبوع الجاي",
+    "link": "https://link.qi.iq/app/3488020199034012/h5/%2Findex.html",
+    "utm_campaign": "next_week",
+    "startDate": "2026-01-01",
+    "endDate": "2027-12-31",
+    "locale": "ar"
+  }
+]

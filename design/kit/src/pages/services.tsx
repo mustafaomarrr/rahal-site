@@ -3,14 +3,16 @@ import { site } from "@/content/site"
 import { plain } from "@/components/site/bidi"
 import { PhotoSlot } from "@/components/site/media"
 import { PageShell, Section } from "@/components/site/page"
-import { CtaBand, MediaCard, PageHero, Steps } from "@/components/site/sections"
+import { CtaBand, MediaCard, PageHero } from "@/components/site/sections"
 import { DESKTOP, useMediaQuery } from "@/lib/use-media"
 
 /**
  * Services hub. Reference: Klarna «Use Klarna anywhere you shop» (Mobbin cf36a4b9): one heading, then equal
  * product cards, each a photo on top, a name and one link. The H1 is that heading, so the cards follow it
- * without a second title. Four sections: hero · the four services · how it works · closing hand-off.
- * Photos: Klarna's tall cards on desktop (4:5), home's 16:9 on phones so four cards stay one short scroll.
+ * without a second title. Three sections: hero · the four services · closing hand-off. No steps of its own (UX
+ * pass): the hub has no action to explain; each service page explains its path straight after its search.
+ * Photos: Klarna's tall cards on desktop (4:5); on phones each service is a row (photo beside the text), so all
+ * four fit on about one screen.
  */
 export default function Services() {
   const desktop = useMediaQuery(DESKTOP)
@@ -34,22 +36,19 @@ export default function Services() {
               href={s.href}
               title={s.title}
               text={s.text}
+              layout="row"
               media={
                 <PhotoSlot
                   slot={s.slot}
                   need={s.need}
                   alt={plain(s.title)}
                   ratio={desktop ? 4 / 5 : 16 / 9}
-                  className="rounded-b-none"
+                  className="md:rounded-b-none"
                 />
               }
             />
           ))}
         </div>
-      </Section>
-
-      <Section id="how" title={services.how.title} tone="muted">
-        <Steps steps={services.how.steps} />
       </Section>
 
       <CtaBand

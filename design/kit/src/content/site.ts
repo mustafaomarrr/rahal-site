@@ -22,9 +22,10 @@ export const site = {
     { id: "help", label: "المساعدة", href: "help.html" },
   ] as { id: NavId; label: string; href: string }[], // A (live menu names)
   langs: [
+    { label: "العربية", lang: "ar", href: "#", current: true },
     { label: "English", lang: "en", href: "#" },
     { label: "کوردی", lang: "ckb", href: "#" },
-  ],
+  ] as { label: string; lang: string; href: string; current?: boolean }[], // LIVE (footer languages)
   menu: { open: "فتح القائمة", title: "القائمة", nav: "القائمة الرئيسية", langs: "اللغة" }, // A
   skip: "انتقل إلى المحتوى", // NEW (skip link, Q60)
   toasts: "الإشعارات", // NEW (name of the notification area for screen readers, Q60)
@@ -34,13 +35,24 @@ export const site = {
     noApp: "ما عندك {SuperQi}؟", // A
   },
   sticky: { name: "رحّال", where: "داخل تطبيق {SuperQi}" }, // A
+  /** How booking works, in three steps with a line each (UX pass). Home ("كيف يعمل الحجز") and App ("شنو يصير بعدين"). */
+  bookingSteps: [
+    {
+      title: "افتح رحّال بـ {SuperQi}", // A (the button's words + the live campaign step «ادخل على تطبيق رحال بسوبركي»)
+      text: "من التلفون يفتح مباشرة، ومن الكمبيوتر امسح الرمز بكاميرا تلفونك. وإذا ما عندك {SuperQi} يوديك للمتجر.", // NEW (Q60): what the tap does on each device (link.qi.iq; the desktop QR)
+    },
+    { title: "اختار رحلتك", text: "اختار وجهتك (طيران أو فندق) وحدد تواريخ السفر الك ولعائلتك." }, // LIVE (flights step title) + LIVE (campaign page step)
+    { title: "كمّل وادفع", text: "بعد اختيار الرحلة المناسبة، تُكمل بياناتك وتدفع بالطريقة التي تريحك." }, // LIVE (flights step 2)
+  ],
   handoff: {
-    title: "كمّل برحّال داخل {SuperQi}", // A
+    title: "كمّل برحّال داخل {SuperQi}", // A: when the visitor picked something (a trip, a code)
+    titleOpen: "احصل على رحّال داخل تطبيق {SuperQi}", // LIVE (/app H1): when nothing is carried
     close: "إغلاق",
     tripLabel: "اللي جهّزته", // A
     tripNote: "بالتطبيق اختار نفس الرحلة", // A (Q3: the mini-app reads no parameters)
     copyTrip: "انسخ التفاصيل", // A
     copied: "تم النسخ", // A
+    copyFailed: "ما انسخ. دوس مطوّل على النص وانسخه.", // NEW (Q60): webviews often block the clipboard
     next: "شنو يصير بعدين", // A
     stepsPhone: ["يفتح {SuperQi}", "تدخل رحّال", "تكمل الحجز"], // BRIEF (src/i18n/ui.ts)
     stepsDesk: ["امسح الرمز بكاميرا تلفونك", "يفتح {SuperQi} وتدخل رحّال", "تكمل الحجز"], // A
@@ -49,7 +61,11 @@ export const site = {
     qrNote: "ينفتح التطبيق أو المتجر مباشرة", // A
     codeCopied: "تم نسخ الكود", // NEW
   },
-  priceNote: "الأسعار المحدثة داخل التطبيق", // A
+  priceNote: "الأسعار والحجز داخل تطبيق {SuperQi}", // NEW (Q60): said before the tap, where booking happens (was «الأسعار المحدثة داخل التطبيق»)
+  /** The next question after "how booking works" (home, flights, hotels). */
+  payLink: { label: "شلون تشتغل الأقساط", href: "payments.html" }, // A (flights)
+  /** After every FAQ, a person (critique A2-F8; the eSIM page's live pattern). */
+  faqHelp: { text: "إذا واجهتك أي مشكلة، فريق رحّال موجود.", contact: { label: "تواصل معنا", href: "https://wa.me/9647805022222" } }, // A (LIVE eSIM line without «بالتفعيل») + LIVE
   crumbs: { label: "مسار الصفحة", home: "الرئيسية", services: "خدماتنا", guides: "دليل السفر" }, // A
   seeAll: "عرض الكل", // NEW
   footer: {
@@ -70,7 +86,7 @@ export const site = {
       {
         title: "المساعدة",
         links: [
-          { label: "المساعدة", href: "help.html" },
+          { label: "الأسئلة الشائعة", href: "help.html#questions" }, // A (the help page's H2)
           { label: "متطلبات الدخول", href: "#" },
           { label: "تواصل معنا", href: "help.html#contact" },
           { label: "واتساب {+964 780 502 2222}", href: "https://wa.me/9647805022222" }, // A («واتساب · …»)
@@ -97,6 +113,14 @@ export const site = {
     photo: "صورة", // NEW: label on a photo placeholder
     screen: "لقطة من التطبيق", // NEW: label on an app-screen placeholder
     waiting: "بانتظار الصورة من الفريق", // NEW
+    banner: "بانر", // NEW: label on a banner placeholder
+  },
+  /** Home promo banners (MERGE-PLAN §4). The banners' own text is each image's alt, in src/data/banners.json. */
+  banners: {
+    label: "عروض رحّال", // NEW (Q60): the carousel's accessible name
+    slide: "{n} من {total}", // NEW (Q60): each slide's position, read by screen readers
+    prev: "البانر السابق", // NEW (Q60)
+    next: "البانر التالي", // NEW (Q60)
   },
 } as const
 
@@ -109,7 +133,7 @@ export const planner = {
     { id: "esim", label: "{eSIM}" },
   ],
   trip: { label: "نوع الرحلة", round: "ذهاب وعودة", oneway: "ذهاب فقط" }, // A
-  from: { label: "من وين", pick: "من وين تسافر؟" }, // A
+  from: { label: "من وين", pick: "من وين تسافر؟", short: "من" }, // A; short: the origin line under «لوين» on home
   to: { label: "لوين", placeholder: "ابحث عن مدينة أو بلد", empty: "ما لگينا هالمدينة", popular: "وجهات مختارة" }, // A + NEW
   city: { label: "المدينة" }, // A
   country: { label: "البلد" }, // A

@@ -49,7 +49,12 @@ export default function AppPage() {
         }
       />
 
-      <Section id="no-superqi" title={app.stores.title} lead={app.stores.lead} tone="muted">
+      {/* Straight after the hero (UX pass, Revolut's order): the main path first, then the fork for those without SuperQi. */}
+      <Section id="next" title={site.handoff.next} tone="muted">
+        <Steps steps={site.bookingSteps} />
+      </Section>
+
+      <Section id="no-superqi" title={app.stores.title} lead={app.stores.lead}>
         {/* For a visitor without SuperQi these two are the action: the "open" bar stays away while they're on screen. */}
         <div className="grid max-w-3xl gap-4 md:grid-cols-2">
           {app.stores.items.map((s) => (
@@ -67,13 +72,13 @@ export default function AppPage() {
             </Card>
           ))}
         </div>
+        {/* The path doesn't stop at the store (critique): after installing, the same button opens Rahal. */}
+        <p className="mt-6 max-w-3xl text-base text-muted-foreground">
+          <Bidi text={app.stores.after} />
+        </p>
       </Section>
 
-      <Section id="next" title={site.handoff.next}>
-        <Steps steps={site.handoff.stepsPhone} />
-      </Section>
-
-      <Section id="faq" title={app.faq.title} tone="muted">
+      <Section id="faq" title={app.faq.title} tone="muted" layout="split">
         <div className="max-w-3xl">
           <Faq items={app.faq.items} open={null} />
         </div>

@@ -6,6 +6,7 @@ import { HandoffButton } from "@/components/site/handoff"
 import { PhotoSlot } from "@/components/site/media"
 import { PageShell, Section } from "@/components/site/page"
 import { CtaBand, Faq, PageHero, Steps } from "@/components/site/sections"
+import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 
 /**
@@ -72,6 +73,13 @@ export default function Payments() {
               <span className="font-semibold">
                 <Bidi text={installments.campaign} />
               </span>
+              {/* What 0% excludes is one tap away, and that answer opens with the page (critique). */}
+              <Button variant="link" className="h-12 px-0" asChild>
+                <a href={installments.terms.href}>
+                  <Bidi text={installments.terms.label} />
+                  <ArrowRight className="rtl:-scale-x-100" />
+                </a>
+              </Button>
               <span className="text-muted-foreground">{installments.ends}</span>
             </CardFooter>
           </Card>
@@ -82,8 +90,9 @@ export default function Payments() {
         <Steps steps={how.steps} />
       </Section>
 
-      <Section id="faq" title={faq.title}>
-        <Faq items={faq.items} />
+      <Section id="faq" title={faq.title} layout="split">
+        {/* The terms open first, and the cancellation and fee answers can stay open together (critique). */}
+        <Faq items={faq.items} open={faq.items.findIndex((it) => "id" in it && it.id === "terms")} multiple />
       </Section>
 
       <CtaBand page="payments" title={band.title} text={band.text} />

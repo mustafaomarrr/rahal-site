@@ -33,7 +33,8 @@ export function usePrimaryOnScreen() {
       }
       const head = document.querySelector<HTMLElement>("[data-site-header]")
       const pos = head ? getComputedStyle(head).position : ""
-      const top = head && (pos === "sticky" || pos === "fixed") ? head.offsetHeight : 0
+      // A sticky header covers the top of the screen, unless it has slid away (phones hide it on scroll down).
+      const top = head && (pos === "sticky" || pos === "fixed") && head.dataset.hidden === undefined ? head.offsetHeight : 0
       const visible = new Set<Element>()
       io = new IntersectionObserver(
         (entries) => {
@@ -64,9 +65,14 @@ export function usePrimaryOnScreen() {
       }, 100)
     })
     mo.observe(document.body, { childList: true, subtree: true })
+    // The covered strip changes when the header hides or comes back: measure again.
+    const head = document.querySelector("[data-site-header]")
+    const ho = new MutationObserver(setup)
+    if (head) ho.observe(head, { attributes: true, attributeFilter: ["data-hidden"] })
     return () => {
       io?.disconnect()
       mo.disconnect()
+      ho.disconnect()
       window.clearTimeout(timer)
       mq.removeEventListener("change", setup)
     }

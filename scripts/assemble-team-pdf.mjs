@@ -22,7 +22,9 @@ const esc = (s) =>
     .replace(/«[^»]*»/g, (q) => `<bdi dir="rtl">${q}</bdi>`)
 const pages = []
 for (const n of notes.pages) {
-  const tab = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
+  // Reduced motion: full-page captures show every section in its final state (the reveal only hides content
+  // below the fold until it is scrolled to, and a capture never scrolls).
+  const tab = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
   await tab.goto(`${BASE}/${n.page}.html`, { waitUntil: 'networkidle' })
   await tab.evaluate(() => document.fonts.ready)
   await tab.waitForTimeout(500)

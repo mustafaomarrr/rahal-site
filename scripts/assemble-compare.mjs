@@ -39,7 +39,9 @@ for (const key of names) {
   for (const w of [390, 1440]) {
     const touch = w < 1024
     const h = touch ? 844 : 900
-    const tab = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch })
+    // Reduced motion: full-page captures show every section in its final state (the reveal only hides content
+    // below the fold until it is scrolled to, and a capture never scrolls).
+    const tab = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch, reducedMotion: 'reduce' })
     await tab.goto(`${BASE}/${page}.html`, { waitUntil: 'networkidle' })
     await tab.evaluate(() => document.fonts.ready)
     // Lazy images below the fold never load in a full-page capture: load them all first.

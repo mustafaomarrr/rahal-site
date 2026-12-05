@@ -12,7 +12,6 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { help, type HelpGroup, type HelpQuestion } from "@/content/pages/help"
-import { site } from "@/content/site"
 import {
   Accordion,
   AccordionContent,
@@ -126,7 +125,7 @@ export default function Help() {
               <div
                 key={g.id}
                 id={`topic-${g.id}`}
-                className="grid scroll-mt-6 gap-4 lg:scroll-mt-28 lg:grid-cols-3 lg:gap-12"
+                className="grid scroll-mt-20 gap-4 lg:scroll-mt-28 lg:grid-cols-3 lg:gap-12"
               >
                 <h3 className="text-xl font-semibold">
                   <Bidi text={g.title} />
@@ -158,6 +157,17 @@ export default function Help() {
                               </li>
                             ))}
                           </ol>
+                        )}
+                        {it.actions && (
+                          <span className="mt-3 flex flex-wrap gap-2">
+                            {it.actions.map((a) => (
+                              <Button key={a.href} variant="outline" asChild>
+                                <a href={a.href}>
+                                  <Bidi text={a.label} />
+                                </a>
+                              </Button>
+                            ))}
+                          </span>
                         )}
                         {it.link && (
                           <Button
@@ -195,9 +205,9 @@ export default function Help() {
                 <Button variant="ghost" asChild>
                   <a href="#contact">{help.questions.ask}</a>
                 </Button>
-                {/* Visa and entry questions live in the guides (Rahal issues no visas). */}
+                {/* Visa and entry questions live in the guides (Rahal issues no visas): the live label says why. */}
                 <Button variant="ghost" asChild>
-                  <a href="guides.html">{site.crumbs.guides}</a>
+                  <a href="guides.html">{help.questions.entry}</a>
                 </Button>
               </EmptyContent>
             </Empty>

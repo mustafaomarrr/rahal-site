@@ -1044,3 +1044,189 @@ Each fix was made once, in the shared part:
   - a cover;
   - one A4 landscape page per board, with the Arabic name, two or three lines on what's clearer than today's rahal.net (checked against the 4 December captures in `docs/audit/`), the first screen at 390×844 and the whole page as a map in columns.
 - **Screenshot storage:** full-size PNGs stay local. JPEG copies of the 390 and 1440 shots are committed in `docs/design/assemble/review/` (6 MB).
+
+## Merge round (Mustafa's review notes, 2026-12-06)
+Notes: one result from the boards and the V2 site; a senior UX pass on every board; promo banners on home; re-run the checks; still no `src/` changes. Plan: `docs/design/MERGE-PLAN.md`. Walk-through: `docs/design/UX-PASS.md`.
+
+### AS-17 · One result: the boards' structure, V2's purposeful motion
+- **Boards:** each page's structure and its shadcn components stay.
+- **V2:** only the motion with a job comes across, measured against Emil Kowalski's rules and `src/lib/motion.ts`:
+  - press feedback;
+  - the reveal on scroll;
+  - the sliding service tabs;
+  - the panel fade;
+  - the hand-off and menu stagger;
+  - the phone header that hides on scroll down;
+  - the answer rising in;
+  - the field highlight after a destination card.
+- **Dropped from V2, with reasons in MERGE-PLAN §2:**
+  - the ticket with the dotted route;
+  - the route map;
+  - the departures board;
+  - the app preview;
+  - the eSIM scroll story and its endless scanning line;
+  - the coverage pins;
+  - the hotel filter demo;
+  - the counters;
+  - the installment chips;
+  - the payments collage;
+  - the chapter numbers.
+- **Where the motion is implemented:** `design/kit/src/lib/motion.ts` (hooks), `index.css` (the reveal and the highlight) and the system pass (Button press). Easing tokens were already the Rahal curves; durations are written as numbers equal to the tokens.
+- **Banned motion:** no `transition-all`, no autoplay, no loops, no scale from 0.
+- **Reduced motion:** movement is off; the field highlight (a colour change) stays.
+
+### AS-18 · "How it works" goes where the question comes up
+The steps sat late on most pages: home's 3rd section at 1,750px, flights after eight cards, app after the store fork. On phones the main button goes straight into SuperQi (AS-15), so a customer never sees the sheet's steps. The page must say what the tap does before or right after it.
+
+The explain-first references put steps straight after the hero: Klarna Pay in 4, Holafly, Revolut. The search-first ones have none (Booking, KAYAK, Expedia). Rahal's search hands off to another app, so it explains right after the search.
+
+| Page | Steps now |
+|---|---|
+| Home | After the banners |
+| Flights | 2nd section |
+| Hotels | 2nd section |
+| eSIM | 2nd section (the live "أربع خطوات قبل الإقلاع", which the page was missing) |
+| App | 2nd section, before the "no SuperQi?" fork |
+| Payments | Unchanged: it was already overview then steps |
+| Services hub | None: it has no action of its own, and each service page explains its path |
+
+Every step now has a line from the live site. The exception is home's step 1, whose line is new wording (Q60) because it says what the button does.
+
+### AS-19 · Other changes from the UX pass
+- **Services on phones (home and services hub):** rows, with a square photo beside the text. They used to be tall 16:9 cards (home's section was 1,093px, now 589px). From 768px they are the same media card. The two card styles are still two.
+- **Hotels:** the three unlabelled facts became the live "كيف يعمل الحجز" (line "بحث، مقارنة، حجز، بدون تعقيد"; steps from the live paragraph). The facts' content lives in the steps.
+- **eSIM:**
+  - The order is now hero → four live steps → phone check → SIM vs eSIM → install → FAQ → band.
+  - The "two SIMs" point is now the comparison's lead line, so the page stays at seven sections.
+  - Install comes after the comparison, because it happens after buying.
+- **Guide:** the button moved from the hero to the end of "قبل ما تسافر", after flight time and visa. The hero is title, line and photo.
+- **Flights and hotels:**
+  - The destination cards get one line, "اختار وجهة وتنعبى بالبحث." (Q60).
+  - After a tap, the filled field shows the change once.
+  - Flights' "شلون تشتغل الأقساط" link moves under the steps, as the next question.
+- **Flights FAQ:** it opens closed, because its first answer repeats the steps.
+- **Home search:**
+  - Once a destination is set, the compact "لوين" field shows the origin as a second line ("من بغداد BGW").
+  - The service tabs are equal width, so only their indicator moves.
+
+### AS-20 · Home promo banners
+- **Where:** home, directly under the search. They replace the home offers cards; home stays at six sections. The heading "أهم العروض" and "كل العروض" stay (live).
+- **Data:**
+  - `banners.json`, one entry per banner: `id`, `image` (3:1), optional `mobileImage` (2:1), `alt` (all the text in the image), `link`, `utm_campaign`, `startDate`, `endDate` (Baghdad days, inclusive) and `locale`.
+  - The file is `design/kit/src/data/banners.json` while `src/` is frozen; it moves to `src/data/banners.json` unchanged.
+  - Images go in `assets/banners/`.
+  - How to add a banner: `assets/banners/README.md`.
+  - Validator: `node scripts/banners-check.mjs` (exit 1 on a bad entry).
+- **Filter:** only entries whose dates include today and whose locale matches are shown. In the static site the build keeps a 14-day window and a small script hides an expired banner on the day (MERGE-PLAN §4).
+- **Tap:**
+  - On a phone the whole banner is a direct link into SuperQi (one tap).
+  - On desktop it opens the same hand-off dialog, whose QR now encodes that banner's own link.
+  - UTMs: `utm_source=website_banner_home_<id>_<locale>` plus `utm_campaign`, inside the encoded mini-app path, as `superQiLink()` does.
+- **Carousel:**
+  - Built on the shadcn Carousel (Embla 8.6).
+  - The system pass gives Embla the page direction, makes arrow keys follow it (ArrowLeft = next in RTL), and drops the English screen-reader text.
+  - Phones show one banner, a peek of the next (basis 84%) and dot indicators. From 768px two sit side by side; arrows appear only when there is more to scroll.
+- **No autoplay.** rahal-ui rule 5 bans it, WCAG 2.2.2 would need a pause button (more UI), and the peek and dots already say there is more.
+- **Accessibility:**
+  - The carousel is a region "عروض رحّال", and each slide reads "1 من 2".
+  - Each banner link is named by its alt.
+  - The focus ring sits inside the edge so the frame never clips it.
+  - A polite status line announces the position after a move.
+- **Look:**
+  - `rounded-2xl`, flat.
+  - Explicit width and height.
+  - The first image loads eagerly, the rest lazily.
+- **One hand-off at a time:** banners are `data-cta-quiet`. The phone bar steps aside while one is on screen, and they never count as a second main button.
+- **Board data:**
+  - The example banner (Aqsati, New Year) isn't in the repo: no `assets/` folder exists, and git has no copy.
+  - Both entries are therefore labelled slots naming the file they wait for.
+  - Their dates (2026-01-01 to 2027-12-31) and link (the generic mini-app link) are placeholders, chosen wide on purpose so nobody reads them as campaign facts (Q64).
+
+### AS-21 · The phone header, the QR and the capture scripts
+- **Phone header:** it is now sticky like V2's: it hides on scroll down past 140px and returns on scroll up. It never hides while the menu is open or focus is inside it. On desktop it stays in place, because there its button is the hand-off. The one-hand-off hook measures again whenever the header hides or returns.
+- **QR:** the hand-off dialog draws the QR of the exact link it opens, with `uqr` loaded on demand, as V2 does. It is drawn in the text colour on a clear ground, so no hex sits in code. The static generic QR stays only in the app page's hero.
+- **Search results:** help and guides results don't animate, because they change on every keystroke (Emil: never animate keyboard-repeated changes). The eSIM check's answer rises in once per answer.
+- **Capture scripts:** `assemble-shots`, `assemble-team-pdf` and `assemble-compare` capture with reduced motion. A full-page capture never scrolls, so the reveal would leave sections below the fold blank. `assemble-cta-check` keeps motion on, so it exercises the header and the reveal.
+- **Vite config:** two raw NUL characters (the virtual-module prefix) became the `\0` escape. The file is plain text again, with the same runtime value.
+
+### AS-22 · Critique of the merged boards, and the one fix round
+- **How it ran:**
+  - Three isolated design reviewers (Impeccable Assessment A): home, services, offers, app · flights, hotels, eSIM, payments · help, guides, guide and the shared parts.
+  - One detector and overlay agent (Assessment B).
+  - The reviewers didn't see the walk-through or the merge plan.
+- **Scores before the fixes:**
+  - home 25/36, services 21/24, offers 26/36, app 24/32
+  - flights 27/40, hotels 25/40, eSIM 28/40, payments 23/32
+  - help 28/40, guides 28/36, guide 19/28, shared 27/36
+- **Findings:** 116 (9 P1).
+- **Detector:** 0 findings on 22 scans, and 0 in the overlay on 4 pages, both with positive controls.
+- **Fixed, all within the system and without new claims:**
+  - **Step numbers:** at their start edge on desktop.
+  - **48px targets:** calendar days, the sheet's copy button, and the destination search filling its pill. The search text is 16px, so iOS no longer zooms.
+  - **Keyboard focus:** FAQ rows show it (P1). The service tabs show focus as a light outline, only for the keyboard.
+  - **Help:** the emergency and support answers carry 48px «اتصل» (tel:) and «واتساب» buttons (P1).
+  - **Deep links:** `help.html#contact`, `esim.html#check` and others now land on their section. Anchors clear the phone header.
+  - **Reduced motion:** stagger delays are zeroed too.
+  - **Hand-off dialog:**
+    - Its title says «احصل على رحّال…» when nothing is carried, and «كمّل…» only when something is.
+    - A failed copy says what to do instead.
+    - On phones the trust line sits in the footer, so it's never cut.
+    - A copied code is remembered for later hand-offs.
+    - A banner's dialog shows the banner's own words.
+  - **"Search results appear in SuperQi" (P1, partly):**
+    - Flights and hotels steps start with home's step 1.
+    - The note under every search button now reads «الأسعار والحجز داخل تطبيق SuperQi».
+    - Step 1's line covers phone and computer.
+    - The deeper fix is the team's: Q69.
+  - **Home:**
+    - The live IATA / SuperQi line sits under the search.
+    - The origin shows from the start.
+    - The steps end with «شلون تشتغل الأقساط».
+    - The banner dots reach 3:1, and the current one is a short pill.
+  - **Destination cards:** they are buttons, without a navigation chevron.
+  - **Offers:**
+    - The audience leads each code, and each code has its own hint.
+    - The ended-offers heading is valid (no heading inside a button).
+    - «العروض الفعّالة» stays for screen readers only.
+    - The week's banners show here too (Q66: home's «كل العروض» now includes them).
+  - **Services:** the cards carry home's factual live lines instead of slogans.
+  - **Payments (P1):**
+    - «حسب شروط الحملة» links to the terms, which open by default.
+    - The FAQ lets the cancellation and fee answers stay open together.
+  - **eSIM:**
+    - «رقمك العراقي للمكالمات / eSIM للإنترنت» answers the first worry under the hero, as plain rows. It was a third card style.
+    - The "depends" answer (32 of 40 iPhones) gets the hand-off and scrolls clear of the sticky bar (P1).
+    - The install method is marked pending above the steps and in the table (P1, Q72).
+  - **App:**
+    - A line after the stores says to come back and tap «افتح رحّال بالتطبيق» (P1, partly; Q52 is still blocking).
+    - The FAQ follows a new SuperQi user's order.
+    - Every «ما عندك SuperQi؟» lands on the store section.
+  - **Help:**
+    - «فيزا» with no result offers the live «متطلبات الدخول».
+    - «دولار» no longer matches most answers.
+    - Tiles are rows on phones.
+    - Enter closes the keyboard.
+    - Tiles and contact rows give press feedback.
+  - **Guides:** the four picks first, then alphabetical in Arabic; taglines get three lines on phones.
+  - **Guide:**
+    - The desktop contents mark the section being read.
+    - The phone contents sit under the article's title.
+    - Neighbours are rows on phones.
+    - The hero alt matches the photo.
+  - **Header:**
+    - The button has its arrow, and so does the menu's.
+    - The button sits beside the navigation.
+    - One language picker shows the current «العربية».
+  - **Footer:** «الأسئلة الشائعة» no longer repeats its column's heading.
+  - **Every FAQ** ends with a person: «إذا واجهتك أي مشكلة، فريق رحّال موجود · تواصل معنا».
+  - **Desktop (`layout="split"`):**
+    - FAQ, eSIM and steps sections put the heading on one side and the content on the other (Klarna's FAQ), so half the page isn't empty.
+    - Flights and hotels show the real in-app search screen beside their steps.
+  - **Banners:** the README gives an artwork spec (text size at phone width, safe zone, flat), and `banners-check` warns when the 2:1 phone crop is missing.
+- **Held, because the fix needs the team:** the picks reaching the app (Q69), offer rules and terms (Q70), turning on installments (Q71), the eSIM method (Q72), visa / support path / multi-country eSIM / Karbala / children and rooms (Q73), the copy register (Q74), page-specific bands (Q75) and better guide photos (Q61).
+- **Not done (bigger than one round; noted for the site build):**
+  - a searchable model list in the eSIM check;
+  - a sticky contents chip for the guide on phones;
+  - keeping picks across pages (sessionStorage);
+  - clearing a filled field.
+- **Not re-scored after the fixes,** as last round.

@@ -7,17 +7,16 @@ import { HandoffButton } from "@/components/site/handoff"
 import { ScreenSlot } from "@/components/site/media"
 import { PageShell, Section } from "@/components/site/page"
 import { CtaBand, Faq, PageHero, Steps } from "@/components/site/sections"
-import { Button } from "@/components/ui/button"
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 /**
  * eSIM. Reference: Holafly «ما هي شريحة eSIM وكيف تعمل؟» (the team's reference, docs/design/refs/holafly).
- * Seven sections in Holafly's order, without its benefits grid, its mid-page promo band and its pastel gradients:
- * the question hero (one product picture, one action) · how it works (Holafly: «nothing changes, your number stays»)
- * · the device check (#check) · install with a switch and steps (Holafly's method switch, merged with its iOS / Android
- * section) · SIM vs eSIM (system Table) · FAQ · the closing band.
+ * Seven sections in the order a buyer's questions come (UX pass), without Holafly's benefits grid, mid-page promo
+ * band and pastel gradients: the question hero (one product picture, one action) · how to get it (the live four
+ * steps; Holafly's "how it works" slot) · the device check (#check, step 1) · SIM vs eSIM (the two-SIM point, then the
+ * system Table) · install with a switch and steps (after buying) · FAQ · the closing band.
  */
 const DUAL_ICON = { iraqi: Phone, esim: Globe } as const
 
@@ -33,6 +32,8 @@ export default function Esim() {
             <ArrowRight className="rtl:-scale-x-100" />
           </HandoffButton>
         }
+        // The first worry (critique): "do I lose my Iraqi number?" Answered under the action, as plain rows.
+        below={<DualSims />}
         media={
           <div className="w-full max-w-md lg:mx-auto">
             <ScreenSlot slot={esim.hero.screen.slot} need={plain(esim.hero.screen.need)} ratio={4 / 3} />
@@ -40,34 +41,22 @@ export default function Esim() {
         }
       />
 
-      <Section id="dual" title={esim.dual.title}>
-        <div className="grid max-w-3xl gap-3 md:grid-cols-2">
-          {esim.dual.items.map((it) => {
-            const Icon = DUAL_ICON[it.id as keyof typeof DUAL_ICON]
-            return (
-              <Item key={it.id} variant="outline">
-                <ItemMedia className="size-12 rounded-2xl bg-muted">
-                  <Icon className="size-6" aria-hidden />
-                </ItemMedia>
-                <ItemContent>
-                  <ItemTitle className="text-lg font-semibold">
-                    <Bidi text={it.title} />
-                  </ItemTitle>
-                  <ItemDescription className="text-base">
-                    <Bidi text={it.text} />
-                  </ItemDescription>
-                </ItemContent>
-              </Item>
-            )
-          })}
-        </div>
+      <Section id="steps" title={esim.steps.title} tone="muted">
+        <Steps steps={esim.steps.items} />
       </Section>
 
-      <Section id="check" title={esim.check.title} tone="muted">
+      <Section id="check" title={esim.check.title} layout="split">
         <EsimCheck />
       </Section>
 
-      <Section id="install" title={esim.install.title} lead={esim.install.lead}>
+      <Section id="compare" title={esim.compare.title} tone="muted" layout="split">
+        <CompareTable />
+      </Section>
+
+      <Section id="install" title={esim.install.title} lead={esim.install.lead} layout="split">
+        <p className="mb-6 max-w-3xl text-base text-muted-foreground">
+          <Bidi text={esim.install.method} />
+        </p>
         <Tabs defaultValue={esim.install.devices[0].id} className="gap-6">
           <TabsList aria-label={esim.install.label} className="w-full sm:w-fit">
             {esim.install.devices.map((d) => (
@@ -80,18 +69,57 @@ export default function Esim() {
             <TabsContent key={d.id} value={d.id} className="text-base">
               {/* Four steps: two per row on tablets, one row on desktop (Steps' own grid is three wide). */}
               <div>
-                <Steps steps={d.steps} />
+                <Steps steps={d.steps} twoUp />
               </div>
             </TabsContent>
           ))}
         </Tabs>
-        <p className="mt-6 max-w-3xl text-base text-muted-foreground">
-          <Bidi text={esim.install.method} />
-        </p>
         <p className="mt-6 text-base text-muted-foreground">{esim.install.note}</p>
       </Section>
 
-      <Section id="compare" title={esim.compare.title} tone="muted">
+      <Section id="faq" title={esim.faq.title} tone="muted" layout="split">
+        <Faq items={esim.faq.items} help={{ text: esim.faq.help, contact: esim.faq.contact }} />
+      </Section>
+
+      <CtaBand page="esim" title={esim.band.title} text={esim.band.text} />
+    </PageShell>
+  )
+}
+
+/** "Your Iraqi number keeps working": two plain rows under the hero's action (critique: the first worry, answered first). */
+function DualSims() {
+  return (
+    <div className="flex w-full flex-col gap-1 sm:w-auto">
+      <p className="text-base font-semibold">
+        <Bidi text={esim.dual.title} />
+      </p>
+      <div className="flex flex-wrap gap-x-6">
+        {esim.dual.items.map((it) => {
+          const Icon = DUAL_ICON[it.id as keyof typeof DUAL_ICON]
+          return (
+            <Item key={it.id} className="px-0 py-1">
+              <ItemMedia>
+                <Icon className="size-5 text-muted-foreground" aria-hidden />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle className="text-base font-semibold">
+                  <Bidi text={it.title} />
+                </ItemTitle>
+                <ItemDescription className="text-base">
+                  <Bidi text={it.text} />
+                </ItemDescription>
+              </ItemContent>
+            </Item>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/** SIM vs eSIM (system Table) and the coverage line: the comparison's body. */
+function CompareTable() {
+  return (
         <div className="flex max-w-3xl flex-col gap-6">
           <Table className="text-base">
             <TableCaption className="text-start text-base">{esim.compare.note}</TableCaption>
@@ -134,25 +162,5 @@ export default function Esim() {
             </ItemContent>
           </Item>
         </div>
-      </Section>
-
-      <Section id="faq" title={esim.faq.title}>
-        <div className="flex max-w-3xl flex-col gap-4">
-          <Faq items={esim.faq.items} />
-          {/* Answers first, then the human contact (A). */}
-          <div className="flex flex-wrap items-center gap-x-3">
-            <p className="text-base text-muted-foreground">{esim.faq.help}</p>
-            <Button variant="link" className="px-0" asChild>
-              <a href={esim.faq.contact.href}>
-                {esim.faq.contact.label}
-                <ArrowRight className="rtl:-scale-x-100" />
-              </a>
-            </Button>
-          </div>
-        </div>
-      </Section>
-
-      <CtaBand page="esim" title={esim.band.title} text={esim.band.text} />
-    </PageShell>
   )
 }

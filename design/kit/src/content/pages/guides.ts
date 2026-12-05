@@ -14,7 +14,7 @@ type GuideRow = {
   tagline: { ar: string }
 }
 
-/** Order (A, Q57): home's four first, then the CMS sort, where 0 means unsorted and goes last. */
+/** Order (A, Q57): home's four first, then alphabetical in Arabic (critique: the CMS order couldn't be guessed; Lebanon sat after Cape Verde). */
 const FIRST = ["turkiye", "united-arab-emirates", "georgia", "jordan"]
 
 /** A's fix of one live tagline (grammar). */
@@ -64,9 +64,12 @@ const KEYS: Record<string, string> = {
 /** A ends every tagline with a full stop; some live ones have none. */
 const sentence = (text: string) => (/[.؟!]$/.test(text) ? text : `${text}.`)
 
-const rank = (g: GuideRow) => {
-  const first = FIRST.indexOf(g.slug)
-  return first >= 0 ? first - FIRST.length : g.sort || Number.MAX_SAFE_INTEGER
+const byName = new Intl.Collator("ar")
+const order = (a: GuideRow, b: GuideRow) => {
+  const fa = FIRST.indexOf(a.slug)
+  const fb = FIRST.indexOf(b.slug)
+  if (fa >= 0 || fb >= 0) return (fa >= 0 ? fa : FIRST.length) - (fb >= 0 ? fb : FIRST.length)
+  return byName.compare(a.country.ar, b.country.ar)
 }
 
 export type GuideCard = {
@@ -92,7 +95,7 @@ export const guides = {
   /** Every guide links to the one guide board (the template, filled with Türkiye). */
   href: "guide.html",
   items: [...(data as GuideRow[])]
-    .sort((a, b) => rank(a) - rank(b))
+    .sort(order)
     .map((g): GuideCard => ({
       slug: g.slug,
       name: g.country.ar, // LIVE

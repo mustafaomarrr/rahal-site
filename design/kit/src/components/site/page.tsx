@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react"
 import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { site, type NavId } from "@/content/site"
+import { useReveal } from "@/lib/motion"
 import { usePrimaryOnScreen } from "@/lib/use-media"
 import { Bidi } from "./bidi"
 import { SiteFooter } from "./footer"
@@ -11,6 +12,14 @@ import { SiteHeader } from "./header"
 
 /** Every board: header, the page, footer, and the phone sticky hand-off. */
 export function PageShell({ page, current, children }: { page: string; current?: NavId; children: React.ReactNode }) {
+  // The board renders after the browser's own jump to #section, so a link like help.html#contact landed at the top
+  // (critique). Once the page is on screen, go to the named section. (The site renders on the server: no gap there.)
+  React.useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1))
+    if (!id) return
+    const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }))
+    return () => cancelAnimationFrame(frame)
+  }, [])
   return (
     <>
       <a
@@ -42,8 +51,9 @@ function StickyCta({ page }: { page: string }) {
       data-sticky
       inert={hidden || undefined}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-30 border-t bg-background transition-transform duration-300 ease-out lg:hidden",
-        hidden ? "translate-y-full" : "translate-y-0"
+        "fixed inset-x-0 bottom-0 z-30 border-t bg-background transition-transform ease-out lg:hidden",
+        // exits run faster than entries (MERGE-PLAN §1): 200ms away, 320ms back
+        hidden ? "translate-y-full duration-200" : "translate-y-0 duration-320"
       )}
     >
       <div className="container flex items-center justify-between gap-3 py-3">
@@ -70,26 +80,40 @@ type SectionProps = {
   action?: { label: string; href: string }
   /** default = white; muted = quiet fill; forest = brand surface (shadcn "dark") */
   tone?: "default" | "muted" | "forest"
+  /** Keep the heading for screen readers and the outline, but not on screen (it would repeat the H1 just above). */
+  hideTitle?: boolean
+  /**
+   * "split" (desktop only, critique): the heading block on one side, the content on the other, as Klarna's FAQ does,
+   * so a narrow column doesn't leave half the page empty. Phones stack as usual.
+   */
+  layout?: "stack" | "split"
+  /** Desktop only, under the heading in a split section: a picture of where the visitor ends up (a real app screen). */
+  aside?: React.ReactNode
   className?: string
   children: React.ReactNode
 }
 
-/** One section rhythm for every board: 56px on phones, 96px on desktop; one H2, an optional lead and link. */
-export function Section({ id, title, lead, action, tone = "default", className, children }: SectionProps) {
+/**
+ * One section rhythm for every board: 56px on phones, 96px on desktop; one H2, an optional lead and link.
+ * Its content rises into place the first time it scrolls into view (reveal, MERGE-PLAN §2).
+ */
+export function Section({ id, title, lead, action, tone = "default", hideTitle = false, layout = "stack", aside, className, children }: SectionProps) {
+  const reveal = useReveal<HTMLDivElement>()
+  const split = layout === "split"
   return (
     <section
       id={id}
       aria-labelledby={title ? `${id}-title` : undefined}
       className={cn(
-        "py-14 lg:py-24",
+        "scroll-mt-16 py-14 lg:scroll-mt-20 lg:py-24",
         tone === "muted" && "bg-muted",
         tone === "forest" && "dark bg-background text-foreground",
         className
       )}
     >
-      <div className="container">
+      <div ref={reveal} className={cn("container", split && "lg:grid lg:grid-cols-12 lg:gap-x-12")}>
         {title && (
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 lg:mb-12">
+          <div className={cn("mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 lg:mb-12", split && "lg:col-span-4 lg:mb-0 lg:flex-col lg:items-start lg:justify-start lg:gap-6", hideTitle && "sr-only")}>
             <div className="max-w-2xl">
               <h2 id={`${id}-title`} className="text-2xl font-semibold">
                 <Bidi text={title} />
@@ -108,9 +132,10 @@ export function Section({ id, title, lead, action, tone = "default", className, 
                 </a>
               </Button>
             )}
+            {split && aside && <div className="hidden w-full max-w-xs lg:block">{aside}</div>}
           </div>
         )}
-        {children}
+        {split ? <div className="lg:col-span-8">{children}</div> : children}
       </div>
     </section>
   )

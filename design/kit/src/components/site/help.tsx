@@ -57,6 +57,7 @@ export function SearchField({
             e.preventDefault()
             onChange("")
           }
+          if (e.key === "Enter") e.currentTarget.blur()
         }}
         placeholder={label}
         aria-label={label}
@@ -101,13 +102,13 @@ export function TopicGrid({
           <li key={id}>
             <a
               href={href}
-              className="group block h-full rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="group block h-full rounded-2xl outline-none transition-transform duration-120 ease-out focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.98]"
             >
               <Card
                 size="sm"
                 className="h-full transition-colors group-hover:bg-muted/60"
               >
-                <CardHeader className="h-full content-between gap-6">
+                <CardHeader className="h-full content-center gap-3 max-sm:flex max-sm:items-center sm:content-between sm:gap-6">
                   <span
                     className="flex size-12 items-center justify-center rounded-xl bg-muted"
                     aria-hidden
@@ -150,7 +151,7 @@ export function ContactList({
     <ul className="grid gap-3 lg:grid-cols-3">
       {items.map(({ id, title, text, href, icon: Icon }) => (
         <li key={id} className="flex">
-          <Item variant="outline" className="bg-background" asChild>
+          <Item variant="outline" className="bg-background transition-transform duration-120 ease-out active:scale-[0.98]" asChild>
             <a
               href={
                 href ??

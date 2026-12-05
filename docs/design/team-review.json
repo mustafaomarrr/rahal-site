@@ -1,11 +1,12 @@
 {
   "cover": {
-    "title": "rahal.net, assembled: the eleven pages at 390px",
+    "title": "rahal.net, assembled and merged: the eleven pages at 390px",
     "lines": [
       "Every page is built from one component system (shadcn/ui), free proven page sections, and the structure of one page from a big company: Booking.com, KAYAK, Expedia, Klarna, Revolut, Tripadvisor, and Holafly for eSIM. What is Rahal's own: the colours, the Graphik Arabic font, real photos, real app screens and the real copy.",
       "Every first screen on a phone shows one headline, one line, one main action and at most one other element. There is one way into the app, and only one 'open Rahal' button on screen at a time.",
       "Grey boxes are photo slots that wait for Rahal's photos. Lines that start with ✎ wait for a fact from the team.",
-      "The comparison on each page is with today's rahal.net in Arabic at 390px (captured 4 December 2026)."
+      "The comparison on each page is with today's rahal.net in Arabic at 390px (captured 4 December 2026).",
+      "This version merges the boards with the V2 site: the calm structure stays, and only the V2 motion with a job comes across (press feedback, content rising into place, the sliding service tabs, the header that steps aside on a phone). Home gets a weekly promo-banner carousel under the search, and on every page \"how it works\" now sits right after the button it explains."
     ]
   },
   "pages": [
@@ -16,8 +17,8 @@
       "meta": "Structure: Booking.com home",
       "lines": [
         "Today's first screen is a slogan and a «حمل التطبيق» button that suggests a separate app. Now the first screen says what you can book and how you pay, with the search right under it.",
-        "Today's home is about 18 screens long on a phone; this one has six sections.",
-        "The search hands the trip you planned to Rahal inside SuperQi, so there is one clear next step."
+        "Right under the search come this week's banners: one tap opens the offer in Rahal inside SuperQi. Then three steps say what that tap does, before anything else.",
+        "Today's home is about 18 screens long on a phone; this one is six sections in about five screens."
       ]
     },
     {
@@ -26,8 +27,8 @@
       "name": "Services",
       "meta": "Structure: Klarna, 'Use Klarna anywhere you shop'",
       "lines": [
-        "Today the page opens with a slogan and no action. Now the four services sit side by side as equal cards, each with one line and one tap to its page.",
-        "How it works is three short steps instead of long paragraphs."
+        "Today the page opens with a slogan and no action. Now the four services are one short list on a phone (a photo beside each name) and four equal cards on a computer, each one tap to its page.",
+        "The page is three parts: the heading, the four services and one button."
       ]
     },
     {
@@ -37,7 +38,7 @@
       "meta": "Structure: KAYAK flights",
       "lines": [
         "Today the first screen is the heading and a long introduction, with no action on it. Now the flight search is on the first screen.",
-        "Popular destinations, how booking works and the questions follow, each as one short section."
+        "Right under the search, three steps say what happens after the button. Tapping a destination fills the search instead of opening another page."
       ]
     },
     {
@@ -47,7 +48,7 @@
       "meta": "Structure: Expedia Stays",
       "lines": [
         "Today the page opens with the heading and an introduction to read. Now the hotel search is on the first screen.",
-        "Cities, what you get and the questions follow in short sections."
+        "Right under it, the live «كيف يعمل الحجز» in three steps; then cities that fill the search, and the questions."
       ]
     },
     {
@@ -56,8 +57,8 @@
       "name": "eSIM",
       "meta": "Structure: Holafly 'What is an eSIM' (the team's reference)",
       "lines": [
-        "Today eSIM is explained in long paragraphs. Now the page answers 'what is it' in one line, then the question Iraqi travellers ask first: what happens to my Iraqi number.",
-        "A phone check and install steps for iPhone and Android replace the reading."
+        "Today eSIM is explained in long paragraphs. Now the page answers 'what is it' in one line, then the four steps to get it in Rahal, in the order a buyer needs them.",
+        "Check your phone first, then compare with a normal SIM. The install steps for iPhone and Android come after buying."
       ]
     },
     {
@@ -95,7 +96,7 @@
       "meta": "Structure: Revolut 'Get the app'",
       "lines": [
         "Today the page points to the App Store and Google Play, which suggests a separate Rahal app. Now one button opens Rahal inside SuperQi.",
-        "The stores appear only for people who don't have SuperQi yet, and a computer shows a QR code."
+        "Right after it, what happens next in three steps. The stores appear only for people who don't have SuperQi yet, and a computer shows a QR code."
       ]
     },
     {
@@ -113,7 +114,8 @@
       "name": "Guide (Türkiye)",
       "meta": "Structure: Tripadvisor destination guide",
       "lines": [
-        "Today the guide opens with three buttons (save, share, visa guide) before any content. Now it opens with the photo, one line and one action, then the quick facts and the guide's own text."
+        "Today the guide opens with three buttons (save, share, visa guide) before any content. Now it opens with the photo and one line.",
+        "The one action comes after the quick facts (flight time, visa), where booking is the natural next step; the article follows with its contents."
       ]
     }
   ]

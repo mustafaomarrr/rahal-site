@@ -10,7 +10,9 @@ import { plain } from "@/components/site/bidi"
 
 /**
  * The guide template, filled with Türkiye. Reference: Tripadvisor's Rome guide (web): breadcrumb, the photo beside
- * the H1 with one line and ONE action; "Know before you go" as short facts; the guide as plain headed text; more.
+ * the H1 with one line; "Know before you go" as short facts; the guide as plain headed text; more.
+ * The one action sits at the end of "before you travel" (UX pass): a reader comes to read, and once the flight time
+ * and the visa are known, booking is the next step. Before a word of the guide it was an ask without a reason.
  * Five sections: hero (PageHero, hero1) · before you go (Items) · the guide (resource1: article + contents card)
  * · three more guides (media cards, feature72) · app band (cta10).
  */
@@ -21,13 +23,6 @@ export default function Guide() {
         crumbs={guide.crumbs}
         title={guide.hero.title}
         lead={guide.hero.lead}
-        action={
-          <HandoffButton primary page="guide" placement="guide_hero" size="lg">
-            {/* One name for the one action (critique): «خطّط رحلتك…» promised a planner the sheet doesn't have. */}
-            {site.cta.open}
-            <ArrowRight className="rtl:-scale-x-100" />
-          </HandoffButton>
-        }
         media={
           <GuidePhoto
             slug={guide.slug}
@@ -44,6 +39,11 @@ export default function Guide() {
         tone="muted"
       >
         <GuideFacts items={guide.facts.items} />
+        <HandoffButton primary page="guide" placement="guide_facts" size="lg" className="mt-8 w-full sm:w-auto">
+          {/* One name for the one action (critique): «خطّط رحلتك…» promised a planner the sheet doesn't have. */}
+          {site.cta.open}
+          <ArrowRight className="rtl:-scale-x-100" />
+        </HandoffButton>
       </Section>
 
       <Section id="guide">
@@ -64,6 +64,7 @@ export default function Guide() {
                 href="guide.html"
                 title={g.name}
                 text={g.line}
+                layout="row"
                 media={
                   // GuidePhoto scales a few photos inside its clipped box; the check would count the scaled <img> as overflow.
                   <div data-overflow-ok>
@@ -72,7 +73,7 @@ export default function Guide() {
                       alt=""
                       need={g.name}
                       ratio={16 / 9}
-                      className="rounded-b-none"
+                      className="md:rounded-b-none"
                     />
                   </div>
                 }

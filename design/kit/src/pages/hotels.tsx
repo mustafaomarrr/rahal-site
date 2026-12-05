@@ -1,21 +1,17 @@
-import { Globe, ReceiptText, Wallet } from "lucide-react"
 import { hotels } from "@/content/pages/hotels"
-import { GuidePhoto } from "@/components/site/media"
+import { site } from "@/content/site"
+import { AppScreen, GuidePhoto } from "@/components/site/media"
+import { plain } from "@/components/site/bidi"
 import { PageShell, Section } from "@/components/site/page"
 import { Planner, pickDestination } from "@/components/site/planner"
-import { ClaimList, CtaBand, Faq, MediaCard, SearchHero } from "@/components/site/sections"
+import { CtaBand, Faq, MediaCard, SearchHero, Steps } from "@/components/site/sections"
 
 /**
  * Hotels. Reference: Expedia Stays (web, Mobbin 9bcef1ce): one search card, one banner under it, then a row of
  * photo cards. The service tabs are the header's «فنادق» (current); the planner shows hotels only.
- * Five sections: search hero · what you get (Expedia's banner slot: the three live facts) · popular destinations
- * (the photo-card row) · questions · closing hand-off.
+ * Five sections (UX pass): search hero · how booking works (the live steps, in Expedia's slot under the search) ·
+ * popular destinations (the photo-card row; a tap fills the search) · questions · closing hand-off.
  */
-const icons = {
-  world: <Globe className="size-6" aria-hidden />,
-  pay: <Wallet className="size-6" aria-hidden />,
-  price: <ReceiptText className="size-6" aria-hidden />,
-} as const
 
 export default function Hotels() {
   return (
@@ -24,11 +20,18 @@ export default function Hotels() {
         <Planner page="hotels" services={["hotels"]} defaultService="hotels" />
       </SearchHero>
 
-      <Section id="facts">
-        <ClaimList items={hotels.facts.map((f) => ({ ...f, media: icons[f.id as keyof typeof icons] }))} />
+      <Section
+        id="how"
+        title={hotels.how.title}
+        lead={hotels.how.lead}
+        tone="muted"
+        layout="split"
+        aside={<AppScreen crop="hotel-search" alt={plain(hotels.how.screenAlt)} />}
+      >
+        <Steps steps={[site.bookingSteps[0], ...hotels.how.steps]} next={site.payLink} twoUp />
       </Section>
 
-      <Section id="destinations" title={hotels.destinations.title} tone="muted">
+      <Section id="destinations" title={hotels.destinations.title} lead={hotels.destinations.lead}>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-6">
           {hotels.destinations.items.map((d) => (
             <MediaCard
@@ -43,9 +46,9 @@ export default function Hotels() {
         </div>
       </Section>
 
-      <Section id="faq" title={hotels.faq.title}>
+      <Section id="faq" title={hotels.faq.title} layout="split">
         <div className="max-w-3xl">
-          <Faq items={hotels.faq.items} />
+          <Faq items={hotels.faq.items} open={null} />
         </div>
       </Section>
 

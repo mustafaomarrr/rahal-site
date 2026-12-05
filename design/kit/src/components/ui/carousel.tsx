@@ -7,6 +7,7 @@ import useEmblaCarousel, {
 } from "embla-carousel-react"
 
 import { Button } from "@/components/ui/button"
+import { useDirection } from "@/components/ui/direction"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 type CarouselApi = UseEmblaCarouselType[1]
@@ -51,9 +52,12 @@ function Carousel({
   children,
   ...props
 }: React.ComponentProps<"div"> & CarouselProps) {
+  const dir = useDirection()
+  const rtl = (opts?.direction ?? dir) === "rtl"
   const [carouselRef, api] = useEmblaCarousel(
     {
       ...opts,
+      direction: rtl ? "rtl" : "ltr",
       axis: orientation === "horizontal" ? "x" : "y",
     },
     plugins
@@ -77,15 +81,16 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "ArrowLeft") {
+      // In RTL the next slide sits to the left, so ArrowLeft moves forward.
+      if (event.key === (rtl ? "ArrowRight" : "ArrowLeft")) {
         event.preventDefault()
         scrollPrev()
-      } else if (event.key === "ArrowRight") {
+      } else if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) {
         event.preventDefault()
         scrollNext()
       }
     },
-    [scrollPrev, scrollNext]
+    [rtl, scrollPrev, scrollNext]
   )
 
   React.useEffect(() => {
@@ -101,6 +106,7 @@ function Carousel({
 
     return () => {
       api?.off("select", onSelect)
+      api?.off("reInit", onSelect)
     }
   }, [api, onSelect])
 
@@ -196,7 +202,6 @@ function CarouselPrevious({
       {...props}
     >
       <ChevronLeftIcon className="rtl:rotate-180" />
-      <span className="sr-only">Previous slide</span>
     </Button>
   )
 }
@@ -226,7 +231,6 @@ function CarouselNext({
       {...props}
     >
       <ChevronRightIcon className="rtl:rotate-180" />
-      <span className="sr-only">Next slide</span>
     </Button>
   )
 }

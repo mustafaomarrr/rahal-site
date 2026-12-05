@@ -101,7 +101,9 @@
   --drop-shadow-xl: 0 0 #0000;
   --drop-shadow-2xl: 0 0 #0000;
 
-  /* Motion: the site's tokens (src/lib/motion.ts). */
+  /* Motion: the site's tokens (src/lib/motion.ts). Durations are used as numbers in classes, same values:
+     instant duration-120 (press), fast duration-200 (small state), base duration-320 (enter/exit),
+     slow duration-500 (reveals, sheets). Exits run at about 70%. MERGE-PLAN §1. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -241,8 +243,43 @@
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
+      /* Staggers too: with motion off, nothing waits invisibly for its turn (critique). */
+      animation-delay: 0s !important;
+      transition-delay: 0s !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+    /* A colour change that explains what changed stays (Emil: keep opacity and colour that aid comprehension). */
+    [data-flash] {
+      animation-duration: 1200ms !important;
+    }
+  }
+}
+
+/* Motion ported from V2 (MERGE-PLAN §2). Each has a job; none loops. */
+/* In-page links glide to their section (orientation), as V2 does; the browser keeps its own focus handling. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@layer components {
+  /* Reveal (orientation): content below the first screen rises 16px into place once, 500ms. Only elements the
+     Reveal hook marks "pending" (below the fold, motion allowed) start hidden, so nothing in the first screen
+     ever waits and reduced motion or no JS shows everything. */
+  [data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  [data-reveal="in"] {
+    transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+  }
+  /* Field highlight (orientation): after a destination card fills the search, the field that changed shows it
+     once. Colour only, so it stays meaningful with reduced motion. */
+  [data-flash] {
+    animation: field-flash 1200ms ease both;
+  }
+  @keyframes field-flash {
+    0%, 30% { background-color: var(--rahal-mint); }
   }
 }

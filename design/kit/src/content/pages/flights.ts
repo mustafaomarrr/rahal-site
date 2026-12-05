@@ -1,7 +1,7 @@
 /**
  * Flights (max 7 sections, brief §4). Reference: KAYAK flights landing (web, Mobbin 41289ff6): a headline,
  * the trip-type row and one search bar, then simple content rows.
- * Five sections: search hero · popular destinations · how booking works · questions · closing hand-off.
+ * Five sections: search hero · how booking works · popular destinations · questions · closing hand-off (UX pass).
  * Sources per string: LIVE / A / BRIEF / NEW (see content/site.ts). ENGINE = src/data (places.ts, guides.json).
  * The live Baghdad departures board, the route map and the airport tiles are cut this round.
  */
@@ -12,6 +12,7 @@ export const flights = {
   },
   destinations: {
     title: "وجهات مشهورة", // A
+    lead: "اختار وجهة وتنعبى بالبحث.", // NEW (Q60): says what a tap does (it fills the search, no new page)
     /**
      * A's list (places.ts «popular»), except Beirut and Cairo: their guide photos crop to plain sky (Cairo reads as an
      * orange blur), so Tbilisi and Bali take their places; both are named top destinations for Iraqis in live Rahal
@@ -33,7 +34,7 @@ export const flights = {
   },
   how: {
     title: "كيف يعمل الحجز", // A (LIVE section name)
-    pay: { label: "شلون تشتغل الأقساط", href: "payments.html" }, // A (link to the payments page)
+    screenAlt: "بحث الطيران في رحّال: ذهاب فقط، من بغداد، التاريخ والمسافرين", // A (as on the app page)
     steps: [
       { title: "اختار رحلتك", text: "ستظهر لك الخيارات المتاحة من شركات طيران متعددة، مع أسعار واضحة لا تفاجئك في آخر الخطوة." }, // A (title) + LIVE (text)
       { title: "كمّل وادفع", text: "بعد اختيار الرحلة المناسبة، تُكمل بياناتك وتدفع بالطريقة التي تريحك." }, // A = LIVE

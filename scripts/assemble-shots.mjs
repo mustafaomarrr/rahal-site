@@ -21,7 +21,9 @@ for (const name of pages.split(',')) {
   for (const w of widths.split(',').map(Number)) {
     const h = w < 1024 ? 844 : 900
     const touch = w < 1024
-    const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: touch ? 2 : 1, isMobile: touch, hasTouch: touch })
+    // Reduced motion: full-page captures show every section in its final state (the reveal only hides content
+    // below the fold until it is scrolled to, and a capture never scrolls).
+    const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: touch ? 2 : 1, isMobile: touch, hasTouch: touch, reducedMotion: 'reduce' })
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
