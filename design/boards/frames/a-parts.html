@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · المكوّنات المحفوظة (v3.1) — Rahal.net</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/a.css">
+<style>
+  /* The V2 components kept under Direction A (docs/design/KEEP-OR-CUT.md), restyled. Board labels are annotations. */
+  body { background: #f6f7f6; }
+  .bh { padding-block: 28px 8px; }
+  .bh h1 { font-size: 26px; line-height: 38px; }
+  .bh p { margin-top: 6px; font-size: 14px; line-height: 22px; color: var(--ink-2); }
+  .part { padding-block: 28px; }
+  .part-t { font-size: 18px; line-height: 28px; font-weight: 700; }
+  .part-n { margin: 4px 0 14px; font-size: 14px; line-height: 22px; color: var(--ink-2); }
+  .tag { font: 500 12px/18px ui-monospace, Consolas, monospace; color: var(--ink-2); direction: ltr; unicode-bidi: isolate; }
+  .stack { display: grid; gap: 16px; }
+  .surface { background: var(--white); border-radius: 24px; padding: 20px 16px; }
+  .state { font-size: 14px; line-height: 22px; color: var(--ink-2); margin-bottom: 8px; }
+  .p-fields { display: grid; gap: 12px; }
+
+  /* sheets on a flat dim stage */
+  .scrim { background: #6b7773; border-radius: 24px; padding-top: 96px; overflow: hidden; }
+  .dialog { position: relative; background: var(--white); border-radius: 24px; padding: 28px; display: grid; gap: 28px; }
+  .dialog h2 { font-size: 21px; line-height: 32px; font-weight: 700; padding-inline-end: 48px; }
+  .dialog .qr { text-align: center; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+  .dialog .qr img { width: 184px; height: 184px; margin: 0 auto; }
+  .dialog .qr b { display: block; margin-top: 8px; color: var(--forest); }
+
+  /* pickers */
+  .picker { background: var(--white); border-radius: 24px; padding: 16px; }
+  .picker h3 { font-size: 18px; line-height: 28px; font-weight: 700; margin-bottom: 12px; }
+  .pick-in { display: flex; align-items: center; gap: 12px; min-height: 56px; padding-inline: 16px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--forest); font-size: 16px; }
+  .pick-list { margin-top: 8px; }
+  .pick-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line); }
+  .pick-list b { display: block; font-size: 16px; line-height: 24px; }
+  .pick-list .sub { font-size: 14px; line-height: 20px; color: var(--ink-2); }
+  .pick-list small { font-size: 14px; color: var(--ink-2); direction: ltr; }
+  .pick-h { margin-top: 14px; font-size: 14px; color: var(--ink-2); font-weight: 600; }
+  .cal-h { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: 16px; font-weight: 700; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0; text-align: center; font-variant-numeric: tabular-nums; }
+  .cal .wd { font-size: 14px; color: var(--ink-2); min-height: 32px; display: grid; place-items: center; }
+  .cal span { min-height: 44px; display: grid; place-items: center; font-size: 16px; }
+  .cal .in { background: var(--mint); }
+  .cal .ends { background: var(--forest); color: var(--white); border-radius: 12px; font-weight: 700; }
+  .pick-foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pax li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; border-bottom: 1px solid var(--line); }
+  .pax b { display: block; font-size: 16px; } .pax .sub { font-size: 14px; color: var(--ink-2); }
+  .stepper { display: flex; align-items: center; gap: 14px; }
+  .stepper button { width: 48px; height: 48px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-strong); display: grid; place-items: center; }
+  .stepper output { min-width: 16px; text-align: center; font-size: 18px; font-weight: 700; }
+
+  /* app preview */
+  .ap { display: grid; gap: 16px; }
+  .ap-steps li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding-inline: 16px; border-radius: 14px; font-size: 16px; font-weight: 500; }
+  .ap-steps li[aria-current="step"] { background: var(--mint); font-weight: 700; }
+  .ap-steps .end { display: inline-flex; align-items: center; gap: 8px; }
+  .ap-steps small { font-size: 12px; color: #3f4b47; background: var(--placeholder); border-radius: 8px; padding: 2px 8px; font-weight: 500; }
+  .ap-stage { background: var(--mint); border-radius: 24px; display: flex; justify-content: center; padding-top: 20px; overflow: hidden; }
+  .ap-stage .crop { --sx: 60; --sy: 110; --sw: 780; --sh: 330; --dw: 300; }
+
+  /* eSIM */
+  .dual { background: var(--mint); border-radius: 24px; padding: 20px; }
+  .dual h3 { font-size: 18px; line-height: 28px; font-weight: 700; }
+  .dual ul { margin-top: 14px; display: grid; gap: 8px; }
+  .dual li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding-inline: 16px; border-radius: 14px; background: var(--white); font-size: 16px; font-weight: 600; }
+  .check-in { display: flex; align-items: center; gap: 12px; min-height: 56px; padding-inline: 16px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .check-in .val { font-size: 16px; font-weight: 500; direction: ltr; }
+  .result { margin-top: 12px; border-radius: 16px; background: var(--mint); padding: 16px; display: grid; grid-template-columns: 24px 1fr; gap: 12px; }
+  .result b { display: block; font-size: 16px; line-height: 26px; }
+  .result p { margin-top: 4px; font-size: 16px; line-height: 27px; color: var(--ink-2); }
+  .seg2 { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: 1px solid var(--line-strong); }
+  .seg2 button { min-height: 48px; font-size: 16px; font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .seg2 [aria-selected="true"] { color: var(--forest); border-bottom-color: var(--forest); }
+  .method { margin-top: 8px; display: flex; gap: 24px; font-size: 16px; }
+  .method > span { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; }
+  .method .dot { display: inline-block; flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+  .method .on .dot { box-shadow: inset 0 0 0 5px var(--forest); }
+  .istep { margin-top: 8px; display: grid; gap: 12px; }
+  .istep .ph-frame { height: 200px; }
+  .istep p { font-size: 16px; line-height: 27px; }
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pager span { font-size: 14px; color: var(--ink-2); }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 25px; }
+  .cmp th, .cmp td { text-align: start; padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .cmp th { font-size: 14px; color: var(--ink-2); font-weight: 600; }
+  .cmp td:first-child { font-weight: 600; width: 28%; }
+  .cmp td:last-child { color: var(--forest); font-weight: 600; }
+
+  /* payments page */
+  .sched-sum { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; }
+  .sched li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); font-size: 16px; }
+  .sched .amt { color: var(--ink-2); }
+  .tl-scale { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-2); }
+  .tl { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; border-radius: 14px; overflow: hidden; min-height: 52px; font-size: 16px; font-weight: 600; }
+  .tl span { display: flex; align-items: center; justify-content: center; gap: 8px; padding-inline: 8px; text-align: center; }
+  .tl .free { background: var(--mint); } .tl .fees { background: var(--forest); color: var(--white); }
+
+  /* small states */
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 14px; color: var(--ink-2); }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 48px; text-decoration: underline; text-underline-offset: 4px; }
+  .crumbs [aria-current] { color: var(--ink); font-weight: 600; }
+  .routes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .route .photo { aspect-ratio: 4 / 3; border-radius: 18px; }
+  .route h3 { margin-top: 10px; font-size: 18px; line-height: 28px; font-weight: 600; }
+  .route p { font-size: 14px; color: var(--ink-2); }
+
+  @media (min-width: 1024px) {
+    .bh { padding-block: 56px 8px; }
+    .bh h1 { font-size: 36px; line-height: 50px; }
+    .part { padding-block: 40px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .p-act { grid-template-columns: 1fr; }
+    .p-act .btn { width: 100%; }
+    .p-tabs { grid-template-columns: repeat(3, 1fr); gap: 0; }
+    .dialog { grid-template-columns: 1fr auto; align-items: center; }
+    .ap { grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; }
+    .ap-stage .crop { --dw: 420; }
+    .esim-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; align-items: start; }
+    .routes { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header class="container bh">
+  <h1>A · المكوّنات المحفوظة <span class="tag">Kept V2 components, restyled · v3.1</span></h1>
+  <p>شغل V2 المفيد للزبون بلغة الاتجاه A. القرار لكل مكوّن بـ <span class="tag">docs/design/KEEP-OR-CUT.md</span>.</p>
+</header>
+
+<!-- 1 · Planner states -->
+<section class="part container">
+  <h2 class="part-t">مخطط الرحلة · ٣ حالات معبّأة</h2>
+  <p class="part-n">التبويبات = أزرار الخدمات. الحقول بالترتيب: لوين ← متى ← منو. الزر يقول إن الحجز يكمل بالتطبيق.</p>
+  <div class="grid3 stack">
+    <div><p class="state">طيران · ذهاب فقط · من البصرة</p>
+      <div class="planner" data-planner>
+        <div class="p-tabs" role="tablist"><button role="tab" aria-selected="true"><svg class="i i-sm"><use href="../icons/sprite.svg#plane-takeoff"/></svg>طيران</button><button role="tab" aria-selected="false"><svg class="i i-sm"><use href="../icons/sprite.svg#bed-double"/></svg>فنادق</button><button role="tab" aria-selected="false"><svg class="i i-sm"><use href="../icons/sprite.svg#card-sim"/></svg><bdi>eSIM</bdi></button></div>
+        <div class="p-body">
+          <div class="trip" data-pick><button aria-pressed="false"><span class="dot"></span>ذهاب وعودة</button><button aria-pressed="true"><span class="dot"></span>ذهاب فقط</button></div>
+          <div><span class="p-label">من وين</span><div class="chips-o" data-pick><button aria-pressed="false">بغداد <small>BGW</small></button><button aria-pressed="false">أربيل <small>EBL</small></button><button aria-pressed="true">البصرة <small>BSR</small></button><button aria-pressed="false">النجف <small>NJF</small></button><button aria-pressed="false">السليمانية <small>ISU</small></button></div></div>
+          <div class="p-fields">
+            <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">لوين</span><span class="val">إسطنبول <bdi dir="ltr">IST</bdi></span></span></div>
+            <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">الذهاب</span><span class="val">السبت 12 كانون الأول</span></span></div>
+            <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#users"/></svg><span><span class="lbl">المسافرين</span><span class="val">مسافران</span></span></div>
+          </div>
+        </div>
+        <div class="p-act" style="margin-top:14px"><a class="btn btn-forest btn-lg btn-block">كمّل حجزك بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a><p class="price-note"><svg class="i i-sm"><use href="../icons/sprite.svg#info"/></svg>الأسعار المحدثة داخل التطبيق</p></div>
+      </div>
+    </div>
+    <div><p class="state">فنادق</p>
+      <div class="planner">
+        <div class="p-tabs"><button aria-selected="false"><svg class="i i-sm"><use href="../icons/sprite.svg#plane-takeoff"/></svg>طيران</button><button aria-selected="true"><svg class="i i-sm"><use href="../icons/sprite.svg#bed-double"/></svg>فنادق</button><button aria-selected="false"><svg class="i i-sm"><use href="../icons/sprite.svg#card-sim"/></svg><bdi>eSIM</bdi></button></div>
+        <div class="p-body"><div class="p-fields">
+          <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">المدينة</span><span class="val">دبي</span></span></div>
+          <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">الدخول – الخروج</span><span class="val">12 – 15 كانون الأول · 3 ليالي</span></span></div>
+          <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#users"/></svg><span><span class="lbl">النزلاء</span><span class="val">نزيلان، غرفة واحدة</span></span></div>
+        </div></div>
+        <div class="p-act" style="margin-top:14px"><a class="btn btn-forest btn-lg btn-block">كمّل حجزك بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a><p class="price-note"><svg class="i i-sm"><use href="../icons/sprite.svg#info"/></svg>الأسعار المحدثة داخل التطبيق</p></div>
+      </div>
+    </div>
+    <div><p class="state"><bdi>eSIM</bdi></p>
+      <div class="planner">
+        <div class="p-tabs"><button aria-selected="false"><svg class="i i-sm"><use href="../icons/sprite.svg#plane-takeoff"/></svg>طيران</button><button aria-selected="false"><svg class="i i-sm"><use href="../icons/sprite.svg#bed-double"/></svg>فنادق</button><button aria-selected="true"><svg class="i i-sm"><use href="../icons/sprite.svg#card-sim"/></svg><bdi>eSIM</bdi></button></div>
+        <div class="p-body"><div class="p-fields">
+          <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">البلد</span><span class="val">تركيا</span></span></div>
+          <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">مدة السفرة</span><span class="val">7 أيام</span></span></div>
+        </div><a href="#" class="p-check"><svg class="i i-sm"><use href="../icons/sprite.svg#smartphone"/></svg><span>هل تلفونك يدعم <bdi>eSIM</bdi>؟</span></a></div>
+        <div class="p-act" style="margin-top:8px"><a class="btn btn-forest btn-lg btn-block">كمّل حجزك بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a><p class="price-note"><svg class="i i-sm"><use href="../icons/sprite.svg#info"/></svg>الأسعار المحدثة داخل التطبيق</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Planner pickers -->
+<section class="part container">
+  <h2 class="part-t">نوافذ الاختيار · الوجهة، التاريخ، المسافرين</h2>
+  <p class="part-n">كل حقل يفتح نافذة من تحت (بالموبايل) وتنتهي بزر واحد. التقويم يبدأ بالسبت وبأسماء الشهور العراقية.</p>
+  <div class="grid3 stack">
+    <div class="picker">
+      <h3>لوين؟</h3>
+      <div class="pick-in"><svg class="i"><use href="../icons/sprite.svg#search"/></svg>اسطن</div>
+      <ul class="pick-list">
+        <li><span><b>إسطنبول</b><span class="sub">تركيا · مطار إسطنبول</span></span><small>IST</small></li>
+        <li><span><b>إسطنبول</b><span class="sub">تركيا · صبيحة كوكجن</span></span><small>SAW</small></li>
+      </ul>
+      <p class="pick-h">وجهات مشهورة</p>
+      <ul class="pick-list">
+        <li><span><b>دبي</b><span class="sub">الإمارات</span></span><small>DXB</small></li>
+        <li><span><b>عمّان</b><span class="sub">الأردن</span></span><small>AMM</small></li>
+      </ul>
+    </div>
+    <div class="picker">
+      <h3>التواريخ</h3>
+      <div class="cal-h"><span>كانون الأول 2026</span><span style="font-size:14px;color:var(--ink-2);font-weight:500">7 ليالي</span></div>
+      <div class="cal">
+        <span class="wd">س</span><span class="wd">ح</span><span class="wd">ن</span><span class="wd">ث</span><span class="wd">ر</span><span class="wd">خ</span><span class="wd">ج</span>
+        <span></span><span></span><span></span><span>1</span><span>2</span><span>3</span><span>4</span>
+        <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span>
+        <span class="ends">12</span><span class="in">13</span><span class="in">14</span><span class="in">15</span><span class="in">16</span><span class="in">17</span><span class="in">18</span>
+        <span class="ends">19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span>
+        <span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span><span></span>
+      </div>
+      <div class="pick-foot"><a class="link">امسح التواريخ</a><a class="btn btn-forest">تم</a></div>
+    </div>
+    <div class="picker">
+      <h3>المسافرين</h3>
+      <ul class="pax">
+        <li><span><b>بالغين</b><span class="sub">12 سنة وأكثر</span></span><span class="stepper"><button aria-label="نقّص"><svg class="i i-sm"><use href="../icons/sprite.svg#minus"/></svg></button><output>2</output><button aria-label="زيد"><svg class="i i-sm"><use href="../icons/sprite.svg#plus"/></svg></button></span></li>
+        <li><span><b>أطفال</b><span class="sub">من 2 إلى 11</span></span><span class="stepper"><button aria-label="نقّص"><svg class="i i-sm"><use href="../icons/sprite.svg#minus"/></svg></button><output>0</output><button aria-label="زيد"><svg class="i i-sm"><use href="../icons/sprite.svg#plus"/></svg></button></span></li>
+        <li><span><b>رضّع</b><span class="sub">أقل من سنتين</span></span><span class="stepper"><button aria-label="نقّص"><svg class="i i-sm"><use href="../icons/sprite.svg#minus"/></svg></button><output>0</output><button aria-label="زيد"><svg class="i i-sm"><use href="../icons/sprite.svg#plus"/></svg></button></span></li>
+      </ul>
+      <div class="pick-foot"><span></span><a class="btn btn-forest">تم</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Hand-off sheet carrying the trip -->
+<section class="part container">
+  <h2 class="part-t">ورقة التحويل · تحمل رحلتك</h2>
+  <p class="part-n">تطلع بعد «كمّل حجزك بالتطبيق». صريحة: التطبيق ما يستلم التفاصيل بعد (Q3)، فنعطيك نسخة منها. بالديسكتوب: رمز QR.</p>
+  <div class="grid2 stack">
+    <div class="scrim">
+      <div class="sheet" role="dialog" aria-labelledby="sh-t">
+        <div class="grab"></div>
+        <button class="x" aria-label="إغلاق"><svg class="i"><use href="../icons/sprite.svg#x"/></svg></button>
+        <h2 id="sh-t">كمّل برحّال داخل <bdi>SuperQi</bdi></h2>
+        <div class="trip-sum">
+          <span class="p-label" style="margin:0">اللي جهّزته</span>
+          <p class="route">البصرة <small>BSR</small><svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg>إسطنبول <small>IST</small></p>
+          <p class="meta">ذهاب فقط · السبت 12 كانون الأول · مسافران</p>
+          <div class="again"><span>بالتطبيق اختار نفس الرحلة</span><button class="copy"><svg class="i i-sm"><use href="../icons/sprite.svg#copy"/></svg>انسخ التفاصيل</button></div>
+        </div>
+        <div class="next"><h3>شنو يصير بعدين</h3><ol><li><span>يفتح <bdi>SuperQi</bdi></span></li><li>تدخل رحّال</li><li>تكمل الحجز</li></ol></div>
+        <div class="acts"><a class="btn btn-forest btn-lg">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a><a class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+      </div>
+    </div>
+    <div class="dialog" role="dialog" aria-labelledby="dl-t">
+      <button class="x" aria-label="إغلاق"><svg class="i"><use href="../icons/sprite.svg#x"/></svg></button>
+      <div>
+        <h2 id="dl-t">كمّل برحّال داخل <bdi>SuperQi</bdi></h2>
+        <div class="trip-sum"><span class="p-label" style="margin:0">اللي جهّزته</span><p class="route">البصرة <small>BSR</small><svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg>إسطنبول <small>IST</small></p><p class="meta">ذهاب فقط · السبت 12 كانون الأول · مسافران</p><div class="again"><span>بالتطبيق اختار نفس الرحلة</span><button class="copy"><svg class="i i-sm"><use href="../icons/sprite.svg#copy"/></svg>انسخ التفاصيل</button></div></div>
+        <div class="next"><h3>شنو يصير بعدين</h3><ol><li>امسح الرمز بكاميرا تلفونك</li><li><span>يفتح <bdi>SuperQi</bdi> وتدخل رحّال</span></li><li>تكمل الحجز</li></ol></div>
+      </div>
+      <div class="qr"><img src="../assets/qr-superqi.svg" alt="رمز QR لفتح رحّال داخل SuperQi"><b>امسح الرمز بكاميرا تلفونك</b>ينفتح التطبيق أو المتجر مباشرة</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Flights page: departures + route cards -->
+<section class="part container">
+  <h2 class="part-t">صفحة الطيران · المغادرون ورحلات من بغداد</h2>
+  <p class="part-n">بدون حركة القلّابات. الحالة تظهر بس إذا معروفة. كل بطاقة رحلة لمسة وحدة.</p>
+  <div class="grid2 stack">
+    <div class="dep">
+      <div class="dep-head"><b>مطار بغداد الدولي</b><span>بيانات توضيحية</span></div>
+      <div class="dep-tabs" role="tablist"><button role="tab" aria-selected="true">المغادرون</button><button role="tab" aria-selected="false">القادمون</button></div>
+      <div class="dep-row"><time>15:25</time><div><b>بيروت</b><span class="sub">طيران الشرق الأوسط · <bdi dir="ltr">ME 321</bdi></span></div><a class="link">خطّط<svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></a></div>
+      <div class="dep-row"><time>16:40</time><div><b>الشارقة</b><span class="sub">العربية للطيران · <bdi dir="ltr">G9 367</bdi></span></div><a class="link">خطّط<svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></a></div>
+      <div class="dep-row"><time>19:00</time><div><b>دبي</b><span class="sub">فلاي دبي · <bdi dir="ltr">FZ 212</bdi> · <span class="st">في الموعد</span></span></div><a class="link">خطّط<svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></a></div>
+      <div class="dep-row" style="border-bottom:0"><time>20:20</time><div><b>عمّان</b><span class="sub">الملكية الأردنية · <bdi dir="ltr">RJ 815</bdi></span></div><a class="link">خطّط<svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></a></div>
+      <div class="dep-foot">آخر تحديث <bdi dir="ltr">15:02</bdi></div>
+    </div>
+    <div>
+      <h3 class="t3" style="margin-bottom:12px">رحلات من بغداد</h3>
+      <div class="routes">
+        <a class="route" href="#"><figure class="photo" data-slot="guide-turkiye" data-need="تركيا"></figure><h3>إسطنبول</h3><p>من بغداد</p></a>
+        <a class="route" href="#"><figure class="photo" data-slot="guide-uae" data-need="الإمارات"></figure><h3>دبي</h3><p>من بغداد</p></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · App preview -->
+<section class="part container">
+  <h2 class="part-t">معاينة التطبيق · شاشات حقيقية</h2>
+  <p class="part-n">بدون تشغيل تلقائي. تختار الخطوة وتشوف شاشتها الحقيقية؛ الناقص إطار رمادي مكتوب عليه.</p>
+  <div class="ap surface">
+    <ol class="ap-steps">
+      <li aria-current="step"><span>الرئيسية</span><svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></li>
+      <li><span>ابحث عن رحلتك</span><svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></li>
+      <li><span>ادفع بالدينار أو بالأقساط</span><span class="end"><small>سكرين شوت ناقص</small><svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></span></li>
+      <li><span>بطاقة الصعود بالتطبيق</span><span class="end"><small>سكرين شوت ناقص</small><svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></span></li>
+      <li><span>رحّال <bdi>eSIM</bdi></span><svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></li>
+    </ol>
+    <div class="ap-stage"><div class="crop"><img src="../../../src/assets/live/app/screen-home-page.webp" alt="الرئيسية في تطبيق رحّال"></div></div>
+  </div>
+</section>
+
+<!-- 6 · eSIM page parts -->
+<section class="part container">
+  <h2 class="part-t"><bdi>eSIM</bdi> · لصفحة رحّال <bdi>eSIM</bdi></h2>
+  <p class="part-n">البطاقة المزدوجة تحت العنوان، الفاحص يجاوب بالكلام، التثبيت بعدّاد، والمقارنة بسطور واضحة.</p>
+  <div class="esim-grid stack">
+    <div class="dual"><h3>تلفونك يشغّل الشريحتين بنفس الوقت</h3><ul><li><svg class="i"><use href="../icons/sprite.svg#phone"/></svg><span>رقمك العراقي للمكالمات</span></li><li><svg class="i"><use href="../icons/sprite.svg#globe"/></svg><span><bdi>eSIM</bdi> للإنترنت بالخارج</span></li></ul></div>
+    <div class="surface">
+      <h3 class="t3" style="margin-bottom:12px">هل تلفونك يدعم <bdi>eSIM</bdi>؟</h3>
+      <div class="check-in"><svg class="i"><use href="../icons/sprite.svg#smartphone"/></svg><span class="val">iPhone 15</span></div>
+      <div class="result"><svg class="i"><use href="../icons/sprite.svg#info"/></svg><div><b>يعتمد على نسخة تلفونك</b><p>افتح الإعدادات ← الخلوي. إذا لگيت «إضافة <bdi>eSIM</bdi>»، تلفونك يدعمها. أو اطلب <bdi dir="ltr">*#06#</bdi> وإذا طلع رقم <bdi>EID</bdi> فهو يدعمها.</p></div></div>
+    </div>
+    <div class="surface">
+      <h3 class="t3" style="margin-bottom:8px">شلون تثبّتها على تلفونك</h3>
+      <div class="seg2" role="tablist"><button role="tab" aria-selected="true">آيفون</button><button role="tab" aria-selected="false">أندرويد</button></div>
+      <div class="method" role="radiogroup"><span class="on"><span class="dot"></span>بمسح رمز <bdi>QR</bdi></span><span><span class="dot"></span>يدوياً</span></div>
+      <div class="istep"><div class="ph-frame"><strong>سكرين شوت حقيقي</strong>الإعدادات ← الخلوي (آيفون)</div><p>افتح الإعدادات وادخل على «الخلوي».</p>
+        <div class="pager"><span>الخطوة 1 من 4</span><a class="link" style="text-decoration:none">التالي<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a></div></div>
+    </div>
+  </div>
+  <div class="surface" style="margin-top:16px">
+    <h3 class="t3" style="margin-bottom:8px">الشريحة العادية ولا <bdi>eSIM</bdi>؟</h3>
+    <table class="cmp">
+      <thead><tr><th>المقارنة</th><th>الشريحة العادية</th><th>رحّال <bdi>eSIM</bdi></th></tr></thead>
+      <tbody>
+        <tr><td>منين تشتريها</td><td>من محل بالمطار أو بالبلد</td><td>من <bdi>SuperQi</bdi> قبل ما تسافر</td></tr>
+        <tr><td>التثبيت</td><td>تطلع شريحتك وتبدّلها</td><td>تمسح رمز <bdi>QR</bdi></td></tr>
+        <tr><td>رقمك العراقي</td><td>يطفى لأن شلت الشريحة</td><td>يبقى شغّال ويّاها</td></tr>
+        <tr><td>الدفع</td><td>بعملة البلد</td><td>بالدينار العراقي</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 7 · Payments page parts -->
+<section class="part container">
+  <h2 class="part-t">صفحة الدفع · التقسيط والإلغاء</h2>
+  <p class="part-n">بدل الأشرطة المجرّدة: جدول بسيط حسب المدة، والمبالغ تطلع لمن يعطينا الفريق سعر مثال (Q42).</p>
+  <div class="grid2 stack">
+    <div class="surface">
+      <h3 class="t3">مدة التقسيط</h3>
+      <div class="seg2" role="tablist" style="margin-top:8px"><button role="tab" aria-selected="true">3 أشهر</button><button role="tab" aria-selected="false">5 أشهر</button><button role="tab" aria-selected="false">10 أشهر</button></div>
+      <div class="sched-sum"><span>حجزك مقسّم على 3 أشهر</span><b>0% رسوم تقسيط</b></div>
+      <ul class="sched" style="margin-top:6px">
+        <li><span>الشهر 1</span><span class="amt todo">✎ المبلغ</span></li>
+        <li><span>الشهر 2</span><span class="amt todo">✎ المبلغ</span></li>
+        <li style="border-bottom:0"><span>الشهر 3</span><span class="amt todo">✎ المبلغ</span></li>
+      </ul>
+      <p class="part-n" style="margin:8px 0 0">حسب شروط الحملة وفترتها.</p>
+    </div>
+    <div class="surface">
+      <h3 class="t3" style="margin-bottom:12px">سياسة إلغاء طلبات التقسيط</h3>
+      <div class="tl-scale"><span>يوم الحجز</span><span>اليوم 5</span></div>
+      <div class="tl"><span class="free"><svg class="i i-sm"><use href="../icons/sprite.svg#check"/></svg>إلغاء مجاني</span><span class="fees">رسوم إلغاء التقسيط</span></div>
+      <p style="margin-top:12px;font-size:16px;line-height:27px">إلغاء مجاني خلال خمسة (5) أيام من تاريخ إتمام الحجز، بدون رسوم إلغاء خاصة بالتقسيط.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Small states -->
+<section class="part container">
+  <h2 class="part-t">حالات صغيرة · العروض، السؤال المفتوح، مسار الصفحة</h2>
+  <p class="part-n">بطاقة العرض بحالة «تم النسخ» والمنتهية، سؤال مفتوح، ومسار الصفحة بأسهم معكوسة صح.</p>
+  <div class="grid3 stack">
+    <article class="offer"><p class="val">خصم 31 ألف دينار</p><p class="cond">على أول حجز طيران أو فندق دولي، للمستخدمين الجدد.</p><div class="codes"><div class="row"><span><b dir="ltr">AHLAN31</b></span><button class="copy done" aria-live="polite"><svg class="i i-sm"><use href="../icons/sprite.svg#check"/></svg>تم النسخ</button></div></div><div class="ofoot"><span class="todo">✎ ينتهي: بانتظار التاريخ</span><a class="link">استخدمه بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a></div></article>
+    <article class="offer ended"><p class="val">شريحة <bdi>eSIM</bdi> مجانية مع كل حجز دولي</p><p class="cond">انتهى العرض.</p><div class="ofoot"><span class="todo">✎ انتهى بتاريخ: بانتظار التاريخ</span><span>منتهي</span></div></article>
+    <div class="surface">
+      <nav class="crumbs" aria-label="مسار الصفحة"><a href="#">الرئيسية</a><svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg><a href="#">خدماتنا</a><svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg><span aria-current="page">حجز تذاكر الطيران</span></nav>
+      <ul class="qa" style="margin-top:12px">
+        <li><button class="q" style="width:100%" aria-expanded="true"><span>هل يمكنني تعديل حجزي؟</span><svg class="i"><use href="../icons/sprite.svg#minus"/></svg></button><p class="a">نعم، وفقاً لسياسة الناقل. التفاصيل متاحة مع كل حجز قبل الدفع.</p></li>
+        <li><button class="q" style="width:100%"><span>هل معلوماتي المالية آمنة؟</span><svg class="i"><use href="../icons/sprite.svg#plus"/></svg></button></li>
+      </ul>
+    </div>
+  </div>
+</section>
+<script src="../js/a.js"></script>
+</body>
+</html>

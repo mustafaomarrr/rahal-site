@@ -1,6 +1,61 @@
-# Design review: three directions for rahal.net
+# Design review: rahal.net
 
-**For Mustafa.** This is the one stop in the design-first brief (§6). Pick a direction, or a mix, edit freely, and tell me. The next run designs every key page in that direction (brief §7).
+## Round 2 · Direction A v3.1, your pick (2026-12-05)
+
+You chose **A** and asked for the good V2 work back. Here is A with the planner and every kept component, critiqued and fixed.
+
+| Board | Phone | Desktop | Live |
+|---|---|---|---|
+| **Home** | [a-390.png](directions/a-390.png) · [first screen](directions/a-390-fold.png) · [scrolled](directions/a-390-scrolled.png) | [a-1440.png](directions/a-1440.png) · [first screen](directions/a-1440-fold.png) | <http://127.0.0.1:4400/design/boards/frames/a.html> |
+| **Kept components** | [a-parts-390.png](directions/a-parts-390.png) | [a-parts-1440.png](directions/a-parts-1440.png) | <http://127.0.0.1:4400/design/boards/frames/a-parts.html> |
+
+![A home, first screen at 390](directions/a-390-fold.png)
+
+### Your five points
+1. **Service chips + Trip Planner as a working tool, restyled to A.** Everything is there:
+   - the tabs (one-way / return)
+   - the five Iraqi airport chips
+   - where → when → who
+   - the main button
+   - all three pickers (destination search, a Saturday-first calendar with Iraqi month names, travellers)
+
+   The look is calmer: mint grouping instead of borders, underline tabs instead of pills, and A's type sizes only.
+
+   **One call for you:** the chips and the planner tabs are now **one row**. They were the same three words twice, which testers found confusing. The row switches the planner, and each panel links to its service page, so neither function is lost. If you want the separate chip row back, it goes under the sub-line (DF-19).
+2. **Honest planner.**
+   - The button reads «كمّل حجزك بالتطبيق».
+   - «الأسعار المحدثة داخل التطبيق» is 16px in forest with an icon.
+   - The hand-off sheet carries the trip: «اللي جهّزته» with the route, date and travellers, the 3 steps and «ما عندك SuperQi؟», plus a QR on desktop.
+   - Because the app can't receive the trip yet (Q3), the sheet says «بالتطبيق اختار نفس الرحلة» and offers «انسخ التفاصيل».
+3. **No cut-off airport chip.** All five fit in two rows at 390 and one row on desktop, with Arabic first and the code small. There's no scroll, so no fade is needed; a fade is a gradient, which the brand rules out.
+4. **Every V2 component judged.** [KEEP-OR-CUT.md](KEEP-OR-CUT.md) gives a verdict and one line of why for each. Everything a customer uses is kept or restyled. Cut: the numbered labels, the fake UI, the scroll theatre, the dotted map, the stats, the cartoon agents and the Instagram grid.
+5. **Photos only from `assets/brand/`.** The folder isn't there yet, so every photo slot shows a labelled grey box naming the file it wants. Drop your photos in with those names and the boards show them automatically (see Q46 for the list). The old ad crops are retired.
+
+### Critique and fixes
+- **Before the fixes:** an isolated reviewer scored A v3 **22/36** (V2's home was 19/36). Its main catch: on real phone heights the main button fell below the first screen.
+- **Fixed in one batch (DF-24):**
+  - the sticky hand-off bar now covers the first screen whenever the planner button is off screen (verified at 360×740, 390×664, 390×844 and 412×760)
+  - a close button on the sheet
+  - no clipped values
+  - 48px targets everywhere
+  - token type sizes
+  - one row per offer code
+  - one spelling of SuperQi
+  - a new desktop hero: statement, a wide photo band, and the planner as a full-width bar
+  - the real app screen in a forest closing band, volt's one job
+  - every missing kept component drawn
+- **Detector after the fixes:** 0 findings on home and parts at 390 and 1440.
+
+### What I still need
+- **Your photos in `assets/brand/` (Q46).** A wide landscape crop for the hero works at both sizes.
+- **Approvals:** the wording list in Q45, persona names (Q44), offer end dates (Q43), and a sample fare for the installments example (Q42).
+- **Figma sign-in:** run `claude` in a terminal, then `/mcp` → figma → authenticate. After that I move these boards into the Figma file.
+
+---
+
+## Round 1 · three directions
+
+**For Mustafa.** This was the one stop in the design-first brief (§6). You picked A (Round 2 above).
 
 ## Where to look
 

@@ -11,7 +11,8 @@
 | 4 | Mobbin research (114 refs) + Holafly study | ✅ | [design/REFERENCES.md](design/REFERENCES.md); collection «Rahal.net references» |
 | 5 | Real assets only | ✅ | Real photos, app screens and logos; labelled placeholders (DF-09, DF-12) |
 | 6 | Figma file: moodboard, foundations, 3 directions + critique (2 rounds) | ✅ as HTML boards; Figma needs the connector (Q32). Recommendation: B + C's app screens (DF-17) | `design/boards/`, PNGs in `docs/design/`, [design/REVIEW.md](design/REVIEW.md) |
-| — | **STOP: Mustafa reviews and picks a direction** | ⏸ waiting | Next run: §7 of the brief |
+| — | Mustafa picked **A** + bring back the V2 work | ✅ 2026-12-05 | A v3.1 boards (`frames/a.html`, `frames/a-parts.html`), [design/KEEP-OR-CUT.md](design/KEEP-OR-CUT.md), DF-18…24, Q42–Q46 |
+| — | **STOP: Mustafa reviews A v3.1** | ⏸ waiting | Then: photos in `assets/brand/`, Figma sign-in → boards into Figma → §7 (all key pages in A) |
 
 **Resume rule:** read this file first, then continue from the first item that isn't ✅. Never redo ✅ work.
 Brief: [RAHAL-V2-MASTER-PROMPT.md](RAHAL-V2-MASTER-PROMPT.md) · decisions: [DECISIONS.md](DECISIONS.md) (V2 entries are `V2-xx`) · questions: [QUESTIONS.md](QUESTIONS.md)

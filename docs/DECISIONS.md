@@ -624,3 +624,97 @@ The 13 "cramped padding" hits from the source scan are false positives. The padd
   - body-size option text
   - the «؟» spacing
   - C's service blocks as single links
+
+---
+
+## Direction A v3: Mustafa's pick (2026-12-05)
+
+### DF-18 · Decision
+Mustafa chose **Direction A (quiet photography)** as the base and asked to bring back the useful V2 work:
+1. The hero keeps the service chips and the full Trip Planner as a working tool, restyled to A.
+2. The planner is honest: «كمّل حجزك بالتطبيق», a readable price note, and a hand-off sheet that carries the trip.
+3. No cut-off airport chip.
+4. A keep / restyle / cut verdict for every V2 component (`docs/design/KEEP-OR-CUT.md`).
+5. The A boards updated, critiqued and fixed.
+6. Real photos only, from `assets/brand/`.
+
+### DF-19 · The service chips are now the planner's tabs
+- **Why:** V2 showed «طيران · فنادق · eSIM» twice, 60px apart, as chips (links) and as tabs (switch). The critique flagged it (F13), and an eyebrow row above the H1 is an Impeccable ban.
+- **Now:** one calm underline row does both jobs. It switches the planner, and each panel ends with a link to its service page («تفاصيل حجز الطيران / الفنادق / رحّال eSIM»), so no function is lost.
+- **Reversible:** if Mustafa wants the chips as a separate row back, it goes under the sub-line, not above the H1.
+
+### DF-20 · Airport chips wrap, they don't scroll
+- All five (بغداد، أربيل، البصرة، النجف، السليمانية) fit at 390 in two rows, Arabic name first and the code small.
+- No horizontal scroll, so no edge fade is needed. A fade would be a gradient mask, which breaks the flat-colour rule.
+- Nothing is truncated.
+
+### DF-21 · Planner honesty
+- The main button reads «كمّل حجزك بالتطبيق».
+- «الأسعار المحدثة داخل التطبيق» is 15px in forest with an info icon, not small grey text.
+- The hand-off sheet shows «اللي جهّزته» (route, date, travellers), the 3 steps, the button, «ما عندك SuperQi؟», and a QR on desktop.
+- No barcode "boarding pass", because it suggested a booking had been made.
+- The sheet promises nothing about pre-filling the app; that depends on Q3.
+
+### DF-22 · Photos from `assets/brand/` only
+- The folder doesn't exist yet, so every photo slot shows a labelled grey placeholder naming the file it expects.
+- `design/boards/js/a.js` loads `assets/brand/<slot>.(webp|jpg|jpeg|png)` automatically: drop a photo in with the slot's name and the boards show it.
+- The campaign/ad crops used in v1–v2 are retired.
+
+### DF-23 · Home composition (A v3)
+**On home:**
+- hero with the planner
+- services
+- offers (active only)
+- payments (two options)
+- travel guides
+- trust
+- help (search, two WhatsApp contact rows, top questions)
+- app band
+- footer
+- a sticky hand-off bar on phones
+
+**Moved to their service pages** (shown on the components board `frames/a-parts.html`):
+- departures → /services/flights
+- eSIM dual-SIM card, checker and install guide → /services/esim
+- app preview → home lower down, or /app (open)
+- installments schedule → /services/payments
+
+### DF-24 · Critique of Direction A v3 and the fix round (v3.1)
+**Before the fixes:**
+- **Assessment A** (an isolated reviewer, rubric, 7 renders plus probes at 360 / 390×664 / 412 / 768) scored **22/36**, up from V2's 19/36.
+- **Assessment B** (the detector) found 1 issue: the placeholder captions were at 3.8:1 contrast.
+
+**Fixes, in one batch** (Impeccable allows one correction round on an unattended run):
+
+| Finding | Fix |
+|---|---|
+| **F1: no hand-off on the first phone screen** at real heights | The sticky bar now shows whenever the hero button is off screen in either direction. Verified with `scripts/fold-check.mjs`: a hand-off is on the first screen at 360×740, 390×664, 390×844 and 412×760. |
+| **F2: sheet honesty** | The sheet adds «بالتطبيق اختار نفس الرحلة» and a «انسخ التفاصيل» button, because the app can't receive the trip yet (Q3). |
+| **F8: sheet close** | A 48px «إغلاق» on both the sheet and the dialog. |
+| **F3: clipped date value** | Fields are in order where → when → who, on separate rows on phones; `min-width:0`. The weekday is fixed (12 Dec 2026 is a Saturday). Home and parts use the same layout. |
+| **F4: type sizes** | Down to the token sizes (34/26/18/16/14 phone; 56/36/21 desktop). |
+| **F5: touch targets** | Every target is 48px: radios, copy buttons, the logo link, footer links, and separate language links. |
+| **F6: two codes, one button** | One row per code (PAYDAY40, LOYAL40), each with its own copy button; Arabic labels sit outside the LTR code. |
+| **F7: Arabic consistency** | «SuperQi» everywhere; hamzas fixed («أهم العروض»، «إلى العالم»); the help lead that pointed to missing categories is dropped. |
+| **F9: install-guide radios** | The radio rule is scoped, so the dots render round. |
+| **F10: split-hero void at 1440** | The hero is now a one-line statement, a wide photo band, and the planner as a full-width bar over its edge, the Booking/Airbnb convention. One landscape photo serves both 390 and 1440. |
+| **F11: no real app screen on home** | The real app home screen is in the closing band. |
+| **F12: missing kept components** | Now drawn: the 3 pickers, the installments schedule, SIM vs eSIM, route cards, the open FAQ, the copied state, breadcrumbs, the cancellation timeline. |
+| **F13: soft titles** | Titles are forest. |
+| **F14: no volt** | Volt has one job: the closing band on forest (the volt CTA). |
+| **F15: loud partner logos** | Logos are grayscale, with Arabic alt text. |
+| **F16: departures** | 24h times throughout, no duplicate label, width capped. |
+| **F17: off-palette checker** | The checker result is on mint with an info icon. |
+| **F18: app preview** | The steps get chevrons; the crop starts below the phone's status bar. |
+| **F19: four «اقرأ الدليل»** | One real fact per guide (its tagline from `guides.json`). |
+| **F20: white strip under the footer** | The phone clearance moved inside the footer. Buttons stop stretching from 640px up. |
+| **Detector finding** | Placeholder captions darkened. |
+
+**Detector after the fixes:** 0 findings on all four renders (home and parts, 390 and 1440).
+
+**Left open, for Mustafa to weigh:**
+- The page leans on photos that don't exist yet (Q46).
+- The site's field semantics (real radio inputs, tabpanels) are for the build.
+- A 768px tablet layout isn't drawn.
+- Persona names wait on the team (Q44).
+- The reviewer suggests remembering the last-used origin for frequent travellers: an engine feature for the build.

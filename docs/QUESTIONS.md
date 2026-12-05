@@ -139,3 +139,43 @@ Evidence for each finding is in `docs/content-inventory.md`, `docs/data-sources.
 - «تاريخ المغادره» (ه instead of ة)
 - «e-SIM» in the app vs «eSIM» on the site
 - «Maldives (MLE)» in Latin script
+
+## F · Direction A v3 (2026-12-05)
+
+**Q42 · Installments example.** Please give one sample fare we may show (e.g. a Baghdad–Istanbul ticket in IQD), so the payments page can show the real monthly amount for 3, 5 and 10 months instead of abstract bars.
+
+**Q43 · Offer end dates.** AHLAN31 and PAYDAY40 / LOYAL40 have no end date on the live site. Every offer card has a ✎ slot for it.
+
+**Q44 · Support personas.**
+- Are «احمد / ندى» (the live site) or «عمر / ليلى» (the brief) real people on the WhatsApp line?
+- If yes, please send their real names, photos and hours.
+- If not, the plain contact rows in A stay.
+
+**Q45 · New wording to approve:**
+- «تفاصيل حجز الطيران / الفنادق / رحّال eSIM» (service links under the planner)
+- «اسأل عن أحدث العروض» and «عندك سؤال عن سفرتك؟» (contact rows, from the live WhatsApp pre-fills)
+- correct number forms «مسافر واحد / مسافران» and «نزيلان، غرفة واحدة»
+- the gloss «الاتحاد الدولي للنقل الجوي» under IATA
+
+«كمّل حجزك بالتطبيق» is Mustafa's own and counts as approved.
+
+**Q46 · Photo slots.** Put your photos in `assets/brand/`. If you name them by slot, the boards pick them up automatically:
+
+| File | Photo |
+|---|---|
+| `hero.jpg` | Iraqi travellers at the airport or on the plane |
+| `flights.jpg` | a plane or airport |
+| `hotels.jpg` | a hotel or room |
+| `esim.jpg` | a traveller using their phone |
+| `guide-turkiye.jpg`, `guide-uae.jpg`, `guide-georgia.jpg`, `guide-jordan.jpg` | the guide destinations |
+
+Any other names are fine too; the next run maps them.
+
+**Q45 (more wording to approve, from the A v3.1 boards):**
+- hand-off sheet: «بالتطبيق اختار نفس الرحلة» and «انسخ التفاصيل»
+- section titles written for V2: «كل اللي تحتاجه لسفرتك»، «ليش تثق برحّال» and the line «أدلة لـ 34 بلد، مكتوبة للمسافر العراقي»
+- departures sample label: «بيانات توضيحية»
+- installments: «حجزك مقسّم على 3 أشهر» (built from the live «مقسّم على»)
+- service captions in the app preview
+
+Note on register: the help and FAQ answers on the live site are in formal Arabic, while the headings are in Iraqi dialect. Pick one register per layer.

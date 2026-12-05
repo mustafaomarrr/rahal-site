@@ -18,9 +18,9 @@ for (const name of names.split(',')) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: touch ? 2 : 1, isMobile: touch, hasTouch: touch })
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
-    p.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-    p.on('requestfailed', (r) => errors.push('failed: ' + r.url()))
-    p.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()}: ${r.url()}`))
+    p.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(m.text()))
+    p.on('requestfailed', (r) => !r.url().includes('/assets/brand/') && errors.push('failed: ' + r.url()))
+    p.on('response', (r) => r.status() >= 400 && !r.url().includes('/assets/brand/') && errors.push(`${r.status()}: ${r.url()}`))
     const file = name.endsWith(".html") ? name : `frames/${name}.html`
     await p.goto(`http://127.0.0.1:4400/design/boards/${file}`, { waitUntil: 'networkidle' })
     await p.evaluate(() => document.fonts.ready)

@@ -108,3 +108,5 @@ bdi.lat, .lat { unicode-bidi: isolate; }
    Shows one readable moment of the real app, at about 1:1 reading size or larger. */
 .crop { position: relative; overflow: hidden; width: calc(var(--dw) * 1px); height: calc(var(--sh) * var(--dw) / var(--sw) * 1px); flex: none; }
 .crop img { position: absolute; max-width: none; width: calc(900 * var(--dw) / var(--sw) * 1px); left: calc(-1 * var(--sx) * var(--dw) / var(--sw) * 1px); top: calc(-1 * var(--sy) * var(--dw) / var(--sw) * 1px); }
+
+[hidden] { display: none !important; }
