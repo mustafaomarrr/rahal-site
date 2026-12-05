@@ -1,0 +1,164 @@
+# Design review: three directions for rahal.net
+
+**For Mustafa.** This is the one stop in the design-first brief (§6). Pick a direction, or a mix, edit freely, and tell me. The next run designs every key page in that direction (brief §7).
+
+## Where to look
+
+> **Figma isn't connected yet.** The claude.ai Figma connector needs authorizing (Settings → Connectors → Figma, Q32), and this run couldn't do the OAuth step. Until then, the three Figma pages exist as boards in `design/boards/`. Once it's connected, the next run captures them into the file "Rahal.net Redesign: Design Directions" so you can edit them in Figma.
+
+| Figma page | Board (live) | Image |
+|---|---|---|
+| 01 Moodboard | `design/boards/01-moodboard.html` | [01-moodboard-1440.png](boards/01-moodboard-1440.png) |
+| 02 Foundations | `design/boards/02-foundations.html` | [02-foundations-1440.png](boards/02-foundations-1440.png) |
+| 03 Directions | `design/boards/03-directions.html` | [03-directions-1440.png](boards/03-directions-1440.png) |
+| Frames A / B / C | `design/boards/frames/a.html`, `b.html`, `c.html` (resize the window) | [directions/](directions/) at 390 and 1440 |
+
+**To open the live boards:** run `node scripts/serve-design.mjs`, then go to <http://127.0.0.1:4400/design/boards/>.
+
+**Research behind them:**
+- [AI-TELLS.md](AI-TELLS.md): what made the old pages look machine-made.
+- [PRINCIPLES.md](PRINCIPLES.md): 22 sourced rules.
+- [REFERENCES.md](REFERENCES.md): 114 Mobbin references.
+- The Mobbin collection [«Rahal.net references»](https://mobbin.com/collections/bf17ead9-5d49-440d-ad9d-d57a3be406b2/mobile/screens).
+
+**What all three share:**
+- The same content in the same order: hero, services, payments, trust. So you compare design, not content.
+- The same foundations: Graphik Arabic, flat forest/volt/mint/white, Lucide icons, a 4-column grid at 390 and 12 columns at 1440.
+- Real assets only:
+  - the photos are Rahal's own campaign images
+  - the app screens are the live site's real screenshots
+  - the logos are IATA and the airlines
+  - the SuperQi logo and the payment screen don't exist yet, so they are labelled grey placeholders
+
+## The three directions at 390 (first screen)
+
+| A · صور هادئة · Quiet photography | B · لون وكتابة · Colour and type | C · التطبيق بالواجهة · Product first |
+|---|---|---|
+| ![A 390](directions/a-390-fold.png) | ![B 390](directions/b-390-fold.png) | ![C 390](directions/c-390-fold.png) |
+
+Full frames: [A 390](directions/a-390.png) · [B 390](directions/b-390.png) · [C 390](directions/c-390.png). Scrolled, showing the sticky hand-off bar: [A](directions/a-390-scrolled.png) · [B](directions/b-390-scrolled.png) · [C](directions/c-390-scrolled.png).
+
+## At 1440
+
+| A | B | C |
+|---|---|---|
+| ![A 1440](directions/a-1440.png) | ![B 1440](directions/b-1440.png) | ![C 1440](directions/c-1440.png) |
+
+---
+
+### A · صور هادئة (Quiet photography: Airbnb / Booking calm)
+**The idea:**
+1. A white canvas and real photos of Iraqi travellers and places; green only for text and the action.
+2. Booking and Airbnb structure: a photo with the statement, then the services as tappable rows with photos.
+3. Big-company calm: one photo per idea, generous space, one action per screen.
+
+**3-second answer:** the headline names the three services, the line under it says «داخل تطبيق SuperQi», and the photo shows a family travelling.
+
+**Built on:** [Booking.com short entry](https://mobbin.com/screens/5526430c-846d-410e-bfac-1bdae346e0e2), [Booking.com name-under-photo](https://mobbin.com/screens/f607217c-0cb0-4423-8f1c-1d02e2068f4b), [Air NZ service rows](https://mobbin.com/screens/e163ec78-eda5-4563-9e39-0425b48d7754), [Wise trust claims](https://mobbin.com/sites/sections/86884925-0fbf-422b-a4cb-0b05900378af).
+
+**Strength:** the most familiar pattern; Um Ali has seen it on every booking site.
+
+**Weakness:** it stands or falls on photography. The best real photo we have is 624px and looks soft on phones, and the service thumbnails are crops of ads (Q36). It's also the most interchangeable with other travel sites.
+
+### B · لون وكتابة (Colour blocks and editorial Arabic type)
+**The idea:**
+1. Rahal's own campaign language: full fields of forest and mint, and large Arabic type as the image.
+2. Wise and Klarna structure: the hero sentence at poster size, and the services as an index of large names.
+3. Volt means "act": only the hand-off button is volt. One real app screen proves the sentence.
+
+**3-second answer:** the sentence is the hero, «احجز طيران، فنادق و eSIM / داخل تطبيق SuperQi», readable from across a room.
+
+**Built on:** [Wise flat green](https://mobbin.com/sites/sections/1bad391b-2cdf-4a8a-b796-e62c97036f7b), [Klarna products as names](https://mobbin.com/sites/sections/2dcd9862-9787-411f-89ae-42a8465f2be6), [Revolut single CTA](https://mobbin.com/sites/sections/e936d541-f5ac-4ec3-809e-9723f3c77561).
+
+**Strength:** the clearest first screen and the most "Rahal" brand presence; it needs almost no new assets.
+
+**Weakness:** without people or product it can read as a poster rather than a company. The real app crop helps; more proof would come from the service pages.
+
+### C · التطبيق بالواجهة (Product first: Revolut / Careem)
+**The idea:**
+1. The real app explains itself: every section is anchored on one readable moment of a real Rahal screen, on a flat mint stage.
+2. Revolut, TravelPerk and Varo structure: the hero shows the app's own top (the SuperQi controls, the Rahal logo, the three service tiles), and each service shows its real search screen.
+3. Screens we don't have (the payment step) are labelled grey frames, not drawn UI.
+
+**3-second answer:** the headline, then the real app with «طيران، فنادق، e-SIM» right under it. The SuperQi controls at its top show it lives inside SuperQi.
+
+**Built on:** [TravelPerk real phone hero](https://mobbin.com/sites/sections/248d0038-1aa0-4aae-95fd-5dda4d1182ef), [Varo steps with real screens](https://mobbin.com/sites/sections/fbf738cf-52b4-48ae-81c3-6c18720dd946), [Klarna hosted-service page](https://mobbin.com/screens/4ac5382a-15bc-4c48-a815-c6864f6cb70e), [Mercury real UI per service](https://mobbin.com/sites/sections/f50e8194-be8b-4932-95ec-f9fa18d7be72).
+
+**Strength:** the most specific to Rahal. No template can fake these screens, which is the most direct cure for "it looks AI-made". It also scales to every service page.
+
+**Weakness:** it depends on the team supplying **fresh screenshots**. Today's screens carry an old AHLAN31 "25%" banner (cropped out here) and small copy errors (Q34, Q41), and there is no payment screen yet.
+
+---
+
+## How they scored
+
+**Method:** Impeccable critique. An isolated reviewer judged screenshots only, without seeing the detector, and the detector ran separately.
+
+| | A | B | C |
+|---|---|---|---|
+| Round 1, first versions (heuristics, Persuade surface) | 17/32 | 20/32 | 19/32 |
+| Fixes applied | Removed the fake search form; services as rows; one action label | Volt only on the action; real app proof; display size for the H1 only | Hero cropped above the stale promo; all three services visible; payments heading first |
+| **Round 2, verdict pass on the fixed versions** | **21/32** | **24/32** | **22/32** |
+| Detector (`impeccable detect`, 390 and 1440) | **0 findings** | **0 findings** | **0 findings** |
+
+Fixes applied to all three:
+- a «ما عندك SuperQi؟» path next to the action
+- payments as two options (dinar / installments), with the eligibility line
+- a sticky hand-off bar on phones
+- Kurdish in the language switch
+- an Arabic gloss for IATA
+
+All 3-second tests pass at 390. The verdict reviewer judged B now best meets the brief's §8 bar.
+
+**Open after the verdict.** These are honest leftovers. The brief allows one correction round per unattended run, so they're for you to weigh rather than a second pass of mine:
+
+| Direction | Left open |
+|---|---|
+| A | Photos are soft, ad-cropped stock (no better originals yet, Q36). On desktop the three service cards are still uniform. A white card sits nested inside the mint payments panel. |
+| B | Service names (26/40px) still sit close to the section heading (30/48px) in size. Each service gets one line on the home page (the depth lives on its own page). The forest sticky bar blends into the forest trust band. |
+| C | Hero and payments repeat the same half-width mint stage at 1440. The crops cut the SuperQi «··· ☆» control at the edge. The app screens carry their own copy errors (Q41). |
+| All | Desktop needs its hand-off: the QR sheet that already exists in the engine should appear when the button is pressed. The comps don't draw it yet. |
+
+**Fixed after the verdict (mechanical, not re-reviewed):**
+- The eligibility line now uses the live wording «للموظفين والمتقاعدين اللي رواتبهم على مصرف الرافدين». The earlier «لموظفي… مصرف الرافدين» could be read as the bank's own staff.
+- Option text at body size (A, C).
+- The «؟» now sits right next to «SuperQi».
+- In C, each service's screen and heading are one 48px+ link, so the pictured search buttons are never dead taps.
+
+The detector still reports 0 findings.
+
+## My recommendation: B as the base, with C's real app screens as proof
+
+**Why B:**
+1. **Clarity first.** Both independent reviews called B's first screen the clearest. «احجز طيران، فنادق و eSIM / داخل تطبيق SuperQi» is the brief's sentence at poster size, impossible to miss at 390. It also scored highest after the fixes (24/32).
+2. **It looks authored, not templated.** The forest and mint fields with large Arabic type are Rahal's own campaign language (see `src/assets/live/posts/`). Volt means one thing: act.
+3. **It depends least on assets we don't have.** It needs no photo shoot and no fresh screenshots to look finished. The one app crop it uses is cropped above the old promo.
+
+**What to borrow:**
+- **From C:** one real app crop per service row (flight search, hotel search, eSIM). This answers B's weak spot, a single line per service, with proof no template can fake. On the service pages (§7), C's grammar leads: hero with a real screen, then steps with real screens.
+- **From A:** real photography for the destination and guide pages, once there are originals (Q36).
+
+**When to choose differently:**
+- **C** is the strong alternative if the team can supply fresh screenshots soon (Q34). It is the most specific to Rahal.
+- **A** only makes sense with a proper photo set of real Iraqi travellers.
+
+## What I need from you
+1. **The direction:** A, B, C, or a mix such as "B + C's app screens" (my recommendation). Edit the boards or the Figma file freely.
+2. **Figma:** authorize the connector (Q32).
+3. **Assets:**
+   - fresh app screenshots in `assets/app-screens/` (Q34)
+   - the SuperQi / Qi Card logos (Q35)
+   - original photos (Q36)
+4. **Copy decisions:**
+   - the H1 split and the hand-off label «افتح رحّال بالتطبيق» vs «افتح رحّال في سوبركي» (Q37)
+   - one SuperQi spelling (Q37)
+   - the installments eligibility line (Q38)
+   - search box or button only (Q40)
+5. **Data:** the real eSIM coverage list and whether Iran is covered (Q33). I already removed Israel from the coverage search; it was a legal risk (DF-13).
+
+All open questions are batched in [../QUESTIONS.md](../QUESTIONS.md) (Q32–Q41 for this phase).
+
+## Next (brief §7, after your pick)
+1. Design the key pages in Figma in the chosen direction at 390 and 1440: Home, Services hub, eSIM, Flights, Hotels, Payments, Offers, Help, App, the travel guide index and the guide template. Then get your approval again.
+2. Rebuild only the visual layer in code from the approved frames, reusing all the existing logic, data and i18n.
+3. Keep motion minimal and purposeful (Emil's principles): one authored moment per page, fast and consistent.

@@ -589,3 +589,38 @@ The live «من قلب العراق إلى العالم» is a slogan and fails 
 ### DF-14 · Font
 - Graphik Arabic is installed on the design machine. The boards and screenshots render in it, which Chromium confirmed by measuring widths.
 - Visitors still get a fallback until the licensed woff2 files are in `public/fonts` (Q11).
+
+### DF-15 · Critique round on the three directions (brief §6)
+**Round 1.** An isolated reviewer (Assessment A) scored A 17/32, B 20/32 and C 19/32 (all "Acceptable"). The detector found 2–3 small issues per direction: 10px placeholder labels, and B's 104px H1.
+
+**Fixes applied before presenting:**
+
+| Scope | Fixes |
+|---|---|
+| All three | A «ما عندك SuperQi؟» path next to the hand-off. One spelling, «SuperQi», in the comps (pending Q37). Payments as two options: «الدفع المباشر بالدينار» beside «الدفع بالأقساط», with the eligibility line at body size. A sticky hand-off bar on phones after the hero. Kurdish in the language switch. An Arabic gloss for IATA («الاتحاد الدولي للنقل الجوي», EDU, to review). «تواصل معنا» instead of an unsourced support title. 48px tabs. |
+| A | Removed the hero search form and the date field: they look like a booking engine but can't pass anything to the app (Q3, Q40). Services as rows at every width. One hand-off label. |
+| B | Volt only on the action. One real app screen as proof. Headings larger than their items. Display size for the H1 only, at 84px (H1 is the four words; «داخل تطبيق SuperQi» is its own line). Condition at body size. IATA badge beside its claim. |
+| C | Hero cropped to the app's own top (status bar, SuperQi controls, Rahal logo, the three service tiles), above the stale AHLAN31 banner. All three services visible with readable crops of the real screens. Payments heading before the placeholder. A wider hero sub-line. |
+
+**Detector after the fixes:** 0 findings on all six frames.
+
+The 13 "cramped padding" hits from the source scan are false positives. The padding sits on child elements and section classes, and the layout-aware URL scans find none.
+
+### DF-16 · Copy in the comps
+- **Strings composed only from live phrases:** «الدفع المباشر بالدينار» / «الدفع بالأقساط» (from `home.preview`), the split eligibility sentence, and «بحث الطيران/فنادق في تطبيق رحّال» (the live alt text plus «في تطبيق رحّال»).
+- **Marked for team approval:** the IATA gloss.
+
+### DF-17 · Verdict pass and recommendation
+- **Verdict pass** (a fresh reviewer, round 2) on the fixed directions: A 21/32, B 24/32, C 22/32.
+  - All 3-second tests pass.
+  - The detector finds 0 issues on all six frames.
+- **Recommendation in REVIEW.md: B as the base, with C's real app crops as proof per service.**
+  - Both reviews called B's first screen the clearest, and it depends least on assets we don't have.
+  - C is the alternative if fresh screenshots come soon.
+  - A only works with a real photo set.
+- **Unattended-run rule (Impeccable):** one correction round only. The open items from the verdict are listed in REVIEW.md, not fixed in a second pass.
+- **After the verdict:** four mechanical corrections were applied and labelled as not re-reviewed:
+  - the live eligibility wording
+  - body-size option text
+  - the «؟» spacing
+  - C's service blocks as single links

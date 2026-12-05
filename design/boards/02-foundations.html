@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>02 Foundations — Rahal.net Redesign</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* Board layout (the board itself, not Rahal UI) */
+  body { width: 1440px; background: #f6f7f6; }
+  .board { padding: 72px 96px 120px; }
+  .board > header h1 { font-size: 44px; line-height: 60px; }
+  .board > header p { margin-top: 8px; color: var(--ink-2); max-width: 70ch; }
+  .blk { margin-top: 64px; background: var(--white); border-radius: 24px; padding: 40px; }
+  .blk > h2 { font-size: 26px; line-height: 38px; }
+  .blk > h2 small { font-size: 15px; font-weight: 500; color: var(--ink-2); margin-inline-start: 10px; }
+  .blk > .lead { margin-top: 6px; color: var(--ink-2); font-size: 15px; line-height: 26px; max-width: 90ch; }
+  .tag { font: 500 12px/18px ui-monospace, Consolas, monospace; color: var(--ink-2); direction: ltr; unicode-bidi: isolate; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 28px; align-items: flex-start; }
+  .spec { display: grid; gap: 10px; }
+  .spec > .cap { font-size: 13px; line-height: 20px; color: var(--ink-2); }
+
+  /* Colour */
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 28px; }
+  .sw { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .sw .chip { height: 112px; display: flex; align-items: end; padding: 12px; font-weight: 700; font-size: 22px; }
+  .sw .meta { padding: 12px 14px; font-size: 13px; line-height: 20px; }
+  .sw .meta b { display: block; font-size: 15px; }
+  .rules { margin-top: 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 14px; line-height: 22px; }
+  .rules li { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); }
+  .rules li.no { background: #fff5f5; border-color: #f2cccc; }
+
+  /* Type */
+  .type-table { margin-top: 28px; width: 100%; border-collapse: collapse; }
+  .type-table td { padding: 18px 0; border-top: 1px solid var(--line); vertical-align: baseline; }
+  .type-table td:first-child { width: 220px; }
+  .type-table td:nth-child(2) { width: 260px; }
+
+  /* Grid */
+  .grids { display: grid; grid-template-columns: 390px 1fr; gap: 48px; margin-top: 28px; align-items: start; }
+  .frame { position: relative; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--white); }
+  .cols { position: absolute; inset: 0; display: grid; }
+  .cols span { background: color-mix(in srgb, #00ff99 22%, white); }
+  .f390 { width: 390px; height: 300px; }
+  .f390 .cols { padding-inline: 20px; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .f1440 { width: 100%; height: 300px; }
+  .f1440 .cols { padding-inline: 8.3%; grid-template-columns: repeat(12, 1fr); gap: 1.67%; }
+  .gridnote { margin-top: 10px; font-size: 13px; line-height: 20px; color: var(--ink-2); }
+
+  /* Spacing + radius */
+  .space { display: flex; align-items: end; gap: 18px; margin-top: 28px; }
+  .space div { background: var(--forest); width: 28px; }
+  .space figure { display: grid; justify-items: center; gap: 6px; }
+  .radius { display: flex; gap: 24px; margin-top: 28px; }
+  .radius div { width: 120px; height: 88px; background: var(--mint); border: 1px solid var(--line-strong); display: grid; place-items: center; font-size: 13px; }
+
+  /* Icons */
+  .icons { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; margin-top: 28px; }
+  .icons figure { display: grid; justify-items: center; gap: 6px; padding: 14px 4px; border-radius: 12px; border: 1px solid var(--line); }
+  .icons figcaption { font: 10px/14px ui-monospace, Consolas, monospace; color: var(--ink-2); direction: ltr; }
+
+  /* Components */
+  .comp { border: 1px dashed var(--line-strong); border-radius: 18px; padding: 24px; }
+  .comp-forest { background: var(--forest); color: var(--white); border-color: transparent; }
+  .faq { width: 520px; border-top: 1px solid var(--line); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; font-weight: 600; font-size: 17px; cursor: pointer; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq p { padding-bottom: 18px; color: var(--ink-2); font-size: 16px; line-height: 28px; }
+  .listrow { width: 420px; display: grid; grid-template-columns: 1fr 24px; gap: 12px; align-items: center; min-height: 72px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; }
+  .listrow b { display: block; font-size: 16px; }
+  .listrow span { font-size: 14px; line-height: 22px; color: var(--ink-2); }
+  .pcard { width: 300px; }
+  .pcard .photo { height: 200px; border-radius: 20px; }
+  .pcard h3 { margin-top: 14px; font-size: 18px; line-height: 28px; font-weight: 600; }
+  .pcard p { font-size: 15px; line-height: 24px; color: var(--ink-2); }
+  .search { width: 420px; display: flex; align-items: center; gap: 12px; min-height: 56px; padding-inline: 18px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); }
+  .search span { color: var(--ink-2); }
+  .mhdr { width: 390px; border: 1px solid var(--line); border-radius: 12px; padding-inline: 20px; }
+  .mhdr .hdr { height: 64px; }
+  .mhdr .hdr .logo { width: 64px; height: 28px; }
+  .mhdr .hdr .menu { display: inline-flex; }
+  .board .sticky-cta { display: flex !important; }
+  .dhdr { width: 100%; border: 1px solid var(--line); border-radius: 12px; }
+  .dhdr .hdr { padding-inline: 32px; height: 76px; }
+  .dhdr .hdr nav { display: flex; gap: 28px; font-weight: 500; }
+  .dhdr .hdr .menu { display: none; }
+  .dhdr .hdr .tools { display: flex; align-items: center; gap: 18px; }
+  .foot { width: 100%; background: var(--forest); color: var(--white); border-radius: 18px; padding: 40px; display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 32px; font-size: 15px; line-height: 26px; }
+  .foot h4 { margin: 0 0 10px; font-size: 15px; color: var(--on-forest-2); font-weight: 600; }
+  .foot li { padding-block: 4px; }
+  .foot .legal { grid-column: 1 / -1; border-top: 1px solid var(--line-on-forest); padding-top: 18px; display: flex; justify-content: space-between; gap: 24px; color: var(--on-forest-2); font-size: 13px; }
+  .foot .badges { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
+  .foot .iata { background: var(--white); border-radius: 10px; padding: 6px 10px; display: grid; place-items: center; }
+  .band { width: 100%; background: var(--mint); border-radius: 28px; padding: 48px; display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; }
+  .band h3 { font-size: 36px; line-height: 50px; font-weight: 700; }
+  .band p { margin-top: 8px; color: var(--ink-2); font-size: 17px; line-height: 30px; }
+  .band .acts { margin-top: 24px; display: flex; gap: 12px; align-items: center; }
+  .band .qr { background: var(--white); border-radius: 20px; padding: 16px; text-align: center; font-size: 13px; line-height: 20px; color: var(--ink-2); width: 216px; }
+  .band .qr img { width: 184px; height: 184px; }
+  .band .qr b { display: block; margin-top: 8px; color: var(--forest); font-size: 14px; }
+  .stores { display: flex; gap: 10px; }
+  .store { display: inline-flex; flex-direction: column; justify-content: center; min-height: 52px; padding-inline: 18px; border-radius: 14px; background: var(--forest); color: var(--white); line-height: 1.2; }
+  .store small { font-size: 11px; color: var(--on-forest-2); }
+  .store b { font-size: 16px; direction: ltr; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="rahal-logo" viewBox="0 0 53.2489 23.2594"><path fill="currentColor" d="M23.2472 0V7.34095C23.6665 16.1777 33.8825 11.9712 38.7289 9.85277C40.6312 9.02275 42.4729 8.07594 44.3492 7.18967C44.3794 7.03832 44.3276 7.09884 44.2671 7.06858C43.8304 6.84377 43.3419 6.67949 42.8965 6.43738C42.0838 5.99208 41.3661 5.39115 40.4755 5.08419C37.3455 4.00769 35.3654 5.87536 34.1203 8.54282L30.973 9.19562C31.3837 5.88832 33.9474 2.42969 37.2201 1.5045C39.0661 0.981387 41.1413 1.48289 42.8101 2.3389C46.3768 4.16333 47.4187 5.26577 51.8112 5.07555C52.0922 5.06257 52.4857 4.95449 52.7537 4.95449C52.8315 4.95449 52.9266 4.96746 52.9525 5.05393C53.0174 5.27874 51.1108 8.75469 50.9465 9.28644L50.8558 9.37292C49.8398 9.37292 48.8195 9.41612 47.8165 9.57609C44.5999 10.0862 41.7725 11.889 38.85 13.2249C36.0312 14.5133 32.7412 15.9572 29.6846 16.4977C24.9117 17.3364 20.3895 14.9283 20.1258 9.76629V0H23.2472Z"/><path fill="currentColor" d="M18.1198 1.49012e-08C18.1588 2.07086 18.0679 4.15036 18.1198 6.22122C18.163 8.02832 18.3706 9.68852 18.1717 11.5172C17.5189 17.6087 13.3123 22.0229 6.95276 21.6338C4.57496 21.4868 2.86725 20.5961 1.48812 18.6723C-2.44607 13.1817 1.94639 5.45599 8.51782 5.54246L8.02064 9.08327C6.31292 9.44642 4.56631 10.0473 3.76217 11.7204C2.08906 15.2007 5.43962 18.0627 8.77717 17.6174C10.2341 17.4229 12.3526 16.636 13.3513 15.5293C15.0589 13.64 14.7217 12.0879 14.7044 9.75767C14.6828 6.50655 14.726 3.25112 14.7044 1.49012e-08H18.1241H18.1198Z"/><path fill="currentColor" d="M19.1011 21.1236C18.8764 20.9377 18.0333 20.2979 18.0722 20.0255L20.2728 16.3291C21.051 17.3148 22.1102 18.2876 23.3121 18.7112C27.9726 20.367 35.4778 17.4488 39.853 15.5725C43.1689 14.1458 48.7373 11.0028 52.3213 11.6297C52.477 11.6556 53.2076 11.8286 53.2465 11.9453C53.32 12.1614 51.6556 15.4082 51.4826 15.8924C50.4796 15.8492 49.4593 15.78 48.478 16.0049C44.0812 17.0208 39.84 19.5629 35.5859 21.089C30.6011 22.8746 23.6233 24.8978 19.1055 21.128L19.1011 21.1236Z"/></symbol>
+</defs></svg>
+<div class="board">
+  <header>
+    <h1>02 · الأساسيات <span class="tag">Foundations</span></h1>
+    <p>هوية رحّال المسطّحة: الألوان، الخط، الشبكة، المسافات، الزوايا، الأيقونات والمكوّنات الأساسية. كل الاتجاهات الثلاثة مبنية على هذي الأساسيات؛ تختلف بالتكوين وكمية اللون فقط. الخط المعروض <b>Graphik Arabic</b> (مثبّت على جهاز التصميم).</p>
+  </header>
+
+  <!-- Colour -->
+  <section class="blk">
+    <h2>الألوان <small>ألوان مسطّحة فقط</small></h2>
+    <p class="lead">لكل لون دور ثابت. الفولت لون الفعل (زر التحويل للتطبيق) ولا يُكتب به نص على الأبيض. النص الثانوي ٧٢٪ من الأخضر الغامق، مو رمادي.</p>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:var(--forest);color:var(--white)">Aa</div><div class="meta"><b>Forest</b><span class="tag">#003E2B · --forest</span><br>النص الأساسي، الخلفيات القوية، الزر الأساسي على الفاتح · <span class="tag">12.2:1 on white</span></div></div>
+      <div class="sw"><div class="chip" style="background:var(--volt);color:var(--forest)">Aa</div><div class="meta"><b>Volt</b><span class="tag">#00FF99 · --volt</span><br>الفعل فقط: زر التحويل على الغامق، الكلمات القابلة للضغط · <span class="tag">9.1:1 on forest · 1.3:1 on white ✗</span></div></div>
+      <div class="sw"><div class="chip" style="background:var(--mint);color:var(--forest)">Aa</div><div class="meta"><b>Mint</b><span class="tag">#E5FFE4 · --mint</span><br>مسرح هادئ للصور والمنتج، مسار التبويبات · <span class="tag">forest on mint 11.5:1</span></div></div>
+      <div class="sw"><div class="chip" style="background:var(--white);color:var(--forest);border-bottom:1px solid var(--line)">Aa</div><div class="meta"><b>White</b><span class="tag">#FFFFFF · --white</span><br>أرضية القراءة الأساسية</div></div>
+      <div class="sw"><div class="chip" style="background:var(--ink-2);color:var(--white)">Aa</div><div class="meta"><b>Ink 2</b><span class="tag">72% forest · --ink-2</span><br>النص الثانوي على الأبيض · <span class="tag">5.3:1</span></div></div>
+      <div class="sw"><div class="chip" style="background:var(--forest-900);color:var(--white)">Aa</div><div class="meta"><b>Forest 900</b><span class="tag">#002519</span><br>حالة الضغط على الأخضر</div></div>
+      <div class="sw"><div class="chip" style="background:var(--forest-700);color:var(--white)">Aa</div><div class="meta"><b>Forest 700</b><span class="tag">#0B5A41</span><br>أيقونات وعلامات ثانوية</div></div>
+      <div class="sw"><div class="chip" style="background:var(--on-forest-2);color:var(--forest)">Aa</div><div class="meta"><b>On forest 2</b><span class="tag">mint 80% · --on-forest-2</span><br>النص الثانوي على الأخضر · <span class="tag">7.9:1</span></div></div>
+      <div class="sw"><div class="chip" style="background:var(--line);color:var(--forest)">—</div><div class="meta"><b>Line</b><span class="tag">14% forest · --line</span><br>الفواصل وحدود الحقول</div></div>
+      <div class="sw"><div class="chip" style="background:var(--placeholder);color:var(--placeholder-ink);font-size:13px">سكرين شوت حقيقي</div><div class="meta"><b>Placeholder</b><span class="tag">#E9EEEC</span><br>إطار رمادي مكتوب عليه لأي أصل حقيقي ناقص</div></div>
+    </div>
+    <ul class="rules">
+      <li>لون واحد يملك مساحة كاملة بكل قسم؛ ما نوزّع ألوان صغيرة بكل مكان.</li>
+      <li>زر أساسي واحد بكل شاشة، وبأسلوب ما يتكرر بغيره.</li>
+      <li class="no">ممنوع: تدرّجات، توهّج، ظلال، زجاج، ثلاثي الأبعاد، شارات ملصقات.</li>
+      <li class="no">ممنوع: نص فولت على أبيض، ورمادي على خلفية ملوّنة.</li>
+    </ul>
+  </section>
+
+  <!-- Type -->
+  <section class="blk">
+    <h2>الخط <small>Graphik Arabic · Regular 400 · Medium 500 · Semibold 600 · Bold 700</small></h2>
+    <p class="lead">أقصى شي ٣ أحجام بكل شاشة. مسافة الأسطر للعربي أوسع من اللاتيني: ١.٧–١.٨ للنص و١.٣ للعناوين. بدون تباعد أحرف، وبدون أوزان خفيفة للنص. الأرقام غربية كما بالموقع الحالي.</p>
+    <table class="type-table">
+      <tr><td><b>Display</b><br><span class="tag">B hero only</span></td><td class="tag">390: 46/60 · 1440: 104/128 · 700</td><td style="font-size:56px;line-height:72px;font-weight:700">احجز طيران</td></tr>
+      <tr><td><b>H1</b></td><td class="tag">390: 36/48 · 1440: 60/78 · 700</td><td style="font-size:44px;line-height:58px;font-weight:700">احجز طيران، فنادق و <bdi>eSIM</bdi></td></tr>
+      <tr><td><b>H2</b></td><td class="tag">390: 26/38 · 1440: 36/50 · 700</td><td style="font-size:32px;line-height:46px;font-weight:700">كل اللي تحتاجه لسفرتك</td></tr>
+      <tr><td><b>H3</b></td><td class="tag">390: 19/30 · 1440: 22/34 · 600</td><td style="font-size:22px;line-height:34px;font-weight:600">حجز تذاكر الطيران</td></tr>
+      <tr><td><b>Lead</b></td><td class="tag">390: 18/31 · 1440: 20/34 · 400</td><td style="font-size:20px;line-height:34px">داخل تطبيق <bdi>SuperQi</bdi>، وادفع بالدينار أو بالأقساط.</td></tr>
+      <tr><td><b>Body</b></td><td class="tag">390: 16/28 · 1440: 17/30 · 400</td><td style="font-size:17px;line-height:30px;max-width:60ch">من داخل سوبركي، بالمحفظة أو البطاقة، أو بالأقساط بدون فوائد لموظفي ومتقاعدي مصرف الرافدين.</td></tr>
+      <tr><td><b>Small · Label</b></td><td class="tag">390: 14/24 · 1440: 15/26 · 400–600</td><td style="font-size:15px;line-height:26px;color:var(--ink-2)">راح نفتحلك رحّال، كمّل من هناك</td></tr>
+      <tr><td><b>Micro</b></td><td class="tag">12/20 · 13/20 · 500</td><td style="font-size:13px;line-height:20px;color:var(--ink-2)">بدون فوائد حسب شروط الحملة</td></tr>
+    </table>
+  </section>
+
+  <!-- Grid -->
+  <section class="blk">
+    <h2>الشبكة <small>390 · 4 أعمدة · هوامش 20 · فراغ 16 &nbsp;|&nbsp; 1440 · 12 عمود · محتوى 1200 · فراغ 24</small></h2>
+    <div class="grids">
+      <div><div class="frame f390"><div class="cols"><span></span><span></span><span></span><span></span></div></div><p class="gridnote">390: كل شي بعمود واحد، العناصر بعرض كامل، الفعل الأساسي بمتناول الإبهام. 768: 8 أعمدة، هوامش 24.</p></div>
+      <div><div class="frame f1440"><div class="cols"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><p class="gridnote">1440: محتوى بعرض 1200، الهيرو نصّين (6+6)، البطاقات 3×4 أعمدة. القراءة تبدأ من اليمين.</p></div>
+    </div>
+  </section>
+
+  <!-- Space + radius -->
+  <section class="blk">
+    <h2>المسافات والزوايا <small>قاعدة 4px</small></h2>
+    <div class="space">
+      <figure><div style="height:4px"></div><span class="tag">4</span></figure><figure><div style="height:8px"></div><span class="tag">8</span></figure><figure><div style="height:12px"></div><span class="tag">12</span></figure><figure><div style="height:16px"></div><span class="tag">16</span></figure><figure><div style="height:20px"></div><span class="tag">20</span></figure><figure><div style="height:24px"></div><span class="tag">24</span></figure><figure><div style="height:32px"></div><span class="tag">32</span></figure><figure><div style="height:40px"></div><span class="tag">40</span></figure><figure><div style="height:48px"></div><span class="tag">48</span></figure><figure><div style="height:64px"></div><span class="tag">64</span></figure><figure><div style="height:80px"></div><span class="tag">80</span></figure><figure><div style="height:96px"></div><span class="tag">96</span></figure><figure><div style="height:128px"></div><span class="tag">128</span></figure>
+      <p class="gridnote" style="margin-inline-start:24px;max-width:36ch">مسافة الأقسام: 56 بالموبايل، 104 بالديسكتوب. مسافة فوق العنوان أكبر من تحته.</p>
+    </div>
+    <div class="radius">
+      <div style="border-radius:14px">حقل · 14</div><div style="border-radius:20px">بطاقة · 20</div><div style="border-radius:24px">صورة · 24</div><div style="border-radius:28px">لوحة · 28</div><div style="border-radius:999px">زر · pill</div>
+    </div>
+  </section>
+
+  <!-- Icons -->
+  <section class="blk">
+    <h2>الأيقونات <small>Lucide · خط 1.75 · 24/20px · <span class="tag">ISC</span></small></h2>
+    <p class="lead">مجموعة واحدة بوزن واحد، وبس لما تساعد بالمسح. أيقونات الاتجاه (سهم، شيفرون) تشير لليسار = للأمام بالعربي. الشعارات والصور ما تنعكس أبداً.</p>
+    <div class="icons">
+      <figure><svg class="i"><use href="icons/sprite.svg#plane-takeoff"/></svg><figcaption>plane-takeoff</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#plane-landing"/></svg><figcaption>plane-landing</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#bed-double"/></svg><figcaption>bed-double</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#card-sim"/></svg><figcaption>card-sim</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#wallet"/></svg><figcaption>wallet</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#calendar-days"/></svg><figcaption>calendar-days</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#users"/></svg><figcaption>users</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#map-pin"/></svg><figcaption>map-pin</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#search"/></svg><figcaption>search</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#arrow-up-down"/></svg><figcaption>arrow-up-down</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#arrow-left"/></svg><figcaption>arrow-left (forward)</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#chevron-left"/></svg><figcaption>chevron-left</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#menu"/></svg><figcaption>menu</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#globe"/></svg><figcaption>globe</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#message-circle"/></svg><figcaption>message-circle</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#headset"/></svg><figcaption>headset</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#qr-code"/></svg><figcaption>qr-code</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#copy"/></svg><figcaption>copy</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#info"/></svg><figcaption>info</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#check"/></svg><figcaption>check</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#plus"/></svg><figcaption>plus</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#x"/></svg><figcaption>x</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#shield-check"/></svg><figcaption>shield-check</figcaption></figure>
+      <figure><svg class="i"><use href="icons/sprite.svg#smartphone"/></svg><figcaption>smartphone</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Components -->
+  <section class="blk">
+    <h2>المكوّنات الأساسية</h2>
+    <div class="row">
+      <div class="spec"><span class="cap">زر أساسي على الفاتح · 56px</span><a class="btn btn-forest btn-lg">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="icons/sprite.svg#arrow-left"/></svg></a></div>
+      <div class="spec comp comp-forest"><span class="cap" style="color:var(--on-forest-2)">زر أساسي على الغامق</span><a class="btn btn-volt btn-lg">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="icons/sprite.svg#arrow-left"/></svg></a></div>
+      <div class="spec"><span class="cap">زر ثانوي · 48px</span><a class="btn btn-outline">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+      <div class="spec"><span class="cap">رابط نصي (يسمّي وجهته)</span><a class="link">تفاصيل حجز الطيران<svg class="i i-sm"><use href="icons/sprite.svg#arrow-left"/></svg></a></div>
+      <div class="spec"><span class="cap">ملاحظة التحويل</span><p style="display:flex;gap:8px;align-items:center;color:var(--ink-2);font-size:14px"><svg class="i i-sm"><use href="icons/sprite.svg#info"/></svg>راح نفتحلك رحّال، كمّل من هناك</p></div>
+    </div>
+    <div class="row">
+      <div class="spec"><span class="cap">تبويبات الخدمة (مقطّع)</span><div class="seg" style="width:400px"><button aria-selected="true"><svg class="i i-sm"><use href="icons/sprite.svg#plane-takeoff"/></svg>طيران</button><button aria-selected="false"><svg class="i i-sm"><use href="icons/sprite.svg#bed-double"/></svg>فنادق</button><button aria-selected="false"><svg class="i i-sm"><use href="icons/sprite.svg#card-sim"/></svg><bdi>eSIM</bdi></button></div></div>
+      <div class="spec"><span class="cap">حقل (التسمية فوق القيمة) · 64px</span><div class="field" style="width:340px"><svg class="i"><use href="icons/sprite.svg#map-pin"/></svg><span><span class="lbl">لوين</span><span class="val ph">ابحث عن مدينة أو بلد</span></span></div></div>
+      <div class="spec"><span class="cap">حقل بحث</span><div class="search"><svg class="i"><use href="icons/sprite.svg#search"/></svg><span>ابحث بالأسئلة، مثلاً: الأقساط</span></div></div>
+    </div>
+    <div class="row">
+      <div class="spec"><span class="cap">بطاقة صورة (الاسم تحت الصورة)</span><div class="pcard"><figure class="photo"><img src="../../src/assets/live/posts/istanbul-tourist-places-photo.webp" alt="" style="object-position:40% 50%"></figure><h3>إسطنبول</h3><p>من بغداد</p></div></div>
+      <div class="spec"><span class="cap">سطر قائمة</span><div class="listrow"><div><b>حجز تذاكر الطيران</b><span>من بغداد، أربيل، البصرة، والنجف</span></div><svg class="i"><use href="icons/sprite.svg#chevron-left"/></svg></div></div>
+      <div class="spec"><span class="cap">سؤال متكرر (مغلق / مفتوح)</span><div class="faq">
+        <details><summary>هل معلوماتي المالية آمنة؟<svg class="i"><use href="icons/sprite.svg#plus"/></svg></summary></details>
+        <details open><summary>ما هي طرق الدفع المتاحة؟<svg class="i"><use href="icons/sprite.svg#minus"/></svg></summary><p>دفع مباشر عن طريق البطاقة او المحفظة في سوبركي، او الدفع بالاقساط لاشخاص الموظفين رواتبهم على مصرف الرافدين.</p></details>
+      </div></div>
+    </div>
+    <div class="row">
+      <div class="spec"><span class="cap">الهيدر · 390</span><div class="mhdr"><div class="hdr"><svg class="logo"><use href="#rahal-logo"/></svg><button class="menu"><svg class="i"><use href="icons/sprite.svg#menu"/></svg>القائمة</button></div></div></div>
+      <div class="spec" style="flex:1"><span class="cap">الهيدر · 1440 (الشعار يمين، الأدوات يسار، القسم الحالي مميّز)</span><div class="dhdr"><div class="hdr"><svg class="logo"><use href="#rahal-logo"/></svg><nav><a style="box-shadow:inset 0 -2px 0 var(--forest)">طيران</a><a>فنادق</a><a><bdi>eSIM</bdi></a><a>العروض</a><a>دليل السفر</a><a>المساعدة</a></nav><div class="tools"><a class="link" style="text-decoration:none;font-weight:500"><svg class="i i-sm"><use href="icons/sprite.svg#globe"/></svg><bdi>English</bdi> · کوردی</a><a class="btn btn-outline">افتح رحّال بالتطبيق</a></div></div></div></div>
+    </div>
+    <div class="row">
+      <div class="spec"><span class="cap">شريط ثابت للموبايل (يظهر بعد ما يختفي زر الهيرو · مو بعرض كامل)</span><div style="width:390px;border:1px solid var(--line);border-radius:12px;overflow:hidden"><div class="sticky-cta" style="position:static"><p><b>رحّال</b>داخل تطبيق <bdi>SuperQi</bdi></p><a class="btn btn-forest">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="icons/sprite.svg#arrow-left"/></svg></a></div></div></div>
+      <div class="spec"><span class="cap">بدون SuperQi</span><a class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+    </div>
+    <div class="row">
+      <div class="spec" style="flex:1"><span class="cap">شريط التطبيق (ديسكتوب: رمز QR حقيقي للرابط · موبايل: الزر فقط)</span>
+        <div class="band">
+          <div>
+            <h3>كمّل برحّال داخل سوبركي</h3>
+            <p>يفتح <bdi>SuperQi</bdi> ← تدخل رحّال ← تكمل الحجز</p>
+            <div class="acts"><a class="btn btn-forest btn-lg">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="icons/sprite.svg#arrow-left"/></svg></a><a class="btn btn-outline">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+          </div>
+          <div class="qr"><img src="assets/qr-superqi.svg" alt="رمز QR لفتح رحّال داخل SuperQi"><b>امسح الرمز بكاميرا تلفونك</b>ينفتح التطبيق أو المتجر مباشرة</div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="spec" style="flex:1"><span class="cap">الفوتر</span>
+        <div class="foot">
+          <div><svg style="width:76px;height:33px;color:var(--volt)"><use href="#rahal-logo"/></svg><p style="margin-top:12px;color:var(--on-forest-2)">رحّال بوابتك لتجارب سفر استثنائية من العراق الى العالم</p><div class="badges"><span class="iata"><img src="../../src/assets/live/brand/iata.svg" alt="IATA" style="width:56px"></span><span>وكيل معتمد من <bdi>IATA</bdi><br><span style="color:var(--on-forest-2)">جزء من منظومة <bdi>SuperQi</bdi></span></span></div></div>
+          <div><h4>خدماتنا</h4><ul><li>حجز تذاكر الطيران</li><li>حجز فنادق</li><li>رحّال <bdi>eSIM</bdi></li><li>الدفع والأقساط</li></ul></div>
+          <div><h4>المساعدة</h4><ul><li>الأسئلة المتكررة</li><li>متطلبات الدخول</li><li>تواصل معنا</li><li><bdi dir="ltr">+964 780 502 2222</bdi></li></ul></div>
+          <div><h4>الشركة</h4><ul><li>من نحن</li><li>مكتب رحّال</li><li>الوظائف</li><li>سياسة الخصوصية</li></ul></div>
+          <div class="legal"><span>© 2026 رحّال للسياحة والسفر، جميع الحقوق محفوظة. جزء من منظومة <bdi>SuperQi</bdi>.</span><span>العربية · <bdi>English</bdi> · کوردی</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

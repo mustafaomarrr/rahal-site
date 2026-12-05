@@ -10,7 +10,7 @@
 | 3 | Principles (2 pages, sourced) | ✅ | [design/PRINCIPLES.md](design/PRINCIPLES.md) |
 | 4 | Mobbin research (114 refs) + Holafly study | ✅ | [design/REFERENCES.md](design/REFERENCES.md); collection «Rahal.net references» |
 | 5 | Real assets only | ✅ | Real photos, app screens and logos; labelled placeholders (DF-09, DF-12) |
-| 6 | Figma file: moodboard, foundations, 3 directions | ✅ as HTML boards; Figma needs the connector (Q32) | `design/boards/`, PNGs in `docs/design/`, [design/REVIEW.md](design/REVIEW.md) |
+| 6 | Figma file: moodboard, foundations, 3 directions + critique (2 rounds) | ✅ as HTML boards; Figma needs the connector (Q32). Recommendation: B + C's app screens (DF-17) | `design/boards/`, PNGs in `docs/design/`, [design/REVIEW.md](design/REVIEW.md) |
 | — | **STOP: Mustafa reviews and picks a direction** | ⏸ waiting | Next run: §7 of the brief |
 
 **Resume rule:** read this file first, then continue from the first item that isn't ✅. Never redo ✅ work.

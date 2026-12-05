@@ -133,3 +133,9 @@ Evidence for each finding is in `docs/content-inventory.md`, `docs/data-sources.
 **Q40 · Hero entry.**
 - The deep link can't receive trip details yet (Q3). Direction A keeps a short "where to?" field that leads into the app; B and C have only the direct «افتح رحّال» button.
 - Which do you prefer until the app can receive the trip?
+
+**Q41 · Copy inside the app (for the app team).** The app screenshots show a few Arabic issues the website shouldn't inherit:
+- Latin commas: «الضيوف, الغرف», «جمعة, 18 سبتمبر»
+- «تاريخ المغادره» (ه instead of ة)
+- «e-SIM» in the app vs «eSIM» on the site
+- «Maldives (MLE)» in Latin script

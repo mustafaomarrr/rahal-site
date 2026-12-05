@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>03 Directions — Rahal.net Redesign</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  body { width: 1440px; background: #f6f7f6; }
+  .board { padding: 72px 72px 120px; }
+  .board > header h1 { font-size: 44px; line-height: 60px; }
+  .board > header p { margin-top: 8px; color: var(--ink-2); max-width: 90ch; }
+  .tag { font: 500 12px/18px ui-monospace, Consolas, monospace; color: var(--ink-2); direction: ltr; unicode-bidi: isolate; }
+  .trio { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .dir { background: var(--white); border-radius: 24px; padding: 28px; display: grid; align-content: start; gap: 16px; }
+  .dir h2 { font-size: 28px; line-height: 40px; }
+  .dir h2 .en { display: block; font-size: 14px; line-height: 20px; color: var(--ink-2); font-weight: 500; }
+  .dir ol { list-style: decimal; padding-inline-start: 20px; font-size: 15px; line-height: 26px; display: grid; gap: 6px; }
+  .dir .k { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .dir .q { font-size: 15px; line-height: 26px; background: var(--mint); border-radius: 14px; padding: 14px 16px; }
+  .dir .refs { display: grid; gap: 2px; }
+  .dir .refs a { font-size: 13px; line-height: 22px; text-decoration: underline; color: var(--forest-700); }
+  .phone { border-radius: 28px; overflow: hidden; border: 1px solid var(--line-strong); }
+  .phone img { width: 100%; display: block; }
+  .wide { margin-top: 48px; display: grid; gap: 32px; }
+  .wide figure { background: var(--white); border-radius: 24px; padding: 24px; }
+  .wide figcaption { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+  .wide img { width: 100%; border: 1px solid var(--line); border-radius: 12px; display: block; }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1>03 · ثلاث اتجاهات للرئيسية <span class="tag">Directions · hero + first 3 sections · 390 / 1440</span></h1>
+    <p>نفس المحتوى ونفس الترتيب بالاتجاهات الثلاثة (الهيرو ← الخدمات ← الدفع ← الثقة)، حتى تكون المقارنة على التصميم مو على المحتوى. كل النصوص من ملفات المحتوى؛ كل الصور حقيقية من رحّال، والناقص إطار رمادي مكتوب عليه.</p>
+  </header>
+
+  <div class="trio">
+    <article class="dir">
+      <h2>A · صور هادئة<span class="en">Quiet photography (Airbnb / Booking calm)</span></h2>
+      <div class="phone"><img src="../../docs/design/directions/a-390-fold.png" alt="A at 390, first viewport"></div>
+      <span class="k">الفكرة</span>
+      <ol>
+        <li>أرضية بيضاء، صور حقيقية لمسافرين عراقيين ووجهات، والأخضر للنص والفعل فقط.</li>
+        <li>بنية Booking وAirbnb: تبويبات الخدمات وحقل «لوين؟» بالهيرو، والخدمات كصور باسمها تحتها.</li>
+        <li>هدوء الشركات الكبيرة: صورة وحدة لكل فكرة، مسافات واسعة، فعل أساسي واحد بكل شاشة.</li>
+      </ol>
+      <span class="k">جواب «شنو هي رحّال؟» بـ٣ ثواني</span>
+      <p class="q">العنوان يسمّي الخدمات الثلاث، والتبويبات تحته هي نفس الخدمات كأزرار؛ السطر الثاني «داخل تطبيق SuperQi»، والصورة عائلة عراقية بالمطار.</p>
+      <span class="k">مبني على</span>
+      <div class="refs"><a href="https://mobbin.com/screens/2e5807cb-f0a8-473e-9922-1e662f86a891">Airbnb · تبويبات الخدمات فوق البحث</a><a href="https://mobbin.com/screens/5526430c-846d-410e-bfac-1bdae346e0e2">Booking.com · مدخل بحث قصير</a><a href="https://mobbin.com/screens/f607217c-0cb0-4423-8f1c-1d02e2068f4b">Booking.com · الاسم تحت الصورة</a><a href="https://mobbin.com/sites/sections/86884925-0fbf-422b-a4cb-0b05900378af">Wise · ادعاءات ثقة بسيطة</a></div>
+    </article>
+    <article class="dir">
+      <h2>B · لون وكتابة<span class="en">Colour blocks + editorial Arabic type</span></h2>
+      <div class="phone"><img src="../../docs/design/directions/b-390-fold.png" alt="B at 390, first viewport"></div>
+      <span class="k">الفكرة</span>
+      <ol>
+        <li>لغة حملات رحّال نفسها: حقول أخضر ونعناعي كاملة، والكتابة العربية الكبيرة هي الصورة.</li>
+        <li>بنية Wise وKlarna: جملة الهيرو بحجم الملصق، والخدمات كفهرس أسماء كبيرة.</li>
+        <li>الفولت محجوز للفعل: زر التحويل وكلمات الخدمات فقط، مو خلفيات أقسام.</li>
+      </ol>
+      <span class="k">جواب «شنو هي رحّال؟» بـ٣ ثواني</span>
+      <p class="q">الجملة نفسها هي الهيرو: «احجز طيران، فنادق و eSIM داخل تطبيق SuperQi» بحجم ينقرأ من بعيد، وأسماء الخدمات بالفولت.</p>
+      <span class="k">مبني على</span>
+      <div class="refs"><a href="https://mobbin.com/sites/sections/1bad391b-2cdf-4a8a-b796-e62c97036f7b">Wise · أخضر مسطّح على مساحة كاملة</a><a href="https://mobbin.com/sites/sections/2dcd9862-9787-411f-89ae-42a8465f2be6">Klarna · المنتجات كأسماء كبيرة</a><a href="https://mobbin.com/sites/sections/e936d541-f5ac-4ec3-809e-9723f3c77561">Revolut · زر واحد للتطبيق</a><a href="https://mobbin.com/sites/sections/86884925-0fbf-422b-a4cb-0b05900378af">Wise · ادعاءات ثقة بسيطة</a></div>
+    </article>
+    <article class="dir">
+      <h2>C · التطبيق بالواجهة<span class="en">Product first (Revolut / Careem)</span></h2>
+      <div class="phone"><img src="../../docs/design/directions/c-390-fold.png" alt="C at 390, first viewport"></div>
+      <span class="k">الفكرة</span>
+      <ol>
+        <li>التطبيق الحقيقي يشرح نفسه: كل قسم مبني على سكرين شوت حقيقي من رحّال على مسرح نعناعي.</li>
+        <li>بنية Revolut وTravelPerk وVaro: الهاتف بالهيرو يبيّن نفس الخدمات، وشاشة لكل خدمة.</li>
+        <li>الشاشات الناقصة (الدفع) إطارات رمادية مكتوب عليها، مو واجهات مرسومة.</li>
+      </ol>
+      <span class="k">جواب «شنو هي رحّال؟» بـ٣ ثواني</span>
+      <p class="q">العنوان، وتحته شاشة الرئيسية الحقيقية بيها «طيران، فنادق، e-SIM»: الزائر يشوف إن رحّال تطبيق يفتح داخل SuperQi.</p>
+      <span class="k">مبني على</span>
+      <div class="refs"><a href="https://mobbin.com/sites/sections/248d0038-1aa0-4aae-95fd-5dda4d1182ef">TravelPerk · هاتف حقيقي بالهيرو</a><a href="https://mobbin.com/sites/sections/fbf738cf-52b4-48ae-81c3-6c18720dd946">Varo · خطوات بشاشات حقيقية</a><a href="https://mobbin.com/screens/4ac5382a-15bc-4c48-a815-c6864f6cb70e">Klarna · صفحة خدمة مستضافة</a><a href="https://mobbin.com/sites/sections/f50e8194-be8b-4932-95ec-f9fa18d7be72">Mercury · لقطة واجهة حقيقية لكل خدمة</a></div>
+    </article>
+  </div>
+
+  <div class="wide">
+    <figure><figcaption>A · 1440</figcaption><img src="../../docs/design/directions/a-1440-fold.png" alt=""></figure>
+    <figure><figcaption>B · 1440</figcaption><img src="../../docs/design/directions/b-1440-fold.png" alt=""></figure>
+    <figure><figcaption>C · 1440</figcaption><img src="../../docs/design/directions/c-1440-fold.png" alt=""></figure>
+  </div>
+</div>
+</body>
+</html>

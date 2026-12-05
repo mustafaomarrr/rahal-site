@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>01 Moodboard — Rahal.net Redesign</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  body { width: 1440px; background: #f6f7f6; }
+  .board { padding: 72px 96px 120px; }
+  .board > header h1 { font-size: 44px; line-height: 60px; }
+  .board > header p { margin-top: 8px; color: var(--ink-2); max-width: 80ch; }
+  .tag { font: 500 12px/18px ui-monospace, Consolas, monospace; color: var(--ink-2); direction: ltr; unicode-bidi: isolate; }
+  .part { margin-top: 40px; background: var(--white); border-radius: 24px; padding: 32px 36px 36px; display: grid; grid-template-columns: 330px 1fr; gap: 36px; }
+  .part h2 { font-size: 24px; line-height: 34px; }
+  .part .en { display: block; margin-top: 2px; }
+  .part .pat { margin-top: 14px; font-size: 15px; line-height: 26px; }
+  .part .ad { margin-top: 12px; font-size: 14px; line-height: 24px; color: var(--ink-2); }
+  .part .links { margin-top: 14px; display: grid; gap: 2px; }
+  .part .links a { font-size: 12px; line-height: 20px; color: var(--forest-700); text-decoration: underline; direction: ltr; text-align: right; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .shots figure { background: #eef1ef; border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: 380px auto; }
+  .shots img { width: 100%; height: 380px; object-fit: contain; }
+  .shots figcaption { padding: 8px 12px; font: 500 12px/18px ui-monospace, Consolas, monospace; color: var(--ink-2); direction: ltr; text-align: left; }
+  .missing { display: grid; place-items: center; height: 380px; color: var(--placeholder-ink); font-size: 13px; text-align: center; padding: 16px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1>01 · المراجع <span class="tag">Moodboard</span></h1>
+    <p>أفضل ٣ مراجع لكل جزء من الموقع، من مجموعة Mobbin «Rahal.net references» (114 مرجع). القاعدة: نأخذ البنية من المتعارف عليه، ونصرف الأصالة على الخط واللون والتصوير فقط. الصور نسخ داخلية من Mobbin (غير مرفوعة على git).</p>
+  </header>
+  <div id="parts"></div>
+</div>
+<script>
+const M = 'https://mobbin.com/'
+const parts = [
+  ['hero', 'الهيرو: شنو هي رحّال', 'Hero and what-is-it', 'عنوان من ٣–٧ كلمات يقول النتيجة، سطر دليل واحد، زر أساسي واحد، والصورة هي المنتج الحقيقي. الخدمات ظاهرة فوق الطيّة.', 'العنوان يسمّي الخدمات الثلاث، والسطر الثاني يقول SuperQi والدينار والأقساط. النص يمين والصورة يسار.', ['sites/sections/60a7108e-7961-402b-b337-c97179c21f4c', 'sites/sections/e936d541-f5ac-4ec3-809e-9723f3c77561', 'sites/sections/248d0038-1aa0-4aae-95fd-5dda4d1182ef']],
+  ['services', 'نظرة على الخدمات', 'Service overview', 'كل خدمة: اسم من كلمة أو كلمتين، سطر واحد، ورابط لصفحتها. ٣–٤ خدمات بوزن متساوٍ، وبدون رسمة لكل بطاقة.', 'طيران، فنادق، eSIM بنفس الوزن وبأسماء الصفحات الحية؛ الدفع قسم مستقل.', ['screens/213e7732-cf8d-426f-8f4f-09f992df07f6', 'screens/e163ec78-eda5-4563-9e39-0425b48d7754', 'sites/sections/f50e8194-be8b-4932-95ec-f9fa18d7be72']],
+  ['single-service', 'صفحة خدمة واحدة', 'Single-service page', 'هيرو بشاشة حقيقية ← ٣–٤ فوائد ← شلون تشتغل بـ٣ خطوات وشاشات حقيقية ← التفاصيل ← أسئلة ← نفس الزر بالنهاية، وزر ثابت تحت بالموبايل.', 'كل صفحة خدمة بهذا الترتيب بالضبط؛ الخطوات من اليمين لليسار.', ['screens/4ac5382a-15bc-4c48-a815-c6864f6cb70e', 'sites/sections/2966fc6c-073c-4018-95e6-1e1167b628d7', 'sites/sections/fbf738cf-52b4-48ae-81c3-6c18720dd946']],
+  ['esim', 'شرح eSIM', 'eSIM explainer', 'وعد بسطر، ثم «وين رايح؟» قبل المزايا، صفوف بلدان (علم، اسم، يبدأ من)، فحص التلفون بسطر واحد، تثبيت بـ٣ خطوات حسب iOS/Android.', 'نحافظ على «شنو هي شريحة رحّال eSIM؟»، والأسعار من التطبيق فقط.', ['screens/ae789519-39a5-43d0-b21b-bb5e05c645d6', 'screens/bb1d326c-ca2d-4e56-8184-214849d79d77', 'screens/4ac5382a-15bc-4c48-a815-c6864f6cb70e']],
+  ['search', 'مدخل البحث', 'Search entry', 'مبدّل الخدمة أولاً، ثم وين ← متى ← منو، وزر واحد. بالموبايل كل حقل سطر كامل يفتح ورقة؛ أبسط مدخل حقل واحد.', 'الموقع يعبّي التطبيق بس، فبالهيرو: تبويبات + «لوين؟» + «كمّل الحجز بالتطبيق».', ['screens/2688223f-e4c6-43d6-ae44-d33a5376fb80', 'screens/4d66f8d0-7d45-4b19-b855-34828a46239e', 'screens/5526430c-846d-410e-bfac-1bdae346e0e2']],
+  ['destinations', 'تصفّح الوجهات', 'Destination browsing', 'عنوان بسيط ثم بطاقات صور؛ اسم وحقيقة واحدة بالأكثر. صف يتمرّر بالموبايل، شبكة ٤ بالديسكتوب.', 'الاسم تحت الصورة (مسطّح، بدون تدرّج)، والحقيقة «من بغداد».', ['screens/dbecf3f9-4325-4388-85ab-6962d8b8db3c', 'screens/f607217c-0cb0-4423-8f1c-1d02e2068f4b', 'screens/67b8d0dc-c99b-4e2e-a5c8-0abfd289a3c2']],
+  ['offers', 'العروض وأكواد الخصم', 'Offers and promo codes', 'القيمة أولاً وكبيرة، عنوان بسطر، الشرط، الكود مع «نسخ»، وتاريخ انتهاء صريح. المنتهية تبقى ظاهرة وهادئة.', 'الأكواد اللاتينية معزولة اتجاهياً؛ بدون فتحات تذكرة أو نوافذ متدرّجة.', ['screens/cb0cffdc-23dd-4e4e-bc68-20c7173af9aa', 'screens/bf3c8d44-1b01-44a0-aaca-31d740bcb66d', 'screens/3736cc4b-3d9c-4988-80d5-707026404245']],
+  ['trust', 'الثقة والاعتماد', 'Trust and accreditation', '٣–٦ ادعاءات بسيطة: علامة صغيرة، عنوان، جملة، ورابط للدليل. الدعم كقنوات مسمّاة بأوقات. الأرقام نادرة ومؤرّخة.', 'IATA، «جزء من منظومة SuperQi»، دعم مسمّى؛ بدون أرقام لحد ما الفريق يأكدها.', ['sites/sections/86884925-0fbf-422b-a4cb-0b05900378af', 'screens/2b42507b-0a1f-4fae-ac82-338f872d8305', 'sites/sections/aa938564-bb96-42cc-964f-824cc5bd096e']],
+  ['payments', 'الدفع والأقساط', 'Payments and installments', 'عنوان نتيجة، ٣ خطوات، الخيارات مع «الدفع الكامل» بجانب الأقساط، سطر شروط تحت كل خيار، والتفاصيل القانونية آخراً.', '«ادفع بالدينار، أو قسّطها»؛ ٣ / ٥ / ١٠ أشهر وسطر الأهلية الحي؛ بدون مبالغ مخترعة.', ['screens/2d3fe1c9-c3c3-4ec8-8ba8-14a7d550c41a', 'screens/1fa0bf0e-ee41-40c2-af8d-6ae1b26ab220', 'sites/sections/755cf3ea-5005-43d3-a29b-969c0d6592d3']],
+  ['help', 'المساعدة والأسئلة', 'Help and FAQ', 'الأجوبة أولاً والتواصل آخراً. مواضيع كسطور بسهم (مو بطاقات)، ٥–٨ أسئلة، قناتين أو ثلاث بأوقاتها.', 'شيفرون يشير لليسار؛ واتساب والدعم داخل التطبيق.', ['screens/8b7e8a2c-9f25-48c9-8beb-b42bb2a5b52a', 'screens/734b8c62-3242-4213-8dfc-ace1534262f5', 'screens/74982fa1-fc29-4e69-af4b-cab4fe9ce109']],
+  ['app-handoff', 'التحويل للتطبيق', 'App download / hand-off', 'زر واحد يسمّي التطبيق، وسطر عن شنو راح تسوي هناك. البديل ثانوي. QR بالديسكتوب. التذكير وقت النية، مو أول ما يوصل.', 'الزر يسمّي رحّال وSuperQi؛ البديل «ما عندك SuperQi؟» ← المتاجر.', ['screens/7b4f7609-bd27-41c8-8a7f-4d067157dad5', 'screens/185a91e0-cacc-4ed2-ad58-f5312b1e7282', 'screens/243c31a1-e4a4-412e-a2c2-e016d491bc4a']],
+  ['nav', 'الهيدر والتنقل والفوتر', 'Header, navigation and footer', 'هيدر: شعار، روابط خدمات قليلة، أدوات (لغة، مساعدة، التطبيق)، زر واحد. قائمة موبايل بسطور كبيرة. فوتر ٣–٥ أعمدة والمساعدة بالبداية.', 'الشعار يمين والأدوات يسار؛ كل لغة باسمها: العربية · English · کوردی.', ['screens/e25b2928-0a5d-45ee-8982-e817eb8fd93b', 'screens/32c1fed4-b93a-49e8-b444-faef98b10e59', 'screens/ae027128-b4de-4b75-a157-ed6735da5205']],
+]
+const files = { 'hero': ['01-wise', '02-revolut', '03-travelperk'], 'services': ['01-skyscanner', '02-air-nz', '03-mercury'], 'single-service': ['01-klarna-esim', '02-klarna-pay-in-4', '03-varo'], 'esim': ['01-airalo', '02-airalo', '03-klarna'], 'search': ['01-expedia', '02-airbnb', '03-booking-com'], 'destinations': ['01-booking-com', '02-booking-com', '03-klook'], 'offers': ['01-talabat', '02-trip-com', '03-keeta'], 'trust': ['01-wise', '02-kiwi-rentalcars', '03-klarna'], 'payments': ['01-klarna', '02-tabby', '03-paypal'], 'help': ['01-booking-com', '02-airbnb', '03-airalo'], 'app-handoff': ['01-revolut', '02-tabby', '03-kit'], 'nav': ['01-booking-com', '02-getyourguide', '03-fly-delta'] }
+const root = document.getElementById('parts')
+for (const [id, ar, en, pat, ad, links] of parts) {
+  const shots = files[id].map((f) => `<figure><img src="../../docs/design/refs/${id}/${f}.jpg" alt="" onerror="this.outerHTML='<div class=missing>صورة المرجع محلية فقط<br>افتح الرابط على Mobbin</div>'"><figcaption>${f.replace(/^\d+-/, '')}</figcaption></figure>`).join('')
+  const ls = links.map((l) => `<a href="${M}${l}">${l.replace('sites/sections/', 'section ').replace('screens/', 'screen ').slice(0, 22)}…</a>`).join('')
+  root.insertAdjacentHTML('beforeend', `<section class="part"><div><h2>${ar}<span class="en tag">${en}</span></h2><p class="pat"><b>النمط المشترك:</b> ${pat}</p><p class="ad"><b>شلون رحّال تستخدمه:</b> ${ad}</p><div class="links">${ls}</div></div><div class="shots">${shots}</div></section>`)
+}
+root.insertAdjacentHTML('beforeend', `<section class="part"><div><h2>Holafly: «ما هي شريحة eSIM؟»<span class="en tag">Team reference · esim.holafly.com/ar/what-is-esim</span></h2><p class="pat"><b>البنية:</b> سؤال بالعنوان ← شلون تشتغل ← التثبيت (تلقائي / QR / يدوي) بـ٣ خطوات ← المزايا ← SIM مقابل eSIM ← ليش إحنا ← iOS/Android ← ٩ أسئلة. نفس الزر ٣ مرات.</p><p class="ad"><b>نأخذ:</b> شرح منتج واحد من البداية للنهاية، أسلوب بطاقة واحد، صور بس لما تشرح. <b>نترك:</b> التدرّجات الباستيل.</p></div><div class="shots"><figure><img src="../../docs/design/refs/holafly/holafly-390-1.png" alt=""><figcaption>holafly 390 · 1</figcaption></figure><figure><img src="../../docs/design/refs/holafly/holafly-390-2.png" alt=""><figcaption>holafly 390 · 2</figcaption></figure><figure><img src="../../docs/design/refs/holafly/holafly-1440-1.png" alt=""><figcaption>holafly 1440 · 1</figcaption></figure></div></section>`)
+</script>
+</body>
+</html>

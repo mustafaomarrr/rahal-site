@@ -1,0 +1,110 @@
+/* Shared components for the design boards. Logical properties only (RTL-first). */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+bdi.lat, .lat { unicode-bidi: isolate; }
+
+.container { width: 100%; max-width: calc(var(--content) + 2 * var(--margin)); margin-inline: auto; padding-inline: var(--margin); }
+
+/* Icons (Lucide, one stroke weight) */
+.i { width: 24px; height: 24px; flex: none; stroke: currentColor; stroke-width: var(--icon-stroke); fill: none; }
+.i-sm { width: 20px; height: 20px; }
+.i-lg { width: 28px; height: 28px; }
+.dir { transform: none; } /* icons drawn for RTL already point the reading direction (arrow-left = forward) */
+
+/* Type roles */
+.t-display { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: 700; }
+.t-h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: 700; }
+.t-h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 700; }
+.t-h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; }
+.t-lead { font-size: var(--fs-lead); line-height: var(--lh-lead); }
+.t-small { font-size: var(--fs-small); line-height: var(--lh-small); }
+.t-micro { font-size: var(--fs-micro); line-height: var(--lh-micro); }
+.soft { color: var(--ink-2); }
+
+/* Buttons: pill, 56px primary, 48px default */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding-inline: 24px; border-radius: var(--r-pill);
+  font-size: 16px; font-weight: 600; line-height: 1; white-space: nowrap;
+}
+.btn-lg { min-height: 56px; padding-inline: 28px; font-size: 17px; }
+.btn-forest { background: var(--forest); color: var(--white); }
+.btn-volt { background: var(--volt); color: var(--forest); }
+.btn-outline { box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn-white { background: var(--white); color: var(--forest); }
+.btn-block { width: 100%; }
+.link { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+
+/* Segmented control (service tabs) */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: var(--r-pill); background: var(--mint); }
+.seg button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: var(--r-pill); font-weight: 600; font-size: 15px; }
+.seg button[aria-selected="true"] { background: var(--forest); color: var(--white); }
+
+/* Field row: label above value (planner style) */
+.field { display: flex; align-items: center; gap: 12px; min-height: 64px; padding-inline: 16px; border: 1px solid var(--line-strong); border-radius: var(--r-field); background: var(--white); }
+.field .lbl { display: block; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.field .val { display: block; font-size: 16px; line-height: 26px; font-weight: 500; }
+.field .val.ph { color: var(--ink-2); font-weight: 400; }
+
+/* Header */
+.hdr { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.hdr .logo { width: 64px; height: 28px; color: var(--forest); }
+.hdr .menu { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 8px; font-weight: 600; font-size: 15px; }
+.hdr nav { display: none; }
+@media (min-width: 1024px) {
+  .hdr { height: 80px; }
+  .hdr .logo { width: 76px; height: 33px; }
+  .hdr .menu { display: none; }
+  .hdr nav { display: flex; align-items: center; gap: 32px; font-size: 16px; font-weight: 500; }
+  .hdr .tools { display: flex; align-items: center; gap: 20px; }
+}
+.hdr .tools { display: none; }
+@media (min-width: 1024px) { .hdr .tools { display: flex; } }
+
+/* Labelled placeholder for a missing real asset */
+.ph-frame { display: grid; place-items: center; text-align: center; background: var(--placeholder); color: var(--placeholder-ink); border-radius: var(--r-card); font-size: 13px; line-height: 20px; padding: 16px; }
+.ph-frame strong { display: block; font-size: 14px; font-weight: 600; }
+
+/* Photo frame: cover crop; the source images carry a small brand wedge at one edge, scaled out here */
+.photo { overflow: hidden; border-radius: var(--r-media); background: var(--mint); }
+.photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); }
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Hand-off: the secondary path for visitors without SuperQi */
+.noapp { display: inline-block; line-height: 48px; min-height: 48px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+
+/* Sticky hand-off bar (phones, appears once the hero action scrolls away). Not full width: Baymard #791 */
+.sticky-cta { position: fixed; inset-inline: 0; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--line); }
+.sticky-cta p { font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.sticky-cta p b { display: block; color: var(--ink); font-size: 15px; }
+.sticky-cta .btn { min-height: 52px; }
+.sticky-cta[hidden] { display: none; }
+@media (min-width: 1024px) { .sticky-cta { display: none !important; } }
+
+/* Labelled placeholder mark (a real logo we do not have yet) */
+.ph-mark { display: grid; place-items: center; background: var(--placeholder); color: var(--placeholder-ink); font-size: 12px; line-height: 15px; text-align: center; font-weight: 600; border-radius: 12px; }
+
+/* Crop of a real app screenshot (source 900×1868 phone image). Coordinates are in source pixels:
+   --sx/--sy = top-left of the crop, --sw/--sh = its size, --dw = displayed width in px.
+   Shows one readable moment of the real app, at about 1:1 reading size or larger. */
+.crop { position: relative; overflow: hidden; width: calc(var(--dw) * 1px); height: calc(var(--sh) * var(--dw) / var(--sw) * 1px); flex: none; }
+.crop img { position: absolute; max-width: none; width: calc(900 * var(--dw) / var(--sw) * 1px); left: calc(-1 * var(--sx) * var(--dw) / var(--sw) * 1px); top: calc(-1 * var(--sy) * var(--dw) / var(--sw) * 1px); }

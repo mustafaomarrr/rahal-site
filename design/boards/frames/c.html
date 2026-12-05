@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · التطبيق بالواجهة — Rahal.net design direction</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<style>
+  /* Direction C — Product first (Revolut / Careem). The real Rahal mini-app does the explaining:
+     each section is anchored on one readable moment of a real app screen, on a flat mint stage.
+     v2 after critique: hero cropped above the stale promo; all three services visible (no tabs);
+     payments heading first; scale varies by section on desktop. Missing screens = labelled grey. */
+  .hero { padding-top: 12px; }
+  .hero h1 { font-size: 36px; line-height: 48px; font-weight: 700; }
+  .hero .sub { margin-top: 8px; font-size: 18px; line-height: 30px; color: var(--ink-2); }
+  .act { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  .act .btn { flex: 1 1 100%; }
+  .note { margin-top: 4px; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 22px; color: var(--ink-2); }
+  .stage { background: var(--mint); border-radius: 28px; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; }
+  .hero .stage { margin-top: 28px; padding-top: 20px; }
+  .hero .crop { --sx: 120; --sy: 0; --sw: 660; --sh: 480; --dw: 310; }
+
+  .sec { padding-block: var(--section-y); }
+  .sec h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 700; }
+
+  /* Services: three real moments, all visible */
+  .svc-list { margin-top: 20px; display: grid; gap: 36px; }
+  .svc-item .stage { padding: 20px 0 0; }
+  .svc-item .crop { --dw: 310; }
+  .svc-item figcaption { margin-top: 8px; font-size: 13px; line-height: 20px; color: var(--ink-2); }
+  .svc-item > a { display: block; }
+  .svc-item h3 { margin-top: 12px; display: flex; align-items: center; gap: 6px; min-height: 48px; font-size: 21px; line-height: 32px; font-weight: 700; }
+  .svc-item h3 a { display: inline-flex; align-items: center; gap: 6px; font-size: 21px; line-height: 32px; font-weight: 700; }
+  .checks { margin-top: 8px; display: grid; gap: 6px; }
+  .checks li { display: flex; gap: 10px; align-items: start; font-size: 16px; line-height: 26px; }
+  .checks .i { margin-top: 2px; color: var(--forest-700); }
+  .c-flight { --sx: 60; --sy: 360; --sw: 780; --sh: 705; }
+  .c-hotel { --sx: 60; --sy: 360; --sw: 780; --sh: 495; }
+  .c-esim { --sx: 60; --sy: 1290; --sw: 780; --sh: 375; }
+
+  /* Payments: heading first, then the two options, then the screen we still need */
+  .opts { margin-top: 16px; border: 1px solid var(--line); border-radius: 20px; }
+  .opts li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding: 18px 16px; }
+  .opts li + li { border-top: 1px solid var(--line); }
+  .opts h3 { font-size: 17px; line-height: 26px; font-weight: 600; }
+  .opts p { font-size: 16px; line-height: 27px; color: var(--ink-2); }
+  .opts .terms { margin-top: 4px; color: var(--ink); font-weight: 600; font-size: 16px; }
+  .pay .link { margin-top: 8px; }
+  .ph-stage { margin-top: 20px; height: 220px; padding-top: 20px; }
+  .ph-stage .ph-frame { width: 230px; height: 200px; border-radius: 28px 28px 0 0; align-content: center; }
+
+  /* Trust: rows like the app's own lists */
+  .rows { margin-top: 16px; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
+  .rows li { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 16px; }
+  .rows li + li { border-top: 1px solid var(--line); }
+  .rows .mark { width: 56px; height: 44px; display: grid; place-items: center; color: var(--forest); }
+  .rows .mark img { width: 52px; }
+  .rows h3 { font-size: 16px; line-height: 26px; font-weight: 600; }
+  .rows p { font-size: 14px; line-height: 22px; color: var(--ink-2); }
+  .logos { margin-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .logos li { display: grid; place-items: center; height: 56px; }
+  .logos img { width: 40px; height: 40px; object-fit: contain; }
+  .partners-t { margin-top: 28px; font-size: 15px; line-height: 24px; font-weight: 600; color: var(--ink-2); }
+  .spacer { height: 96px; }
+
+  @media (min-width: 1024px) {
+    .hero { padding-top: 48px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: end; }
+    .hero-copy { padding-bottom: 80px; }
+    .hero h1 { font-size: 64px; line-height: 84px; }
+    .hero .sub { font-size: 22px; line-height: 36px; max-width: 34ch; }
+    .act { margin-top: 36px; }
+    .act .btn { flex: 0 0 auto; }
+    .hero .stage { margin-top: 0; padding-top: 48px; border-radius: 32px 32px 0 0; }
+    .hero .crop { --dw: 480; }
+
+    .svc-list { margin-top: 40px; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+    .svc-item .stage { height: 320px; align-items: flex-start; padding-top: 24px; }
+    .svc-item .crop { --dw: 320; }
+    .svc-item h3 { font-size: 22px; line-height: 34px; }
+    .checks li { font-size: 17px; line-height: 28px; }
+
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .ph-stage { margin-top: 0; height: 420px; order: 2; padding-top: 48px; }
+    .ph-stage .ph-frame { width: 280px; height: 372px; }
+    .opts li { padding: 22px 24px; }
+
+    .trust-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; }
+    .rows { margin-top: 0; }
+    .partners-t { margin-top: 0; }
+    .logos { grid-template-columns: repeat(4, 1fr); gap: 16px 24px; }
+    .logos li { height: 72px; }
+    .logos img { width: 52px; height: 52px; }
+    .spacer { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="container hdr">
+  <a href="#" aria-label="رحّال، الصفحة الرئيسية"><svg class="logo"><use href="../icons/logo.svg#rahal-logo"/></svg></a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="#">طيران</a><a href="#">فنادق</a><a href="#"><bdi>eSIM</bdi></a><a href="#">العروض</a><a href="#">دليل السفر</a><a href="#">المساعدة</a>
+  </nav>
+  <div class="tools">
+    <a href="#" class="link" style="text-decoration:none;font-weight:500"><svg class="i i-sm"><use href="../icons/sprite.svg#globe"/></svg><bdi>English</bdi> · کوردی</a>
+    <a href="#" class="btn btn-outline">افتح رحّال بالتطبيق</a>
+  </div>
+  <button class="menu" aria-label="فتح القائمة"><svg class="i"><use href="../icons/sprite.svg#menu"/></svg>القائمة</button>
+</header>
+
+<main>
+  <!-- Hero: the sentence, then the real app's own top: the same three services -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1>احجز طيران، فنادق و <bdi>eSIM</bdi></h1>
+        <p class="sub">داخل تطبيق <bdi>SuperQi</bdi>، وادفع بالدينار أو بالأقساط.</p>
+        <div class="act" data-hero-cta>
+          <a href="#" class="btn btn-forest btn-lg">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+          <a href="#" class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a>
+        </div>
+        <p class="note"><svg class="i i-sm"><use href="../icons/sprite.svg#info"/></svg>راح نفتحلك رحّال، كمّل من هناك</p>
+      </div>
+      <figure class="stage"><div class="crop"><img src="../../../src/assets/live/app/screen-home-page.webp" alt="الرئيسية في تطبيق رحّال داخل SuperQi: طيران، فنادق، eSIM"></div></figure>
+    </div>
+  </section>
+
+  <!-- 1 · Services: one real moment each -->
+  <section class="sec container" aria-labelledby="svc-t">
+    <h2 id="svc-t">كل اللي تحتاجه لسفرتك</h2>
+    <div class="svc-list">
+      <article class="svc-item">
+        <a href="#"><figure><div class="stage"><div class="crop c-flight"><img src="../../../src/assets/live/app/screen-flight-search.webp" alt=""></div></div><figcaption>بحث الطيران في تطبيق رحّال</figcaption></figure>
+        <h3>حجز تذاكر الطيران<svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></h3></a>
+        <ul class="checks">
+          <li><svg class="i i-sm"><use href="../icons/sprite.svg#check"/></svg>من بغداد، أربيل، البصرة، والنجف</li>
+          <li><svg class="i i-sm"><use href="../icons/sprite.svg#check"/></svg>إلى أكثر من&nbsp;200 وجهة حول العالم</li>
+        </ul>
+      </article>
+      <article class="svc-item">
+        <a href="#"><figure><div class="stage"><div class="crop c-hotel"><img src="../../../src/assets/live/app/screen-hotel-search.webp" alt=""></div></div><figcaption>بحث فنادق في تطبيق رحّال</figcaption></figure>
+        <h3>حجز فنادق<svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></h3></a>
+        <ul class="checks">
+          <li><svg class="i i-sm"><use href="../icons/sprite.svg#check"/></svg>فنادق حول العالم</li>
+          <li><svg class="i i-sm"><use href="../icons/sprite.svg#check"/></svg>الأسعار الكاملة قبل الدفع</li>
+        </ul>
+      </article>
+      <article class="svc-item">
+        <a href="#"><figure><div class="stage"><div class="crop c-esim"><img src="../../../src/assets/live/app/screen-rahal-esim.webp" alt=""></div></div><figcaption>رحّال <bdi>eSIM</bdi> في التطبيق</figcaption></figure>
+        <h3>رحّال <bdi>eSIM</bdi><svg class="i i-sm"><use href="../icons/sprite.svg#chevron-left"/></svg></h3></a>
+        <ul class="checks">
+          <li><svg class="i i-sm"><use href="../icons/sprite.svg#check"/></svg>تعمل في أكثر من&nbsp;190 دولة</li>
+          <li><svg class="i i-sm"><use href="../icons/sprite.svg#check"/></svg>بدون شريحة مادية، فعّلها لما توصل</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- 2 · Payments -->
+  <section class="sec pay container" style="padding-top:0" aria-labelledby="pay-t">
+    <div class="pay-grid">
+      <div>
+        <h2 id="pay-t">ادفع بالدينار، أو قسّطها</h2>
+        <ul class="opts">
+          <li><svg class="i"><use href="../icons/sprite.svg#wallet"/></svg><div><h3>الدفع المباشر بالدينار</h3><p>من داخل <bdi>SuperQi</bdi>، بالمحفظة أو البطاقة.</p></div></li>
+          <li><svg class="i"><use href="../icons/sprite.svg#calendar-range"/></svg><div><h3>الدفع بالأقساط</h3><p class="terms">أقساط على 3، 5، أو 10 أشهر</p><p>للموظفين والمتقاعدين اللي رواتبهم على مصرف الرافدين. بدون فوائد حسب شروط الحملة.</p></div></li>
+        </ul>
+        <a href="#" class="link">شلون تشتغل الأقساط<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+      </div>
+      <div class="stage ph-stage"><div class="ph-frame"><strong>سكرين شوت حقيقي من التطبيق</strong>شاشة الدفع: الدينار أو الأقساط</div></div>
+    </div>
+  </section>
+
+  <!-- 3 · Trust -->
+  <section class="sec container" style="padding-top:0" aria-labelledby="trust-t">
+    <h2 id="trust-t" style="margin-bottom:16px">ليش تثق برحّال</h2>
+    <div class="trust-grid">
+      <ul class="rows">
+        <li><span class="mark"><img src="../../../src/assets/live/brand/iata.svg" alt="IATA"></span><div><h3>وكيل معتمد من <bdi>IATA</bdi></h3><p>الاتحاد الدولي للنقل الجوي</p></div><span></span></li>
+        <li><span class="mark ph-mark">شعار <bdi>SuperQi</bdi></span><div><h3>جزء من منظومة <bdi>SuperQi</bdi></h3><p>خدمة السفر الأونلاين داخل <bdi>SuperQi</bdi></p></div><span></span></li>
+        <li><span class="mark"><svg class="i"><use href="../icons/sprite.svg#message-circle"/></svg></span><div><h3>تواصل معنا</h3><p>واتساب · <bdi dir="ltr">+964 780 502 2222</bdi></p></div><svg class="i"><use href="../icons/sprite.svg#chevron-left"/></svg></li>
+      </ul>
+      <div>
+        <p class="partners-t">شبكة واسعة من الشركاء</p>
+        <ul class="logos" aria-label="شركات طيران">
+          <li><img src="../../../src/assets/live/partners/airlines/iraqi-airways.webp" alt="Iraqi Airways"></li>
+          <li><img src="../../../src/assets/live/partners/airlines/emirates.webp" alt="Emirates"></li>
+          <li><img src="../../../src/assets/live/partners/airlines/qatar-airways.webp" alt="Qatar Airways"></li>
+          <li><img src="../../../src/assets/live/partners/airlines/turkish-airlines.webp" alt="Turkish Airlines"></li>
+          <li><img src="../../../src/assets/live/partners/airlines/flydubai.webp" alt="flydubai"></li>
+          <li><img src="../../../src/assets/live/partners/airlines/royal-jordanian.webp" alt="Royal Jordanian"></li>
+          <li><img src="../../../src/assets/live/partners/airlines/fly-baghdad.webp" alt="Fly Baghdad"></li>
+          <li><img src="../../../src/assets/live/partners/airlines/pegasus.webp" alt="Pegasus"></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="spacer"></div>
+</main>
+
+<div class="sticky-cta" data-sticky hidden>
+  <p><b>رحّال</b>داخل تطبيق <bdi>SuperQi</bdi></p>
+  <a href="#" class="btn btn-forest">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+</div>
+<script src="../js/sticky.js"></script>
+</body>
+</html>
