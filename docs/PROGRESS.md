@@ -21,7 +21,7 @@ Branch: `v2` (V1 baseline = `8a177f6` on `main`). Never push or deploy.
 | # | Page | Status | Notes |
 |---|---|---|---|
 | 1 | Home `/` | ✅ 2026-12-05 | V2-21…23. 142 KB JS gz (budget 200) |
-| 2 | `/services/esim` | ☐ | |
+| 2 | `/services/esim` | ✅ 2026-12-05 | V2-24. 80 KB JS gz (10 KB at startup). Probe: `node scripts/esim-check.mjs [/en]` |
 | 3 | `/services/flights` | ☐ | |
 | 4 | `/services/hotels` | ☐ | |
 | 5 | `/services/payments` | ☐ | rebuild installments timeline, back-port to home (V2-21) |

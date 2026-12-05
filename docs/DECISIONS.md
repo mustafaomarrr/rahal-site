@@ -391,3 +391,32 @@ The live home page has a WebGL globe. V2 uses a flat, pre-projected SVG map (V2-
 - `<Picture>` fallback format is WebP, not the source PNG (PNG fallbacks were up to 600 KB each in `dist`).
 - Budget check: `node scripts/budget.mjs` after `astro build`. Home is 142 KB gzip JS in total and 134 KB at startup (budget 200 KB). The planner page is the only other template allowed 200 KB.
 - Helpers for the page loop: `scripts/strips.mjs` (full page cut into readable strips) and `scripts/board-check.mjs` (waits for live board rows).
+
+### V2-24 · `/services/esim` (Phase 4 · page 2)
+**Built:**
+1. Forest hero: live title, 190+, a dual-line visual (Iraqi number for calls + eSIM for data, from the live service page) and the SIM→QR morph.
+2. «شلون تشتغل؟» scroll explainer: four beats, all with live wording.
+3. The five live reasons, each with a coded fragment.
+4. The live «أربع خطوات قبل الإقلاع».
+5. Compatibility checker.
+6. Install guide (EDU – review): iPhone/Android × QR/manual, nested tabs, 16 coded mini screens.
+7. Coverage search.
+8. SIM vs eSIM table (EDU).
+9. FAQ: 4 live + 2 EDU, with FAQPage JSON-LD.
+10. App band.
+
+**Decisions:**
+- **Explainer without GSAP:** the beats are discrete, so a plain IntersectionObserver sets `data-beat`, CSS animates transform/opacity, and the stage is CSS `position: sticky` (no pin). This costs about 1 KB instead of ~45 KB of GSAP + ScrollTrigger. With reduced motion the states are the same, without transitions. Without JS, the beats read as a list.
+- **Coverage search is honest:** 190+ is the confirmed claim. The result names the country and says «تأكد من باقات هالبلد وأسعارها داخل التطبيق». The handoff carries the country in its summary and UTM (`website_coverage_esim_tr_ar`). Pins light up only for the 34 guide countries (decorative). No per-country availability or price is shown (TODO_DATA, Q1).
+- **No eSIM offers block:** all three eSIM offers on the live site are ended (`rahal-get-free-esim`, `rahal-world-cup-esim`, `rahal-payday-travel-offer`). The free-eSIM-with-booking offer is therefore not featured (§5.5); it stays in the ended archive on the Offers page.
+- **New shared pieces:** `Breadcrumbs.astro` (BreadcrumbList JSON-LD), `Faq.astro` (native `<details>`, FAQPage JSON-LD), `MiniScreen.astro`, `EsimStage.astro`, `scripts/beats.ts`, `scripts/coverage.ts`. Static handoff anchors can now carry a note summary (`data-handoff-title` + `data-handoff-note`).
+- **Weight:** the checker island dropped `motion` (its one fade is now the CSS `.enter-rise`). Page JS went from 127 KB to 80 KB gzip, 10 KB at startup.
+- **Placement names** no longer repeat the page (`hero`, `coverage`, not `esim_hero`).
+
+**Self-critique: "same as before" / "not visual enough"**
+| Finding | Action |
+|---|---|
+| The live eSIM page is a long text article | Every live paragraph is now a visual moment: beats, reason fragments, numbered steps, mini screens, map |
+| Install steps are our wording, not Rahal's | Marked EDU – review, with the note that menu names differ per phone (Q28) |
+| The explainer has big empty gaps on phones in a static screenshot | Expected: the stage is sticky while scrolling (checked mid-scroll at 390 and 1280). The text that used to show above the sticky stage is now covered |
+| The QR in the explainer overflowed the small phone | Sizes are now relative to the phone, and the scan line moves inside a clipped track |

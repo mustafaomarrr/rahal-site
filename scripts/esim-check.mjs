@@ -1,0 +1,43 @@
+// eSIM page interactions: coverage search → handoff link, install tabs, checker (QA aid).
+import { chromium } from 'playwright'
+const loc = process.argv[2] ?? ''
+const b = await chromium.launch()
+const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+const errors = []
+p.on('pageerror', (e) => errors.push(e.message))
+p.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+await p.goto(`http://localhost:4321${loc}/services/esim`, { waitUntil: 'load' })
+// coverage
+const input = p.locator('[data-cov-input]')
+await input.scrollIntoViewIfNeeded()
+await input.fill(loc === '/en' ? 'turk' : 'ترك')
+await p.waitForTimeout(300)
+const hits = await p.locator('[data-cov-results] button').allTextContents()
+console.log('coverage hits:', hits.slice(0, 4))
+await p.locator('[data-cov-results] button').first().click()
+console.log('picked:', await p.locator('[data-cov-name]').textContent(), '| pin on:', await p.locator('.cov-pin.is-on').count())
+await p.locator('[data-cov-cta]').click()
+await p.waitForTimeout(700)
+const href = await p.locator('#handoff-sheet a[data-handoff-direct], dialog[open] a[href*="link.qi.iq"]').first().getAttribute('href').catch(() => null)
+console.log('handoff:', href ? decodeURIComponent(href).split('utm_source=')[1] : 'NOT OPEN')
+console.log('sheet summary:', (await p.locator('#handoff-summary').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 120))
+await p.screenshot({ path: 'shots/look/esim-coverage-handoff.png' })
+await p.keyboard.press('Escape')
+await p.waitForTimeout(400)
+// install tabs: Android → manual
+await p.locator('#inst-tab-android').click()
+await p.locator('#inst-android-tab-manual').click()
+await p.waitForTimeout(300)
+console.log('android manual visible:', await p.locator('#inst-android-panel-manual').isVisible(), '| ios panel hidden:', !(await p.locator('#inst-panel-ios').isVisible()))
+// checker
+const chk = p.locator('#checker input')
+await chk.scrollIntoViewIfNeeded()
+await chk.fill('iphone 13')
+await p.waitForTimeout(800)
+const first = p.locator('#checker li button').first()
+console.log('checker first:', (await first.textContent())?.trim())
+await first.click()
+await p.waitForTimeout(400)
+console.log('verdict card:', (await p.locator('#checker .enter-rise').innerText().catch(() => 'NONE')).replace(/\s+/g, ' ').slice(0, 90))
+console.log('errors:', errors)
+await b.close()

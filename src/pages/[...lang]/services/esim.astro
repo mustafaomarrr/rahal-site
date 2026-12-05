@@ -1,0 +1,358 @@
+---
+/**
+ * /services/esim — the eSIM center (V2 §8 eSIM structure, Holafly-depth, Rahal-flat).
+ * Hero → how it works (scroll beats) → why Rahal (5 live reasons) → four steps before takeoff
+ * → compatibility checker → install guide (device × method, coded mini screens) → coverage search
+ * → SIM vs eSIM → FAQ → app band. No eSIM offer is active today, so the offers block is omitted (V2-24).
+ */
+import Base from '../../../layouts/Base.astro'
+import Section from '../../../components/astro/Section.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import Faq from '../../../components/astro/Faq.astro'
+import AppBand from '../../../components/astro/AppBand.astro'
+import EsimStage from '../../../components/astro/EsimStage.astro'
+import MiniScreen from '../../../components/astro/MiniScreen.astro'
+import EsimChecker from '../../../components/islands/EsimChecker'
+import { Icon } from '../../../components/ui/Icon'
+import { Logo } from '../../../components/ui/Logo'
+import { SimCard, QrMark, Chat } from '../../../components/illustrations'
+import { localeParams, pick, tr, type Locale } from '../../../lib/i18n'
+import { superQiLink } from '../../../lib/handoff'
+import { esimPage } from '../../../i18n/pages/esim-page'
+import { esimCopy } from '../../../i18n/esim'
+import { ui } from '../../../i18n/ui'
+import faq from '../../../data/faq.json'
+import map from '../../../data/world-map.json'
+import { COUNTRY_CODES } from '../../../data/countries'
+import { PLACES } from '../../../data/places'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(esimPage, locale, 'esim-page')
+const c = pick(esimCopy, locale, 'esim')
+const u = pick(ui, locale, 'ui')
+const page = 'esim'
+
+// Coverage: every ISO country, named in this locale, searchable in all three.
+const dn = (l: string) => new Intl.DisplayNames([l], { type: 'region' })
+const names = { here: dn(locale === 'ku' ? 'ckb' : locale), ar: dn('ar'), en: dn('en'), ku: dn('ckb') }
+const countryName = (cc: string) => names.here.of(cc) ?? cc
+const packedCountries = COUNTRY_CODES.map((cc) => [cc, countryName(cc), [names.ar.of(cc), names.en.of(cc), names.ku.of(cc), cc].filter(Boolean).join('|')].join('\t')).join('\n')
+const popular = ['TR', 'AE', 'IR', 'SA'] // named on the live eSIM page
+const W = map.width
+const H = map.height
+const pins = [...new Map(PLACES.filter((p) => p.guide && (map.guides as Record<string, number[]>)[p.guide]).map((p) => [p.cc, (map.guides as Record<string, number[]>)[p.guide!]])).entries()]
+
+const faqItems = [...faq.filter((f) => f.category === 'esim').map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) })), ...t.faq.edu]
+const installSets = [
+  ['ios', t.install.ios],
+  ['android', t.install.android],
+] as const
+const whyIcons = ['app', 'iqd', 'landing', 'meter', 'bundles'] as const
+---
+
+<Base locale={locale} path="/services/esim" pageId={page} title={t.meta.title} description={t.meta.description}>
+  <!-- Hero -->
+  <section class="surface-forest overflow-hidden pb-14 pt-2 lg:pb-20">
+    <div class="container-x">
+      <Breadcrumbs locale={locale} tone="dark" items={[{ label: u.nav.services, href: '/services' }, { label: t.hero.eyebrow }]} />
+      <div class="mt-4 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14">
+        <div>
+          <p class="eyebrow text-volt"><Icon name="sim" className="size-5" /><bdi>{t.hero.eyebrow}</bdi></p>
+          <h1 class="mt-3 text-display font-bold"><bdi>{t.hero.title}</bdi></h1>
+          <p class="mt-4 max-w-[40ch] text-lead text-soft"><bdi>{t.hero.lead}</bdi></p>
+          <p class="mt-6 flex items-baseline gap-3"><bdi dir="ltr" class="text-mega font-bold leading-none text-volt">{t.hero.stat}</bdi><span class="text-h1 font-bold">{t.hero.statLabel}</span></p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#checker" class="btn btn-primary"><Icon name="smartphone" className="size-5" />{t.hero.check}</a>
+            <a href={superQiLink({ page, placement: 'hero', locale })} data-handoff data-handoff-placement="hero" class="btn btn-outline">{t.hero.get}<Icon name="arrowForward" className="size-5" /></a>
+          </div>
+        </div>
+        <!-- Dual-line visual: your Iraqi number keeps calls, the eSIM brings data (live service page) -->
+        <div class="relative" aria-hidden="true">
+          <img src="/images/world-land.svg" alt="" width={W} height={H} class="absolute inset-x-0 top-0 w-full opacity-70" loading="eager" decoding="async" />
+          <div class="relative flex flex-col items-center pt-[14%]">
+            <div class="esim-morph mb-3 flex items-center gap-2 self-end rounded-chip bg-forest-900 p-2" data-reveal>
+              <SimCard className="sim w-9" />
+              <span class="h-0 w-5 border-t-4 border-dotted border-volt"></span>
+              <QrMark className="qr w-11" />
+            </div>
+            <div class="on-light w-[min(21rem,100%)] rounded-block bg-paper p-4 sm:p-5" data-reveal>
+              <p class="text-small font-bold">{t.hero.dualTitle}</p>
+              <div class="mt-3 flex items-center gap-3 rounded-chip bg-mint p-3">
+                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-paper"><Icon name="phone" className="size-5" /></span>
+                <span class="min-w-0 flex-1 truncate font-bold"><bdi>{t.hero.iraqi}</bdi></span>
+                <span class="flex items-end gap-0.5">{[1, 2, 3, 4].map((n) => <span class="w-1.5 rounded-sm bg-forest" style={`height:${n * 0.3}rem`} />)}</span>
+              </div>
+              <div class="mt-2 flex items-center gap-3 rounded-chip bg-volt p-3">
+                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-forest text-volt"><Icon name="signal" className="size-5" /></span>
+                <span class="min-w-0 flex-1 truncate font-bold"><bdi>{t.hero.esim}</bdi></span>
+                <span class="flex items-end gap-0.5">{[1, 2, 3, 4].map((n) => <span class="w-1.5 rounded-sm bg-forest" style={`height:${n * 0.3}rem`} />)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 · How it works: scroll beats -->
+  <Section surface="paper" chapter={{ n: 1, label: t.how.chapter }} labelledby="how-title">
+    <div class="container-x">
+      <h2 id="how-title" class="text-display font-bold"><bdi>{t.how.title}</bdi></h2>
+      <p class="mt-3 max-w-[48ch] text-lead text-soft"><bdi>{t.how.lead}</bdi></p>
+      <div data-beats class="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-2 lg:gap-16">
+        <div class="sticky top-0 z-10 self-start bg-paper pb-4 pt-[4.5rem] lg:order-2 lg:pt-28">
+          <div class="mx-auto max-w-[15rem] sm:max-w-[18rem] lg:max-w-[24rem]">
+            <EsimStage labels={{ iqd: t.why.labels.iqd, iraqi: t.hero.iraqi, esim: t.hero.esim, app: t.why.labels.app }} />
+          </div>
+        </div>
+        <ol class="lg:order-1">
+          {
+            t.how.beats.map((b, i) => (
+              <li data-beat-step class="beat-step flex min-h-[46vh] flex-col justify-center py-6 lg:min-h-[62vh]">
+                <span class="text-small font-bold text-soft"><span class="sr-only">{t.how.progress} </span><bdi dir="ltr">{String(i + 1).padStart(2, '0')}</bdi> / <bdi dir="ltr">04</bdi></span>
+                <h3 class="mt-2 text-h1 font-bold"><bdi>{b.title}</bdi></h3>
+                <p class="mt-3 max-w-[38ch] text-lead text-soft"><bdi>{b.body}</bdi></p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 02 · Why Rahal eSIM: the five live reasons, each with a coded fragment -->
+  <Section surface="mint" chapter={{ n: 2, label: t.why.chapter }} labelledby="why-title">
+    <div class="container-x">
+      <h2 id="why-title" class="max-w-[22ch] text-display font-bold"><bdi>{t.why.title}</bdi></h2>
+      <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          t.why.items.map((it, i) => (
+            <li class:list={['flex flex-col gap-5 rounded-block p-6', i === 0 ? 'surface-forest sm:col-span-2 lg:col-span-1 lg:row-span-2' : 'bg-paper']} data-reveal>
+              <div class="flex min-h-24 items-center" aria-hidden="true">
+                {whyIcons[i] === 'app' && (
+                  <div class="grid w-44 grid-cols-3 gap-2">
+                    {Array.from({ length: 6 }, (_, k) => (k === 4 ? <span class="grid aspect-square place-items-center rounded-chip bg-volt text-forest"><Logo className="w-8" /></span> : <span class="aspect-square rounded-chip bg-forest-700" />))}
+                  </div>
+                )}
+                {whyIcons[i] === 'iqd' && (
+                  <span class="inline-flex items-center gap-3 rounded-pill bg-volt px-5 py-3 text-h2 font-bold">
+                    <Icon name="lock" className="size-6" />
+                    {t.why.labels.iqd}
+                  </span>
+                )}
+                {whyIcons[i] === 'landing' && (
+                  <span class="flex items-center gap-4">
+                    <span class="grid size-14 place-items-center rounded-full bg-forest text-volt"><Icon name="landing" className="size-7" /></span>
+                    <span class="h-0 w-8 border-t-4 border-dotted border-forest" />
+                    <span class="grid size-14 place-items-center rounded-full bg-volt"><Icon name="signal" className="size-7" /></span>
+                  </span>
+                )}
+                {whyIcons[i] === 'meter' && (
+                  <span class="w-52 rounded-chip bg-mint p-3">
+                    <span class="flex justify-between text-micro font-bold"><span>eSIM</span><span><bdi dir="ltr">62%</bdi> {t.why.labels.used}</span></span>
+                    <span class="mt-2 block h-2.5 overflow-hidden rounded-pill bg-paper"><span class="block h-full w-[62%] rounded-pill bg-forest" /></span>
+                    <span class="mt-3 inline-flex min-h-8 items-center gap-1 rounded-pill bg-volt px-3 text-micro font-bold"><Icon name="plus" className="size-3.5" />{t.why.labels.topup}</span>
+                  </span>
+                )}
+                {whyIcons[i] === 'bundles' && (
+                  <span class="flex flex-wrap gap-2">
+                    {[['globe', t.why.labels.data], ['phone', t.why.labels.calls], ['chat', t.why.labels.sms]].map(([ic, l], k) => (
+                      <span class:list={['inline-flex min-h-10 items-center gap-1.5 rounded-pill px-3 text-small font-bold', k === 0 ? 'bg-volt' : 'bg-mint']}><Icon name={ic as 'globe'} className="size-4" />{l}</span>
+                    ))}
+                  </span>
+                )}
+              </div>
+              <div>
+                <h3 class="text-h2 font-bold"><bdi>{it.title}</bdi></h3>
+                <p class="mt-2 text-soft"><bdi>{it.body}</bdi></p>
+              </div>
+            </li>
+          ))
+        }
+        <li class="flex items-center gap-4 rounded-block border-2 border-forest p-6" data-reveal>
+          <Chat className="w-16 shrink-0" />
+          <p class="font-bold"><bdi>{t.why.human}</bdi></p>
+        </li>
+      </ul>
+    </div>
+  </Section>
+
+  <!-- 03 · Four steps before takeoff (live) -->
+  <Section surface="volt" chapter={{ n: 3, label: t.buy.chapter }} labelledby="buy-title">
+    <div class="container-x">
+      <h2 id="buy-title" class="text-display font-bold"><bdi>{t.buy.title}</bdi></h2>
+      <ol class="mt-8 grid gap-3 lg:grid-cols-4">
+        {
+          t.buy.steps.map((s, i) => (
+            <li class="relative flex gap-4 rounded-block bg-paper p-5 lg:flex-col" data-reveal>
+              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-forest text-h3 font-bold text-volt tabular">{i + 1}</span>
+              <p class="self-center font-medium lg:self-start"><bdi>{s}</bdi></p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <p class="text-lead font-bold"><bdi>{t.buy.note}</bdi></p>
+        <a href="#checker" class="btn btn-forest"><Icon name="smartphone" className="size-5" />{t.buy.checkCta}</a>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 04 · Compatibility checker -->
+  <Section surface="paper" id="checker" chapter={{ n: 4, label: t.checker.chapter }} labelledby="checker-title">
+    <div class="container-x grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+      <div>
+        <h2 id="checker-title" class="text-display font-bold"><bdi>{c.checker.title}</bdi></h2>
+        <p class="mt-3 text-lead text-soft"><bdi>{c.checker.lead}</bdi></p>
+        <div class="mt-6 flex items-center gap-4" aria-hidden="true">
+          <span class="grid size-16 place-items-center rounded-full bg-volt"><Icon name="smartphone" className="size-8" /></span>
+          <span class="h-0 w-10 border-t-4 border-dotted border-forest"></span>
+          <span class="grid size-16 place-items-center rounded-full bg-forest text-volt"><Icon name="check" className="size-8" /></span>
+        </div>
+      </div>
+      <div class="surface-forest rounded-block p-5 md:p-7">
+        <EsimChecker client:visible copy={c.checker} locale={locale} page={page} />
+      </div>
+    </div>
+  </Section>
+
+  <!-- 05 · Install guide: device × method tabs with coded mini screens (EDU – review) -->
+  <Section surface="forest" chapter={{ n: 5, label: t.install.chapter }} labelledby="install-title">
+    <div class="container-x">
+      <h2 id="install-title" class="text-display font-bold"><bdi>{t.install.title}</bdi></h2>
+      <p class="mt-3 max-w-[52ch] text-lead text-soft"><bdi>{t.install.lead}</bdi></p>
+      <div data-tabs class="mt-8">
+        <div role="tablist" aria-label={t.install.devicesLabel} class="relative flex w-fit gap-1 rounded-pill bg-forest-900 p-1">
+          <span data-tab-pill aria-hidden="true"></span>
+          {
+            installSets.map(([dev], i) => (
+              <button type="button" role="tab" id={`inst-tab-${dev}`} aria-controls={`inst-panel-${dev}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="relative z-[1] inline-flex min-h-12 items-center gap-2 rounded-pill px-5 font-bold">
+                <Icon name="smartphone" className="size-5" />
+                {t.install.devices[dev]}
+              </button>
+            ))
+          }
+        </div>
+        {
+          installSets.map(([dev, set], i) => (
+            <div role="tabpanel" id={`inst-panel-${dev}`} aria-labelledby={`inst-tab-${dev}`} class:list={['mt-5', i === 0 && 'is-active']}>
+              <div data-tabs>
+                <div role="tablist" aria-label={t.install.methodsLabel} class="relative flex w-fit gap-1 rounded-pill border-2 border-line-dark p-1">
+                  <span data-tab-pill aria-hidden="true" />
+                  {(['qr', 'manual'] as const).map((m, k) => (
+                    <button type="button" role="tab" id={`inst-${dev}-tab-${m}`} aria-controls={`inst-${dev}-panel-${m}`} aria-selected={k === 0 ? 'true' : 'false'} tabindex={k === 0 ? 0 : -1} class="relative z-[1] inline-flex min-h-11 items-center gap-2 rounded-pill px-4 text-small font-bold">
+                      <Icon name={m === 'qr' ? 'qr' : 'menu'} className="size-4" />
+                      {t.install.methods[m]}
+                    </button>
+                  ))}
+                </div>
+                {(['qr', 'manual'] as const).map((m, k) => (
+                  <div role="tabpanel" id={`inst-${dev}-panel-${m}`} aria-labelledby={`inst-${dev}-tab-${m}`} class:list={['mt-6', k === 0 && 'is-active']}>
+                    <ol class="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+                      {set[m].map((s, n) => (
+                        <li class="w-[15.5rem] shrink-0 snap-start rounded-block bg-mint p-4 text-forest lg:w-auto">
+                          <MiniScreen screen={s.screen} ui={s.ui} fields={t.install.codeFields} />
+                          <p class="mt-4 flex gap-3">
+                            <span class="grid size-8 shrink-0 place-items-center rounded-full bg-forest text-small font-bold text-volt tabular">{n + 1}</span>
+                            <bdi class="self-center font-medium">{s.text}</bdi>
+                          </p>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <p class="mt-5 inline-flex items-center gap-2 text-small text-soft"><Icon name="info" className="size-4" />{t.install.note} · {t.install.screenLabel}</p>
+    </div>
+  </Section>
+
+  <!-- 06 · Coverage search (190+ confirmed; per-country bundles live in the app) -->
+  <Section surface="mint" chapter={{ n: 6, label: t.coverage.chapter }} labelledby="coverage-title">
+    <div class="container-x grid gap-8 lg:grid-cols-2 lg:items-center" data-coverage data-countries={packedCountries}>
+      <div>
+        <h2 id="coverage-title" class="text-display font-bold"><bdi>{t.coverage.title}</bdi></h2>
+        <p class="mt-3 text-lead text-soft"><bdi>{t.coverage.lead}</bdi></p>
+        <label for="cov-input" class="mt-6 block text-small font-bold">{t.coverage.label}</label>
+        <div class="relative mt-2">
+          <div class="flex min-h-14 items-center gap-2 rounded-pill border-2 border-forest bg-paper px-4">
+            <Icon name="search" className="size-5 shrink-0" />
+            <input id="cov-input" data-cov-input type="search" autocomplete="off" placeholder={t.coverage.placeholder} aria-controls="cov-results" aria-expanded="false" class="min-w-0 flex-1 bg-transparent py-3 outline-none placeholder:text-soft" />
+            <button type="button" data-cov-clear class="grid size-10 place-items-center rounded-full" aria-label={t.coverage.clear}><Icon name="close" className="size-5" /></button>
+          </div>
+          <ul id="cov-results" data-cov-results hidden class="absolute inset-x-0 top-full z-20 mt-2 divide-y divide-line overflow-hidden rounded-card border-2 border-forest bg-paper"></ul>
+          <p data-cov-none hidden class="mt-3 text-small" role="status">{t.coverage.none}</p>
+        </div>
+        <p class="mt-5 text-small font-bold">{t.coverage.popular}</p>
+        <ul class="mt-2 flex flex-wrap gap-2">
+          {popular.map((cc) => <li><button type="button" class="chip bg-paper" data-cov-pick={cc} aria-pressed="false"><bdi>{countryName(cc)}</bdi></button></li>)}
+        </ul>
+      </div>
+      <div class="surface-forest relative overflow-hidden rounded-block p-5 md:p-7">
+        <div class="relative" aria-hidden="true">
+          <img src="/images/world-land.svg" alt="" width={W} height={H} class="w-full" loading="lazy" decoding="async" />
+          {pins.map(([cc, pt]) => <span class="cov-pin" data-pin={cc} style={`left:${((pt[0] / W) * 100).toFixed(2)}%;top:${((pt[1] / H) * 100).toFixed(2)}%`} />)}
+        </div>
+        <div data-cov-result hidden aria-live="polite" class="mt-5">
+          <p class="text-small text-soft"><bdi>{t.coverage.resultLead}</bdi></p>
+          <p class="mt-1 text-h1 font-bold text-volt" data-cov-name></p>
+          <p class="mt-2"><bdi>{t.coverage.result}</bdi></p>
+          <a href={superQiLink({ page, placement: 'coverage', locale })} data-cov-cta data-handoff data-handoff-placement="coverage" data-handoff-note={t.coverage.result} class="btn btn-primary mt-5">{t.coverage.cta}<Icon name="arrowForward" className="size-5" /></a>
+        </div>
+        <p class="mt-5 flex items-baseline gap-2" data-cov-stat><bdi dir="ltr" class="text-mega font-bold leading-none text-volt">{t.hero.stat}</bdi><span class="text-h2 font-bold">{t.hero.statLabel}</span></p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 07 · SIM vs eSIM (EDU – review) -->
+  <Section surface="paper" chapter={{ n: 7, label: t.compare.chapter }} labelledby="compare-title">
+    <div class="container-x">
+      <h2 id="compare-title" class="text-display font-bold"><bdi>{t.compare.title}</bdi></h2>
+      <div class="mt-8 overflow-x-auto">
+        <table class="w-full min-w-[20rem] border-separate border-spacing-0 text-start">
+          <thead>
+            <tr class="text-small">
+              <th scope="col" class="sr-only">{t.compare.cols.what}</th>
+              <th scope="col" class="rounded-ss-card bg-mint p-3 text-start font-bold"><span class="inline-flex items-center gap-2"><SimCard className="w-5" />{t.compare.cols.sim}</span></th>
+              <th scope="col" class="rounded-se-card bg-volt p-3 text-start font-bold"><span class="inline-flex items-center gap-2"><Icon name="qr" className="size-5" /><bdi>{t.compare.cols.esim}</bdi></span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              t.compare.rows.map((r, i) => (
+                <tr>
+                  <th scope="row" class="w-[26%] border-b-2 border-line py-3 pe-3 text-start align-top text-small font-bold text-soft"><bdi>{r.what}</bdi></th>
+                  <td class:list={['border-b-2 border-line p-3 align-top', i === t.compare.rows.length - 1 && 'border-b-0']}><bdi>{r.sim}</bdi></td>
+                  <td class:list={['border-b-2 border-line bg-mint/60 p-3 align-top font-bold', i === t.compare.rows.length - 1 && 'border-b-0']}><span class="inline-flex gap-2"><Icon name="check" className="mt-0.5 size-5 shrink-0" /><bdi>{r.esim}</bdi></span></td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-small text-soft">{t.compare.note}</p>
+    </div>
+  </Section>
+
+  <!-- 08 · FAQ (4 live + 2 EDU) -->
+  <Section surface="mint" chapter={{ n: 8, label: t.faq.chapter }} labelledby="faq-title">
+    <div class="container-x grid gap-8 lg:grid-cols-[1fr_2fr]">
+      <h2 id="faq-title" class="text-display font-bold"><bdi>{t.faq.title}</bdi></h2>
+      <Faq items={faqItems} />
+    </div>
+  </Section>
+
+  <Section surface="volt" pad="lg">
+    <AppBand locale={locale} page={page} title={t.band.title} body={t.band.body} />
+  </Section>
+</Base>
+
+<script>
+  import '../../../scripts/beats'
+  import '../../../scripts/tabs'
+  import '../../../scripts/coverage'
+</script>

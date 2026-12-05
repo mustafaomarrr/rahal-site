@@ -1,0 +1,46 @@
+---
+/**
+ * Breadcrumb trail + BreadcrumbList JSON-LD. Items are [home, …, current]; the last one has no href.
+ * The separator chevron follows the reading direction.
+ */
+import { Icon } from '../ui/Icon'
+import { localePath, pick, type Locale } from '../../lib/i18n'
+import { SITE_URL } from '../../lib/site'
+import { ui } from '../../i18n/ui'
+
+interface Props {
+  locale: Locale
+  items: { label: string; href?: string }[]
+  tone?: 'light' | 'dark'
+}
+const { locale, items, tone = 'light' } = Astro.props
+const t = pick(ui, locale, 'ui')
+const all = [{ label: t.nav.home, href: '/' }, ...items]
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.label, ...(it.href ? { item: SITE_URL + localePath(locale, it.href) } : {}) })),
+}
+---
+
+<nav aria-label={t.a11y.breadcrumb} class="text-small">
+  <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+    {
+      all.map((it, i) => (
+        <li class="inline-flex items-center gap-1.5">
+          {i > 0 && <Icon name="chevron" className={`size-4 ${tone === 'dark' ? 'text-mint/70' : 'text-soft'}`} />}
+          {it.href ? (
+            <a href={localePath(locale, it.href)} class:list={['inline-flex min-h-12 items-center font-medium underline-offset-4 hover:underline', tone === 'dark' ? 'text-mint' : 'text-soft']}>
+              <bdi>{it.label}</bdi>
+            </a>
+          ) : (
+            <span aria-current="page" class="font-bold">
+              <bdi>{it.label}</bdi>
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

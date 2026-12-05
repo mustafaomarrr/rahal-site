@@ -4,12 +4,10 @@
  * Answers yes / no / "depends on region" with the manufacturer note, the how-to-check steps for
  * iPhone and Android, and the source. A compatible phone can hand off to the app.
  */
-import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../ui/Icon'
 import { score } from '../../lib/search'
 import { openHandoff } from '../../lib/handoff-events'
-import { duration, ease } from '../../lib/motion'
 import type { EsimCopy } from '../../i18n/esim'
 
 type Model = { id: string; name: string; aliases: string[]; esim: 'yes' | 'no' | 'region'; note: { ar: string; en: string; ku: string | null } | null; source: string }
@@ -50,7 +48,7 @@ export default function EsimChecker({ copy, locale, page, variant = 'full' }: { 
   const steps = (os === 'ios' ? copy.howIos : copy.howAndroid) as string[]
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <div className="space-y-4">
         <label className="flex min-h-14 items-center gap-2 rounded-pill border-2 border-forest bg-paper px-4 text-forest">
           <Icon name="smartphone" className="size-5" />
@@ -100,9 +98,9 @@ export default function EsimChecker({ copy, locale, page, variant = 'full' }: { 
 
         {q.trim().length >= 2 && data && results.length === 0 && !pick && <p className="rounded-card bg-paper p-4 text-forest">{copy.noResult}</p>}
 
-        <AnimatePresence mode="wait">
+
           {pick && (
-            <motion.div key={pick.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { duration: duration.base, ease: ease.out } }} exit={{ opacity: 0, transition: { duration: duration.fast } }} className="overflow-hidden rounded-card border-2 border-forest bg-paper text-forest">
+            <div key={pick.id} className="enter-rise overflow-hidden rounded-card border-2 border-forest bg-paper text-forest">
               <div className={`flex items-center gap-3 p-4 ${tone}`}>
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-paper text-forest">
                   <Icon name={pick.esim === 'yes' ? 'check' : pick.esim === 'no' ? 'close' : 'info'} className="size-6" />
@@ -126,9 +124,9 @@ export default function EsimChecker({ copy, locale, page, variant = 'full' }: { 
                   </button>
                 )}
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
+
 
         {(variant === 'full' || pick || (q.trim().length >= 2 && results.length === 0)) && (
           <div className="rounded-card bg-mint p-4 text-forest">
@@ -155,6 +153,6 @@ export default function EsimChecker({ copy, locale, page, variant = 'full' }: { 
           </div>
         )}
       </div>
-    </MotionConfig>
+    </>
   )
 }

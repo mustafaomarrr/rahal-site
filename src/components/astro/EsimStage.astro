@@ -1,0 +1,64 @@
+---
+/**
+ * The "how eSIM works" stage (§5.5 explainer). One flat phone with four screen layers; the active
+ * layer follows [data-beat] on the stage (set by src/scripts/beats.ts as the beat texts scroll by).
+ * Beats: 0 SIM leaves (chip built in) · 1 buy in the app (IQD) · 2 scan the QR · 3 land and connect.
+ * Transform/opacity only; reduced motion → instant swaps. Decorative (the texts carry the meaning).
+ */
+import { Icon } from '../ui/Icon'
+import { Logo } from '../ui/Logo'
+import { SimCard, QrMark } from '../illustrations'
+
+interface Props {
+  labels: { iqd: string; iraqi: string; esim: string; app: string }
+}
+const { labels } = Astro.props
+---
+
+<div data-beat-stage data-beat="0" class="beat-stage relative mx-auto grid aspect-square w-full max-w-[22rem] place-items-center overflow-hidden rounded-block bg-forest text-paper" aria-hidden="true">
+  <!-- the plastic SIM leaving (beat 0) -->
+  <SimCard className="beat-sim absolute w-16 start-[12%] top-[38%]" />
+  <!-- plane landing (beat 3) -->
+  <span class="beat-plane absolute top-[14%] end-[10%] grid size-12 place-items-center rounded-full bg-volt text-forest"><Icon name="landing" className="size-6" /></span>
+
+  <div class="relative h-[78%] aspect-[9/17] rounded-[1.6rem] border-[3px] border-volt bg-paper text-forest">
+    <span class="absolute inset-x-0 top-2 mx-auto h-3.5 w-12 rounded-pill bg-forest"></span>
+
+    <!-- 0 · built-in chip -->
+    <div class="beat-layer" data-layer="0">
+      <span class="grid size-16 place-items-center rounded-chip bg-volt"><Icon name="sim" className="size-9" /></span>
+      <span class="mt-3 block text-small font-bold">eSIM</span>
+    </div>
+
+    <!-- 1 · buy in the app, pay in IQD -->
+    <div class="beat-layer" data-layer="1">
+      <span class="grid size-14 place-items-center rounded-chip bg-forest text-volt"><Logo className="w-9" /></span>
+      <span class="mt-3 flex w-[78%] items-center justify-between rounded-chip bg-mint px-2.5 py-2 text-micro font-bold"><span>eSIM</span><span class="rounded-pill bg-volt px-2 py-0.5">{labels.iqd}</span></span>
+      <span class="mt-2 block h-2 w-[60%] rounded-pill bg-mint"></span>
+      <span class="mt-4 block h-7 w-[78%] rounded-pill bg-forest"></span>
+    </div>
+
+    <!-- 2 · scan the QR -->
+    <div class="beat-layer" data-layer="2">
+      <span class="relative grid aspect-square w-[82%] place-items-center">
+        <span class="absolute inset-0 rounded-chip border-[3px] border-dashed border-forest/40"></span>
+        <QrMark className="w-[72%]" />
+        <span class="absolute inset-1.5 overflow-hidden"><span class="beat-scan block h-full"><span class="block h-1 rounded-pill bg-volt"></span></span></span>
+      </span>
+    </div>
+
+    <!-- 3 · land and connect: both lines live -->
+    <div class="beat-layer" data-layer="3">
+      <span class="flex items-end gap-1" >
+        {[1, 2, 3, 4].map((n) => <span class="beat-bar w-2.5 rounded-sm bg-forest" style={`height:${n * 0.55}rem;--n:${n}`}></span>)}
+      </span>
+      <span class="mt-4 flex w-[82%] items-center gap-1.5 rounded-chip bg-mint px-2 py-1.5 text-micro font-bold"><Icon name="phone" className="size-3.5 shrink-0" /><bdi class="truncate">{labels.iraqi}</bdi></span>
+      <span class="mt-1.5 flex w-[82%] items-center gap-1.5 rounded-chip bg-volt px-2 py-1.5 text-micro font-bold"><Icon name="signal" className="size-3.5 shrink-0" /><bdi class="truncate">{labels.esim}</bdi></span>
+    </div>
+  </div>
+
+  <!-- beat dots -->
+  <span class="absolute bottom-3 inset-x-0 flex justify-center gap-1.5">
+    {[0, 1, 2, 3].map((n) => <span class="beat-dot block h-1.5 w-1.5 rounded-pill bg-mint/40" data-dot={n}></span>)}
+  </span>
+</div>

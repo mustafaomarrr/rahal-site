@@ -120,7 +120,11 @@ if (dlg) {
     open(
       {
         target: { page: ds.handoffPage || page, placement: ds.handoffPlacement || 'content_link', detail: ds.handoffDetail || undefined },
-        summary: ds.handoffCode ? { kind: 'offer', code: ds.handoffCode, title: ds.handoffTitle } : undefined,
+        summary: ds.handoffCode
+          ? { kind: 'offer', code: ds.handoffCode, title: ds.handoffTitle }
+          : ds.handoffNote && ds.handoffTitle
+            ? { kind: 'note', title: ds.handoffTitle, lines: [ds.handoffNote] }
+            : undefined,
       },
       a,
     )

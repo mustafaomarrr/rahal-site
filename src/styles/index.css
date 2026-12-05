@@ -201,3 +201,35 @@
 html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
 [data-routemap][data-view="list"] [data-map-panel] { display: none; }
 [data-routemap]:not([data-view="list"]) [data-list-panel] { display: none; }
+
+/* ── eSIM explainer stage (EsimStage.astro + scripts/beats.ts) and coded mini screens ── */
+@layer components {
+  .beat-layer { position: absolute; inset: 1.75rem 0.5rem 0.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: translateY(0.75rem) scale(0.96); transition: opacity 0.35s var(--ease-out-rahal), transform 0.45s var(--ease-out-rahal); }
+  .beat-stage[data-beat="0"] [data-layer="0"], .beat-stage[data-beat="1"] [data-layer="1"], .beat-stage[data-beat="2"] [data-layer="2"], .beat-stage[data-beat="3"] [data-layer="3"] { opacity: 1; transform: none; }
+  .beat-sim { transition: opacity 0.4s var(--ease-out-rahal), transform 0.6s var(--ease-out-rahal); transform: rotate(-12deg); }
+  .beat-stage:not([data-beat="0"]) .beat-sim { opacity: 0; transform: translateY(-2rem) rotate(-30deg) scale(0.8); }
+  .beat-plane { opacity: 0; transform: translateY(-1.5rem); transition: opacity 0.4s var(--ease-out-rahal), transform 0.6s var(--ease-out-rahal); }
+  .beat-stage[data-beat="3"] .beat-plane { opacity: 1; transform: none; }
+  .beat-bar { transform-origin: bottom; transform: scaleY(0.15); transition: transform 0.4s var(--ease-out-rahal) calc(var(--n) * 90ms); }
+  .beat-stage[data-beat="3"] .beat-bar { transform: none; }
+  .beat-scan { animation: beat-scan 1.6s ease-in-out infinite alternate; }
+  @keyframes beat-scan { to { transform: translateY(calc(100% - 0.25rem)); } }
+  .beat-dot { transition: transform 0.3s var(--ease-out-rahal), background-color 0.3s; transform-origin: center; }
+  .beat-stage[data-beat="0"] [data-dot="0"], .beat-stage[data-beat="1"] [data-dot="1"], .beat-stage[data-beat="2"] [data-dot="2"], .beat-stage[data-beat="3"] [data-dot="3"] { background: var(--color-volt); transform: scaleX(2.5); }
+  .beat-step { transition: opacity 0.3s var(--ease-out-rahal); }
+  html.js .beat-step:not(.is-active) { opacity: 0.38; }
+
+  .cov-pin { position: absolute; width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--color-mint); opacity: 0.7; transform: translate(-50%, -50%); transition: transform 0.3s var(--ease-out-rahal), background-color 0.3s, opacity 0.3s; }
+  .cov-pin.is-on { background: var(--color-volt); opacity: 1; transform: translate(-50%, -50%) scale(2.4); outline: 2px solid var(--color-forest); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beat-layer, .beat-sim, .beat-plane, .beat-bar, .beat-dot, .beat-step, .cov-pin { transition: none; }
+  .beat-scan { animation: none; }
+}
+
+/* Enter animation for small island results (CSS instead of motion: keeps light islands free of the motion runtime). */
+@layer components {
+  .enter-rise { animation: enter-rise 0.32s var(--ease-out-rahal) both; }
+  @keyframes enter-rise { from { opacity: 0; transform: translateY(0.75rem); } }
+}
+@media (prefers-reduced-motion: reduce) { .enter-rise { animation: none; } }

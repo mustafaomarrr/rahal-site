@@ -1,0 +1,68 @@
+---
+/**
+ * Coded mini settings screen for the eSIM install guide (Holafly-style, Rahal-flat).
+ * list = skeleton rows with the one to tap highlighted · qr = viewfinder · code = two fields · done = connected.
+ * Illustrative only (the step text carries the meaning), so it's hidden from assistive tech.
+ */
+import { Icon } from '../ui/Icon'
+import { QrMark } from '../illustrations'
+
+interface Props {
+  screen: 'list' | 'qr' | 'code' | 'done'
+  ui?: string
+  fields?: { smdp: string; code: string }
+}
+const { screen, ui, fields } = Astro.props
+---
+
+<div class="relative mx-auto aspect-[9/14] w-36 overflow-hidden rounded-[1.2rem] border-[3px] border-forest bg-paper p-2.5 pt-6 text-forest" aria-hidden="true">
+  <span class="absolute inset-x-0 top-1.5 mx-auto h-2.5 w-9 rounded-pill bg-forest"></span>
+  {
+    screen === 'list' && (
+      <div class="space-y-1.5">
+        <span class="mb-2 block h-2.5 w-1/2 rounded-pill bg-forest/80" />
+        <span class="block h-6 rounded-md bg-mint" />
+        <span class="flex h-8 items-center justify-between gap-1 rounded-md bg-volt px-2 text-[0.7rem] font-bold leading-tight">
+          <bdi class="truncate">{ui}</bdi>
+          <Icon name="chevron" className="size-3.5 shrink-0" />
+        </span>
+        <span class="block h-6 rounded-md bg-mint" />
+        <span class="block h-6 rounded-md bg-mint" />
+      </div>
+    )
+  }
+  {
+    screen === 'qr' && (
+      <div class="grid h-full place-items-center">
+        <span class="relative grid size-24 place-items-center">
+          <span class="absolute inset-0 rounded-md border-[3px] border-dashed border-forest/40" />
+          <QrMark className="w-16" />
+          <span class="absolute inset-1.5 overflow-hidden"><span class="beat-scan block h-full"><span class="block h-1 rounded-pill bg-volt" /></span></span>
+        </span>
+      </div>
+    )
+  }
+  {
+    screen === 'code' && fields && (
+      <div class="space-y-2">
+        <span class="block text-[0.62rem] font-bold leading-tight">{fields.smdp}</span>
+        <span class="flex h-6 items-center rounded-md border-2 border-forest px-1.5 font-mono text-[0.6rem] tracking-widest" dir="ltr">••••.••••</span>
+        <span class="block text-[0.62rem] font-bold leading-tight">{fields.code}</span>
+        <span class="flex h-6 items-center rounded-md border-2 border-forest px-1.5 font-mono text-[0.6rem] tracking-widest" dir="ltr">•••-•••-•••</span>
+        <span class="mt-3 block h-6 rounded-pill bg-forest" />
+      </div>
+    )
+  }
+  {
+    screen === 'done' && (
+      <div class="grid h-full place-items-center">
+        <span class="flex flex-col items-center gap-3">
+          <span class="flex items-end gap-1">
+            {[1, 2, 3, 4].map((n) => <span class="w-2 rounded-sm bg-forest" style={`height:${n * 0.45}rem`} />)}
+          </span>
+          <span class="grid size-10 place-items-center rounded-full bg-volt"><Icon name="check" className="size-6" /></span>
+        </span>
+      </div>
+    )
+  }
+</div>

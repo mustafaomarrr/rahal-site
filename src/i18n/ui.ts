@@ -13,7 +13,7 @@ export type UiCopy = typeof ar
 const ar = {
   brand: 'رحّال',
   // LIVE
-  a11y: { skip: 'تخطَّ إلى المحتوى', home: 'رحّال، الصفحة الرئيسية', menuOpen: 'فتح القائمة', close: 'إغلاق', language: 'اللغة' },
+  a11y: { skip: 'تخطَّ إلى المحتوى', home: 'رحّال، الصفحة الرئيسية', menuOpen: 'فتح القائمة', close: 'إغلاق', language: 'اللغة', breadcrumb: 'مسار الصفحة' },
   // LIVE (home, about, services, blog, guide, careers, contact) + NEW MICROCOPY (offers, help, app, payments)
   nav: {
     home: 'الرئيسية', about: 'من نحن', services: 'خدماتنا', offers: 'العروض', guide: 'دليل السفر', blog: 'مدونة رحّال',
@@ -83,7 +83,7 @@ const ar = {
 
 const en: Localized<UiCopy>['en'] = {
   brand: 'Rahal',
-  a11y: { skip: 'Skip to content', home: 'Rahal, home page', menuOpen: 'Open menu', close: 'Close', language: 'Language' },
+  a11y: { skip: 'Skip to content', home: 'Rahal, home page', menuOpen: 'Open menu', close: 'Close', language: 'Language', breadcrumb: 'Breadcrumb' },
   nav: {
     home: 'Home', about: 'About Us', services: 'Services', offers: 'Offers', guide: 'Travel Guide', blog: 'Blog',
     help: 'Help', app: 'App', contact: 'Contact Us', careers: 'Careers', maktab: 'Maktab Rahal', privacy: 'Privacy Policy',
@@ -134,7 +134,7 @@ const en: Localized<UiCopy>['en'] = {
 /** Kurdish: LIVE strings where the live /ku site has them; the rest are drafts for review (Q20). */
 const ku: Localized<UiCopy>['ku'] = {
   brand: 'رەحال',
-  a11y: { skip: 'بازدان بۆ ناوەڕۆک', home: 'رحّال، لاپەڕەی سەرەکی', menuOpen: 'کردنەوەی لیست', close: 'داخستن', language: 'زمان' },
+  a11y: { skip: 'بازدان بۆ ناوەڕۆک', home: 'رحّال، لاپەڕەی سەرەکی', menuOpen: 'کردنەوەی لیست', close: 'داخستن', language: 'زمان', breadcrumb: 'ڕێڕەوی لاپەڕە' },
   nav: {
     home: 'سەرەتا', about: 'دەربارەمان', services: 'خزمەتگوزارییەکان', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', blog: 'بلۆگی رەحال',
     help: 'یارمەتی', app: 'ئەپ', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی رەحال', privacy: 'سیاسەتی تایبەتمەندی',
