@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · صور هادئة — المساعدة (v3.2) — Rahal.net</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/a.css">
+<style>
+  /* Help, Direction A v3.2 (fix round). Questions: src/data/faq.json + the visa Q&As of the live guides (guides.json).
+     Category labels: the live «عام» / «الدعم» and brief §5.9. Support personas stay cut (Q44 / Q47).
+     Token type pairs only: phone 34/46 · 26/38 · 18/31 · 16/28 · 14/24; desktop 56/74 · 36/50 · 21/32 · 21/34 · 17/30 · 15/26. */
+
+  /* Search field: a real input with a 48px clear button */
+  .search { padding-inline-end: 4px; }
+  .search .i { color: var(--forest); }
+  .search input { flex: 1; min-width: 0; height: 54px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
+  .search input::placeholder { color: var(--ink-2); opacity: 1; }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .search:focus-within { box-shadow: inset 0 0 0 2px var(--forest); }
+  .clear { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; color: var(--forest); }
+
+  /* Hero: the live question and the search, grouped on mint */
+  .h-hero { padding-top: 8px; }
+  .h-panel { background: var(--mint); border-radius: 28px; padding: 28px 20px 24px; }
+  .h-panel h1 { font-size: 34px; line-height: 46px; font-weight: 700; }
+  .h-panel .lead { margin-top: 4px; font-size: 18px; line-height: 31px; }
+  .h-panel .search { margin-top: 20px; box-shadow: none; }
+  .h-panel .search:focus-within { box-shadow: inset 0 0 0 2px var(--forest); }
+
+  /* Categories: plain rows that jump down the page (icons live here only) */
+  .help-body { padding-bottom: var(--section-y); }
+  .cats { margin-top: 12px; }
+  .cats a { display: grid; grid-template-columns: 24px 1fr 20px; gap: 14px; align-items: center; min-height: 56px; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 28px; font-weight: 600; }
+  .cats .i { color: var(--forest-700); }
+
+  /* Questions by category, one open at a time */
+  .grp { padding-top: 40px; scroll-margin-top: 16px; }
+  .grp h2 { margin-bottom: 6px; font-size: 18px; line-height: 31px; font-weight: 700; }
+  .qa .q { width: 100%; text-align: start; padding-block: 12px; line-height: 28px; }
+  .qa .q .i { flex: none; }
+  .qa .a { max-width: 32em; font-size: 16px; line-height: 28px; }
+  .qa .a + .a, .qa .steps + .a { margin-top: -8px; }
+  .qa .a .link { display: flex; width: fit-content; }
+  .qa .todo { white-space: nowrap; }
+  .qa ol.steps { counter-reset: s; display: grid; gap: 8px; max-width: 32em; padding-bottom: 12px; }
+  .qa ol.steps li { display: flex; align-items: center; gap: 12px; border-bottom: 0; font-size: 16px; line-height: 28px; color: var(--ink); } /* not a question row: no divider */
+  .qa ol.steps li::before { counter-increment: s; content: counter(s); flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--mint); font-size: 14px; font-weight: 700; }
+  .qa .noapp { margin-bottom: 8px; }
+
+  /* Search, no results: the categories come back, plus a reset */
+  .none { padding-top: 32px; }
+  .none p { font-size: 16px; line-height: 28px; }
+  .none .acts { display: flex; flex-wrap: wrap; gap: 0 24px; }
+
+  /* Contact (#contact-us, the live anchor) */
+  .contact-sec { padding-bottom: var(--section-y); scroll-margin-top: 16px; }
+  .contact-sec .todo { margin-top: 4px; font-size: 16px; line-height: 28px; }
+  .contact-sec .contact { margin-top: 12px; }
+  .contact-sec .contact b { font-size: 16px; line-height: 28px; }
+  .contact-sec .contact .sub { font-size: 14px; line-height: 24px; }
+  .addr { display: flex; align-items: center; gap: 12px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; line-height: 24px; color: var(--ink-2); }
+  .addr .i { color: var(--forest-700); }
+
+  @media (min-width: 1024px) {
+    .h-hero { padding-top: 16px; }
+    .h-panel { width: min(100%, 768px); padding: 56px 64px; }
+    .h-panel h1 { font-size: 56px; line-height: 74px; }
+    .h-panel .lead { margin-top: 6px; font-size: 21px; line-height: 34px; }
+    .h-panel .search { min-height: 64px; margin-top: 28px; }
+    .search input { height: 62px; font-size: 17px; }
+    .help-body { display: grid; grid-template-columns: 280px minmax(0, 760px); gap: 96px; align-items: start; }
+    /* the sticky list marks the group in view */
+    .cats { position: sticky; top: 104px; margin-top: 40px; display: grid; gap: 2px; }
+    .cats a { min-height: 52px; padding-inline: 12px; border-bottom: 0; border-radius: 12px; font-size: 17px; line-height: 30px; }
+    .cats a[aria-current="true"] { background: var(--mint); font-weight: 700; }
+    .grp { padding-top: 48px; scroll-margin-top: 96px; }
+    .grp h2 { font-size: 21px; line-height: 32px; }
+    .qa .q { font-size: 17px; line-height: 30px; }
+    .qa .a, .qa ol.steps li { font-size: 17px; line-height: 30px; }
+    .none p { font-size: 17px; line-height: 30px; }
+    /* contact sits on the same two columns as the questions */
+    .contact-sec { display: grid; grid-template-columns: 280px minmax(0, 760px); column-gap: 96px; align-items: start; scroll-margin-top: 96px; }
+    .c-head { grid-column: 1; }
+    .contact-sec .todo { font-size: 17px; line-height: 30px; }
+    .contact-sec .contact { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; margin-top: 0; }
+    .contact-sec .contact b { font-size: 17px; line-height: 30px; }
+    .contact-sec .contact .sub, .addr { font-size: 15px; line-height: 26px; }
+    .addr { grid-column: 2; }
+    .band-c { grid-template-columns: 1fr auto; }
+  }
+</style>
+</head>
+<body>
+<header class="container hdr">
+  <a href="a.html" class="logo-link" aria-label="رحّال، الصفحة الرئيسية"><svg class="logo"><use href="../icons/logo.svg#rahal-logo"/></svg></a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="a-flights.html">طيران</a><a href="a-hotels.html">فنادق</a><a href="a-esim.html"><bdi>eSIM</bdi></a><a href="a-offers.html">العروض</a><a href="a-guides.html">دليل السفر</a><a href="a-help.html" aria-current="page">المساعدة</a>
+  </nav>
+  <div class="tools">
+    <svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="en"><bdi>English</bdi></a><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="ckb">کوردی</a>
+    <a href="#" class="btn btn-outline" data-header-cta>افتح رحّال بالتطبيق</a>
+  </div>
+  <button class="menu" aria-label="فتح القائمة"><svg class="i"><use href="../icons/sprite.svg#menu"/></svg>القائمة</button>
+</header>
+
+<main>
+  <!-- Hero: the live question + the search (questions and answers, from 2 letters, with synonyms) -->
+  <section class="container h-hero" aria-labelledby="h-t">
+    <div class="h-panel">
+      <h1 id="h-t">لديك سؤال؟</h1>
+      <p class="lead">اختار التصنيف وتلگى جوابك بسرعة.</p>
+      <div class="search"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#search"/></svg><label class="vh" for="q">ابحث بالأسئلة</label><input id="q" type="search" placeholder="ابحث بالأسئلة، مثلاً: الأقساط" autocomplete="off"><button type="button" class="clear" data-clear aria-label="امسح البحث" hidden><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#x"/></svg></button></div>
+    </div>
+  </section>
+
+  <div class="container help-body">
+    <!-- Categories with real questions (no counts), then contact; chevrons point down: they jump within the page -->
+    <nav class="cats" aria-label="تصنيفات الأسئلة" data-cats>
+      <a href="#cat-general"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#circle-help"/></svg><span>عام</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+      <a href="#cat-booking"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plane-takeoff"/></svg><span>الحجز والطيران</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+      <a href="#cat-esim"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#card-sim"/></svg><span><bdi>eSIM</bdi></span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+      <a href="#cat-payments"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#wallet"/></svg><span>الدفع والأقساط</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+      <a href="#cat-support"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#headset"/></svg><span>الدعم</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+      <a href="#cat-travel"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg><span>السفر للعراقيين</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+      <a href="#contact-us"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#message-circle"/></svg><span>تواصل معنا</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+    </nav>
+
+    <div class="groups">
+      <section class="grp" id="cat-general" aria-labelledby="cat-general-t">
+        <h2 id="cat-general-t">عام</h2>
+        <ul class="qa">
+          <li><button class="q" aria-expanded="false" aria-controls="a-g1"><span>ما هو رحّال؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-g1" hidden><p class="a">منصّة سفر إلكترونية داخل تطبيق <bdi>SuperQi</bdi>، توفر خدمات حجز الطيران والفنادق لجميع دول العالم، إضافة إلى شرائح الإنترنت والمكالمات الإلكترونية (<bdi>eSIM</bdi>)، مع خدمة دعم متوفرة <span class="todo">✎ على مدار 24 ساعة</span> لضمان تجربة حجز آمنة وسهلة.</p></div></li>
+          <li><button class="q" aria-expanded="true" aria-controls="a-g2"><span>شلون أفتح رحّال؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#minus"/></svg></button><div id="a-g2"><p class="a">دوس «افتح رحّال بالتطبيق»، وبعدها:</p><ol class="steps"><li><span>يفتح <bdi>SuperQi</bdi></span></li><li>تدخل رحّال</li><li>تكمل الحجز</li></ol><a href="a-app.html" class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-g3"><span>ما الذي يميز رحّال؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-g3" hidden><p class="a">رحّال مصمم خصيصاً للمسافر العراقي، يدعم المدفوعات المحلية ويتكامل مع <bdi>SuperQi</bdi>.</p></div></li>
+        </ul>
+      </section>
+
+      <section class="grp" id="cat-booking" aria-labelledby="cat-booking-t">
+        <h2 id="cat-booking-t">الحجز والطيران</h2>
+        <ul class="qa">
+          <li><button class="q" aria-expanded="false" aria-controls="a-b1"><span>كيف أحجز تذكرة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-b1" hidden><p class="a">من داخل رحّال في <bdi>SuperQi</bdi>، ومن خانة الطيران، اختر وجهتك وتاريخ السفر. قارن الأسعار وأتمّ الدفع مباشرة من داخل التطبيق. تذكرتك ستصل مباشرة في خانة «حجوزاتي».</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-b2"><span>هل يمكنني تعديل حجزي؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-b2" hidden><p class="a">نعم، وفقاً لسياسة الناقل. التفاصيل متاحة مع كل حجز قبل الدفع.</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-b3"><span>ما هي المستندات المطلوبة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-b3" hidden><p class="a">تختلف حسب الوجهة. فريق رحّال يرشدك بشأن المستندات الضرورية.</p></div></li>
+        </ul>
+      </section>
+
+      <section class="grp" id="cat-esim" aria-labelledby="cat-esim-t">
+        <h2 id="cat-esim-t"><bdi>eSIM</bdi></h2>
+        <ul class="qa">
+          <li><button class="q" aria-expanded="false" aria-controls="a-e1"><span>لازم أطلع شريحتي الأصلية حتى أستخدم <bdi>eSIM</bdi>؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-e1" hidden><p class="a">لا. الشريحة الإلكترونية تشتغل جنباً إلى جنب مع شريحتك الحالية، وتبقى شريحتك الأصلية بمكانها.</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-e2"><span>شلون أشتري شريحة رحّال <bdi>eSIM</bdi>؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-e2" hidden><p class="a">من داخل تطبيق <bdi>SuperQi</bdi> بضغطة زر. تختار الباقة المناسبة لوجهتك وتدفع بالدينار العراقي.</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-e3"><span>شوكت أقدر أفعّل الشريحة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-e3" hidden><p class="a">أول ما تهبط طيارتك وتوصل المطار، تقدر تفعّلها وتنربط بالإنترنت فوراً.</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-e4"><span>الباقات بيها مكالمات لو إنترنت بس؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-e4" hidden><p class="a">بكثير من الباقات أكو خدمة اتصال ورسائل مو بس إنترنت، حتى تبقى متواصل مع أهلك.</p></div></li>
+        </ul>
+      </section>
+
+      <section class="grp" id="cat-payments" aria-labelledby="cat-payments-t">
+        <h2 id="cat-payments-t">الدفع والأقساط</h2>
+        <ul class="qa">
+          <li><button class="q" aria-expanded="false" aria-controls="a-p1"><span>ما هي طرق الدفع المتاحة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-p1" hidden><p class="a">دفع مباشر عن طريق البطاقة أو المحفظة في <bdi>SuperQi</bdi>، أو الدفع بالأقساط للموظفين والمتقاعدين اللي رواتبهم على مصرف الرافدين.</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-p2"><span>منو يكدر يقسّط حجزه؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-p2" hidden><p class="a">الموظفين والمتقاعدين اللي رواتبهم على مصرف الرافدين، وعندهم بطاقة كي كارد (<bdi>Qi Card</bdi>) مفعلة بيها خدمة الدفع بالتقسيط. تقسّط المبلغ على 3، 5، أو 10 أشهر بدون فوائد حسب شروط الحملة، وتختار «الأقساط» كطريقة دفع من تخلص الطلب.</p><p class="a"><a href="a-payments.html" class="link"><span>شلون تشتغل الأقساط</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a></p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-p3"><span>كيف تتم عمليات الاسترداد؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-p3" hidden><p class="a">تتم معالجة الاسترداد خلال <bdi dir="ltr">5-10</bdi> أيام عمل وفقاً لسياسة الإلغاء المحددة.</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-p4"><span>هل معلوماتي المالية آمنة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-p4" hidden><p class="a">نعم. نستخدم بروتوكولات تشفير عالية المستوى وبوابات دفع معتمدة.</p></div></li>
+        </ul>
+      </section>
+
+      <section class="grp" id="cat-support" aria-labelledby="cat-support-t">
+        <h2 id="cat-support-t">الدعم</h2>
+        <ul class="qa">
+          <li><button class="q" aria-expanded="false" aria-controls="a-s1"><span>كيف أتواصل مع الدعم؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-s1" hidden><p class="a">فريقنا متاح <span class="todo">✎ <bdi dir="ltr">24/7</bdi></span> عبر واتساب والتطبيق وأيضاً عبر البريد الإلكتروني. اتصل أو راسلنا على <bdi dir="ltr">+964 780 502 2222</bdi>.</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-s2"><span>ماذا أفعل في حالات الطوارئ؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-s2" hidden><p class="a">تواصل فوراً مع خط طوارئ رحّال المتاح <span class="todo">✎ 24 ساعة</span>. اتصل على <bdi dir="ltr">+964 780 502 2222</bdi>.</p></div></li>
+        </ul>
+      </section>
+
+      <!-- Entry requirements for Iraqi passports: information only, the live guides' own answers, each linked to its guide -->
+      <section class="grp" id="cat-travel" aria-labelledby="cat-travel-t">
+        <h2 id="cat-travel-t">السفر للعراقيين</h2>
+        <ul class="qa">
+          <li><button class="q" aria-expanded="false" aria-controls="a-t1"><span>هل تركيا تحتاج فيزا للعراقيين؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-t1" hidden><p class="a">نعم لأغلب الأعمار، بس الأقل من 15 سنة واللي عمرهم 50 وفوق يدخلون بدون فيزا. الباقين يقدمون عن طريق <bdi>VFS Global</bdi> قبل السفر. التفاصيل الكاملة بدليل فيزا تركيا.</p><p class="a"><a href="a-guide.html" class="link"><span>دليل تركيا</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a></p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-t2"><span>هل الإمارات تحتاج فيزا للعراقيين؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-t2" hidden><p class="a">نعم، فيزا مسبقة بس إجراءاتها إلكترونية وسريعة نسبياً (تم التحقق: حزيران 2026): تقدم أونلاين عبر شركات الطيران لما تحجز وياهم، أو الفنادق ومكاتب السفر المعتمدة، بمدد 30 أو 60 يوم. جهز جواز ساري ست أشهر وحجوزاتك، والرد بالعادة بأيام.</p><p class="a"><a href="#" class="link"><span>دليل الإمارات</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a></p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-t3"><span>هل جورجيا تحتاج فيزا للعراقيين؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-t3" hidden><p class="a">نعم، الجواز العراقي يحتاج فيزا، وأكو فيزا إلكترونية أونلاين أسهل لحاملي فيزا/إقامة شنغن أو أمريكا أو بريطانيا أو الخليج (تم التحقق: حزيران 2026). بس سياسة الدخول للعراقيين متغيرة وأكو حالات رفض، فأكّد من القنصلية الرسمية ومكتب سفر معتمد ولا تحجز شي غير قابل للاسترجاع قبل التأكد.</p><p class="a"><a href="#" class="link"><span>دليل جورجيا</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a></p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="a-t4"><span>هل الأردن يحتاج فيزا للعراقيين؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div id="a-t4" hidden><p class="a">نعم، فيزا مسبقة عبر السفارة الأردنية ببغداد أو القنصليات، مع استثناء فيزا الوصول لحاملي بطاقة رجال الأعمال وفئات محددة (تم التحقق: حزيران 2026). الإجراءات تتغير وتتيسر بمواسم العلاج والسياحة، فأكّد من السفارة أو مكتب معتمد قبل الحجز.</p><p class="a"><a href="#" class="link"><span>دليل الأردن</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a></p></div></li>
+        </ul>
+      </section>
+
+      <!-- Search, no results: the categories come back above, plus a reset and the way to ask -->
+      <div class="none" data-none hidden>
+        <p>ما لگينا سؤال بهالكلمة.</p>
+        <div class="acts"><button type="button" class="link" data-reset>امسح البحث</button><a href="#contact-us" class="link">تواصل معنا</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact: the live channels as plain rows (personas cut until Q44 / Q47 is answered) -->
+  <section class="container contact-sec" id="contact-us" aria-labelledby="contact-t">
+    <div class="c-head"><h2 id="contact-t" class="t-h2">تواصل معنا</h2><p class="todo">✎ ساعات الدعم: بانتظار التأكيد (Q12)</p></div>
+    <div class="contact">
+      <a href="#"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#message-circle"/></svg><span><b>اسأل عن أحدث العروض</b><span class="sub">واتساب · <bdi dir="ltr">+964 780 502 2222</bdi></span></span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+      <a href="#"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#message-circle"/></svg><span><b>عندك سؤال عن سفرتك؟</b><span class="sub">واتساب · <bdi dir="ltr">+964 780 502 2222</bdi></span></span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+      <a href="#"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#mail"/></svg><span><b>البريد الإلكتروني</b><span class="sub"><bdi dir="ltr">hello@rahal.net</bdi></span></span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+      <a href="#" data-handoff><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#smartphone"/></svg><span><b>فريق الدعم داخل التطبيق</b><span class="sub">رحّال داخل تطبيق <bdi>SuperQi</bdi></span></span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+    </div>
+    <p class="addr"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#map-pin"/></svg>رحّال للسياحة والسفر، بغداد</p>
+  </section>
+
+  <!-- Compact closing hand-off: the one volt moment, on forest -->
+  <section class="container" style="padding-bottom:var(--section-y)" aria-labelledby="band-t">
+    <div class="band band-c">
+      <div>
+        <h2 id="band-t">كمّل برحّال داخل <bdi>SuperQi</bdi></h2>
+        <p class="steps"><span>يفتح <bdi>SuperQi</bdi></span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تدخل رحّال</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تكمل الحجز</span></p>
+        <div class="acts"><a href="#" class="btn btn-volt btn-lg btn-block" data-cta>افتح رحّال بالتطبيق<svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a><a href="a-app.html" class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+      </div>
+      <div class="qr"><img src="../assets/qr-superqi.svg" alt="رمز QR لفتح رحّال داخل SuperQi"><b>امسح الرمز بكاميرا تلفونك</b>ينفتح التطبيق أو المتجر مباشرة</div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="cols">
+      <div class="brand"><svg style="width:76px;height:33px;color:var(--volt)"><use href="../icons/logo.svg#rahal-logo"/></svg><p>رحّال بوابتك لتجارب سفر استثنائية من العراق إلى العالم</p><div class="badges"><span class="iata"><img src="../../../src/assets/live/brand/iata.svg" alt="IATA" style="width:52px"></span><span>وكيل معتمد من <bdi>IATA</bdi><br><span style="color:var(--on-forest-2)">جزء من منظومة <bdi>SuperQi</bdi></span></span></div></div>
+      <div><h4><a href="a-services.html">خدماتنا</a></h4><ul><li><a href="a-flights.html">حجز تذاكر الطيران</a></li><li><a href="a-hotels.html">حجز فنادق</a></li><li><a href="a-esim.html">رحّال <bdi>eSIM</bdi></a></li><li><a href="a-payments.html">الدفع والأقساط</a></li></ul></div>
+      <div><h4>المساعدة</h4><ul><li><a href="a-help.html">المساعدة</a></li><li><a href="#">متطلبات الدخول</a></li><li><a href="#contact-us">تواصل معنا</a></li><li><a href="#"><bdi dir="ltr">+964 780 502 2222</bdi></a></li></ul></div>
+      <div><h4>الشركة</h4><ul><li><a href="#">من نحن</a></li><li><a href="#">مكتب رحّال</a></li><li><a href="#">الوظائف</a></li><li><a href="#">سياسة الخصوصية</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 رحّال للسياحة والسفر، جميع الحقوق محفوظة. جزء من منظومة <bdi>SuperQi</bdi>.</span><span class="langs"><a href="#">العربية</a><a href="#" lang="en">English</a><a href="#" lang="ckb">کوردی</a></span></div>
+  </div>
+</footer>
+
+<div class="sticky-cta" data-sticky hidden>
+  <p><b>رحّال</b>داخل تطبيق <bdi>SuperQi</bdi></p>
+  <a href="#" class="btn btn-forest">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+</div>
+<script src="../js/a.js"></script>
+<script src="../js/sticky.js"></script>
+<script src="../js/handoff.js"></script>
+<script>
+  // Help board only: one question open at a time · search (question + answer, from 2 letters, with synonyms),
+  // clear and reset · on desktop the sticky category list marks the group in view.
+  {
+    const qs = [...document.querySelectorAll('.qa .q')]
+    const setOpen = (q, open) => {
+      q.setAttribute('aria-expanded', String(open))
+      document.getElementById(q.getAttribute('aria-controls')).hidden = !open
+      q.querySelector('use').setAttribute('href', `../icons/sprite.svg#${open ? 'minus' : 'plus'}`)
+    }
+    for (const q of qs) q.addEventListener('click', () => {
+      const open = q.getAttribute('aria-expanded') !== 'true'
+      for (const x of qs) if (x !== q) setOpen(x, false)
+      setOpen(q, open)
+    })
+
+    // Arabic folding: no diacritics or tatweel, one alef, ta marbuta = ha, ya forms = ya
+    const norm = (s) => s.replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و').toLowerCase()
+    const SYN = [['اقساط', 'تقسيط', 'قسط', 'يقسط'], ['استرجاع', 'استرداد', 'الغاء'], ['فيزا', 'تاشيره', 'فيزه']].map((g) => g.map(norm))
+    const variants = (v) => {
+      const out = new Set([v])
+      for (const g of SYN) for (const w of g) if (v.includes(w)) for (const alt of g) out.add(v.replace(w, alt))
+      return [...out]
+    }
+    const input = document.getElementById('q')
+    const clearBtn = document.querySelector('[data-clear]')
+    const items = [...document.querySelectorAll('.grp .qa > li')]   // question rows only, not the steps inside an answer
+    const groups = [...document.querySelectorAll('.grp')]
+    const cats = document.querySelector('[data-cats]')
+    const none = document.querySelector('[data-none]')
+    const text = new Map(items.map((li) => [li, norm(li.textContent)]))
+    const apply = () => {
+      const v = norm(input.value.trim())
+      const on = v.length >= 2
+      const keys = on ? variants(v) : []
+      let hits = 0
+      for (const li of items) { const m = !on || keys.some((k) => text.get(li).includes(k)); li.hidden = !m; if (m) hits++ }
+      for (const g of groups) g.hidden = on && !g.querySelector('.qa > li:not([hidden])')
+      cats.hidden = on && hits > 0          // with no match, the categories come back
+      none.hidden = !on || hits > 0
+      clearBtn.hidden = !input.value
+    }
+    const reset = () => { input.value = ''; apply(); input.focus() }
+    input.addEventListener('input', apply)
+    clearBtn.addEventListener('click', reset)
+    document.querySelector('[data-reset]').addEventListener('click', reset)
+
+    // Scroll spy (desktop list): the group whose heading has passed under the sticky header
+    const links = new Map([...cats.querySelectorAll('a[href^="#cat-"]')].map((a) => [a.getAttribute('href').slice(1), a]))
+    let raf = 0
+    const spy = () => {
+      raf = 0
+      const shown = groups.filter((g) => !g.hidden)
+      let cur = shown[0]
+      for (const g of shown) if (g.getBoundingClientRect().top <= 140) cur = g
+      for (const [id, a] of links) a.toggleAttribute('aria-current', false)
+      if (cur) links.get(cur.id)?.setAttribute('aria-current', 'true')
+    }
+    addEventListener('scroll', () => { raf ||= requestAnimationFrame(spy) }, { passive: true })
+    spy()
+  }
+</script>
+</body>
+</html>

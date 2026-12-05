@@ -94,7 +94,7 @@
   .sched-sum { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; }
   .sched li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); font-size: 16px; }
   .sched .amt { color: var(--ink-2); }
-  .tl-scale { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-2); }
+  .tl-scale { display: grid; grid-template-columns: 1fr 1fr; font-size: 14px; color: var(--ink-2); }
   .tl { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; border-radius: 14px; overflow: hidden; min-height: 52px; font-size: 16px; font-weight: 600; }
   .tl span { display: flex; align-items: center; justify-content: center; gap: 8px; padding-inline: 8px; text-align: center; }
   .tl .free { background: var(--mint); } .tl .fees { background: var(--forest); color: var(--white); }
@@ -156,7 +156,7 @@
         <div class="p-tabs"><button aria-selected="false"><svg class="i i-sm"><use href="../icons/sprite.svg#plane-takeoff"/></svg>طيران</button><button aria-selected="true"><svg class="i i-sm"><use href="../icons/sprite.svg#bed-double"/></svg>فنادق</button><button aria-selected="false"><svg class="i i-sm"><use href="../icons/sprite.svg#card-sim"/></svg><bdi>eSIM</bdi></button></div>
         <div class="p-body"><div class="p-fields three">
           <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">المدينة</span><span class="val">دبي</span></span></div>
-          <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">الدخول – الخروج</span><span class="val">12 – 15 كانون الأول · 3 ليالي</span></span></div>
+          <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">التواريخ</span><span class="val">12 – 15 كانون الأول · 3 ليالي</span></span></div>
           <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#users"/></svg><span><span class="lbl">النزلاء</span><span class="val">نزيلان، غرفة واحدة</span></span></div>
         </div></div>
         <div class="p-act" style="margin-top:14px"><a class="btn btn-forest btn-lg btn-block">كمّل حجزك بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a><p class="price-note"><svg class="i i-sm"><use href="../icons/sprite.svg#info"/></svg>الأسعار المحدثة داخل التطبيق</p></div>

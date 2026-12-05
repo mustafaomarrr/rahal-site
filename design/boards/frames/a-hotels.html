@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · صور هادئة — حجز فنادق (v3.2) — Rahal.net</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/a.css">
+<style>
+  /* Hotels, Direction A v3.2 (fix round). Sections: hero + planner (hotels tab), how booking works, a quiet row of
+     hotel chains, destinations, details Iraqi travellers check, cancellation and refunds, payments in short, FAQ,
+     closing band. Cut from V2 (KEEP-OR-CUT): star cards, filter demo, skeleton bars, dashed diagrams, the logo wall.
+     City cards use only places in src/data/places.ts (كربلاء is a ✎ card until it is added).
+     Shared pieces come from a.css. Type: token sizes and line heights only. */
+
+  /* Hero. Phones: the planner first (breadcrumb at the end of the page, photo after the planner). Desktop: home grammar. */
+  .hero-grid { display: grid; }
+  .hero-sheet { padding-top: 16px; }
+  .hero h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); }
+  .hero h1 .nw { white-space: nowrap; }
+  .hero .sub { margin-top: 6px; font-size: var(--fs-lead); line-height: var(--lh-lead); }
+  .hero .planner { margin-top: 20px; scroll-margin-top: 16px; }
+  .trust { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .trust img { height: 20px; width: auto; flex: none; }
+  .hero-photo { order: 2; margin: 28px var(--margin) 0; aspect-ratio: 16 / 9; }
+  .crumbs-top { display: none; }
+  .crumbs-end { padding-bottom: 8px; }
+
+  /* Planner: the field a city card fills gets focus and a short mint flash */
+  .pfield:focus { outline: 2px solid var(--forest); outline-offset: 2px; }
+  .pfield.is-set { animation: set-flash calc(var(--dur-base) * 2) var(--ease-out); }
+  @keyframes set-flash { 0%, 45% { background: var(--mint-600); } 100% { background: var(--white); } }
+
+  .blk { padding-bottom: var(--section-y); }
+  .lead-2 { max-width: 60ch; }
+
+  /* How booking works: 3 steps on mint stages, the real hotel search first */
+  .steps { display: grid; gap: 40px; counter-reset: st; }
+  .step { display: grid; align-content: start; min-width: 0; }
+  .stage { display: flex; justify-content: center; min-width: 0; padding-top: 20px; overflow: hidden; border-radius: var(--r-media); background: var(--mint); }
+  .stage .crop { --sx: 60; --sy: 360; --sw: 780; --sh: 495; --dw: 300; border-radius: 16px 16px 0 0; }
+  .stage .scr { width: min(300px, 100%); aspect-ratio: 780 / 495; border-radius: 16px 16px 0 0; font-size: var(--fs-small); line-height: var(--lh-small); align-content: center; }
+  .stage .scr strong { font-size: var(--fs-small); }
+  .step h3 { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+  .step h3::before { counter-increment: st; content: counter(st); flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--mint); font-size: var(--fs-small); line-height: 1; font-weight: 700; }
+  .step p { margin-top: 6px; max-width: 60ch; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
+
+  /* Hotel chains: their own quiet row, one height for every mark */
+  .chains { padding-bottom: var(--section-y); }
+  .chains .partners { margin-top: 0; padding-top: 20px; border-top: 1px solid var(--line); }
+  .chains .partners h2 { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; color: var(--ink-2); }
+  .logos.marks { grid-template-columns: repeat(4, 1fr); gap: 4px 16px; }
+  .logos.marks li { height: 52px; }
+  .logos.marks img { width: 100%; max-width: 104px; height: 36px; }
+
+  /* Destinations: one card style (4:3) for Iraqi and foreign cities; one tap puts the city in «المدينة» */
+  .group + .group { margin-top: 32px; }
+  .group h3.g { margin-bottom: 12px; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+  .rrow { display: grid; grid-auto-flow: column; grid-auto-columns: 44%; gap: 12px; margin-inline: calc(-1 * var(--margin)); padding-inline: var(--margin); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margin); scrollbar-width: none; }
+  .rrow::-webkit-scrollbar { display: none; }
+  .rrow > li { scroll-snap-align: start; min-width: 0; }
+  .card { display: block; }
+  .card .photo { aspect-ratio: 4 / 3; border-radius: 18px; }
+  .card h4 { margin: 10px 0 0; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; }
+  .card p { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .card .gap { display: grid; place-items: center; align-content: center; gap: 2px; padding: 12px; text-align: center; color: var(--placeholder-ink); font-size: var(--fs-small); line-height: var(--lh-small); }
+  .card .gap b { font-weight: 600; }
+
+  /* Details Iraqi travellers check: one photo, a plain list (not tappable), then home's contact row */
+  .iq-photo { aspect-ratio: 4 / 3; }
+  .iq-txt { margin-top: 24px; }
+  .iq-list { margin-top: 16px; display: grid; gap: 10px; }
+  .iq-list li { display: flex; align-items: flex-start; gap: 12px; font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: 500; }
+  .iq-list .i { margin-top: 4px; color: var(--forest-700); }
+  .iq .contact { margin-top: 24px; }
+
+  /* Cancellation and refunds: the hotels' own fees, then the in-app request */
+  .chg-lead { margin-top: 10px; max-width: 34ch; font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: 500; }
+  .chg-how { margin-top: 24px; }
+  .path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+  .path li { display: inline-flex; align-items: center; gap: 12px; }
+  .path .ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--mint); }
+  .path .i { color: var(--forest-700); }
+  .chg-how p { margin-top: 12px; max-width: 52ch; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
+  .chg-how p.todo { margin-top: 6px; font-size: var(--fs-small); line-height: var(--lh-small); color: #7a5f00; }
+
+  /* Payments in short: the home panel, plus the live family line as on the payments page */
+  .opts .family { margin-top: 6px; color: var(--ink); font-weight: 600; }
+  .opts li > div { max-width: 60ch; }
+
+  /* FAQ: answers first, contact last (home's divided row) */
+  .qa .q { width: 100%; text-align: start; }
+  .qa .a { max-width: 60ch; }
+  .qa .a .link { color: var(--ink); }
+  .faq-grid h2 { margin-bottom: 16px; }
+  .faq-gap { padding-block: 14px; max-width: 60ch; font-size: var(--fs-small); line-height: var(--lh-small); }
+  .faq-grid .contact { margin-top: 0; }
+  .faq-grid .contact a { border-top: 1px solid var(--line); }
+
+  @media (min-width: 640px) {
+    .steps { grid-template-columns: 1fr 1fr; gap: 40px 24px; }
+    .rrow { grid-auto-columns: 30%; }
+  }
+  @media (min-width: 1024px) {
+    .hero { padding-top: 8px; padding-bottom: 8px; }
+    .hero-grid { max-width: calc(var(--content) + 2 * var(--margin)); margin-inline: auto; padding-inline: var(--margin); }
+    .hero-sheet { display: contents; }
+    .crumbs-top { display: flex; order: 0; }
+    .crumbs-end { display: none; }
+    .hero h1 { order: 1; margin-top: 4px; }
+    .hero .sub { order: 2; margin-top: 4px; }
+    .hero-photo { order: 3; aspect-ratio: auto; height: 320px; margin: 28px 0 0; border-radius: 28px; }
+    .hero .planner { order: 4; position: relative; margin: -96px 40px 0; scroll-margin-top: 96px; }
+    .hero .trust { order: 5; margin: 16px 40px 0; }
+    .p-top { display: flex; align-items: end; justify-content: space-between; gap: 32px; }
+
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .stage .crop { --dw: 320; }
+    .stage .scr { width: min(320px, 100%); }
+    .step h3 { margin-top: 20px; }
+
+    .chains .partners { padding-top: 32px; }
+    .logos.marks { grid-template-columns: repeat(8, 1fr); gap: 24px; }
+    .logos.marks img { max-width: 112px; height: 40px; }
+
+    .group + .group { margin-top: 56px; }
+    .group h3.g { margin-bottom: 16px; }
+    .rrow { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); gap: 36px 24px; margin: 0; padding: 0; overflow: visible; }
+    .card h4 { margin-top: 14px; }
+
+    .iq { display: grid; grid-template-columns: 6fr 5fr; gap: 72px; align-items: center; }
+    .iq-photo { order: 2; aspect-ratio: auto; height: 100%; min-height: 460px; border-radius: 28px; }
+    .iq-txt { margin-top: 0; }
+
+    .chg { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
+    .chg-how { margin-top: 0; padding-top: 8px; }
+    .path .ico { width: 48px; height: 48px; }
+
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; grid-template-areas: "h qa" "c qa"; column-gap: 64px; align-items: start; }
+    .faq-grid h2 { grid-area: h; margin-bottom: 0; }
+    .faq-grid .faq-list { grid-area: qa; }
+    .faq-grid .contact { grid-area: c; margin-top: 20px; }
+  }
+</style>
+</head>
+<body>
+<header class="container hdr">
+  <a href="a.html" class="logo-link" aria-label="رحّال، الصفحة الرئيسية"><svg class="logo"><use href="../icons/logo.svg#rahal-logo"/></svg></a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="a-flights.html">طيران</a><a href="a-hotels.html" aria-current="page">فنادق</a><a href="a-esim.html"><bdi>eSIM</bdi></a><a href="a-offers.html">العروض</a><a href="a-guides.html">دليل السفر</a><a href="a-help.html">المساعدة</a>
+  </nav>
+  <div class="tools">
+    <svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="en"><bdi>English</bdi></a><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="ckb">کوردی</a>
+    <a href="#" class="btn btn-outline" data-header-cta>افتح رحّال بالتطبيق</a>
+  </div>
+  <button class="menu" aria-label="فتح القائمة"><svg class="i"><use href="../icons/sprite.svg#menu"/></svg>القائمة</button>
+</header>
+
+<main>
+  <!-- Hero: a factual H1 from the live hotels copy, the home offer line, the home planner on the hotels tab -->
+  <section class="hero">
+    <div class="hero-grid">
+      <figure class="photo hero-photo" data-slot="hotels" data-need="فندق أو غرفة · صورة عريضة"></figure>
+      <div class="hero-sheet container">
+        <nav class="crumbs crumbs-top" aria-label="مسار الصفحة"><a href="a.html">الرئيسية</a><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><a href="a-services.html">خدماتنا</a><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><span aria-current="page">حجز فنادق</span></nav>
+        <h1>حجز فنادق، <span class="nw">من النجف إلى طوكيو</span></h1>
+        <p class="sub">داخل تطبيق <bdi>SuperQi</bdi>، وادفع بالدينار أو بالأقساط.</p>
+
+        <div class="planner" data-planner id="planner">
+          <div class="p-tabs" role="tablist" aria-label="الخدمة">
+            <button role="tab" aria-selected="false" data-tab="flights"><svg class="i i-sm"><use href="../icons/sprite.svg#plane-takeoff"/></svg>طيران</button>
+            <button role="tab" aria-selected="true" data-tab="hotels"><svg class="i i-sm"><use href="../icons/sprite.svg#bed-double"/></svg>فنادق</button>
+            <button role="tab" aria-selected="false" data-tab="esim"><svg class="i i-sm"><use href="../icons/sprite.svg#card-sim"/></svg><bdi>eSIM</bdi></button>
+          </div>
+
+          <div class="p-body" role="tabpanel" data-panel="flights" hidden>
+            <div class="p-top">
+              <div class="trip" data-pick role="radiogroup" aria-label="نوع الرحلة">
+                <button aria-pressed="true"><span class="dot"></span>ذهاب وعودة</button>
+                <button aria-pressed="false"><span class="dot"></span>ذهاب فقط</button>
+              </div>
+              <div>
+                <span class="p-label">من وين</span>
+                <div class="chips-o" data-pick role="group" aria-label="من وين">
+                  <button aria-pressed="true">بغداد <small>BGW</small></button>
+                  <button aria-pressed="false">أربيل <small>EBL</small></button>
+                  <button aria-pressed="false">البصرة <small>BSR</small></button>
+                  <button aria-pressed="false">النجف <small>NJF</small></button>
+                  <button aria-pressed="false">السليمانية <small>ISU</small></button>
+                </div>
+              </div>
+            </div>
+            <div class="p-fields three">
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">لوين</span><span class="val ph">ابحث عن مدينة أو بلد</span></span></div>
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">التواريخ</span><span class="val ph">اختار التاريخ</span></span></div>
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#users"/></svg><span><span class="lbl">المسافرين</span><span class="val">مسافر واحد</span></span></div>
+            </div>
+          </div>
+          <div class="p-body" role="tabpanel" data-panel="hotels">
+            <div class="p-fields three">
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">المدينة</span><span class="val ph">ابحث عن مدينة أو بلد</span></span></div>
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">التواريخ</span><span class="val ph">اختار التاريخ</span></span></div>
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#users"/></svg><span><span class="lbl">النزلاء</span><span class="val">نزيلان، غرفة واحدة</span></span></div>
+            </div>
+          </div>
+          <div class="p-body" role="tabpanel" data-panel="esim" hidden>
+            <div class="p-fields">
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">البلد</span><span class="val ph">ابحث عن مدينة أو بلد</span></span></div>
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">مدة السفرة</span><span class="val">7 أيام</span></span></div>
+            </div>
+            <a href="a-esim.html" class="p-check"><svg class="i i-sm"><use href="../icons/sprite.svg#smartphone"/></svg><span>هل تلفونك يدعم <bdi>eSIM</bdi>؟</span></a>
+          </div>
+
+          <div class="p-act" data-hero-cta style="margin-top:14px">
+            <a href="#" class="btn btn-forest btn-lg btn-block" data-cta>كمّل حجزك بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+            <p class="price-note"><svg class="i i-sm"><use href="../icons/sprite.svg#info"/></svg>الأسعار المحدثة داخل التطبيق</p>
+          </div>
+        </div>
+        <p class="trust"><img src="../../../src/assets/live/brand/iata.svg" alt=""><span>وكيل معتمد من <bdi>IATA</bdi> · جزء من منظومة <bdi>SuperQi</bdi></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How booking works (live): the real hotel search, then labelled frames for the screens we don't have -->
+  <section class="sec container" aria-labelledby="how-t">
+    <div class="sec-top"><div><h2 id="how-t" class="t-h2">كيف يعمل الحجز</h2><p class="lead-2">رحّال يتيح لك تصفّح الخيارات المتاحة، مقارنة الأسعار، ثم الحجز بخطوات واضحة وطرق دفع تناسبك.</p></div></div>
+    <ol class="steps">
+      <li class="step">
+        <div class="stage"><div class="crop"><img src="../../../src/assets/live/app/screen-hotel-search.webp" alt="شاشة البحث عن فندق في تطبيق رحّال: الوجهة، تواريخ السفر، الضيوف والغرف، وزر ابحث عن فندق"></div></div>
+        <h3>ابحث عن فندق</h3>
+        <p>حدّد وجهتك، أدخل تاريخ الوصول والمغادرة، واختر عدد النزلاء.</p>
+      </li>
+      <li class="step">
+        <div class="stage"><div class="ph-frame scr"><strong>سكرين شوت حقيقي من التطبيق</strong>نتائج الفنادق مع الفلاتر</div></div>
+        <h3>قارن واختار</h3>
+        <p>ستظهر لك الفنادق المتاحة مع أسعارها الكاملة، لا رسوم تظهر في آخر الخطوة. يمكنك تصفية النتائج حسب التقييم والسعر والموقع ونوع الإقامة.</p>
+      </li>
+      <li class="step">
+        <div class="stage"><div class="ph-frame scr"><strong>سكرين شوت حقيقي من التطبيق</strong>الدفع وتأكيد الحجز</div></div>
+        <h3>كمّل وادفع</h3>
+        <p>بعد اختيار الفندق المناسب، تُكمل بياناتك وتدفع بالطريقة التي تريحك.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Hotel chains (live partner logos): one quiet row -->
+  <div class="container chains">
+    <div class="partners">
+      <h2>شبكة واسعة من الشركاء</h2>
+      <ul class="logos marks" aria-label="سلاسل فنادق">
+        <li><img src="../../../src/assets/live/partners/hotels/rotana.webp" alt="روتانا"></li>
+        <li><img src="../../../src/assets/live/partners/hotels/marriott.webp" alt="ماريوت"></li>
+        <li><img src="../../../src/assets/live/partners/hotels/hilton.webp" alt="هيلتون"></li>
+        <li><img src="../../../src/assets/live/partners/hotels/accor.webp" alt="أكور"></li>
+        <li><img src="../../../src/assets/live/partners/hotels/ihg.webp" alt="IHG"></li>
+        <li><img src="../../../src/assets/live/partners/hotels/hyatt.webp" alt="حياة"></li>
+        <li><img src="../../../src/assets/live/partners/hotels/radisson.webp" alt="راديسون"></li>
+        <li><img src="../../../src/assets/live/partners/hotels/movenpick.webp" alt="موفنبيك"></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Destinations (live): Iraqi cities first, in the live order, then popular destinations -->
+  <section class="blk container" aria-labelledby="ct-t">
+    <div class="sec-top"><div><h2 id="ct-t" class="t-h2">الوجهات</h2><p class="lead-2">اضغط على مدينة ونحطها بخانة «المدينة».</p></div></div>
+    <div class="group">
+      <h3 class="g">داخل العراق</h3>
+      <ul class="rrow">
+        <li><a class="card" href="#planner" data-plan="بغداد"><figure class="photo" data-slot="city-baghdad" data-need="بغداد"></figure><h4>بغداد</h4></a></li>
+        <li><a class="card" href="#planner" data-plan="أربيل"><figure class="photo" data-slot="city-erbil" data-need="أربيل"></figure><h4>أربيل</h4></a></li>
+        <li><a class="card" href="#planner" data-plan="البصرة"><figure class="photo" data-slot="city-basra" data-need="البصرة"></figure><h4>البصرة</h4></a></li>
+        <li><a class="card" href="#planner" data-plan="النجف"><figure class="photo" data-slot="city-najaf" data-need="النجف"></figure><h4>النجف</h4></a></li>
+        <li><div class="card"><div class="photo gap"><b>✎ كربلاء</b><span>ناقصة من قائمة المدن</span></div><h4>كربلاء</h4></div></li>
+        <li><a class="card" href="#planner" data-plan="السليمانية"><figure class="photo" data-slot="city-sulaymaniyah" data-need="السليمانية"></figure><h4>السليمانية</h4></a></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3 class="g">وجهات مشهورة</h3>
+      <ul class="rrow">
+        <li><a class="card" href="#planner" data-plan="دبي"><figure class="photo" data-slot="guide-uae" data-need="دبي"></figure><h4>دبي</h4><p>الإمارات</p></a></li>
+        <li><a class="card" href="#planner" data-plan="إسطنبول"><figure class="photo" data-slot="guide-turkiye" data-need="إسطنبول"></figure><h4>إسطنبول</h4><p>تركيا</p></a></li>
+        <li><a class="card" href="#planner" data-plan="عمّان"><figure class="photo" data-slot="guide-jordan" data-need="عمّان"></figure><h4>عمّان</h4><p>الأردن</p></a></li>
+        <li><a class="card" href="#planner" data-plan="بيروت"><figure class="photo" data-slot="guide-lebanon" data-need="بيروت"></figure><h4>بيروت</h4><p>لبنان</p></a></li>
+        <li><a class="card" href="#planner" data-plan="القاهرة"><figure class="photo" data-slot="guide-egypt" data-need="القاهرة"></figure><h4>القاهرة</h4><p>مصر</p></a></li>
+        <li><a class="card" href="#planner" data-plan="كوالالمبور"><figure class="photo" data-slot="guide-malaysia" data-need="كوالالمبور"></figure><h4>كوالالمبور</h4><p>ماليزيا</p></a></li>
+        <li><a class="card" href="#planner" data-plan="لندن"><figure class="photo" data-slot="guide-united-kingdom" data-need="لندن"></figure><h4>لندن</h4><p>بريطانيا</p></a></li>
+        <li><a class="card" href="#planner" data-plan="طوكيو"><figure class="photo" data-slot="guide-japan" data-need="طوكيو"></figure><h4>طوكيو</h4><p>اليابان</p></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Details Iraqi travellers check (live sentence as a plain list) -->
+  <section class="blk container iq" aria-labelledby="iq-t">
+    <figure class="photo iq-photo" data-slot="hotels-family" data-need="عائلة عراقية بالفندق · صورة طولية"></figure>
+    <div class="iq-txt">
+      <h2 id="iq-t" class="t-h2">تفاصيل تهمّ المسافر العراقي</h2>
+      <p class="lead-2">بعض الوجهات لها اعتبارات خاصة.</p>
+      <ul class="iq-list">
+        <li><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#briefcase"/></svg><span>قرب الفندق من السفارة، للمقابلات</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#map-pin"/></svg><span>الموقع من الأماكن الدينية</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#users"/></svg><span>أحياء مناسبة للعائلات في إسطنبول ودبي</span></li>
+      </ul>
+      <div class="contact">
+        <a href="#"><svg class="i"><use href="../icons/sprite.svg#message-circle"/></svg><span><b>عندك سؤال عن أي وجهة؟</b><span class="sub">واتساب · <bdi dir="ltr">+964 780 502 2222</bdi></span></span><svg class="i"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cancellation and refunds: the hotels' own fees (live installments article), then the in-app request -->
+  <section class="blk container chg" aria-labelledby="chg-t">
+    <div>
+      <h2 id="chg-t" class="t-h2">الإلغاء والاسترداد</h2>
+      <p class="chg-lead">الفنادق ممكن تطبق غرامات إلغاء خاصة بيها، حسب سياسة الإلغاء مال كل مورد.</p>
+    </div>
+    <div class="chg-how">
+      <ol class="path">
+        <li><span class="ico"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#briefcase"/></svg></span>حجوزاتي</li>
+        <li><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg>طلب إلغاء أو استرجاع</li>
+      </ol>
+      <p>من حجوزاتك في التطبيق، اختر «طلب إلغاء أو استرجاع» وسيتواصل معك فريقنا لإعلامك بالحالة والخيارات المتاحة.</p>
+      <p class="todo">✎ نفس الطلب لحجوزات الفنادق؟ بانتظار التأكيد</p>
+    </div>
+  </section>
+
+  <!-- Payments in short: home's panel, the eligibility line and the live family line -->
+  <section class="blk container" aria-labelledby="pay-t">
+    <div class="pay-panel">
+      <div>
+        <h2 id="pay-t" class="t-h2">ادفع بالدينار، أو قسّطها</h2>
+        <a href="a-payments.html" class="link">شلون تشتغل الأقساط<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+      </div>
+      <ul class="opts">
+        <li><svg class="i"><use href="../icons/sprite.svg#wallet"/></svg><div><h3>الدفع المباشر بالدينار</h3><p>من داخل <bdi>SuperQi</bdi>، بالمحفظة أو البطاقة.</p></div></li>
+        <li><svg class="i"><use href="../icons/sprite.svg#calendar-range"/></svg><div><h3>الدفع بالأقساط</h3><p class="terms">أقساط على 3، 5، أو 10 أشهر</p><p>للموظفين والمتقاعدين اللي رواتبهم على مصرف الرافدين. بدون فوائد حسب شروط الحملة.</p><p class="family">موظف واحد بالبيت يكفي لسفر العائلة كلها!</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ: the live booking and payment answers that apply to hotels, one open; the hotel-specific set is missing -->
+  <section class="blk container" aria-labelledby="faq-t">
+    <div class="faq-grid">
+      <h2 id="faq-t" class="t-h2">أسئلة عن الحجز والدفع</h2>
+      <div class="faq-list">
+        <ul class="qa" data-faq>
+          <li><button class="q" aria-expanded="true" aria-controls="fa1"><span>هل يمكنني تعديل حجزي؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#minus"/></svg></button><div class="a" id="fa1"><p>نعم، وفقاً لسياسة الفندق. التفاصيل متاحة مع كل حجز قبل الدفع.</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="fa2"><span>كيف تتم عمليات الاسترداد؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div class="a" id="fa2" hidden><p>تتم معالجة الاسترداد في مدة من 5 إلى 10 أيام عمل وفقاً لسياسة الإلغاء المحددة.</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="fa3"><span>هل معلوماتي المالية آمنة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div class="a" id="fa3" hidden><p>نعم. نستخدم بروتوكولات تشفير عالية المستوى وبوابات دفع معتمدة.</p></div></li>
+          <li><button class="q" aria-expanded="false" aria-controls="fa4"><span>ما هي المستندات المطلوبة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div class="a" id="fa4" hidden><p>تختلف حسب الوجهة. فريق رحّال يرشدك بشأن المستندات الضرورية.</p><a href="a-guides.html" class="link">دليل السفر<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a></div></li>
+        </ul>
+        <p class="faq-gap todo">✎ أسئلة خاصة بالفنادق (الدخول والخروج، شنو يشمل السعر): بانتظار الفريق</p>
+      </div>
+      <div class="contact">
+        <a href="#"><svg class="i"><use href="../icons/sprite.svg#message-circle"/></svg><span><b>عندك سؤال عن سفرتك؟</b><span class="sub">واتساب · <bdi dir="ltr">+964 780 502 2222</bdi></span></span><svg class="i"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- App band: the closing hand-off, the one volt moment -->
+  <section class="container" style="padding-bottom:var(--section-y)" aria-labelledby="band-t">
+    <div class="band">
+      <div>
+        <h2 id="band-t">كمّل برحّال داخل <bdi>SuperQi</bdi></h2>
+        <p class="steps"><span>يفتح <bdi>SuperQi</bdi></span><svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تدخل رحّال</span><svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تكمل الحجز</span></p>
+        <div class="acts"><a href="#" class="btn btn-volt btn-lg btn-block" data-cta>افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a><a href="a-app.html" class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+      </div>
+      <figure class="app"><div class="crop"><img src="../../../src/assets/live/app/screen-home-page.webp" alt="رحّال داخل SuperQi: طيران، فنادق، eSIM"></div></figure>
+      <div class="qr"><img src="../assets/qr-superqi.svg" alt="رمز QR لفتح رحّال داخل SuperQi"><b>امسح الرمز بكاميرا تلفونك</b>ينفتح التطبيق أو المتجر مباشرة</div>
+    </div>
+  </section>
+
+  <!-- Phones: the breadcrumb at the end of the page, out of the planner's way -->
+  <div class="container crumbs-end"><nav class="crumbs" aria-label="مسار الصفحة"><a href="a.html">الرئيسية</a><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><a href="a-services.html">خدماتنا</a><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><span aria-current="page">حجز فنادق</span></nav></div>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="cols">
+      <div class="brand"><svg style="width:76px;height:33px;color:var(--volt)"><use href="../icons/logo.svg#rahal-logo"/></svg><p>رحّال بوابتك لتجارب سفر استثنائية من العراق إلى العالم</p><div class="badges"><span class="iata"><img src="../../../src/assets/live/brand/iata.svg" alt="IATA" style="width:52px"></span><span>وكيل معتمد من <bdi>IATA</bdi><br><span style="color:var(--on-forest-2)">جزء من منظومة <bdi>SuperQi</bdi></span></span></div></div>
+      <div><h4><a href="a-services.html">خدماتنا</a></h4><ul><li><a href="a-flights.html">حجز تذاكر الطيران</a></li><li><a href="a-hotels.html">حجز فنادق</a></li><li><a href="a-esim.html">رحّال <bdi>eSIM</bdi></a></li><li><a href="a-payments.html">الدفع والأقساط</a></li></ul></div>
+      <div><h4>المساعدة</h4><ul><li><a href="a-help.html">المساعدة</a></li><li><a href="#">متطلبات الدخول</a></li><li><a href="a-help.html#contact-us">تواصل معنا</a></li><li><a href="#"><bdi dir="ltr">+964 780 502 2222</bdi></a></li></ul></div>
+      <div><h4>الشركة</h4><ul><li><a href="#">من نحن</a></li><li><a href="#">مكتب رحّال</a></li><li><a href="#">الوظائف</a></li><li><a href="#">سياسة الخصوصية</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 رحّال للسياحة والسفر، جميع الحقوق محفوظة. جزء من منظومة <bdi>SuperQi</bdi>.</span><span class="langs"><a href="#">العربية</a><a href="#" lang="en">English</a><a href="#" lang="ckb">کوردی</a></span></div>
+  </div>
+</footer>
+
+<div class="sticky-cta" data-sticky hidden>
+  <p><b>رحّال</b>داخل تطبيق <bdi>SuperQi</bdi></p>
+  <a href="#" class="btn btn-forest">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+</div>
+<script src="../js/a.js"></script>
+<script src="../js/sticky.js"></script>
+<script src="../js/handoff.js"></script>
+<script>
+  // Board demo only (page script, not shared).
+  // - FAQ: one answer open at a time.
+  // - City cards [data-plan]: put the city in «المدينة» (hotels tab), move focus to that field with a short mint
+  //   flash, and push a history entry so Back returns to where they were.
+  {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    for (const list of document.querySelectorAll('[data-faq]')) {
+      const qs = [...list.querySelectorAll('.q')]
+      for (const q of qs) q.addEventListener('click', () => {
+        const open = q.getAttribute('aria-expanded') !== 'true'
+        for (const x of qs) {
+          const on = x === q && open
+          x.setAttribute('aria-expanded', String(on))
+          document.getElementById(x.getAttribute('aria-controls')).hidden = !on
+          x.querySelector('use').setAttribute('href', `../icons/sprite.svg#${on ? 'minus' : 'plus'}`)
+        }
+      })
+    }
+
+    const planner = document.querySelector('[data-planner]')
+    const field = planner.querySelector('[data-panel="hotels"] .pfield') // «المدينة»
+    const val = field.querySelector('.val')
+    const trail = []
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    const flash = () => { field.classList.remove('is-set'); void field.offsetWidth; field.classList.add('is-set') }
+    for (const a of document.querySelectorAll('[data-plan]')) a.addEventListener('click', (e) => {
+      e.preventDefault()
+      trail.push({ y: scrollY, el: a })
+      history.pushState({ prefill: trail.length }, '', '#planner')
+      planner.querySelector('[data-tab="hotels"]').click()
+      val.classList.remove('ph')
+      val.textContent = a.dataset.plan
+      field.tabIndex = -1
+      planner.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      field.focus({ preventScroll: true })
+      let shown = false
+      const once = () => { if (!shown) { shown = true; flash() } }
+      if (reduce) once()
+      else { addEventListener('scrollend', once, { once: true }); setTimeout(once, 900) }
+    })
+    addEventListener('popstate', () => {
+      const back = trail.pop()
+      if (!back) return
+      scrollTo({ top: back.y, behavior: 'auto' })
+      back.el.focus({ preventScroll: true })
+    })
+  }
+</script>
+</body>
+</html>

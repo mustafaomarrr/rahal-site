@@ -24,7 +24,7 @@ for (const name of names.split(',')) {
     const file = name.endsWith(".html") ? name : `frames/${name}.html`
     await p.goto(`http://127.0.0.1:4400/design/boards/${file}`, { waitUntil: 'networkidle' })
     await p.evaluate(() => document.fonts.ready)
-    await p.waitForTimeout(300)
+    await p.waitForTimeout(600) // let the sticky bar finish sliding
     const info = await p.evaluate(() => ({
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       height: document.documentElement.scrollHeight,
@@ -32,9 +32,13 @@ for (const name of names.split(',')) {
       graphik: document.fonts.check('16px "Graphik Arabic"'),
     }))
     const base = `${out}/${name.replace(/[\/.]+/g, '-').replace(/-html$/, '')}-${w}`
+    // The phone sticky bar is fixed: a full-page picture would draw it mid-page, so it is left out there.
+    // The -fold and -scrolled shots are real viewports and show it where it sits.
+    const hideBar = await p.addStyleTag({ content: "[data-sticky] { visibility: hidden !important; }" })
     await p.screenshot({ path: `${base}.png`, fullPage: true })
+    await hideBar.evaluate((n) => n.remove())
     await p.screenshot({ path: `${base}-fold.png` })
-    if (touch && !name.endsWith('.html')) { await p.evaluate(() => window.scrollTo(0, 1250)); await p.waitForTimeout(400); await p.screenshot({ path: `${base}-scrolled.png` }); await p.evaluate(() => window.scrollTo(0, 0)) }
+    if (touch && !name.endsWith('.html')) { await p.evaluate(() => window.scrollTo(0, 1250)); await p.waitForTimeout(600); await p.screenshot({ path: `${base}-scrolled.png` }); await p.evaluate(() => window.scrollTo(0, 0)) }
     console.log(`${base}.png  h=${info.height} overflow=${info.overflow} graphik=${info.graphik} broken=${info.broken.length} errors=${errors.length}`)
     for (const s of info.broken) console.log('  ✗ img', s)
     for (const e of errors.slice(0, 5)) console.log('  ⚠', e.slice(0, 160))

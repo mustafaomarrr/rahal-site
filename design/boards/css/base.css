@@ -17,7 +17,7 @@ img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 h1, h2, h3 { text-wrap: balance; }
-p { text-wrap: pretty; }
+p, li, dd { text-wrap: pretty; }
 bdi.lat, .lat { unicode-bidi: isolate; }
 
 .container { width: 100%; max-width: calc(var(--content) + 2 * var(--margin)); margin-inline: auto; padding-inline: var(--margin); }
@@ -42,9 +42,9 @@ bdi.lat, .lat { unicode-bidi: isolate; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 48px; padding-inline: 24px; border-radius: var(--r-pill);
-  font-size: 16px; font-weight: 600; line-height: 1; white-space: nowrap;
+  font-size: var(--fs-ui); font-weight: 600; line-height: 1; white-space: nowrap;
 }
-.btn-lg { min-height: 56px; padding-inline: 28px; font-size: 17px; }
+.btn-lg { min-height: 56px; padding-inline: 28px; font-size: var(--fs-body); }
 .btn-forest { background: var(--forest); color: var(--white); }
 .btn-volt { background: var(--volt); color: var(--forest); }
 .btn-outline { box-shadow: inset 0 0 0 1.5px currentColor; }
@@ -89,13 +89,13 @@ bdi.lat, .lat { unicode-bidi: isolate; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Hand-off: the secondary path for visitors without SuperQi */
-.noapp { display: inline-block; line-height: 48px; min-height: 48px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+.noapp { display: inline-block; line-height: 48px; min-height: 48px; font-size: var(--fs-small); font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
 
 /* Sticky hand-off bar (phones, appears once the hero action scrolls away). Not full width: Baymard #791 */
 .sticky-cta { position: fixed; inset-inline: 0; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--line); }
-.sticky-cta p { font-size: 14px; line-height: 20px; color: var(--ink-2); }
-.sticky-cta p b { display: block; color: var(--ink); font-size: 15px; }
+.sticky-cta p { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+.sticky-cta p b { display: block; color: var(--ink); font-size: var(--fs-body); }
 .sticky-cta .btn { min-height: 52px; }
 .sticky-cta[hidden] { display: none; }
 @media (min-width: 1024px) { .sticky-cta { display: none !important; } }
@@ -106,7 +106,9 @@ bdi.lat, .lat { unicode-bidi: isolate; }
 /* Crop of a real app screenshot (source 900×1868 phone image). Coordinates are in source pixels:
    --sx/--sy = top-left of the crop, --sw/--sh = its size, --dw = displayed width in px.
    Shows one readable moment of the real app, at about 1:1 reading size or larger. */
-.crop { position: relative; overflow: hidden; width: calc(var(--dw) * 1px); height: calc(var(--sh) * var(--dw) / var(--sw) * 1px); flex: none; }
-.crop img { position: absolute; max-width: none; width: calc(900 * var(--dw) / var(--sw) * 1px); left: calc(-1 * var(--sx) * var(--dw) / var(--sw) * 1px); top: calc(-1 * var(--sy) * var(--dw) / var(--sw) * 1px); }
+/* Fluid: --dw is the preferred width; the crop never grows past its box. The height follows the source ratio and the
+   screenshot is placed in percentages, so the same window of the screen shows at any size. */
+.crop { position: relative; overflow: hidden; width: calc(var(--dw) * 1px); max-width: 100%; aspect-ratio: var(--sw) / var(--sh); flex: none; }
+.crop img { position: absolute; max-width: none; width: calc(900 / var(--sw) * 100%); left: calc(-1 * var(--sx) / var(--sw) * 100%); top: calc(-1 * var(--sy) / var(--sh) * 100%); }
 
 [hidden] { display: none !important; }

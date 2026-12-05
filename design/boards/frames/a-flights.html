@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · صور هادئة — حجز تذاكر الطيران (v3.2) — Rahal.net</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/a.css">
+<style>
+  /* Flights, Direction A v3.2 (fix round). Sections: hero + planner, how booking works, popular destinations,
+     Baghdad airport, changes and cancellation, payments in short, FAQ, closing band.
+     Shared pieces (header links, breadcrumbs, planner fields on phones, footer room) come from a.css.
+     Type: token sizes and line heights only. */
+
+  /* Hero. Phones: the planner comes first (the breadcrumb moves to the end of the page and the photo follows the
+     planner), so the main button sits well inside the first screen. Desktop: the home grammar. */
+  .hero-grid { display: grid; }
+  .hero-sheet { padding-top: 16px; }
+  .hero h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); }
+  .hero h1 .nw { white-space: nowrap; }
+  .hero .sub { margin-top: 6px; font-size: var(--fs-lead); line-height: var(--lh-lead); }
+  .hero .planner { margin-top: 20px; scroll-margin-top: 16px; }
+  .trust { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .trust img { height: 20px; width: auto; flex: none; }
+  .hero-photo { order: 2; margin: 28px var(--margin) 0; aspect-ratio: 16 / 9; }
+  .crumbs-top { display: none; }
+  .crumbs-end { padding-bottom: 8px; }
+
+  /* Planner: the field a shortcut fills gets focus and a short mint flash */
+  .pfield:focus { outline: 2px solid var(--forest); outline-offset: 2px; }
+  .pfield.is-set { animation: set-flash calc(var(--dur-base) * 2) var(--ease-out); }
+  @keyframes set-flash { 0%, 45% { background: var(--mint-600); } 100% { background: var(--white); } }
+
+  .blk { padding-bottom: var(--section-y); }
+  .lead-2 { max-width: 60ch; }
+
+  /* How booking works: 3 steps on mint stages, the real search screen first */
+  .steps { display: grid; gap: 40px; counter-reset: st; }
+  .step { display: grid; align-content: start; min-width: 0; }
+  .stage { display: flex; justify-content: center; min-width: 0; padding-top: 20px; overflow: hidden; border-radius: var(--r-media); background: var(--mint); }
+  .stage .crop { --sx: 60; --sy: 360; --sw: 780; --sh: 705; --dw: 300; border-radius: 16px 16px 0 0; }
+  .stage .scr { width: min(300px, 100%); height: 148px; border-radius: 16px 16px 0 0; font-size: var(--fs-small); line-height: var(--lh-small); align-content: center; }
+  .stage .scr strong { font-size: var(--fs-small); }
+  .step h3 { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+  .step h3::before { counter-increment: st; content: counter(st); flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--mint); font-size: var(--fs-small); line-height: 1; font-weight: 700; }
+  .step p { margin-top: 6px; max-width: 60ch; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
+  .ask { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: var(--fs-body); line-height: var(--lh-body); }
+
+  /* Popular destinations: one tap each fills «لوين»; a swipe row on phones, a grid on desktop */
+  .rrow { display: grid; grid-auto-flow: column; grid-auto-columns: 44%; gap: 12px; margin-inline: calc(-1 * var(--margin)); padding-inline: var(--margin); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margin); scrollbar-width: none; }
+  .rrow::-webkit-scrollbar { display: none; }
+  .rrow > li { scroll-snap-align: start; min-width: 0; }
+  .card { display: block; }
+  .card .photo { aspect-ratio: 4 / 3; border-radius: 18px; }
+  .card h3 { margin-top: 10px; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; }
+  .card p { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  /* The six airlines the live page names, as one quiet line of names (the only logo files are disc app icons) */
+  .airlines ul { margin-top: 6px; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .airlines li { display: inline; }
+  .airlines li:not(:last-child)::after { content: "، "; }
+
+  /* Baghdad airport: the kept departures table. Each departure row is one tap that fills «لوين». */
+  .dep { max-width: none; }
+  .dep-row { grid-template-columns: 56px minmax(0, 1fr) 20px; padding-block: 10px; }
+  .dep-row .where { display: grid; min-width: 0; }
+  .dep-row b { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .dep-row .sub, .dep-row .st { font-size: var(--fs-small); line-height: var(--lh-small); }
+  .dep-row .st:empty { display: none; }
+  .dep-row bdi { white-space: nowrap; }
+  .dep-row .go { color: var(--forest-700); }
+  a.dep-row { min-height: 72px; }
+  a.dep-row:hover { background: var(--mint); }
+  a.dep-row:focus-visible { outline: 2px solid var(--forest); outline-offset: -2px; }
+  .dep-day { padding: 6px 18px; background: var(--mint); border-bottom: 1px solid var(--line); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; }
+  [data-dep-panel] > :last-child { border-bottom: 0; }
+
+  /* Changes and cancellation: the airline caveat, then the real in-app path */
+  .chg-lead { margin-top: 10px; max-width: 34ch; font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: 500; }
+  .chg-how { margin-top: 24px; }
+  .path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+  .path li { display: inline-flex; align-items: center; gap: 12px; }
+  .path .ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--mint); }
+  .path .i { color: var(--forest-700); }
+  .chg-how p { margin-top: 12px; max-width: 52ch; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
+
+  /* Payments in short: the home panel, plus the live family line as on the payments page */
+  .opts .family { margin-top: 6px; color: var(--ink); font-weight: 600; }
+  .opts li > div { max-width: 60ch; }
+
+  /* FAQ: answers first, contact last (home's divided row) */
+  .qa .q { width: 100%; text-align: start; }
+  .qa .a { max-width: 60ch; }
+  .qa .a .link { color: var(--ink); }
+  .qa .a .todo { display: block; margin-top: 4px; font-size: var(--fs-small); line-height: var(--lh-small); }
+  .faq-grid h2 { margin-bottom: 16px; }
+  .faq-grid .contact { margin-top: 0; }
+  .faq-grid .contact a { border-top: 0; } /* phones: the list's last divider already sits above it */
+
+  @media (min-width: 640px) {
+    .steps { grid-template-columns: 1fr 1fr; gap: 40px 24px; }
+    .stage .scr { height: auto; aspect-ratio: 780 / 705; }
+    .rrow { grid-auto-columns: 30%; }
+  }
+  @media (min-width: 1024px) {
+    .hero { padding-top: 8px; padding-bottom: 8px; }
+    .hero-grid { max-width: calc(var(--content) + 2 * var(--margin)); margin-inline: auto; padding-inline: var(--margin); }
+    .hero-sheet { display: contents; }
+    .crumbs-top { display: flex; order: 0; }
+    .crumbs-end { display: none; }
+    .hero h1 { order: 1; margin-top: 4px; }
+    .hero .sub { order: 2; margin-top: 4px; }
+    .hero-photo { order: 3; aspect-ratio: auto; height: 320px; margin: 28px 0 0; border-radius: 28px; }
+    .hero .planner { order: 4; position: relative; margin: -96px 40px 0; scroll-margin-top: 96px; }
+    .hero .trust { order: 5; margin: 16px 40px 0; }
+    .p-top { display: flex; align-items: end; justify-content: space-between; gap: 32px; }
+
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .stage .crop { --dw: 320; }
+    .stage .scr { width: min(320px, 100%); }
+    .step h3 { margin-top: 20px; }
+    .ask { margin-top: 36px; }
+
+    .rrow { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); gap: 36px 24px; margin: 0; padding: 0; overflow: visible; }
+    .card h3 { margin-top: 14px; }
+    .airlines ul { margin-top: 0; }
+
+    .dep-row { grid-template-columns: 96px minmax(160px, 0.7fr) minmax(0, 1.3fr) 160px 20px; gap: 16px; padding-inline: 24px; }
+    .dep-row .where { display: contents; }
+    .dep-row .st:empty { display: block; }
+    .dep-row .sub, .dep-row .st { font-size: var(--fs-body); line-height: var(--lh-body); }
+    .dep-day { padding-inline: 24px; }
+
+    .chg { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
+    .chg-how { margin-top: 0; padding-top: 8px; }
+    .path .ico { width: 48px; height: 48px; }
+
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; grid-template-areas: "h qa" "c qa"; column-gap: 64px; align-items: start; }
+    .faq-grid h2 { grid-area: h; margin-bottom: 0; }
+    .faq-grid .qa { grid-area: qa; }
+    .faq-grid .contact { grid-area: c; margin-top: 20px; }
+    .faq-grid .contact a { border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header class="container hdr">
+  <a href="a.html" class="logo-link" aria-label="رحّال، الصفحة الرئيسية"><svg class="logo"><use href="../icons/logo.svg#rahal-logo"/></svg></a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="a-flights.html" aria-current="page">طيران</a><a href="a-hotels.html">فنادق</a><a href="a-esim.html"><bdi>eSIM</bdi></a><a href="a-offers.html">العروض</a><a href="a-guides.html">دليل السفر</a><a href="a-help.html">المساعدة</a>
+  </nav>
+  <div class="tools">
+    <svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="en"><bdi>English</bdi></a><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="ckb">کوردی</a>
+    <a href="#" class="btn btn-outline" data-header-cta>افتح رحّال بالتطبيق</a>
+  </div>
+  <button class="menu" aria-label="فتح القائمة"><svg class="i"><use href="../icons/sprite.svg#menu"/></svg>القائمة</button>
+</header>
+
+<main>
+  <!-- Hero: the live H1, the offer line, the home planner on the flights tab, one trust line -->
+  <section class="hero">
+    <div class="hero-grid">
+      <figure class="photo hero-photo" data-slot="flights" data-need="طيارة أو مطار · صورة عريضة"></figure>
+      <div class="hero-sheet container">
+        <nav class="crumbs crumbs-top" aria-label="مسار الصفحة"><a href="a.html">الرئيسية</a><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><a href="a-services.html">خدماتنا</a><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><span aria-current="page">حجز تذاكر الطيران</span></nav>
+        <h1>تذكرة طيران <span class="nw">بجواز عراقي،</span> من البحث حتى الوصول</h1>
+        <p class="sub">احجزها داخل <bdi>SuperQi</bdi>، وادفع بالدينار أو بالأقساط.</p>
+
+        <div class="planner" data-planner id="planner">
+          <div class="p-tabs" role="tablist" aria-label="الخدمة">
+            <button role="tab" aria-selected="true" data-tab="flights"><svg class="i i-sm"><use href="../icons/sprite.svg#plane-takeoff"/></svg>طيران</button>
+            <button role="tab" aria-selected="false" data-tab="hotels"><svg class="i i-sm"><use href="../icons/sprite.svg#bed-double"/></svg>فنادق</button>
+            <button role="tab" aria-selected="false" data-tab="esim"><svg class="i i-sm"><use href="../icons/sprite.svg#card-sim"/></svg><bdi>eSIM</bdi></button>
+          </div>
+
+          <div class="p-body" role="tabpanel" data-panel="flights">
+            <div class="p-top">
+              <div class="trip" data-pick role="radiogroup" aria-label="نوع الرحلة">
+                <button aria-pressed="true"><span class="dot"></span>ذهاب وعودة</button>
+                <button aria-pressed="false"><span class="dot"></span>ذهاب فقط</button>
+              </div>
+              <div>
+                <span class="p-label">من وين</span>
+                <div class="chips-o" data-pick role="group" aria-label="من وين">
+                  <button aria-pressed="true">بغداد <small>BGW</small></button>
+                  <button aria-pressed="false">أربيل <small>EBL</small></button>
+                  <button aria-pressed="false">البصرة <small>BSR</small></button>
+                  <button aria-pressed="false">النجف <small>NJF</small></button>
+                  <button aria-pressed="false">السليمانية <small>ISU</small></button>
+                </div>
+              </div>
+            </div>
+            <div class="p-fields three">
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">لوين</span><span class="val ph">ابحث عن مدينة أو بلد</span></span></div>
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">التواريخ</span><span class="val ph">اختار التاريخ</span></span></div>
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#users"/></svg><span><span class="lbl">المسافرين</span><span class="val">مسافر واحد</span></span></div>
+            </div>
+          </div>
+          <div class="p-body" role="tabpanel" data-panel="hotels" hidden>
+            <div class="p-fields three">
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">المدينة</span><span class="val ph">ابحث عن مدينة أو بلد</span></span></div>
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">التواريخ</span><span class="val ph">اختار التاريخ</span></span></div>
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#users"/></svg><span><span class="lbl">النزلاء</span><span class="val">نزيلان، غرفة واحدة</span></span></div>
+            </div>
+          </div>
+          <div class="p-body" role="tabpanel" data-panel="esim" hidden>
+            <div class="p-fields">
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">البلد</span><span class="val ph">ابحث عن مدينة أو بلد</span></span></div>
+              <div class="pfield"><svg class="i"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">مدة السفرة</span><span class="val">7 أيام</span></span></div>
+            </div>
+            <a href="a-esim.html" class="p-check"><svg class="i i-sm"><use href="../icons/sprite.svg#smartphone"/></svg><span>هل تلفونك يدعم <bdi>eSIM</bdi>؟</span></a>
+          </div>
+
+          <div class="p-act" data-hero-cta style="margin-top:14px">
+            <a href="#" class="btn btn-forest btn-lg btn-block" data-cta>كمّل حجزك بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+            <p class="price-note"><svg class="i i-sm"><use href="../icons/sprite.svg#info"/></svg>الأسعار المحدثة داخل التطبيق</p>
+          </div>
+        </div>
+        <p class="trust"><img src="../../../src/assets/live/brand/iata.svg" alt=""><span>وكيل معتمد من <bdi>IATA</bdi> · جزء من منظومة <bdi>SuperQi</bdi></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How booking works: the real search screen, then labelled frames for the screens we don't have -->
+  <section class="sec container" aria-labelledby="how-t">
+    <div class="sec-top"><div><h2 id="how-t" class="t-h2">كيف يعمل الحجز</h2><p class="lead-2">حجز رحلتك عبر رحّال لا يحتاج خبرة سابقة ولا وقتًا طويلًا.</p></div></div>
+    <ol class="steps">
+      <li class="step">
+        <div class="stage"><div class="crop"><img src="../../../src/assets/live/app/screen-flight-search.webp" alt="شاشة البحث عن رحلة في تطبيق رحّال: من بغداد، إلى، تاريخ المغادرة، المسافرون، وزر البحث عن رحلة"></div></div>
+        <h3>اختار رحلتك</h3>
+        <p>حدّد مدينة الانطلاق، الوجهة، التاريخ، وعدد المسافرين. ستظهر لك الخيارات المتاحة من شركات طيران متعددة، مع أسعار واضحة لا تفاجئك في آخر الخطوة.</p>
+      </li>
+      <li class="step">
+        <div class="stage"><div class="ph-frame scr"><strong>سكرين شوت حقيقي من التطبيق</strong>الدفع بالدينار أو بالأقساط</div></div>
+        <h3>كمّل وادفع</h3>
+        <p>بعد اختيار الرحلة المناسبة، تُكمل بياناتك وتدفع بالطريقة التي تريحك.</p>
+      </li>
+      <li class="step">
+        <div class="stage"><div class="ph-frame scr"><strong>سكرين شوت حقيقي من التطبيق</strong>التذكرة ضمن حجوزاتي</div></div>
+        <h3>توصلك التذكرة</h3>
+        <p>تصلك التذكرة، وتلقاها ضمن حجوزاتك بالتطبيق.</p>
+      </li>
+    </ol>
+    <p class="ask"><span>إن كان لديك سؤال في أي خطوة، فريقنا موجود.</span><a href="#" class="link">اسأل على واتساب<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a></p>
+  </section>
+
+  <!-- Popular destinations (places.ts «popular»): one tap puts the city in «لوين» and keeps the chosen origin -->
+  <section class="blk container" aria-labelledby="rt-t">
+    <div class="sec-top"><div><h2 id="rt-t" class="t-h2">وجهات مشهورة</h2><p class="lead-2">اضغط على وجهة ونحطها بخانة «لوين».</p></div></div>
+    <ul class="rrow">
+      <li><a class="card" href="#planner" data-plan="إسطنبول" data-iata="IST"><figure class="photo" data-slot="guide-turkiye" data-need="إسطنبول"></figure><h3>إسطنبول</h3><p>تركيا</p></a></li>
+      <li><a class="card" href="#planner" data-plan="دبي" data-iata="DXB"><figure class="photo" data-slot="guide-uae" data-need="دبي"></figure><h3>دبي</h3><p>الإمارات</p></a></li>
+      <li><a class="card" href="#planner" data-plan="عمّان" data-iata="AMM"><figure class="photo" data-slot="guide-jordan" data-need="عمّان"></figure><h3>عمّان</h3><p>الأردن</p></a></li>
+      <li><a class="card" href="#planner" data-plan="بيروت" data-iata="BEY"><figure class="photo" data-slot="guide-lebanon" data-need="بيروت"></figure><h3>بيروت</h3><p>لبنان</p></a></li>
+      <li><a class="card" href="#planner" data-plan="القاهرة" data-iata="CAI"><figure class="photo" data-slot="guide-egypt" data-need="القاهرة"></figure><h3>القاهرة</h3><p>مصر</p></a></li>
+      <li><a class="card" href="#planner" data-plan="الدوحة" data-iata="DOH"><figure class="photo" data-slot="guide-qatar" data-need="الدوحة"></figure><h3>الدوحة</h3><p>قطر</p></a></li>
+      <li><a class="card" href="#planner" data-plan="باكو" data-iata="GYD"><figure class="photo" data-slot="guide-azerbaijan" data-need="باكو"></figure><h3>باكو</h3><p>أذربيجان</p></a></li>
+      <li><a class="card" href="#planner" data-plan="كوالالمبور" data-iata="KUL"><figure class="photo" data-slot="guide-malaysia" data-need="كوالالمبور"></figure><h3>كوالالمبور</h3><p>ماليزيا</p></a></li>
+    </ul>
+    <div class="partners airlines">
+      <h3>شبكة شركات الطيران</h3>
+      <ul aria-label="شبكة شركات الطيران">
+        <li>الخطوط الجوية العراقية</li><li>الخطوط الجوية التركية</li><li>طيران الإمارات</li><li>فلاي أربيل</li><li>الخطوط الجوية القطرية</li><li>فلاي دبي</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Baghdad airport: a labelled sample (snapshot of Friday 4 Dec); a departure row fills «لوين» -->
+  <section class="blk container" aria-labelledby="dep-t">
+    <div class="sec-top"><div><h2 id="dep-t" class="t-h2">مطار بغداد الدولي</h2><p class="lead-2">بيانات توضيحية من رحلات مطار بغداد. اضغط على رحلة ونحط وجهتها بخانة «لوين».</p></div></div>
+    <div class="dep" data-dep>
+      <div class="dep-tabs" role="tablist" aria-label="رحلات مطار بغداد">
+        <button role="tab" id="dt-out" aria-controls="dp-out" aria-selected="true" data-dep-tab="out">المغادرون</button>
+        <button role="tab" id="dt-in" aria-controls="dp-in" aria-selected="false" data-dep-tab="in">القادمون</button>
+      </div>
+      <div role="tabpanel" id="dp-out" aria-labelledby="dt-out" data-dep-panel="out">
+        <a class="dep-row" href="#planner" data-plan="دبي" data-iata="DXB"><time>19:00</time><span class="where"><b>دبي</b><span class="sub">فلاي دبي · <bdi dir="ltr">FZ 212</bdi></span><span class="st">في الموعد</span></span><svg class="i i-sm go" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+        <a class="dep-row" href="#planner" data-plan="بيروت" data-iata="BEY"><time>19:25</time><span class="where"><b>بيروت</b><span class="sub">طيران الشرق الأوسط · <bdi dir="ltr">ME 323</bdi></span><span class="st"></span></span><svg class="i i-sm go" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+        <a class="dep-row" href="#planner" data-plan="عمّان" data-iata="AMM"><time>20:20</time><span class="where"><b>عمّان</b><span class="sub">الملكية الأردنية · <bdi dir="ltr">RJ 815</bdi></span><span class="st"></span></span><svg class="i i-sm go" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+        <a class="dep-row" href="#planner" data-plan="الدوحة" data-iata="DOH"><time>22:25</time><span class="where"><b>الدوحة</b><span class="sub">الخطوط الجوية القطرية · <bdi dir="ltr">QR 443</bdi></span><span class="st">في الموعد</span></span><svg class="i i-sm go" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+        <p class="dep-day">السبت 5 كانون الأول</p>
+        <a class="dep-row" href="#planner" data-plan="إسطنبول" data-iata="IST"><time>02:50</time><span class="where"><b>إسطنبول</b><span class="sub">الخطوط الجوية التركية · <bdi dir="ltr">TK 303</bdi></span><span class="st">في الموعد</span></span><svg class="i i-sm go" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+        <a class="dep-row" href="#planner" data-plan="إسطنبول" data-iata="SAW"><time>03:55</time><span class="where"><b>إسطنبول</b><span class="sub">بيغاسوس · <bdi dir="ltr">PC 657</bdi></span><span class="st">في الموعد</span></span><svg class="i i-sm go" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+      </div>
+      <div role="tabpanel" id="dp-in" aria-labelledby="dt-in" data-dep-panel="in" hidden>
+        <div class="dep-row"><time>01:15</time><span class="where"><b>من إسطنبول</b><span class="sub">الخطوط الجوية التركية · <bdi dir="ltr">TK 302</bdi></span><span class="st"></span></span></div>
+        <div class="dep-row"><time>02:25</time><span class="where"><b>من إسطنبول</b><span class="sub">بيغاسوس · <bdi dir="ltr">PC 656</bdi></span><span class="st"></span></span></div>
+        <div class="dep-row"><time>03:05</time><span class="where"><b>من عمّان</b><span class="sub">الملكية الأردنية · <bdi dir="ltr">RJ 818</bdi></span><span class="st"></span></span></div>
+        <div class="dep-row"><time>03:15</time><span class="where"><b>من الدوحة</b><span class="sub">الخطوط الجوية القطرية · <bdi dir="ltr">QR 458</bdi></span><span class="st">في الموعد</span></span></div>
+        <div class="dep-row"><time>03:45</time><span class="where"><b>من القاهرة</b><span class="sub">مصر للطيران · <bdi dir="ltr">MS 627</bdi></span><span class="st"></span></span></div>
+        <div class="dep-row"><time>05:05</time><span class="where"><b>من إسطنبول</b><span class="sub">الخطوط الجوية التركية · <bdi dir="ltr">TK 802</bdi></span><span class="st">في الموعد</span></span></div>
+      </div>
+      <div class="dep-foot">آخر تحديث <bdi dir="ltr">18:38</bdi></div>
+    </div>
+  </section>
+
+  <!-- Changes and cancellation: the airline caveat and the real in-app action -->
+  <section class="blk container chg" aria-labelledby="chg-t">
+    <div>
+      <h2 id="chg-t" class="t-h2">التعديل والإلغاء</h2>
+      <p class="chg-lead">طلبات التعديل والإلغاء تتم وفق سياسة شركة الطيران.</p>
+    </div>
+    <div class="chg-how">
+      <ol class="path">
+        <li><span class="ico"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#briefcase"/></svg></span>حجوزاتي</li>
+        <li><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg>طلب إلغاء أو استرجاع</li>
+      </ol>
+      <p>من حجوزاتك في التطبيق، اختر «طلب إلغاء أو استرجاع» وسيتواصل معك فريقنا لإعلامك بالحالة والخيارات المتاحة.</p>
+    </div>
+  </section>
+
+  <!-- Payments in short: home's panel, the eligibility line and the live family line -->
+  <section class="blk container" aria-labelledby="pay-t">
+    <div class="pay-panel">
+      <div>
+        <h2 id="pay-t" class="t-h2">ادفع بالدينار، أو قسّطها</h2>
+        <a href="a-payments.html" class="link">شلون تشتغل الأقساط<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+      </div>
+      <ul class="opts">
+        <li><svg class="i"><use href="../icons/sprite.svg#wallet"/></svg><div><h3>الدفع المباشر بالدينار</h3><p>من داخل <bdi>SuperQi</bdi>، بالمحفظة أو البطاقة.</p></div></li>
+        <li><svg class="i"><use href="../icons/sprite.svg#calendar-range"/></svg><div><h3>الدفع بالأقساط</h3><p class="terms">أقساط على 3، 5، أو 10 أشهر</p><p>للموظفين والمتقاعدين اللي رواتبهم على مصرف الرافدين. بدون فوائد حسب شروط الحملة.</p><p class="family">موظف واحد بالبيت يكفي لسفر العائلة كلها!</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ (live booking questions + the live emergency question), one open -->
+  <section class="blk container" aria-labelledby="faq-t">
+    <div class="faq-grid">
+      <h2 id="faq-t" class="t-h2">أسئلة عن الحجز والسفر</h2>
+      <ul class="qa" data-faq>
+        <li><button class="q" aria-expanded="true" aria-controls="fa1"><span>كيف أحجز تذكرة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#minus"/></svg></button><div class="a" id="fa1"><p>من داخل رحّال بـ <bdi>SuperQi</bdi>، ومن خانة الطيران، اختر وجهتك وتاريخ السفر. قارن الأسعار وأتمّ الدفع مباشرة من داخل التطبيق. تذكرتك ستصل مباشرة في خانة «حجوزاتي».</p></div></li>
+        <li><button class="q" aria-expanded="false" aria-controls="fa2"><span>هل يمكنني تعديل حجزي؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div class="a" id="fa2" hidden><p>نعم، وفقاً لسياسة شركة الطيران. التفاصيل متاحة مع كل حجز قبل الدفع.</p></div></li>
+        <li><button class="q" aria-expanded="false" aria-controls="fa3"><span>ما هي المستندات المطلوبة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div class="a" id="fa3" hidden><p>تختلف حسب الوجهة. فريق رحّال يرشدك بشأن المستندات الضرورية.</p><a href="a-guides.html" class="link">دليل السفر<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a></div></li>
+        <li><button class="q" aria-expanded="false" aria-controls="fa4"><span>ماذا أفعل في حالات الطوارئ؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><div class="a" id="fa4" hidden><p>تواصل فوراً مع خط طوارئ رحّال. اتصل على <bdi dir="ltr">+964 780 502 2222</bdi>.<span class="todo">✎ ساعات الخط: بانتظار التأكيد</span></p></div></li>
+      </ul>
+      <div class="contact">
+        <a href="#"><svg class="i"><use href="../icons/sprite.svg#message-circle"/></svg><span><b>عندك سؤال عن سفرتك؟</b><span class="sub">واتساب · <bdi dir="ltr">+964 780 502 2222</bdi></span></span><svg class="i"><use href="../icons/sprite.svg#chevron-left"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- App band: the closing hand-off, the one volt moment -->
+  <section class="container" style="padding-bottom:var(--section-y)" aria-labelledby="band-t">
+    <div class="band">
+      <div>
+        <h2 id="band-t">كمّل برحّال داخل <bdi>SuperQi</bdi></h2>
+        <p class="steps"><span>يفتح <bdi>SuperQi</bdi></span><svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تدخل رحّال</span><svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تكمل الحجز</span></p>
+        <div class="acts"><a href="#" class="btn btn-volt btn-lg btn-block" data-cta>افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a><a href="a-app.html" class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+      </div>
+      <figure class="app"><div class="crop"><img src="../../../src/assets/live/app/screen-home-page.webp" alt="رحّال داخل SuperQi: طيران، فنادق، eSIM"></div></figure>
+      <div class="qr"><img src="../assets/qr-superqi.svg" alt="رمز QR لفتح رحّال داخل SuperQi"><b>امسح الرمز بكاميرا تلفونك</b>ينفتح التطبيق أو المتجر مباشرة</div>
+    </div>
+  </section>
+
+  <!-- Phones: the breadcrumb at the end of the page, out of the planner's way -->
+  <div class="container crumbs-end"><nav class="crumbs" aria-label="مسار الصفحة"><a href="a.html">الرئيسية</a><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><a href="a-services.html">خدماتنا</a><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><span aria-current="page">حجز تذاكر الطيران</span></nav></div>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="cols">
+      <div class="brand"><svg style="width:76px;height:33px;color:var(--volt)"><use href="../icons/logo.svg#rahal-logo"/></svg><p>رحّال بوابتك لتجارب سفر استثنائية من العراق إلى العالم</p><div class="badges"><span class="iata"><img src="../../../src/assets/live/brand/iata.svg" alt="IATA" style="width:52px"></span><span>وكيل معتمد من <bdi>IATA</bdi><br><span style="color:var(--on-forest-2)">جزء من منظومة <bdi>SuperQi</bdi></span></span></div></div>
+      <div><h4><a href="a-services.html">خدماتنا</a></h4><ul><li><a href="a-flights.html">حجز تذاكر الطيران</a></li><li><a href="a-hotels.html">حجز فنادق</a></li><li><a href="a-esim.html">رحّال <bdi>eSIM</bdi></a></li><li><a href="a-payments.html">الدفع والأقساط</a></li></ul></div>
+      <div><h4>المساعدة</h4><ul><li><a href="a-help.html">المساعدة</a></li><li><a href="#">متطلبات الدخول</a></li><li><a href="a-help.html#contact-us">تواصل معنا</a></li><li><a href="#"><bdi dir="ltr">+964 780 502 2222</bdi></a></li></ul></div>
+      <div><h4>الشركة</h4><ul><li><a href="#">من نحن</a></li><li><a href="#">مكتب رحّال</a></li><li><a href="#">الوظائف</a></li><li><a href="#">سياسة الخصوصية</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 رحّال للسياحة والسفر، جميع الحقوق محفوظة. جزء من منظومة <bdi>SuperQi</bdi>.</span><span class="langs"><a href="#">العربية</a><a href="#" lang="en">English</a><a href="#" lang="ckb">کوردی</a></span></div>
+  </div>
+</footer>
+
+<div class="sticky-cta" data-sticky hidden>
+  <p><b>رحّال</b>داخل تطبيق <bdi>SuperQi</bdi></p>
+  <a href="#" class="btn btn-forest">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+</div>
+<script src="../js/a.js"></script>
+<script src="../js/sticky.js"></script>
+<script src="../js/handoff.js"></script>
+<script>
+  // Board demo only (page script, not shared).
+  // - FAQ: one answer open at a time. Departures: the two tabs.
+  // - Shortcuts [data-plan] (destination cards, departure rows): put the city in «لوين» and keep the chosen origin,
+  //   move focus to that field with a short mint flash, and push a history entry so Back returns to where they were.
+  {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    for (const list of document.querySelectorAll('[data-faq]')) {
+      const qs = [...list.querySelectorAll('.q')]
+      for (const q of qs) q.addEventListener('click', () => {
+        const open = q.getAttribute('aria-expanded') !== 'true'
+        for (const x of qs) {
+          const on = x === q && open
+          x.setAttribute('aria-expanded', String(on))
+          document.getElementById(x.getAttribute('aria-controls')).hidden = !on
+          x.querySelector('use').setAttribute('href', `../icons/sprite.svg#${on ? 'minus' : 'plus'}`)
+        }
+      })
+    }
+    for (const dep of document.querySelectorAll('[data-dep]')) {
+      const tabs = [...dep.querySelectorAll('[data-dep-tab]')]
+      for (const t of tabs) t.addEventListener('click', () => {
+        for (const x of tabs) x.setAttribute('aria-selected', String(x === t))
+        for (const p of dep.querySelectorAll('[data-dep-panel]')) p.hidden = p.dataset.depPanel !== t.dataset.depTab
+      })
+    }
+
+    const planner = document.querySelector('[data-planner]')
+    const field = planner.querySelector('[data-panel="flights"] .pfield') // «لوين»
+    const val = field.querySelector('.val')
+    const trail = [] // where each shortcut was tapped, for Back
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    const flash = () => { field.classList.remove('is-set'); void field.offsetWidth; field.classList.add('is-set') }
+    for (const a of document.querySelectorAll('[data-plan]')) a.addEventListener('click', (e) => {
+      e.preventDefault()
+      trail.push({ y: scrollY, el: a })
+      history.pushState({ prefill: trail.length }, '', '#planner')
+      planner.querySelector('[data-tab="flights"]').click()
+      val.classList.remove('ph')
+      val.innerHTML = `${a.dataset.plan} <bdi dir="ltr">${a.dataset.iata}</bdi>`
+      field.tabIndex = -1
+      planner.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      field.focus({ preventScroll: true })
+      // Flash once the scroll has landed (or at once if nothing needed to scroll)
+      let shown = false
+      const once = () => { if (!shown) { shown = true; flash() } }
+      if (reduce) once()
+      else { addEventListener('scrollend', once, { once: true }); setTimeout(once, 900) }
+    })
+    addEventListener('popstate', () => {
+      const back = trail.pop()
+      if (!back) return
+      scrollTo({ top: back.y, behavior: 'auto' })
+      back.el.focus({ preventScroll: true })
+    })
+  }
+</script>
+</body>
+</html>

@@ -171,7 +171,7 @@ Any other names are fine too; the next run maps them.
 
 **Q45 (more wording to approve, from the A v3.1 boards):**
 - hand-off sheet: «بالتطبيق اختار نفس الرحلة» and «انسخ التفاصيل»
-- section titles written for V2: «كل اللي تحتاجه لسفرتك»، «ليش تثق برحّال» and the line «أدلة لـ 34 بلد، مكتوبة للمسافر العراقي»
+- section titles written for V2: «كل اللي تحتاجه لسفرتك»، «ليش تثق برحّال» and the line «أدلة 34 بلد، مكتوبة للمسافر العراقي»
 - departures sample label: «بيانات توضيحية»
 - installments: «حجزك مقسّم على 3 أشهر» (built from the live «مقسّم على»)
 - service captions in the app preview
@@ -186,3 +186,136 @@ Note on register: the help and FAQ answers on the live site are in formal Arabic
 
 **Q48 · Photos.** `assets/brand/` isn't in the project. Please save the photos in `c:\Users\memeo\Downloads\rahal-site\rahal-site\assets\brand\`. Naming them by slot (Q46) makes the boards pick them up automatically.
 
+
+**Q50 · New wording from the ten pages.** Every page uses live text where it exists. These are the new or recombined lines, by page. Please approve, change or strike them.
+- **Home (this round):**
+  - «كل الأسئلة»
+  - «أدلة 34 بلد، مكتوبة للمسافر العراقي.» It replaces «أدلة لـ 34 بلد», because in Graphik the «لـ» reads like a Latin "J".
+  - The offer cards keep «انسخ الكود». After copying, the hand-off sheet shows the code with the page’s live paste hint.
+- **Services:**
+  - «ادفع من داخل SuperQi بالدينار · أقساط على 3، 5، أو 10 أشهر»
+  - «الأقساط للموظفين والمتقاعدين اللي رواتبهم على مصرف الرافدين.»
+- **Payments:**
+  - «احجز طيران وفنادق بالتقسيط»
+  - «بدون فوائد (0%) حسب شروط الحملة»
+  - «تحجز لسفرتك وتقسّط المبلغ الكلي، يعني تسافر هسه وتدفع على راحتك بأقساط خفيفة.»
+  - «حجزك مقسّم على N أشهر: N أقساط × ✎ المبلغ» and «الشهر 1 … الشهر N»
+  - «المصدر: … آخر تحديث 11 تشرين الثاني 2026»
+- **Offers:**
+  - «انسخ الكود وافتح رحّال» and «أحدث عروض وخصومات رحّال داخل تطبيق SuperQi»
+  - «العروض الفعّالة» and «العروض المنتهية»
+  - «كيف تستفيد من كود الخصم؟»
+  - «للمستخدمين الجدد، خصم 25%» and «للمستخدمين الحاليين، خصم 10%»
+  - the empty state «ماكو عروض فعّالة هسه»
+  - «انتهى بتاريخ 30 تشرين الثاني 2026» and «انتهى بتاريخ 7 حزيران 2026»
+- **Flights:**
+  - «احجزها داخل SuperQi، وادفع بالدينار أو بالأقساط.»
+  - step titles «اختار رحلتك» and «كمّل وادفع»
+  - «اضغط على وجهة ونحطها بخانة «لوين».»
+  - «بيانات توضيحية من رحلات مطار بغداد. اضغط على رحلة ونحط وجهتها بخانة «لوين».»
+  - «السبت 5 كانون الأول»
+  - «من إسطنبول» (arrivals rows)
+  - «أسئلة عن الحجز والسفر»
+- **Hotels:**
+  - H1 «حجز فنادق، من النجف إلى طوكيو». The fallback is the live «الفندق المناسب، في الوجهة الصحيحة، بالسعر الواضح».
+  - step titles «ابحث عن فندق», «قارن واختار» and «كمّل وادفع»
+  - «بعد اختيار الفندق المناسب، تُكمل بياناتك وتدفع بالطريقة التي تريحك.»
+  - «اضغط على مدينة ونحطها بخانة «المدينة».»
+  - «تفاصيل تهمّ المسافر العراقي» (the fallback is the live «تفاصيل تهمّك وتهمّنا») and «بعض الوجهات لها اعتبارات خاصة.»
+  - the three rows, split from one live sentence: «قرب الفندق من السفارة، للمقابلات», «الموقع من الأماكن الدينية» and «أحياء مناسبة للعائلات في إسطنبول ودبي»
+  - «عندك سؤال عن أي وجهة؟»
+  - «الإلغاء والاسترداد», with the live article's «الفنادق ممكن تطبق غرامات إلغاء خاصة بيها، حسب سياسة الإلغاء مال كل مورد.»
+- **eSIM:**
+  - the intro, now internet only: «شريحة إلكترونية مدمجة توفرلك باقات إنترنت دولية تشتغل بأي مكان بالعالم تقريباً.»
+  - headings «شلون تشتغل», «التثبيت على تلفونك», «الفرق بين الشريحة العادية و eSIM» and «أسئلة عن رحّال eSIM»
+  - the three step texts
+  - «اكتب اسم تلفونك»
+  - «هاي الخطوات العامة حسب نوع تلفونك.»
+  - «رحّال eSIM تعمل في أكثر من 190 دولة.»
+  - «إذا واجهتك أي مشكلة بالتفعيل، فريق رحّال موجود.»
+  - the sticky-bar label «رحّال eSIM»
+- **App:**
+  - headings «شلون يبين رحّال داخل SuperQi», «شنو يوفرلك رحّال» and «أسئلة عن رحّال»
+  - «احجز الطيران والفنادق وشريحة eSIM، كلها في مكان واحد.» (from the live meta description)
+  - «كل وثائق سفرتك محفوظة بالتطبيق.» (from the live English)
+  - «التحميل من App Store» and «احصل عليه من Google Play»
+  - the screen-reader name «شاشات من التطبيق»
+- **Help:**
+  - «اختار التصنيف وتلگى جوابك بسرعة.»
+  - «شلون أفتح رحّال؟», with «دوس «افتح رحّال بالتطبيق»، وبعدها:» and the three approved steps
+  - «منو يكدر يقسّط حجزه؟», answered from the live installments article
+  - the links «دليل تركيا», «دليل الإمارات», «دليل جورجيا» and «دليل الأردن»
+  - «فريق الدعم داخل التطبيق» and «رحّال للسياحة والسفر، بغداد»
+  - «ما لگينا سؤال بهالكلمة.» and «امسح البحث»
+- **Travel guide index:** «ابحث عن بلد» and «ما لگينا هالبلد. جرّب اسم بلد ثاني.»
+- **Guide template:**
+  - «دليل تركيا»
+  - «الفيزا للجواز العراقي» and «تحتاج فيزا مسبقة (15–49 سنة)»
+  - «اللغة» and «أغلب الأتراك ما يحچون غير التركية»
+  - «بهذا الدليل» and «أقسام الدليل»
+  - «جيران تركيا» and «خطّط رحلتك لتركيا»
+- **Repo text reused on these pages, still unapproved:**
+  - «راح نفتحلك رحّال، كمّل من هناك»
+  - «ليش تثق برحّال» (Q45)
+  - «أسئلة عن الدفع» and «مدة التقسيط»
+  - «اسأل على واتساب» and «وجهات مشهورة»
+  - the eSIM checker and install texts (Q20)
+- **Edits to live text, all pages:**
+  - spelling: رخّال → رحّال, سوبركي / سوبر كي → SuperQi, hamzas, «»
+  - the approved Rafidain eligibility line in place of «لاشخاص الموظفين…»
+  - «15–49» and «من 5 إلى 10 أيام»
+  - «الناقل» → «شركة الطيران»
+  - em dashes → commas; «!» → «.»
+  - paragraphs split at sentence breaks
+  - ✎ marks on claims still being checked: support hours, calls and SMS
+
+**Q51 · After the installments campaign.** When the 0% campaign ends, do installments continue (with fees?) or stop? The payments page now shows the campaign as one line with a ✎ end date. It also draws an "ended" state, left empty until you answer. This adds to Q31.
+
+**Q52 · SuperQi for newcomers.** These are the questions a visitor without SuperQi will ask, and nothing live answers them yet:
+- Does signing up for SuperQi need a Qi Card or an ID?
+- Is SuperQi free?
+- Where is Rahal inside SuperQi?
+- Does using Rahal need a Qi Card at all? Installments need a Qi Card with installments switched on. How does a customer switch that on? (Adds to Q38.)
+
+**Q53 · eSIM.**
+- **«تكمل الحجز»:** in the hand-off steps it reads oddly for buying an eSIM. Should eSIM say «تكمل الشراء»? (Adds to Q37.) The planner's eSIM tab already uses «افتح رحّال بالتطبيق» instead of «كمّل حجزك».
+- **FAQ:** the eSIM FAQ now has only two questions, because the others repeated the page. Can the team send real ones (refunds, which phones work, data limits)?
+- **Step 3:** it wants the app's «شرائحي» screen (usage and top-up). Does that screen show it? (Adds to Q34.)
+
+**Q54 · Hotels.**
+- **Hotel facts:** what may the page say about check-in and check-out, what the price includes, and cancellation? Is «طلب إلغاء أو استرجاع» under «حجوزاتي» also how a hotel booking is cancelled?
+- **Iraqi cities:** does Rahal sell hotels in Baghdad, Erbil, Basra, Najaf, Sulaymaniyah and Karbala? The site's place data has them only as airports, and Karbala not at all.
+- **Chain logos:** may we show the 8 hotel-chain logos as current partners?
+
+**Q55 · Flights.**
+- **Multi-city:** the live page says «أو وجهات متعددة», but the app screens don't show it. Does the app offer it?
+- **FAQ:** only 3 booking questions exist. The page would use 5–8 real ones (baggage, changes, documents).
+- **Airline logos:** we only have the app's round icons. Flat wordmarks (SVG) would allow a logo row; until then the page lists the six names.
+- **Arrivals feed:** in our snapshot, the arrivals are dated 1 Dec, older than the 4 Dec departures. Is that feed stale?
+
+**Q56 · Offers.**
+- **End dates:** we need them for the free-eSIM offer and the 40% hotel deal; its post says 1–3 July with no year. (Adds to Q43.)
+- **«كود خصم سمر شاكر»:** the live FAQ asks about this code (SUMMER35). It isn't in the offers list and has no end date. Is it still valid? Help leaves it out.
+- **Wording:** who counts as «للمستخدمين الجدد»? Is there a terms page to link from «تطبق الشروط والأحكام»?
+
+**Q57 · Travel guides.**
+- **Ended offer:** the free-eSIM offer has ended, but it is still in every guide's internet section and meta description. The boards link to Rahal eSIM instead. Will the guides be updated?
+- **Order:** the CMS `sort` puts UAE, Jordan and Lebanon after the first 12. The boards start with home's four (Türkiye, UAE, Georgia, Jordan), then the CMS order. Which order do you want?
+- **Travel questions:** the live FAQ's travel questions come from one ambassador's post about Latin-American visas. Help shows the guides' own visa answers instead. Is that OK?
+
+**Q58 · Partner form.** «كن شريكا» on the live site is a button with no address. If there is a form page, «كيف أصبح شريكاً» comes back to Help.
+
+**Q59 · Notes on earlier questions.**
+- **Q6 (insurance, packages, transport):** the services hub, Help and App leave them out until you answer. Home's help block now asks «كيف أحجز تذكرة؟» instead of «هل تقدمون تأمين سفر؟».
+- **Q12 (support hours):** Help, App and Flights mark every 24/7 claim ✎.
+- **Q14 (calls and SMS):** the eSIM intro claims internet only, and the calls/SMS answer is ✎.
+- **Q34 (screenshots):** still needed:
+  - flight results, the payment step, and the ticket in «حجوزاتي»
+  - hotel results
+  - the eSIM QR step and active line
+  - the 8 phone-settings screens for the install guide
+- **Q41 (copy inside the app):** «e-SIM» still shows in the real home-screen crop (closing band).
+- **Q46 and Q48 (photos):** the eleven pages ask for 44 photos. Name each file by its slot and it shows up automatically:
+  - **Page photos:** `hero`, `flights`, `hotels`, `esim`, `hotels-family`
+  - **Iraqi cities (hotels):** `city-baghdad`, `city-erbil`, `city-basra`, `city-najaf`, `city-sulaymaniyah`
+  - **One per guide, by the guide's slug:** `guide-turkiye`, `guide-uae`, `guide-georgia`, `guide-jordan`, `guide-lebanon`, `guide-egypt`, `guide-qatar`, `guide-azerbaijan`, `guide-malaysia`, `guide-japan`, `guide-greece`, `guide-iran`, `guide-united-kingdom`, `guide-saudi-arabia`, `guide-bahrain`, `guide-syria`, `guide-morocco`, `guide-cape-verde`, `guide-india`, `guide-indonesia`, `guide-thailand`, `guide-maldives`, `guide-russia`, `guide-france`, `guide-germany`, `guide-italy`, `guide-spain`, `guide-portugal`, `guide-netherlands`, `guide-sweden`, `guide-usa`, `guide-canada`, `guide-mexico`, `guide-argentina`

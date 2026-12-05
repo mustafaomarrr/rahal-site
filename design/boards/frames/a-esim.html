@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · رحّال eSIM (v3.1) — Rahal.net</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/a.css">
+<style>
+  /* /services/esim, Direction A, fix round 1. Order: hero (live H1, the dual-SIM answer, the eSIM planner) → how it works
+     → checker → install guide → SIM vs eSIM + the coverage line → FAQ → closing band.
+     Each fact lives in one place: the Iraqi number in the hero rows, paying in dinar in the table, activating on landing
+     (and tracking / topping up) in step 3; calls and SMS wait for Q14. Mint only for tools and image stages.
+     Type: tokens only. Board-only annotations are marked .variant. */
+  .blk { padding-bottom: var(--section-y); }
+
+  /* ── Hero ── */
+  .e-hero { padding-bottom: var(--section-y); }
+  .e-hero h1 { margin-top: 2px; font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: 700; }
+  .e-hero .lead { margin-top: 8px; font-size: var(--fs-lead); line-height: var(--lh-lead); }
+  /* The dual-SIM answer as plain rows on white: a statement, not a card, and nothing that looks like a field */
+  .dual { margin-top: 20px; }
+  .dual-t { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+  .dual ul { margin-top: 6px; }
+  .dual li { display: flex; align-items: center; gap: 12px; padding-block: 10px; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .dual li + li { border-top: 1px solid var(--line); }
+  .dual li .i { color: var(--forest-700); }
+  /* The planner (kept): this page only asks where to; days are picked in the app */
+  .e-planner { margin-top: 24px; padding-top: 20px; }
+  .p-head { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+  .e-planner .p-body { padding-top: 12px; gap: 4px; }
+  .e-planner .p-check { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .e-planner .p-act { margin-top: 8px; }
+  .e-planner .price-note { font-size: var(--fs-body); line-height: var(--lh-body); }
+
+  /* ── How it works: 3 steps, a real screen or a labelled placeholder each ── */
+  .how { margin-top: 20px; display: grid; gap: 32px; counter-reset: s; }
+  .how li { min-width: 0; }
+  .how .stage { background: var(--mint); border-radius: var(--r-media); padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: center; }
+  .how .crop { --sx: 60; --sy: 1290; --sw: 780; --sh: 375; --dw: 310; border-radius: var(--r-card); }
+  .how .ph-frame { width: 310px; max-width: 100%; aspect-ratio: 780 / 375; }
+  .how h3 { margin-top: 16px; display: flex; align-items: center; gap: 10px; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; }
+  .how h3::before { counter-increment: s; content: counter(s); width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-strong); font-size: var(--fs-small); font-weight: 700; }
+  .how p { margin-top: 6px; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
+
+  /* ── Checker (kept): a tool, so it sits on mint; the answer is written straight on the mint ── */
+  .chk { background: var(--mint); border-radius: var(--r-media); padding: 28px 20px; display: grid; gap: 16px; }
+  .chk-tool { min-width: 0; }
+  .chk-lbl { display: block; margin-bottom: 8px; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; }
+  .check-in { display: flex; align-items: center; gap: 12px; min-height: 56px; padding-inline: 16px; border-radius: var(--r-field); background: var(--white); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .check-in:focus-within { box-shadow: inset 0 0 0 2px var(--forest); }
+  .check-in input { flex: 1; min-width: 0; min-height: 48px; border: 0; padding: 0; background: none; font: inherit; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink); text-align: start; }
+  .check-in input:focus { outline: none; }
+  .check-in input::placeholder { color: var(--ink-2); }
+  .answer { margin-top: 16px; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; }
+  .answer b { display: block; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 700; }
+  .answer p { margin-top: 4px; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
+  /* Board only: the other three answers, drawn so they can be reviewed without typing */
+  .variant { margin-top: 16px; border: 1.5px dashed var(--line-strong); border-radius: var(--r-field); padding: 8px 14px; }
+  .variant .tag { display: block; font-size: var(--fs-micro); line-height: var(--lh-micro); color: var(--ink-2); }
+  .chk-states { max-width: 600px; }
+  .states li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding-block: 10px; }
+  .states li + li { border-top: 1px solid var(--line-strong); }
+  .states b { display: block; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 700; }
+  .states span { display: block; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+
+  /* ── Install guide (kept): phone tabs, method, one step at a time on phones ── */
+  .inst { margin-top: 16px; }
+  .inst-lead { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
+  .seg2 { margin-top: 16px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--line-strong); }
+  .seg2 button { min-height: 48px; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .seg2 [aria-selected="true"] { color: var(--forest); border-bottom-color: var(--forest); }
+  .method { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 0 24px; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .method button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; }
+  .method .dot { display: inline-block; flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+  .method [aria-checked="true"] .dot { box-shadow: inset 0 0 0 6px var(--forest); }
+  .inst-body { margin-top: 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .inst-shot { order: -1; }
+  .inst-shot .ph-frame { height: 200px; }
+  .inst-steps li:not([aria-current]) { display: none; }
+  .inst-steps button { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 48px; text-align: start; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .inst-steps .n { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-strong); font-size: var(--fs-small); font-weight: 700; }
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pager > span { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .pager div { display: flex; gap: 16px; }
+  .pager .link { text-decoration: none; }
+  .back { transform: scaleX(-1); } /* «السابق» points back, i.e. right */
+  .fine { margin-top: 12px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+
+  /* ── SIM vs eSIM (kept): wrapped cells at body size; then coverage as one honest line ── */
+  .cmp { margin-top: 12px; width: 100%; max-width: 760px; border-collapse: collapse; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .cmp th, .cmp td { text-align: start; padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .cmp tr > :first-child { padding-inline-start: 0; }
+  .cmp thead th { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); font-weight: 600; }
+  .cmp tbody th { font-weight: 600; width: 30%; }
+  .cmp td:last-child { color: var(--forest); font-weight: 600; }
+  .cover { margin-top: 28px; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .cover .i { margin-top: 2px; }
+  .cover b { display: block; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 700; }
+  .cover .todo { font-size: var(--fs-small); line-height: var(--lh-small); }
+
+  /* ── FAQ (kept): answers first, then the human contact ── */
+  .faq-grid { margin-top: 8px; display: grid; gap: 20px; grid-template-areas: "head" "qa" "help"; }
+  .faq-grid .head { grid-area: head; }
+  .faq-grid .qa { grid-area: qa; }
+  .faq-grid .help { grid-area: help; }
+  .qa .q { width: 100%; text-align: start; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .qa .q span { padding-block: 14px; }
+  .qa .a { max-width: 32em; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .help p { font-size: var(--fs-body); line-height: var(--lh-body); margin-bottom: 4px; }
+  .help .contact b { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .help .contact .sub { font-size: var(--fs-small); line-height: var(--lh-small); }
+
+  /* Closing band: the eSIM screen's own top (RAHAL eSIM inside SuperQi), cropped above the old promo */
+  .band .app .crop.top-esim { --sy: 128; --sh: 352; }
+
+  /* Steps go three across as soon as there is room */
+  @media (min-width: 640px) {
+    .how { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .how .stage { padding: 16px; }
+  }
+  /* Tablet: the hero splits, the install guide shows all steps, nothing runs the full 728px */
+  @media (min-width: 768px) {
+    .e-hero-grid { margin-top: 8px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: start; }
+    .e-planner { margin-top: 0; }
+    .e-planner .p-act { grid-template-columns: 1fr; }
+    .e-planner .p-act .btn { width: 100%; }
+    .chk-tool, .faq-grid .qa { max-width: 600px; }
+    .inst-body { grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; align-items: start; }
+    .inst-shot { order: 0; }
+    .inst-shot .ph-frame { height: 360px; }
+    .inst-steps { border-top: 1px solid var(--line); }
+    .inst-steps li:not([aria-current]) { display: block; }
+    .inst-steps li { border-bottom: 1px solid var(--line); }
+    .inst-steps button { align-items: center; min-height: 64px; padding: 10px 14px; border-radius: var(--r-field); }
+    .inst-steps [aria-current] button { background: var(--mint); font-weight: 600; }
+    .inst-steps [aria-current] .n { background: var(--forest); color: var(--white); box-shadow: none; }
+    .pager { display: none; }
+  }
+  @media (min-width: 1024px) {
+    .e-hero { padding-top: 8px; }
+    .e-hero-grid { gap: 56px; }
+    .e-hero .lead { margin-top: 12px; }
+    .dual { margin-top: 28px; }
+    .e-planner { padding: 28px; }
+    .e-planner .p-body { padding-top: 16px; }
+    .e-planner .p-act { gap: 10px; margin-top: 12px; }
+
+    .how { gap: 24px; margin-top: 32px; }
+    .how .stage { padding: 28px 24px; }
+    .how .crop { --dw: 320; }
+    .how .ph-frame { width: 320px; }
+    .how h3 { margin-top: 20px; }
+
+    .chk { padding: 56px 64px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
+    .chk-tool { max-width: none; }
+
+    .inst { margin-top: 24px; }
+    .inst-top { display: flex; align-items: center; gap: 48px; }
+    .inst-top .seg2 { margin-top: 0; width: 360px; flex: none; }
+    .method { margin-top: 0; }
+    .inst-body { margin-top: 24px; grid-template-columns: minmax(0, 1fr) 340px; gap: 56px; }
+    .inst-shot .ph-frame { height: 420px; }
+    .inst-steps button { min-height: 72px; padding: 12px 16px; }
+
+    .cmp { margin-top: 20px; }
+    .cmp th, .cmp td { padding: 16px 12px; }
+    .cover { margin-top: 36px; }
+
+    .faq-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; grid-template-areas: "head qa" "help qa"; column-gap: 64px; row-gap: 20px; align-items: start; }
+    .faq-grid .qa { max-width: none; }
+  }
+</style>
+</head>
+<body>
+<header class="container hdr">
+  <a href="a.html" class="logo-link" aria-label="رحّال، الصفحة الرئيسية"><svg class="logo"><use href="../icons/logo.svg#rahal-logo"/></svg></a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="a-flights.html">طيران</a><a href="a-hotels.html">فنادق</a><a href="a-esim.html" aria-current="page"><bdi>eSIM</bdi></a><a href="a-offers.html">العروض</a><a href="a-guides.html">دليل السفر</a><a href="a-help.html">المساعدة</a>
+  </nav>
+  <div class="tools">
+    <svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="en"><bdi>English</bdi></a><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="ckb">کوردی</a>
+    <a href="#" class="btn btn-outline" data-header-cta>افتح رحّال بالتطبيق</a>
+  </div>
+  <button class="menu" aria-label="فتح القائمة"><svg class="i"><use href="../icons/sprite.svg#menu"/></svg>القائمة</button>
+</header>
+
+<main>
+  <!-- Hero: the live question, the dual-SIM answer right under it, then the planner (where to, nothing else) -->
+  <section class="e-hero container" aria-labelledby="h1">
+    <nav class="crumbs" aria-label="مسار الصفحة"><a href="a.html">الرئيسية</a><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><a href="a-services.html">خدماتنا</a><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><span aria-current="page">رحّال <bdi>eSIM</bdi></span></nav>
+    <div class="e-hero-grid">
+      <div>
+        <h1 id="h1">شنو هي شريحة رحّال <bdi>eSIM</bdi>؟</h1>
+        <p class="lead">شريحة إلكترونية مدمجة توفرلك باقات إنترنت دولية تشتغل بأي مكان بالعالم تقريباً.</p>
+        <div class="dual">
+          <p class="dual-t">تلفونك يشغّل الشريحتين بنفس الوقت</p>
+          <ul>
+            <li><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#phone"/></svg><span><b>رقمك العراقي</b> للمكالمات</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg><span><b><bdi>eSIM</bdi></b> للإنترنت بالخارج</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="planner e-planner" data-planner>
+        <p class="p-head">وين مسافر؟</p>
+        <div class="p-body">
+          <div class="pfield"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">البلد</span><span class="val ph">اكتب اسم البلد</span></span></div>
+          <a href="#checker" class="p-check"><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#smartphone"/></svg><span>هل تلفونك يدعم <bdi>eSIM</bdi>؟</span></a>
+        </div>
+        <div class="p-act">
+          <a href="#" class="btn btn-forest btn-lg btn-block" data-cta>افتح رحّال بالتطبيق<svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+          <p class="price-note"><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#info"/></svg>الأسعار المحدثة داخل التطبيق</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works: buy, scan, land. The scroll beats and the «why» list are folded into these three -->
+  <section class="blk container" aria-labelledby="how-t">
+    <h2 id="how-t" class="t-h2">شلون تشتغل</h2>
+    <ol class="how">
+      <li>
+        <div class="stage"><div class="crop"><img src="../../../src/assets/live/app/screen-rahal-esim.webp" alt="رحّال eSIM داخل SuperQi: البحث عن الوجهة، ونوع الشريحة، وقائمة الدول"></div></div>
+        <h3><span>تشتريها قبل ما تسافر</span></h3>
+        <p>تختار وجهتك والباقة اللي تناسبك من داخل <bdi>SuperQi</bdi>.</p>
+      </li>
+      <li>
+        <div class="stage"><div class="ph-frame"><strong>سكرين شوت حقيقي</strong><span>رمز <bdi>QR</bdi> للتفعيل بعد الدفع</span></div></div>
+        <h3><span>تمسح رمز <bdi>QR</bdi></span></h3>
+        <p>بعد الدفع توصلك تفاصيل التفعيل فوراً، وتمسح رمز <bdi>QR</bdi> حتى تتثبت الشريحة بتلفونك.</p>
+      </li>
+      <li>
+        <div class="stage"><div class="ph-frame"><strong>سكرين شوت حقيقي</strong><span>«شرائحي» بالتطبيق: صرف الباقة والشحن</span></div></div>
+        <h3><span>تهبط وتتصل</span></h3>
+        <p>أول ما تهبط طيارتك، تفعّل الشريحة وتكون عالإنترنت فوراً. وتكدر تعرف شوكت حتخلص باقتك، وتجددها أو تزيد رصيدها من تلفونك.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Checker (kept): a real input with a visible label; the answer in words, written on the mint -->
+  <section class="blk container" id="checker" aria-labelledby="chk-t">
+    <div class="chk">
+      <h2 id="chk-t" class="t-h2">هل تلفونك يدعم <bdi>eSIM</bdi>؟</h2>
+      <div class="chk-tool" data-checker>
+        <label class="chk-lbl" for="chk-in">اكتب اسم تلفونك</label>
+        <div class="check-in"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#smartphone"/></svg><input id="chk-in" type="text" value="iPhone 15" placeholder="مثلاً: iPhone 15" autocomplete="off" spellcheck="false" dir="auto"></div>
+        <div class="answer" aria-live="polite" data-answer>
+          <svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#info"/></svg>
+          <div>
+            <b>يعتمد على نسخة تلفونك</b>
+            <p>بعض النسخ تدعم <bdi>eSIM</bdi> وبعضها لا، حسب البلد اللي انشرى منه التلفون.</p>
+            <p>افتح الإعدادات ← الخلوي. إذا لگيت «إضافة <bdi>eSIM</bdi>»، تلفونك يدعمها. أو اطلب <bdi dir="ltr">*#06#</bdi> وإذا طلع رقم <bdi>EID</bdi> فهو يدعمها.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="variant chk-states">
+      <span class="tag">لوحة فقط · باقي الأجوبة</span>
+      <ul class="states">
+        <li><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#check"/></svg><div><b>تلفونك يدعم <bdi>eSIM</bdi></b><span><bdi dir="ltr">Galaxy S24</bdi></span></div></li>
+        <li><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#x"/></svg><div><b>هالجهاز ما يدعم <bdi>eSIM</bdi></b><span><bdi dir="ltr">iPhone X</bdi></span></div></li>
+        <li><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#circle-help"/></svg><div><b>ما لگينا هالجهاز بالقائمة. تقدر تتأكد بنفسك بالخطوات تحت.</b><span>وتحته نفس خطوات التأكد: الإعدادات، أو <bdi dir="ltr">*#06#</bdi></span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Install guide (kept): drawn mini phones cut; real settings screenshots or labelled placeholders -->
+  <section class="blk container" aria-labelledby="inst-t">
+    <h2 id="inst-t" class="t-h2">التثبيت على تلفونك</h2>
+    <p class="inst-lead">هاي الخطوات العامة حسب نوع تلفونك.</p>
+    <div class="inst" data-install>
+      <div class="inst-top">
+        <div class="seg2" role="tablist" aria-label="نوع التلفون"><button type="button" role="tab" aria-selected="true" data-dev="ios">آيفون</button><button type="button" role="tab" aria-selected="false" data-dev="android">أندرويد</button></div>
+        <div class="method" role="radiogroup" aria-label="طريقة التثبيت"><button type="button" role="radio" aria-checked="true" data-m="qr"><span class="dot"></span><span>بمسح رمز <bdi>QR</bdi></span></button><button type="button" role="radio" aria-checked="false" data-m="manual"><span class="dot"></span><span>يدوياً</span></button></div>
+      </div>
+      <div class="inst-body">
+        <ol class="inst-steps" data-steps>
+          <li aria-current="step"><button type="button" data-step="0"><span class="n">1</span><span>افتح الإعدادات وادخل على «الخلوي».</span></button></li>
+          <li><button type="button" data-step="1"><span class="n">2</span><span>اضغط «إضافة <bdi>eSIM</bdi>».</span></button></li>
+          <li><button type="button" data-step="2"><span class="n">3</span><span>اختر «استخدام رمز <bdi>QR</bdi>» وامسح الرمز اللي وصلك.</span></button></li>
+          <li><button type="button" data-step="3"><span class="n">4</span><span>من توصل، شغّل البيانات على خط <bdi>eSIM</bdi>.</span></button></li>
+        </ol>
+        <div class="inst-shot"><div class="ph-frame"><strong>سكرين شوت حقيقي</strong><span data-cap>الإعدادات ← الخلوي (آيفون)</span></div></div>
+        <div class="pager"><span data-count>الخطوة 1 من 4</span><div><button type="button" class="link" data-prev hidden><svg class="i i-sm back" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg>السابق</button><button type="button" class="link" data-next>التالي<svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></button></div></div>
+      </div>
+      <p class="fine">أسماء القوائم تختلف شوية حسب نوع التلفون ونسخة النظام.</p>
+    </div>
+  </section>
+
+  <!-- SIM vs eSIM (kept), then coverage as one honest line: no per-country claim until the provider list (Q33) -->
+  <section class="blk container" aria-labelledby="cmp-t">
+    <h2 id="cmp-t" class="t-h2">الفرق بين الشريحة العادية و <bdi>eSIM</bdi></h2>
+    <table class="cmp">
+      <thead><tr><td></td><th scope="col">الشريحة العادية</th><th scope="col">رحّال <bdi>eSIM</bdi></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">منين تشتريها</th><td>من محل بالمطار أو بالبلد</td><td>من <bdi>SuperQi</bdi> قبل ما تسافر</td></tr>
+        <tr><th scope="row">التثبيت</th><td>تطلع شريحتك وتبدّلها</td><td>تمسح رمز <bdi>QR</bdi></td></tr>
+        <tr><th scope="row">الدفع</th><td>بعملة البلد</td><td>بالدينار العراقي</td></tr>
+      </tbody>
+    </table>
+    <p class="fine">معلومات عامة للتوضيح.</p>
+    <div class="cover">
+      <svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg>
+      <div><b>رحّال <bdi>eSIM</bdi> تعمل في أكثر من <bdi>190</bdi> دولة.</b><p class="todo">✎ قائمة الدول: بانتظار قائمة المزوّد</p></div>
+    </div>
+  </section>
+
+  <!-- FAQ (category esim, faq.json): the questions the page doesn't already answer; one open -->
+  <section class="blk container" aria-labelledby="faq-t">
+    <div class="faq-grid">
+      <h2 id="faq-t" class="t-h2 head">أسئلة عن رحّال <bdi>eSIM</bdi></h2>
+      <ul class="qa">
+        <li><button class="q" aria-expanded="true"><span>لازم أطلع شريحتي الأصلية حتى أستخدم <bdi>eSIM</bdi>؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#minus"/></svg></button><p class="a">لا. الشريحة الإلكترونية تشتغل ويّا شريحتك الحالية، وشريحتك الأصلية تبقى بمكانها.</p></li>
+        <li><button class="q" aria-expanded="false"><span>الباقات بيها مكالمات لو إنترنت بس؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><p class="a" hidden><span class="todo">✎ الجواب بانتظار تأكيد الفريق</span></p></li>
+      </ul>
+      <div class="help">
+        <p>إذا واجهتك أي مشكلة بالتفعيل، فريق رحّال موجود.</p>
+        <div class="contact"><a href="#"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#message-circle"/></svg><span><b>تواصل معنا</b><span class="sub">واتساب · <bdi dir="ltr">+964 780 502 2222</bdi></span></span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- App band: the closing hand-off, the one volt moment -->
+  <section class="container" style="padding-bottom:var(--section-y)" aria-labelledby="band-t">
+    <div class="band">
+      <div>
+        <h2 id="band-t">كمّل برحّال داخل <bdi>SuperQi</bdi></h2>
+        <p class="steps"><span>يفتح <bdi>SuperQi</bdi></span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تدخل رحّال</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تكمل الحجز</span></p>
+        <div class="acts"><a href="#" class="btn btn-volt btn-lg btn-block" data-cta>افتح رحّال بالتطبيق<svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a><a href="a-app.html" class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+      </div>
+      <figure class="app"><div class="crop top-esim"><img src="../../../src/assets/live/app/screen-rahal-esim.webp" alt="رحّال eSIM داخل SuperQi"></div></figure>
+      <div class="qr"><img src="../assets/qr-superqi.svg" alt="رمز QR لفتح رحّال داخل SuperQi"><b>امسح الرمز بكاميرا تلفونك</b>ينفتح التطبيق أو المتجر مباشرة</div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="cols">
+      <div class="brand"><svg style="width:76px;height:33px;color:var(--volt)"><use href="../icons/logo.svg#rahal-logo"/></svg><p>رحّال بوابتك لتجارب سفر استثنائية من العراق إلى العالم</p><div class="badges"><span class="iata"><img src="../../../src/assets/live/brand/iata.svg" alt="IATA" style="width:52px"></span><span>وكيل معتمد من <bdi>IATA</bdi><br><span style="color:var(--on-forest-2)">جزء من منظومة <bdi>SuperQi</bdi></span></span></div></div>
+      <div><h4><a href="a-services.html">خدماتنا</a></h4><ul><li><a href="a-flights.html">حجز تذاكر الطيران</a></li><li><a href="a-hotels.html">حجز فنادق</a></li><li><a href="a-esim.html">رحّال <bdi>eSIM</bdi></a></li><li><a href="a-payments.html">الدفع والأقساط</a></li></ul></div>
+      <div><h4>المساعدة</h4><ul><li><a href="a-help.html">المساعدة</a></li><li><a href="#">متطلبات الدخول</a></li><li><a href="a-help.html#contact-us">تواصل معنا</a></li><li><a href="#"><bdi dir="ltr">+964 780 502 2222</bdi></a></li></ul></div>
+      <div><h4>الشركة</h4><ul><li><a href="#">من نحن</a></li><li><a href="#">مكتب رحّال</a></li><li><a href="#">الوظائف</a></li><li><a href="#">سياسة الخصوصية</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 رحّال للسياحة والسفر، جميع الحقوق محفوظة. جزء من منظومة <bdi>SuperQi</bdi>.</span><span class="langs"><a href="#">العربية</a><a href="#" lang="en">English</a><a href="#" lang="ckb">کوردی</a></span></div>
+  </div>
+</footer>
+
+<div class="sticky-cta" data-sticky hidden>
+  <p><b>رحّال <bdi>eSIM</bdi></b>داخل تطبيق <bdi>SuperQi</bdi></p>
+  <a href="#" class="btn btn-forest">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+</div>
+<script src="../js/a.js"></script>
+<script src="../js/sticky.js"></script>
+<script src="../js/handoff.js"></script>
+<script>
+  // Board demo only (not site code): the checker, the install guide and the FAQ (one open at a time).
+  const HOW = 'افتح الإعدادات ← الخلوي. إذا لگيت «إضافة <bdi>eSIM</bdi>»، تلفونك يدعمها. أو اطلب <bdi dir="ltr">*#06#</bdi> وإذا طلع رقم <bdi>EID</bdi> فهو يدعمها.'
+
+  // Checker: a few models from src/data/esim-devices.json; answers from src/i18n/esim.ts (EDU – review, Q20/Q28).
+  ;(() => {
+    const box = document.querySelector('[data-checker]')
+    if (!box) return
+    const input = box.querySelector('input'), out = box.querySelector('[data-answer]')
+    const LIST = { 'iphone 15': 'region', 'iphone 16': 'region', 'iphone 17': 'region', 'galaxy s24': 'yes', 'galaxy s23': 'yes', 'galaxy a55': 'yes', 'pixel 8': 'yes', 'iphone x': 'no', 'iphone 8': 'no' }
+    const A = {
+      yes: ['check', 'تلفونك يدعم <bdi>eSIM</bdi>', []],
+      no: ['x', 'هالجهاز ما يدعم <bdi>eSIM</bdi>', []],
+      region: ['info', 'يعتمد على نسخة تلفونك', ['بعض النسخ تدعم <bdi>eSIM</bdi> وبعضها لا، حسب البلد اللي انشرى منه التلفون.', HOW]],
+      none: ['circle-help', 'ما لگينا هالجهاز بالقائمة. تقدر تتأكد بنفسك بالخطوات تحت.', [HOW]],
+    }
+    input.addEventListener('input', () => {
+      const v = input.value.trim().toLowerCase().replace(/\s+/g, ' ')
+      const key = v.length < 3 ? '' : (LIST[v] || 'none')
+      out.hidden = !key
+      if (!key) return
+      const [icon, b, ps] = A[key]
+      out.innerHTML = `<svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#${icon}"/></svg><div><b>${b}</b>${ps.map((p) => `<p>${p}</p>`).join('')}</div>`
+    })
+  })()
+
+  // Install guide: src/i18n/pages/esim-page.ts install.* (EDU – review). Captions name the real screenshot each step needs.
+  ;(() => {
+    const box = document.querySelector('[data-install]')
+    if (!box) return
+    const E = '<bdi>eSIM</bdi>', Q = '<bdi>QR</bdi>'
+    const S = {
+      ios: {
+        qr: [
+          ['افتح الإعدادات وادخل على «الخلوي».', 'الإعدادات ← الخلوي (آيفون)'],
+          [`اضغط «إضافة ${E}».`, `إضافة ${E} (آيفون)`],
+          [`اختر «استخدام رمز ${Q}» وامسح الرمز اللي وصلك.`, `استخدام رمز ${Q} (آيفون)`],
+          [`من توصل، شغّل البيانات على خط ${E}.`, `البيانات على خط ${E} (آيفون)`],
+        ],
+        manual: [
+          ['افتح الإعدادات وادخل على «الخلوي».', 'الإعدادات ← الخلوي (آيفون)'],
+          [`اضغط «إضافة ${E}» ثم «استخدام رمز ${Q}».`, `إضافة ${E} (آيفون)`],
+          ['اختر «إدخال التفاصيل يدوياً» واكتب عنوان <bdi dir="ltr">SM-DP+</bdi> ورمز التفعيل.', 'إدخال التفاصيل يدوياً (آيفون)'],
+          [`من توصل، شغّل البيانات على خط ${E}.`, `البيانات على خط ${E} (آيفون)`],
+        ],
+      },
+      android: {
+        qr: [
+          ['افتح الإعدادات وادخل على «الاتصالات» أو «الشبكة والإنترنت».', 'الإعدادات ← الاتصالات (أندرويد)'],
+          [`ادخل على «مدير بطاقات <bdi>SIM</bdi>» واضغط «إضافة ${E}».`, `مدير بطاقات <bdi>SIM</bdi> (أندرويد)`],
+          [`اختر «مسح رمز ${Q}» وامسح الرمز اللي وصلك.`, `مسح رمز ${Q} (أندرويد)`],
+          [`من توصل، فعّل خط ${E} للبيانات.`, `خط ${E} للبيانات (أندرويد)`],
+        ],
+        manual: [
+          ['افتح الإعدادات وادخل على «الاتصالات» أو «الشبكة والإنترنت».', 'الإعدادات ← الاتصالات (أندرويد)'],
+          [`ادخل على «مدير بطاقات <bdi>SIM</bdi>» واضغط «إضافة ${E}».`, `مدير بطاقات <bdi>SIM</bdi> (أندرويد)`],
+          ['اختر «إدخال رمز التفعيل» واكتب الرمز اللي وصلك.', 'إدخال رمز التفعيل (أندرويد)'],
+          [`من توصل، فعّل خط ${E} للبيانات.`, `خط ${E} للبيانات (أندرويد)`],
+        ],
+      },
+    }
+    let dev = 'ios', m = 'qr', i = 0
+    const list = box.querySelector('[data-steps]'), cap = box.querySelector('[data-cap]'), count = box.querySelector('[data-count]')
+    const prev = box.querySelector('[data-prev]'), next = box.querySelector('[data-next]')
+    const draw = () => {
+      const set = S[dev][m]
+      list.innerHTML = set.map(([t], k) => `<li${k === i ? ' aria-current="step"' : ''}><button type="button" data-step="${k}"><span class="n">${k + 1}</span><span>${t}</span></button></li>`).join('')
+      cap.innerHTML = set[i][1]
+      count.textContent = `الخطوة ${i + 1} من ${set.length}`
+      prev.hidden = i === 0
+      next.hidden = i === set.length - 1
+    }
+    for (const b of box.querySelectorAll('[data-dev]')) b.addEventListener('click', () => {
+      dev = b.dataset.dev; i = 0
+      for (const x of box.querySelectorAll('[data-dev]')) x.setAttribute('aria-selected', String(x === b))
+      draw()
+    })
+    for (const b of box.querySelectorAll('[data-m]')) b.addEventListener('click', () => {
+      m = b.dataset.m; i = 0
+      for (const x of box.querySelectorAll('[data-m]')) x.setAttribute('aria-checked', String(x === b))
+      draw()
+    })
+    list.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) { i = Number(b.dataset.step); draw() } })
+    prev.addEventListener('click', () => { i = Math.max(0, i - 1); draw() })
+    next.addEventListener('click', () => { i = Math.min(S[dev][m].length - 1, i + 1); draw() })
+  })()
+
+  for (const q of document.querySelectorAll('.qa .q')) q.addEventListener('click', () => {
+    const open = q.getAttribute('aria-expanded') === 'true'
+    for (const o of document.querySelectorAll('.qa .q')) {
+      o.setAttribute('aria-expanded', 'false'); o.nextElementSibling.hidden = true
+      o.querySelector('use').setAttribute('href', '../icons/sprite.svg#plus')
+    }
+    if (!open) { q.setAttribute('aria-expanded', 'true'); q.nextElementSibling.hidden = false; q.querySelector('use').setAttribute('href', '../icons/sprite.svg#minus') }
+  })
+</script>
+</body>
+</html>

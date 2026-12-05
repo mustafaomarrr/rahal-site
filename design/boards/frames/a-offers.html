@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · صور هادئة — العروض (v3.1) — Rahal.net</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/a.css">
+<style>
+  /* Offers, Direction A v3.1, fix round 1. Spec docs/pages/offers.md; data src/data/offers.json (2 active: AHLAN31,
+     PAYDAY40 / LOYAL40; the rest ended); live text docs/inventory/ar/blog__offers.md + the two live code articles.
+     One action per code: «انسخ الكود وافتح رحّال» copies the code and opens the hand-off sheet (js/handoff.js), which
+     shows the code and the live «أدخل الكود … في خانة الرمز الترويجي». Type: tokens only. Board-only states: .variant */
+  section.blk { padding-bottom: var(--section-y); }
+  .blk h2.t-h2 { margin-bottom: 16px; }
+
+  /* Hero */
+  .p-hero { padding-block: 24px 28px; }
+  .p-hero h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: 700; }
+  .p-hero .sub { margin-top: 4px; font-size: var(--fs-lead); line-height: var(--lh-lead); text-wrap: balance; }
+
+  /* Active offer cards (kept): value as the card heading, condition, one row per code with its one action, ✎ end date */
+  .offer .val { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 700; }
+  .offer .cond { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .codes .row { flex-wrap: wrap; row-gap: 10px; }
+  .codes b { font-size: var(--fs-lead); line-height: var(--lh-lead); }
+  .codes .who { font-size: var(--fs-small); line-height: var(--lh-small); }
+  .codes .who .nw { white-space: nowrap; font-weight: 600; color: var(--ink); }
+  .codes .btn { flex: 1 1 100%; }
+  .ofoot { font-size: var(--fs-small); line-height: var(--lh-small); }
+
+  /* Board-only states (not page UI): a dashed outline and a micro label */
+  .variant { margin-top: 20px; border: 1.5px dashed var(--line-strong); border-radius: var(--r-card); padding: 12px 16px 16px; }
+  .variant .tag { display: block; font-size: var(--fs-micro); line-height: var(--lh-micro); color: var(--ink-2); }
+  .empty { margin-top: 8px; display: flex; align-items: center; gap: 12px; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; }
+
+  /* How to use a code: the 4 live steps on a mint panel, then the help row */
+  .how { background: var(--mint); border-radius: var(--r-media); padding: 24px 20px; }
+  .how h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 700; }
+  .how ol { margin-top: 12px; display: grid; gap: 4px; counter-reset: s; }
+  .how li { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 52px; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 500; }
+  .how li::before { counter-increment: s; content: counter(s); width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--white); font-size: var(--fs-body); font-weight: 700; }
+  .how .fine { margin-top: 8px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .help { margin-top: 24px; }
+  .help > p { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .help .contact { margin-top: 8px; }
+  .help .contact a { border-bottom: 1px solid var(--line); }
+  .contact b { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .contact .sub { font-size: var(--fs-small); line-height: var(--lh-small); }
+
+  /* Ended offers: A's quiet card on tokens (white, hairline, secondary ink), title and the real end date only */
+  .ended-list { display: grid; gap: 12px; }
+  .ended-list .offer { background: var(--white); border-color: var(--line); gap: 6px; padding: 18px 20px; }
+  .ended-list .offer .val { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; color: var(--ink-2); }
+  .ended-list .when { font-size: var(--fs-small); line-height: var(--lh-small); }
+  .ended-list .when:not(.todo) { color: var(--ink-2); }
+
+  @media (min-width: 640px) {
+    .codes .btn { flex: 0 0 auto; }
+  }
+  @media (min-width: 1024px) {
+    .p-hero { padding-block: 48px 40px; }
+    .blk h2.t-h2 { margin-bottom: 24px; }
+    .offer { align-content: start; }
+    .codes .row { flex-wrap: nowrap; }
+    .how { padding: 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); column-gap: 56px; align-items: start; }
+    .how ol { margin-top: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+    .how li { grid-template-columns: 1fr; align-items: start; gap: 14px; }
+    .how .fine { grid-column: 2; margin-top: 20px; }
+    .help { display: flex; align-items: center; gap: 32px; }
+    .help .contact { margin-top: 0; flex: 0 1 420px; }
+    .help .contact a { border-top: 1px solid var(--line); }
+    .ended-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    .ended-list .offer { padding: 20px 24px; align-content: start; }
+  }
+</style>
+</head>
+<body>
+<header class="container hdr">
+  <a href="a.html" class="logo-link" aria-label="رحّال، الصفحة الرئيسية"><svg class="logo"><use href="../icons/logo.svg#rahal-logo"/></svg></a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="a-flights.html">طيران</a><a href="a-hotels.html">فنادق</a><a href="a-esim.html"><bdi>eSIM</bdi></a><a href="a-offers.html" aria-current="page">العروض</a><a href="a-guides.html">دليل السفر</a><a href="a-help.html">المساعدة</a>
+  </nav>
+  <div class="tools">
+    <svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="en"><bdi>English</bdi></a><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="ckb">کوردی</a>
+    <a href="#" class="btn btn-outline" data-header-cta>افتح رحّال بالتطبيق</a>
+  </div>
+  <button class="menu" aria-label="فتح القائمة"><svg class="i"><use href="../icons/sprite.svg#menu"/></svg>القائمة</button>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="container p-hero" aria-labelledby="off-h">
+    <h1 id="off-h">العروض</h1>
+    <p class="sub">أحدث عروض وخصومات رحّال داخل تطبيق <bdi>SuperQi</bdi></p>
+  </section>
+
+  <!-- Active offers (status active in src/data/offers.json): one action per code -->
+  <section class="container blk" aria-labelledby="act-t">
+    <h2 id="act-t" class="t-h2">العروض الفعّالة</h2>
+    <div class="offers">
+      <article class="offer">
+        <h3 class="val">خصم 31 ألف دينار</h3>
+        <p class="cond">على أول حجز طيران أو فندق دولي، للمستخدمين الجدد.</p>
+        <div class="codes">
+          <div class="row"><span><b dir="ltr">AHLAN31</b></span><a href="#" class="btn btn-forest" data-cta data-cta-group="codes" data-code="AHLAN31" data-code-hint="أدخل الكود AHLAN31 في خانة الرمز الترويجي">انسخ الكود وافتح رحّال<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a></div>
+        </div>
+        <p class="ofoot"><span class="todo">✎ ينتهي: بانتظار التاريخ</span></p>
+      </article>
+      <article class="offer">
+        <h3 class="val">خصم لحد 40 ألف دينار</h3>
+        <p class="cond">على الطيران والفنادق.</p>
+        <div class="codes">
+          <div class="row"><span><b dir="ltr">PAYDAY40</b><span class="who">للمستخدمين الجدد، <span class="nw">خصم <bdi dir="ltr">25%</bdi></span></span></span><a href="#" class="btn btn-forest" data-cta data-cta-group="codes" data-code="PAYDAY40" data-code-hint="أدخل الكود المناسب لك PAYDAY40 أو LOYAL40 في خانة الرمز الترويجي">انسخ الكود وافتح رحّال<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a></div>
+          <div class="row"><span><b dir="ltr">LOYAL40</b><span class="who">للمستخدمين الحاليين، <span class="nw">خصم <bdi dir="ltr">10%</bdi></span></span></span><a href="#" class="btn btn-forest" data-cta data-cta-group="codes" data-code="LOYAL40" data-code-hint="أدخل الكود المناسب لك PAYDAY40 أو LOYAL40 في خانة الرمز الترويجي">انسخ الكود وافتح رحّال<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a></div>
+        </div>
+        <p class="ofoot"><span class="todo">✎ ينتهي: بانتظار التاريخ</span></p>
+      </article>
+    </div>
+    <div class="variant">
+      <span class="tag">لوحة فقط · الحالة لما ماكو عروض فعّالة (تحتها تبقى العروض المنتهية)</span>
+      <p class="empty"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#ticket"/></svg>ماكو عروض فعّالة هسه</p>
+    </div>
+  </section>
+
+  <!-- How to use a code: the live steps, then help if the code didn't work -->
+  <section class="container blk" aria-labelledby="how-t">
+    <div class="how">
+      <h2 id="how-t">كيف تستفيد من كود الخصم؟</h2>
+      <ol>
+        <li><span>افتح رحّال داخل تطبيق <bdi>SuperQi</bdi></span></li>
+        <li><span>اختر رحلتك أو فندقك</span></li>
+        <li><span>انتقل لصفحة الدفع</span></li>
+        <li><span>أدخل الكود في خانة الرمز الترويجي</span></li>
+      </ol>
+      <p class="fine">تطبق الشروط والأحكام.</p>
+    </div>
+    <div class="help">
+      <p>إن كان لديك سؤال في أي خطوة، فريقنا موجود.</p>
+      <div class="contact"><a href="#"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#message-circle"/></svg><span><b>اسأل عن أحدث العروض</b><span class="sub">واتساب · <bdi dir="ltr">+964 780 502 2222</bdi></span></span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg></a></div>
+    </div>
+  </section>
+
+  <!-- Ended offers: quiet, with their real end date (✎ where the source has none) -->
+  <section class="container blk" aria-labelledby="end-t">
+    <h2 id="end-t" class="t-h2">العروض المنتهية</h2>
+    <div class="ended-list">
+      <article class="offer ended"><h3 class="val">سحبة نوفمبر من رحّال: كل أسبوع هدية وآخرها مليون دينار</h3><p class="when">انتهى بتاريخ 30&nbsp;تشرين&nbsp;الثاني&nbsp;2026</p></article>
+      <article class="offer ended"><h3 class="val">شريحة <bdi>eSIM</bdi> مجانية مع كل حجز دولي</h3><p class="when todo">✎ انتهى بتاريخ: بانتظار التاريخ</p></article>
+      <article class="offer ended"><h3 class="val">خصومات لحد <bdi dir="ltr">40%</bdi> على الفنادق لمدة 72 ساعة</h3><p class="when todo">✎ انتهى بتاريخ: بانتظار التاريخ</p></article>
+      <article class="offer ended"><h3 class="val">خصم 60 ألف دينار عراقي على جميع حجوزاتك</h3><p class="when">انتهى بتاريخ 7&nbsp;حزيران&nbsp;2026</p></article>
+    </div>
+  </section>
+
+  <!-- App band: the closing hand-off, the one volt moment -->
+  <section class="container blk" aria-labelledby="band-t">
+    <div class="band">
+      <div>
+        <h2 id="band-t">كمّل برحّال داخل <bdi>SuperQi</bdi></h2>
+        <p class="steps"><span>يفتح <bdi>SuperQi</bdi></span><svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تدخل رحّال</span><svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تكمل الحجز</span></p>
+        <div class="acts"><a href="#" class="btn btn-volt btn-lg btn-block" data-cta>افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a><a href="a-app.html" class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+      </div>
+      <figure class="app"><div class="crop"><img src="../../../src/assets/live/app/screen-home-page.webp" alt="رحّال داخل SuperQi: طيران، فنادق، eSIM"></div></figure>
+      <div class="qr"><img src="../assets/qr-superqi.svg" alt="رمز QR لفتح رحّال داخل SuperQi"><b>امسح الرمز بكاميرا تلفونك</b>ينفتح التطبيق أو المتجر مباشرة</div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="cols">
+      <div class="brand"><svg style="width:76px;height:33px;color:var(--volt)"><use href="../icons/logo.svg#rahal-logo"/></svg><p>رحّال بوابتك لتجارب سفر استثنائية من العراق إلى العالم</p><div class="badges"><span class="iata"><img src="../../../src/assets/live/brand/iata.svg" alt="IATA" style="width:52px"></span><span>وكيل معتمد من <bdi>IATA</bdi><br><span style="color:var(--on-forest-2)">جزء من منظومة <bdi>SuperQi</bdi></span></span></div></div>
+      <div><h4><a href="a-services.html">خدماتنا</a></h4><ul><li><a href="a-flights.html">حجز تذاكر الطيران</a></li><li><a href="a-hotels.html">حجز فنادق</a></li><li><a href="a-esim.html">رحّال <bdi>eSIM</bdi></a></li><li><a href="a-payments.html">الدفع والأقساط</a></li></ul></div>
+      <div><h4>المساعدة</h4><ul><li><a href="a-help.html">المساعدة</a></li><li><a href="#">متطلبات الدخول</a></li><li><a href="a-help.html#contact-us">تواصل معنا</a></li><li><a href="#"><bdi dir="ltr">+964 780 502 2222</bdi></a></li></ul></div>
+      <div><h4>الشركة</h4><ul><li><a href="#">من نحن</a></li><li><a href="#">مكتب رحّال</a></li><li><a href="#">الوظائف</a></li><li><a href="#">سياسة الخصوصية</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 رحّال للسياحة والسفر، جميع الحقوق محفوظة. جزء من منظومة <bdi>SuperQi</bdi>.</span><span class="langs"><a href="#">العربية</a><a href="#" lang="en">English</a><a href="#" lang="ckb">کوردی</a></span></div>
+  </div>
+</footer>
+
+<div class="sticky-cta" data-sticky hidden>
+  <p><b>رحّال</b>داخل تطبيق <bdi>SuperQi</bdi></p>
+  <a href="#" class="btn btn-forest">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+</div>
+<script src="../js/a.js"></script>
+<script src="../js/sticky.js"></script>
+<script src="../js/handoff.js"></script>
+</body>
+</html>

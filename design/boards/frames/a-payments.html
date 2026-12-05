@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · صور هادئة — الدفع والأقساط (v3.1) — Rahal.net</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/a.css">
+<style>
+  /* Payments, Direction A v3.1, fix round 1. Spec docs/pages/payments.md; copy src/i18n/pages/payments.ts (live installments
+     article, live FAQ, live home card); FAQ = src/data/faq.json category "payments", answers verbatim.
+     The product (dinar or installments) is kept apart from the 0% campaign: «بدون فوائد» appears once, in the campaign
+     line, with a ✎ end date (Q31). Type: tokens only. Board-only annotations are marked .variant. */
+  section.blk { padding-bottom: var(--section-y); }
+  .blk h2.t-h2 { margin-bottom: 8px; }
+  .t3 { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; }
+
+  /* Hero: outcome headline, the two ways to pay (the product), one hand-off, the missing payment screen */
+  .p-hero { padding-bottom: var(--section-y); }
+  .p-hero h1 { margin-top: 4px; font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: 700; }
+  .opt-panel { margin-top: 20px; background: var(--mint); border-radius: var(--r-media); padding: 4px 20px; }
+  .opt-panel .opts { margin-top: 0; }
+  .opt-panel .opts li:first-child { border-top: 0; }
+  .opts h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; }
+  .opts p { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .opts .family { margin-top: 6px; color: var(--ink); font-weight: 600; }
+  .p-hero .act { margin-top: 20px; display: grid; gap: 4px; }
+  .note { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
+  @media (min-width: 640px) { .p-hero .act { justify-items: start; } }
+  .shot { margin-top: 24px; background: var(--mint); border-radius: var(--r-media); height: 168px; padding-top: 20px; overflow: hidden; display: flex; justify-content: center; }
+  .shot .ph-frame { width: 300px; max-width: calc(100% - 40px); height: 100%; border-radius: 16px 16px 0 0; font-size: var(--fs-small); line-height: var(--lh-small); align-content: center; }
+  .shot .ph-frame strong { font-size: var(--fs-small); }
+
+  /* Installments: product heading, ONE campaign line (+ its ended variant), the period switch and one segmented bar */
+  .camp { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .camp b { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .variant { margin-top: 10px; width: fit-content; max-width: 100%; border: 1.5px dashed var(--line-strong); border-radius: var(--r-field); padding: 8px 14px; }
+  .variant .tag { display: block; font-size: var(--fs-micro); line-height: var(--lh-micro); color: var(--ink-2); }
+  .variant p { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .lead { margin-top: 12px; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); max-width: 62ch; }
+  .sched-panel { margin-top: 20px; background: var(--mint); border-radius: var(--r-media); padding: 20px; }
+  .months { margin-top: 8px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: 1px solid var(--line-strong); }
+  .months button { min-height: 48px; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .months [aria-checked="true"] { color: var(--forest); border-bottom-color: var(--forest); }
+  .sum { margin-top: 14px; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .sum b { font-weight: 700; }
+  .bar { margin-top: 10px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; }
+  .bar span { background: var(--forest); }
+  .bar-scale { margin-top: 4px; display: flex; justify-content: space-between; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+
+  /* Who qualifies: the 3 live conditions */
+  .conds { margin-top: 12px; display: grid; gap: 4px; counter-reset: c; }
+  .conds li { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-content: start; gap: 14px; padding-block: 12px; }
+  .conds li::before { counter-increment: c; content: counter(c); width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--mint); font-size: var(--fs-body); font-weight: 700; }
+  .conds h3 { padding-top: 3px; }
+  .conds p { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
+
+  /* Cancellation: a thin proportional line, labels under it; plain lists (no icon bullets) */
+  .terms-grid { margin-top: 16px; display: grid; gap: 32px; }
+  .cl { margin-top: 14px; display: grid; grid-template-columns: 22fr 78fr; column-gap: 0; }
+  .cl .seg { height: 6px; }
+  .cl .seg.free { background: var(--forest); border-start-start-radius: 3px; border-end-start-radius: 3px; }
+  .cl .seg.fees { background: var(--line-strong); border-start-end-radius: 3px; border-end-end-radius: 3px; }
+  .cl .pt { margin-top: 6px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); white-space: nowrap; }
+  .cl .nm { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; white-space: nowrap; }
+  .tlist { margin-top: 14px; padding-inline-start: 20px; list-style: disc; display: grid; gap: 8px; }
+  .tlist li { font-size: var(--fs-body); line-height: var(--lh-body); padding-inline-start: 4px; }
+  .tlist li::marker { color: var(--ink-2); }
+  .tlist.soft li { color: var(--ink-2); }
+  .src { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .src .link { color: var(--ink); font-size: var(--fs-body); }
+
+  /* FAQ (kept): rows, none open by default */
+  .qa { margin-top: 8px; }
+  .qa .q { width: 100%; text-align: start; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .qa .q span { padding-block: 14px; }
+  .qa .a { font-size: var(--fs-body); line-height: var(--lh-body); }
+
+  @media (min-width: 1024px) {
+    .blk h2.t-h2 { margin-bottom: 12px; }
+    .p-hero { padding-top: 8px; }
+    .ph-grid { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "h act" "panel shot"; column-gap: 24px; align-items: end; }
+    .p-hero h1 { grid-area: h; margin-top: 0; }
+    .p-hero .act { grid-area: act; margin-top: 0; justify-items: end; padding-bottom: 6px; }
+    .opt-panel { grid-area: panel; align-self: stretch; margin-top: 32px; padding: 20px 40px; }
+    .shot { grid-area: shot; align-self: stretch; margin-top: 32px; height: auto; min-height: 260px; padding-top: 28px; }
+    .shot .ph-frame { width: 260px; }
+    .sched-panel { margin-top: 28px; padding: 32px 40px; }
+    .sched-top { display: flex; align-items: end; justify-content: space-between; gap: 32px; }
+    .months { display: flex; gap: 32px; grid-auto-flow: unset; }
+    .months button { padding-inline: 4px; min-width: 48px; }
+    .sum { margin-top: 0; padding-bottom: 10px; }
+    .bar { margin-top: 24px; height: 16px; border-radius: 8px; }
+    .conds { margin-top: 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+    .conds li { grid-template-columns: 1fr; gap: 14px; padding: 0; }
+    .conds h3 { padding-top: 0; }
+    .terms-grid { margin-top: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; }
+    .src { margin-top: 28px; }
+    .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 64px; align-items: start; }
+    .faq-grid .qa { margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="container hdr">
+  <a href="a.html" class="logo-link" aria-label="رحّال، الصفحة الرئيسية"><svg class="logo"><use href="../icons/logo.svg#rahal-logo"/></svg></a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="a-flights.html">طيران</a><a href="a-hotels.html">فنادق</a><a href="a-esim.html"><bdi>eSIM</bdi></a><a href="a-offers.html">العروض</a><a href="a-guides.html">دليل السفر</a><a href="a-help.html">المساعدة</a>
+  </nav>
+  <div class="tools">
+    <svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="en"><bdi>English</bdi></a><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="ckb">کوردی</a>
+    <a href="#" class="btn btn-outline" data-header-cta>افتح رحّال بالتطبيق</a>
+  </div>
+  <button class="menu" aria-label="فتح القائمة"><svg class="i"><use href="../icons/sprite.svg#menu"/></svg>القائمة</button>
+</header>
+
+<main>
+  <!-- Hero: outcome headline + the two ways to pay (the product) + one hand-off + the payment screen we don't have yet -->
+  <section class="container p-hero" aria-labelledby="pay-h">
+    <nav class="crumbs" aria-label="مسار الصفحة"><a href="a.html">الرئيسية</a><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><a href="a-services.html">خدماتنا</a><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><span aria-current="page">الدفع والأقساط</span></nav>
+    <div class="ph-grid">
+      <h1 id="pay-h">ادفع بالدينار، أو قسّطها</h1>
+      <div class="opt-panel">
+        <ul class="opts">
+          <li><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#wallet"/></svg><div><h2>الدفع المباشر بالدينار</h2><p>من داخل <bdi>SuperQi</bdi>، بالمحفظة أو البطاقة.</p></div></li>
+          <li><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#calendar-range"/></svg><div><h2>الدفع بالأقساط</h2><p class="terms">أقساط على 3، 5، أو 10 أشهر</p><p>للموظفين والمتقاعدين اللي رواتبهم على مصرف الرافدين.</p><p class="family">موظف واحد بالبيت يكفي لسفر العائلة كلها!</p></div></li>
+        </ul>
+      </div>
+      <div class="act">
+        <a href="#" class="btn btn-forest btn-lg btn-block" data-cta>افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+        <p class="note">راح نفتحلك رحّال، كمّل من هناك</p>
+      </div>
+      <figure class="shot"><div class="ph-frame"><strong>سكرين شوت حقيقي من التطبيق</strong>الدفع بالدينار أو بالأقساط</div></figure>
+    </div>
+  </section>
+
+  <!-- Installments: the product, then the one campaign line, then the period switch and one segmented bar -->
+  <section class="container blk" aria-labelledby="sch-t">
+    <h2 id="sch-t" class="t-h2">احجز طيران وفنادق بالتقسيط</h2>
+    <p class="camp"><b><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#percent"/></svg><span>بدون فوائد (<bdi dir="ltr">0%</bdi>) حسب شروط الحملة</span></b><span class="todo">✎ تنتهي الحملة: بانتظار التاريخ</span></p>
+    <div class="variant"><span class="tag">لوحة فقط · الحالة بعد انتهاء الحملة</span><p class="todo">✎ شروط الأقساط بعد الحملة: بانتظار الفريق</p></div>
+    <p class="lead">تحجز لسفرتك وتقسّط المبلغ الكلي، يعني تسافر هسه وتدفع على راحتك بأقساط خفيفة.</p>
+    <div class="sched-panel" data-sched>
+      <div class="sched-top">
+        <div>
+          <h3 class="t3" id="m-t">مدة التقسيط</h3>
+          <div class="months" role="radiogroup" aria-labelledby="m-t">
+            <button role="radio" aria-checked="true" tabindex="0" data-n="3">3 أشهر</button><button role="radio" aria-checked="false" tabindex="-1" data-n="5">5 أشهر</button><button role="radio" aria-checked="false" tabindex="-1" data-n="10">10 أشهر</button>
+          </div>
+        </div>
+        <p class="sum" aria-live="polite">حجزك مقسّم على <b data-n-label>3 أشهر</b>: <b data-n-count>3 أقساط</b> × <span class="todo">✎ المبلغ</span></p>
+      </div>
+      <div class="bar" data-bar aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="bar-scale" aria-hidden="true"><span>الشهر 1</span><span data-n-last>الشهر 3</span></div>
+    </div>
+  </section>
+
+  <!-- Who qualifies: the 3 live conditions -->
+  <section class="container blk" aria-labelledby="who-t">
+    <h2 id="who-t" class="t-h2">منو المشمولين وشلون تستفاد؟</h2>
+    <ol class="conds">
+      <li><div><h3 class="t3">توطين الراتب</h3><p>موظف أو متقاعد موطّن راتبه على مصرف الرافدين.</p></div></li>
+      <li><div><h3 class="t3">تفعيل الخدمة</h3><p>عندك بطاقة كي كارد (<bdi>Qi Card</bdi>) مسجلة ومفعلة بيها خدمة الدفع بالتقسيط.</p></div></li>
+      <li><div><h3 class="t3">طريقة الحجز</h3><p>من <bdi>SuperQi</bdi> ادخل على رحّال، احجز طيران أو فندق، واختار «الأقساط» كطريقة دفع.</p></div></li>
+    </ol>
+  </section>
+
+  <!-- Cancellation and terms (live article) -->
+  <section class="container blk" aria-labelledby="terms-t">
+    <h2 id="terms-t" class="t-h2">سياسة الإلغاء والشروط والأحكام</h2>
+    <div class="terms-grid">
+      <div>
+        <h3 class="t3">سياسة إلغاء طلبات التقسيط</h3>
+        <div class="cl" aria-hidden="true">
+          <span class="seg free"></span><span class="seg fees"></span>
+          <span class="pt">يوم الحجز</span><span class="pt">اليوم 5</span>
+          <span class="nm">إلغاء مجاني</span><span class="nm">رسوم إلغاء التقسيط</span>
+        </div>
+        <ul class="tlist">
+          <li>إلغاء مجاني خلال خمسة (5) أيام من تاريخ إتمام الحجز، بدون رسوم إلغاء خاصة بالتقسيط.</li>
+          <li>أي إلغاء بعد الخمسة أيام يخضع لرسوم إلغاء التقسيط المعمول بيها، ويتحملها العميل بالكامل.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="t3">تنويهات بخصوص الرسوم وغرامات الموردين</h3>
+        <ul class="tlist soft">
+          <li>نسبة الرسوم الصفرية (<bdi dir="ltr">0%</bdi>) تشمل بس رسوم التقسيط الخاصة بخدمة الأقساط.</li>
+          <li>الضرائب الحكومية، رسوم الخدمة، وأي غرامات تفرضها شركات الطيران أو الفنادق تبقى على عاتق العميل.</li>
+          <li>شركات الطيران والفنادق ممكن تطبق غرامات إلغاء خاصة بيها حتى خلال الخمسة أيام الأولى، حسب سياسة كل مورد.</li>
+          <li>رسوم الموردين ورسوم الخدمة وأي رسوم لطرف ثالث غير قابلة للاسترداد بغض النظر عن تاريخ الإلغاء.</li>
+          <li>رحّال يحتفظ بالحق بتعديل أو تعليق أو إنهاء الحملة بأي وقت حسب الأنظمة، وإتمام الحجز يعتبر قبول لهذي الشروط.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="src"><span>المصدر: مقال الأقساط على مدونة رحّال، آخر تحديث 11&nbsp;تشرين&nbsp;الثاني&nbsp;2026</span><a href="#" class="link">اقرأ المقال كامل<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a></p>
+  </section>
+
+  <!-- FAQ: category payments (src/data/faq.json), answers verbatim, none open by default -->
+  <section class="container blk" aria-labelledby="faq-t">
+    <div class="faq-grid">
+      <h2 id="faq-t" class="t-h2">أسئلة عن الدفع</h2>
+      <ul class="qa" data-faq>
+        <li><button class="q" aria-expanded="false" aria-controls="a1"><span>ما هي طرق الدفع المتاحة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><p class="a" id="a1" hidden>دفع مباشر عن طريق البطاقة او المحفظة في <bdi>SuperQi</bdi>، او الدفع بالاقساط لاشخاص الموظفين رواتبهم على مصرف الرافدين.</p></li>
+        <li><button class="q" aria-expanded="false" aria-controls="a2"><span>هل معلوماتي المالية آمنة؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><p class="a" id="a2" hidden>نعم. نستخدم بروتوكولات تشفير عالية المستوى وبوابات دفع معتمدة.</p></li>
+        <li><button class="q" aria-expanded="false" aria-controls="a3"><span>كيف تتم عمليات الاسترداد؟</span><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#plus"/></svg></button><p class="a" id="a3" hidden>تتم معالجة الاسترداد خلال <bdi dir="ltr">5-10</bdi> أيام عمل وفقاً لسياسة الإلغاء المحددة.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- App band: the closing hand-off, the one volt moment -->
+  <section class="container blk" aria-labelledby="band-t">
+    <div class="band">
+      <div>
+        <h2 id="band-t">افتح رحّال وقسّط سفرتك</h2>
+        <p class="steps"><span>يفتح <bdi>SuperQi</bdi></span><svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تدخل رحّال</span><svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تكمل الحجز</span></p>
+        <div class="acts"><a href="#" class="btn btn-volt btn-lg btn-block" data-cta>افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a><a href="a-app.html" class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+      </div>
+      <figure class="app"><div class="crop"><img src="../../../src/assets/live/app/screen-home-page.webp" alt="رحّال داخل SuperQi: طيران، فنادق، eSIM"></div></figure>
+      <div class="qr"><img src="../assets/qr-superqi.svg" alt="رمز QR لفتح رحّال داخل SuperQi"><b>امسح الرمز بكاميرا تلفونك</b>ينفتح التطبيق أو المتجر مباشرة</div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="cols">
+      <div class="brand"><svg style="width:76px;height:33px;color:var(--volt)"><use href="../icons/logo.svg#rahal-logo"/></svg><p>رحّال بوابتك لتجارب سفر استثنائية من العراق إلى العالم</p><div class="badges"><span class="iata"><img src="../../../src/assets/live/brand/iata.svg" alt="IATA" style="width:52px"></span><span>وكيل معتمد من <bdi>IATA</bdi><br><span style="color:var(--on-forest-2)">جزء من منظومة <bdi>SuperQi</bdi></span></span></div></div>
+      <div><h4><a href="a-services.html">خدماتنا</a></h4><ul><li><a href="a-flights.html">حجز تذاكر الطيران</a></li><li><a href="a-hotels.html">حجز فنادق</a></li><li><a href="a-esim.html">رحّال <bdi>eSIM</bdi></a></li><li><a href="a-payments.html">الدفع والأقساط</a></li></ul></div>
+      <div><h4>المساعدة</h4><ul><li><a href="a-help.html">المساعدة</a></li><li><a href="#">متطلبات الدخول</a></li><li><a href="a-help.html#contact-us">تواصل معنا</a></li><li><a href="#"><bdi dir="ltr">+964 780 502 2222</bdi></a></li></ul></div>
+      <div><h4>الشركة</h4><ul><li><a href="#">من نحن</a></li><li><a href="#">مكتب رحّال</a></li><li><a href="#">الوظائف</a></li><li><a href="#">سياسة الخصوصية</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 رحّال للسياحة والسفر، جميع الحقوق محفوظة. جزء من منظومة <bdi>SuperQi</bdi>.</span><span class="langs"><a href="#">العربية</a><a href="#" lang="en">English</a><a href="#" lang="ckb">کوردی</a></span></div>
+  </div>
+</footer>
+
+<div class="sticky-cta" data-sticky hidden>
+  <p><b>رحّال</b>داخل تطبيق <bdi>SuperQi</bdi></p>
+  <a href="#" class="btn btn-forest">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+</div>
+<script src="../js/a.js"></script>
+<script src="../js/sticky.js"></script>
+<script src="../js/handoff.js"></script>
+<script>
+  // Board demo only (not site code): the installments period (a radiogroup) and the FAQ rows.
+  for (const s of document.querySelectorAll('[data-sched]')) {
+    const radios = [...s.querySelectorAll('[role="radio"]')]
+    const bar = s.querySelector('[data-bar]')
+    const pick = (r, focus) => {
+      const n = Number(r.dataset.n)
+      for (const x of radios) { const on = x === r; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1 }
+      if (focus) r.focus()
+      bar.replaceChildren(...Array.from({ length: n }, () => document.createElement('span')))
+      s.querySelector('[data-n-label]').textContent = `${n} أشهر`
+      s.querySelector('[data-n-count]').textContent = `${n} أقساط`
+      s.querySelector('[data-n-last]').textContent = `الشهر ${n}`
+    }
+    for (const r of radios) {
+      r.addEventListener('click', () => pick(r))
+      r.addEventListener('keydown', (e) => {
+        const i = radios.indexOf(r)
+        // RTL: left and down move forward, right and up move back
+        const step = e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowRight' || e.key === 'ArrowUp' ? -1 : 0
+        if (!step) return
+        e.preventDefault()
+        pick(radios[(i + step + radios.length) % radios.length], true)
+      })
+    }
+  }
+  for (const list of document.querySelectorAll('[data-faq]')) {
+    const qs = list.querySelectorAll('.q')
+    for (const q of qs) {
+      q.addEventListener('click', () => {
+        const open = q.getAttribute('aria-expanded') !== 'true'
+        for (const other of qs) {
+          const on = other === q && open
+          other.setAttribute('aria-expanded', String(on))
+          document.getElementById(other.getAttribute('aria-controls')).hidden = !on
+          other.querySelector('use').setAttribute('href', `../icons/sprite.svg#${on ? 'minus' : 'plus'}`)
+        }
+      })
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # Progress — V2
 
 ## ▶ Design-first reset (current) · brief: [RAHAL-DESIGN-FIRST-PROMPT.md](RAHAL-DESIGN-FIRST-PROMPT.md)
-**No page building in code until Mustafa approves the designs on the boards (reviewed in the browser; no Figma).** Phase 4 below is paused. Decisions are `DF-xx` in DECISIONS.md; questions are Q33–Q48 (Q32 and Q49 removed with the Figma step).
+**No page building in code until Mustafa approves the designs on the boards (reviewed in the browser; no Figma).** Phase 4 below is paused. Decisions are `DF-xx` in DECISIONS.md; questions are Q33–Q48 and Q50–Q59 (Q32 and Q49 removed with the Figma step).
 
 | § | Step | Status | Output |
 |---|---|---|---|
@@ -13,8 +13,9 @@
 | 6 | Design boards: moodboard, foundations, 3 directions + critique (2 rounds) | ✅ HTML boards in `design/boards/`, reviewed in the browser. Recommendation: B + C's app screens (DF-17) | `design/boards/`, PNGs in `docs/design/`, [design/REVIEW.md](design/REVIEW.md) |
 | — | Mustafa picked **A** + bring back the V2 work | ✅ 2026-12-05 | A v3.1 boards (`frames/a.html`, `frames/a-parts.html`), [design/KEEP-OR-CUT.md](design/KEEP-OR-CUT.md), DF-18…24, Q42–Q46 |
 | — | Mustafa approves A; one hand-off at a time | ✅ 2026-12-05 | DF-25 |
-| — | Remaining pages in A: Services hub, eSIM, Flights, Hotels, Payments, Offers, Help, App, Travel guide index, guide template (boards at 390 + 1440) + critique of each | ⏳ in progress | `design/boards/frames/a-*.html` (DF-28) |
-| — | **STOP: Mustafa reviews the boards in the browser and sends notes** | next | Then: photos in `assets/brand/` → second critique of A → §7 rebuild of the visual layer |
+| — | Remaining pages in A: Services hub, eSIM, Flights, Hotels, Payments, Offers, Help, App, Travel guide index, guide template (boards at 390 + 1440) + critique of each | ✅ 2026-12-05 · isolated critiques (21–26), one fix round each, all checks green | `design/boards/frames/a-*.html`, Round 3 in [design/REVIEW.md](design/REVIEW.md), DF-28…35, Q50–Q59 |
+| — | Boards work as a prototype: live hand-off sheet, one hand-off at a time (exact rule), boards linked to each other | ✅ 2026-12-05 | `design/boards/js/handoff.js`, `js/sticky.js`, `scripts/cta-check.mjs` (DF-30, DF-33) |
+| — | **STOP: Mustafa reviews the boards in the browser and sends notes** | ⏸ waiting (2026-12-05) | Then: photos in `assets/brand/` → second critique of A → §7 rebuild of the visual layer |
 
 **Resume rule:** read this file first, then continue from the first item that isn't ✅. Never redo ✅ work.
 Brief: [RAHAL-V2-MASTER-PROMPT.md](RAHAL-V2-MASTER-PROMPT.md) · decisions: [DECISIONS.md](DECISIONS.md) (V2 entries are `V2-xx`) · questions: [QUESTIONS.md](QUESTIONS.md)

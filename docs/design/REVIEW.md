@@ -1,5 +1,101 @@
 # Design review: rahal.net
 
+## Round 3 · The ten pages in Direction A (2026-12-05)
+
+You asked for the remaining key pages in A, at 390 and 1440, reusing the kept components, each one critiqued, then a stop. All ten are designed, independently critiqued, fixed once and checked. **Stop: this is the point for your review.**
+
+**How to look:**
+- Open <http://127.0.0.1:4400/design/boards/>. If it doesn't load, run `node scripts/serve-design.mjs`.
+- The boards now link to each other: the header, footer, breadcrumbs and "see all" links work, so you can click through the site like a prototype.
+- Make the window narrow to see the phone layout.
+- Every main button opens the real hand-off sheet (on desktop, the QR dialog).
+
+| Page | Phone (390) | Desktop (1440) | Critique score before the fix round |
+|---|---|---|---|
+| **Home** (small updates) | [full](directions/a-390.png) · [first screen](directions/a-390-fold.png) | [full](directions/a-1440.png) · [first screen](directions/a-1440-fold.png) | approved in Round 2 |
+| **Services hub** | [full](directions/a-services-390.png) · [first screen](directions/a-services-390-fold.png) | [full](directions/a-services-1440.png) | 21/32 |
+| **Flights** | [full](directions/a-flights-390.png) · [first screen](directions/a-flights-390-fold.png) | [full](directions/a-flights-1440.png) | 25/36 |
+| **Hotels** | [full](directions/a-hotels-390.png) · [first screen](directions/a-hotels-390-fold.png) | [full](directions/a-hotels-1440.png) | 23/36 |
+| **eSIM** | [full](directions/a-esim-390.png) · [first screen](directions/a-esim-390-fold.png) | [full](directions/a-esim-1440.png) | 24/36 |
+| **Payments** | [full](directions/a-payments-390.png) · [first screen](directions/a-payments-390-fold.png) | [full](directions/a-payments-1440.png) | 25/36 |
+| **Offers** | [full](directions/a-offers-390.png) · [first screen](directions/a-offers-390-fold.png) | [full](directions/a-offers-1440.png) | 23/36 |
+| **Help** | [full](directions/a-help-390.png) · [first screen](directions/a-help-390-fold.png) | [full](directions/a-help-1440.png) | 26/40 |
+| **App** | [full](directions/a-app-390.png) · [first screen](directions/a-app-390-fold.png) | [full](directions/a-app-1440.png) | 25/36 |
+| **Travel guide index** | [full](directions/a-guides-390.png) · [first screen](directions/a-guides-390-fold.png) | [full](directions/a-guides-1440.png) | 23/36 |
+| **Guide template (Türkiye)** | [full](directions/a-guide-390.png) · [first screen](directions/a-guide-390-fold.png) | [full](directions/a-guide-1440.png) | 25/36 |
+
+**About the scores:**
+- They come from isolated reviewers who saw the boards, not my notes. Each page then got one fix round.
+- The scores are "Acceptable". V2's pages scored 19–20 where we compared.
+- Every page passed the 3-second test at 390.
+
+### What the critiques found, and what changed
+- **Services hub:** the app screenshots read as live forms you could type into.
+  - They're now framed pictures, cropped above the in-app buttons.
+  - On phones the four services are compact rows that fit in about one screen.
+- **Flights:** the sticky bar covered the planner's own button on arrival. The rule is fixed (below), and the button now sits higher.
+  - Tapping a destination keeps the origin you picked, moves you to «لوين», and Back works.
+  - The departures table says why it's there.
+- **Hotels:** there was nothing on cancellation.
+  - A block from the live installments article was added.
+  - The slogans were cut, and there is one card style for all cities.
+- **eSIM:**
+  - The page scrolled 10px sideways on 360px phones. Fixed.
+  - The "days" field is gone: the app doesn't ask for it.
+  - The repeated "why" section is cut, so each fact appears once.
+  - It claims internet only until Q14 is answered.
+- **Payments:**
+  - The permanent product (pay in dinar or in installments) is now separate from the 0% campaign. The campaign is one line with a ✎ end date.
+  - The schedule is one summary and one bar, instead of ten identical rows.
+- **Offers:**
+  - One action per code, «انسخ الكود وافتح رحّال». It copies the code and opens the hand-off sheet, which shows the code and where to paste it.
+  - The filter is gone, and the empty state is drawn.
+- **Help:**
+  - «شلون أفتح رحّال؟» is added.
+  - The 24/7 claims are marked ✎ (Q12).
+  - The off-topic Latin-American visa questions are replaced by the guides' own visa answers.
+  - Search can be cleared and suggests topics when nothing matches.
+- **App:**
+  - The boarding-pass row is gone, because the feature is unconfirmed.
+  - There's a closing band, and the QR leads the desktop hero.
+- **Guide index:**
+  - The H1 is now «دليل السفر».
+  - The region tabs are dropped: they were an invented grouping.
+  - Search finds Arabic city names (دبي، إسطنبول…).
+- **Guide template:** at 768 two main buttons shared the screen.
+  - The planner is now the page's one closing hand-off.
+  - The contents are rows, with the current section highlighted on desktop.
+
+### Changes across all boards
+- **The hand-off sheet works.**
+  - Every hand-off button opens it on phones, or the QR dialog on desktop.
+  - It carries what you picked in the planner (for example «ذهاب وعودة · بغداد BGW · مسافر واحد»), with «بالتطبيق اختار نفس الرحلة».
+  - Focus, Tab, Esc and scroll lock behave as in the site code (DF-33).
+- **One hand-off at a time, exactly.** The sticky bar never covers a main button. It slides in and out instead of blinking, and the header button fades. On short phones it still shows on the first screen when the planner button is below it (DF-30).
+- **Home updates:**
+  - The offer cards keep a plain «انسخ الكود». It is a copy, not a hand-off, so it never competes with the planner. The sheet then shows the copied code and where to paste it, whichever button opens it.
+  - The help block links to Help.
+  - «كيف أحجز تذكرة؟» replaces the unconfirmed insurance question.
+  - On the planner's eSIM tab the button says «افتح رحّال بالتطبيق».
+  - The hotels date field is «التواريخ».
+  - «أدلة 34 بلد».
+- **Shared parts:** screenshot crops shrink on small phones, all type is on the token scale, and the shared rules moved into `a.css` (DF-31, DF-34, DF-35).
+
+### Checks (after the fix round)
+- **Renders:** all 11 boards at 390 and 1440 show 0 overflow, 0 broken images, 0 console errors, and Graphik loaded.
+- **Edges:** nothing past the screen edges at 360, 375 or 768.
+- **One hand-off at a time:** exactly one hand-off visible at every scroll position, with none missing, at 390×844, 768×1024, 1440×900, 360×740 and 390×664.
+- **Detector:** 0 findings on all 11 boards at 390 and 1440.
+- **Clicks:** every hand-off button opens the sheet and gives focus back when closed.
+
+### What I still need
+- **Your notes on the boards.**
+- **Content approvals:** Q50 (the new wording, by page), plus Q51–Q58 (installments after the campaign, SuperQi for newcomers, eSIM, hotels, flights, offers, guides, the partner form).
+- **Photos:** the pages now ask for 44 by name (Q59). The second Impeccable critique of A waits for them.
+- **Support personas:** Q47.
+
+---
+
 ## Round 2 · Direction A v3.1, your pick (2026-12-05)
 
 You chose **A** and asked for the good V2 work back. Here is A with the planner and every kept component, critiqued and fixed.

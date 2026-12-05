@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · صور هادئة — دليل السفر (v3.2) — Rahal.net</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/a.css">
+<style>
+  /* Travel guide index, Direction A v3.2 (fix round). Cards: src/data/guides.json (34), the guide card from home.
+     Order: home's four, in home's order, then the live CMS sort. No region tabs: the search always covers all 34
+     (names, the city names each guide mentions, and its tagline). The dotted world map stays cut.
+     Token type pairs only: phone 34/46 · 18/31 · 16/28 · 14/24; desktop 56/74 · 21/32 · 21/34 · 17/30. */
+
+  /* Search field: a real input with a 48px clear button */
+  .search { padding-inline-end: 4px; }
+  .search .i { color: var(--forest); }
+  .search input { flex: 1; min-width: 0; height: 54px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
+  .search input::placeholder { color: var(--ink-2); opacity: 1; }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .search:focus-within { box-shadow: inset 0 0 0 2px var(--forest); }
+  .clear { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; color: var(--forest); }
+
+  /* Hero */
+  .gx-hero { padding-block: 24px 4px; }
+  .gx-hero h1 { font-size: 34px; line-height: 46px; font-weight: 700; }
+  .gx-hero .lead { margin-top: 4px; font-size: 18px; line-height: 31px; }
+  .gx-hero .search { margin-top: 20px; }
+
+  /* Cards: the guide card from home (name under the photo, the guide's own tagline), token line heights */
+  .gx-list { padding-bottom: var(--section-y); }
+  .gx-list .guides { margin-top: 24px; }
+  .guide h2 { margin-top: 10px; font-size: 18px; line-height: 31px; font-weight: 600; } /* names are h2 here: they follow the h1 */
+  .guide p { font-size: 14px; line-height: 24px; }
+  .gx-list .more { margin-top: 16px; }
+  .none { padding-top: 8px; }
+  .none p { font-size: 16px; line-height: 28px; }
+
+  @media (min-width: 1024px) {
+    .gx-hero { padding-block: 48px 8px; }
+    .gx-hero h1 { font-size: 56px; line-height: 74px; }
+    .gx-hero .lead { margin-top: 6px; font-size: 21px; line-height: 34px; }
+    .gx-hero .search { max-width: 560px; min-height: 64px; margin-top: 28px; }
+    .search input { height: 62px; font-size: 17px; }
+    .gx-list .guides { margin-top: 40px; row-gap: 40px; }
+    .guide h2 { margin-top: 14px; font-size: 21px; line-height: 32px; }
+    .guide p { font-size: 17px; line-height: 30px; }
+    .gx-list .more { margin-top: 24px; }
+    .none p { font-size: 17px; line-height: 30px; }
+  }
+</style>
+</head>
+<body>
+<header class="container hdr">
+  <a href="a.html" class="logo-link" aria-label="رحّال، الصفحة الرئيسية"><svg class="logo"><use href="../icons/logo.svg#rahal-logo"/></svg></a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="a-flights.html">طيران</a><a href="a-hotels.html">فنادق</a><a href="a-esim.html"><bdi>eSIM</bdi></a><a href="a-offers.html">العروض</a><a href="a-guides.html" aria-current="page">دليل السفر</a><a href="a-help.html">المساعدة</a>
+  </nav>
+  <div class="tools">
+    <svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="en"><bdi>English</bdi></a><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="ckb">کوردی</a>
+    <a href="#" class="btn btn-outline" data-header-cta>افتح رحّال بالتطبيق</a>
+  </div>
+  <button class="menu" aria-label="فتح القائمة"><svg class="i"><use href="../icons/sprite.svg#menu"/></svg>القائمة</button>
+</header>
+
+<main>
+  <!-- Hero: the live menu label, home's line, and a search over all 34 guides -->
+  <section class="container gx-hero" aria-labelledby="gx-t">
+    <h1 id="gx-t">دليل السفر</h1>
+    <p class="lead">أدلة 34 بلد، مكتوبة للمسافر العراقي.</p>
+    <div class="search"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#search"/></svg><label class="vh" for="q">ابحث عن بلد</label><input id="q" type="search" placeholder="ابحث عن بلد" autocomplete="off"><button type="button" class="clear" data-clear aria-label="امسح البحث" hidden><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#x"/></svg></button></div>
+  </section>
+
+  <!-- The 34 guides: 8 on phones, 12 on desktop, then «كل الأدلة» -->
+  <section class="container gx-list">
+    <ul class="guides" data-guides>
+      <li class="guide" data-q="تركيا Türkiye turkiye turkey إسطنبول أنقرة بورصة طرابزون عبّارات البوسفور، كهڤالتي الويكند، وچاي ما يوگف."><a href="a-guide.html"><figure class="photo" data-slot="guide-turkiye" data-need="تركيا"></figure><h2>تركيا</h2><p>عبّارات البوسفور، كهڤالتي الويكند، وچاي ما يوگف.</p></a></li>
+      <li class="guide" data-q="الإمارات UAE united arab emirates emirates دبي أبوظبي الشارقة رأس الخيمة شاي الكرك، مترو دبي، وعبرة بدرهم وسط مدينة المستقبل."><a href="#"><figure class="photo" data-slot="guide-uae" data-need="الإمارات"></figure><h2>الإمارات</h2><p>شاي الكرك، مترو دبي، وعبرة بدرهم وسط مدينة المستقبل.</p></a></li>
+      <li class="guide" data-q="جورجيا Georgia georgia تبليسي باتومي كوتايسي تبليسي القديمة، الخاتشابوري والخينكالي، وجبال القوقاز."><a href="#"><figure class="photo" data-slot="guide-georgia" data-need="جورجيا"></figure><h2>جورجيا</h2><p>تبليسي القديمة، الخاتشابوري والخينكالي، وجبال القوقاز.</p></a></li>
+      <li class="guide" data-q="الأردن Jordan jordan عمّان البتراء العقبة وادي رم البحر الميت جبال عمّان السبعة، المنسف، وكنافة وسط البلد."><a href="#"><figure class="photo" data-slot="guide-jordan" data-need="الأردن"></figure><h2>الأردن</h2><p>جبال عمّان السبعة، المنسف، وكنافة وسط البلد.</p></a></li>
+      <li class="guide" data-q="المالديف Maldives maldives ماليه جزر محلية، ماس هوني، وبحر فيروزي على گياس جيبك."><a href="#"><figure class="photo" data-slot="guide-maldives" data-need="المالديف"></figure><h2>المالديف</h2><p>جزر محلية، ماس هوني، وبحر فيروزي على گياس جيبك.</p></a></li>
+      <li class="guide" data-q="ماليزيا Malaysia malaysia كوالالمبور لنكاوي بينانغ ماماك 24 ساعة، حلال بلا سؤال، ومطر العصر اليومي."><a href="#"><figure class="photo" data-slot="guide-malaysia" data-need="ماليزيا"></figure><h2>ماليزيا</h2><p>ماماك 24 ساعة، حلال بلا سؤال، ومطر العصر اليومي.</p></a></li>
+      <li class="guide" data-q="إيران Iran iran طهران مشهد أصفهان شيراز تبريز قم التعارف، الچلو كباب، وبلد كامل وراء مسار الزيارة."><a href="#"><figure class="photo" data-slot="guide-iran" data-need="إيران"></figure><h2>إيران</h2><p>التعارف، الچلو كباب، وبلد كامل وراء مسار الزيارة.</p></a></li>
+      <li class="guide" data-q="تايلاند Thailand thailand بانكوك بوكيت شيانغ ماي أكل الشارع، تحية الواي، وبانكوك اللي ما تنام."><a href="#"><figure class="photo" data-slot="guide-thailand" data-need="تايلاند"></figure><h2>تايلاند</h2><p>أكل الشارع، تحية الواي، وبانكوك اللي ما تنام.</p></a></li>
+      <li class="guide" data-q="مصر Egypt egypt القاهرة الإسكندرية شرم الشيخ الغردقة الأقصر أسوان النيل، الفول والطعمية، وحضارة عمرها 7 آلاف سنة."><a href="#"><figure class="photo" data-slot="guide-egypt" data-need="مصر"></figure><h2>مصر</h2><p>النيل، الفول والطعمية، وحضارة عمرها 7 آلاف سنة.</p></a></li>
+      <li class="guide" data-q="أذربيجان Azerbaijan azerbaijan باكو شكي غابالا باكو على بحر قزوين، الچاي والكباب، ونار وماي وحضارة."><a href="#"><figure class="photo" data-slot="guide-azerbaijan" data-need="أذربيجان"></figure><h2>أذربيجان</h2><p>باكو على بحر قزوين، الچاي والكباب، ونار وماي وحضارة.</p></a></li>
+      <li class="guide" data-q="سوريا Syria syria دمشق حلب اللاذقية حمص الشام القديمة، الفتة والشاورما، وكرم ما ينتهي."><a href="#"><figure class="photo" data-slot="guide-syria" data-need="سوريا"></figure><h2>سوريا</h2><p>الشام القديمة، الفتة والشاورما، وكرم ما ينتهي.</p></a></li>
+      <li class="guide" data-q="قطر Qatar qatar الدوحة الدوحة الحديثة، الكرك والمجبوس، وسوق واقف العتيق."><a href="#"><figure class="photo" data-slot="guide-qatar" data-need="قطر"></figure><h2>قطر</h2><p>الدوحة الحديثة، الكرك والمجبوس، وسوق واقف العتيق.</p></a></li>
+      <li class="guide" data-q="إندونيسيا Indonesia indonesia بالي جاكرتا يوجياكارتا لومبوك بالي والمعابد، الناسي غورينغ، وجزر ما تنتهي." hidden><a href="#"><figure class="photo" data-slot="guide-indonesia" data-need="إندونيسيا"></figure><h2>إندونيسيا</h2><p>بالي والمعابد، الناسي غورينغ، وجزر ما تنتهي.</p></a></li>
+      <li class="guide" data-q="بريطانيا United Kingdom united kingdom britain england uk لندن مانشستر برمنغهام لندن المطر، الفِش آند تشِبس، والطابور المقدّس." hidden><a href="#"><figure class="photo" data-slot="guide-united-kingdom" data-need="بريطانيا"></figure><h2>بريطانيا</h2><p>لندن المطر، الفِش آند تشِبس، والطابور المقدّس.</p></a></li>
+      <li class="guide" data-q="فرنسا France france باريس نيس ليون مرسيليا باريس والكافيهات، الكرواسون والباغيت، وفن العيش." hidden><a href="#"><figure class="photo" data-slot="guide-france" data-need="فرنسا"></figure><h2>فرنسا</h2><p>باريس والكافيهات، الكرواسون والباغيت، وفن العيش.</p></a></li>
+      <li class="guide" data-q="إيطاليا Italy italy روما ميلانو فلورنسا البندقية نابولي روما والتاريخ، البيتزا والباستا، وفن الدولتشي فيتا." hidden><a href="#"><figure class="photo" data-slot="guide-italy" data-need="إيطاليا"></figure><h2>إيطاليا</h2><p>روما والتاريخ، البيتزا والباستا، وفن الدولتشي فيتا.</p></a></li>
+      <li class="guide" data-q="كندا Canada canada تورنتو فانكوفر مونتريال أوتاوا تورنتو المتنوعة، طبيعة بلا حدود، وشتاء يطول." hidden><a href="#"><figure class="photo" data-slot="guide-canada" data-need="كندا"></figure><h2>كندا</h2><p>تورنتو المتنوعة، طبيعة بلا حدود، وشتاء يطول.</p></a></li>
+      <li class="guide" data-q="المكسيك Mexico mexico مكسيكو سيتي كانكون مكسيكو سيتي النابضة، التاكو والسالسا، وحضارة المايا." hidden><a href="#"><figure class="photo" data-slot="guide-mexico" data-need="المكسيك"></figure><h2>المكسيك</h2><p>مكسيكو سيتي النابضة، التاكو والسالسا، وحضارة المايا.</p></a></li>
+      <li class="guide" data-q="هولندا Netherlands netherlands أمستردام روتردام لاهاي قنوات، دراجات، عيش مثل الهولنديين." hidden><a href="#"><figure class="photo" data-slot="guide-netherlands" data-need="هولندا"></figure><h2>هولندا</h2><p>قنوات، دراجات، عيش مثل الهولنديين.</p></a></li>
+      <li class="guide" data-q="اليونان Greece greece أثينا سانتوريني ميكونوس كريت شمس لا تنطفي، جزر بلون الفيروز، وتاريخ عمره آلاف السنين." hidden><a href="#"><figure class="photo" data-slot="guide-greece" data-need="اليونان"></figure><h2>اليونان</h2><p>شمس لا تنطفي، جزر بلون الفيروز، وتاريخ عمره آلاف السنين.</p></a></li>
+      <li class="guide" data-q="أمريكا United States usa america نيويورك واشنطن ميشيغان ديربورن شيكاغو ضواحي هادئة، عربات حلال، ومدن ما تنام." hidden><a href="#"><figure class="photo" data-slot="guide-usa" data-need="أمريكا"></figure><h2>أمريكا</h2><p>ضواحي هادئة، عربات حلال، ومدن ما تنام.</p></a></li>
+      <li class="guide" data-q="البحرين Bahrain bahrain المنامة المحرق جزيرة اللؤلؤ، مجالس لا تنتهي، وحياة ما تتوقعها." hidden><a href="#"><figure class="photo" data-slot="guide-bahrain" data-need="البحرين"></figure><h2>البحرين</h2><p>جزيرة اللؤلؤ، مجالس لا تنتهي، وحياة ما تتوقعها.</p></a></li>
+      <li class="guide" data-q="الهند India india دلهي مومباي جايبور كيرلا فوضى جميلة، توابل لا تنسى، وألف وجه في مدينة وحدة." hidden><a href="#"><figure class="photo" data-slot="guide-india" data-need="الهند"></figure><h2>الهند</h2><p>فوضى جميلة، توابل لا تنسى، وألف وجه في مدينة وحدة.</p></a></li>
+      <li class="guide" data-q="لبنان Lebanon lebanon بيروت بعلبك فيروز الصبح، منقوشة الفرن، وبحر وجبل بنفس اليوم." hidden><a href="#"><figure class="photo" data-slot="guide-lebanon" data-need="لبنان"></figure><h2>لبنان</h2><p>فيروز الصبح، منقوشة الفرن، وبحر وجبل بنفس اليوم.</p></a></li>
+      <li class="guide" data-q="السويد Sweden sweden ستوكهولم غوتنبرغ مالمو طبيعة لا تنتهي، فنجان قهوة، وبساطة تخجلك." hidden><a href="#"><figure class="photo" data-slot="guide-sweden" data-need="السويد"></figure><h2>السويد</h2><p>طبيعة لا تنتهي، فنجان قهوة، وبساطة تخجلك.</p></a></li>
+      <li class="guide" data-q="اليابان Japan japan طوكيو كيوتو أوساكا أحياء هادئة، معابد عتيقة، ونمط حياة دقيق بكل تفاصيله." hidden><a href="#"><figure class="photo" data-slot="guide-japan" data-need="اليابان"></figure><h2>اليابان</h2><p>أحياء هادئة، معابد عتيقة، ونمط حياة دقيق بكل تفاصيله.</p></a></li>
+      <li class="guide" data-q="البرتغال Portugal portugal لشبونة بورتو أزقة قديمة، فادو حزين، وبحر ما ينتهي." hidden><a href="#"><figure class="photo" data-slot="guide-portugal" data-need="البرتغال"></figure><h2>البرتغال</h2><p>أزقة قديمة، فادو حزين، وبحر ما ينتهي.</p></a></li>
+      <li class="guide" data-q="روسيا Russia russia موسكو سانت بطرسبرغ قازان قصور وبرد وناس أدفأ مما تتوقع." hidden><a href="#"><figure class="photo" data-slot="guide-russia" data-need="روسيا"></figure><h2>روسيا</h2><p>قصور وبرد وناس أدفأ مما تتوقع.</p></a></li>
+      <li class="guide" data-q="الرأس الأخضر Cape Verde cape verde برايا سال مينديلو جزر في وسط الأطلسي، موسيقى مورنا، وهدوء ما تجده في أي مكان ثاني." hidden><a href="#"><figure class="photo" data-slot="guide-cape-verde" data-need="الرأس الأخضر"></figure><h2>الرأس الأخضر</h2><p>جزر في وسط الأطلسي، موسيقى مورنا، وهدوء ما تجده في أي مكان ثاني.</p></a></li>
+      <li class="guide" data-q="السعودية Saudi Arabia saudi arabia الرياض جدة مكة العلا الدمام الكبسة والقهوة الشقراء، مترو الرياض، وبلد يتغير بسرعة." hidden><a href="#"><figure class="photo" data-slot="guide-saudi-arabia" data-need="السعودية"></figure><h2>السعودية</h2><p>الكبسة والقهوة الشقراء، مترو الرياض، وبلد يتغير بسرعة.</p></a></li>
+      <li class="guide" data-q="ألمانيا Germany germany برلين ميونخ فرانكفورت هامبورغ قلاع تاريخية، مدن منظمة، وحياة ما تتوقعها." hidden><a href="#"><figure class="photo" data-slot="guide-germany" data-need="ألمانيا"></figure><h2>ألمانيا</h2><p>قلاع تاريخية، مدن منظمة، وحياة ما تتوقعها.</p></a></li>
+      <li class="guide" data-q="إسبانيا Spain spain مدريد برشلونة إشبيلية غرناطة فالنسيا حياة بعد منتصف الليل، طعام لا ينتهي، وفرح ما يتوقف." hidden><a href="#"><figure class="photo" data-slot="guide-spain" data-need="إسبانيا"></figure><h2>إسبانيا</h2><p>حياة بعد منتصف الليل، طعام لا ينتهي، وفرح ما يتوقف.</p></a></li>
+      <li class="guide" data-q="المغرب Morocco morocco مراكش الرباط الدار البيضاء فاس طنجة شفشاون أزقة متشابكة، نكهات غنية، وتفاصيل ما تطلع عليها أغلب السياح." hidden><a href="#"><figure class="photo" data-slot="guide-morocco" data-need="المغرب"></figure><h2>المغرب</h2><p>أزقة متشابكة، نكهات غنية، وتفاصيل ما تطلع عليها أغلب السياح.</p></a></li>
+      <li class="guide" data-q="الأرجنتين Argentina argentina بوينس آيرس تانغو، لحم لا مثيل له، وعاطفة تحس فيها بكل زاوية." hidden><a href="#"><figure class="photo" data-slot="guide-argentina" data-need="الأرجنتين"></figure><h2>الأرجنتين</h2><p>تانغو، لحم لا مثيل له، وعاطفة تحس فيها بكل زاوية.</p></a></li>
+    </ul>
+    <div class="none" data-none hidden>
+      <p>ما لگينا هالبلد. جرّب اسم بلد ثاني.</p>
+      <button type="button" class="link" data-reset>امسح البحث</button>
+    </div>
+    <button type="button" class="link more" data-more>كل الأدلة<svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></button>
+  </section>
+
+  <!-- Closing hand-off band (the shared heading, as on home): the one volt moment, on forest -->
+  <section class="container" style="padding-bottom:var(--section-y)" aria-labelledby="band-t">
+    <div class="band">
+      <div>
+        <h2 id="band-t">كمّل برحّال داخل <bdi>SuperQi</bdi></h2>
+        <p class="steps"><span>يفتح <bdi>SuperQi</bdi></span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تدخل رحّال</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg><span>تكمل الحجز</span></p>
+        <div class="acts"><a href="#" class="btn btn-volt btn-lg btn-block" data-cta>افتح رحّال بالتطبيق<svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a><a href="a-app.html" class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a></div>
+      </div>
+      <figure class="app"><div class="crop"><img src="../../../src/assets/live/app/screen-home-page.webp" alt="رحّال داخل SuperQi: طيران، فنادق، eSIM"></div></figure>
+      <div class="qr"><img src="../assets/qr-superqi.svg" alt="رمز QR لفتح رحّال داخل SuperQi"><b>امسح الرمز بكاميرا تلفونك</b>ينفتح التطبيق أو المتجر مباشرة</div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="cols">
+      <div class="brand"><svg style="width:76px;height:33px;color:var(--volt)"><use href="../icons/logo.svg#rahal-logo"/></svg><p>رحّال بوابتك لتجارب سفر استثنائية من العراق إلى العالم</p><div class="badges"><span class="iata"><img src="../../../src/assets/live/brand/iata.svg" alt="IATA" style="width:52px"></span><span>وكيل معتمد من <bdi>IATA</bdi><br><span style="color:var(--on-forest-2)">جزء من منظومة <bdi>SuperQi</bdi></span></span></div></div>
+      <div><h4><a href="a-services.html">خدماتنا</a></h4><ul><li><a href="a-flights.html">حجز تذاكر الطيران</a></li><li><a href="a-hotels.html">حجز فنادق</a></li><li><a href="a-esim.html">رحّال <bdi>eSIM</bdi></a></li><li><a href="a-payments.html">الدفع والأقساط</a></li></ul></div>
+      <div><h4>المساعدة</h4><ul><li><a href="a-help.html">المساعدة</a></li><li><a href="#">متطلبات الدخول</a></li><li><a href="a-help.html#contact-us">تواصل معنا</a></li><li><a href="#"><bdi dir="ltr">+964 780 502 2222</bdi></a></li></ul></div>
+      <div><h4>الشركة</h4><ul><li><a href="#">من نحن</a></li><li><a href="#">مكتب رحّال</a></li><li><a href="#">الوظائف</a></li><li><a href="#">سياسة الخصوصية</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 رحّال للسياحة والسفر، جميع الحقوق محفوظة. جزء من منظومة <bdi>SuperQi</bdi>.</span><span class="langs"><a href="#">العربية</a><a href="#" lang="en">English</a><a href="#" lang="ckb">کوردی</a></span></div>
+  </div>
+</footer>
+
+<div class="sticky-cta" data-sticky hidden>
+  <p><b>رحّال</b>داخل تطبيق <bdi>SuperQi</bdi></p>
+  <a href="#" class="btn btn-forest">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+</div>
+<script src="../js/a.js"></script>
+<script src="../js/sticky.js"></script>
+<script src="../js/handoff.js"></script>
+<script>
+  // Guides board only: search as you type over all 34 (names, the cities each guide mentions, taglines),
+  // clear and reset, and «كل الأدلة» (8 on phones, 12 on desktop until opened).
+  {
+    const norm = (s) => s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و').toLowerCase()
+    const cards = [...document.querySelectorAll('[data-guides] > li')]
+    const keys = new Map(cards.map((c) => [c, norm(c.dataset.q)]))
+    const input = document.getElementById('q')
+    const clearBtn = document.querySelector('[data-clear]')
+    const more = document.querySelector('[data-more]')
+    const none = document.querySelector('[data-none]')
+    const wide = matchMedia('(min-width: 1024px)')
+    let open = false
+    const apply = () => {
+      const v = norm(input.value.trim())
+      const hits = cards.filter((c) => !v || keys.get(c).includes(v))
+      const limit = open || v ? Infinity : wide.matches ? 12 : 8
+      for (const c of cards) c.hidden = true
+      hits.forEach((c, i) => { c.hidden = i >= limit })
+      more.hidden = hits.length <= limit
+      none.hidden = hits.length > 0
+      clearBtn.hidden = !input.value
+    }
+    const reset = () => { input.value = ''; apply(); input.focus() }
+    input.addEventListener('input', apply)
+    clearBtn.addEventListener('click', reset)
+    document.querySelector('[data-reset]').addEventListener('click', reset)
+    more.addEventListener('click', () => { open = true; apply() })
+    wide.addEventListener('change', apply)
+    apply()
+  }
+</script>
+</body>
+</html>

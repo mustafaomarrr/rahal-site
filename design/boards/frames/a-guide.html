@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · صور هادئة — دليل تركيا (v3.2) — Rahal.net</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/a.css">
+<style>
+  /* Guide template, Direction A v3.2 (fix round), with Türkiye (src/data/guides.json · turkiye) as the example.
+     The guide's own text (live /travel-guide/turkiye), split only where its ideas already break; 4 of its 10 sections
+     are drawn, the contents list shows all 10. Visa = information only, with the guide's date and the live caveat.
+     One closing hand-off: the planner, pre-filled with Istanbul (no band on this page).
+     Token type pairs only: phone 34/46 · 26/38 · 18/31 · 16/28 · 14/24; desktop 56/74 · 36/50 · 21/32 · 21/34 · 17/30 · 15/26.
+     First screen at 1440: 56 / 21 / 15 only (the article starts below the fold). */
+  .hdr nav a[aria-current="true"] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 10px; } /* the section this guide belongs to */
+
+  /* Hero: the guide, its tagline, one wide photo */
+  .g-hero h1 { font-size: 34px; line-height: 46px; font-weight: 700; }
+  .g-hero .tagline { margin-top: 4px; font-size: 18px; line-height: 31px; }
+  .g-photo { margin-top: 20px; aspect-ratio: 16 / 10; border-radius: 24px; }
+
+  /* Before you go: the guide's own facts on mint */
+  .g-body { padding-block: 28px var(--section-y); }
+  .facts { background: var(--mint); border-radius: 24px; padding: 20px; }
+  .facts h2 { font-size: 18px; line-height: 31px; font-weight: 700; }
+  .facts dl { margin: 6px 0 0; }
+  .facts dl > div { padding-block: 12px; border-top: 1px solid var(--line-strong); }
+  .facts dt { font-size: 14px; line-height: 24px; color: var(--ink-2); }
+  .facts dd { margin: 0; }
+  .facts dd b { display: block; font-size: 18px; line-height: 31px; font-weight: 600; }
+  .facts dd span { display: block; font-size: 14px; line-height: 24px; color: var(--ink-2); }
+  .facts .note { padding-top: 12px; border-top: 1px solid var(--line-strong); font-size: 14px; line-height: 24px; color: var(--ink-2); }
+
+  /* In this guide: every section, one 48px row each */
+  .toc { margin-top: 28px; scroll-margin-top: 16px; }
+  .toc h2 { font-size: 18px; line-height: 31px; font-weight: 700; }
+  .toc ul { margin-top: 4px; border-top: 1px solid var(--line); }
+  .toc li { border-bottom: 1px solid var(--line); }
+  .toc a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding-block: 10px; font-size: 16px; line-height: 28px; }
+  .toc a .i { flex: none; color: var(--forest-700); }
+
+  /* Reading layout: about 70–75 letters a line (32em; Graphik's wide "0" makes 65ch about 100 Arabic letters) */
+  .prose { max-width: 32em; margin-top: 40px; }
+  .prose p, .prose li, .prose dd { font-size: 16px; line-height: 28px; }
+  .prose p + p, .prose dd p + p { margin-top: 16px; }
+  .prose section { margin-top: 48px; scroll-margin-top: 16px; }
+  .prose h2 { margin-bottom: 12px; font-size: 26px; line-height: 38px; font-weight: 700; }
+  .prose h3 { margin-bottom: 8px; font-size: 18px; line-height: 31px; font-weight: 700; }
+  .bul { display: grid; gap: 10px; }
+  .bul li { position: relative; padding-inline-start: 20px; }
+  .bul li::before { content: ""; position: absolute; inset-inline-start: 4px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--forest); }
+  .rules { gap: 14px; }
+  .kv { margin: 16px 0 0; }
+  .kv > div { padding-block: 14px; border-top: 1px solid var(--line); }
+  .kv dt { font-size: 16px; line-height: 28px; font-weight: 700; }
+  .kv dd { margin: 2px 0 0; }
+  .inline { font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; } /* a link inside running text keeps the line height */
+  .tip { margin-top: 20px; padding: 18px 20px; border-radius: 20px; background: var(--mint); }
+  .tip b { display: block; font-size: 16px; line-height: 28px; }
+  .tip p { margin-top: 4px; }
+  .tip p + p { margin-top: 12px; }
+  .back { margin-top: 8px; }
+  .back .up { transform: rotate(180deg); }
+  .prose .src { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; line-height: 24px; color: var(--ink-2); }
+
+  /* Related: the guide card from home and the index */
+  .related { padding-bottom: var(--section-y); }
+  .guide h3 { line-height: 31px; }
+  .guide p { font-size: 14px; line-height: 24px; }
+
+  /* The closing hand-off: the kept planner, pre-filled for Turkey (+ the QR on desktop) */
+  .g-plan { padding-bottom: var(--section-y); }
+  .g-plan h2 { margin-bottom: 16px; }
+  .planner .noapp { justify-self: start; }
+  .p-qr { display: none; }
+
+  @media (min-width: 1024px) {
+    .g-hero { padding-top: 4px; }
+    .g-hero h1 { font-size: 56px; line-height: 74px; }
+    .g-hero .tagline { margin-top: 6px; font-size: 21px; line-height: 34px; }
+    .g-photo { aspect-ratio: auto; height: 540px; margin-top: 28px; border-radius: 28px; }
+    .g-body { display: grid; grid-template-columns: minmax(0, 30em) 360px; justify-content: space-between; column-gap: 64px; align-items: start; padding-top: 96px; }
+    .g-aside { grid-column: 2; grid-row: 1; align-self: stretch; }
+    .prose { grid-column: 1; grid-row: 1; max-width: none; margin-top: 0; }
+    .facts { padding: 24px; }
+    .facts h2 { font-size: 21px; line-height: 32px; }
+    .facts dt, .facts dd span, .facts .note { font-size: 15px; line-height: 26px; }
+    .facts dd b { font-size: 17px; line-height: 30px; }
+    /* the sticky list marks the section in view */
+    .toc { position: sticky; top: 104px; margin-top: 32px; }
+    .toc h2 { margin-bottom: 4px; font-size: 21px; line-height: 32px; }
+    .toc ul { display: grid; gap: 2px; margin: 0; border: 0; }
+    .toc li { border: 0; }
+    .toc a { min-height: 44px; padding: 9px 12px; border-radius: 12px; font-size: 15px; line-height: 26px; }
+    .toc a .i { display: none; }
+    .toc a[aria-current="true"] { background: var(--mint); font-weight: 700; }
+    .back { display: none; }
+    .prose p, .prose li, .prose dd { font-size: 17px; line-height: 30px; }
+    .prose section { margin-top: 64px; scroll-margin-top: 104px; }
+    .prose h2 { margin-bottom: 16px; font-size: 36px; line-height: 50px; }
+    .prose h3 { font-size: 21px; line-height: 32px; }
+    .kv dt, .tip b { font-size: 17px; line-height: 30px; }
+    .prose .src { font-size: 15px; line-height: 26px; }
+    .guide h3 { margin-top: 14px; font-size: 21px; line-height: 32px; }
+    .guide p { font-size: 17px; line-height: 30px; }
+    .g-plan h2 { margin-bottom: 24px; }
+    .p-top { display: flex; align-items: end; justify-content: space-between; gap: 32px; }
+    .planner.closing { display: grid; grid-template-columns: minmax(0, 1fr) 216px; column-gap: 40px; align-items: center; }
+    .p-qr { display: block; background: var(--white); border-radius: 20px; padding: 16px; text-align: center; font-size: 15px; line-height: 26px; color: var(--ink-2); }
+    .p-qr img { width: 184px; height: 184px; margin: 0 auto; }
+    .p-qr b { display: block; margin-top: 8px; color: var(--forest); }
+  }
+</style>
+</head>
+<body>
+<header class="container hdr">
+  <a href="a.html" class="logo-link" aria-label="رحّال، الصفحة الرئيسية"><svg class="logo"><use href="../icons/logo.svg#rahal-logo"/></svg></a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="a-flights.html">طيران</a><a href="a-hotels.html">فنادق</a><a href="a-esim.html"><bdi>eSIM</bdi></a><a href="a-offers.html">العروض</a><a href="a-guides.html" aria-current="true">دليل السفر</a><a href="a-help.html">المساعدة</a>
+  </nav>
+  <div class="tools">
+    <svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#globe"/></svg><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="en"><bdi>English</bdi></a><a href="#" class="link" style="text-decoration:none;font-weight:500" lang="ckb">کوردی</a>
+    <a href="#" class="btn btn-outline" data-header-cta>افتح رحّال بالتطبيق</a>
+  </div>
+  <button class="menu" aria-label="فتح القائمة"><svg class="i"><use href="../icons/sprite.svg#menu"/></svg>القائمة</button>
+</header>
+
+<main>
+  <div class="container"><nav class="crumbs" aria-label="مسار الصفحة"><a href="a.html">الرئيسية</a><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><a href="a-guides.html">دليل السفر</a><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-left"/></svg><span aria-current="page">تركيا</span></nav></div>
+
+  <!-- Hero: the guide, its tagline, one wide photo -->
+  <section class="container g-hero" aria-labelledby="g-t">
+    <h1 id="g-t">دليل تركيا</h1>
+    <p class="tagline">عبّارات البوسفور، كهڤالتي الويكند، وچاي ما يوگف.</p>
+    <figure class="photo g-photo" data-slot="guide-turkiye" data-need="عبّارة تعبر مضيق البوسفور وقت الغروب · صورة عريضة" data-alt="عبّارة تعبر مضيق البوسفور في إسطنبول وقت الغروب"></figure>
+  </section>
+
+  <div class="container g-body">
+    <aside class="g-aside">
+      <!-- Before you go: only what the guide says; visa as information, led by the guide's own answer -->
+      <section class="facts" aria-labelledby="facts-t">
+        <h2 id="facts-t">قبل ما تسافر إلى تركيا</h2>
+        <dl>
+          <div><dt>الفيزا للجواز العراقي</dt><dd><b>تحتاج فيزا مسبقة (<bdi dir="ltr">15–49</bdi> سنة)</b><span>تحت 15 سنة، أو 50 وفوق: ما تحتاج فيزا.</span></dd></div>
+          <div><dt>الطيران</dt><dd><b>ساعتين ونص إلى ثلاث ساعات</b><span>رحلات مباشرة يومية من بغداد وأربيل والنجف والبصرة والسليمانية</span></dd></div>
+          <div><dt>الفلوس</dt><dd><b>الليرة التركية</b><span>البطاقات العراقية الدولية تشتغل بأغلب المحلات والمطاعم</span></dd></div>
+          <div><dt>اللغة</dt><dd><b>التركية</b><span>أغلب الأتراك ما يحچون غير التركية</span></dd></div>
+        </dl>
+        <p class="note">آخر تحديث: حزيران 2026. الرسوم والقوانين ممكن تتغير، دائماً تأكد من موقع <bdi>VFS</bdi> العراق الرسمي قبل ما تقدم.</p>
+        <a href="#" class="link"><span>اقرأ دليل فيزا تركيا الكامل</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+      </section>
+
+      <!-- In this guide: all 10 sections of the real guide (4 are drawn on this board) -->
+      <nav class="toc" id="toc" aria-labelledby="toc-t">
+        <h2 id="toc-t">بهذا الدليل</h2>
+        <ul>
+          <li><a href="#people"><span>منو الناس اللي عايشين هناك؟</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a></li>
+          <li><a href="#cost"><span>شگد تكلف الحياة اليومية هناك؟</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a></li>
+          <li><a href="#transport"><span>شلون يتنقلون أهلها؟</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a></li>
+          <li><a href="#food"><span>شنو ياكلون… وشوكت؟</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a></li>
+          <li><a href="#places"><span>أماكن يوصي بيها شخص محلي</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a></li>
+          <li><a href="#rules"><span>القواعد اللي ما مكتوبة بأي دليل</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a></li>
+          <li><a href="#housing"><span>وين يسكنون أهلها؟</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a></li>
+          <li><a href="#iraqi"><span>للمسافر العراقي</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a></li>
+          <li><a href="#opinion"><span>الرأي الصريح</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a></li>
+          <li><a href="#faq"><span>أسئلة شائعة</span><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- The guide's own text (Iraqi dialect, as on the live guide); paragraphs split only where the ideas already break -->
+    <article class="prose" aria-labelledby="g-t">
+      <p>تركيا اللي يعرفها السائح هي تقسيم وجسر البوسفور وفنادق شيشلي.</p>
+      <p>بس إذا تريد تعيش تركيا مثل أهلها، لازم تعرف إن أهل إسطنبول أنفسهم نادراً ما يمرون بتقسيم: حياتهم الحقيقية بالعبّارة الصباحية بين القارتين، وبالچاي اللي ما يوگف طول اليوم، وبسوگ الخضرة الأسبوعي «البازار» اللي أرخص من أي سوبرماركت.</p>
+      <p>والمفارقة اللي لازم تفهمها قبل أي شي: البلد اللي يستقبل ملايين السياح بأسعار تبين معقولة بالدولار، أهله يعيشون وسط تضخم ياكل رواتبهم سنة ورا سنة.</p>
+      <p>بهذا الدليل من سلسلة سافر مثل أهلها نمشي وياك على إسطنبول الحقيقية: منو الناس، شگد يصرفون، شلون يتنقلون، شنو ياكلون، وشنو القواعد اللي ما مكتوبة. وبالأخير، كلشي يخص المسافر العراقي.</p>
+
+      <section id="transport" aria-labelledby="transport-t">
+        <h2 id="transport-t">شلون يتنقلون أهلها؟</h2>
+        <p>بطاقة وحدة اسمها <b>إسطنبول كارت</b> هي مفتاح المدينة كلها: مترو، متروبوس، ترامواي، باص، وحتى العبّارات. تعبيها فلوس وتمشي بيها على كلشي.</p>
+        <p>أهل المدينة يعتمدون عليها بالكامل، لأن السياقة بإسطنبول وزحمتها تجربة ما يتمناها أحد لنفسه.</p>
+        <p>أحلى وسيلة نقل بالمدينة، وأرخصها متعة، هي <b>الڤابور</b>: العبّارة اللي تعبر البوسفور بين القارتين بسعر تذكرة عادية.</p>
+        <p>أهل المدينة يستخدموها للدوام اليومي، والسائح يدفع أضعافها على «جولة بحرية» بنفس المنظر.</p>
+        <p>للتاكسي، حمّل تطبيق <bdi>BiTaksi</bdi> أو استخدم أوبر (اللي يشغّل التاكسي الأصفر نفسه).</p>
+        <p>وانتبه: سواق التاكسي بإسطنبول عندهم سمعة معروفة باللف والدوران على الزائر، فخلي الخريطة مفتوحة بموبايلك دائماً.</p>
+        <p>بين المدن، الأتراك يستخدمون شبكة باصات ممتازة وقطارات سريعة (إسطنبول إلى أنقرة بأربع ساعات ونص)، والطيران الداخلي رخيص إذا تحجز مبكر.</p>
+        <a href="#toc" class="link back"><span>أقسام الدليل</span><svg class="i i-sm up" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+      </section>
+
+      <section id="food" aria-labelledby="food-t">
+        <h2 id="food-t">شنو ياكلون… وشوكت؟</h2>
+        <p>أول درس: <b>الكهڤالتي</b>، يعني الريوگ التركي. بأيام الدوام يكون بسيط، بس يوم الجمعة أو السبت يتحول لمائدة كاملة: أجبان، زيتون، بيض بالسجق، عسل وگيمر، وخبز حار، وچاي ما يخلص.</p>
+        <p>عزيمة ريوگ نهاية الأسبوع عند الأتراك مناسبة اجتماعية كاملة تاخذ ساعتين وثلاث.</p>
+        <p>الغدا والعشاء يدورون حول <b>اللوكانتا</b>: مطاعم شعبية تطبخ أكل بيتي يومي (فاصوليا، رز، شوربة عدس، خضار باللحم) بأسعار معقولة. هنا ياكل الموظف والعامل والطالب، ومو بمطاعم الكباب السياحية.</p>
+        <p>العشا عندهم بحدود 7 إلى 8 مساءً، أبكر مننا بشوية.</p>
+        <p>والچاي قصة بذاتها: يشربوه بأكواب صغيرة على شكل وردة التوليب، بكل وقت وكل مكان، وبالشغل أكو «مولى چاي» وظيفته الوحيدة يوزع الاستكانات.</p>
+        <p>إذا قعدت بأي محل، راح ينعرض عليك چاي، وقبوله مجاملة حلوة.</p>
+        <p>وخرافة نكسرها: الدونر اللي بالمناطق السياحية مو هو الأكل التركي الحقيقي.</p>
+        <p>جرّب الإسكندر بمطعم محلي، أو سمچ السردين المشوي «بالك أكمك» يم البحر، أو الـ«مانتي» (شبيه الشيشبرك)، وراح تفهم ليش الأتراك يفتخرون بمطبخهم.</p>
+        <a href="#toc" class="link back"><span>أقسام الدليل</span><svg class="i i-sm up" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+      </section>
+
+      <section id="rules" aria-labelledby="rules-t">
+        <h2 id="rules-t">القواعد اللي ما مكتوبة بأي دليل</h2>
+        <ul class="bul rules">
+          <li><b>الحذاء برا البيت، دائماً.</b> تدخل بيت تركي بحذائك يعتبر إهانة. راح ينطوك نعال بيتي «تيرليك» تلبسه.</li>
+          <li><b>الچاي ما ينرفض بسهولة.</b> إذا انعرض عليك چاي بمحل أو بيت، الأدب تقبله. رفضه المتكرر يبين برود.</li>
+          <li><b>أتاتورك خط أحمر.</b> أي كلام سلبي عن مؤسس الجمهورية مو بس قلة ذوق، هو جريمة يحاسب عليها القانون. والسياسة الداخلية عموماً موضوع حساس، فلا تفتحه أنت.</li>
+          <li><b>الكولونيا تقليد.</b> بالبيوت والمطاعم وحتى الباصات بين المدن، ينعرض عليك عطر ليمون تفرك بيه إيديك. مدّ إيدك وخذه، هاي حفاوة.</li>
+          <li><b>الضيافة جدية.</b> إذا عزمك تركي على بيته، جيب وياك حلويات أو شوكولاتة. وراح يصب عليك أكل لين ما تگله «بس، والله شبعت» ثلاث مرات.</li>
+          <li><b>الفصال مكانه السوگ الشعبي بس.</b> بالبازارات القديمة مثل السوگ المسگوف عندهم (الغراند بازار) الفصال جزء من اللعبة، بس بالمحلات العادية والمولات السعر ثابت.</li>
+        </ul>
+        <a href="#toc" class="link back"><span>أقسام الدليل</span><svg class="i i-sm up" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+      </section>
+
+      <section id="iraqi" aria-labelledby="iraqi-t">
+        <h2 id="iraqi-t">للمسافر العراقي</h2>
+        <h3>فيزا تركيا باختصار</h3>
+        <ul class="bul">
+          <li>تحت 15 سنة، أو 50 وفوق: ما تحتاج فيزا.</li>
+          <li><bdi dir="ltr">15–49</bdi> سنة: تقدم قبل السفر عن طريق <bdi>VFS Global</bdi>، وتحضر بنفسك للبصمة.</li>
+          <li>ماكو فيزا بالمطار ولا فيزا إلكترونية للجواز العراقي.</li>
+          <li>الكلفة: من حوالي <bdi dir="ltr">195$</bdi> للدخول المفرد، وما ترجع إذا انرفضت.</li>
+          <li>المدة: 5 إلى 15 يوم عمل، فاحجز موعدك قبل 2 إلى 3 أسابيع.</li>
+        </ul>
+        <dl class="kv">
+          <div><dt>الطيران</dt><dd><p>هاي أسهل وجهة توصلها من العراق.</p><p>رحلات مباشرة يومية من بغداد وأربيل والنجف والبصرة والسليمانية إلى إسطنبول، والرحلة ساعتين ونص إلى ثلاث ساعات بس.</p></dd></div>
+          <div><dt>الفلوس</dt><dd><p>خذ وياك دولار وصرّفه جوة المدينة، مو بالمطار (فرق السعر واضح).</p><p>البطاقات العراقية الدولية تشتغل بأغلب المحلات والمطاعم، بس خلي وياك كاش بالليرة للبازارات والمحلات الصغيرة.</p><p>وأهم نصيحة: أي سعر تشوفه بالدولار بمنطقة سياحية، اعرف إنك بمنطقة سياحية، والسعر الحقيقي بالليرة بمكان ثاني.</p></dd></div>
+          <div><dt>الإنترنت</dt><dd><p>الشريحة التركية المحلية صارت غالية على الزوار وتحتاج تسجيل. <a href="a-esim.html" class="inline">تفاصيل رحّال <bdi>eSIM</bdi></a></p></dd></div>
+          <div><dt>الأكل</dt><dd><p>كلشي حلال افتراضياً، فهاي راحة بال كاملة. والمطاعم العراقية منتشرة إذا اشتقت لأكل البيت.</p></dd></div>
+        </dl>
+        <div class="tip"><b>نصيحة تحفظها زين</b><p>الليرة التركية تتغير بسرعة، فلا تصرّف كل فلوسك بيوم واحد.</p><p>صرّف على دفعات حسب حاجتك، وراقب السعر بتطبيق صرافة موثوق، والفرق بنهاية الرحلة يطلع مبلغ يستاهل.</p></div>
+        <a href="#toc" class="link back"><span>أقسام الدليل</span><svg class="i i-sm up" aria-hidden="true"><use href="../icons/sprite.svg#chevron-down"/></svg></a>
+      </section>
+
+      <p class="src">المصادر: <bdi>Wikivoyage</bdi> (<bdi>CC BY-SA</bdi>)، <bdi>CIA World Factbook</bdi> (ملكية عامة)، أرقام التكاليف من <bdi>Numbeo</bdi>. آخر تحديث: حزيران 2026.</p>
+    </article>
+  </div>
+
+  <!-- Related: guides of four countries that border Turkey, with the guide card from home -->
+  <section class="container related" aria-labelledby="rel-t">
+    <div class="sec-top"><h2 id="rel-t" class="t-h2">جيران تركيا</h2><a href="a-guides.html" class="link">كل الأدلة<svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a></div>
+    <ul class="guides">
+      <li class="guide"><a href="#"><figure class="photo" data-slot="guide-georgia" data-need="جورجيا"></figure><h3>جورجيا</h3><p>تبليسي القديمة، الخاتشابوري والخينكالي، وجبال القوقاز.</p></a></li>
+      <li class="guide"><a href="#"><figure class="photo" data-slot="guide-iran" data-need="إيران"></figure><h3>إيران</h3><p>التعارف، الچلو كباب، وبلد كامل وراء مسار الزيارة.</p></a></li>
+      <li class="guide"><a href="#"><figure class="photo" data-slot="guide-azerbaijan" data-need="أذربيجان"></figure><h3>أذربيجان</h3><p>باكو على بحر قزوين، الچاي والكباب، ونار وماي وحضارة.</p></a></li>
+      <li class="guide"><a href="#"><figure class="photo" data-slot="guide-greece" data-need="اليونان"></figure><h3>اليونان</h3><p>شمس لا تنطفي، جزر بلون الفيروز، وتاريخ عمره آلاف السنين.</p></a></li>
+    </ul>
+  </section>
+
+  <!-- The page's one closing hand-off: the kept planner, destination pre-filled; QR on desktop -->
+  <section class="container g-plan" aria-labelledby="plan-t">
+    <h2 id="plan-t" class="t-h2">خطّط رحلتك لتركيا</h2>
+    <div class="planner closing" data-planner>
+      <div class="p-form">
+        <div class="p-tabs" role="tablist" aria-label="الخدمة">
+          <button role="tab" aria-selected="true" data-tab="flights"><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#plane-takeoff"/></svg>طيران</button>
+          <button role="tab" aria-selected="false" data-tab="hotels"><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#bed-double"/></svg>فنادق</button>
+          <button role="tab" aria-selected="false" data-tab="esim"><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#card-sim"/></svg><bdi>eSIM</bdi></button>
+        </div>
+
+        <div class="p-body" role="tabpanel" data-panel="flights">
+          <div class="p-top">
+            <div class="trip" data-pick role="radiogroup" aria-label="نوع الرحلة">
+              <button aria-pressed="true"><span class="dot"></span>ذهاب وعودة</button>
+              <button aria-pressed="false"><span class="dot"></span>ذهاب فقط</button>
+            </div>
+            <div>
+              <span class="p-label">من وين</span>
+              <div class="chips-o" data-pick role="group" aria-label="من وين">
+                <button aria-pressed="true">بغداد <small>BGW</small></button>
+                <button aria-pressed="false">أربيل <small>EBL</small></button>
+                <button aria-pressed="false">البصرة <small>BSR</small></button>
+                <button aria-pressed="false">النجف <small>NJF</small></button>
+                <button aria-pressed="false">السليمانية <small>ISU</small></button>
+              </div>
+            </div>
+          </div>
+          <div class="p-fields three">
+            <div class="pfield"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">لوين</span><span class="val">إسطنبول</span></span></div>
+            <div class="pfield"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">التواريخ</span><span class="val ph">اختار التاريخ</span></span></div>
+            <div class="pfield"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#users"/></svg><span><span class="lbl">المسافرين</span><span class="val">مسافر واحد</span></span></div>
+          </div>
+        </div>
+        <div class="p-body" role="tabpanel" data-panel="hotels" hidden>
+          <div class="p-fields three">
+            <div class="pfield"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">المدينة</span><span class="val">إسطنبول</span></span></div>
+            <div class="pfield"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">التواريخ</span><span class="val ph">اختار التاريخ</span></span></div>
+            <div class="pfield"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#users"/></svg><span><span class="lbl">النزلاء</span><span class="val">نزيلان، غرفة واحدة</span></span></div>
+          </div>
+        </div>
+        <div class="p-body" role="tabpanel" data-panel="esim" hidden>
+          <div class="p-fields">
+            <div class="pfield"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#map-pin"/></svg><span><span class="lbl">البلد</span><span class="val">تركيا</span></span></div>
+            <div class="pfield"><svg class="i" aria-hidden="true"><use href="../icons/sprite.svg#calendar-days"/></svg><span><span class="lbl">مدة السفرة</span><span class="val">7 أيام</span></span></div>
+          </div>
+          <a href="a-esim.html" class="p-check"><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#smartphone"/></svg><span>هل تلفونك يدعم <bdi>eSIM</bdi>؟</span></a>
+        </div>
+
+        <div class="p-act" data-hero-cta style="margin-top:14px">
+          <a href="#" class="btn btn-forest btn-lg btn-block" data-cta>كمّل حجزك بالتطبيق<svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+          <p class="price-note"><svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#info"/></svg>الأسعار المحدثة داخل التطبيق</p>
+          <a href="a-app.html" class="noapp">ما عندك <bdi>SuperQi</bdi>؟</a>
+        </div>
+        <a href="#" class="link" data-svc-link>تفاصيل حجز الطيران<svg class="i i-sm" aria-hidden="true"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+      </div>
+      <div class="p-qr"><img src="../assets/qr-superqi.svg" alt="رمز QR لفتح رحّال داخل SuperQi"><b>امسح الرمز بكاميرا تلفونك</b>ينفتح التطبيق أو المتجر مباشرة</div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="cols">
+      <div class="brand"><svg style="width:76px;height:33px;color:var(--volt)"><use href="../icons/logo.svg#rahal-logo"/></svg><p>رحّال بوابتك لتجارب سفر استثنائية من العراق إلى العالم</p><div class="badges"><span class="iata"><img src="../../../src/assets/live/brand/iata.svg" alt="IATA" style="width:52px"></span><span>وكيل معتمد من <bdi>IATA</bdi><br><span style="color:var(--on-forest-2)">جزء من منظومة <bdi>SuperQi</bdi></span></span></div></div>
+      <div><h4><a href="a-services.html">خدماتنا</a></h4><ul><li><a href="a-flights.html">حجز تذاكر الطيران</a></li><li><a href="a-hotels.html">حجز فنادق</a></li><li><a href="a-esim.html">رحّال <bdi>eSIM</bdi></a></li><li><a href="a-payments.html">الدفع والأقساط</a></li></ul></div>
+      <div><h4>المساعدة</h4><ul><li><a href="a-help.html">المساعدة</a></li><li><a href="#">متطلبات الدخول</a></li><li><a href="a-help.html#contact-us">تواصل معنا</a></li><li><a href="#"><bdi dir="ltr">+964 780 502 2222</bdi></a></li></ul></div>
+      <div><h4>الشركة</h4><ul><li><a href="#">من نحن</a></li><li><a href="#">مكتب رحّال</a></li><li><a href="#">الوظائف</a></li><li><a href="#">سياسة الخصوصية</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 رحّال للسياحة والسفر، جميع الحقوق محفوظة. جزء من منظومة <bdi>SuperQi</bdi>.</span><span class="langs"><a href="#">العربية</a><a href="#" lang="en">English</a><a href="#" lang="ckb">کوردی</a></span></div>
+  </div>
+</footer>
+
+<div class="sticky-cta" data-sticky hidden>
+  <p><b>رحّال</b>داخل تطبيق <bdi>SuperQi</bdi></p>
+  <a href="#" class="btn btn-forest">افتح رحّال بالتطبيق<svg class="i i-sm"><use href="../icons/sprite.svg#arrow-left"/></svg></a>
+</div>
+<script src="../js/a.js"></script>
+<script src="../js/sticky.js"></script>
+<script src="../js/handoff.js"></script>
+<script>
+  // Guide board only: on desktop the sticky contents list marks the drawn section in view.
+  {
+    const links = [...document.querySelectorAll('.toc a')]
+    const drawn = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean)
+    let raf = 0
+    const spy = () => {
+      raf = 0
+      let cur = null
+      for (const s of drawn) if (s.getBoundingClientRect().top <= 140) cur = s
+      for (const a of links) a.toggleAttribute('aria-current', false)
+      if (cur) links.find((a) => a.getAttribute('href') === '#' + cur.id)?.setAttribute('aria-current', 'true')
+    }
+    addEventListener('scroll', () => { raf ||= requestAnimationFrame(spy) }, { passive: true })
+    spy()
+  }
+</script>
+</body>
+</html>

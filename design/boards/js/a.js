@@ -28,11 +28,16 @@ for (const planner of document.querySelectorAll('[data-planner]')) {
   const panels = planner.querySelectorAll('[data-panel]')
   const link = planner.querySelector('[data-svc-link]')
   const labels = { flights: 'تفاصيل حجز الطيران', hotels: 'تفاصيل حجز الفنادق', esim: 'تفاصيل رحّال eSIM' }
+  const pages = { flights: 'a-flights.html', hotels: 'a-hotels.html', esim: 'a-esim.html' }
+  // Buying an eSIM is not a booking: on that tab the button uses the approved «افتح رحّال بالتطبيق».
+  const cta = planner.querySelector('[data-cta]')
+  const ctaLabels = { flights: 'كمّل حجزك بالتطبيق', hotels: 'كمّل حجزك بالتطبيق', esim: 'افتح رحّال بالتطبيق' }
   for (const tab of tabs) {
     tab.addEventListener('click', () => {
       for (const t of tabs) t.setAttribute('aria-selected', String(t === tab))
       for (const p of panels) p.hidden = p.dataset.panel !== tab.dataset.tab
-      if (link) link.firstChild.textContent = labels[tab.dataset.tab]
+      if (link) { link.firstChild.textContent = labels[tab.dataset.tab]; link.href = pages[tab.dataset.tab] }
+      if (cta && ctaLabels[tab.dataset.tab]) cta.firstChild.textContent = ctaLabels[tab.dataset.tab]
     })
   }
   for (const group of planner.querySelectorAll('[data-pick]')) {

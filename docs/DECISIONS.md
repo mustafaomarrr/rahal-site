@@ -769,3 +769,82 @@ Mustafa: "Skip Figma completely." The boards in `design/boards/` are the design 
 - **Removed:** the Figma step from PROGRESS, REVIEW and `design/README.md`; Q32 and Q49 from QUESTIONS.md.
 - **Kept as history:** the earlier Figma decisions (DF-06, DF-27).
 - **Plugin:** the Figma plugin stays installed and unused. Uninstalling it is Mustafa's call.
+
+### DF-30 · One hand-off at a time: the exact rule
+Mustafa's rule is "never two competing CTAs". The sticky bar first hid once half of a main button was visible, but `cta-check` counted any 8px of one. That left about 20px of scroll where both showed, and the coarse sampling missed it.
+- **The rule now (`design/boards/js/sticky.js`):** the phone sticky bar and the desktop header button hide while **any part** of a primary hand-off button (`[data-cta]`) is on screen below the sticky header.
+- **The bar never covers a main button.** A first version also treated the strip under the bar as covered. On flights at 390×844 that made the bar cover the planner button on arrival (782–838px), which was critique F1. Now the bar slides away as soon as a main button starts to come into view.
+- **Short phones:** if the first screen ends above the planner button, as on home at 390×664, the bar is that screen's hand-off. That keeps DF-24.
+- **Movement:** the bar slides (320ms in, 200ms out) and the header button fades instead of collapsing, so the header doesn't shift. With reduced motion they switch without moving.
+- **Edges:** the watched area is 1px inside each edge. A button that exactly touches the header counts as on screen in both the script and the check, so they never disagree at the boundary.
+- **Resizing:** the script rebuilds when the window crosses 1024px, because the boards are reviewed by resizing one window.
+- **The check (`scripts/cta-check.mjs`):** uses the same rule and samples every 101px instead of every third of a screen. It also reports positions with no hand-off at all, and now runs at 768×1024 and 390×664 as well.
+- **Result:** all 11 boards show exactly one hand-off at every position at 390×844, 768×1024, 1440×900, 360×740 and 390×664, except the Türkiye guide at 768. Its fix round handles that.
+
+### DF-31 · Shared pieces moved into `a.css`
+Several page designers had written the same rules on their own pages, so they are now shared:
+- breadcrumbs
+- 48px header links, and the current-page underline in the nav
+- the header logo link
+- the planner fields on phones
+- room under the footer for the sticky bar
+
+Also:
+- **Footer links** are block, not flex. Flex dropped the space before a Latin word («رحّال eSIM» showed as «رحّالeSIM»).
+- **Text wrapping:** `text-wrap: pretty` now covers list items as well as paragraphs.
+- **Desktop margin:** 40px inside a centred 1280px container. That is still 120px gutters at 1440, and 944px of content at 1024. Between 1024 and 1279px the closing band drops the app picture.
+- **Renders:** full-page renders leave out the phone sticky bar, which a full-page capture would draw mid-page. The first-screen and scrolled shots still show it.
+
+### DF-32 · Hotels guests on phones: two even lines
+At 390 the half-width guests field has about 97px for its value, and «نزيلان، غرفة واحدة» needs about 130px. The value now breaks evenly («نزيلان،» / «غرفة واحدة»), and the date label stays on one line. Shortening approved wording, or stacking the fields and pushing the main button down, would be worse.
+
+### DF-33 · Every hand-off button opens the hand-off sheet
+The critique of the first three pages found a gap. On desktop, the hero and header buttons led nowhere: the QR and «ما عندك SuperQi؟» existed only in the closing band. The hand-off sheet itself was a static drawing in `a-parts.html`. The hand-off is the one path the site exists for, so the boards now behave like the site's HandoffSheet: every `<a data-handoff>` opens it.
+- **`design/boards/js/handoff.js` (on every A board):**
+  - **What opens it:** every hand-off button, meaning `[data-cta]`, the desktop header button, the phone sticky bar's button and `[data-handoff]`.
+  - **What appears:** the kept sheet on phones, or the kept QR dialog on desktop.
+- **Carries the trip:** from a planner, the sheet lists what the visitor picked (for example «ذهاب وعودة · بغداد BGW · مسافر واحد»). It keeps the honest «بالتطبيق اختار نفس الرحلة» and «انسخ التفاصيل» (Q3).
+- **Offer codes:** a button with `data-code` copies the code and shows it in the sheet, with the page's own line about where to paste it.
+- **Behaviour:** the same as `src/lib/useDialog.ts`.
+  - Focus moves in and Tab stays inside.
+  - Esc or the dimmed backdrop closes it, and focus returns to the button.
+  - The page doesn't scroll behind it.
+  - It slides in over 500ms and out over 350ms with the site's ease-out curve (mirrored into `tokens.css`).
+  - It doesn't move at all with reduced motion.
+- **The backdrop:** flat forest at 60% opacity. No gradient or blur.
+- **Grouped actions:** `data-cta-group` marks a list of parallel actions (one per offer code). `cta-check` counts such a list once, and the sticky bar still hides while any of them is visible.
+- **Verified:** on home at 390 and 1440, plus the closing band on all 11 page boards; 0 errors.
+
+### DF-34 · The type tokens follow the approved home
+The home board uses 56/74 for the desktop H1 and 21px for desktop leads and H3s, and every page copied it. `tokens.css` still said 54, 20 and 22, so the critic found sizes that weren't on the scale. The tokens now match the approved home:
+- **Desktop:** H1 56/74 · lead 21/34 · H3 21/32
+- **Phone:** unchanged
+
+Pages may only use token sizes and line heights, which also removes the 16/27 and 14/20 lines the critic found.
+
+### DF-35 · Shared fixes from the Round 3 critiques
+The four critiques found some problems in shared parts, not in one page. I fixed those once; the page designers fix the rest in one round each.
+- **Screenshot crops are fluid (`.crop`, base.css).**
+  - **Before:** a fixed pixel width. At 360 the eSIM steps pushed the page 10px sideways (P1), and the closing band's app picture was clipped.
+  - **Now:** `--dw` is the preferred width and the crop never grows past its box. The height comes from the source ratio and the screenshot is placed in percentages.
+  - **Checked:** every crop on 8 boards is pixel-identical at 390 and 1440.
+- **Sizes on the token scale.**
+  - **Phones:** `.noapp`, the footer and the sticky caption were 15px and the large button 17px, all off the scale. They now use the small and body tokens: the same values on desktop, 14 and 16 on phones.
+  - **Controls:** buttons and the header links share `--fs-ui` (16px), so the language links no longer sit 1px larger than the menu.
+- **The planner's eSIM tab says «افتح رحّال بالتطبيق».** Buying a data package isn't a booking, and «كمّل حجزك» suggested one had already started. Flights and hotels keep «كمّل حجزك بالتطبيق».
+- **The hotels date field is «التواريخ»,** the flights tab's label. «الدخول – الخروج» broke onto two lines at 360, and the calendar already shows check-in and check-out.
+- **The sticky caption** keeps to two lines at 360 (micro size below 380px).
+- **Home's help block:**
+  - It links to the Help page («كل الأسئلة»).
+  - Both WhatsApp rows use the message icon; the headset read as a phone call.
+  - «كيف أحجز تذكرة؟» replaces «هل تقدمون تأمين سفر؟», because insurance is unconfirmed (Q6) and the other pages hold it back.
+- **Not adopted:** the suggestion to show the sticky bar only after the hero button has scrolled away. It would leave short phones without a hand-off on the first screen (DF-24). Fixing the rule itself (DF-30) removed the real problem: the bar covering a visible button.
+
+### DF-36 · Offer codes on home, and the boards as one prototype
+- **Home's offer cards keep a plain «انسخ الكود».**
+  - **What I tried first:** I gave home the Offers page's «انسخ الكود وافتح رحّال».
+  - **Why it failed:** at 768×1024 that put the planner button and the code buttons on one screen, two competing hand-offs. Home's hand-off is the planner.
+  - **Now:** on home, copying is a utility, not a hand-off. The sheet remembers the copied code, so whichever hand-off the visitor uses next shows the code with the page's live hint about where to paste it.
+  - **The Offers page** keeps the combined action, because it has no planner.
+- **The boards link to each other.** The header, logo, footer (the «خدماتنا» heading leads to the hub), breadcrumbs, "see all" links, home's service rows, the planner's details link (it follows the tab) and «ما عندك SuperQi؟» → App all open the matching board. Only links still pointing nowhere were changed, and the current page is marked in the menu.
+- **One photo name per guide:** the hotels board used `guide-uk` while the guide index used `guide-united-kingdom` (the guide data's slug). Both now use the slug, so one photo fills both.

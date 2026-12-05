@@ -62,16 +62,16 @@
 /* ── Offer card (one style; the dashed line is the one ticket motif) ── */
 .offers { display: grid; gap: 12px; }
 .offer { border: 1px solid var(--line-strong); border-radius: 20px; padding: 20px; display: grid; gap: 12px; background: var(--white); }
-.offer .val { font-size: 26px; line-height: 38px; font-weight: 700; }
-.offer .cond { font-size: 16px; line-height: 26px; color: var(--ink-2); }
+.offer .val { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 700; }
+.offer .cond { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
 .codes { border-top: 1.5px dashed var(--line-strong); padding-top: 6px; }
-.codes .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.codes .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding-block: 8px; }
 .codes .row + .row { border-top: 1px solid var(--line); }
-.codes b { display: block; font-size: 18px; line-height: 26px; letter-spacing: 0.04em; }
-.codes .who { display: block; font-size: 14px; line-height: 20px; color: var(--ink-2); font-weight: 400; letter-spacing: 0; }
+.codes b { display: block; width: fit-content; /* an LTR block sized to its code sits at the RTL start, in line with the Arabic under it */ font-size: 18px; line-height: 26px; letter-spacing: 0.04em; }
+.codes .who { display: block; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); font-weight: 400; letter-spacing: 0; }
 .copy { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding-inline: 14px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--forest); font-size: 16px; font-weight: 600; flex: none; }
 .copy.done { background: var(--mint); box-shadow: none; }
-.ofoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.ofoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
 .offer.ended { background: #f6f7f6; border-color: var(--line); }
 .offer.ended .val { color: var(--ink-2); }
 .todo { color: #7a5f00; }
@@ -88,8 +88,9 @@
 .guides { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 12px; }
 .guide a { display: block; }
 .guide .photo { aspect-ratio: 4 / 3; border-radius: 18px; }
-.guide h3 { margin-top: 10px; font-size: 18px; line-height: 28px; font-weight: 600; }
-.guide p { font-size: 14px; line-height: 22px; color: var(--ink-2); }
+.guide h2, .guide h3 { margin-top: 10px; font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: 600; }
+.guide p { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+@media (min-width: 1024px) { .guide h2, .guide h3 { margin-top: 14px; font-size: var(--fs-h3); line-height: var(--lh-h3); } .guide p { font-size: var(--fs-body); line-height: var(--lh-body); } }
 
 /* ── Trust ───────────────────────────────────────────────────── */
 .claims li { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: center; padding-block: 18px; }
@@ -128,17 +129,17 @@
 .band .qr { display: none; }
 
 /* ── Footer ───────────────────────────────────────────────────── */
-.foot { background: var(--forest); color: var(--white); padding: 40px 0 32px; font-size: 15px; line-height: 26px; }
+.foot { background: var(--forest); color: var(--white); padding: 40px 0 32px; font-size: var(--fs-small); line-height: var(--lh-small); }
 .foot .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 20px; }
 .foot h4 { margin: 0 0 4px; font-size: 14px; color: var(--on-forest-2); font-weight: 600; }
-.foot li a { display: flex; align-items: center; min-height: 48px; }
+.foot li a { display: block; padding-block: 11px; line-height: 26px; } /* block, not flex: flex drops the space before a <bdi> */
 .foot .brand { grid-column: 1 / -1; }
 .foot .brand p { margin-top: 10px; color: var(--on-forest-2); max-width: 36ch; }
 .foot .badges { margin-top: 14px; display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 22px; }
 .foot .iata { background: var(--white); border-radius: 10px; padding: 6px 10px; display: grid; place-items: center; }
 .foot .legal { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line-on-forest); display: grid; gap: 4px; color: var(--on-forest-2); font-size: 14px; line-height: 22px; }
 .foot .langs { display: flex; gap: 16px; }
-.foot .langs a { display: inline-flex; align-items: center; min-height: 48px; color: var(--white); }
+.foot .langs a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; color: var(--white); }
 
 /* ── Hand-off sheet (carries the trip, honest about the app) ──── */
 .sheet { position: relative; background: var(--white); border-radius: 28px 28px 0 0; padding: 12px 20px 24px; }
@@ -223,3 +224,78 @@
 }
 .svc h3 .i { display: none; }
 @media (min-width: 1024px) { .svc h3 .i { display: inline-block; } }
+@media (min-width: 1024px) and (max-width: 1279px) { .band { grid-template-columns: 1fr auto; } .band .app { display: none; } }
+
+/* ---- Shared by the Round 3 pages (moved here from the page boards) ---- */
+/* Header: nav and language links are 48px targets; the current page is marked */
+@media (min-width: 1024px) {
+  .hdr nav a, .hdr .tools .link { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; }
+}
+.hdr nav a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 10px; }
+/* Breadcrumbs (kept component): chevrons point forward, i.e. left in RTL */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: var(--fs-small); line-height: 22px; color: var(--ink-2); }
+.crumbs a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; text-decoration: underline; text-underline-offset: 4px; }
+.crumbs [aria-current] { color: var(--ink); font-weight: 600; }
+.crumbs .i { width: 16px; height: 16px; }
+/* Planner on phones: the two half-width fields keep «الدخول – الخروج» and «نزيلان، غرفة واحدة» on one line */
+@media (max-width: 639px) {
+  .p-fields.three .pfield { gap: 8px; padding-inline: 12px; }
+  .pfield .val { text-wrap: balance; }
+}
+/* Room under the footer for the phone sticky bar */
+@media (max-width: 1023px) { .foot { padding-bottom: 112px; } }
+/* Logo link in the header: a 48px target */
+.logo-link { display: inline-flex; align-items: center; min-height: 48px; }
+
+/* ── Live hand-off sheet / dialog (js/handoff.js), built from the kept sheet above ── */
+.ho-layer { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: flex-end; }
+.ho-layer[hidden] { display: none; }
+.ho-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--forest-900) 60%, transparent); opacity: 0; transition: opacity var(--dur-slow-exit) var(--ease-out); }
+.ho-box { max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform var(--dur-slow-exit) var(--ease-out), opacity var(--dur-slow-exit) var(--ease-out); }
+.ho-box:focus { outline: none; }
+.ho-layer.is-open .ho-scrim, .ho-layer.is-open .ho-box { transition-duration: var(--dur-slow); }
+.ho-layer.is-open .ho-scrim { opacity: 1; }
+.ho-layer.is-open .ho-box { transform: none; }
+.ho-box .p-label { margin: 0; }
+.ho-code .code-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ho-code b { font-size: 22px; line-height: 32px; letter-spacing: 0.04em; }
+.ho-code .done { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; }
+.next ol.ho-desk, .ho-box .qr.ho-desk { display: none; }
+html.ho-lock { overflow: hidden; }
+@media (min-width: 1024px) {
+  .ho-layer { justify-content: center; align-items: center; padding: 40px; }
+  .ho-box { width: min(760px, 100%); border-radius: 24px; padding: 28px; display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; transform: scale(0.98); opacity: 0; }
+  .ho-layer.is-open .ho-box { opacity: 1; }
+  .ho-box .grab, .next ol.ho-phone, .ho-box .acts.ho-phone { display: none; }
+  .next ol.ho-desk { display: grid; }
+  .ho-box .qr.ho-desk { display: block; text-align: center; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .ho-box .qr img { width: 184px; height: 184px; margin: 0 auto; }
+  .ho-box .qr b { display: block; margin-top: 8px; color: var(--forest); }
+}
+@media (prefers-reduced-motion: reduce) { .ho-scrim, .ho-box { transition: none; } }
+.trip-sum .again > span { text-wrap: balance; }
+/* Header: the menu and the language links share one size (the links used to inherit the 17px body) */
+.hdr nav, .hdr .tools .link { font-size: var(--fs-ui); }
+
+/* One hand-off at a time (js/sticky.js toggles .is-off): the phone bar slides away, the header button fades.
+   It keeps its space in the header, so nothing shifts. Visibility flips only after the movement ends. */
+.sticky-cta { transition: transform var(--dur-base) var(--ease-out), visibility 0s linear 0s; }
+.sticky-cta.is-off { transform: translateY(100%); visibility: hidden; transition: transform var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast); }
+[data-header-cta] { transition: opacity var(--dur-fast) var(--ease-out), visibility 0s linear 0s, background-color var(--dur-fast), color var(--dur-fast); }
+[data-header-cta].is-off { opacity: 0; visibility: hidden; transition: opacity var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast); }
+@media (prefers-reduced-motion: reduce) { .sticky-cta, .sticky-cta.is-off, [data-header-cta], [data-header-cta].is-off { transition: none; } }
+/* Narrow phones: the caption stays on two lines next to the button */
+@media (max-width: 379px) { .sticky-cta p { font-size: var(--fs-micro); line-height: var(--lh-micro); } .sticky-cta p b { font-size: var(--fs-small); line-height: var(--lh-small); } }
+/* Footer column heading that leads to its hub page: heading colour, 48px tap height without moving the layout */
+.foot h4 a { color: inherit; display: inline-block; padding-block: 12px; margin-block: -12px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Offer codes: one row per code with its one action («انسخ الكود وافتح رحّال», js/handoff.js copies the code) */
+.codes .row { flex-wrap: wrap; row-gap: 10px; }
+.codes b { font-size: var(--fs-lead); line-height: var(--lh-lead); }
+.codes .who .nw { white-space: nowrap; font-weight: 600; color: var(--ink); }
+.codes .btn { flex: 1 1 100%; }
+@media (min-width: 640px) { .codes .btn { flex: 0 0 auto; } }
+@media (min-width: 1024px) { .offer { align-content: start; } .codes .row { flex-wrap: nowrap; } }
+/* A plain copy button stays beside its code; the note under the code wraps inside its own column */
+.codes .row:has(> .copy) { flex-wrap: nowrap; }
+.codes .row > span { min-width: 0; }
