@@ -29,6 +29,9 @@ for (const name of pages.split(',')) {
     await page.goto(`${BASE}/${name}.html`, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(500)
+    // Lazy images below the fold never load in a full-page capture: load them all first.
+    await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => (i.loading = 'eager')))
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15000 }).catch(() => {})
 
     // Busy test (first screen at 390): headings, lines, main actions, other elements above the fold.
     const busy = touch
@@ -41,7 +44,8 @@ for (const name of pages.split(',')) {
             return r.width > 0 && r.height > 0 && r.top < fold && r.bottom > header && cs.visibility !== 'hidden' && !el.closest('[data-site-header],[data-sticky],[aria-hidden="true"]')
           }
           const h1 = [...document.querySelectorAll('h1')].filter(inFold).length
-          const primary = [...document.querySelectorAll('[data-cta]')].filter(inFold).length
+          // Parallel actions in one [data-cta-group] (one button per offer code) count once (DF-33).
+          const primary = new Set([...document.querySelectorAll('[data-cta]')].filter(inFold).map((el) => el.closest('[data-cta-group]') ?? el)).size
           const sticky = document.querySelector('[data-sticky]')
           const stickyShown = sticky && !sticky.hasAttribute('inert') && sticky.getBoundingClientRect().top < fold
           return { h1, primary, stickyShown: !!stickyShown, handoffs: primary + (stickyShown ? 1 : 0) }
@@ -55,7 +59,16 @@ for (const name of pages.split(',')) {
           const r = el.getBoundingClientRect()
           if (!r.width || getComputedStyle(el).position === 'fixed') return false
           if (el.closest('[data-slot="carousel-content"], [data-overflow-ok]')) return false
-          return r.right > cw + 1 || r.left < -1
+          if (!(r.right > cw + 1 || r.left < -1)) return false
+          // Content clipped by its own frame (overflow hidden/clip on an ancestor inside the page) can't widen the page.
+          for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+            const o = getComputedStyle(p).overflowX
+            if (o === 'hidden' || o === 'clip') {
+              const pr = p.getBoundingClientRect()
+              if (pr.right <= cw + 1 && pr.left >= -1) return false
+            }
+          }
+          return true
         })
         .slice(0, 5)
         .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 3).join('.')} ${Math.round(el.getBoundingClientRect().left)}→${Math.round(el.getBoundingClientRect().right)}`)

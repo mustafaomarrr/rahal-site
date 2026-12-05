@@ -1,6 +1,25 @@
 # Progress — V2
 
-## ▶ Design-first reset (current) · brief: [RAHAL-DESIGN-FIRST-PROMPT.md](RAHAL-DESIGN-FIRST-PROMPT.md)
+## ▶ Assemble reset (current) · brief: [RAHAL-ASSEMBLE-PROMPT.md](RAHAL-ASSEMBLE-PROMPT.md)
+**No site code until Mustafa approves.** The boards are built in `design/kit/` (not in `src/`) into `design/boards/assemble/`. Decisions are `AS-xx` in DECISIONS.md; questions are Q60–Q63.
+
+| § | Step | Status | Output |
+|---|---|---|---|
+| 0 | Freeze the A boards | ✅ 2026-12-05 | `99aff60` |
+| 1 | Pick the component system; brand through tokens | ✅ shadcn/ui (Radix, Maia, RTL); theme in `design/kit/src/index.css`; one system pass | AS-02…AS-05, `0f8d09a` |
+| 2 | Sections from free blocks | ✅ 16 shadcnblocks free blocks (Tailark needs an account) | [design/SOURCES.md](design/SOURCES.md) §2, AS-06 |
+| 3 | One Mobbin reference per page | ✅ 11 references, local copies in `docs/design/refs/assemble/` | SOURCES §3, AS-07 |
+| 4 | Simplicity limits and the cut list | ✅ home 6 sections, others ≤ 7; two card styles; the departures board, route map and app preview cut | [design/CUT-LIST.md](design/CUT-LIST.md), AS-13, AS-14 |
+| 5 | Real assets | ✅ guide photos (5 weak ones wait), two real app crops, brand photo slots (Q61) | AS-08 |
+| 6 | Rebuild the boards; compare pairs; detector + critique + fix; busy test | ✅ 2026-12-06 · 4 builders, isolated critique (22/32–30/40), one fix round; checks 33/33, 55/55, detector 0 | `design/boards/assemble/`, `docs/design/compare/`, REVIEW, AS-11, AS-12, AS-15, AS-16 |
+| 7 | Team PDF | ✅ 2026-12-06 | [design/TEAM-REVIEW.pdf](design/TEAM-REVIEW.pdf) |
+| — | **STOP: Mustafa reviews the assembled boards** | ⏸ waiting | Then: his notes → the build in `src/` (components move from `design/kit/src/components/` as Astro islands) |
+
+**Resume rule:** read this file first, then continue from the first item that isn't ✅. Never redo ✅ work.
+**Board checks:** `node scripts/assemble-shots.mjs` · `node scripts/assemble-cta-check.mjs` · `sh .claude/skills/impeccable/scripts/impeccable detect --json --viewport 390x844 <url>` · `node scripts/assemble-compare.mjs` · `node scripts/assemble-team-pdf.mjs`
+
+## Design-first reset (superseded by the assemble reset where they conflict)
+
 **No page building in code until Mustafa approves the designs on the boards (reviewed in the browser; no Figma).** Phase 4 below is paused. Decisions are `DF-xx` in DECISIONS.md; questions are Q33–Q48 and Q50–Q59 (Q32 and Q49 removed with the Figma step).
 
 | § | Step | Status | Output |

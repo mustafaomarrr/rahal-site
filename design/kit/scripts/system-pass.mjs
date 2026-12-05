@@ -1,6 +1,8 @@
-// One-time "touch size" pass on the shadcn system components (AS decision log).
-// The site's hard rule is a 48px minimum touch target; Maia ships 36px controls.
-// Each change is made once, in the component's own size map, never at a call site.
+// The one pass on the shadcn system components (DECISIONS AS-05, AS-15). Each change is made once, in the
+// component itself, never at a call site:
+// - touch sizes: the site's hard rule is a 48px minimum target; Maia ships 36px controls;
+// - flat-colour edges and contrast (critique round): overlays lose their shadow to the flat rule, so they get a
+//   visible edge; the selected toggle gets a real mark; inactive tabs reach 4.5:1.
 import { readFileSync, writeFileSync } from 'node:fs'
 const edits = {
   'src/components/ui/button.tsx': [
@@ -23,11 +25,16 @@ const edits = {
   ],
   'src/components/ui/navigation-menu.tsx': [['inline-flex h-9 w-max items-center', 'inline-flex h-12 w-max items-center']],
   'src/components/ui/select.tsx': [['data-[size=default]:h-9 data-[size=sm]:h-8', 'data-[size=default]:h-12 data-[size=sm]:h-10']],
-  'src/components/ui/breadcrumb.tsx': [['"transition-colors hover:text-foreground"', '"inline-flex min-h-12 items-center transition-colors hover:text-foreground"']],
+  'src/components/ui/breadcrumb.tsx': [['"transition-colors hover:text-foreground"', '"inline-flex min-h-12 min-w-12 items-center justify-center transition-colors hover:text-foreground"']],
   'src/components/ui/calendar.tsx': [['[--cell-size:--spacing(8)]', '[--cell-size:--spacing(11)]']],
+  'src/components/ui/popover.tsx': [['ring-1 ring-foreground/5', 'ring-1 ring-foreground/20']],
+  'src/components/ui/select.tsx#2': [['ring-1 ring-foreground/5', 'ring-1 ring-foreground/20']],
+  'src/components/ui/toggle.tsx#2': [['aria-pressed:bg-muted', 'aria-pressed:bg-muted data-[state=on]:border-primary data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground']],
+  'src/components/ui/tabs.tsx#2': [['text-foreground/60 transition-all', 'text-muted-foreground transition-all']],
 }
 let n = 0
-for (const [file, pairs] of Object.entries(edits)) {
+for (const [key, pairs] of Object.entries(edits)) {
+  const file = key.split('#')[0]
   let s = readFileSync(file, 'utf8')
   for (const [a, b] of pairs) {
     if (!s.includes(a)) { console.error(`MISSING in ${file}: ${a}`); process.exitCode = 1; continue }

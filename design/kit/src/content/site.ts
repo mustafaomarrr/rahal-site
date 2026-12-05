@@ -8,7 +8,7 @@
  * ✎ marks a placeholder that waits for the team.
  */
 
-export type NavId = "flights" | "hotels" | "esim" | "offers" | "guides" | "help"
+export type NavId = "flights" | "hotels" | "esim" | "payments" | "offers" | "guides" | "help"
 
 export const site = {
   brand: { name: "رحّال", homeLabel: "رحّال، الصفحة الرئيسية" }, // A
@@ -16,6 +16,7 @@ export const site = {
     { id: "flights", label: "طيران", href: "flights.html" },
     { id: "hotels", label: "فنادق", href: "hotels.html" },
     { id: "esim", label: "{eSIM}", href: "esim.html" },
+    { id: "payments", label: "الدفع والأقساط", href: "payments.html" },
     { id: "offers", label: "العروض", href: "offers.html" },
     { id: "guides", label: "دليل السفر", href: "guides.html" },
     { id: "help", label: "المساعدة", href: "help.html" },
@@ -25,6 +26,8 @@ export const site = {
     { label: "کوردی", lang: "ckb", href: "#" },
   ],
   menu: { open: "فتح القائمة", title: "القائمة", nav: "القائمة الرئيسية", langs: "اللغة" }, // A
+  skip: "انتقل إلى المحتوى", // NEW (skip link, Q60)
+  toasts: "الإشعارات", // NEW (name of the notification area for screen readers, Q60)
   cta: {
     open: "افتح رحّال بالتطبيق", // A (hand-off button)
     book: "كمّل حجزك بالتطبيق", // A (planner button, flights and hotels)
@@ -70,7 +73,7 @@ export const site = {
           { label: "المساعدة", href: "help.html" },
           { label: "متطلبات الدخول", href: "#" },
           { label: "تواصل معنا", href: "help.html#contact" },
-          { label: "{+964 780 502 2222}", href: "https://wa.me/9647805022222" },
+          { label: "واتساب {+964 780 502 2222}", href: "https://wa.me/9647805022222" }, // A («واتساب · …»)
         ],
       },
       {

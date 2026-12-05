@@ -319,3 +319,58 @@ Note on register: the help and FAQ answers on the live site are in formal Arabic
   - **Page photos:** `hero`, `flights`, `hotels`, `esim`, `hotels-family`
   - **Iraqi cities (hotels):** `city-baghdad`, `city-erbil`, `city-basra`, `city-najaf`, `city-sulaymaniyah`
   - **One per guide, by the guide's slug:** `guide-turkiye`, `guide-uae`, `guide-georgia`, `guide-jordan`, `guide-lebanon`, `guide-egypt`, `guide-qatar`, `guide-azerbaijan`, `guide-malaysia`, `guide-japan`, `guide-greece`, `guide-iran`, `guide-united-kingdom`, `guide-saudi-arabia`, `guide-bahrain`, `guide-syria`, `guide-morocco`, `guide-cape-verde`, `guide-india`, `guide-indonesia`, `guide-thailand`, `guide-maldives`, `guide-russia`, `guide-france`, `guide-germany`, `guide-italy`, `guide-spain`, `guide-portugal`, `guide-netherlands`, `guide-sweden`, `guide-usa`, `guide-canada`, `guide-mexico`, `guide-argentina`
+
+## H · Assemble reset (2026-12-05)
+The boards were rebuilt from shadcn/ui, free blocks and one big-company reference per page (DECISIONS AS-01…). Almost all copy is reused from rahal.net or from the A boards (Q45, Q50). These are the only new or recombined lines.
+
+**Q60 · New wording on the assembled boards.** Please approve, change or strike:
+- **Home:** «شلون تحجز مع رحّال» (title over the three steps «يفتح SuperQi · تدخل رحّال · تكمل الحجز»); also used on the services hub.
+- **Shared:**
+  - «تم نسخ الكود» (the toast after copying a code)
+  - «خطّط سفرتك» (the planner's name for screen readers)
+  - «ما لگينا هالمدينة» (destination search with no result)
+  - «وجهات مختارة» (the destination list before typing)
+  - the guest counts «نزيل واحد / نزيلان / 3 نزلاء … ، غرفة واحدة» (A used only «نزيلان، غرفة واحدة»)
+- **Photo and screen slots** (visible only until the files arrive): «صورة: …», «لقطة من التطبيق: …», «دفع من التلفون».
+- **Payments:** «طرق الدفع» (the heading over the two ways to pay; it came from unapproved microcopy).
+- **Hotels:** «كيف ألغي حجز الفندق؟» (its answer stays ✎, Q54).
+- **eSIM (phone check):** «شركة التلفون», «اختار الشركة», «الموديل», «اختار الموديل».
+- **App (newcomer questions; answers stay ✎, Q52):**
+  - «تطبيق SuperQi مجاني؟»
+  - «التسجيل بتطبيق SuperQi يحتاج كي كارد أو هوية؟»
+  - «لازم يكون عندي كي كارد حتى أستخدم رحّال؟»
+  - «وين ألگى رحّال داخل SuperQi؟»
+- **Guide:** «خطّط رحلتك لتركيا» (A's planner heading, now the button label); «آخر تحديث: حزيران 2026» (taken from the guide's live sources line).
+- **Still waiting from Q50:** «راح نفتحلك رحّال، كمّل من هناك» (services closing band).
+- **Added in the fix round:**
+  - «انتقل إلى المحتوى» (the skip link)
+  - «الإشعارات» (the name of the toast area, read by screen readers)
+  - the ✎ line on eSIM «طريقة التثبيت اللي يستخدمها رحّال (تلقائي، رمز QR أو يدوي): بانتظار تأكيد الفريق»
+  - in the help search, extra matching words that are never shown (رقم/تلفون/واتساب، ساعات/دوام، دينار/دولار/عملة)
+- **Reused in new places:**
+  - «احصل على رحّال داخل تطبيق SuperQi» (the live /app heading) now titles the closing band on most pages, instead of «حمّل رحّال من تطبيق سوبركي»
+  - «شنو يصير بعدين» (A) titles home's three steps
+  - «أقل» with its hamza in «احجز في أقل من دقيقتين»
+
+**Q61 · Photos: the list is now ten files, not 44.** The assembled pages need far fewer photos. Save them in `assets/brand/` under these names and they appear on the next build:
+- **Service photos:** `flights`, `hotels`, `esim`, `payments` (used on home, the services hub and payments).
+- **Guide photos:** the imported Rahal guide images are used now (brief §5). Five of them are mostly sky or blur once the baked title and fade are cropped off, so they show a slot instead: `guide-egypt`, `guide-lebanon`, `guide-portugal`, `guide-canada`, `guide-saudi-arabia`.
+  - Any other guide can be replaced the same way (`guide-<slug>`). Weak but kept for now: mexico, cape-verde, indonesia, maldives, bahrain, usa.
+- **App screen:** `assets/app-screens/esim-home.png`, plus the screens in Q34. Only two crops of the live screenshots are used (flight search, hotel search form), because the others show the AHLAN31 "25%" banner.
+
+**Q62 · Removed with the assemble rule. Bring any of these back?**
+- **Baghdad departures board:** live data, but none of the references has one.
+- **App preview:** three screens in tabs.
+- **«ادفع بالدينار» panel on home:** the hero line still says it.
+- **Guides row and help block on home:** home has six sections at most.
+
+All four are listed in `docs/design/CUT-LIST.md` with reasons. If you want one back, it returns as a plain system component (a table or list), not as a drawn feature.
+
+**Q63 · Opening Rahal from the website.** The critique raised three questions only the team can answer.
+- **One tap on phones (decided for the boards; please confirm).**
+  - **Before:** every «افتح رحّال بالتطبيق» opened a sheet first (what happens next, «ما عندك SuperQi؟»), then a second tap opened SuperQi.
+  - **Now:** on phones, a button with nothing to carry opens SuperQi directly; link.qi.iq already sends visitors without SuperQi to the store. The sheet still opens when it carries something (your planned trip, an offer code), and on desktop for the QR code.
+  - **Your call:** keep one tap, or bring the sheet back for every button?
+- **Visitors already inside SuperQi.** Many arrive in SuperQi's own browser, and the site still tells them «يفتح SuperQi» and «ما عندك SuperQi؟». Can the SuperQi team tell us how a page can detect that (a user-agent string or a JavaScript bridge)? There, the button could open the mini-app with no extra words.
+- **When the link doesn't open.** Some in-app browsers (Instagram, Facebook) don't pass links to other apps. Should the sheet offer a fallback ("didn't open? copy the link / open in the browser")? It needs approved wording.
+

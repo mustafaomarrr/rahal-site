@@ -29,18 +29,10 @@ export function SiteFooter() {
               </p>
             </div>
           </div>
-          <div className="grid w-full gap-8 sm:grid-cols-3 lg:gap-12">
+          <div className="grid w-full grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:gap-12">
             {f.columns.map((col) => (
               <div key={col.title}>
-                <h3 className="mb-2 text-base font-semibold">
-                  {"href" in col && col.href ? (
-                    <a href={col.href} className="inline-flex min-h-12 min-w-12 items-center hover:underline">
-                      {col.title}
-                    </a>
-                  ) : (
-                    <span className="inline-flex min-h-12 items-center">{col.title}</span>
-                  )}
-                </h3>
+                <h3 className="mb-1 text-base font-semibold">{col.title}</h3>
                 <ul className="text-sm text-muted-foreground">
                   {col.links.map((link) => (
                     <li key={link.label}>

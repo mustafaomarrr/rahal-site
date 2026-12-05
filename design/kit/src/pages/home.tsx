@@ -23,7 +23,7 @@ export default function Home() {
   return (
     <PageShell page="home">
       <SearchHero title={home.hero.title} lead={home.hero.lead}>
-        <Planner page="home" />
+        <Planner page="home" compact />
       </SearchHero>
 
       <Section id="services" title={home.services.title}>

@@ -25,7 +25,8 @@ export function usePrimaryOnScreen() {
     let io: IntersectionObserver | undefined
     const setup = () => {
       io?.disconnect()
-      const primaries = [...document.querySelectorAll("[data-cta]")]
+      // [data-cta-quiet]: an alternative action (the store links) that also keeps the bar away, but isn't a hand-off.
+      const primaries = [...document.querySelectorAll("[data-cta], [data-cta-quiet]")]
       if (!primaries.length) {
         setOnScreen(false)
         return
@@ -49,8 +50,24 @@ export function usePrimaryOnScreen() {
     setup()
     const mq = window.matchMedia(DESKTOP)
     mq.addEventListener("change", setup)
+    // Main buttons can appear later (a tab switch, a result): re-scan when the set of [data-cta] changes.
+    let known = [...document.querySelectorAll("[data-cta], [data-cta-quiet]")]
+    let timer = 0
+    const mo = new MutationObserver(() => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        const now = [...document.querySelectorAll("[data-cta], [data-cta-quiet]")]
+        if (now.length !== known.length || now.some((el, i) => el !== known[i])) {
+          known = now
+          setup()
+        }
+      }, 100)
+    })
+    mo.observe(document.body, { childList: true, subtree: true })
     return () => {
       io?.disconnect()
+      mo.disconnect()
+      window.clearTimeout(timer)
       mq.removeEventListener("change", setup)
     }
   }, [])

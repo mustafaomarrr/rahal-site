@@ -44,11 +44,17 @@ export function PhotoSlot({ slot, need, alt, ratio = 4 / 3, className }: { slot:
 }
 
 /** Guides whose photo crop still shows a letter of the baked title at the right edge. */
-const TITLE_AT_EDGE = new Set(["azerbaijan", "indonesia", "maldives", "mexico", "russia"])
+const TITLE_AT_EDGE = new Set(["azerbaijan", "indonesia", "maldives", "mexico", "russia", "saudi-arabia"])
+/** Guides whose imported photo is mostly sky or blur once the baked fade is cropped off: they wait for a photo. */
+const WEAK = new Set(["egypt", "lebanon", "portugal", "canada", "saudi-arabia"])
 
-/** An imported Rahal guide photo, cropped from the top. Whole card links carry the name in text. */
-export function GuidePhoto({ slug, alt, ratio = 4 / 3, className }: { slug: string; alt: string; ratio?: number; className?: string }) {
-  const src = find(guidePhotos, `${slug}-photo`)
+/**
+ * A destination photo: assets/brand/guide-<slug> when the team supplies one (the A slot names, Q59), else the
+ * imported Rahal guide image cropped from the top, else a labelled placeholder. Cards carry the name in text.
+ */
+export function GuidePhoto({ slug, alt, need, ratio = 4 / 3, className }: { slug: string; alt: string; need?: string; ratio?: number; className?: string }) {
+  const brand = find(brandPhotos, `guide-${slug}`)
+  const src = brand ?? (WEAK.has(slug) ? undefined : find(guidePhotos, `${slug}-photo`))
   return (
     <AspectRatio ratio={ratio} className={cn("overflow-hidden rounded-2xl bg-muted", className)}>
       {src ? (
@@ -56,10 +62,11 @@ export function GuidePhoto({ slug, alt, ratio = 4 / 3, className }: { slug: stri
           src={src}
           alt={alt}
           loading="lazy"
-          className={cn("size-full object-cover object-top", TITLE_AT_EDGE.has(slug) && "origin-top-left scale-[1.18]")}
+          // Imported photos sit 30% down: more subject, less sky, and still clear of the baked mark at the bottom.
+          className={cn("size-full object-cover", brand ? "object-center" : "object-[center_30%]", !brand && TITLE_AT_EDGE.has(slug) && "origin-top-left scale-[1.18]")}
         />
       ) : (
-        <Placeholder label={site.media.photo} need={alt} slot={`guides/${slug}`} />
+        <Placeholder label={site.media.photo} need={need ?? alt} slot={`assets/brand/guide-${slug}.jpg`} />
       )}
     </AspectRatio>
   )
@@ -67,10 +74,10 @@ export function GuidePhoto({ slug, alt, ratio = 4 / 3, className }: { slug: stri
 
 /** Named crops of the real app screenshots, in percent of the source (900×1868, phone frame included). */
 const CROPS = {
-  /** Flights tab: service switch, trip type, from/to, dates, travellers, search button. No offer banner (Q34). */
-  "flight-search": { file: "screen-flight-search", x: 3.6, y: 12.6, w: 92.8, h: 44.2 },
+  /** Flights tab: service switch, trip type, from/to, dates, travellers; no offer banner (Q34), no search button. */
+  "flight-search": { file: "screen-flight-search", x: 4.2, y: 12.6, w: 91.6, h: 38.4 }, // ends above the in-app search button
   /** Hotels tab: destination, dates, guests, search button. */
-  "hotel-search": { file: "screen-hotel-search", x: 3.6, y: 12.6, w: 92.8, h: 30.5 },
+  "hotel-search": { file: "screen-hotel-search", x: 4.2, y: 12.6, w: 91.6, h: 30.5 },
 } as const
 
 export function AppScreen({ crop, alt, className }: { crop: keyof typeof CROPS; alt: string; className?: string }) {

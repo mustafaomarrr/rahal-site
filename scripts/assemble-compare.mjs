@@ -14,12 +14,12 @@ const REFS = 'docs/design/refs'
 /** page → reference image per width (390 / 1440), where on our page to look, and the caption. */
 const PAIRS = {
   home: { ref: { 390: 'assemble/home-booking.webp', 1440: 'assemble/home-booking.webp' }, target: null, label: 'Booking.com · home (iOS)' },
-  services: { ref: { 390: 'assemble/services-klarna.webp', 1440: 'assemble/services-klarna.webp' }, target: 'main > section:nth-of-type(2)', label: 'Klarna · Use Klarna anywhere you shop' },
+  services: { ref: { 390: 'assemble/services-klarna.webp', 1440: 'assemble/services-klarna.webp' }, target: null, label: 'Klarna · Use Klarna anywhere you shop' },
   flights: { ref: { 390: 'assemble/flights-kayak.webp', 1440: 'assemble/flights-kayak.webp' }, target: null, label: 'KAYAK · flights landing (web)' },
   hotels: { ref: { 390: 'assemble/hotels-expedia.webp', 1440: 'assemble/hotels-expedia.webp' }, target: null, label: 'Expedia · Stays (web)' },
   esim: { ref: { 390: 'holafly/holafly-390-1.png', 1440: 'holafly/holafly-1440-1.png' }, target: null, label: 'Holafly · ما هي شريحة eSIM (team reference)' },
   payments: { ref: { 390: 'assemble/payments-klarna-hero.webp', 1440: 'assemble/payments-klarna-hero.webp' }, target: null, label: 'Klarna · Flexible ways to pay / Pay in 4' },
-  'payments-steps': { page: 'payments', ref: { 390: 'assemble/payments-klarna.webp', 1440: 'assemble/payments-klarna.webp' }, target: '[data-ref="steps"]', label: 'Klarna · How Pay in 4 works' },
+  'payments-steps': { page: 'payments', ref: { 390: 'assemble/payments-klarna.webp', 1440: 'assemble/payments-klarna.webp' }, target: '#how', label: 'Klarna · How Pay in 4 works' },
   offers: { ref: { 390: 'assemble/offers-booking.webp', 1440: 'assemble/offers-booking.webp' }, target: null, label: 'Booking.com · Offers (iOS)' },
   help: { ref: { 390: 'assemble/help-klarna.webp', 1440: 'assemble/help-klarna.webp' }, target: null, label: 'Klarna · Customer service' },
   app: { ref: { 390: 'assemble/app-revolut-2.webp', 1440: 'assemble/app-revolut.webp' }, target: null, label: 'Revolut · Get the app (web)' },
@@ -42,6 +42,9 @@ for (const key of names) {
     const tab = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch })
     await tab.goto(`${BASE}/${page}.html`, { waitUntil: 'networkidle' })
     await tab.evaluate(() => document.fonts.ready)
+    // Lazy images below the fold never load in a full-page capture: load them all first.
+    await tab.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => (i.loading = 'eager')))
+    await tab.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15000 }).catch(() => {})
     if (pair.target) {
       await tab.evaluate((sel) => {
         const el = document.querySelector(sel)

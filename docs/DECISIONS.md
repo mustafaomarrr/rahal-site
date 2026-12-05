@@ -918,3 +918,129 @@ See [design/SOURCES.md](design/SOURCES.md) for links, local copies and what each
 - The hand-off is shadcn's responsive dialog: a **Drawer** on phones (button opens Rahal in SuperQi, «ما عندك SuperQi؟» → App) and a **Dialog** with the real QR code on desktop. It carries the planner's picks («بالتطبيق اختار نفس الرحلة») or an offer code, exactly as DF-33 and DF-36.
 - Focus moves into it (vaul needs `autoFocus`; it's on), Esc and the backdrop close it, and focus returns to the button.
 - The sticky phone bar and the desktop header button still hide while any main button (`data-cta`) is on screen (DF-30), now as a React hook.
+
+### AS-11 · How the ten pages were assembled
+- **Four builders in parallel**, each given one Mobbin reference per page:
+  - services, payments, offers
+  - flights, hotels
+  - eSIM, app
+  - help, travel guides, the guide template
+- **One rulebook for all four:**
+  - the shared site parts and system components only
+  - copy reused from the A boards or the live site, with every new line listed (Q60)
+  - at most seven sections per page
+  - two card styles
+  - three content text sizes per section
+  - the busy test
+  - no edits to shared files
+- **A pause:** all four stopped on the usage limit at about 22:35 and were resumed after it reset, from where they stopped.
+- **Checks on every page,** at 390, 768 and 1440:
+  - `scripts/assemble-shots.mjs`: overflow measured on element edges, console errors, broken images, touch targets under 48px, the section count, and the busy test on the first phone screen
+  - `scripts/assemble-cta-check.mjs`: one hand-off at a time at every scroll position, at 390×844, 768×1024, 1440×900, 360×740 and 390×664
+- **Results:** every page passes. Section counts: home 6, services 4, flights 5, hotels 5, eSIM 7, payments 5, offers 3, help 5, app 4, guides 3, guide 5.
+
+### AS-12 · Shared fixes from the builders' reports
+Each fix was made once, in the shared part:
+- **Hand-off focus:** focus returns to the button that opened the sheet. It opens from code, not from a Radix trigger, so the button is remembered.
+- **Planner values** may take two lines instead of being cut off (DF-32). The hotels guests field is wider on desktop.
+- **Guide photos:**
+  - A brand photo `guide-<slug>` wins when it exists.
+  - Five imported photos that are mostly sky or blur once cropped (egypt, lebanon, portugal, canada, saudi-arabia) show a labelled slot instead.
+  - Saudi Arabia's baked letter is cropped like the other four.
+- **Layout:**
+  - Breadcrumb links are 48×48.
+  - A page hero's bottom gap is 16/32px, so hero plus section no longer stack to 112/192px.
+  - The FAQ starts where headings start.
+  - The step grid follows the number of steps.
+  - The claim list follows its count.
+  - Claim icons sit on mint, so they stay visible on tinted sections.
+- **CtaBand:** «ما عندك SuperQi؟» can point elsewhere.
+- **One hand-off at a time:**
+  - The rule now re-scans main buttons when they change (a tab switch, a result).
+  - The offer buttons are one group (`data-cta-group`), so a list of codes counts as one action.
+- **Guides data:** the guides pages read a slice of `src/data/guides.json` (names and taglines, plus Türkiye in full) through a small Vite module, so the guides page ships 26 KB of data instead of 612 KB.
+- **The checks:**
+  - Images clipped inside their own frame no longer count as overflow.
+  - Lazy images are loaded before full-page captures (the blank cards were a capture artefact).
+  - The bar is ignored on desktop, where it isn't displayed.
+
+### AS-13 · Cut by the assemble rule (brief §4)
+- **The departures board, the route map and the app preview are cut.** None maps to its page's reference: KAYAK's flights page has no departures board, and Revolut's app page has no preview. The app screenshots also contradict the current offer (Q34).
+- **Home is six sections, in the brief's order.** Payments, guides and help moved off home: the hero line still says «وادفع بالدينار أو بالأقساط», and the header links reach guides and help.
+- **Also cut:**
+  - the trust block on the hub
+  - the airline and hotel-chain rows on service pages (one logo row, on home)
+  - the how-to-use-a-code steps (the sheet shows the code, the paste hint and the steps)
+  - the visa content on Help and in the guide (Rahal offers no visas)
+  - the guide's playlist and the ended free-eSIM line
+- **Asked:** Q62 asks whether any of these should come back, as a plain system component.
+- **Listed:** every element is in [design/CUT-LIST.md](design/CUT-LIST.md) with its decision and reason.
+
+### AS-14 · How the hard limits are counted
+- **Sections:** `main`'s direct sections, the hero and the closing band included.
+- **Card styles:** two.
+  - **Media card:** a shadcn Card with the photo on top.
+  - **Plain card:** a shadcn Card without a photo (offers, ways to pay, topic tiles, store links).
+  - Rows (Items) and accordions are lists, not cards.
+- **Text sizes:** at most three content sizes per section (the H2, one title size, and body or small).
+  - Control labels (buttons, tabs, fields) use the one UI size and don't count.
+  - Every Tailwind size maps onto the Rahal scale (AS-04), so a block can't bring in a size of its own.
+- **One primary action per screen:** checked at every scroll position, not only the first screen (AS-11). Parallel buttons of one kind (one per offer code) count once, as DF-33 decided.
+
+### AS-15 · The critique and the one fix round
+- **How it ran:** Impeccable `critique`, unattended.
+  - **Assessment A:** three isolated reviewers (home/services/payments/offers; flights/hotels/eSIM; help/app/guides/guide).
+  - **Assessment B:** one detector and browser-overlay agent.
+  - No agent saw another's output.
+  - Questions skipped: the brief allows one stop, after §7.
+  - Snapshots weren't written to `.impeccable/critique/`: the full report is [design/REVIEW.md](design/REVIEW.md).
+- **Scores before fixing:** home 23/40, services 25/36, flights 27/40, hotels 26/40, eSIM 28/40, payments 24/36, offers 29/40, help 30/40, app 25/36, guides 26/36, guide 22/32.
+- **Findings:** 141 from the reviewers and 24 from the detector (2 real).
+- **Fixed, all P1:**
+  - home's ten-control search: home now uses a compact planner with three fields; the origin and trip type moved inside the pickers;
+  - the planner promising to "continue": every planner button says «افتح رحّال بالتطبيق», and the sheet lists picks only once something was picked;
+  - destination cards leading away: they now fill the planner;
+  - the desktop calendar off screen: it opens below, one month, and the page scrolls to make room;
+  - hotels not knowing Najaf: the Iraqi cities are in the hotel list;
+  - the app screenshot reading as a form: it's cut above its own button and framed;
+  - the eSIM install method: made visible as a ✎ line until the team answers (Q53).
+- **One tap on phones (changes DF-33):**
+  - A hand-off with nothing to carry is now a plain link into SuperQi on phones; link.qi.iq already falls back to the store.
+  - The sheet opens only to carry a trip or a code, or on desktop for the QR.
+  - All three reviewers flagged the second tap. Q63 asks Mustafa to confirm.
+- **Shared, fixed once:**
+  - **Bands:** the band title «احصل على رحّال داخل تطبيق {SuperQi}» (the live /app H1) replaces «حمّل رحّال…».
+  - **How it works:** home's steps are titled «شنو يصير بعدين» (A), because they are the hand-off steps.
+  - **Template tells:** plain step numbers, a claim list without icon tiles, one level of box in offer cards, logos four to a row, ended offers folded.
+  - **Accessibility:**
+    - a skip link
+    - `--ring` forest-900, so the system's 50% ring reaches 3:1
+    - a visible overlay edge (ring 20%), because shadows are banned
+    - inactive tabs at muted-foreground (4.5:1)
+    - a forest border on the selected toggle
+    - card titles as headings (h2 where cards sit under the H1)
+    - Arabic calendar labels
+    - close buttons on phone sheets
+    - «تم النسخ» only after a real copy
+    - the Toaster top-centred, flat and named in Arabic
+  - **Arabic text:** short Latin runs never break across lines.
+  - **The guide template:** contents on phones, tips as tinted notes (no side bar), lines about 75 characters on desktop.
+  - **Help and the guide index:** the search is marked as the first screen's main action.
+  - **App page:** its store links hide the bar without counting as a hand-off (`data-cta-quiet`).
+- **System pass:** the component edits are recorded in `design/kit/scripts/system-pass.mjs` (renamed from `touch-sizes.mjs`): popover and select edges, the toggle's selected mark, the tab contrast.
+- **Not fixed (held as questions or for the build):**
+  - SuperQi webview detection, a "didn't open?" recovery and a pending state (Q63)
+  - children and rooms in the steppers
+  - per-answer links in Help
+  - the payments eligibility checklist and the 0% fine print beside the claim (Q51)
+  - hotels' own block (Q54)
+  - page-aware band copy
+  - the dialect pass on live strings
+
+### AS-16 · Compare pairs, the busy test and the team PDF
+- **`scripts/assemble-compare.mjs`:** writes each board beside its Mobbin reference at 390 and 1440 into `docs/design/compare/`, at the same place in the page; payments also gets its steps beside Klarna's. The folder is gitignored, like `refs/`, because it holds third-party screenshots.
+- **The busy test** is automated in `assemble-shots.mjs`: on the first phone screen, one H1, one main action and one hand-off. Every page passes. The four elements per page are listed in REVIEW.
+- **`scripts/assemble-team-pdf.mjs`** builds `docs/design/TEAM-REVIEW.pdf` from `docs/design/team-review.json`:
+  - a cover;
+  - one A4 landscape page per board, with the Arabic name, two or three lines on what's clearer than today's rahal.net (checked against the 4 December captures in `docs/audit/`), the first screen at 390×844 and the whole page as a map in columns.
+- **Screenshot storage:** full-size PNGs stay local. JPEG copies of the 390 and 1440 shots are committed in `docs/design/assemble/review/` (6 MB).

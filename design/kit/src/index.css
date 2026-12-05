@@ -174,7 +174,7 @@
   --destructive: #b42318;
   --border: var(--rahal-line);
   --input: var(--rahal-field);
-  --ring: var(--rahal-forest);
+  --ring: var(--rahal-forest-900);   /* components draw it at 50%: 3.3:1 on white, 3.1:1 on the muted tint */
   --radius: 0.75rem;
 }
 

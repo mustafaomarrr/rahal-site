@@ -1,5 +1,116 @@
 # Design review: rahal.net
 
+## Assemble round · Built from a system, free blocks and one big-company page each (2026-12-06)
+
+You said the A pages had too much going on and that parts still looked AI-made. Every page is now assembled:
+- **The parts:** shadcn/ui components, free shadcnblocks sections.
+- **The structure:** one big-company page per board.
+- **Rahal's own:** the colours, Graphik Arabic, the real copy and the real assets.
+
+**Stop: this is the point for your review. No site code was changed.**
+
+**How to look:**
+- **The boards:** open <http://127.0.0.1:4400/design/boards/assemble/>. If it doesn't load, run `node scripts/serve-design.mjs`.
+  - The index lists every board with its reference. Narrow the window for the phone layout.
+  - The header, footer and cards link the boards together. Every main button really opens Rahal in SuperQi: on phones directly, or through the sheet when it carries your trip or an offer code. On desktop it opens the QR dialog.
+- **Side by side with the references:** `docs/design/compare/` (local only: they hold Mobbin screenshots).
+- **For the team:** [TEAM-REVIEW.pdf](TEAM-REVIEW.pdf). One page per board at 390px, each with a short note on what's clearer than today's rahal.net.
+- **Where every part comes from:** [SOURCES.md](SOURCES.md). **What was removed from A, and why:** [CUT-LIST.md](CUT-LIST.md).
+
+| Page | Phone (390) | Desktop (1440) | Reference followed | Sections | Critique before the fix round |
+|---|---|---|---|---|---|
+| **Home** | [full](assemble/review/home-390.jpg) · [first screen](assemble/review/home-390-fold.jpg) | [full](assemble/review/home-1440.jpg) · [first screen](assemble/review/home-1440-fold.jpg) | Booking.com home (iOS) | 6 | 23/40 |
+| **Services hub** | [full](assemble/review/services-390.jpg) · [first screen](assemble/review/services-390-fold.jpg) | [full](assemble/review/services-1440.jpg) · [first screen](assemble/review/services-1440-fold.jpg) | Klarna, "Use Klarna anywhere you shop" | 4 | 25/36 |
+| **Flights** | [full](assemble/review/flights-390.jpg) · [first screen](assemble/review/flights-390-fold.jpg) | [full](assemble/review/flights-1440.jpg) · [first screen](assemble/review/flights-1440-fold.jpg) | KAYAK flights | 5 | 27/40 |
+| **Hotels** | [full](assemble/review/hotels-390.jpg) · [first screen](assemble/review/hotels-390-fold.jpg) | [full](assemble/review/hotels-1440.jpg) · [first screen](assemble/review/hotels-1440-fold.jpg) | Expedia Stays | 5 | 26/40 |
+| **eSIM** | [full](assemble/review/esim-390.jpg) · [first screen](assemble/review/esim-390-fold.jpg) | [full](assemble/review/esim-1440.jpg) · [first screen](assemble/review/esim-1440-fold.jpg) | Holafly «ما هي شريحة eSIM» (your reference) | 7 | 28/40 |
+| **Payments** | [full](assemble/review/payments-390.jpg) · [first screen](assemble/review/payments-390-fold.jpg) | [full](assemble/review/payments-1440.jpg) · [first screen](assemble/review/payments-1440-fold.jpg) | Klarna Pay in 4 | 5 | 24/36 |
+| **Offers** | [full](assemble/review/offers-390.jpg) · [first screen](assemble/review/offers-390-fold.jpg) | [full](assemble/review/offers-1440.jpg) · [first screen](assemble/review/offers-1440-fold.jpg) | Booking.com Offers (iOS) | 3 | 29/40 |
+| **Help** | [full](assemble/review/help-390.jpg) · [first screen](assemble/review/help-390-fold.jpg) | [full](assemble/review/help-1440.jpg) · [first screen](assemble/review/help-1440-fold.jpg) | Klarna customer service | 5 | 30/40 |
+| **App** | [full](assemble/review/app-390.jpg) · [first screen](assemble/review/app-390-fold.jpg) | [full](assemble/review/app-1440.jpg) · [first screen](assemble/review/app-1440-fold.jpg) | Revolut, "Get the app" | 4 | 25/36 |
+| **Travel guides** | [full](assemble/review/guides-390.jpg) · [first screen](assemble/review/guides-390-fold.jpg) | [full](assemble/review/guides-1440.jpg) · [first screen](assemble/review/guides-1440-fold.jpg) | KAYAK Explore | 3 | 26/36 |
+| **Guide template (Türkiye)** | [full](assemble/review/guide-390.jpg) · [first screen](assemble/review/guide-390-fold.jpg) | [full](assemble/review/guide-1440.jpg) · [first screen](assemble/review/guide-1440-fold.jpg) | Tripadvisor destination guide | 5 | 22/32 |
+
+**About the scores:**
+- **Who scored:** three isolated reviewers scored the boards. They saw the boards, the brief and the references, not my notes.
+- **The detector:** a fourth agent ran the Impeccable detector and the in-browser overlay. Its two findings were fixed, and it now reports 0 on all 22 scans.
+- **After scoring:** one fix round followed; the pages were not re-scored.
+- **The bands:** the scores fall between "Acceptable" and "Good". Round 3 scored the A pages from 21/32 to 26/40, all "Acceptable".
+
+### What the critique found, and what changed
+- **Home's search had ten controls on the first screen** and promised to "continue" a booking the app can't receive (P1).
+  - The card now shows three fields, as Booking does (where to, dates, travellers). The origin airports and the trip type sit inside the pickers they belong to.
+  - Every planner button says «افتح رحّال بالتطبيق».
+  - The sheet lists your picks only once you picked something.
+  - The flights page keeps the full planner, as KAYAK does.
+- **Phones took two taps to reach the app,** even with nothing to carry (all three reviewers flagged this).
+  - Phones now open SuperQi in one tap.
+  - The sheet appears only when it carries a trip or a code. Desktop keeps the QR dialog.
+  - This changes DF-33; confirm in Q63.
+- **Destination cards led to the guide index** (P1). On flights and hotels a card now fills «لوين» or «المدينة» and brings the planner's button into view.
+- **The desktop calendar opened above the screen** (P1). It now opens below the field, one month at a time, and the page scrolls to make room first.
+- **Hotels' heading says «من النجف» but the picker didn't know Najaf** (P1). The five Iraqi cities are in the hotel list now.
+- **The app page's screenshot looked like a working form** (P1). It's cut above its own search button and framed as a picture.
+- **«حمّل رحّال من تطبيق سوبركي» read as "download a separate app".** The bands now use the live /app heading «احصل على رحّال داخل تطبيق SuperQi».
+- **Template tells removed:**
+  - numbers in coloured circles
+  - icon tiles
+  - three nested boxes in each offer
+  - logos four rows deep on phones
+  - the page ending on expired offers (now folded)
+- **Accessibility:**
+  - a skip link
+  - a 3:1 focus ring
+  - pop-ups with a visible edge (shadows are banned, so they need one)
+  - 4.5:1 inactive tabs
+  - a marked selected toggle
+  - card titles as real headings
+  - Arabic calendar labels
+  - a close button on every phone sheet
+  - «تم النسخ» only when the copy really worked
+  - a flat, top-centred toast with an Arabic name
+- **Travel guides:**
+  - Two cards per row on phones: the index went from 13 phone screens to 7.
+  - Photos are framed lower to show less sky.
+  - On Help and the guide index, the search is the first screen's one action.
+- **The guide template:**
+  - contents on phones too
+  - one action label
+  - shorter lines on desktop
+  - tips as notes instead of a bar down the side
+- **Copy on the board:** support hours stay ✎, and the eSIM install method is a new ✎ line (Q53).
+
+### Checks after the fix round
+- **`node scripts/assemble-shots.mjs`:** 33 of 33 pass (11 pages × 390, 768, 1440). It checks horizontal overflow, console errors, broken images, touch targets under 48px, at most 7 sections, and the busy test on the first phone screen.
+- **`node scripts/assemble-cta-check.mjs`:** 55 of 55. Never more than one hand-off on screen at any scroll position, at 390×844, 768×1024, 1440×900, 360×740 and 390×664.
+- **Impeccable detector:** 0 findings on 22 scans (11 pages × 390 and 1440).
+- **Kit:** `npx tsc` is clean and the build passes.
+
+### The busy test (first screen at 390)
+| Page | Headline | Supporting line | Main action | Other |
+|---|---|---|---|---|
+| Home | «احجز طيران، فنادق و eSIM» | inside SuperQi, dinar or installments | the search (tabs, 3 fields, one button) | price note |
+| Services | «خدماتنا» | one line | the phone bar «افتح رحّال بالتطبيق» | the first card |
+| Flights | «تذكرة طيران بجواز عراقي…» | one line | the flight search | price note |
+| Hotels | «حجز فنادق، من النجف إلى طوكيو» | one line | the hotel search | price note |
+| eSIM | «شنو هي شريحة رحّال eSIM؟» | one line | «افتح رحّال بالتطبيق» | the screen slot |
+| Payments | «ادفع بالدينار، أو قسّطها» | one line | «افتح رحّال بالتطبيق» | — |
+| Offers | «العروض» | one line | the code buttons (one list) | — |
+| Help | «لديك سؤال؟» | one line | the search | the topic tiles |
+| App | «احصل على رحّال داخل تطبيق SuperQi» | one line | «افتح رحّال بالتطبيق» | the app screen |
+| Travel guides | «سافر مثل أهلها» | one line | the search | the first cards |
+| Guide | «دليل تركيا» | the tagline | «افتح رحّال بالتطبيق» | the photo |
+
+### What I need from you
+1. **Your notes on the boards.**
+2. **Q63:** one tap on phones or the sheet every time; how to detect the SuperQi webview.
+3. **Photos (Q61):** ten files instead of 44.
+4. **Wording (Q60):** the few new lines.
+5. **Bring back any cut part? (Q62)**
+
+---
+
+
 ## Round 3 · The ten pages in Direction A (2026-12-05)
 
 You asked for the remaining key pages in A, at 390 and 1440, reusing the kept components, each one critiqued, then a stop. All ten are designed, independently critiqued, fixed once and checked. **Stop: this is the point for your review.**

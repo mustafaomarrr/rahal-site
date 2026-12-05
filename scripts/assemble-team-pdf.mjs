@@ -13,13 +13,22 @@ const BASE = process.env.BASE ?? 'http://127.0.0.1:4400/design/boards/assemble'
 const notes = JSON.parse(readFileSync(notesFile, 'utf8'))
 const browser = await chromium.launch()
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+// Escape, then isolate quoted Arabic («…») so it keeps its order inside the English notes.
+const esc = (s) =>
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/«[^»]*»/g, (q) => `<bdi dir="rtl">${q}</bdi>`)
 const pages = []
 for (const n of notes.pages) {
   const tab = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
   await tab.goto(`${BASE}/${n.page}.html`, { waitUntil: 'networkidle' })
   await tab.evaluate(() => document.fonts.ready)
   await tab.waitForTimeout(500)
+  // Lazy images below the fold never load in a full-page capture: load them all first.
+  await tab.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => (i.loading = 'eager')))
+  await tab.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15000 }).catch(() => {})
   const fold = (await tab.screenshot({ type: 'jpeg', quality: 82 })).toString('base64')
   await tab.addStyleTag({ content: '[data-sticky]{visibility:hidden!important}' })
   await tab.waitForTimeout(400)
@@ -30,8 +39,8 @@ for (const n of notes.pages) {
   console.log(`✓ ${n.page} (${height}px, ${(height / 844).toFixed(1)} screens)`)
 }
 
-const COLS = 3
 const MAP_H = 600 // px height of each map column on the PDF page
+const MAP_W = 360 // px of width left for the page map beside the first screen
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
   @page { size: 297mm 210mm; margin: 0 }
   * { box-sizing: border-box }
@@ -58,6 +67,9 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
 </section>
 ${pages
   .map((p) => {
+    // As many columns as keep each about 110px wide, but never wider in total than the space beside the first screen.
+    const fit = Math.floor(Math.sqrt((MAP_W * p.height) / (390 * MAP_H)))
+    const COLS = Math.max(1, Math.min(fit, Math.round(p.height / ((390 * MAP_H) / 110))))
     const colH = Math.ceil(p.height / COLS)
     const colW = Math.round(390 * (MAP_H / colH))
     const cols = Array.from({ length: COLS }, (_, i) => `<div class="col" style="width:${colW}px"><img src="data:image/jpeg;base64,${p.full}" style="top:${-Math.round(i * MAP_H)}px;height:${Math.round(MAP_H * COLS * (p.height / (colH * COLS)))}px"></div>`).join('')
@@ -76,5 +88,11 @@ const doc = await browser.newPage()
 await doc.setContent(html, { waitUntil: 'load' })
 await doc.evaluate(() => document.fonts.ready)
 await doc.pdf({ path: out, width: '297mm', height: '210mm', printBackground: true })
+// PREVIEW=<dir> also writes each sheet as a PNG, to check the layout without a PDF viewer.
+if (process.env.PREVIEW) {
+  await doc.setViewportSize({ width: 1123, height: 794 })
+  const sheets = await doc.$$('.sheet')
+  for (const [i, el] of sheets.entries()) await el.screenshot({ path: `${process.env.PREVIEW}/sheet-${String(i).padStart(2, '0')}.png` })
+}
 await browser.close()
 console.log(`✓ ${out}`)

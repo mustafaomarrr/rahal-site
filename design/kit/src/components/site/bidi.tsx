@@ -10,7 +10,8 @@ export function Bidi({ text }: { text: string }) {
     <span>
       {parts.map((part, i) =>
         part.startsWith("{") && part.endsWith("}") ? (
-          <bdi key={i} dir="ltr">
+          // Short runs (a phone number, a code, a name, a date range) never break across lines.
+          <bdi key={i} dir="ltr" className={part.length <= 26 ? "whitespace-nowrap" : undefined}>
             {part.slice(1, -1)}
           </bdi>
         ) : (

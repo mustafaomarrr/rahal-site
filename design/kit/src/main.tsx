@@ -5,6 +5,7 @@ import { DirectionProvider } from "@/components/ui/direction"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { HandoffProvider } from "@/components/site/handoff"
+import { site } from "@/content/site"
 
 /** Each board's HTML sets <html data-page="…">; the matching page loads on its own. */
 const pages = {
@@ -34,7 +35,8 @@ createRoot(document.getElementById("root")!).render(
             <Page />
           </Suspense>
         </HandoffProvider>
-        <Toaster theme="light" position="bottom-center" dir="rtl" />
+        {/* Top on phones so a toast never covers the sticky hand-off; flat (no shadow); an Arabic name. */}
+        <Toaster theme="light" position="top-center" dir="rtl" containerAriaLabel={site.toasts} toastOptions={{ classNames: { toast: "shadow-none! border-border" } }} />
       </TooltipProvider>
     </DirectionProvider>
   </StrictMode>

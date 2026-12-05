@@ -16,7 +16,7 @@ export const home = {
     ],
   },
   how: {
-    title: "شلون تحجز مع رحّال", // NEW (Q60)
+    title: "شنو يصير بعدين", // A (the sheet's heading): the steps are the hand-off, not "how to book" (critique)
     steps: ["يفتح {SuperQi}", "تدخل رحّال", "تكمل الحجز"], // BRIEF (the hand-off steps)
   },
   offers: {
@@ -63,7 +63,7 @@ export const home = {
     ], // A (8 airline logos at most, KEEP-OR-CUT)
   },
   band: {
-    title: "حمّل رحّال من تطبيق سوبركي", // LIVE (app block)
-    text: "احجز في اقل من دقيقتين، وادفع بالدينار أو بالأقساط.", // LIVE (app showcase)
+    title: "احصل على رحّال داخل تطبيق {SuperQi}", // LIVE (/app H1, A spelling): «حمّل…» read as a separate app to download (critique)
+    text: "احجز في أقل من دقيقتين، وادفع بالدينار أو بالأقساط.", // LIVE with the hamza fixed (app showcase)
   },
 }

@@ -66,4 +66,78 @@ We follow each reference's **structure**: the section order, the density, how mu
 - **Brand photos:** none yet. Every slot names its file in `assets/brand/` and fills itself when the file arrives (Q48).
 
 ## 5. Section by section
-(Filled in per board below: each section, the block or component it uses, and the part of the reference it follows.)
+Each section in order: what it's built from, and what it follows in the page's reference. The section count is `main`'s direct sections (heroes and closing bands included).
+
+**Home** (6, Booking.com home):
+1. Search hero: hero7 → SearchHero, plus the planner. **Follows** Booking's brand band with the service tabs, the search card and a full-width button.
+2. Services: feature72 → three MediaCards. **Follows** the brief's home order; the cards are Klarna's product cards.
+3. How it works: process1 → Steps (the three hand-off steps).
+4. Offers: feature3 → two OfferCards. **Follows** Booking's "Offers" cards.
+5. Trust: Items → ClaimList, and logos8 → LogoRow. **Follows** Booking's "Why Booking.com?" cards.
+6. App band: cta10 → CtaBand.
+
+**Services hub** (4, Klarna):
+1. PageHero (hero1): **follows** Klarna's heading.
+2. Four MediaCards (feature72): **follows** Klarna's four equal cards.
+3. Steps (process1).
+4. CtaBand (cta10).
+
+**Flights** (5, KAYAK):
+1. SearchHero with the planner on flights only (hero7): **follows** KAYAK's headline, trip-type row and one search bar.
+2. Eight destination MediaCards (feature72): **follows** KAYAK's card row.
+3. Steps (process1).
+4. Faq (faq3).
+5. CtaBand.
+
+**Hotels** (5, Expedia Stays):
+1. SearchHero with the planner on hotels only: **follows** Expedia's search card.
+2. Three facts as a ClaimList: **follows** Expedia's one banner under the search.
+3. Eight MediaCards (feature72): **follows** "Go beyond your typical stay".
+4. Faq (faq3).
+5. CtaBand.
+
+**eSIM** (7, Holafly):
+1. PageHero (hero1) with one action and a screen slot: **follows** Holafly's question H1.
+2. Dual-SIM as two Items: **follows** Holafly's "how eSIM works".
+3. Phone check (Card, Select, Item): **follows** Holafly's compatibility answer.
+4. Tabs iPhone/Android with Steps (process1): **follows** Holafly's method switch and steps.
+5. SIM vs eSIM as a Table: **follows** Holafly's comparison.
+6. Faq (faq3).
+7. CtaBand.
+
+**Payments** (5, Klarna Pay in 4):
+1. PageHero (hero1) with one action and a photo slot: **follows** Klarna's hero.
+2. Two plain Cards (feature3): **follows** Klarna's ways to pay.
+3. Steps `#how` (process1): **follows** "How Pay in 4 works".
+4. Faq (faq3): **follows** Klarna's FAQ.
+5. CtaBand.
+
+**Offers** (3, Booking.com Offers):
+1. PageHero (hero1): **follows** Booking's "Offers" heading and line.
+2. OfferCards in hand-off mode (feature3), then one terms line: **follows** Booking's cards and "Terms apply".
+3. Ended offers as Items (list2).
+
+**Help** (5, Klarna customer service):
+1. PageHero with one search field (hero1, InputGroup): **follows** Klarna's title, "How can we help?" and its search.
+2. Topic tiles as plain Cards: **follows** Klarna's tile grid.
+3. Questions as one Accordion per topic (faq3).
+4. Contact channels as Items (contact7).
+5. CtaBand.
+
+**App** (4, Revolut):
+1. PageHero (hero1) with the real app crop; the QR on desktop: **follows** Revolut's headline, line and QR.
+2. Two store Cards (download1): **follows** Revolut's one alternative.
+3. Steps (process1).
+4. Faq (faq3).
+
+**Travel guides** (3, KAYAK Explore):
+1. PageHero with a search field (hero1): **follows** KAYAK's heading.
+2. All 34 guides as MediaCards (blog7 grid): **follows** KAYAK's destination grid.
+3. CtaBand.
+
+**Guide template, Türkiye** (5, Tripadvisor):
+1. PageHero with the guide photo and one action (hero1): **follows** Tripadvisor's photo beside the H1 and its "Plan your trip".
+2. Four fact Items: **follows** "Know before you go".
+3. The guide's text with a contents card beside it (resource1): **follows** Tripadvisor's headed answers.
+4. Three neighbouring guides as MediaCards (feature72): **follows** the "more" rows.
+5. CtaBand.

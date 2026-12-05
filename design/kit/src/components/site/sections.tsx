@@ -31,7 +31,7 @@ export function SearchHero({ title, lead, children }: { title: string; lead: str
           <h1 id="hero-title" className="text-4xl font-semibold">
             <Bidi text={title} />
           </h1>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-lg text-balance text-muted-foreground">
             <Bidi text={lead} />
           </p>
         </div>
@@ -87,7 +87,7 @@ export function PageHero({
   media?: React.ReactNode
 }) {
   return (
-    <section aria-labelledby="hero-title" className="pt-2 pb-14 lg:pt-6 lg:pb-24">
+    <section aria-labelledby="hero-title" className="pt-2 pb-4 lg:pt-6 lg:pb-8">
       <div className="container">
         {crumbs && <Crumbs items={crumbs} />}
         <div className={cn("mt-4 grid items-center gap-8 lg:mt-8 lg:gap-16", media && "lg:grid-cols-2")}>
@@ -96,7 +96,7 @@ export function PageHero({
               <h1 id="hero-title" className="text-4xl font-semibold">
                 <Bidi text={title} />
               </h1>
-              <p className="max-w-xl text-lg text-muted-foreground">
+              <p className="max-w-xl text-lg text-balance text-muted-foreground">
                 <Bidi text={lead} />
               </p>
             </div>
@@ -120,18 +120,53 @@ export function PageHero({
  * Card style 1, the media card. Source: shadcnblocks feature72 (photo on top, title, muted text, whole card links).
  * Pattern: Booking/Klarna destination and product cards (REFERENCES §2, §6).
  */
-export function MediaCard({ href, media, title, text, className }: { href: string; media: React.ReactNode; title: string; text?: string; className?: string }) {
+export function MediaCard({
+  href,
+  media,
+  title,
+  text,
+  onSelect,
+  compact = false,
+  level = "h3",
+  className,
+}: {
+  href: string
+  media: React.ReactNode
+  title: string
+  text?: string
+  /** In-page action instead of navigation (e.g. a destination card filling the planner). */
+  onSelect?: () => void
+  /** Two cards per row on phones: the line is clamped to two lines. */
+  compact?: boolean
+  /** h2 when the cards sit straight under the page's H1 (no section heading between). */
+  level?: "h2" | "h3"
+  className?: string
+}) {
+  const Heading = level
   return (
-    <a href={href} className={cn("group block rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", className)}>
+    <a
+      href={href}
+      onClick={
+        onSelect
+          ? (e) => {
+              e.preventDefault()
+              onSelect()
+            }
+          : undefined
+      }
+      className={cn("group block rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", className)}
+    >
       <Card className="h-full gap-0 py-0 transition-colors group-hover:bg-muted/60">
-        {media}
-        <CardHeader className="gap-1 py-4">
+        <div aria-hidden>{media}</div>
+        <CardHeader className={cn("gap-1", compact ? "px-3 py-3 lg:px-6 lg:py-4" : "py-4")}>
           <CardTitle className="flex items-center justify-between gap-2 text-lg font-semibold">
-            <Bidi text={title} />
+            <Heading>
+              <Bidi text={title} />
+            </Heading>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden />
           </CardTitle>
           {text && (
-            <CardDescription className="text-base">
+            <CardDescription className={cn("text-base", compact && "line-clamp-2 lg:line-clamp-none")}>
               <Bidi text={text} />
             </CardDescription>
           )}
@@ -160,14 +195,16 @@ export function OfferCard({ offer, mode, page, copyLabel, handoffLabel }: { offe
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="text-xl font-semibold">{offer.value}</CardTitle>
+        <CardTitle className="text-xl font-semibold">
+          <h3>{offer.value}</h3>
+        </CardTitle>
         <CardDescription className="text-base">{offer.terms}</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="flex flex-col divide-y">
         {offer.codes.map((c) => (
-          <div key={c.code} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl bg-muted px-4 py-2">
-            <div className="flex flex-col">
-              <bdi dir="ltr" className="text-base font-semibold">
+          <div key={c.code} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0">
+            <div className="flex flex-col items-start">
+              <bdi dir="ltr" className="w-fit text-base font-semibold">
                 {c.code}
               </bdi>
               {c.who && (
@@ -182,7 +219,7 @@ export function OfferCard({ offer, mode, page, copyLabel, handoffLabel }: { offe
                 {copyLabel}
               </Button>
             ) : (
-              <HandoffButton primary page={page} placement="offer_card" code={c.code} hint={offer.hint} variant="outline">
+              <HandoffButton primary page={page} placement="offer_card" code={c.code} hint={offer.hint}>
                 <Copy />
                 {handoffLabel}
               </HandoffButton>
@@ -203,18 +240,24 @@ export function OfferCard({ offer, mode, page, copyLabel, handoffLabel }: { offe
  */
 export function Steps({ steps }: { steps: readonly (string | { title: string; text?: string })[] }) {
   return (
-    <ol className="grid gap-0 md:grid-cols-3 md:gap-8">
+    <ol className={cn("grid gap-0 md:gap-8", steps.length === 2 && "md:grid-cols-2", steps.length === 3 && "md:grid-cols-3", steps.length >= 4 && "md:grid-cols-2 lg:grid-cols-4")}>
       {steps.map((s, i) => {
         const step = typeof s === "string" ? { title: s } : s
         return (
-          <li key={step.title} className="flex items-start gap-4 border-t py-5 md:flex-col md:py-6">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-semibold text-secondary-foreground" aria-hidden>
+          <li key={step.title} className="flex items-baseline gap-4 border-t py-5 md:flex-col md:gap-2 md:py-6">
+            <span className="w-6 shrink-0 text-xl font-semibold" aria-hidden>
               {i + 1}
             </span>
             <div className="flex flex-col gap-1">
-              <h3 className="text-xl font-semibold">
-                <Bidi text={step.title} />
-              </h3>
+              {step.text ? (
+                <h3 className="text-xl font-semibold">
+                  <Bidi text={step.title} />
+                </h3>
+              ) : (
+                <p className="text-xl font-medium">
+                  <Bidi text={step.title} />
+                </p>
+              )}
               {step.text && (
                 <p className="text-base text-muted-foreground">
                   <Bidi text={step.text} />
@@ -231,27 +274,28 @@ export function Steps({ steps }: { steps: readonly (string | { title: string; te
 /** Trust claims as system Items (a mark, a title, one line). Pattern: Wise "Protecting you" (REFERENCES §8). */
 export function ClaimList({ items }: { items: { id: string; title: string; text: string; href?: string; media: React.ReactNode }[] }) {
   return (
-    <div className="grid gap-3 md:grid-cols-3">
+    <div className={cn("grid gap-x-8 gap-y-2", items.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3")}>
       {items.map((it) => {
         const inner = (
           <>
-            <ItemMedia className="size-12 rounded-2xl bg-muted">{it.media}</ItemMedia>
+            <ItemMedia className="size-10">{it.media}</ItemMedia>
             <ItemContent>
               <ItemTitle className="text-base font-semibold">
                 <Bidi text={it.title} />
               </ItemTitle>
-              <ItemDescription className="text-sm">
+              <ItemDescription className="line-clamp-none text-sm">
                 <Bidi text={it.text} />
               </ItemDescription>
             </ItemContent>
+            {it.href && <ChevronRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden />}
           </>
         )
         return it.href ? (
-          <Item key={it.id} variant="outline" asChild>
+          <Item key={it.id} className="px-0" asChild>
             <a href={it.href}>{inner}</a>
           </Item>
         ) : (
-          <Item key={it.id} variant="outline">
+          <Item key={it.id} className="px-0">
             {inner}
           </Item>
         )
@@ -265,10 +309,10 @@ export function LogoRow({ title, logos }: { title: string; logos: { src: string;
   return (
     <div className="mt-10 flex flex-col items-center gap-6 text-center">
       <h3 className="text-base font-semibold text-muted-foreground">{title}</h3>
-      <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-6">
+      <ul className="grid w-full max-w-md grid-cols-4 items-center gap-x-4 gap-y-5 lg:flex lg:max-w-none lg:justify-center lg:gap-x-10">
         {logos.map((l) => (
-          <li key={l.src} className="flex h-12 w-24 items-center justify-center">
-            <img src={l.src} alt={l.alt} className="max-h-10 w-auto object-contain" loading="lazy" />
+          <li key={l.src} className="flex h-10 items-center justify-center">
+            <img src={l.src} alt={l.alt} className="size-9 object-contain" loading="lazy" />
           </li>
         ))}
       </ul>
@@ -277,9 +321,9 @@ export function LogoRow({ title, logos }: { title: string; logos: { src: string;
 }
 
 /** FAQ. Source: shadcnblocks faq3 (heading, then a single-open accordion). Pattern: Booking/Airbnb FAQ (REFERENCES §10). */
-export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
+export function Faq({ items, open = 0 }: { items: readonly { q: string; a: string }[]; open?: number | null }) {
   return (
-    <Accordion type="single" collapsible defaultValue="q0" className="mx-auto w-full max-w-3xl">
+    <Accordion type="single" collapsible defaultValue={open === null ? undefined : `q${open}`} className="w-full max-w-3xl">
       {items.map((it, i) => (
         <AccordionItem key={it.q} value={`q${i}`}>
           <AccordionTrigger className="text-base font-semibold hover:no-underline">
@@ -301,7 +345,7 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
  * On the forest surface, so the main button is the one volt fill on the page (DF-10). Revolut/Tabby pattern:
  * one button that names the destination app, the fallback stays secondary (REFERENCES §11).
  */
-export function CtaBand({ page, title, text, label }: { page: string; title: string; text: string; label?: string }) {
+export function CtaBand({ page, title, text, label, noAppHref = "app.html" }: { page: string; title: string; text: string; label?: string; noAppHref?: string }) {
   return (
     <section aria-labelledby="band-title" className="py-14 lg:py-24">
       <div className="container">
@@ -320,7 +364,7 @@ export function CtaBand({ page, title, text, label }: { page: string; title: str
               <ArrowRight className="rtl:-scale-x-100" />
             </HandoffButton>
             <Button variant="ghost" size="lg" asChild>
-              <a href="app.html">
+              <a href={noAppHref}>
                 <Bidi text={site.cta.noApp} />
               </a>
             </Button>

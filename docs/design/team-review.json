@@ -1,0 +1,120 @@
+{
+  "cover": {
+    "title": "rahal.net, assembled: the eleven pages at 390px",
+    "lines": [
+      "Every page is built from one component system (shadcn/ui), free proven page sections, and the structure of one page from a big company: Booking.com, KAYAK, Expedia, Klarna, Revolut, Tripadvisor, and Holafly for eSIM. What is Rahal's own: the colours, the Graphik Arabic font, real photos, real app screens and the real copy.",
+      "Every first screen on a phone shows one headline, one line, one main action and at most one other element. There is one way into the app, and only one 'open Rahal' button on screen at a time.",
+      "Grey boxes are photo slots that wait for Rahal's photos. Lines that start with ✎ wait for a fact from the team.",
+      "The comparison on each page is with today's rahal.net in Arabic at 390px (captured 4 December 2026)."
+    ]
+  },
+  "pages": [
+    {
+      "page": "home",
+      "title": "الرئيسية",
+      "name": "Home",
+      "meta": "Structure: Booking.com home",
+      "lines": [
+        "Today's first screen is a slogan and a «حمل التطبيق» button that suggests a separate app. Now the first screen says what you can book and how you pay, with the search right under it.",
+        "Today's home is about 18 screens long on a phone; this one has six sections.",
+        "The search hands the trip you planned to Rahal inside SuperQi, so there is one clear next step."
+      ]
+    },
+    {
+      "page": "services",
+      "title": "خدماتنا",
+      "name": "Services",
+      "meta": "Structure: Klarna, 'Use Klarna anywhere you shop'",
+      "lines": [
+        "Today the page opens with a slogan and no action. Now the four services sit side by side as equal cards, each with one line and one tap to its page.",
+        "How it works is three short steps instead of long paragraphs."
+      ]
+    },
+    {
+      "page": "flights",
+      "title": "حجز تذاكر الطيران",
+      "name": "Flights",
+      "meta": "Structure: KAYAK flights",
+      "lines": [
+        "Today the first screen is the heading and a long introduction, with no action on it. Now the flight search is on the first screen.",
+        "Popular destinations, how booking works and the questions follow, each as one short section."
+      ]
+    },
+    {
+      "page": "hotels",
+      "title": "حجز فنادق",
+      "name": "Hotels",
+      "meta": "Structure: Expedia Stays",
+      "lines": [
+        "Today the page opens with the heading and an introduction to read. Now the hotel search is on the first screen.",
+        "Cities, what you get and the questions follow in short sections."
+      ]
+    },
+    {
+      "page": "esim",
+      "title": "رحّال eSIM",
+      "name": "eSIM",
+      "meta": "Structure: Holafly 'What is an eSIM' (the team's reference)",
+      "lines": [
+        "Today eSIM is explained in long paragraphs. Now the page answers 'what is it' in one line, then the question Iraqi travellers ask first: what happens to my Iraqi number.",
+        "A phone check and install steps for iPhone and Android replace the reading."
+      ]
+    },
+    {
+      "page": "payments",
+      "title": "الدفع والأقساط",
+      "name": "Payments",
+      "meta": "Structure: Klarna Pay in 4",
+      "lines": [
+        "Today installments are explained inside a blog article. Now one page shows both ways to pay, the conditions, and how installments work in three steps."
+      ]
+    },
+    {
+      "page": "offers",
+      "title": "العروض",
+      "name": "Offers",
+      "meta": "Structure: Booking.com Offers",
+      "lines": [
+        "Today offers are a list of blog posts with promotional images. Now each offer states the discount, who it's for, the code and the end date.",
+        "One tap copies the code and opens Rahal, and the sheet shows where to paste it."
+      ]
+    },
+    {
+      "page": "help",
+      "title": "المساعدة",
+      "name": "Help",
+      "meta": "Structure: Klarna customer service",
+      "lines": [
+        "Today there is no help page; a few questions sit on the home page. Now one search covers every question, with topics and the WhatsApp contact on the same page."
+      ]
+    },
+    {
+      "page": "app",
+      "title": "التطبيق",
+      "name": "App",
+      "meta": "Structure: Revolut 'Get the app'",
+      "lines": [
+        "Today the page points to the App Store and Google Play, which suggests a separate Rahal app. Now one button opens Rahal inside SuperQi.",
+        "The stores appear only for people who don't have SuperQi yet, and a computer shows a QR code."
+      ]
+    },
+    {
+      "page": "guides",
+      "title": "دليل السفر",
+      "name": "Travel guides",
+      "meta": "Structure: KAYAK Explore",
+      "lines": [
+        "Today the guides start with a world map of pins that is hard to tap on a phone. Now all 34 guides are a searchable list with a photo and one line each."
+      ]
+    },
+    {
+      "page": "guide",
+      "title": "دليل تركيا",
+      "name": "Guide (Türkiye)",
+      "meta": "Structure: Tripadvisor destination guide",
+      "lines": [
+        "Today the guide opens with three buttons (save, share, visa guide) before any content. Now it opens with the photo, one line and one action, then the quick facts and the guide's own text."
+      ]
+    }
+  ]
+}

@@ -20,3 +20,6 @@ design/tmp/
 
 # Assemble boards: side-by-side pairs with Mobbin screenshots (third-party, local only; see docs/design/SOURCES.md)
 docs/design/compare/
+
+# Assemble boards: full-size PNG checks (local; compressed copies live in docs/design/assemble/review/)
+docs/design/assemble/*.png

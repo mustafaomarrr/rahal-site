@@ -6,15 +6,23 @@ import { site, type NavId } from "@/content/site"
 import { usePrimaryOnScreen } from "@/lib/use-media"
 import { Bidi } from "./bidi"
 import { SiteFooter } from "./footer"
-import { HandoffButton } from "./handoff"
+import { HandoffButton, useHandoffOpen } from "./handoff"
 import { SiteHeader } from "./header"
 
 /** Every board: header, the page, footer, and the phone sticky hand-off. */
 export function PageShell({ page, current, children }: { page: string; current?: NavId; children: React.ReactNode }) {
   return (
     <>
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-2xl bg-background px-5 py-3 font-medium focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:ring-[3px] focus:ring-ring"
+      >
+        {site.skip}
+      </a>
       <SiteHeader current={current} page={page} />
-      <main id="main">{children}</main>
+      <main id="main" tabIndex={-1} className="outline-none">
+        {children}
+      </main>
       <SiteFooter />
       <StickyCta page={page} />
     </>
@@ -27,13 +35,15 @@ export function PageShell({ page, current, children }: { page: string; current?:
  */
 function StickyCta({ page }: { page: string }) {
   const primaryOnScreen = usePrimaryOnScreen()
+  const sheetOpen = useHandoffOpen() // the bar steps aside while the hand-off sheet is up
+  const hidden = primaryOnScreen || sheetOpen
   return (
     <div
       data-sticky
-      inert={primaryOnScreen || undefined}
+      inert={hidden || undefined}
       className={cn(
         "fixed inset-x-0 bottom-0 z-30 border-t bg-background transition-transform duration-300 ease-out lg:hidden",
-        primaryOnScreen ? "translate-y-full" : "translate-y-0"
+        hidden ? "translate-y-full" : "translate-y-0"
       )}
     >
       <div className="container flex items-center justify-between gap-3 py-3">
