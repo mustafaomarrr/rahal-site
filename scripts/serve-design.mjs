@@ -16,7 +16,13 @@ createServer(async (req, res) => {
     let file = resolve(join(root, p))
     if (!file.startsWith(root + sep) && file !== root) { res.writeHead(403).end(); return }
     if ((await stat(file)).isDirectory()) file = join(file, 'index.html')
+    // Read before writing the header: a failed read (a folder without index.html) must still be able to answer 404.
+    const body = await readFile(file)
     res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' })
-    res.end(await readFile(file))
-  } catch { res.writeHead(404).end('not found') }
+    res.end(body)
+  } catch {
+    // Headers already out means the response broke mid-way: drop it instead of crashing the server.
+    if (res.headersSent) res.destroy()
+    else res.writeHead(404).end('not found')
+  }
 }).listen(port, '127.0.0.1', () => console.log(`design boards: http://127.0.0.1:${port}/design/boards/`))
