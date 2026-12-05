@@ -5,7 +5,7 @@
  * (lat/lon from the live /api/travel-guides) and great-circle arcs from Baghdad.
  *   node scripts/build-map.ts  →  src/data/world-map.json
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
@@ -50,5 +50,10 @@ const out = {
   guides: Object.fromEntries(guides.map((g) => [g.slug, pt([g.lon, g.lat])])),
   arcs: Object.fromEntries(guides.map((g) => [g.slug, arc(AIRPORTS.BGW, [g.lon, g.lat])])),
 }
-writeFileSync(join(ROOT, 'src/data/world-map.json'), JSON.stringify(out))
+writeFileSync(join(ROOT, 'src/data/world-map.json'), JSON.stringify({ ...out, land: undefined }))
+// The land is a static, cacheable image (keeps ~50 KB of path data out of every page's HTML).
+// Flat dot pattern in brand mint; the page draws arcs and pins on top in the same viewBox.
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><pattern id="d" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.5" fill="#E5FFE4" fill-opacity="0.5"/></pattern></defs><path d="${out.land}" fill="url(#d)"/></svg>`
+mkdirSync(join(ROOT, 'public/images'), { recursive: true })
+writeFileSync(join(ROOT, 'public/images/world-land.svg'), svg)
 console.log(`world-map.json: ${W}×${H}, land ${(out.land.length / 1024).toFixed(1)} KB, ${guides.length} guides, ${Object.keys(out.arcs).length} arcs`)

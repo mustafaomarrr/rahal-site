@@ -41,6 +41,7 @@ const hasFont = existsSync('public/fonts/GraphikArabic-Regular.woff2')
 <html lang={meta.htmlLang} dir={meta.dir}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#003E2B" />
     <title>{fullTitle}</title>
@@ -82,5 +83,8 @@ const hasFont = existsSync('public/fonts/GraphikArabic-Regular.woff2')
     </main>
     <Footer locale={locale} path={path} />
     <HandoffSheet locale={locale} />
+    <script>
+      import '../scripts/reveal'
+    </script>
   </body>
 </html>

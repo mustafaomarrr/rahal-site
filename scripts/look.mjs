@@ -8,7 +8,9 @@ import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
 
 const args = process.argv.slice(2)
-const path = args.find((a) => !a.startsWith('--')) ?? '/'
+// Accepts "en/app" or "/en/app"; "home" or nothing means "/". (Git Bash rewrites a bare "/" arg.)
+const rawPath = args.find((a) => !a.startsWith('--')) ?? '/'
+const path = rawPath === 'home' || /^[A-Z]:/i.test(rawPath) ? '/' : rawPath.startsWith('/') ? rawPath : `/${rawPath}`
 const opt = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.split('=').slice(1).join('=') ?? (args.includes(`--${k}`) ? true : d)
 const w = Number(opt('w', 390))
 const h = Number(opt('h', w >= 1024 ? 800 : 844))
@@ -26,13 +28,13 @@ page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 page.on('response', async (r) => {
   if (r.request().resourceType() === 'script' && r.url().startsWith(base)) jsBytes += Number(r.headers()['content-length'] ?? (await r.body().catch(() => Buffer.alloc(0))).length)
 })
-await page.goto(base + path, { waitUntil: 'networkidle' })
+await page.goto(base + path, { waitUntil: 'load', timeout: 120000 })
 await page.waitForTimeout(Number(opt('wait', 900)))
 const scroll = opt('scroll', null)
 if (scroll) {
   if (String(scroll).startsWith('#')) await page.locator(scroll).scrollIntoViewIfNeeded()
   else await page.evaluate((y) => window.scrollTo(0, y), Number(scroll))
-  await page.waitForTimeout(900)
+  await page.waitForTimeout(2400)
 }
 const click = opt('click', null)
 if (click) {

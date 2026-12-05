@@ -21,6 +21,8 @@ export default defineConfig({
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   vite: {
     plugins: [tailwindcss()],
+    // Pre-bundle client deps so dev never serves 'Outdated Optimize Dep' mid-session.
+    optimizeDeps: { include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'motion/react', 'uqr', 'gsap', 'gsap/ScrollTrigger', '@gsap/react'] },
     server: { proxy: { '/api': liveApi } },
     preview: { proxy: { '/api': liveApi } },
   },

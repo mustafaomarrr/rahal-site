@@ -1,13 +1,417 @@
 ---
+/**
+ * Home (V2 §8 home structure): chapters joined by the route-line motif.
+ * Hero + planner → رحّال بثواني → App Preview → services → eSIM → departures → route map + guides
+ * → payments → offers → trust → support + help search → app band.
+ */
+import { Image } from 'astro:assets'
 import Base from '../../layouts/Base.astro'
-import { localeParams, pick, type Locale } from '../../lib/i18n'
-import { ui } from '../../i18n/ui'
+import Section from '../../components/astro/Section.astro'
+import Photo from '../../components/astro/Photo.astro'
+import OfferTicket from '../../components/astro/OfferTicket.astro'
+import GuideCard from '../../components/astro/GuideCard.astro'
+import RouteMap from '../../components/astro/RouteMap.astro'
+import AppBand from '../../components/astro/AppBand.astro'
+import PersonaCards from '../../components/astro/PersonaCards.astro'
+import TripPlanner from '../../components/islands/TripPlanner'
+import AppPreview from '../../components/islands/AppPreview'
+import DeparturesBoard from '../../components/islands/DeparturesBoard'
+import EsimChecker from '../../components/islands/EsimChecker'
+import { Icon } from '../../components/ui/Icon'
+import { Logo } from '../../components/ui/Logo'
+import { SimCard, QrMark, Wallet, Chat, PayCard } from '../../components/illustrations'
+import { localeParams, localePath, pick, tr, formatNumber, type Locale } from '../../lib/i18n'
 import { superQiLink } from '../../lib/handoff'
+import { plannerProps } from '../../lib/planner-props'
+import { PLACES } from '../../data/places'
+import { liveImage } from '../../lib/images'
+import { CONTACT, SITE_URL, SOCIALS } from '../../lib/site'
+import { home } from '../../i18n/pages/home'
+import { ui } from '../../i18n/ui'
+import { esimCopy } from '../../i18n/esim'
+import site from '../../data/site.json'
+import guides from '../../data/guides.json'
+import offers from '../../data/offers.json'
+import departures from '../../data/departures.json'
+import { getImage } from 'astro:assets'
+
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
-const t = pick(ui, locale, 'ui')
+const t = pick(home, locale, 'home')
+const u = pick(ui, locale, 'ui')
+const e = pick(esimCopy, locale, 'esim')
+const L = (p: string) => localePath(locale, p)
+const page = 'home'
+const planner = await plannerProps(locale, page, 'compact', 'flights')
+
+const stripSlugs = ['turkiye', 'united-arab-emirates', 'georgia', 'egypt', 'malaysia', 'azerbaijan', 'jordan', 'lebanon']
+const strip = stripSlugs.map((s) => guides.find((g) => g.slug === s)).filter(Boolean) as typeof guides
+const carousel = ['turkiye', 'united-arab-emirates', 'georgia', 'egypt', 'japan', 'malaysia', 'azerbaijan', 'italy'].map((s) => guides.find((g) => g.slug === s)).filter(Boolean) as typeof guides
+const activeOffers = offers.filter((o) => o.status === 'active')
+
+const shot = async (path: string | null | undefined) => {
+  const img = liveImage(path)
+  return img ? (await getImage({ src: img, width: 480, format: 'webp', quality: 80 })).src : ''
+}
+const screens = {
+  home: await shot(site.app.screenshots[0]?.image),
+  search: await shot(site.app.screenshots[1]?.image),
+  esim: await shot(site.app.screenshots[3]?.image),
+}
+const previewTicket = {
+  service: 'flights' as const,
+  label: t.preview.boardingTitle,
+  from: { code: 'BGW', name: planner.origins[0].name },
+  to: { code: 'IST', name: PLACES.find((p) => p.id === 'istanbul')?.name[locale] ?? 'Istanbul' },
+  lines: [{ icon: 'calendar' as const, text: t.preview.cards.flight }],
+}
+const appFeatures = site.app.features
+const airlines = site.partners.airlines.slice(0, 12)
+const hotelsLogos = site.partners.hotels.slice(0, 12)
+const insta = site.instagram
+const words = t.hero.title.split(' ')
+const accentWords = t.hero.accent.split(' ')
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TravelAgency',
+    name: locale === 'ar' ? 'رحّال' : 'Rahal',
+    alternateName: ['Rahal', 'رحّال'],
+    url: SITE_URL,
+    logo: `${SITE_URL}/favicon.svg`,
+    email: CONTACT.email.label,
+    telephone: '+9647805022222',
+    address: { '@type': 'PostalAddress', addressLocality: 'Baghdad', addressCountry: 'IQ' },
+    sameAs: SOCIALS.map((s) => s.href),
+  },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rahal', url: SITE_URL, inLanguage: locale === 'ku' ? 'ckb' : locale },
+]
 ---
-<Base locale={locale} path="/" pageId="home" title="رحّال | وكالة سفر عراقية">
-  <section class="surface-mint py-20"><div class="container-x"><h1 class="text-mega font-bold">{t.brand}</h1>
-  <a class="btn btn-primary mt-6" data-handoff data-handoff-page="home" data-handoff-placement="test" href={superQiLink({ page: 'home', placement: 'test', locale })}>{t.common.downloadApp}</a></div></section>
+
+<Base locale={locale} path="/" pageId={page} title={t.meta.title} description={t.meta.description} jsonLd={jsonLd}>
+  <!-- 01 · Hero -->
+  <section class="surface-mint relative overflow-hidden pb-10 pt-6 lg:pb-16 lg:pt-12">
+    <div class="container-x grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-start lg:gap-12">
+      <div class="lg:pt-6">
+        <ul class="flex flex-wrap gap-2" aria-label={t.hero.chips}>
+          {[['/services/flights', u.planner.tabs.flights, 'plane'], ['/services/hotels', u.planner.tabs.hotels, 'hotel'], ['/services/esim', 'eSIM', 'sim']].map(([href, label, icon]) => (
+            <li><a href={L(href)} class="chip bg-paper"><Icon name={icon as 'plane'} className="size-4" /><bdi>{label}</bdi></a></li>
+          ))}
+        </ul>
+        <h1 class="hero-title mt-5 text-mega font-bold leading-[1.28]">
+          <span class="sr-only">{t.hero.title} {t.hero.accent}</span>
+          <span aria-hidden="true">
+            {words.map((w, i) => <><span class="word" style={`--d:${i}`}>{w}</span>{' '}</>)}
+            <br />
+            <span class="rounded-chip bg-volt box-decoration-clone px-2">{accentWords.map((w, i) => <><span class="word" style={`--d:${words.length + i}`}>{w}</span>{i < accentWords.length - 1 ? ' ' : ''}</>)}</span>
+          </span>
+        </h1>
+        <p class="mt-7 max-w-[36ch] text-lead text-soft">{t.hero.sub}</p>
+        <div class="mt-6 hidden items-center gap-3 lg:flex">
+          <span class="inline-flex min-h-11 items-center gap-2 rounded-pill bg-paper px-4 text-small font-bold"><Icon name="shield" className="size-4" />{u.footer.iata}</span>
+          <span class="inline-flex min-h-11 items-center rounded-pill bg-paper px-4 text-small font-bold">{u.footer.partOf}</span>
+        </div>
+      </div>
+      <TripPlanner client:load {...planner} />
+    </div>
+    <div class="container-x mt-8">
+      <p class="mb-3 text-small font-bold text-soft">{t.hero.stripLabel}</p>
+    </div>
+    <ul class="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 lg:px-10" aria-label={t.hero.stripLabel}>
+      {strip.map((g, i) => (
+        <li class="w-40 shrink-0 snap-start sm:w-48">
+          <a href={L(`/travel-guide/${g.slug}`)} class="group block">
+            <Photo src={g.photo ?? g.hero} alt="" widths={[240, 480]} sizes="12rem" priority={i < 2} class="aspect-[3/4] rounded-card" imgClass="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+            <span class="mt-2 block font-bold">{tr(g.country, locale)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 02 · رحّال بثواني -->
+  <Section surface="paper" chapter={{ n: 1, label: t.chapters[0] }} labelledby="seconds-title">
+    <div class="container-x">
+      <h2 id="seconds-title" class="text-display font-bold">{t.seconds.title}</h2>
+      <div class="mt-8 grid gap-3 lg:grid-cols-[1.25fr_1fr] lg:grid-rows-2">
+        <article class="surface-forest flex flex-col justify-between gap-8 rounded-block p-6 lg:row-span-2 lg:p-10" data-reveal>
+          <div class="grid w-full max-w-xs grid-cols-4 gap-2 self-end" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, i) => (i === 5 ? <span class="grid aspect-square place-items-center rounded-chip bg-volt text-forest"><Logo className="h-4 w-9" /></span> : <span class="aspect-square rounded-chip bg-forest-700" />))}
+          </div>
+          <div>
+            <h3 class="text-h1 font-bold"><bdi>{t.seconds.superqi.title}</bdi></h3>
+            <p class="mt-2 max-w-md text-lead text-soft">{t.seconds.superqi.body}</p>
+          </div>
+        </article>
+        <article class="surface-volt flex items-center gap-4 rounded-block p-6" data-reveal>
+          <div class="min-w-0 flex-1">
+            <h3 class="text-h2 font-bold">{tr(appFeatures[0].title, locale)}</h3>
+            <p class="mt-1 text-small">{tr(appFeatures[0].desc, locale)}</p>
+            <div class="mt-4 flex flex-wrap gap-2" aria-hidden="true">
+              <span class="rounded-pill bg-forest px-3 py-1.5 text-small font-bold text-volt">{t.seconds.pay.chipIqd}</span>
+              {t.seconds.pay.plans.map((p) => <span class="rounded-pill bg-paper px-3 py-1.5 text-small font-bold">{p}</span>)}
+            </div>
+          </div>
+          <Wallet className="hidden w-28 shrink-0 sm:block" />
+        </article>
+        <article class="surface-mint flex items-center gap-4 rounded-block p-6" data-reveal>
+          <div class="min-w-0 flex-1">
+            <h3 class="text-h2 font-bold">{tr(appFeatures[2].title, locale)}</h3>
+            <p class="mt-1 text-small text-soft"><bdi>{tr(appFeatures[2].desc, locale)}</bdi></p>
+            <div class="mt-4 space-y-2 text-small" aria-hidden="true">
+              <p class="w-fit max-w-[85%] rounded-chip rounded-ss-none bg-paper px-3 py-2">{t.seconds.support.bubble1}</p>
+              <p class="ms-auto w-fit max-w-[85%] rounded-chip rounded-se-none bg-forest px-3 py-2 text-paper">{t.seconds.support.bubble2}</p>
+            </div>
+          </div>
+          <Chat className="hidden w-28 shrink-0 sm:block" />
+        </article>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 03 · App preview -->
+  <Section surface="forest" chapter={{ n: 2, label: t.chapters[1] }} labelledby="preview-title">
+    <div class="container-x">
+      <div class="max-w-2xl">
+        <h2 id="preview-title" class="text-display font-bold">{tr(site.app.title, locale)}</h2>
+        <p class="mt-3 text-lead text-soft"><bdi>{tr(site.app.desc, locale).split('.')[0].replace(/ - /g, ' ')}.</bdi></p>
+      </div>
+      <div class="mt-10">
+        <AppPreview client:visible label={t.preview.eyebrow} screens={screens} ticket={previewTicket} copy={{ ...t.preview, plans: t.seconds.pay.plans, iqd: t.seconds.pay.chipIqd }} />
+      </div>
+    </div>
+  </Section>
+
+  <!-- 04 · Services explorer -->
+  <Section surface="paper" chapter={{ n: 3, label: t.chapters[2] }} labelledby="services-title">
+    <div class="container-x" data-tabs>
+      <h2 id="services-title" class="text-display font-bold">{t.services.title}</h2>
+      <div role="tablist" aria-label={t.services.title} class="no-scrollbar relative mt-6 flex w-full gap-1 overflow-x-auto rounded-pill bg-mint p-1 sm:w-fit">
+        <span data-tab-pill aria-hidden="true"></span>
+        {(['flights', 'hotels', 'esim', 'payments'] as const).map((id, i) => (
+          <button type="button" role="tab" id={`svc-tab-${id}`} aria-controls={`svc-panel-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="relative z-[1] flex min-h-12 shrink-0 items-center gap-2 rounded-pill px-4 font-bold">
+            <Icon name={{ flights: 'plane', hotels: 'hotel', esim: 'sim', payments: 'payments' }[id] as 'plane'} className="size-5" />
+            <bdi>{id === 'payments' ? t.services.paymentsTitle : tr(site.services.find((s) => s.id === id)?.title, locale)}</bdi>
+          </button>
+        ))}
+      </div>
+      {(['flights', 'hotels', 'esim', 'payments'] as const).map((id, i) => {
+        const svc = site.services.find((s) => s.id === id)
+        const visual = { flights: 'turkiye', hotels: 'united-arab-emirates', esim: null, payments: null }[id]
+        const g = visual ? guides.find((x) => x.slug === visual) : null
+        return (
+          <div role="tabpanel" id={`svc-panel-${id}`} aria-labelledby={`svc-tab-${id}`} class:list={['mt-6 grid gap-6 lg:grid-cols-2 lg:items-center', i === 0 && 'is-active']}>
+            <div class="relative">
+              {g ? (
+                <Photo src={g.photo ?? g.hero} alt="" widths={[480, 960]} sizes="(min-width: 64rem) 40vw, 100vw" class="aspect-[4/3] rounded-block" caption={tr(g.country, locale)} />
+              ) : (
+                <div class:list={['grid aspect-[4/3] place-items-center rounded-block', id === 'esim' ? 'surface-forest' : 'surface-volt']}>
+                  {id === 'esim' ? <div class="flex items-center gap-6"><SimCard className="w-24" /><Icon name="arrowForward" className="size-8 text-volt" /><QrMark className="w-28" /></div> : <PayCard className="w-56" />}
+                </div>
+              )}
+              {id === 'flights' && (
+                <ul class="absolute inset-x-3 top-3 flex flex-wrap gap-1.5" aria-hidden="true">
+                  {planner.origins.slice(0, 4).map((o) => <li class="rounded-pill bg-paper px-2.5 py-1 text-micro font-bold"><bdi dir="ltr">{o.iata}</bdi> {o.name}</li>)}
+                </ul>
+              )}
+            </div>
+            <div>
+              <h3 class="text-h1 font-bold"><bdi>{id === 'payments' ? t.services.paymentsTitle : tr(svc?.title, locale)}</bdi></h3>
+              <p class="mt-2 text-lead text-soft"><bdi>{id === 'payments' ? t.services.paymentsDesc : tr(svc?.desc, locale)}</bdi></p>
+              <ul class="mt-5 space-y-3">
+                {t.services.facts[id].map((f) => (
+                  <li class="flex items-start gap-3"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-volt"><Icon name="check" className="size-4" /></span><span class="pt-0.5 font-medium"><bdi>{f}</bdi></span></li>
+                ))}
+              </ul>
+              <div class="mt-6 flex flex-wrap gap-2">
+                <a href={L(`/services/${id}`)} class="btn btn-outline">{u.common.learnMore}<Icon name="arrowForward" className="size-4" /></a>
+                <a href={superQiLink({ page, placement: `services_${id}`, locale })} data-handoff data-handoff-page={page} data-handoff-placement={`services_${id}`} class="btn btn-primary">{u.common.startInApp}</a>
+              </div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  </Section>
+
+  <!-- 05 · eSIM teaser -->
+  <Section surface="volt" chapter={{ n: 4, label: t.chapters[3] }} labelledby="esim-title">
+    <div class="container-x grid gap-8 lg:grid-cols-2 lg:items-start">
+      <div>
+        <h2 id="esim-title" class="text-display font-bold"><bdi>{t.esim.title}</bdi></h2>
+        <p class="mt-3 text-lead"><bdi>{t.esim.body}</bdi></p>
+        <p class="mt-6 flex items-baseline gap-3"><bdi dir="ltr" class="text-mega font-bold leading-none">{t.esim.count}</bdi><span class="text-h1 font-bold">{t.esim.countLabel}</span></p>
+        <div class="esim-morph mt-6 flex items-center gap-4" data-reveal aria-hidden="true">
+          <SimCard className="sim w-20" />
+          <span class="h-0 w-10 border-t-4 border-dotted border-forest"></span>
+          <QrMark className="qr w-24" />
+        </div>
+        <a href={L('/services/esim')} class="btn btn-forest mt-8">{t.esim.more}<Icon name="arrowForward" className="size-5" /></a>
+      </div>
+      <div class="surface-forest rounded-block p-5 md:p-6">
+        <p class="text-h2 font-bold">{e.checker.title}</p>
+        <p class="mt-1 text-small text-soft">{e.checker.lead}</p>
+        <div class="mt-4"><EsimChecker client:visible copy={e.checker} locale={locale} page={page} variant="compact" /></div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 06 · Departures -->
+  <Section surface="forest" chapter={{ n: 5, label: t.chapters[4] }} labelledby="board-title">
+    <div class="container-x">
+      <h2 id="board-title" class="text-display font-bold">{t.chapters[4]}</h2>
+      <div class="mt-8"><DeparturesBoard client:visible copy={t.board} locale={locale} snapshot={departures} /></div>
+    </div>
+  </Section>
+
+  <!-- 07 · Route map + guides -->
+  <Section surface="paper" chapter={{ n: 6, label: t.chapters[5] }} labelledby="map-title">
+    <div class="container-x">
+      <div class="max-w-2xl">
+        <h2 id="map-title" class="text-display font-bold">{t.map.title}</h2>
+        <p class="mt-3 text-lead text-soft">{t.map.lead}</p>
+      </div>
+      <div class="mt-8">
+        <RouteMap locale={locale} labels={{ map: u.common.mapView, list: u.common.listView, from: t.map.from, esimNote: locale === 'en' ? 'Check eSIM plans for this country in the app.' : locale === 'ku' ? 'پاکێجەکانی eSIM بۆ ئەم وڵاتە لە ئەپەکە بپشکنە.' : 'تأكد من باقات eSIM لهالبلد داخل التطبيق.', read: u.common.readGuide, plan: u.common.planTrip, title: t.map.title }} />
+      </div>
+      <div class="mt-12 flex items-end justify-between gap-4">
+        <h3 class="text-h1 font-bold">{t.map.guides}</h3>
+        <a href={L('/travel-guide')} class="link-u shrink-0 font-bold">{t.map.all}</a>
+      </div>
+    </div>
+    <div class="mt-5" data-carousel>
+      <ul data-track class="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 lg:px-10">
+        {carousel.map((g) => <li class="w-[78%] shrink-0 snap-start sm:w-80"><GuideCard guide={g} locale={locale} sizes="20rem" /></li>)}
+      </ul>
+      <div data-dots class="mt-3 flex justify-center gap-1" aria-hidden="true">
+        {carousel.map((_, i) => <button type="button" tabindex="-1" aria-current={i === 0 ? 'true' : 'false'} class="dot grid h-6 w-6 place-items-center"><span class="block h-2 w-2 rounded-full bg-line" /></button>)}
+      </div>
+    </div>
+  </Section>
+
+  <!-- 08 · Payments & installments -->
+  <Section surface="mint" chapter={{ n: 7, label: t.chapters[6] }} labelledby="pay-title">
+    <div class="container-x grid gap-8 lg:grid-cols-2 lg:items-center">
+      <div>
+        <h2 id="pay-title" class="text-display font-bold">{t.pay.title}</h2>
+        <p class="mt-3 text-lead text-soft">{t.pay.lead}</p>
+        <a href={L('/services/payments')} class="btn btn-forest mt-6">{t.pay.more}<Icon name="arrowForward" className="size-5" /></a>
+      </div>
+      <div class="rounded-block bg-paper p-5 md:p-6" data-installments>
+        <div class="flex items-center gap-3">
+          <span class="grid size-12 place-items-center rounded-chip bg-forest text-volt"><Icon name="ticket" className="size-6" /></span>
+          <div class="flex-1">
+            <span class="block h-3 w-2/3 rounded-pill bg-mint"></span>
+            <span class="mt-2 block h-3 w-1/3 rounded-pill bg-mint"></span>
+          </div>
+          <span class="rounded-pill bg-forest px-3 py-1.5 text-small font-bold text-volt">{t.seconds.pay.chipIqd}</span>
+        </div>
+        <div class="mt-5 flex gap-2" role="group" aria-label={t.chapters[6]}>
+          {[3, 5, 10].map((m, i) => <button type="button" data-months={m} aria-pressed={i === 0 ? 'true' : 'false'} class="chip flex-1 justify-center">{t.seconds.pay.plans[i]}</button>)}
+        </div>
+        <ol data-chips class="mt-5 grid grid-cols-5 gap-2 sm:grid-cols-10">
+          {[1, 2, 3].map((n) => <li class="grid aspect-square place-items-center rounded-chip bg-volt text-small font-bold tabular" style={`--i:${n - 1}`}><span data-n>{n}</span></li>)}
+        </ol>
+        <template data-chip><li class="grid aspect-square place-items-center rounded-chip bg-volt text-small font-bold tabular"><span data-n></span></li></template>
+        <p class="mt-4 text-micro text-soft">{t.services.facts.payments[2]}</p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 09 · Offers -->
+  <Section surface="paper" chapter={{ n: 8, label: t.chapters[7] }} labelledby="offers-title">
+    <div class="container-x">
+      <div class="flex items-end justify-between gap-4">
+        <h2 id="offers-title" class="text-display font-bold">{t.offers.title}</h2>
+        <a href={L('/blog/offers')} class="link-u shrink-0 font-bold">{t.offers.all}</a>
+      </div>
+      <div class="mt-8 grid gap-4 lg:grid-cols-2">
+        {activeOffers.map((o) => <OfferTicket offer={o} locale={locale} page={page} />)}
+      </div>
+    </div>
+  </Section>
+
+  <!-- 10 · Trust -->
+  <Section surface="forest" chapter={{ n: 9, label: t.chapters[8] }} labelledby="trust-title">
+    <div class="container-x">
+      <h2 id="trust-title" class="text-display font-bold">{t.trust.title}</h2>
+      <div class="mt-8 grid gap-3 md:grid-cols-3">
+        {t.trust.stats.map((s) => (
+          <div class="surface-forest rounded-block bg-forest-900 p-6">
+            <p class="text-mega font-bold leading-none text-volt"><bdi dir="ltr"><span data-count={s.value}>{formatNumber(s.value, locale)}</span>{s.suffix}</bdi></p>
+            <p class="mt-3 font-medium text-soft">{s.label}</p>
+          </div>
+        ))}
+        <div class="on-light flex flex-col justify-center gap-3 rounded-block bg-paper p-6">
+          <p class="inline-flex items-center gap-2 text-h3 font-bold"><Icon name="shield" className="size-6" />{u.footer.iata}</p>
+          <p class="font-medium text-soft"><bdi>{u.footer.partOf}</bdi></p>
+        </div>
+      </div>
+      <h3 class="mt-14 text-h1 font-bold">{t.trust.partners}</h3>
+      <ul class="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+        {[...airlines, ...hotelsLogos].slice(0, 24).map((l) => {
+          const img = liveImage(l.image)
+          return <li class="grid h-16 place-items-center rounded-chip bg-paper p-3">{img && <Image src={img} alt={l.alt} width={120} height={48} class="max-h-9 w-auto object-contain" />}</li>
+        })}
+      </ul>
+      {insta && (
+        <div class="mt-14 grid items-center gap-6 lg:grid-cols-[1fr_2fr]">
+          <div>
+            <h3 class="text-h1 font-bold">{t.trust.instagram}</h3>
+            <a href={`https://www.instagram.com/${insta.handle}`} rel="noopener" target="_blank" class="btn btn-primary mt-5"><Icon name="instagram" className="size-5" /><bdi dir="ltr">@{insta.handle}</bdi></a>
+          </div>
+          <ul class="grid grid-cols-3 gap-2">
+            {insta.posts.slice(0, 6).map((p) => (
+              <li><a href={p.href} rel="noopener" target="_blank" aria-label={`@${insta.handle}`} class="block overflow-hidden rounded-chip"><Photo src={p.image} alt="" widths={[240, 480]} sizes="(min-width: 64rem) 16vw, 32vw" class="aspect-square" /></a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </Section>
+
+  <!-- 11 · Support team + help search -->
+  <Section surface="mint" chapter={{ n: 10, label: t.chapters[9] }} labelledby="support-title">
+    <div class="container-x grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+      <div>
+        <h2 id="support-title" class="text-display font-bold">{t.help.title}</h2>
+        <p class="mt-3 text-lead text-soft">{t.help.lead}</p>
+        <form action={L('/help')} method="get" role="search" class="mt-6 flex min-h-14 items-center gap-2 rounded-pill border-2 border-forest bg-paper ps-4">
+          <label for="home-help-q" class="sr-only">{u.common.search}</label>
+          <Icon name="search" className="size-5 text-soft" />
+          <input id="home-help-q" name="q" type="search" placeholder={t.help.placeholder} class="min-w-0 flex-1 bg-transparent py-3 text-body outline-none" />
+          <button type="submit" class="btn btn-forest me-1">{u.common.search}</button>
+        </form>
+        <p class="mt-6 text-small font-bold">{tr(site.squad.title, locale)}</p>
+        <p class="mt-1 text-small text-soft">{tr(site.squad.desc, locale)}</p>
+      </div>
+      <PersonaCards locale={locale} messages={[t.help.whatsapp.ahmed, t.help.whatsapp.nada]} />
+    </div>
+  </Section>
+
+  <!-- 12 · App band -->
+  <Section surface="volt" chapter={{ n: 11, label: t.chapters[10] }}>
+    <AppBand locale={locale} page={page} title={t.band.title} body={t.band.body} />
+  </Section>
 </Base>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-title .word { display: inline-block; animation: word-up 0.6s var(--ease-out-rahal) both; animation-delay: calc(var(--d) * 70ms + 80ms); }
+    .esim-morph .sim { transition: opacity 0.6s var(--ease-out-rahal), transform 0.6s var(--ease-out-rahal); }
+    .esim-morph .qr { transition: opacity 0.6s var(--ease-out-rahal) 0.35s, transform 0.6s var(--ease-out-rahal) 0.35s; }
+    html.js .esim-morph:not(.is-in) .qr { opacity: 0; transform: scale(0.7) rotate(-6deg); }
+    html.js .esim-morph.is-in .sim { opacity: 0.45; transform: scale(0.9); }
+  }
+  @keyframes word-up { from { opacity: 0; transform: translateY(0.4em); } }
+  [data-dots] .dot[aria-current='true'] > span { width: 1.5rem; background: var(--color-forest); border-radius: 999px; }
+  [data-dots] .dot > span { transition: width 0.3s var(--ease-out-rahal), background-color 0.3s; }
+</style>
+
+<script>
+  import '../../scripts/tabs'
+  import '../../scripts/counter'
+  import '../../scripts/carousel'
+  import '../../scripts/installments'
+</script>

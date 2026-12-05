@@ -31,7 +31,7 @@
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 
   /* Type scale. Display sizes are large on purpose: typography as image (§6.5). */
-  --text-mega: 3.5rem;      --text-mega--line-height: 1.12;
+  --text-mega: 3.25rem;     --text-mega--line-height: 1.22;
   --text-display: 2.5rem;   --text-display--line-height: 1.18;
   --text-h1: 1.875rem;      --text-h1--line-height: 1.3;
   --text-h2: 1.375rem;      --text-h2--line-height: 1.4;
@@ -55,7 +55,7 @@
 }
 
 @media (min-width: 64rem) {
-  :root { --text-mega: 7rem; --text-display: 4rem; --text-h1: 2.5rem; --text-h2: 1.625rem; }
+  :root { --text-mega: 5.75rem; --text-display: 3.75rem; --text-h1: 2.5rem; --text-h2: 1.625rem; }
 }
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   :root { --text-mega: 5rem; --text-display: 3.25rem; --text-h1: 2.125rem; }
@@ -84,6 +84,12 @@
   .surface-paper { --surface: var(--color-paper); background: var(--surface); color: var(--color-forest); }
   .surface-forest .text-soft { color: color-mix(in srgb, var(--color-mint) 82%, transparent); }
   .text-soft { color: var(--color-ink-60); }
+  /* Dark card inside a light section: light text without changing --surface (ticket notches keep the section colour). */
+  .on-dark { color: var(--color-paper); }
+  .on-dark .text-soft { color: color-mix(in srgb, var(--color-mint) 82%, transparent); }
+  /* Light card inside a dark section: dark text and the normal soft tone. */
+  .on-light { color: var(--color-forest); }
+  .on-light .text-soft { color: var(--color-ink-60); }
 
   .container-x { margin-inline: auto; width: 100%; max-width: 80rem; padding-inline: 1.25rem; }
   @media (min-width: 64rem) { .container-x { padding-inline: 2.5rem; } }
@@ -150,6 +156,36 @@
   .link-u { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 }
 
+@layer components {
+  /* Static tabs (src/scripts/tabs.ts): without JS all panels show; with JS only the active one. */
+  [data-tab-pill] { position: absolute; top: 0.25rem; bottom: 0.25rem; inset-inline-start: 0.25rem; width: 0; opacity: 0; border-radius: var(--radius-pill); background: var(--color-volt); transition: inset-inline-start 0.32s var(--ease-out-rahal), width 0.32s var(--ease-out-rahal); }
+  [role="tab"][aria-selected="true"] { color: var(--color-forest); }
+  /* Copy-code micro-interaction */
+  [data-copy] { transition: transform 0.16s var(--ease-out-rahal), background-color 0.2s; }
+  [data-copy].is-copied { transform: scale(1.06); background: var(--color-volt); color: var(--color-forest); }
+  /* Installment chips split */
+  [data-chips] > * { animation: chip-in 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  @keyframes chip-in { from { opacity: 0; transform: translateY(10px) scale(0.92); } }
+  /* Route map: arcs draw when the map enters the viewport */
+  .arc { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    html.js [data-routemap] .arc { stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s var(--ease-in-out-rahal); transition-delay: calc(var(--i, 0) * 40ms); }
+    html.js [data-routemap].is-in .arc { stroke-dashoffset: 0; }
+  }
+  /* Reveal on scroll (src/scripts/reveal.ts). Without JS or with reduced motion everything is visible. */
+  @media (prefers-reduced-motion: no-preference) {
+    html.js [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 0.5s var(--ease-out-rahal), transform 0.5s var(--ease-out-rahal); }
+    html.js [data-reveal].is-in { opacity: 1; transform: none; }
+    html.js [data-reveal="stagger"] > * { opacity: 0; transform: translateY(16px); transition: opacity 0.5s var(--ease-out-rahal), transform 0.5s var(--ease-out-rahal); }
+    html.js [data-reveal="stagger"] { opacity: 1; transform: none; }
+    html.js [data-reveal="stagger"].is-in > * { opacity: 1; transform: none; }
+    html.js [data-reveal="stagger"].is-in > *:nth-child(2) { transition-delay: 0.07s; }
+    html.js [data-reveal="stagger"].is-in > *:nth-child(3) { transition-delay: 0.14s; }
+    html.js [data-reveal="stagger"].is-in > *:nth-child(4) { transition-delay: 0.21s; }
+    html.js [data-reveal="stagger"].is-in > *:nth-child(n + 5) { transition-delay: 0.28s; }
+  }
+}
+
 @layer utilities {
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -160,3 +196,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ───────── State rules (unlayered on purpose: they must beat utilities such as .grid / .flex) ───────── */
+html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
+[data-routemap][data-view="list"] [data-map-panel] { display: none; }
+[data-routemap]:not([data-view="list"]) [data-list-panel] { display: none; }

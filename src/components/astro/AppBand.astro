@@ -1,0 +1,65 @@
+---
+/**
+ * App band (QR + phone + stores + what happens next) — Fresha/ElevenLabs pattern (§5.8).
+ * The QR is generated at build time (no client JS) for the exact link with this page's UTM.
+ */
+import { renderSVG } from 'uqr'
+import { Image } from 'astro:assets'
+import { Icon } from '../ui/Icon'
+import site from '../../data/site.json'
+import { pick, type Locale } from '../../lib/i18n'
+import { storeLink, superQiLink } from '../../lib/handoff'
+import { liveImage } from '../../lib/images'
+import { ui } from '../../i18n/ui'
+
+interface Props {
+  locale: Locale
+  page: string
+  title: string
+  body: string
+  surface?: 'volt' | 'forest'
+}
+const { locale, page, title, body, surface = 'volt' } = Astro.props
+const t = pick(ui, locale, 'ui')
+const target = { page, placement: 'app_band', locale }
+const href = superQiLink(target)
+const qr = renderSVG(href, { border: 1, whiteColor: '#FFFFFF', blackColor: '#003E2B' })
+const screen = liveImage(site.app.screenshots[0]?.image)
+const dark = surface === 'forest'
+---
+
+<div class="container-x grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
+  <div>
+    <h2 class="text-display font-bold">{title}</h2>
+    <p class:list={['mt-4 max-w-xl text-lead', dark ? 'text-soft' : '']}>{body}</p>
+    <ol class="mt-6 flex flex-wrap items-center gap-2" aria-label={t.handoff.nextTitle}>
+      {
+        t.handoff.steps.map((s, i) => (
+          <li class="flex items-center gap-2">
+            <span class:list={['inline-flex min-h-11 items-center gap-2 rounded-pill px-3 text-small font-bold', dark ? 'bg-forest-900' : 'bg-paper']}>
+              <span class:list={['grid size-6 place-items-center rounded-full text-micro tabular', dark ? 'bg-volt text-forest' : 'bg-forest text-volt']}>{i + 1}</span>
+              {s}
+            </span>
+            {i < t.handoff.steps.length - 1 && <Icon name="arrowForward" className="size-4 opacity-60" />}
+          </li>
+        ))
+      }
+    </ol>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={href} data-handoff data-handoff-page={page} data-handoff-placement="app_band" class:list={['btn text-lead font-bold', dark ? 'btn-primary' : 'btn-forest']}>
+        {t.handoff.cta}
+        <Icon name="arrowForward" className="size-5" />
+      </a>
+      <a href={storeLink('appstore', target)} class:list={['btn btn-outline']} rel="noopener"><span class="text-start leading-tight"><span class="block text-micro">{t.handoff.downloadOn}</span><bdi dir="ltr" class="block font-bold">App Store</bdi></span></a>
+      <a href={storeLink('playstore', target)} class:list={['btn btn-outline']} rel="noopener"><span class="text-start leading-tight"><span class="block text-micro">{t.handoff.getItOn}</span><bdi dir="ltr" class="block font-bold">Google Play</bdi></span></a>
+    </div>
+  </div>
+  <div class="relative mx-auto flex items-end gap-6">
+    {screen && <Image src={screen} alt="" width={260} height={540} class="hidden w-52 rounded-[2rem] sm:block" />}
+    <div class:list={['hidden flex-col items-center gap-3 rounded-block p-5 lg:flex', dark ? 'bg-paper text-forest' : 'bg-forest text-paper']}>
+      <div class="size-40 rounded-card bg-paper p-2 [&>svg]:size-full" role="img" aria-label={t.handoff.qrTitle} set:html={qr} />
+      <p class="max-w-44 text-center text-small font-bold">{t.handoff.qrTitle}</p>
+      <p class="max-w-44 text-center text-micro opacity-80">{t.handoff.qrBody}</p>
+    </div>
+  </div>
+</div>

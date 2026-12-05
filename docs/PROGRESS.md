@@ -10,15 +10,39 @@ Branch: `v2` (V1 baseline = `8a177f6` on `main`). Never push or deploy.
 | 0 · Setup | ✅ 2026-12-04 | git + `v2` branch, repo audit (V2-02), tools (V2-03), live API found (V2-04) |
 | 1 · Discovery (rendered, ar/en/ku) | ✅ 2026-12-04 | 345 captures, 29 endpoints, 239 images, 40 audit shots. V2-06…13. Re-run: `node scripts/import-live.ts crawl` then `docs` |
 | 2 · Research synthesis | ✅ 2026-12-04 | references.md, v2-concept.md, pages/*.md (14 specs), critique V2-14 |
-| 3 · Foundations | ⏳ part 1 ✅ | Astro 7.4.1 + React islands, i18n (ar/en/ku routing), tokens, illustrations, importer build (data + 183 images), map, vanilla handoff sheet, header/footer/dialog menu, Vitest 22 ✓, ESLint ✓, astro check ✓. Component library continues with the pages. |
-| 4 · Pages | ☐ | order: home, esim, flights, hotels, payments, services hub, offers, help, app, guides, visa, staycation, blog, about, maktab, careers, privacy, ads, 404 → then en/ku |
+| 3 · Foundations | ✅ 2026-12-05 | Astro 7.4.1 + React islands, i18n (ar/en/ku routing), tokens, illustrations, importer build (data + 183 images), map, vanilla handoff sheet, header/footer/dialog menu. Component library: planner + sheets, ticket, segmented, app preview, flap board, eSIM checker, route map, offer ticket, guide card, persona cards, app band, photo, section |
+| 4 · Pages | ⏳ | order: home, esim, flights, hotels, payments, services hub, offers, help, app, guides, visa, staycation, blog, about, maktab, careers, privacy, ads, 404 → then en/ku |
 | 5 · QA gate | ☐ | docs/QA.md |
 | 6 · Handover | ☐ | docs/final/, REPORT.md, CLAUDE.md/skill/README → V2 |
 
 ## Phase 4 page checklist
 (Filled in as pages are built: ✅ = built + 390/1280 checked + committed.)
 
+| # | Page | Status | Notes |
+|---|---|---|---|
+| 1 | Home `/` | ✅ 2026-12-05 | V2-21…23. 142 KB JS gz (budget 200) |
+| 2 | `/services/esim` | ☐ | |
+| 3 | `/services/flights` | ☐ | |
+| 4 | `/services/hotels` | ☐ | |
+| 5 | `/services/payments` | ☐ | rebuild installments timeline, back-port to home (V2-21) |
+| 6 | `/services` hub | ☐ | |
+| 7 | Offers `/blog/offers` | ☐ | |
+| 8 | Help `/help` | ☐ | |
+| 9 | App `/app` (+ `/openapp/rahal`) | ☐ | |
+| 10 | Travel guide index + 34 guides | ☐ | |
+| 11 | Visa `/visa` + 9 guides | ☐ | |
+| 12 | `/uae-staycation-deals` | ☐ | |
+| 13 | Blog index + posts | ☐ | |
+| 14 | About | ☐ | |
+| 15 | Maktab Rahal | ☐ | |
+| 16 | Careers | ☐ | |
+| 17 | Privacy | ☐ | |
+| 18 | Ads template | ☐ | |
+| 19 | 404 | ☐ | |
+| — | en / ku passes, redirects, sitemap | ☐ | |
+
 ## Log
+- 2026-12-05 · Home ✅ committed. Checks: `npx astro check`, `npx eslint .`, `npx vitest run`, `npx astro build` then `node scripts/budget.mjs`. Look: `node scripts/look.mjs <path|home> [--w=1280] [--scroll=#id] [--click=sel]`, `node scripts/strips.mjs <path|home> <width> <n>`.
 - 2026-12-04 · Phase 3 part 1 committed. Dev server: `npx astro dev --port 4321`; quick look: `MSYS_NO_PATHCONV=1 node scripts/look.mjs <path> [--w=1280] [--click=sel] [--full]`.
 - 2026-12-04 · Phase 0 done. Crawl launched (264 sitemap URLs × locales + extras).
 - 2026-12-04 · Phase 1 done (crawl + docs). Background agent compiling `src/data/esim-devices.json` (EDU, manufacturer sources).

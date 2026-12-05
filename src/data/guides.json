@@ -34,6 +34,7 @@
    "url": null
   },
   "hero": "live/guides/netherlands.webp",
+  "photo": "live/guides/netherlands-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل هولندا",
@@ -894,6 +895,7 @@
    "url": null
   },
   "hero": "live/guides/greece.webp",
+  "photo": "live/guides/greece-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل اليونان",
@@ -1690,6 +1692,7 @@
    "url": "https://iq.usembassy.gov/visas/"
   },
   "hero": "live/guides/usa.webp",
+  "photo": "live/guides/usa-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل أمريكا",
@@ -2533,6 +2536,7 @@
    "url": null
   },
   "hero": "live/guides/bahrain.webp",
+  "photo": "live/guides/bahrain-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل البحرين",
@@ -3420,6 +3424,7 @@
    "url": null
   },
   "hero": "live/guides/india.webp",
+  "photo": "live/guides/india-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل الهند",
@@ -4249,6 +4254,7 @@
    "url": null
   },
   "hero": "live/guides/lebanon.webp",
+  "photo": "live/guides/lebanon-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل لبنان",
@@ -4998,6 +5004,7 @@
    "url": null
   },
   "hero": "live/guides/sweden.webp",
+  "photo": "live/guides/sweden-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل السويد",
@@ -5821,6 +5828,7 @@
    "url": null
   },
   "hero": "live/guides/jordan.webp",
+  "photo": "live/guides/jordan-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل الأردن",
@@ -6585,6 +6593,7 @@
    "url": null
   },
   "hero": "live/guides/japan.webp",
+  "photo": "live/guides/japan-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل اليابان",
@@ -7369,6 +7378,7 @@
    "url": null
   },
   "hero": "live/guides/portugal.webp",
+  "photo": "live/guides/portugal-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل البرتغال",
@@ -8177,6 +8187,7 @@
    "url": null
   },
   "hero": "live/guides/russia.webp",
+  "photo": "live/guides/russia-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل روسيا",
@@ -9000,6 +9011,7 @@
    "url": null
   },
   "hero": "live/guides/cape-verde.webp",
+  "photo": "live/guides/cape-verde-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل الرأس الأخضر",
@@ -9823,6 +9835,7 @@
    "url": "https://visa.mofa.gov.sa/"
   },
   "hero": "live/guides/saudi-arabia.webp",
+  "photo": "live/guides/saudi-arabia-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل السعودية",
@@ -10600,6 +10613,7 @@
    "url": null
   },
   "hero": "live/guides/germany.webp",
+  "photo": "live/guides/germany-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل ألمانيا",
@@ -11418,6 +11432,7 @@
    "url": null
   },
   "hero": "live/guides/spain.webp",
+  "photo": "live/guides/spain-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل إسانيا",
@@ -12221,6 +12236,7 @@
    "url": null
   },
   "hero": "live/guides/morocco.webp",
+  "photo": "live/guides/morocco-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل المغرب",
@@ -13005,6 +13021,7 @@
    "url": null
   },
   "hero": "live/guides/argentina.webp",
+  "photo": "live/guides/argentina-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل الأرجنتين",
@@ -13823,6 +13840,7 @@
    "url": null
   },
   "hero": "live/guides/united-arab-emirates.webp",
+  "photo": "live/guides/united-arab-emirates-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل الإمارات",
@@ -14585,6 +14603,7 @@
    "url": null
   },
   "hero": "live/guides/turkiye.webp",
+  "photo": "live/guides/turkiye-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل تركيا",
@@ -15504,6 +15523,7 @@
    "url": "https://imuga.immigration.gov.mv/"
   },
   "hero": "live/guides/maldives.webp",
+  "photo": "live/guides/maldives-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل المالديف",
@@ -16267,6 +16287,7 @@
    "url": "https://imigresen-online.imi.gov.my/mdac/main"
   },
   "hero": "live/guides/malaysia.webp",
+  "photo": "live/guides/malaysia-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل ماليزيا",
@@ -17042,6 +17063,7 @@
    "url": null
   },
   "hero": "live/guides/iran.webp",
+  "photo": "live/guides/iran-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل إيران",
@@ -17785,6 +17807,7 @@
    "url": "https://www.thaievisa.go.th/"
   },
   "hero": "live/guides/thailand.webp",
+  "photo": "live/guides/thailand-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل تايلاند",
@@ -18560,6 +18583,7 @@
    "url": "https://visa2egypt.gov.eg/"
   },
   "hero": "live/guides/egypt.webp",
+  "photo": "live/guides/egypt-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل مصر",
@@ -19328,6 +19352,7 @@
    "url": "https://evisa.gov.az/"
   },
   "hero": "live/guides/azerbaijan.webp",
+  "photo": "live/guides/azerbaijan-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل أذربيجان",
@@ -20081,6 +20106,7 @@
    "url": "https://www.geoconsul.gov.ge/"
   },
   "hero": "live/guides/georgia.webp",
+  "photo": "live/guides/georgia-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل جورجيا",
@@ -20813,6 +20839,7 @@
    "url": null
   },
   "hero": "live/guides/syria.webp",
+  "photo": "live/guides/syria-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل سوريا",
@@ -21503,6 +21530,7 @@
    "url": "https://hayya.qa/"
   },
   "hero": "live/guides/qatar.webp",
+  "photo": "live/guides/qatar-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل قطر",
@@ -22235,6 +22263,7 @@
    "url": "https://evisa.imigrasi.go.id/"
   },
   "hero": "live/guides/indonesia.webp",
+  "photo": "live/guides/indonesia-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل إندونيسيا",
@@ -22958,6 +22987,7 @@
    "url": "https://www.gov.uk/standard-visitor"
   },
   "hero": "live/guides/united-kingdom.webp",
+  "photo": "live/guides/united-kingdom-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل بريطانيا",
@@ -23715,6 +23745,7 @@
    "url": "https://france-visas.gouv.fr/"
   },
   "hero": "live/guides/france.webp",
+  "photo": "live/guides/france-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل فرنسا",
@@ -24460,6 +24491,7 @@
    "url": "https://vistoperitalia.esteri.it/"
   },
   "hero": "live/guides/italy.webp",
+  "photo": "live/guides/italy-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل إيطاليا",
@@ -25205,6 +25237,7 @@
    "url": "https://www.canada.ca/en/immigration-refugees-citizenship.html"
   },
   "hero": "live/guides/canada.webp",
+  "photo": "live/guides/canada-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل كندا",
@@ -25938,6 +25971,7 @@
    "url": "https://www.gob.mx/inm"
   },
   "hero": "live/guides/mexico.webp",
+  "photo": "live/guides/mexico-photo.webp",
   "body": {
    "ar": {
     "title": "سافر مثل أهل المكسيك",

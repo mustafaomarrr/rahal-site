@@ -55,6 +55,8 @@ Evidence for each finding is in `docs/content-inventory.md`, `docs/data-sources.
 **Q18 · Broken links.** 15 internal links return 404: `/blog/2026` and 14 `/blog/live-in-<country>-like-a-local`.
 *Today:* V2 redirects each to the matching country guide. Were these posts planned?
 
+**Q27 · Board city names.** For some destinations (e.g. Copenhagen) the live `/api/flights` returns only a Latin name, even in `destAr`. V2 maps known IATA codes to Arabic and Kurdish names and shows the API value otherwise. Can the API return Arabic names for all airports?
+
 ## C · Content approval
 **Q19 · Graphik Arabic.** The font files aren't in `public/fonts`. Please send `GraphikArabic-Regular/Medium/Bold.woff2`, and confirm the Kurdish letters (ڕ ڵ ۆ ێ ە) are covered.
 *Today:* system fallback, with a Kurdish-specific fallback stack on `/ku`.
@@ -76,3 +78,7 @@ Evidence for each finding is in `docs/content-inventory.md`, `docs/data-sources.
 *Today:* V2 links to the live forms. Which endpoints may the new site post to?
 
 **Q26 · Hosting.** Where will V2 be hosted (for the 301 map in `public/_redirects` and `docs/redirects.md`)? Will `/api/*` and `/openapp/rahal` keep pointing at the current backend?
+**Q28 · eSIM device list (EDU).** `src/data/esim-devices.json` (brand → models → yes / no / depends on region) was compiled from Apple, Samsung and Google documentation, with sources and a "last reviewed" date in the file. Please have someone review it. Who will keep it updated?
+
+**Q29 · Kurdish copy.** All new Kurdish (ckb) UI strings are drafts by the build (marked `NEW MICROCOPY – review`). They need a native reviewer before launch.
+

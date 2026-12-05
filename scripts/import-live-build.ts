@@ -77,6 +77,28 @@ async function image(url: string | null | undefined, rel: string, use: string, o
   return out
 }
 
+/**
+ * The live guide and blog images are designed banners: photo on the left, Arabic title on the right.
+ * For photo-led crops (cards, strips, sheets) we derive a photo-only version from the left part.
+ */
+async function photoCrop(rel: string | null, fraction: number): Promise<string | null> {
+  if (!rel || !rel.endsWith('.webp')) return null
+  const src = join(ROOT, 'src', 'assets', rel)
+  const outRel = rel.replace(/.webp$/, '-photo.webp')
+  const out = join(ROOT, 'src', 'assets', outRel)
+  if (!existsSync(out)) {
+    try {
+      const sharp = await getSharp()
+      const meta = await sharp(src).metadata()
+      await sharp(src).extract({ left: 0, top: 0, width: Math.round((meta.width as number) * fraction), height: meta.height as number }).webp({ quality: 80 }).toFile(out)
+    } catch (e) {
+      console.log('  crop FAIL', rel, (e as Error).message)
+      return null
+    }
+  }
+  return outRel
+}
+
 /** Runs async jobs with limited concurrency. */
 async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length)
@@ -380,6 +402,7 @@ async function buildGuides() {
       body[l] = sameAsAr ? null : { title: h1, metaTitle: c.title, description: c.meta.description ?? null, intro: parsed.intro, sections: parsed.sections, sources: parsed.sourcesLine, updated: updatedFrom(parsed.sourcesLine) }
     }
     const hero = await image(heroUrl, `guides/${slug}`, `Travel guide hero: ${slug}`)
+    const photo = await photoCrop(hero, 0.5)
     return {
       slug,
       sort: Number(g.sort_order ?? 0),
@@ -395,6 +418,7 @@ async function buildGuides() {
         url: clean(g.visa_url) || null,
       },
       hero,
+      photo,
       body,
     }
   })
@@ -421,6 +445,7 @@ async function buildPosts() {
       created: String(p.created_at).slice(0, 10),
       updated: String(p.updated_at ?? p.created_at).slice(0, 10),
       cover: await image(p.cover_image, `posts/${slug}`, `Blog cover: ${slug}`),
+      photo: null as string | null,
       coverAlt: { ar: clean(p.cover_image_alt_ar) || null, en: clean(p.cover_image_alt_en) || null, ku: clean(p.cover_image_alt_ku) || null },
       faqs: Array.isArray(p.faqs) ? p.faqs.map((f: Record<string, unknown>) => ({ q: l3(f, 'q'), a: l3(f, 'a') })) : [],
       keywords: Array.isArray(p.seo_keywords_ar) ? p.seo_keywords_ar : [],
@@ -523,6 +548,7 @@ export async function buildCollections() {
   write('guides.json', await buildGuides())
   console.log('posts…')
   const posts = await buildPosts()
+  for (const p of posts) p.photo = await photoCrop(p.cover, 0.52)
   write('posts.json', posts)
   write('offers.json', buildOffers(posts))
   console.log('visa…')
