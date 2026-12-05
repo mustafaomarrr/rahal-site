@@ -218,6 +218,15 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  /* Browser surfaces carry the palette too: selection, caret, native checks. */
+  ::selection {
+    background: var(--rahal-mint);
+    color: var(--rahal-forest);
+  }
+  html {
+    caret-color: var(--rahal-forest);
+    accent-color: var(--rahal-forest);
+  }
   p, li, dd {
     text-wrap: pretty;
   }

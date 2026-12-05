@@ -13,8 +13,8 @@ import { HandoffButton, useHandoff } from "./handoff"
 /*
  * Section building blocks shared by every board. Each one names the free shadcnblocks block it came from
  * (docs/design/SOURCES.md). Only two card styles exist on the whole site: the media card (photo on top)
- * and the plain card (no photo). Max three text sizes per section: H2 (text-2xl), title (text-xl or text-lg),
- * body (text-base) — small text (text-sm) only replaces body, never adds a fourth size.
+ * and the plain card (no photo). Max three content text sizes per section: H2 (text-2xl), a title size, and
+ * body (text-base) or small (text-sm). Control labels (buttons, tabs, fields) use the UI size and don't count.
  */
 
 /* ---------- Heroes ---------- */
@@ -153,6 +153,7 @@ export type Offer = {
  * Card style 2, the plain card, as an offer. Source: shadcnblocks feature3 (shadcn Card grid), without the image.
  * Structure: Booking.com "Offers" card: the value first, the conditions, the action, the terms (REFERENCES §7).
  * mode "copy" = a utility (home, DF-36); mode "handoff" = copies the code and opens the hand-off (offers page).
+ * In "handoff" mode the buttons are the page's main action (a list of parallel ones), so they hide the sticky bar.
  */
 export function OfferCard({ offer, mode, page, copyLabel, handoffLabel }: { offer: Offer; mode: "copy" | "handoff"; page: string; copyLabel: string; handoffLabel?: string }) {
   const { rememberCode } = useHandoff()
@@ -170,7 +171,7 @@ export function OfferCard({ offer, mode, page, copyLabel, handoffLabel }: { offe
                 {c.code}
               </bdi>
               {c.who && (
-                <span className="text-sm text-muted-foreground">
+                <span className="text-base text-muted-foreground">
                   <Bidi text={c.who} />
                 </span>
               )}
@@ -181,7 +182,7 @@ export function OfferCard({ offer, mode, page, copyLabel, handoffLabel }: { offe
                 {copyLabel}
               </Button>
             ) : (
-              <HandoffButton page={page} placement="offer_card" code={c.code} hint={offer.hint} variant="outline">
+              <HandoffButton primary page={page} placement="offer_card" code={c.code} hint={offer.hint} variant="outline">
                 <Copy />
                 {handoffLabel}
               </HandoffButton>
@@ -189,7 +190,7 @@ export function OfferCard({ offer, mode, page, copyLabel, handoffLabel }: { offe
           </div>
         ))}
       </CardContent>
-      <CardFooter className="mt-auto text-sm text-muted-foreground">{offer.ends}</CardFooter>
+      <CardFooter className="mt-auto text-base text-muted-foreground">{offer.ends}</CardFooter>
     </Card>
   )
 }

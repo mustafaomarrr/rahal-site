@@ -26,7 +26,7 @@ function Placeholder({ label, need, slot, icon: Icon = ImageIcon }: { label: str
       <span className="text-sm">
         {label}: {need}
       </span>
-      <span className="text-xs" dir="ltr">
+      <span className="text-sm" dir="ltr">
         {slot}
       </span>
     </div>

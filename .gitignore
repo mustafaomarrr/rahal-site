@@ -17,3 +17,6 @@ blob-report
 # Mobbin reference downloads (third-party screenshots, local only; links live in docs/design/REFERENCES.md)
 docs/design/refs/
 design/tmp/
+
+# Assemble boards: side-by-side pairs with Mobbin screenshots (third-party, local only; see docs/design/SOURCES.md)
+docs/design/compare/
