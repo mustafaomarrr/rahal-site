@@ -13,3 +13,6 @@ playwright-report
 blob-report
 *.log
 .playwright-mcp
+
+# Mobbin reference downloads (third-party screenshots, local only; links live in docs/design/REFERENCES.md)
+docs/design/refs/

@@ -1,0 +1,47 @@
+[
+  {
+    "antipattern": "oversized-h1",
+    "name": "Oversized hero headline",
+    "description": "A full-sentence headline set at display size ends up dominating the viewport, leaving no room for anything else above the fold. A punchy one- or two-word headline at that size is fine — the problem is a long headline blown up too large. Set long headlines smaller, or tighten the copy.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://localhost:4321/",
+    "line": 0,
+    "snippet": "92px h1, 48 chars, 29vh \"من قلب العراق إلى العالممن قلب العراق إلى العالم\"",
+    "selector": "h1.hero-title.mt-5"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "http://localhost:4321/",
+    "line": 0,
+    "snippet": "placeholder \"مثلاً: iPhone 15\" 2.9:1 (need 4.5:1) — text #809f95 on #ffffff",
+    "selector": "label.flex.min-h-14 > input.min-w-0.flex-1"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/",
+    "line": 0,
+    "snippet": "\"المستقبل.\" alone on the last of 2 lines (19% of the measure)",
+    "advisory": true,
+    "selector": "li.w-\\[78\\%\\].shrink-0:nth-of-type(2) > a.group.block > div.p-4 > p.mt-1.line-clamp-2"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "http://localhost:4321/",
+    "line": 0,
+    "snippet": "placeholder \"ابحث بالأسئلة، مثلاً: الأقساط\" 2.9:1 (need 4.5:1) — text #809f95 on #ffffff",
+    "selector": "#home-help-q"
+  }
+]

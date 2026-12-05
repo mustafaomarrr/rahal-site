@@ -86,3 +86,50 @@ Evidence for each finding is in `docs/content-inventory.md`, `docs/data-sources.
 
 **Q29 · Kurdish copy.** All new Kurdish (ckb) UI strings are drafts by the build (marked `NEW MICROCOPY – review`). They need a native reviewer before launch.
 
+
+## E · Design-first reset (2026-12-05)
+
+**Q32 · Figma.** Please authorize the **Figma connector** in claude.ai (Settings → Connectors → Figma). With it, the next run captures the boards into the Figma file "Rahal.net Redesign: Design Directions", where Mustafa can edit them. Until then, the boards are at `design/boards/` and the PNGs at `docs/design/`.
+
+**Q33 · eSIM coverage (P0 follow-up).**
+- What is the real country list from Rahal's eSIM provider, and is **Iran** covered?
+- Until we have the list, the coverage search must not claim specific countries.
+- Israel was removed from the data (DF-13).
+
+**Q34 · Fresh app screenshots.** The current screenshots show an AHLAN31 "25%" banner, which contradicts the 31,000 IQD offer. Please add current screens to `assets/app-screens/`:
+- home
+- flight search and results
+- hotel search
+- eSIM home and plans
+- **the payment step (dinar / installments)**
+- confirmation and boarding pass
+- my bookings
+- help
+
+**Q35 · Logos and their rules.** Please send:
+- SuperQi and Qi Card logo files, with usage rules, for «جزء من منظومة SuperQi»
+- the icon Rahal uses inside SuperQi
+- whether we may show the WhatsApp logo
+
+**Q36 · Photography.**
+- Do we have high-resolution originals of the campaign photos (the family at the airport, the eSIM traveller, the plane)?
+- Are they licensed for the website?
+- Are any of them AI-generated, which may need a disclosure?
+- A short shoot of real Iraqi travellers would help direction A most.
+
+**Q37 · Hero copy and the action label.** Please confirm:
+1. Splitting the brief line into «احجز طيران، فنادق و eSIM» / «داخل تطبيق SuperQi، وادفع بالدينار أو بالأقساط.».
+2. **One** hand-off label everywhere: «افتح رحّال بالتطبيق», or «افتح رحّال في سوبركي».
+3. One spelling of SuperQi in Arabic copy: «SuperQi» or «سوبركي».
+
+**Q38 · Installments eligibility.** Please give one approved line to show next to every mention of installments. Is it for Rafidain salary employees and retirees only? Does it need a Qi Card with installments switched on?
+
+**Q39 · Trust facts we may show.** For example:
+- the IATA code / accreditation number
+- the Baghdad office address
+- support hours
+- the year Rahal started
+
+**Q40 · Hero entry.**
+- The deep link can't receive trip details yet (Q3). Direction A keeps a short "where to?" field that leads into the app; B and C have only the direct «افتح رحّال» button.
+- Which do you prefer until the app can receive the trip?

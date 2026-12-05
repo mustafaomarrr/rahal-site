@@ -1,0 +1,61 @@
+[
+  {
+    "antipattern": "hero-eyebrow-chip",
+    "name": "Hero eyebrow / pill chip",
+    "description": "A tiny uppercase letter-spaced label sitting immediately above an oversized hero headline — or the same shape rendered as a pill chip — is now the default AI SaaS hero. Drop the eyebrow, integrate the kicker into the headline, or run it as a navigation breadcrumb instead.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://localhost:4321/services/flights",
+    "line": 0,
+    "snippet": "eyebrow chip (accent-bold) \"حجز تذاكر الطيران\" above h1 \"تذكرة طيران بجواز عراقي، من البحث حتى الوصول\"",
+    "selector": "p.eyebrow"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/flights",
+    "line": 0,
+    "snippet": "\"تصل.\" alone on the last of 2 lines (8% of the measure)",
+    "advisory": true,
+    "selector": "p.mt-4.max-w-\\[40ch\\]"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/flights",
+    "line": 0,
+    "snippet": "\"المسافرين.\" alone on the last of 3 lines (22% of the measure)",
+    "advisory": true,
+    "selector": "li.w-\\[16rem\\].shrink-0:nth-of-type(1) > p.mt-2.text-small"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/flights",
+    "line": 0,
+    "snippet": "\"الخطوة.\" alone on the last of 3 lines (17% of the measure)",
+    "advisory": true,
+    "selector": "li.w-\\[16rem\\].shrink-0:nth-of-type(2) > p.mt-2.text-small"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/flights",
+    "line": 0,
+    "snippet": "\"كالأقساط.\" alone on the last of 2 lines (12% of the measure)",
+    "advisory": true,
+    "selector": "section.surface-volt.relative:nth-of-type(7) > div.pt-6.lg\\:pt-8 > div.container-x.grid > div:nth-of-type(1) > p.mt-3.text-lead"
+  }
+]

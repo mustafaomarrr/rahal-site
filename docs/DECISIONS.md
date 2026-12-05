@@ -498,3 +498,94 @@ The live home page has a WebGL globe. V2 uses a flat, pre-projected SVG map (V2-
 |---|---|
 | A payments page could easily become a legal text dump | The terms became a two-state timeline. The full live text stays below it, because it's binding information |
 | Five benefit cards stacked to ~850 px on phones | Swipe row below `sm` |
+
+---
+
+# Design-first reset (brief: `docs/RAHAL-DESIGN-FIRST-PROMPT.md`, 2026-12-05)
+
+Entries are numbered `DF-xx`. The design-first brief overrides the V2 build order: no more page building in code until a direction is approved in Figma.
+
+### DF-01 · Freeze
+- The V2 code was committed as is (`a0cf42a chore: freeze V2 code before design-first reset`).
+- Phase 4 page building is paused after page 5, `/services/payments`.
+- The engine stays: content, data, i18n, planner logic, hand-off, departures API, SEO, tests, and motion/GSAP.
+
+### DF-02 · Design skills installed (project scope)
+- **Impeccable 4.13.2:** installed with `npx impeccable install --project --providers=claude --no-hooks -y`.
+  - It wrote `.claude/skills/impeccable/` and `.claude/agents/impeccable-*`.
+  - Its installer also put its engine binary in `~/.impeccable/bin/`. That's outside the repo; it's the tool's own runtime.
+  - **No hooks:** they would run the detector on every edit, which is noise while we're not building. Turn them on with `impeccable hooks on` when the rebuild starts.
+- **Emil Kowalski's `emil-design-eng`:** installed with `npx skills add … --copy`. That added `.claude/skills/emil-design-eng/` and `skills-lock.json`.
+  - skills.sh flagged a Snyk "medium" risk. I read the whole file: it contains only design guidance, with no scripts and no tool instructions.
+- **`/plugin marketplace add pbakaus/impeccable`:** not run. It is a slash command the user types in the CLI, and the npx install provides the same skills at project scope.
+
+### DF-03 · PRODUCT.md written without the interview
+Impeccable's `init` interviews the user. The brief allows one stop only (the end of section 6), so PRODUCT.md was written from the briefs and the live site, with every inferred fact marked. To be reviewed with the team.
+
+### DF-04 · How the critique ran
+- **Assessment A (design review):** two isolated sub-agents, one for home and eSIM and one for flights and hotels. Each read the rubric, the 102 section shots and the sources, and neither saw the detector output.
+- **Assessment B (detector):** `impeccable detect --json` on the 4 URLs × 2 viewports, plus `src/`, run in the parent.
+- **Skipped:**
+  - The browser overlay, because this session has no tab to show the user.
+  - The questions, because of the one-stop rule.
+  - The `.impeccable/critique` snapshots: the report lives in `docs/design/AI-TELLS.md` and `CRITIQUE-CURRENT.md`.
+
+### DF-05 · Mobbin research
+- Four parallel research agents, three site parts each, ran 107 searches. They saved 114 picks to the new Mobbin collection «Rahal.net references» (`bf17ead9-…`) and downloaded the 3 best per part.
+- The downloads live in `docs/design/refs/` and are **gitignored**: they're third-party screenshots for internal reference; links are in REFERENCES.md.
+- Almosafer, Wego, Holafly, Tamara, and the Careem and Talabat websites are not on Mobbin, so **no Arabic or RTL reference exists there**.
+
+### DF-06 · Figma isn't connected, so HTML boards stand in for Figma pages
+The claude.ai **Figma connector needs authorization**. This session is non-interactive, so it can't run the OAuth step.
+
+| Option | Why |
+|---|---|
+| (a) Stop and ask | Breaks the brief's one-stop rule |
+| (b) Write a Figma plugin that builds the file | Untestable from here; a broken plugin wastes Mustafa's time |
+| (c) **Chosen:** static design boards in `design/` that mirror the three Figma pages | Rendered to PNG at 390 and 1440, and ready to be captured into the Figma file as soon as the connector is authorized (or imported with html.to.design) |
+
+The boards are **not site code**: they live outside `src/` and never ship. The tradeoff is that "design in Figma, not in code" is only half honoured until Figma is connected (Q32).
+
+### DF-07 · Comparable directions
+All three directions show the same content in the same order (hero → services → payments → trust), so the team compares design, not information architecture. Why these first three sections:
+- **Services:** what you can do.
+- **Payments:** how you pay; dinar and installments are the differentiator.
+- **Trust:** why believe a company you've never heard of.
+
+### DF-08 · Hero copy
+The brief §1 sentence is split with no new words:
+- **H1:** «احجز طيران، فنادق و eSIM»
+- **Sub-line:** «داخل تطبيق SuperQi، وادفع بالدينار أو بالأقساط.»
+
+The live «من قلب العراق إلى العالم» is a slogan and fails the 3-second test. Approval: Q37.
+
+### DF-09 · Photography
+- **Guide crops (`guides/*-photo.webp`):** not used. They are cut from designed covers, with a dark gradient band, a watermark and stray letters, at 600px.
+- **Campaign photos (`posts/*-photo.webp`):** used, with crops that scale the overlays out.
+- **The family-at-the-airport photo** carries direction A.
+- **`mountain-hero`:** not used. It's generic and not Iraqi.
+- Originals and licence: Q36.
+
+### DF-10 · Volt discipline
+- Volt is for the hand-off action. In B only, it also marks the three service words, which are links.
+- No volt section backgrounds. This follows the critique: volt was used for "five things" and lost its meaning as the action colour.
+
+### DF-11 · Icons
+- Lucide at a 1.75 stroke, because it matches the outline icons in the real app.
+- Material filled icons in `src/` get replaced in the rebuild, not now.
+
+### DF-12 · Trust marks
+| Claim | Mark |
+|---|---|
+| IATA | The real logo |
+| SuperQi | We have no logo file, so a labelled grey placeholder (Q35), not a generic phone icon |
+| WhatsApp | A line chat icon, as a channel cue |
+
+### DF-13 · P0 data fix (not page building)
+- **Problem:** the eSIM coverage search said Rahal eSIM "works" in Israel, because `COUNTRY_CODES` was a generic ISO list. That's a legal and reputational risk under Iraq's 2022 law.
+- **Fix:** IL removed, with a comment so it never comes back.
+- **Still open:** the list is still not Rahal's real coverage, and Iran is missing (Q33).
+
+### DF-14 · Font
+- Graphik Arabic is installed on the design machine. The boards and screenshots render in it, which Chromium confirmed by measuring widths.
+- Visitors still get a fallback until the licensed woff2 files are in `public/fonts` (Q11).

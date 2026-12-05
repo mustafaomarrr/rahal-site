@@ -1,0 +1,26 @@
+[
+  {
+    "antipattern": "bounce-easing",
+    "name": "Bounce or elastic easing",
+    "description": "Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly — use exponential easing (ease-out-quart/quint/expo) instead.",
+    "severity": "advisory",
+    "category": "slop",
+    "file": "C:\\Users\\memeo\\Downloads\\rahal-site\\rahal-site\\src\\components\\astro\\HandoffSheet.astro",
+    "line": 87,
+    "snippet": "cubic-bezier(0.22, 1.12, 0.36, 1)",
+    "advisory": true,
+    "importedBy": [
+      "Base.astro"
+    ]
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "C:\\Users\\memeo\\Downloads\\rahal-site\\rahal-site\\src\\styles\\index.css",
+    "line": 129,
+    "snippet": "border-inline-start: 6px solid"
+  }
+]

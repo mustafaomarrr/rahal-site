@@ -1,0 +1,38 @@
+[
+  {
+    "antipattern": "unbalanced-heading",
+    "name": "Unbalanced heading",
+    "description": "This heading wraps with its last line far shorter than the line above, often one word alone. Set text-wrap: balance on headings so the lines come out near even, or rewrite it to fit. Keep it if the break carries weight on purpose.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/hotels",
+    "line": 0,
+    "snippet": "last of 3 lines is 30% as wide as the line above",
+    "advisory": true,
+    "selector": "#before-title"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/hotels",
+    "line": 0,
+    "snippet": "\"تنتظر.\" alone on the last of 2 lines (12% of the measure)",
+    "advisory": true,
+    "selector": "div.container-x.flex > div > p.mt-3.text-lead"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/hotels",
+    "line": 0,
+    "snippet": "\"العالم\" alone on the last of 2 lines (10% of the measure)",
+    "advisory": true,
+    "selector": "div.max-w-md > p.mt-4.text-lead"
+  }
+]

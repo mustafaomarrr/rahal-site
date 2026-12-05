@@ -1,0 +1,143 @@
+[
+  {
+    "antipattern": "hero-eyebrow-chip",
+    "name": "Hero eyebrow / pill chip",
+    "description": "A tiny uppercase letter-spaced label sitting immediately above an oversized hero headline — or the same shape rendered as a pill chip — is now the default AI SaaS hero. Drop the eyebrow, integrate the kicker into the headline, or run it as a navigation breadcrumb instead.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "eyebrow chip (accent-bold) \"رحّال eSIM\" above h1 \"شنو هي شريحة رحّال eSIM؟\"",
+    "selector": "p.eyebrow.text-volt"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "2.2:1 (need 3:1) — text #9eb6ae on #ffffff (and 2 more)",
+    "advisory": true,
+    "selector": "li.beat-step.flex:nth-of-type(1) > h3.mt-2.text-h1 > bdi"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "\"بلاستيكية.\" alone on the last of 2 lines (17% of the measure)",
+    "advisory": true,
+    "selector": "li.beat-step.flex:nth-of-type(1) > p.mt-3.max-w-\\[38ch\\]"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "1.7:1 (need 4.5:1) — text #b9cac5 on #ffffff (and 8 more)",
+    "advisory": true,
+    "selector": "li.beat-step.flex:nth-of-type(1) > p.mt-3.max-w-\\[38ch\\] > bdi"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "\"العراقي.\" alone on the last of 2 lines (11% of the measure)",
+    "advisory": true,
+    "selector": "li.beat-step.flex:nth-of-type(2) > p.mt-3.max-w-\\[38ch\\]"
+  },
+  {
+    "antipattern": "unbalanced-heading",
+    "name": "Unbalanced heading",
+    "description": "This heading wraps with its last line far shorter than the line above, often one word alone. Set text-wrap: balance on headings so the lines come out near even, or rewrite it to fit. Keep it if the break carries weight on purpose.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "last of 2 lines is 22% as wide as the line above",
+    "advisory": true,
+    "selector": "#why-title"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "\"سهولة.\" alone on the last of 2 lines (13% of the measure)",
+    "advisory": true,
+    "selector": "li.flex.flex-col:nth-of-type(2) > div:nth-of-type(2) > p.mt-2.text-soft"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "\"eSIM.\" alone on the last of 2 lines (18% of the measure)",
+    "advisory": true,
+    "selector": "li.relative.flex:nth-of-type(2) > p.self-center.font-medium"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "placeholder \"مثلاً: iPhone 15\" 2.9:1 (need 4.5:1) — text #809f95 on #ffffff",
+    "selector": "label.flex.min-h-14 > input.min-w-0.flex-1"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "1.0:1 (need 4.5:1) — text #e5ffe4 on #e5ffe4",
+    "selector": "p.mt-3.text-micro"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "\"رحلتك.\" alone on the last of 2 lines (8% of the measure)",
+    "advisory": true,
+    "selector": "section.surface-mint.relative:nth-of-type(7) > div.pt-6.lg\\:pt-8 > div.container-x.grid > div:nth-of-type(1) > p.mt-3.text-lead"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:4321/services/esim",
+    "line": 0,
+    "snippet": "placeholder \"اكتب اسم البلد\" 2.9:1 (need 4.5:1) — text #809f95 on #ffffff",
+    "advisory": true,
+    "selector": "#cov-input"
+  }
+]

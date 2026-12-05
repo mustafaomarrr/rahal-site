@@ -1,5 +1,18 @@
 # Progress — V2
 
+## ▶ Design-first reset (current) · brief: [RAHAL-DESIGN-FIRST-PROMPT.md](RAHAL-DESIGN-FIRST-PROMPT.md)
+**No page building in code until Mustafa approves a direction in Figma.** Phase 4 below is paused. Decisions are `DF-xx` in DECISIONS.md; questions are Q32–Q40.
+
+| § | Step | Status | Output |
+|---|---|---|---|
+| 0 | Freeze V2 | ✅ 2026-12-05 | `a0cf42a` |
+| 2 | Install Impeccable and emil-design-eng; detect + critique 4 pages | ✅ | `.claude/skills/`, [design/AI-TELLS.md](design/AI-TELLS.md), [design/CRITIQUE-CURRENT.md](design/CRITIQUE-CURRENT.md), `PRODUCT.md` |
+| 3 | Principles (2 pages, sourced) | ✅ | [design/PRINCIPLES.md](design/PRINCIPLES.md) |
+| 4 | Mobbin research (114 refs) + Holafly study | ✅ | [design/REFERENCES.md](design/REFERENCES.md); collection «Rahal.net references» |
+| 5 | Real assets only | ✅ | Real photos, app screens and logos; labelled placeholders (DF-09, DF-12) |
+| 6 | Figma file: moodboard, foundations, 3 directions | ✅ as HTML boards; Figma needs the connector (Q32) | `design/boards/`, PNGs in `docs/design/`, [design/REVIEW.md](design/REVIEW.md) |
+| — | **STOP: Mustafa reviews and picks a direction** | ⏸ waiting | Next run: §7 of the brief |
+
 **Resume rule:** read this file first, then continue from the first item that isn't ✅. Never redo ✅ work.
 Brief: [RAHAL-V2-MASTER-PROMPT.md](RAHAL-V2-MASTER-PROMPT.md) · decisions: [DECISIONS.md](DECISIONS.md) (V2 entries are `V2-xx`) · questions: [QUESTIONS.md](QUESTIONS.md)
 Branch: `v2` (V1 baseline = `8a177f6` on `main`). Never push or deploy.
