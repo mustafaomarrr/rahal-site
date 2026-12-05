@@ -1,0 +1,190 @@
+---
+/**
+ * /services/payments — NEW page (V2 §4, §5.6). Hero → ways to pay (live FAQ: card, SuperQi wallet,
+ * installments) → أقساطي schedule (live campaign terms: 0%, 3/5/10 months) + benefits → who qualifies
+ * (3 live conditions + family note) → cancellation timeline and terms (live) → FAQ → app band.
+ * Installment terms come only from the live article; its campaign end date is unknown (Q31).
+ */
+import Base from '../../../layouts/Base.astro'
+import Section from '../../../components/astro/Section.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import Faq from '../../../components/astro/Faq.astro'
+import AppBand from '../../../components/astro/AppBand.astro'
+import Installments from '../../../components/astro/Installments.astro'
+import { Icon } from '../../../components/ui/Icon'
+import { PayCard, Wallet } from '../../../components/illustrations'
+import { formatDate, localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { paymentsPage } from '../../../i18n/pages/payments'
+import { ui } from '../../../i18n/ui'
+import faq from '../../../data/faq.json'
+import posts from '../../../data/posts.json'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(paymentsPage, locale, 'payments')
+const u = pick(ui, locale, 'ui')
+const page = 'payments'
+const L = (p: string) => localePath(locale, p)
+const article = posts.find((p) => p.slug === 'installments-with-zero-fees')
+const updated = article?.updated ? formatDate(article.updated, locale) : ''
+const faqItems = faq.filter((f) => f.category === 'payments').map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) }))
+---
+
+<Base locale={locale} path="/services/payments" pageId={page} title={t.meta.title} description={t.meta.description}>
+  <!-- Hero -->
+  <section class="surface-forest overflow-hidden pb-14 pt-2 lg:pb-20">
+    <div class="container-x">
+      <Breadcrumbs locale={locale} tone="dark" items={[{ label: u.nav.services, href: '/services' }, { label: t.hero.eyebrow }]} />
+      <div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
+        <div>
+          <p class="eyebrow text-volt"><Icon name="payments" className="size-5" /><bdi>{t.hero.eyebrow}</bdi></p>
+          <h1 class="mt-3 text-display font-bold"><bdi>{t.hero.title}</bdi></h1>
+          <p class="mt-4 max-w-[40ch] text-lead text-soft"><bdi>{t.hero.lead}</bdi></p>
+          <a href="#schedule" class="btn btn-primary mt-8">{t.hero.cta}<Icon name="arrowDown" className="size-5" /></a>
+        </div>
+        <div class="relative mx-auto grid w-full max-w-sm place-items-center py-6" aria-hidden="true">
+          <div class="rotate-[-6deg] rounded-block bg-mint p-6" data-reveal><PayCard className="w-56" /></div>
+          <div class="absolute -bottom-2 end-0 rounded-block bg-volt p-4" data-reveal><Wallet className="w-24" /></div>
+          <span class="absolute start-0 top-2 inline-flex items-center gap-1.5 rounded-pill bg-paper px-4 py-2 text-h3 font-bold text-forest" data-reveal><Icon name="lock" className="size-5" />{t.ways.iqd}</span>
+          <span class="absolute -top-2 end-6 grid size-16 place-items-center rounded-full bg-volt text-h3 font-bold text-forest" data-reveal><bdi dir="ltr">0%</bdi></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 · Ways to pay (live FAQ) -->
+  <Section surface="paper" chapter={{ n: 1, label: t.ways.chapter }} labelledby="ways-title">
+    <div class="container-x">
+      <h2 id="ways-title" class="text-display font-bold"><bdi>{t.ways.title}</bdi></h2>
+      <ul class="mt-8 grid gap-3 lg:grid-cols-3">
+        {
+          t.ways.items.map((w, i) => (
+            <li class:list={['flex flex-col gap-5 rounded-block p-6', i === 2 ? 'bg-volt' : 'bg-mint']} data-reveal>
+              <div class="flex min-h-28 items-center" aria-hidden="true">
+                {i === 0 && <PayCard className="w-40" />}
+                {i === 1 && (
+                  <span class="flex items-center gap-3">
+                    <Wallet className="w-24" />
+                    <span class="rounded-pill bg-forest px-4 py-2 text-h3 font-bold text-volt">{t.ways.iqd}</span>
+                  </span>
+                )}
+                {i === 2 && (
+                  <span class="block w-full max-w-[14rem]">
+                    <span class="block h-3 rounded-pill bg-forest" />
+                    <span class="mt-3 flex gap-1.5">{[0, 1, 2].map(() => <span class="h-3 flex-1 rounded-pill bg-paper" />)}</span>
+                  </span>
+                )}
+              </div>
+              <div>
+                <h3 class="text-h2 font-bold"><bdi>{w.title}</bdi></h3>
+                <p class="mt-2"><bdi>{w.body}</bdi></p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-5 inline-flex items-center gap-2 rounded-pill bg-mint px-4 py-2 text-small font-bold"><Icon name="lock" className="size-4" /><bdi>{t.ways.safe}</bdi></p>
+    </div>
+  </Section>
+
+  <!-- 02 · أقساطي: schedule + benefits (live article) -->
+  <Section surface="mint" id="schedule" chapter={{ n: 2, label: t.schedule.chapter }} labelledby="schedule-title">
+    <div class="container-x">
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
+        <div>
+          <h2 id="schedule-title" class="text-display font-bold"><bdi>{t.schedule.title}</bdi></h2>
+          <p class="mt-3 text-lead text-soft"><bdi>{t.schedule.lead}</bdi></p>
+        </div>
+        <Installments labels={t.schedule.widget} />
+      </div>
+      <ul class="no-scrollbar -mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-5">
+        {
+          t.schedule.benefits.map((b, i) => (
+            <li class:list={['w-[15rem] shrink-0 snap-start rounded-block p-5 sm:w-auto', i === 0 ? 'surface-forest' : 'bg-paper']}>
+              <span class:list={['grid size-10 place-items-center rounded-full', i === 0 ? 'bg-volt text-forest' : 'bg-mint']} aria-hidden="true"><Icon name={(['check', 'calendar', 'payments', 'plus', 'smartphone'] as const)[i]} className="size-5" /></span>
+              <h3 class="mt-4 text-h3 font-bold"><bdi>{b.title}</bdi></h3>
+              <p class="mt-1 text-small text-soft"><bdi>{b.body}</bdi></p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  <!-- 03 · Who qualifies (live) -->
+  <Section surface="paper" chapter={{ n: 3, label: t.who.chapter }} labelledby="who-title">
+    <div class="container-x grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">
+      <div>
+        <h2 id="who-title" class="text-display font-bold"><bdi>{t.who.title}</bdi></h2>
+        <ol class="mt-8 space-y-3">
+          {
+            t.who.steps.map((s, i) => (
+              <li class="flex gap-4 rounded-block bg-mint p-5" data-reveal>
+                <span class="grid size-12 shrink-0 place-items-center rounded-full bg-forest text-h3 font-bold text-volt tabular">{i + 1}</span>
+                <span>
+                  <span class="block text-h3 font-bold"><bdi>{s.title}</bdi></span>
+                  <span class="mt-1 block text-soft"><bdi>{s.body}</bdi></span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="surface-forest rounded-block p-6 lg:mt-24" data-reveal>
+        <p class="text-h2 font-bold"><bdi>{t.who.family.title}</bdi></p>
+        <p class="mt-3 text-soft"><bdi>{t.who.family.body}</bdi></p>
+        <ul class="mt-5 flex flex-wrap gap-2" aria-hidden="true">
+          {t.who.family.people.map((p, i) => <li class:list={['inline-flex min-h-11 items-center gap-2 rounded-pill px-4 font-bold', i === 0 ? 'bg-volt text-forest' : 'bg-forest-900 text-mint']}><Icon name="person" className="size-4" />{p}</li>)}
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 04 · Cancellation and terms (live) -->
+  <Section surface="mint" chapter={{ n: 4, label: t.terms.chapter }} labelledby="terms-title">
+    <div class="container-x">
+      <h2 id="terms-title" class="text-display font-bold"><bdi>{t.terms.title}</bdi></h2>
+      <!-- 5-day timeline: free cancellation, then installment cancellation fees -->
+      <div class="mt-8 rounded-block bg-paper p-5 md:p-6" aria-hidden="true">
+        <div class="flex items-end justify-between text-micro font-bold">
+          <span>{t.terms.timeline.start}</span>
+          <span class="w-1/2 text-start">{t.terms.timeline.day5}</span>
+        </div>
+        <div class="mt-2 flex h-12 overflow-hidden rounded-pill">
+          <span class="flex w-1/2 items-center justify-center gap-1.5 bg-volt px-2 text-small font-bold"><Icon name="check" className="size-4 shrink-0" /><span class="truncate">{t.terms.timeline.free}</span></span>
+          <span class="flex w-1/2 items-center justify-center gap-1.5 bg-forest px-2 text-small font-bold text-paper"><Icon name="payments" className="size-4 shrink-0" /><span class="truncate">{t.terms.timeline.after}</span></span>
+        </div>
+      </div>
+      <div class="mt-6 grid gap-3 lg:grid-cols-2">
+        <section class="rounded-block bg-paper p-6" aria-labelledby="cancel-title">
+          <h3 id="cancel-title" class="text-h2 font-bold"><bdi>{t.terms.cancelTitle}</bdi></h3>
+          <ul class="mt-4 space-y-3">{t.terms.cancel.map((c) => <li class="flex gap-3"><Icon name="check" className="mt-1 size-5 shrink-0" /><bdi>{c}</bdi></li>)}</ul>
+        </section>
+        <section class="rounded-block bg-paper p-6" aria-labelledby="fees-title">
+          <h3 id="fees-title" class="text-h2 font-bold"><bdi>{t.terms.feesTitle}</bdi></h3>
+          <ul class="mt-4 space-y-3 text-small">{t.terms.fees.map((c) => <li class="flex gap-3"><Icon name="info" className="mt-0.5 size-4 shrink-0" /><bdi>{c}</bdi></li>)}</ul>
+        </section>
+      </div>
+      <p class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-soft">
+        <span>{t.terms.source} {updated}</span>
+        <a href={L('/blog/installments-with-zero-fees')} class="inline-flex min-h-12 items-center gap-1 font-bold text-forest underline underline-offset-4">{t.terms.read}<Icon name="arrowForward" className="size-4" /></a>
+      </p>
+    </div>
+  </Section>
+
+  <!-- 05 · FAQ -->
+  <Section surface="paper" chapter={{ n: 5, label: t.faq.chapter }} labelledby="faq-title">
+    <div class="container-x grid gap-8 lg:grid-cols-[1fr_2fr]">
+      <h2 id="faq-title" class="text-display font-bold"><bdi>{t.faq.title}</bdi></h2>
+      <Faq items={faqItems} />
+    </div>
+  </Section>
+
+  <Section surface="volt" pad="lg">
+    <AppBand locale={locale} page={page} title={t.band.title} body={t.band.body} />
+  </Section>
+</Base>
+
+<script>
+  import '../../../scripts/installments'
+</script>

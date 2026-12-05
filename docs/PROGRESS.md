@@ -24,7 +24,7 @@ Branch: `v2` (V1 baseline = `8a177f6` on `main`). Never push or deploy.
 | 2 | `/services/esim` | ✅ 2026-12-05 | V2-24. 80 KB JS gz (10 KB at startup). Probe: `node scripts/esim-check.mjs [/en]` |
 | 3 | `/services/flights` | ✅ 2026-12-05 | V2-25. 138 KB JS gz (heavy template). Probe: `node scripts/prefill-check.mjs` |
 | 4 | `/services/hotels` | ✅ 2026-12-05 | V2-26. 135 KB JS gz (planner template). Probe: `node scripts/hotels-check.mjs` |
-| 5 | `/services/payments` | ☐ | rebuild installments timeline, back-port to home (V2-21) |
+| 5 | `/services/payments` | ✅ 2026-12-05 | V2-27. 8 KB JS. Schedule widget back-ported to home. Probe: `node scripts/installments-check.mjs` |
 | 6 | `/services` hub | ☐ | |
 | 7 | Offers `/blog/offers` | ☐ | |
 | 8 | Help `/help` | ☐ | |

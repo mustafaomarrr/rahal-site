@@ -1,0 +1,49 @@
+---
+/**
+ * Installment schedule visual (§5.6, Klarna-style, Rahal-flat): one booking bar splits into N volt
+ * segments on a timeline when you pick 3 / 5 / 10 months (the live campaign terms). No amounts are
+ * shown or invented. Driven by src/scripts/installments.ts; works as a static 3-month picture without JS.
+ * Shared by the home page and /services/payments.
+ */
+import { Icon } from '../ui/Icon'
+
+interface Props {
+  labels: { booking: string; months: string[]; pick: string; fee: string; note: string; split: string }
+  class?: string
+}
+const { labels, class: cls } = Astro.props
+const MONTHS = [3, 5, 10]
+---
+
+<div class:list={['rounded-block bg-paper p-5 text-forest md:p-6', cls]} data-installments>
+  <div class="flex items-center gap-3">
+    <span class="grid size-12 shrink-0 place-items-center rounded-chip bg-forest text-volt" aria-hidden="true"><Icon name="ticket" className="size-6" /></span>
+    <div class="min-w-0 flex-1">
+      <p class="font-bold"><bdi>{labels.booking}</bdi></p>
+      <span class="mt-2 block h-3 rounded-pill bg-forest" aria-hidden="true"></span>
+    </div>
+    <span class="grid size-14 shrink-0 place-items-center rounded-full bg-volt text-small font-bold" aria-hidden="true"><bdi dir="ltr">0%</bdi></span>
+  </div>
+
+  <span class="mx-auto my-3 block h-7 w-0 border-s-2 border-dotted border-forest" aria-hidden="true"></span>
+
+  <ol data-chips class="flex gap-1.5" aria-hidden="true">
+    {
+      [1, 2, 3].map((n) => (
+        <li class="min-w-0 flex-1" style={`--i:${n - 1}`}>
+          <span class="block h-3 rounded-pill bg-volt" />
+          <span class="mt-1.5 block text-center text-micro font-bold tabular" data-n>{n}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <template data-chip><li class="min-w-0 flex-1"><span class="block h-3 rounded-pill bg-volt"></span><span class="mt-1.5 block text-center text-micro font-bold tabular" data-n></span></li></template>
+
+  <div class="mt-5 grid grid-cols-3 gap-2" role="group" aria-label={labels.pick}>
+    {MONTHS.map((m, i) => <button type="button" data-months={m} aria-pressed={i === 0 ? 'true' : 'false'} class="chip justify-center">{labels.months[i]}</button>)}
+  </div>
+  <p class="sr-only" aria-live="polite" data-months-label data-m3={`${labels.split} ${labels.months[0]}`} data-m5={`${labels.split} ${labels.months[1]}`} data-m10={`${labels.split} ${labels.months[2]}`}>{labels.split} {labels.months[0]}</p>
+
+  <p class="mt-4 inline-flex items-center gap-2 text-small font-bold"><Icon name="check" className="size-4" /><bdi>{labels.fee}</bdi></p>
+  <p class="mt-1 text-micro text-soft"><bdi>{labels.note}</bdi></p>
+</div>

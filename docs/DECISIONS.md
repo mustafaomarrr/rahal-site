@@ -476,3 +476,25 @@ The live home page has a WebGL globe. V2 uses a flat, pre-projected SVG map (V2-
 |---|---|
 | The live page is six text blocks | Each one is now visual or interactive: filter demo, mini map, price bars, star cards, tappable city chips |
 | Unmatched cities (Iraqi cities, Abu Dhabi, Kuwait, Ankara) can't prefill | They still open the hotels planner with the city search focused, so the action is consistent |
+
+### V2-27 · `/services/payments` (Phase 4 · page 5, new page)
+**Built:**
+1. Forest hero: the live «دفع آمن بالدينار العراقي» card text, with card, wallet, IQD and 0% visuals.
+2. The three live ways to pay (card, SuperQi wallet, installments, from the live FAQ), each with its own visual, and the live security line.
+3. «أقساطي»: the new **schedule visual** (`Installments.astro`). One booking bar splits into 3, 5 or 10 segments; the period is announced through a polite live region; no amounts are shown. Below it, the five live benefits.
+4. Who qualifies: the three live conditions, plus the live "one employee at home is enough" family note.
+5. Terms: a five-day timeline (free cancellation, then installment cancellation fees) and the live cancellation and fee notes. A source line links the article and shows its update date.
+6. FAQ (live payments).
+7. App band.
+
+**Decisions:**
+- **Source of terms:** the only source for installment terms is the live article `/blog/installments-with-zero-fees`, updated 2026-11-11. It says the campaign runs two months but gives no end date, so the widget says «حسب شروط الحملة وفترتها» (Q31).
+- **Kurdish:** the live Kurdish article is a poor machine translation («پاڕێزگە» = "province" used for "booking"). The ku copy keeps the same facts in clean drafts (Q31).
+- **Shared widget:** the same widget replaces the home page's wireframe-like widget (V2-21 critique, back-ported). Its labels live in `i18n/pages/payments.ts`, shared by both pages.
+- **Weight:** 8 KB of JS (vanilla `installments.ts`).
+
+**Self-critique**
+| Finding | Action |
+|---|---|
+| A payments page could easily become a legal text dump | The terms became a two-state timeline. The full live text stays below it, because it's binding information |
+| Five benefit cards stacked to ~850 px on phones | Swipe row below `sm` |

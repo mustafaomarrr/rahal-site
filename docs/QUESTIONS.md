@@ -59,6 +59,8 @@ Evidence for each finding is in `docs/content-inventory.md`, `docs/data-sources.
 
 **Q30 · English flights page.** The live `/en/services/flights` is a different, older text from the ar/ku pages. It claims "700 international airlines" and has three steps. V2 uses the ar/ku structure for all three locales (English translated from Arabic) and does not use the 700 figure. Is 700 airlines a confirmed number?
 
+**Q31 · Installments campaign.** The live article (updated 2026-11-11) says the 0% campaign runs "two months" but gives no dates. Is it still running, and until when? Also: the Kurdish version of the article is a machine translation with errors («پاڕێزگە» used for "booking"). V2 uses clean Kurdish drafts with the same facts. Who reviews them?
+
 ## C · Content approval
 **Q19 · Graphik Arabic.** The font files aren't in `public/fonts`. Please send `GraphikArabic-Regular/Medium/Bold.woff2`, and confirm the Kurdish letters (ڕ ڵ ۆ ێ ە) are covered.
 *Today:* system fallback, with a Kurdish-specific fallback stack on `/ku`.
