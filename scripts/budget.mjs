@@ -71,8 +71,8 @@ rows.sort((x, y) => y.all - x.all)
 const kb = (n) => (n / 1024).toFixed(1).padStart(7)
 console.log('page'.padEnd(44), 'eagerJS   allJS  html(gz)   KB gzip')
 for (const r of rows) console.log(r.page.padEnd(44), kb(r.eager), kb(r.all), kb(r.html))
-// Interactive templates allowed the 200 KB budget (home + the full planner page); everything else ≤120 KB.
-const HEAVY = /^\/(?:en\/|ku\/)?(?:services\/flights\/)?$/
+// Interactive templates allowed the 200 KB budget (the Trip Planner pages: home, flights, hotels); everything else ≤120 KB.
+const HEAVY = /^\/(?:en\/|ku\/)?(?:services\/(?:flights|hotels)\/)?$/
 const limit = (r) => (HEAVY.test(r.page) ? 200 : 120) * 1024
 const over = rows.filter((r) => r.all > limit(r))
 console.log(`\nheaviest ${rows[0]?.page} ${kb(rows[0]?.all ?? 0)} KB · pages over budget: ${over.length}`)

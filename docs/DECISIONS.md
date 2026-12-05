@@ -448,3 +448,31 @@ The live home page has a WebGL globe. V2 uses a flat, pre-projected SVG map (V2-
 | The live flights page is text blocks («card-green», «card-dark») | Each block is now an interaction or a coded screen: tiles prefill the planner, steps have screens, regions are cards with logos |
 | The airport tiles have no photos (Rahal has no city photos; Q23) | Split-flap IATA letters make them ownable without stock photos |
 | The decorative passport block took a full phone screen | Shown from `lg` only |
+
+### V2-26 · `/services/hotels` (Phase 4 · page 4)
+**Built:**
+1. Hero: the live title and lead, with the full planner opened on the hotels tab.
+2. The live «بحث، مقارنة، حجز» text with a **filter demo**: the live filter names (rating, price, location, stay type) re-sort three coded result cards with a FLIP move (`scripts/filters.ts`). The cards have no names and no prices, only relative bars.
+3. Before booking: location (a mini map with radius and landmarks) and price comparison (bars). Both are live text.
+4. The four live hotel categories.
+5. The five live destination groups. A city chip opens the planner on hotels with that city when it's a planner place; otherwise it opens the hotels tab with the city field focused.
+6. Payments (live: installments via أقساطي).
+7. Partner hotel logos (live).
+8. The live note for Iraqi travellers, with WhatsApp.
+9. FAQ.
+10. App band.
+
+**Decisions:**
+- **Not shown:**
+  - Hotel counts: the live stats say 1.2M, the brief 500,000+, the old en page one million (Q9).
+  - UAE staycation deals: the live URL redirects to the home page and there is no deals data. The module renders nothing until there is data (§5.7 "never invented").
+  - The «international cards» claim: it isn't on the live hotels page.
+- **English copy:** the live en hotels page is an older text ("one million properties", "instant confirmation", "verified reviews"). English translates the live Arabic (Q30).
+- **Budget:** the pages that carry the full Trip Planner (home, flights, hotels) are interactive templates under the 200 KB budget. Hotels is 135 KB. Every other page must stay ≤120 KB. A later optimisation could move the planner off `motion`; that would save ~40 KB on all three.
+- **Planner units:** the guest and room fields read «2 نزيل · 1 غرفة» and "1 guest / 2 guests" (new unit keys), instead of repeating the field labels. Prefill now focuses the right next field for each service.
+
+**Self-critique**
+| Finding | Action |
+|---|---|
+| The live page is six text blocks | Each one is now visual or interactive: filter demo, mini map, price bars, star cards, tappable city chips |
+| Unmatched cities (Iraqi cities, Abu Dhabi, Kuwait, Ankara) can't prefill | They still open the hotels planner with the city search focused, so the action is consistent |

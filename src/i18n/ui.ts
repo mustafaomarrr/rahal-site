@@ -64,7 +64,7 @@ const ar = {
     cta: 'كمّل الحجز بالتطبيق', prepare: 'جهّز رحلتك', missing: 'كمّل هالخانات حتى نجهّز بطاقتك',
     saved: 'رحلتك اللي خططتها', clear: 'امسح', edit: 'عدّل',
     done: 'تم', confirm: 'تأكيد', cancel: 'إلغاء', clearDates: 'امسح التواريخ',
-    tripCard: 'بطاقة رحلتك', boarding: 'بطاقة صعود', passengerCount: 'مسافر',
+    tripCard: 'بطاقة رحلتك', boarding: 'بطاقة صعود', passengerCount: 'مسافر', guestUnit: 'نزيل', roomUnit: 'غرفة', guestUnitOne: 'نزيل', roomUnitOne: 'غرفة', passengerCountOne: 'مسافر',
     pricesInApp: 'الأسعار المحدثة داخل التطبيق',
     originNote: 'حسب توفر الرحلات بالتطبيق',
     minus: 'نقّص', plus: 'زيد',
@@ -118,7 +118,7 @@ const en: Localized<UiCopy>['en'] = {
     cta: 'Continue booking in the app', prepare: 'Prepare your trip', missing: 'Fill these in to prepare your card',
     saved: 'The trip you planned', clear: 'Clear', edit: 'Edit',
     done: 'Done', confirm: 'Confirm', cancel: 'Cancel', clearDates: 'Clear dates',
-    tripCard: 'Your trip card', boarding: 'Boarding pass', passengerCount: 'travellers',
+    tripCard: 'Your trip card', boarding: 'Boarding pass', passengerCount: 'travellers', guestUnit: 'guests', roomUnit: 'rooms', guestUnitOne: 'guest', roomUnitOne: 'room', passengerCountOne: 'traveller',
     pricesInApp: 'Up-to-date prices are in the app', originNote: 'Subject to flights available in the app', minus: 'Decrease', plus: 'Increase',
   },
   common: {
@@ -167,7 +167,7 @@ const ku: Localized<UiCopy>['ku'] = {
     cta: 'حجزەکە لە ئەپەکە تەواو بکە', prepare: 'گەشتەکەت ئامادە بکە', missing: 'ئەم خانانە پڕ بکەرەوە بۆ ئامادەکردنی کارتەکەت',
     saved: 'ئەو گەشتەی پلانت کرد', clear: 'سڕینەوە', edit: 'دەستکاری',
     done: 'تەواو', confirm: 'دڵنیاکردنەوە', cancel: 'هەڵوەشاندنەوە', clearDates: 'بەروارەکان بسڕەوە',
-    tripCard: 'کارتی گەشتەکەت', boarding: 'کارتی سواربوون', passengerCount: 'گەشتیار',
+    tripCard: 'کارتی گەشتەکەت', boarding: 'کارتی سواربوون', passengerCount: 'گەشتیار', guestUnit: 'میوان', roomUnit: 'ژوور',
     pricesInApp: 'نرخە نوێکان لە ناو ئەپەکەدان', originNote: 'بەپێی فڕینە بەردەستەکان لە ئەپەکە', minus: 'کەمکردنەوە', plus: 'زیادکردن',
   },
   common: {

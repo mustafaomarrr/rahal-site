@@ -1,0 +1,21 @@
+// Hotels page: filter demo re-sorts; a city chip opens the planner on hotels with the city (QA aid).
+import { chromium } from 'playwright'
+const b = await chromium.launch()
+const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+const errors = []
+p.on('pageerror', (e) => errors.push(e.message))
+await p.goto('http://localhost:4321/services/hotels', { waitUntil: 'load' })
+await p.waitForTimeout(1200)
+const order = () => p.locator('[data-filter-list] > li').evaluateAll((els) => els.map((e) => `${e.dataset.rating}★/p${e.dataset.price}/d${e.dataset.dist}`).join(' '))
+console.log('rating:', await order())
+await p.locator('[data-sort="price"]').click(); await p.waitForTimeout(500)
+console.log('price :', await order())
+await p.locator('[data-sort="location"]').click(); await p.waitForTimeout(500)
+console.log('loc   :', await order())
+await p.locator('[data-plan-place="dubai"]').first().click(); await p.waitForTimeout(900)
+console.log('city field:', (await p.locator('#planner-full-hcity').innerText()).replace(/\s+/g, ' '), '| focus:', await p.evaluate(() => document.activeElement?.id))
+await p.locator('a[data-plan-service="hotels"]:not([data-plan-place])').first().click(); await p.waitForTimeout(900)
+console.log('unmatched → focus:', await p.evaluate(() => document.activeElement?.id))
+await p.screenshot({ path: 'shots/look/ho-top.png' })
+console.log('errors:', errors)
+await b.close()

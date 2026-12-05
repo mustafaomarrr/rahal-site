@@ -59,6 +59,11 @@ export type PlannerCopy = {
   clearDates: string
   tripCard: string
   passengerCount: string
+  passengerCountOne: string
+  guestUnit: string
+  guestUnitOne: string
+  roomUnit: string
+  roomUnitOne: string
   pricesInApp: string
   originNote: string
   minus: string
@@ -138,7 +143,9 @@ export default function TripPlanner({ locale, page, variant = 'compact', default
       setCard(false)
       setTried(false)
       root.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
-      window.setTimeout(() => root.current?.querySelector<HTMLElement>(`#${uid}-${d.place ? 'dates' : 'dest'}`)?.focus({ preventScroll: true }), reduce ? 0 : 500)
+      // Focus the next useful field for that service: place known → dates, else the place field.
+      const next = { flights: d.place ? 'dates' : 'dest', hotels: d.place ? 'hdates' : 'hcity', esim: d.place ? 'days' : 'country' }[d.service] ?? 'dest'
+      window.setTimeout(() => root.current?.querySelector<HTMLElement>(`#${uid}-${next}`)?.focus({ preventScroll: true }), reduce ? 0 : 500)
     }
     window.addEventListener('rahal:plan', onPlan)
     return () => window.removeEventListener('rahal:plan', onPlan)
@@ -169,7 +176,7 @@ export default function TripPlanner({ locale, page, variant = 'compact', default
         to: d ? { code: d.iata, name: d.name } : undefined,
         lines: [
           { icon: 'calendar', text: dateText(s.flights.depart, s.flights.tripType === 'round' ? s.flights.ret : null) ?? copy.datesPick },
-          { icon: 'person', text: `${fmt(n, locale)} ${copy.passengerCount}` },
+          { icon: 'person', text: `${fmt(n, locale)} ${n === 1 ? copy.passengerCountOne : copy.passengerCount}` },
           { icon: 'plane', text: copy.tripType[s.flights.tripType] },
         ],
       }
@@ -183,7 +190,7 @@ export default function TripPlanner({ locale, page, variant = 'compact', default
         to: c ? { name: c.name } : undefined,
         lines: [
           { icon: 'calendar', text: `${dateText(s.hotels.checkIn, s.hotels.checkOut) ?? copy.datesPick}${nn ? ` · ${fmt(nn, locale)} ${nn === 1 ? copy.night : copy.nights}` : ''}` },
-          { icon: 'person', text: `${fmt(s.hotels.guests.adults + s.hotels.guests.children, locale)} ${copy.guests} · ${fmt(s.hotels.rooms, locale)} ${copy.rooms}` },
+          { icon: 'person', text: `${fmt(s.hotels.guests.adults + s.hotels.guests.children, locale)} ${s.hotels.guests.adults + s.hotels.guests.children === 1 ? copy.guestUnitOne : copy.guestUnit} · ${fmt(s.hotels.rooms, locale)} ${s.hotels.rooms === 1 ? copy.roomUnitOne : copy.roomUnit}` },
         ],
       }
     }
@@ -273,7 +280,7 @@ export default function TripPlanner({ locale, page, variant = 'compact', default
               <Field id={`${uid}-dest`} label={copy.to} value={dest ? `${dest.name} · ${dest.country}` : null} placeholder={copy.searchPlaceholder} icon="landing" invalid={invalid('destination')} onClick={() => setSheet('dest')} missingText={copy.missing} />
               <div className={full ? 'grid gap-3 md:grid-cols-2' : 'grid gap-3'}>
                 <Field id={`${uid}-dates`} label={f.tripType === 'round' ? `${copy.depart} – ${copy.ret}` : copy.depart} value={dateText(f.depart, f.tripType === 'round' ? f.ret : null)} placeholder={copy.datesPick} icon="calendar" invalid={invalid('depart') || invalid('ret')} onClick={() => setSheet('dates')} missingText={copy.missing} />
-                <Field id={`${uid}-pax`} label={copy.passengers} value={`${fmt(paxTotal, locale)} ${copy.passengerCount}`} placeholder="" icon="person" onClick={() => setSheet('pax')} missingText={copy.missing} />
+                <Field id={`${uid}-pax`} label={copy.passengers} value={`${fmt(paxTotal, locale)} ${paxTotal === 1 ? copy.passengerCountOne : copy.passengerCount}`} placeholder="" icon="person" onClick={() => setSheet('pax')} missingText={copy.missing} />
               </div>
             </>
           )}
@@ -283,7 +290,7 @@ export default function TripPlanner({ locale, page, variant = 'compact', default
               <Field id={`${uid}-hcity`} label={copy.city} value={city ? `${city.name} · ${city.country}` : null} placeholder={copy.searchPlaceholder} icon="place" invalid={invalid('city')} onClick={() => setSheet('hotelCity')} missingText={copy.missing} />
               <div className={full ? 'grid gap-3 md:grid-cols-2' : 'grid gap-3'}>
                 <Field id={`${uid}-hdates`} label={`${copy.checkIn} – ${copy.checkOut}`} value={h.checkIn ? `${dateText(h.checkIn, h.checkOut)}${nights ? ` · ${fmt(nights, locale)} ${nights === 1 ? copy.night : copy.nights}` : ''}` : null} placeholder={copy.datesPick} icon="calendar" invalid={invalid('checkIn') || invalid('checkOut')} onClick={() => setSheet('hotelDates')} missingText={copy.missing} />
-                <Field id={`${uid}-guests`} label={copy.guests} value={`${fmt(h.guests.adults + h.guests.children, locale)} ${copy.guests} · ${fmt(h.rooms, locale)} ${copy.rooms}`} placeholder="" icon="person" onClick={() => setSheet('guests')} missingText={copy.missing} />
+                <Field id={`${uid}-guests`} label={copy.guests} value={`${fmt(h.guests.adults + h.guests.children, locale)} ${h.guests.adults + h.guests.children === 1 ? copy.guestUnitOne : copy.guestUnit} · ${fmt(h.rooms, locale)} ${h.rooms === 1 ? copy.roomUnitOne : copy.roomUnit}`} placeholder="" icon="person" onClick={() => setSheet('guests')} missingText={copy.missing} />
               </div>
             </>
           )}
