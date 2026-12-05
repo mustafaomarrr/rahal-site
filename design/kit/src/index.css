@@ -1,0 +1,239 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Rahal brand mapped onto shadcn/ui (style radix-maia, rtl: true).
+ * Only tokens change here; components are never restyled one by one.
+ * Brand rules: forest #003E2B, volt #00FF99 (fill only), mint #E5FFE4, white,
+ * flat colour only (no gradients, glow, shadows), Graphik Arabic.
+ * "dark" in shadcn terms is Rahal's forest surface: put class="dark" on a forest section
+ * and every component inside switches to the forest tokens (volt becomes the primary fill).
+ */
+
+/* dark: variants apply inside a forest section, but not inside a light card placed on it. */
+@custom-variant dark (&:is(.dark *):not(.dark .light, .dark .light *));
+
+/* Brand and neutral values (forest-tinted neutrals, no alpha so contrast is predictable). */
+:root {
+  --rahal-forest: #003e2b;
+  --rahal-forest-900: #002519;
+  --rahal-forest-800: #0a4b37;
+  --rahal-volt: #00ff99;
+  --rahal-mint: #e5ffe4;
+  --rahal-white: #ffffff;
+  --rahal-ink-2: #477466;        /* forest 72%: secondary text, 5.3:1 on white */
+  --rahal-line: #dbe4e1;         /* forest 14%: dividers */
+  --rahal-field: #c7d5d0;        /* forest 22%: field borders; fields read as a light fill (input at 30%), the system's intent */
+  --rahal-surface: #f3f7f5;      /* forest 4%: quiet section and panel fill */
+  --rahal-on-forest-2: #b7d8bf;  /* secondary text on forest, 8:1 */
+  --rahal-line-on-forest: #296149;
+  --rahal-field-on-forest: #6f9d8b;
+
+  /* Type: the approved Rahal scale (phone first; desktop values below). */
+  --fs-micro: 12px;  --lh-micro: 20px;
+  --fs-small: 14px;  --lh-small: 24px;
+  --fs-body: 16px;   --lh-body: 28px;
+  --fs-lead: 18px;   --lh-lead: 31px;
+  --fs-h3: 19px;     --lh-h3: 30px;
+  --fs-h2: 26px;     --lh-h2: 38px;
+  --fs-h1: 34px;     --lh-h1: 46px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --fs-micro: 13px;  --lh-micro: 20px;
+    --fs-small: 15px;  --lh-small: 26px;
+    --fs-body: 17px;   --lh-body: 30px;
+    --fs-lead: 21px;   --lh-lead: 34px;
+    --fs-h3: 21px;     --lh-h3: 32px;
+    --fs-h2: 36px;     --lh-h2: 50px;
+    --fs-h1: 56px;     --lh-h1: 74px;
+  }
+}
+
+@theme inline {
+  --font-sans: "Graphik Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* Every Tailwind text size lands on the Rahal scale, so blocks inherit it. */
+  --text-xs: var(--fs-micro);   --text-xs--line-height: var(--lh-micro);
+  --text-sm: var(--fs-small);   --text-sm--line-height: var(--lh-small);
+  --text-base: var(--fs-body);  --text-base--line-height: var(--lh-body);
+  --text-lg: var(--fs-lead);    --text-lg--line-height: var(--lh-lead);
+  --text-xl: var(--fs-h3);      --text-xl--line-height: var(--lh-h3);
+  --text-2xl: var(--fs-h2);     --text-2xl--line-height: var(--lh-h2);
+  --text-3xl: var(--fs-h2);     --text-3xl--line-height: var(--lh-h2);
+  --text-4xl: var(--fs-h1);     --text-4xl--line-height: var(--lh-h1);
+  --text-5xl: var(--fs-h1);     --text-5xl--line-height: var(--lh-h1);
+  --text-6xl: var(--fs-h1);     --text-6xl--line-height: var(--lh-h1);
+  --text-7xl: var(--fs-h1);     --text-7xl--line-height: var(--lh-h1);
+
+  /* Arabic is cursive: no letter-spacing, and taller lines than Latin defaults. */
+  --tracking-tighter: 0;
+  --tracking-tight: 0;
+  --tracking-normal: 0;
+  --tracking-wide: 0;
+  --tracking-wider: 0;
+  --tracking-widest: 0;
+  --leading-none: 1.3;
+  --leading-tight: 1.35;
+  --leading-snug: 1.45;
+  --leading-normal: 1.65;
+  --leading-relaxed: 1.75;
+  --leading-loose: 1.9;
+
+  /* Flat colour only: the whole shadow scale is empty. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+  --inset-shadow-2xs: 0 0 #0000;
+  --inset-shadow-xs: 0 0 #0000;
+  --inset-shadow-sm: 0 0 #0000;
+  --drop-shadow-xs: 0 0 #0000;
+  --drop-shadow-sm: 0 0 #0000;
+  --drop-shadow-md: 0 0 #0000;
+  --drop-shadow-lg: 0 0 #0000;
+  --drop-shadow-xl: 0 0 #0000;
+  --drop-shadow-2xl: 0 0 #0000;
+
+  /* Motion: the site's tokens (src/lib/motion.ts). */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Overlays (dialog, drawer, sheet) use bg-black/80 and a blur: black becomes forest, the blur goes. */
+  --color-black: var(--rahal-forest);
+  --blur-xs: 0px;
+  --blur-sm: 0px;
+  --blur-md: 0px;
+
+  /* Brand colours as utilities, for the few places a role token doesn't fit. */
+  --color-forest: var(--rahal-forest);
+  --color-volt: var(--rahal-volt);
+  --color-mint: var(--rahal-mint);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* The page grid: 20px margins on phones, 40px inside a centred 1280px container on desktop (DF-31). */
+@utility container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (min-width: 1024px) {
+    padding-inline: 40px;
+  }
+}
+
+/* Light (white) surface: the default. ".light" brings it back inside a forest section. */
+:root,
+.light {
+  --background: var(--rahal-white);
+  --foreground: var(--rahal-forest);
+  --card: var(--rahal-white);
+  --card-foreground: var(--rahal-forest);
+  --popover: var(--rahal-white);
+  --popover-foreground: var(--rahal-forest);
+  --primary: var(--rahal-forest);
+  --primary-foreground: var(--rahal-white);
+  --secondary: var(--rahal-mint);
+  --secondary-foreground: var(--rahal-forest);
+  --muted: var(--rahal-surface);
+  --muted-foreground: var(--rahal-ink-2);
+  --accent: var(--rahal-mint);
+  --accent-foreground: var(--rahal-forest);
+  --destructive: #b42318;
+  --border: var(--rahal-line);
+  --input: var(--rahal-field);
+  --ring: var(--rahal-forest);
+  --radius: 0.75rem;
+}
+
+/* Forest surface (shadcn "dark"): volt is the primary fill, the only place volt appears. */
+.dark {
+  --background: var(--rahal-forest);
+  --foreground: var(--rahal-white);
+  --card: var(--rahal-forest-800);
+  --card-foreground: var(--rahal-white);
+  --popover: var(--rahal-forest-900);
+  --popover-foreground: var(--rahal-white);
+  --primary: var(--rahal-volt);
+  --primary-foreground: var(--rahal-forest);
+  --secondary: var(--rahal-forest-800);
+  --secondary-foreground: var(--rahal-white);
+  --muted: var(--rahal-forest-800);
+  --muted-foreground: var(--rahal-on-forest-2);
+  --accent: var(--rahal-forest-800);
+  --accent-foreground: var(--rahal-white);
+  --destructive: #ff8a7a;
+  --border: var(--rahal-line-on-forest);
+  --input: var(--rahal-field-on-forest);
+  --ring: var(--rahal-volt);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  .dark {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  p, li, dd {
+    text-wrap: pretty;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  /* Latin runs inside Arabic (codes, airport letters, SuperQi) keep their own direction. */
+  bdi, [dir="ltr"] {
+    unicode-bidi: isolate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

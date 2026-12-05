@@ -1,0 +1,326 @@
+import * as React from "react"
+import type { DateRange } from "react-day-picker"
+import { ArrowRight, BedDouble, CalendarDays, Info, MapPin, Minus, PlaneLanding, PlaneTakeoff, Plus, Smartphone, Users } from "lucide-react"
+import { cn } from "cn"
+import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
+import { Calendar } from "@/components/ui/calendar"
+import { Card } from "@/components/ui/card"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { planner as t, site } from "@/content/site"
+import { dateRange, IRAQI_AIRPORTS, PLACES, score, shortDate, toISO, type Place } from "@/lib/engine"
+import { DESKTOP, useMediaQuery } from "@/lib/use-media"
+import { Bidi, plain } from "./bidi"
+import { HandoffButton } from "./handoff"
+
+/**
+ * The planner (hero search). Structure: Booking.com's search card (service tabs, one field per row, one full-width
+ * button) on phones, KAYAK/Expedia's single bar on desktop. Every part is a system component; pickers follow
+ * shadcn's responsive pattern (Popover on desktop, Drawer on phones). The site only prefills nothing: the button
+ * hands off to the app and the sheet carries the picks as text (Q3).
+ */
+type Service = "flights" | "hotels" | "esim"
+
+const iraqMonth = new Intl.DateTimeFormat("ar-IQ-u-nu-latn-ca-gregory", { month: "long", year: "numeric" })
+const iraqWeekday = new Intl.DateTimeFormat("ar-IQ-u-nu-latn-ca-gregory", { weekday: "narrow" })
+
+function arabicCount(n: number, forms: readonly string[]) {
+  // forms: [one, two, few (3–10), many (11+)]
+  if (n === 1) return forms[0]
+  if (n === 2) return forms[1]
+  return `${n} ${n <= 10 ? forms[2] : forms[3]}`
+}
+
+/** A field that opens a picker: Popover on desktop, Drawer on phones (shadcn responsive pattern). */
+function PickerField({
+  icon: Icon,
+  label,
+  value,
+  placeholder,
+  title,
+  children,
+  open,
+  onOpenChange,
+  className,
+}: {
+  icon: typeof MapPin
+  label: string
+  value?: string
+  placeholder?: string
+  title: string
+  children: React.ReactNode
+  open: boolean
+  onOpenChange: (v: boolean) => void
+  className?: string
+}) {
+  const desktop = useMediaQuery(DESKTOP)
+  const trigger = (
+    <Button
+      variant="outline"
+      className={cn("h-auto min-h-16 w-full justify-start gap-3 rounded-3xl px-4 py-2 text-start font-normal", className)}
+      aria-label={`${plain(label)}: ${plain(value ?? placeholder ?? "")}`}
+    >
+      <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+      <span className="flex min-w-0 flex-col">
+        <span className="text-xs text-muted-foreground">
+          <Bidi text={label} />
+        </span>
+        <span className={cn("truncate text-base", !value && "text-muted-foreground")}>
+          <Bidi text={value ?? placeholder ?? ""} />
+        </span>
+      </span>
+    </Button>
+  )
+  if (desktop) {
+    return (
+      <Popover open={open} onOpenChange={onOpenChange}>
+        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+        <PopoverContent align="start" className="w-auto min-w-80 p-2">
+          {children}
+        </PopoverContent>
+      </Popover>
+    )
+  }
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange} autoFocus>
+      <DrawerTrigger asChild>{trigger}</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader className="text-start">
+          <DrawerTitle className="text-xl font-semibold">
+            <Bidi text={title} />
+          </DrawerTitle>
+        </DrawerHeader>
+        <div className="overflow-y-auto px-4 pb-4">{children}</div>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+
+function PlaceList({ onPick, countriesOnly = false }: { onPick: (p: Place) => void; countriesOnly?: boolean }) {
+  const [query, setQuery] = React.useState("")
+  const country = (p: Place) => new Intl.DisplayNames(["ar"], { type: "region" }).of(p.cc) ?? p.cc
+  const pool = countriesOnly ? PLACES.filter((p, i, all) => all.findIndex((q) => q.cc === p.cc) === i) : PLACES
+  const label = (p: Place) => (countriesOnly ? country(p) : p.name.ar)
+  const results = query
+    ? pool
+        .map((p) => ({ p, s: score(query, [p.name.ar, p.name.en, p.iata, country(p)]) }))
+        .filter((r) => r.s > 0)
+        .sort((a, b) => b.s - a.s)
+        .slice(0, 8)
+        .map((r) => r.p)
+    : pool.filter((p) => p.popular).slice(0, 8)
+  return (
+    <Command shouldFilter={false} className="bg-transparent">
+      <CommandInput value={query} onValueChange={setQuery} placeholder={t.to.placeholder} />
+      <CommandList className="max-h-80">
+        <CommandEmpty>{t.to.empty}</CommandEmpty>
+        <CommandGroup heading={query ? undefined : t.to.popular}>
+          {results.map((p) => (
+            <CommandItem key={p.id} value={p.id} onSelect={() => onPick(p)} className="min-h-12">
+              <MapPin className="text-muted-foreground" aria-hidden />
+              <span className="flex-1">{label(p)}</span>
+              {!countriesOnly && (
+                <span className="text-xs text-muted-foreground" dir="ltr">
+                  {p.iata}
+                </span>
+              )}
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  )
+}
+
+function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
+  return (
+    <div className="flex items-center justify-between gap-6 p-2">
+      <span className="text-base">{label}</span>
+      <ButtonGroup>
+        <Button variant="outline" size="icon" aria-label={t.minus} disabled={value <= min} onClick={() => onChange(value - 1)}>
+          <Minus />
+        </Button>
+        <span className="flex min-w-12 items-center justify-center border-y text-base" aria-live="polite">
+          {value}
+        </span>
+        <Button variant="outline" size="icon" aria-label={t.plus} disabled={value >= max} onClick={() => onChange(value + 1)}>
+          <Plus />
+        </Button>
+      </ButtonGroup>
+    </div>
+  )
+}
+
+function DatePicker({ round, range, onRange, date, onDate }: { round: boolean; range?: DateRange; onRange: (r?: DateRange) => void; date?: Date; onDate: (d?: Date) => void }) {
+  const desktop = useMediaQuery(DESKTOP)
+  const common = {
+    dir: "rtl" as const,
+    weekStartsOn: 6 as const,
+    numberOfMonths: desktop ? 2 : 1,
+    disabled: { before: new Date() },
+    formatters: { formatCaption: (d: Date) => iraqMonth.format(d), formatWeekdayName: (d: Date) => iraqWeekday.format(d) },
+    className: "mx-auto",
+  }
+  return round ? <Calendar mode="range" selected={range} onSelect={onRange} {...common} /> : <Calendar mode="single" selected={date} onSelect={onDate} {...common} />
+}
+
+export function Planner({ page, defaultService = "flights", services = ["flights", "hotels", "esim"] }: { page: string; defaultService?: Service; services?: Service[] }) {
+  const [service, setService] = React.useState<Service>(defaultService)
+  const [round, setRound] = React.useState(true)
+  const [origin, setOrigin] = React.useState<string>("BGW")
+  const [dest, setDest] = React.useState<Place | null>(null)
+  const [range, setRange] = React.useState<DateRange | undefined>()
+  const [date, setDate] = React.useState<Date | undefined>()
+  const [pax, setPax] = React.useState(1)
+  const [guests, setGuests] = React.useState(2)
+  const [days, setDays] = React.useState(7)
+  const [openField, setOpenField] = React.useState<string | null>(null)
+  const field = (id: string) => ({ open: openField === id, onOpenChange: (v: boolean) => setOpenField(v ? id : null) })
+
+  const airport = IRAQI_AIRPORTS.find((a) => a.id === origin) ?? IRAQI_AIRPORTS[0]
+  const iso = (d?: Date) => (d ? toISO(d) : "")
+  const datesValue = round
+    ? range?.from && range?.to
+      ? dateRange(iso(range.from), iso(range.to), "ar")
+      : undefined
+    : date
+      ? shortDate(iso(date), "ar")
+      : undefined
+  const paxValue = pax === 1 ? t.pax.one : `${pax} ${t.pax.many}`
+  const guestsValue = `${arabicCount(guests, t.guests.forms)}، ${t.guests.room}`
+  const daysValue = arabicCount(days, t.days.unit)
+  const countryName = (p: Place) => new Intl.DisplayNames(["ar"], { type: "region" }).of(p.cc) ?? p.cc
+
+  const summary = () => {
+    const parts: string[] = []
+    if (service === "flights") {
+      parts.push(round ? t.trip.round : t.trip.oneway, `${airport.name.ar} ${airport.iata}`)
+      if (dest) parts.push(`${dest.name.ar} ${dest.iata}`)
+      if (datesValue) parts.push(datesValue)
+      parts.push(paxValue)
+    } else if (service === "hotels") {
+      if (dest) parts.push(dest.name.ar)
+      if (datesValue) parts.push(datesValue)
+      parts.push(guestsValue)
+    } else {
+      if (dest) parts.push(countryName(dest))
+      parts.push(daysValue)
+    }
+    return parts.join(" · ")
+  }
+
+  const datesField = (
+    <PickerField icon={CalendarDays} label={t.dates.label} value={datesValue} placeholder={t.dates.placeholder} title={t.dates.label} {...field("dates")}>
+      <DatePicker round={round || service === "hotels"} range={range} onRange={setRange} date={date} onDate={setDate} />
+      <Button className="mt-2 w-full" onClick={() => setOpenField(null)}>
+        {t.dates.done}
+      </Button>
+    </PickerField>
+  )
+
+  return (
+    <Card className="light gap-4 p-4 ring-0 lg:p-6" aria-label={t.label} role="region">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-2">
+      <Tabs value={service} onValueChange={(v) => setService(v as Service)} className="gap-4 lg:min-w-0 lg:flex-1">
+        {services.length > 1 && (
+          <TabsList className="w-full lg:w-fit">
+            {t.tabs
+              .filter((tab) => services.includes(tab.id as Service))
+              .map((tab) => (
+                <TabsTrigger key={tab.id} value={tab.id} className="text-base">
+                  {tab.id === "flights" ? <PlaneTakeoff /> : tab.id === "hotels" ? <BedDouble /> : <Smartphone />}
+                  <Bidi text={tab.label} />
+                </TabsTrigger>
+              ))}
+          </TabsList>
+        )}
+
+        <TabsContent value="flights" className="flex flex-col gap-3">
+          <ToggleGroup type="single" variant="outline" value={round ? "round" : "oneway"} onValueChange={(v) => v && setRound(v === "round")} aria-label={t.trip.label} className="self-start">
+            <ToggleGroupItem value="round">{t.trip.round}</ToggleGroupItem>
+            <ToggleGroupItem value="oneway">{t.trip.oneway}</ToggleGroupItem>
+          </ToggleGroup>
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-[1fr_1fr_1.1fr_0.9fr]">
+            <PickerField icon={PlaneTakeoff} label={t.from.label} value={`${airport.name.ar} {${airport.iata}}`} title={t.from.pick} className="col-span-2 lg:col-span-1" {...field("from")}>
+              <Command className="bg-transparent">
+                <CommandList>
+                  <CommandGroup>
+                    {IRAQI_AIRPORTS.map((a) => (
+                      <CommandItem key={a.id} value={a.id} onSelect={() => (setOrigin(a.id), setOpenField(null))} className="min-h-12" data-checked={a.id === origin || undefined}>
+                        <PlaneTakeoff className="text-muted-foreground" aria-hidden />
+                        <span className="flex-1">{a.name.ar}</span>
+                        <span className="text-xs text-muted-foreground" dir="ltr">
+                          {a.iata}
+                        </span>
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PickerField>
+            <PickerField icon={PlaneLanding} label={t.to.label} value={dest ? `${dest.name.ar} {${dest.iata}}` : undefined} placeholder={t.to.placeholder} title={t.to.label} className="col-span-2 lg:col-span-1" {...field("to")}>
+              <PlaceList onPick={(p) => (setDest(p), setOpenField(null))} />
+            </PickerField>
+            {datesField}
+            <PickerField icon={Users} label={t.pax.label} value={paxValue} title={t.pax.label} {...field("pax")}>
+              <Stepper label={t.pax.adults} value={pax} min={1} max={9} onChange={setPax} />
+              <Button className="mt-2 w-full" onClick={() => setOpenField(null)}>
+                {t.dates.done}
+              </Button>
+            </PickerField>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="hotels" className="grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1.1fr_0.9fr]">
+          <PickerField icon={MapPin} label={t.city.label} value={dest?.name.ar} placeholder={t.to.placeholder} title={t.city.label} className="col-span-2 lg:col-span-1" {...field("city")}>
+            <PlaceList onPick={(p) => (setDest(p), setOpenField(null))} />
+          </PickerField>
+          {datesField}
+          <PickerField icon={Users} label={t.guests.label} value={guestsValue} title={t.guests.label} {...field("guests")}>
+            <Stepper label={t.guests.label} value={guests} min={1} max={9} onChange={setGuests} />
+            <Button className="mt-2 w-full" onClick={() => setOpenField(null)}>
+              {t.dates.done}
+            </Button>
+          </PickerField>
+        </TabsContent>
+
+        <TabsContent value="esim">
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1fr]">
+            <PickerField icon={MapPin} label={t.country.label} value={dest ? countryName(dest) : undefined} placeholder={t.to.placeholder} title={t.country.label} className="col-span-2 lg:col-span-1" {...field("country")}>
+              <PlaceList countriesOnly onPick={(p) => (setDest(p), setOpenField(null))} />
+            </PickerField>
+            <PickerField icon={CalendarDays} label={t.days.label} value={daysValue} title={t.days.label} className="col-span-2 lg:col-span-1" {...field("days")}>
+              <Stepper label={t.days.label} value={days} min={1} max={30} onChange={setDays} />
+              <Button className="mt-2 w-full" onClick={() => setOpenField(null)}>
+                {t.dates.done}
+              </Button>
+            </PickerField>
+          </div>
+        </TabsContent>
+      </Tabs>
+        <HandoffButton primary page={page} placement="planner" trip={summary} size="lg" className="w-full lg:h-16 lg:w-64">
+          {t.cta[service]}
+          <ArrowRight className="rtl:-scale-x-100" />
+        </HandoffButton>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-6">
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <Info className="size-4" aria-hidden />
+          {site.priceNote}
+        </p>
+        {service === "esim" && (
+          <Button variant="link" className="px-0" asChild>
+            <a href="esim.html#check">
+              <Bidi text={t.esimCheck} />
+            </a>
+          </Button>
+        )}
+      </div>
+    </Card>
+  )
+}

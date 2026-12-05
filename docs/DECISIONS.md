@@ -848,3 +848,73 @@ The four critiques found some problems in shared parts, not in one page. I fixed
   - **The Offers page** keeps the combined action, because it has no planner.
 - **The boards link to each other.** The header, logo, footer (the «خدماتنا» heading leads to the hub), breadcrumbs, "see all" links, home's service rows, the planner's details link (it follows the tab) and «ما عندك SuperQi؟» → App all open the matching board. Only links still pointing nowhere were changed, and the current page is marked in the menu.
 - **One photo name per guide:** the hotels board used `guide-uk` while the guide index used `guide-united-kingdom` (the guide data's slug). Both now use the slug, so one photo fills both.
+
+## Assemble reset (2026-12-05) · brief: [RAHAL-ASSEMBLE-PROMPT.md](RAHAL-ASSEMBLE-PROMPT.md)
+Mustafa's verdict on the ten A boards: too much going on, and many parts still look AI-made. New rule: stop inventing UI and **assemble** the site from a component system, free blocks and one big-company reference per page. Decisions are `AS-xx`. The engine (content import, i18n, data, planner logic, hand-off links, departures API, SEO, tests) stays as it is.
+
+### AS-01 · Freeze
+`99aff60` freezes the A boards (as committed in `eb567ba`) and adds the brief.
+
+### AS-02 · Component system: shadcn/ui
+Evaluated against what the site needs:
+
+| Need | shadcn/ui | Untitled UI React |
+|---|---|---|
+| RTL | Official: `rtl: true` in `components.json`, the CLI writes logical classes and flips icons; `DirectionProvider`; documented Vite/Next/Start setups | v8 base components use logical properties; a `migrate` CLI; RTL-aware icons |
+| Astro + React islands | Official `--template astro`; plain React components | React (React Aria); no Astro guide |
+| Tailwind v4 | Yes | Yes |
+| Accessibility | Radix (or Base UI / React Aria) primitives | React Aria |
+| "Big company" look | Neutral, takes brand tokens through a small token set | More finished out of the box, but the look leans on shadows and a 25–950 colour scale per role |
+| Free section blocks | Large free ecosystem (shadcnblocks, the registry directory) | One free variant per marketing category; the rest is PRO |
+| Icons | Lucide (already the board icons, DF-11) | Untitled UI icons |
+| Tooling | CLI 4.24, registries, MCP server | CLI |
+
+**Picked: shadcn/ui**, base **Radix** (most free blocks assume Radix's `asChild`), style **Maia** ("soft and rounded, generous spacing", the closest to big consumer apps on phones), **RTL on**, icons **Lucide**. Untitled UI's flat brand fit is weaker: its look depends on shadows we can't use, and its free marketing sections are too few to assemble ten pages from.
+
+### AS-03 · Where the boards are built: `design/kit/`
+- `design/kit/` is a standalone Vite + React 19 + TypeScript + Tailwind v4 app created with `npx shadcn init -t vite -b radix -p maia --rtl`, with its own `package.json` and `node_modules`. **Nothing in `src/` or the site's `package.json` changed** ("no site code until he approves").
+- Vite, not Astro, for the boards: every board is interactive at once and builds in a second. The components are plain React, so they move into the Astro site unchanged as islands (shadcn has an Astro template); each island then needs its own `DirectionProvider`.
+- **The engine is reused, not copied:** the kit imports `src/lib/handoff.ts` (deep links, store links), `src/data/places.ts` (Iraqi airports, destinations), `src/lib/search.ts` (Arabic folding) and `src/lib/dates.ts` through an `@engine` alias, and the live wordmark from `src/components/ui/Logo.tsx`.
+- Build: `cd design/kit && npx vite build` → `design/boards/assemble/` (served by `node scripts/serve-design.mjs`). Dev: `npx vite` on port 4410.
+- The scaffold's own `git init` was removed, so the kit is part of this repository.
+- New dependencies (kit only): `radix-ui`, `class-variance-authority`, `cn`, `tw-animate-css`, `lucide-react`, `cmdk`, `vaul`, `sonner`, `react-day-picker`, `date-fns`, `embla-carousel-react`, `next-themes` (sonner's theme hook). The scaffold's Hugeicons and Figtree were removed.
+
+### AS-04 · The brand goes in through tokens only (`design/kit/src/index.css`)
+- **Colours:** `--primary` forest, `--secondary`/`--accent` mint, `--muted` a 4% forest tint, `--muted-foreground` forest 72% (5.3:1), `--border` forest 14%, `--input` forest 22%, `--ring` forest.
+- **Forest surfaces use shadcn's `dark` scope.** Put `class="dark"` on a section and every component in it switches: background forest, text white, and `--primary` becomes **volt**. That is the only way volt appears: as the fill of the main button on forest (DF-10). A white card on a forest band uses `class="light"`, and the `dark:` variant is scoped so it doesn't leak into that card.
+- **Type:** every Tailwind size (`text-xs` … `text-7xl`) lands on the approved Rahal scale (phone 12/14/16/18/19/26/34, desktop 13/15/17/21/21/36/56, with their line heights), so any block's heading classes inherit the brand scale. Letter-spacing tokens are 0 (Arabic is cursive) and the leading tokens are taller.
+- **Flat:** the whole shadow, inset-shadow, drop-shadow and blur scales are empty, and `black` (used by the overlays at 80%) is forest. No component was restyled one by one.
+- **Radius** 12px base (cards ≈ 22px, buttons and fields pill-shaped, as Maia draws them). **Font** Graphik Arabic by name. **Grid** `container` = 20px margins on phones, 40px inside a 1280px container on desktop (DF-31).
+
+### AS-05 · One touch-size pass on the system (48px rule)
+Maia ships 36px controls. The size maps were changed once, in the components themselves (`design/kit/scripts/touch-sizes.mjs` lists every edit): buttons default 48px (sm 40, lg 56, icon 48), inputs, selects, input groups, command input and toggles 48px, the tab list 56px (so each tab is 49px), navigation-menu triggers 48px, calendar cells 44px, breadcrumb links 48px high. Button text moves from 14 to 16px (`--fs-ui`, DF-35). No call site sets its own size.
+
+### AS-06 · Blocks: shadcnblocks (free)
+- **Tailark:** its registry answers 401 for every block without an account, so it's out.
+- **ui.shadcn.com/blocks:** these are app blocks (dashboards, sidebars, login), not marketing sections.
+- **shadcnblocks free blocks** are installed with the shadcn CLI. Their terms allow fetching free blocks, installing and modifying them in an end product (also commercial) and keeping them in the repository; they may not be republished as a kit.
+- Installed: navbar1, hero1, hero7, feature72, feature3, process1, logos8, cta10, faq3, footer7, contact7, gallery6, blog7, download1, resource1, list2. The untouched originals are parked in `design/kit/src/blocks/` (not built); the adapted versions live in `design/kit/src/components/site/`, and each one names its source. Which section came from which block: [design/SOURCES.md](design/SOURCES.md).
+- Nothing was taken from a block's text, brand or images.
+
+### AS-07 · One Mobbin reference per page
+See [design/SOURCES.md](design/SOURCES.md) for links, local copies and what each page follows. Gaps on Mobbin:
+- **Booking.com** has no web screens on Mobbin, only the iOS app, which is the closest to our phone-first home anyway.
+- **Skyscanner** isn't on Mobbin, so flights follow KAYAK.
+- **Holafly** isn't on Mobbin; eSIM follows the team's own reference (`esim.holafly.com/ar/what-is-esim/`), captured locally in Round 2.
+- **Airbnb's help centre** isn't on Mobbin (only gift-card and referral FAQs), so Help follows Klarna's customer service page.
+
+### AS-08 · Real assets for this round
+- **Brand photos:** `assets/brand/` still doesn't exist (Q48). Every brand photo is a plain labelled placeholder that names the file it waits for, and fills itself once the file exists (`PhotoSlot`).
+- **Destination photos:** brief §5 now allows the imported Rahal guide images, so guide cards and the guide hero use `src/assets/live/guides/<slug>-photo.webp`. These are social cards: the crop starts at the top so the baked "rahal.net" mark and the volt bar stay out of frame, and five images (azerbaijan, indonesia, maldives, mexico, russia) are cropped a little tighter because a letter of the baked title reaches the right edge. This replaces DF-22's "assets/brand only" for destinations, as the new brief says.
+- **App screens:** `assets/app-screens/` doesn't exist (Q34). The four live screenshots all show the AHLAN31 "25%" banner that contradicts the 31,000 IQD offer, so only two crops without the banner are used (flight search, hotel search form). Every other screen is a labelled placeholder.
+- **Icons:** Lucide only.
+
+### AS-09 · The planner, assembled
+- Built from system parts: Tabs (service), ToggleGroup (trip type), outline-button fields that open a Popover on desktop or a Drawer on phones (shadcn's responsive pattern), Command (search), Calendar (Iraqi month names, Saturday-first weeks, Western digits), a ButtonGroup stepper, and the main button.
+- **Structure:** Booking.com's search card on phones (one field per row, one full-width button), KAYAK's single bar on desktop (fields and the button on one line).
+- **What changed from A:** the five Iraqi airport chips become a «من وين» field that opens the list of the same five airports (Booking's "Where from?"); the details link under the button is gone (the services section links to each service page); the price note stays.
+
+### AS-10 · One hand-off style, one hand-off at a time
+- The hand-off is shadcn's responsive dialog: a **Drawer** on phones (button opens Rahal in SuperQi, «ما عندك SuperQi؟» → App) and a **Dialog** with the real QR code on desktop. It carries the planner's picks («بالتطبيق اختار نفس الرحلة») or an offer code, exactly as DF-33 and DF-36.
+- Focus moves into it (vaul needs `autoFocus`; it's on), Esc and the backdrop close it, and focus returns to the button.
+- The sticky phone bar and the desktop header button still hide while any main button (`data-cta`) is on screen (DF-30), now as a React hook.
