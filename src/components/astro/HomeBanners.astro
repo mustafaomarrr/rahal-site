@@ -1,0 +1,125 @@
+---
+/**
+ * Homepage promo banners (slot 01): like Rahal's weekly app banners, each opens its deal in Rahal inside SuperQi.
+ * Live offers that have copy in this language, then eSIM and installments. Swipe row with a position indicator,
+ * no autoplay. Flat brand only. This is the drop-in slot for the dedicated banner design.
+ */
+import Photo from './Photo.astro'
+import { Icon } from '../ui/Icon'
+import { EsimMark } from '../ui/EsimMark'
+import { PayCard } from '../illustrations'
+import { pick, tr, hasLocale, type Locale } from '../../lib/i18n'
+import { superQiLink } from '../../lib/handoff'
+import { home } from '../../i18n/pages/home'
+import { homeV3 } from '../../i18n/pages/home-v3'
+import guides from '../../data/guides.json'
+import offers from '../../data/offers.json'
+
+interface Props { locale: Locale; page: string }
+const { locale, page } = Astro.props
+const old = pick(home, locale, 'home')
+const t = pick(homeV3, locale, 'home-v3')
+const go = (placement: string, detail?: string) => superQiLink({ page, placement, locale, detail })
+const guide = (slug: string) => guides.find((g) => g.slug === slug)
+
+/* 01 · Banners: live offers that have copy in this language, then eSIM and installments. */
+type Banner =
+  | { kind: 'offer'; id: string; title: string; note: string; code: string | null; photo: string | null; tone: 'forest' | 'mint' }
+  | { kind: 'esim' | 'pay'; id: string; tone: 'forest' | 'mint' }
+const liveOffers = offers.filter((o) => o.status === 'active' && hasLocale(o.title, locale))
+const offerPhotos = ['lebanon', 'maldives', 'spain']
+const banners: Banner[] = [
+  ...liveOffers.map((o, i): Banner => ({
+    kind: 'offer',
+    id: o.slug,
+    title: tr(o.title, locale),
+    note: o.slug === 'rahal-welcome-promo-code' ? t.banners.welcomeNote : '',
+    code: o.codes[0] ?? null,
+    photo: guide(offerPhotos[i % offerPhotos.length])?.photo ?? null,
+    tone: 'forest',
+  })),
+  { kind: 'esim', id: 'esim', tone: 'mint' },
+  { kind: 'pay', id: 'installments', tone: 'forest' },
+]
+
+---
+
+    <div class="mt-5 lg:mt-7" data-carousel>
+      <ul data-track class="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 lg:gap-4 lg:px-10" aria-label={t.banners.label}>
+        {banners.map((b, i) => (
+          <li class="banner w-[88%] shrink-0 snap-start sm:w-[70%] lg:w-[62%]" aria-roledescription={t.banners.slide} aria-label={`${i + 1} / ${banners.length}`}>
+            <article class:list={['grid h-full grid-cols-[1fr_38%] items-stretch gap-3 overflow-hidden rounded-block p-5 sm:gap-6 sm:p-7 lg:grid-cols-[1fr_42%] lg:p-10', `surface-${b.tone}`]}>
+              <div class="flex min-w-0 flex-col justify-between gap-5">
+                {b.kind === 'offer' && (
+                  <div>
+                    <h2 class="text-h2 font-bold sm:text-h1 lg:text-display"><bdi>{b.title}</bdi></h2>
+                    {b.note && <p class="mt-2 text-small text-soft sm:text-body">{b.note}</p>}
+                    {b.code && (
+                      <p class="mt-4 inline-flex items-center gap-2 rounded-pill border-2 border-dashed border-current px-3 py-1.5 text-small font-bold">
+                        <span class="text-soft">{t.banners.code}</span><bdi dir="ltr">{b.code}</bdi>
+                      </p>
+                    )}
+                  </div>
+                )}
+                {b.kind === 'esim' && (
+                  <div>
+                    <p class="text-small font-bold"><bdi>{t.banners.esim.kicker}</bdi></p>
+                    <h2 class="mt-1 text-h2 font-bold sm:text-h1 lg:text-display">{t.banners.esim.title}</h2>
+                    <p class="mt-2 text-small text-soft sm:text-body"><bdi>{t.banners.esim.note}</bdi></p>
+                  </div>
+                )}
+                {b.kind === 'pay' && (
+                  <div>
+                    <p class="text-small font-bold">{t.banners.pay.kicker}</p>
+                    <h2 class="mt-1 text-h2 font-bold sm:text-h1 lg:text-display">{t.banners.pay.title}</h2>
+                    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label={t.banners.pay.note}>
+                      {old.seconds.pay.plans.map((p) => <li class="rounded-pill bg-volt px-3 py-1 text-small font-bold text-forest">{p}</li>)}
+                    </ul>
+                  </div>
+                )}
+                <a
+                  href={go('home_banner', b.id)}
+                  data-handoff
+                  data-handoff-page={page}
+                  data-handoff-placement="home_banner"
+                  data-handoff-detail={b.id}
+                  {...(b.kind === 'offer' && b.code ? { 'data-handoff-code': b.code, 'data-handoff-title': b.title } : {})}
+                  class:list={['btn w-fit', b.tone === 'forest' ? 'btn-primary' : 'btn-forest']}
+                >
+                  {b.kind === 'offer' ? t.banners.openDeal : b.kind === 'esim' ? t.banners.esim.cta : t.banners.pay.cta}
+                  <Icon name="arrowForward" className="size-4 rtl:-scale-x-100" />
+                </a>
+              </div>
+              <div class="relative min-h-44">
+                {b.kind === 'offer' && <Photo src={b.photo} alt="" widths={[320, 640]} sizes="(min-width: 64rem) 26vw, 36vw" priority={i === 0} class="arch absolute inset-0" imgClass="size-full object-cover object-top" />}
+                {b.kind === 'esim' && (
+                  <div class="absolute inset-0 grid place-items-center rounded-card bg-paper p-4"><EsimMark className="w-full max-w-40 text-forest" /></div>
+                )}
+                {b.kind === 'pay' && (
+                  <div class="absolute inset-0 grid place-items-center rounded-card bg-forest-900 p-3"><PayCard className="w-full max-w-52" /></div>
+                )}
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+      {banners.length > 1 && (
+        <div data-dots class="mt-3 flex justify-center gap-1" aria-hidden="true">
+          {banners.map((_, i) => <button type="button" tabindex="-1" aria-current={i === 0 ? 'true' : 'false'} class="dot grid h-6 w-6 place-items-center"><span class="block h-2 w-2 rounded-full bg-line" /></button>)}
+        </div>
+      )}
+    </div>
+
+
+<style>
+  /* Rounded photo mask from the brand kit's visual vocabulary: an arch (round top, soft bottom). */
+  :global(.arch) { border-radius: 999px 999px var(--radius-card) var(--radius-card); }
+  .banner article { min-height: 15rem; }
+  @media (min-width: 64rem) { .banner article { min-height: 22rem; } }
+  [data-dots] .dot[aria-current='true'] > span { width: 1.5rem; background: var(--color-forest); border-radius: 999px; }
+  [data-dots] .dot > span { transition: width 0.3s var(--ease-out-rahal), background-color 0.3s; }
+</style>
+
+<script>
+  import '../../scripts/carousel'
+</script>

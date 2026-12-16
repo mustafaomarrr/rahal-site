@@ -43,7 +43,7 @@ export default function EsimChecker({ copy, locale, page, variant = 'full' }: { 
 
   const source = pick && data?.sources.find((s) => s.id === pick.source)
   const verdict = pick ? { yes: copy.yes, no: copy.no, region: copy.region }[pick.esim] : ''
-  const tone = pick?.esim === 'yes' ? 'bg-volt text-forest' : pick?.esim === 'no' ? 'bg-forest text-paper' : 'bg-[color:var(--color-status-wait)] text-forest'
+  const tone = pick?.esim === 'yes' ? 'bg-volt text-forest' : pick?.esim === 'no' ? 'bg-forest text-paper' : 'border-2 border-forest bg-[color:var(--color-status-wait)] text-forest'
   const note = pick?.note ? pick.note[locale] || pick.note.ar : null
   const steps = (os === 'ios' ? copy.howIos : copy.howAndroid) as string[]
 
@@ -87,7 +87,7 @@ export default function EsimChecker({ copy, locale, page, variant = 'full' }: { 
                     <bdi dir="ltr" className="font-bold">{m.name}</bdi>
                     <span className="ms-2 text-small text-soft">{locale === 'en' ? m.brand.name : m.brand.nameAr}</span>
                   </span>
-                  <span className={`rounded-pill px-2 py-1 text-micro font-bold ${m.esim === 'yes' ? 'bg-volt' : m.esim === 'no' ? 'bg-forest text-paper' : 'bg-[color:var(--color-status-wait)]'}`}>
+                  <span className={`rounded-pill px-2 py-1 text-micro font-bold ${m.esim === 'yes' ? 'bg-volt' : m.esim === 'no' ? 'bg-forest text-paper' : 'border border-forest bg-[color:var(--color-status-wait)]'}`}>
                     {m.esim === 'yes' ? '✓' : m.esim === 'no' ? '✕' : '?'}
                   </span>
                 </button>

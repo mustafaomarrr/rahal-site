@@ -9,21 +9,24 @@
 /* ───────────────────────── Design tokens ─────────────────────────
    Flat colour only: no gradients, glow, shadows, glass, bevels or 3D. */
 @theme {
+  /* Brand kit (Rahal-AI-Brand-Kit, 01_brand): only these four colours. Every other
+     token below is a flat mix of them, never a new hue. */
   --color-forest: #003E2B;
-  --color-forest-900: #002519;
-  --color-forest-700: #0B5A41;
   --color-volt: #00FF99;
-  --color-volt-600: #00D680;
   --color-mint: #E5FFE4;
-  --color-mint-600: #C9F5CF;
   --color-paper: #FFFFFF;
+  /* Raised surfaces on forest (chips, tiles, hover): mint mixed into forest. */
+  --color-forest-900: color-mix(in srgb, #E5FFE4 9%, #003E2B);
+  --color-forest-700: color-mix(in srgb, #E5FFE4 22%, #003E2B);
+  /* Pressed / hover state of volt: a little forest mixed into volt. */
+  --color-volt-600: color-mix(in srgb, #003E2B 14%, #00FF99);
   /* Secondary text: 72% forest (60% failed AA). 5.3:1 on white, 5.0:1 on mint. */
   --color-ink-60: color-mix(in srgb, #003E2B 72%, white);
   --color-line: color-mix(in srgb, #003E2B 14%, white);
   --color-line-dark: color-mix(in srgb, #E5FFE4 18%, #003E2B);
   /* Status colours for the departures board, always paired with a text label. */
   --color-status-ok: #00FF99;
-  --color-status-wait: #FFE066;
+  --color-status-wait: #E5FFE4;
   --color-status-alert: #FF8A8A;
 
   --font-sans: "Graphik Arabic", "Segoe UI", "SF Arabic", Tahoma, "Geeza Pro", "Noto Sans Arabic", system-ui, sans-serif;
