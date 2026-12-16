@@ -31,7 +31,7 @@ for (const name of names.split(',')) {
       broken: [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.getAttribute('src')),
       graphik: document.fonts.check('16px "Graphik Arabic"'),
     }))
-    const base = `${out}/${name.replace(/[\/.]+/g, '-').replace(/-html$/, '')}-${w}`
+    const base = `${out}/${name.replace(/[/.]+/g, '-').replace(/-html$/, '')}-${w}`
     // The phone sticky bar is fixed: a full-page picture would draw it mid-page, so it is left out there.
     // The -fold and -scrolled shots are real viewports and show it where it sits.
     const hideBar = await p.addStyleTag({ content: "[data-sticky] { visibility: hidden !important; }" })

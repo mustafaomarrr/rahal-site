@@ -5,7 +5,7 @@ import astro from 'eslint-plugin-astro'
 import reactHooks from 'eslint-plugin-react-hooks'
 
 export default [
-  { ignores: ['dist/**', '.astro/**', 'node_modules/**', '.cache/**', 'shots/**', 'public/**', 'test-results/**', 'playwright-report/**'] },
+  { ignores: ['dist/**', '.astro/**', 'node_modules/**', '.cache/**', 'shots/**', 'public/**', 'test-results/**', 'playwright-report/**', 'design/**', '.claude/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
