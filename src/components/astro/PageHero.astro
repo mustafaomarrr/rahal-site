@@ -22,7 +22,7 @@ const { locale, crumbs, title, lead, eyebrow, media = true, mediaLabel } = Astro
 ---
 
 <section class="border-b border-grey-200 bg-grey-50">
-  <div class:list={['container-x grid gap-8 pb-10 pt-2 lg:pb-14', media && 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-14']}>
+  <div class:list={['container-x grid gap-8 pb-10 pt-2 lg:py-12', media && 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-14']}>
     <div class="min-w-0">
       <Breadcrumbs locale={locale} items={crumbs} />
       {eyebrow && <p class="eyebrow mt-4 text-soft">{eyebrow}</p>}
@@ -30,6 +30,6 @@ const { locale, crumbs, title, lead, eyebrow, media = true, mediaLabel } = Astro
       {lead && <p class="mt-3 max-w-[48ch] text-lead text-soft">{lead}</p>}
       {Astro.slots.has('default') && <div class="mt-6 flex flex-wrap gap-3"><slot /></div>}
     </div>
-    {media && <Placeholder class="hidden aspect-[4/3] w-full rounded-block lg:grid" label={mediaLabel} />}
+    {media && <Placeholder class="hidden aspect-[16/10] w-full rounded-block lg:grid" label={mediaLabel} />}
   </div>
 </section>
