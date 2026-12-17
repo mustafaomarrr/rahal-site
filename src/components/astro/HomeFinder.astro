@@ -259,10 +259,12 @@ type Opt = { code: string; city: string; line: string }
   .finder { position: relative; }
   /* Hero: a real Rahal travel photo under a flat forest veil (one solid layer, no gradient) so the white
      headline stays readable; the band runs taller on laptops so the photo reads as a place. */
-  .hero { position: relative; isolation: isolate; }
-  .hero :global(.hero-photo) { position: absolute; inset: 0; z-index: -2; margin: 0; }
+  .hero { position: relative; }
+  /* No isolation here: the popovers inside must stack above the page scrim, which sits outside the hero.
+     Photo, veil and content paint in DOM order instead. */
+  .hero :global(.hero-photo) { position: absolute; inset: 0; margin: 0; }
   .hero :global(.hero-photo img) { object-position: center 60%; }
-  .hero-veil { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--color-forest) 52%, transparent); }
+  .hero-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-forest) 52%, transparent); }
   .hero h1, .hero p { text-wrap: balance; }
   .svc [data-tab-pill] { background: var(--color-paper); }
   .svc-tab { color: color-mix(in srgb, var(--color-mint) 85%, transparent); transition: color 0.2s; }
