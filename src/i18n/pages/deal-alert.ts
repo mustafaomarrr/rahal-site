@@ -16,6 +16,7 @@ const ar = {
   placeholder: 'name@example.com',
   cta: 'فعّل التنبيهات',
   pickOne: 'اختار شي واحد على الأقل.',
+  badEmail: 'اكتب بريد إلكتروني صحيح، مثل name@example.com.',
   done: 'تم تفعيل التنبيه',
   note: 'نسخة تجريبية: ما ينرسل شي هسه.',
 }
@@ -34,6 +35,7 @@ const en: Localized<DealAlertCopy>['en'] = {
   placeholder: 'name@example.com',
   cta: 'Turn on alerts',
   pickOne: 'Pick at least one.',
+  badEmail: 'Enter a valid email, like name@example.com.',
   done: 'Your alert is on',
   note: 'Preview only: nothing is sent yet.',
 }
@@ -50,6 +52,7 @@ const ku: Localized<DealAlertCopy>['ku'] = {
   placeholder: 'name@example.com',
   cta: 'ئاگادارکردنەوە چالاک بکە',
   pickOne: 'لانیکەم یەکێک هەڵبژێرە.',
+  badEmail: 'ئیمەیڵێکی دروست بنووسە، وەک name@example.com.',
   done: 'ئاگادارکردنەوە چالاک کرا',
   note: 'تەنها نموونەیە: هێشتا هیچ شتێک نانێردرێت.',
 }

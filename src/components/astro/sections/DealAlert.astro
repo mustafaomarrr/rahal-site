@@ -35,7 +35,7 @@ const id = route ? `alert-${route.from}-${route.to}`.toLowerCase() : 'deal-alert
       <p class="mt-2 max-w-[44ch] text-soft">{route ? c.routeLine : c.line}</p>
     </div>
 
-    <form class="alert-card grid gap-5 rounded-block bg-paper p-5 sm:p-7" data-deal-alert data-pick-one={c.pickOne} novalidate data-reveal>
+    <form class="alert-card grid gap-5 rounded-block bg-paper p-5 sm:p-7" data-deal-alert data-pick-one={c.pickOne} data-bad-email={c.badEmail} novalidate data-reveal>
       {
         !route && (
           <fieldset class="grid gap-2">
@@ -113,7 +113,7 @@ const id = route ? `alert-${route.from}-${route.to}`.toLowerCase() : 'deal-alert
       const picked = chips.filter((c) => c.getAttribute('aria-pressed') === 'true')
       if (chips.length && !picked.length) return say(form.dataset.pickOne ?? '')
       if (email && !email.checkValidity()) {
-        say(email.validationMessage)
+        say(form.dataset.badEmail ?? email.validationMessage)
         email.focus()
         return
       }
