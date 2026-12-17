@@ -1,0 +1,407 @@
+---
+/**
+ * Homepage hero + search (design pass 4, Dec 17 2026).
+ * Learned from Booking.com, Kayak, Airbnb, Skyscanner, Klook and Airalo on Mobbin:
+ * - a forest band carries the headline and the service switch; the search frame sits on the band's
+ *   bottom edge (half on forest, half on white), which gives depth with no shadow;
+ * - a volt frame joins real fields per service (Flights: from ⇄ to, dates, travellers; Hotels: destination,
+ *   dates, guests; eSIM: country, trip length), each a small label over a value;
+ * - every field opens a panel (popover on laptops, bottom sheet on phones) with popular picks, a two-month
+ *   range calendar or steppers, and the page dims behind it; picking a value moves on to the next field;
+ * - popular chips under the frame; the offers row follows.
+ * Behaviour: src/scripts/home-finder.ts. Tabs: src/scripts/tabs.ts.
+ */
+import Photo from './Photo.astro'
+import { Icon } from '../ui/Icon'
+import { localePath, pick, type Locale } from '../../lib/i18n'
+import { homeLayout } from '../../i18n/pages/home-layout'
+import { homeFinder } from '../../i18n/pages/home-finder'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = pick(homeLayout, locale, 'home-layout')
+const f = pick(homeFinder, locale, 'home-finder')
+const L = (p: string) => localePath(locale, p)
+const intl = locale === 'ar' ? 'ar-IQ-u-nu-latn' : locale === 'ku' ? 'ckb-IQ-u-nu-latn' : 'en-GB'
+
+const services = [
+  { id: 'flights', icon: 'plane', label: t.search.tabs.flights },
+  { id: 'hotels', icon: 'hotel', label: t.search.tabs.hotels },
+  { id: 'esim', icon: 'sim', label: t.search.tabs.esim },
+] as const
+
+const collage = [
+  { src: 'live/posts/istanbul-tourist-places-photo.webp', pos: 'object-left', cls: 'h-44 w-36 self-end' },
+  { src: 'live/visa/uae-visa-from-iraq.webp', pos: 'object-center', cls: 'h-56 w-40' },
+  { src: 'live/posts/cairo-tourist-places-photo.webp', pos: 'object-left', cls: 'h-40 w-32 self-center' },
+]
+
+type Opt = { code: string; city: string; line: string }
+---
+
+<section class="finder" aria-labelledby="home-title" data-finder data-service="flights" data-intl={intl}>
+  <div class="surface-forest">
+    <div class="container-x pt-8 pb-0 lg:pt-14">
+      <div class="flex items-end justify-between gap-10">
+        <div class="hero-in max-w-[40rem]">
+          <h1 id="home-title" class="text-[2rem] leading-[1.25] font-bold text-paper sm:text-h1 lg:text-[3.5rem] lg:leading-[1.2]">
+            {t.heading.lead} {t.heading.accent}
+          </h1>
+          <p class="mt-3 text-body text-mint/80 sm:text-lead">{f.sub}</p>
+        </div>
+        <div class="collage hidden shrink-0 items-start gap-3 lg:flex" aria-hidden="true">
+          {collage.map((c) => <Photo src={c.src} alt="" widths={[320]} sizes="10rem" priority class={`tile rounded-card ${c.cls}`} imgClass={`photo absolute inset-0 size-full object-cover ${c.pos}`} />)}
+        </div>
+      </div>
+
+      <div class="mt-7 lg:mt-9" data-tabs>
+        <div role="tablist" aria-label={t.search.label} class="svc hero-in relative inline-flex rounded-pill bg-forest-700 p-1" style="--d: 1">
+          <span data-tab-pill aria-hidden="true"></span>
+          {
+            services.map((s, i) => (
+              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-12 items-center gap-2 rounded-pill px-4 text-small font-bold sm:px-5">
+                <Icon name={s.icon} className="size-5" />
+                {s.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- Flights -->
+        <form role="tabpanel" id="svc-flights" aria-labelledby="svc-tab-flights" action={L('/services/flights')} method="get" class="panel is-active mt-4" data-form>
+          <div class="trip mb-3 flex gap-5 text-small" role="radiogroup" aria-label={f.trip.round}>
+            <label class="trip-opt"><input type="radio" name="trip" value="round" checked class="sr-only" data-trip /><span>{f.trip.round}</span></label>
+            <label class="trip-opt"><input type="radio" name="trip" value="oneway" class="sr-only" data-trip /><span>{f.trip.oneway}</span></label>
+          </div>
+          <div class="frame">
+            <div class="pair">
+              <div class="cell">
+                <button type="button" class="field" data-field="place" data-next="to" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-from" id="fld-from">
+                  <Icon name="takeoff" className="field-icon" />
+                  <span class="field-text"><span class="field-label">{f.flights.from.label}</span><span class="field-value" data-display>{f.flights.from.value}</span></span>
+                </button>
+                <input type="hidden" name="from" value="BGW" data-input />
+              </div>
+              <button type="button" class="swap" aria-label={f.swap} data-swap><Icon name="swap" className="size-5" /></button>
+              <div class="cell">
+                <button type="button" class="field is-empty" data-field="place" data-next="dates" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-to" id="fld-to">
+                  <Icon name="landing" className="field-icon" />
+                  <span class="field-text"><span class="field-label">{f.flights.to.label}</span><span class="field-value" data-display data-hint={f.flights.to.hint}>{f.flights.to.hint}</span></span>
+                </button>
+                <input type="hidden" name="to" value="" data-input />
+              </div>
+            </div>
+            <div class="cell cell-dates">
+              <button type="button" class="field is-empty" data-field="dates" data-next="people" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-fdates" id="fld-fdates">
+                <Icon name="calendar" className="field-icon" />
+                <span class="field-text"><span class="field-label">{f.flights.dates.label}</span><span class="field-value" data-display data-hint={f.flights.dates.hint}>{f.flights.dates.hint}</span></span>
+              </button>
+              <input type="hidden" name="dates" value="" data-input />
+            </div>
+            <div class="cell">
+              <button type="button" class="field" data-field="people" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-fpeople" id="fld-fpeople" data-one={f.flights.people.one} data-many={f.flights.people.many}>
+                <Icon name="person" className="field-icon" />
+                <span class="field-text"><span class="field-label">{f.flights.people.label}</span><span class="field-value" data-display>1 {f.flights.people.one} · {f.people.classes[0]}</span></span>
+              </button>
+              <input type="hidden" name="people" value="1" data-input />
+            </div>
+            <button type="submit" class="go"><Icon name="search" className="size-5" /><span>{f.flights.button}</span></button>
+          </div>
+
+          <!-- panels -->
+          <div class="pop pop-place" id="pop-from" role="dialog" aria-label={f.flights.from.label} data-pop hidden>
+            <div class="pop-head"><p class="pop-title">{f.flights.from.label}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
+            <p class="pop-sub">{f.popular}</p>
+            <ul class="pop-list" data-list>
+              {(f.airports as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="plane" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
+            </ul>
+            <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
+          </div>
+          <div class="pop pop-place" id="pop-to" role="dialog" aria-label={f.flights.to.label} data-pop hidden>
+            <div class="pop-head"><p class="pop-title">{f.flights.to.hint}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
+            <p class="pop-sub">{f.popular}</p>
+            <ul class="pop-list" data-list>
+              {(f.places as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="place" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
+            </ul>
+            <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
+          </div>
+          <div class="pop pop-dates" id="pop-fdates" role="dialog" aria-label={f.flights.dates.label} data-pop hidden>
+            <div class="pop-head"><p class="pop-title">{f.flights.dates.label}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            <div class="cal" data-cal></div>
+            <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
+          </div>
+          <div class="pop pop-people" id="pop-fpeople" role="dialog" aria-label={f.flights.people.label} data-pop data-kind="flights" hidden>
+            <div class="pop-head"><p class="pop-title">{f.flights.people.label}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            {
+              (['adults', 'children', 'infants'] as const).map((k) => (
+                <div class="step-row" data-stepper data-key={k} data-min={k === 'adults' ? 1 : 0} data-max="9">
+                  <span class="flex-1"><span class="block font-bold">{f.people[k].label}</span><span class="block text-small text-soft">{f.people[k].line}</span></span>
+                  <button type="button" class="step" aria-label={`${f.people.less} ${f.people[k].label}`} data-dec><Icon name="minus" className="size-5" /></button>
+                  <output class="step-n" data-n>{k === 'adults' ? 1 : 0}</output>
+                  <button type="button" class="step" aria-label={`${f.people.more} ${f.people[k].label}`} data-inc><Icon name="plus" className="size-5" /></button>
+                </div>
+              ))
+            }
+            <p class="pop-sub mt-4">{f.people.classTitle}</p>
+            <div class="flex flex-wrap gap-2" data-classes>
+              {f.people.classes.map((c, i) => <button type="button" class="chip" aria-pressed={i === 0 ? 'true' : 'false'} data-class={c}>{c}</button>)}
+            </div>
+            <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
+          </div>
+        </form>
+
+        <!-- Hotels -->
+        <form role="tabpanel" id="svc-hotels" aria-labelledby="svc-tab-hotels" action={L('/services/hotels')} method="get" class="panel mt-4" data-form>
+          <div class="frame">
+            <div class="cell cell-wide">
+              <button type="button" class="field is-empty" data-field="place" data-next="dates" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-dest" id="fld-dest">
+                <Icon name="place" className="field-icon" />
+                <span class="field-text"><span class="field-label">{f.hotels.dest.label}</span><span class="field-value" data-display data-hint={f.hotels.dest.hint}>{f.hotels.dest.hint}</span></span>
+              </button>
+              <input type="hidden" name="dest" value="" data-input />
+            </div>
+            <div class="cell cell-dates">
+              <button type="button" class="field is-empty" data-field="dates" data-next="people" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-hdates" id="fld-hdates">
+                <Icon name="calendar" className="field-icon" />
+                <span class="field-text"><span class="field-label">{f.hotels.dates.label}</span><span class="field-value" data-display data-hint={f.hotels.dates.hint}>{f.hotels.dates.hint}</span></span>
+              </button>
+              <input type="hidden" name="dates" value="" data-input />
+            </div>
+            <div class="cell">
+              <button type="button" class="field" data-field="people" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-hpeople" id="fld-hpeople" data-one={f.hotels.people.one} data-many={f.hotels.people.many} data-room={f.hotels.people.room} data-rooms={f.hotels.people.rooms}>
+                <Icon name="person" className="field-icon" />
+                <span class="field-text"><span class="field-label">{f.hotels.people.label}</span><span class="field-value" data-display>2 {f.hotels.people.many} · 1 {f.hotels.people.room}</span></span>
+              </button>
+              <input type="hidden" name="people" value="2" data-input />
+            </div>
+            <button type="submit" class="go"><Icon name="search" className="size-5" /><span>{f.hotels.button}</span></button>
+          </div>
+
+          <div class="pop pop-place" id="pop-dest" role="dialog" aria-label={f.hotels.dest.label} data-pop hidden>
+            <div class="pop-head"><p class="pop-title">{f.hotels.dest.label}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
+            <p class="pop-sub">{f.popular}</p>
+            <ul class="pop-list" data-list>
+              {(f.places as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="hotel" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
+            </ul>
+            <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
+          </div>
+          <div class="pop pop-dates" id="pop-hdates" role="dialog" aria-label={f.hotels.dates.label} data-pop hidden>
+            <div class="pop-head"><p class="pop-title">{f.hotels.dates.label}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            <div class="cal" data-cal></div>
+            <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
+          </div>
+          <div class="pop pop-people" id="pop-hpeople" role="dialog" aria-label={f.hotels.people.label} data-pop data-kind="hotels" hidden>
+            <div class="pop-head"><p class="pop-title">{f.hotels.people.label}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            {
+              (['adults', 'children', 'rooms'] as const).map((k) => (
+                <div class="step-row" data-stepper data-key={k} data-min={k === 'children' ? 0 : 1} data-max="9">
+                  <span class="flex-1"><span class="block font-bold">{f.people[k].label}</span>{f.people[k].line && <span class="block text-small text-soft">{f.people[k].line}</span>}</span>
+                  <button type="button" class="step" aria-label={`${f.people.less} ${f.people[k].label}`} data-dec><Icon name="minus" className="size-5" /></button>
+                  <output class="step-n" data-n>{k === 'adults' ? 2 : k === 'rooms' ? 1 : 0}</output>
+                  <button type="button" class="step" aria-label={`${f.people.more} ${f.people[k].label}`} data-inc><Icon name="plus" className="size-5" /></button>
+                </div>
+              ))
+            }
+            <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
+          </div>
+        </form>
+
+        <!-- eSIM -->
+        <form role="tabpanel" id="svc-esim" aria-labelledby="svc-tab-esim" action={L('/services/esim')} method="get" class="panel mt-4" data-form>
+          <div class="frame">
+            <div class="cell cell-wide">
+              <button type="button" class="field is-empty" data-field="place" data-next="days" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-country" id="fld-country">
+                <Icon name="globe" className="field-icon" />
+                <span class="field-text"><span class="field-label">{f.esim.country.label}</span><span class="field-value" data-display data-hint={f.esim.country.hint}>{f.esim.country.hint}</span></span>
+              </button>
+              <input type="hidden" name="country" value="" data-input />
+            </div>
+            <div class="cell">
+              <button type="button" class="field" data-field="days" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-days" id="fld-days">
+                <Icon name="clock" className="field-icon" />
+                <span class="field-text"><span class="field-label">{f.esim.days.label}</span><span class="field-value" data-display>{f.esim.days.value}</span></span>
+              </button>
+              <input type="hidden" name="days" value="7" data-input />
+            </div>
+            <button type="submit" class="go"><Icon name="search" className="size-5" /><span>{f.esim.button}</span></button>
+          </div>
+
+          <div class="pop pop-place" id="pop-country" role="dialog" aria-label={f.esim.country.label} data-pop hidden>
+            <div class="pop-head"><p class="pop-title">{f.esim.country.hint}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
+            <p class="pop-sub">{f.popular}</p>
+            <ul class="pop-list" data-list>
+              {(f.countries as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="sim" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
+            </ul>
+            <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
+          </div>
+          <div class="pop pop-days" id="pop-days" role="dialog" aria-label={f.esim.days.label} data-pop hidden>
+            <div class="pop-head"><p class="pop-title">{f.daysTitle}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            <div class="grid grid-cols-2 gap-2">
+              {f.days.map((d) => <button type="button" class="day-opt" data-option data-value={d.replace(/\D/g, '')} data-label={d}>{d}</button>)}
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Under the frame, on white: quick picks for the open service -->
+  <div class="container-x quick flex flex-wrap items-center gap-2 pt-16 pb-8 lg:pt-[4.5rem] lg:pb-10">
+    <span class="me-1 text-small font-bold text-soft">{f.quick}</span>
+    {(f.places as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="flights" data-quick="fld-to" data-value={o.code} data-label={`${o.city} (${o.code})`}>{o.city}</button>)}
+    {(f.places as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="hotels" data-quick="fld-dest" data-value={o.code} data-label={o.city}>{o.city}</button>)}
+    {(f.countries as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="esim" data-quick="fld-country" data-value={o.code} data-label={o.city}>{o.city}</button>)}
+  </div>
+
+  <div class="scrim" data-scrim hidden></div>
+</section>
+
+<style>
+  /* ── Band + service switch ───────────────────────────────── */
+  .finder { position: relative; }
+  .svc [data-tab-pill] { background: var(--color-paper); }
+  .svc-tab { color: color-mix(in srgb, var(--color-mint) 85%, transparent); transition: color 0.2s; }
+  .svc-tab:hover { color: var(--color-paper); }
+  .svc-tab[aria-selected='true'] { color: var(--color-forest); }
+  .tile { position: relative; overflow: hidden; }
+
+  /* Trip type: text toggles on the band (Skyscanner) */
+  .trip-opt { display: inline-flex; align-items: center; min-height: 2.5rem; gap: 0.5rem; cursor: pointer; color: color-mix(in srgb, var(--color-mint) 75%, transparent); font-weight: 500; }
+  .trip-opt span::before { content: ''; display: inline-block; width: 1rem; height: 1rem; margin-inline-end: 0.5rem; vertical-align: -0.15rem; border-radius: 999px; border: 2px solid currentColor; transition: border-width 0.2s var(--ease-out-rahal), border-color 0.2s; }
+  .trip-opt:has(input:checked) { color: var(--color-paper); font-weight: 700; }
+  .trip-opt:has(input:checked) span::before { border: 5px solid var(--color-volt); }
+  .trip-opt:has(input:focus-visible) { outline: 2px solid var(--color-volt); outline-offset: 2px; border-radius: 0.5rem; }
+
+  /* ── The frame: volt joins the fields (Booking.com), sits on the band's bottom edge ── */
+  .frame { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 1.5rem; background: var(--color-volt); margin-bottom: -2.75rem; }
+  @media (min-width: 64rem) { .frame { flex-direction: row; align-items: stretch; margin-bottom: -2.25rem; } }
+  .pair { position: relative; display: flex; flex-direction: column; gap: 4px; }
+  @media (min-width: 64rem) { .pair { flex-direction: row; flex: 2.1; } }
+  .cell { position: relative; flex: 1; min-width: 0; }
+  @media (min-width: 64rem) { .cell-wide { flex: 1.6; } .cell-dates { flex: 1.25; } }
+  .field { display: flex; width: 100%; height: 100%; min-height: 4rem; align-items: center; gap: 0.75rem; padding: 0.625rem 1rem; border-radius: 1.25rem; background: var(--color-paper); text-align: start; transition: background-color 0.2s, box-shadow 0.2s; }
+  .frame > .cell:first-child .field, .pair .cell:first-child .field { border-start-start-radius: 1.25rem; }
+  .field:hover { background: var(--color-mint); }
+  .field:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-forest); }
+  .field[aria-expanded='true'] { background: var(--color-mint); box-shadow: inset 0 0 0 2px var(--color-forest); }
+  .field :global(.field-icon) { width: 1.5rem; height: 1.5rem; color: color-mix(in srgb, var(--color-forest) 70%, transparent); }
+  .field-text { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 0.125rem; }
+  .field-label { font-size: 0.75rem; font-weight: 500; line-height: 1.3; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
+  .field-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; font-weight: 700; line-height: 1.4; color: var(--color-forest); }
+  .field.is-empty .field-value { font-weight: 500; color: color-mix(in srgb, var(--color-forest) 62%, transparent); }
+  .field.is-set .field-value { animation: value-in 0.32s var(--ease-out-rahal); }
+
+  /* Swap: a round button on the seam between From and To (Skyscanner) */
+  .swap { position: absolute; z-index: 2; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); border: 4px solid var(--color-volt); transition: transform 0.32s var(--ease-out-rahal), background-color 0.2s; }
+  .swap :global(svg) { rotate: 90deg; }
+  .swap:hover { background: var(--color-mint); }
+  .swap.is-spun { transform: rotate(180deg); }
+  @media (min-width: 64rem) { .swap { inset-inline-end: auto; inset-inline-start: 50%; translate: 50% -50%; } .swap :global(svg) { rotate: 0deg; } :global([dir='ltr']) .swap { translate: -50% -50%; } }
+
+  /* Search button: forest block inside the volt frame */
+  .go { display: inline-flex; min-height: 3.5rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: 1.25rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .go:hover { background: var(--color-forest-700); }
+  .go:active { transform: scale(0.98); }
+  .go:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
+
+  /* ── Panels: popover under the field on laptops, bottom sheet on phones ── */
+  .pop { position: fixed; z-index: 60; inset-inline: 0; bottom: 0; max-height: 82vh; overflow-y: auto; padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); border-radius: 2rem 2rem 0 0; background: var(--color-paper); color: var(--color-forest); }
+  .pop:not([hidden]) { animation: sheet-in 0.32s var(--ease-out-rahal); }
+  @media (min-width: 64rem) {
+    .pop { position: absolute; z-index: 60; bottom: auto; inset-inline: auto; max-height: none; overflow: visible; margin-top: 0.75rem; padding: 1.25rem; border-radius: 1.5rem; border: 2px solid var(--color-forest); width: 26rem; }
+    .pop:not([hidden]) { animation: pop-in 0.2s var(--ease-out-rahal); }
+    .pop-dates { width: 42rem; }
+    .pop-people { width: 24rem; }
+    .pop-days { width: 22rem; }
+  }
+  .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+  .pop-title { font-weight: 700; font-size: 1.125rem; }
+  .pop-x { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-mint); }
+  @media (min-width: 64rem) { .pop-x { display: none; } .pop-head { margin-bottom: 0.5rem; } .pop-title { font-size: 1rem; } }
+  .pop-search { width: 100%; height: 3rem; padding-inline: 1rem; border-radius: 0.75rem; border: 2px solid color-mix(in srgb, var(--color-forest) 22%, transparent); background: var(--color-paper); font-size: 1rem; }
+  .pop-search:focus { outline: none; border-color: var(--color-forest); }
+  .pop-sub { margin-top: 1rem; margin-bottom: 0.375rem; font-size: 0.75rem; font-weight: 700; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
+  .pop-list { display: flex; flex-direction: column; }
+  .opt { display: flex; width: 100%; min-height: 3.5rem; align-items: center; gap: 0.75rem; padding: 0.5rem; border-radius: 0.75rem; text-align: start; transition: background-color 0.2s; }
+  .opt:hover, .opt:focus-visible { background: var(--color-mint); outline: none; }
+  .opt-tile { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 0.75rem; background: var(--color-mint); }
+  .opt:hover .opt-tile { background: var(--color-paper); }
+  .opt-code { font-size: 0.75rem; font-weight: 700; padding: 0.125rem 0.5rem; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--color-forest) 25%, transparent); }
+  .pop-empty { padding: 1rem 0.5rem; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
+  .pop-foot { display: flex; justify-content: flex-end; margin-top: 1rem; padding-top: 1rem; border-top: 1.5px solid color-mix(in srgb, var(--color-forest) 14%, transparent); }
+
+  /* Steppers */
+  .step-row { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.75rem; border-bottom: 1.5px solid color-mix(in srgb, var(--color-forest) 10%, transparent); }
+  .step { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 2px solid var(--color-forest); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .step:hover { background: var(--color-mint); }
+  .step:active { transform: scale(0.9); }
+  .step:disabled { border-color: color-mix(in srgb, var(--color-forest) 20%, transparent); color: color-mix(in srgb, var(--color-forest) 30%, transparent); background: none; }
+  .step-n { min-width: 1.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .day-opt { min-height: 3.5rem; border-radius: 1rem; border: 2px solid color-mix(in srgb, var(--color-forest) 18%, transparent); font-weight: 700; transition: border-color 0.2s, background-color 0.2s; }
+  .day-opt:hover { border-color: var(--color-forest); }
+  .day-opt[aria-pressed='true'] { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
+
+  /* Calendar (built by the script) */
+  .cal :global(.cal-months) { display: grid; gap: 1.5rem; }
+  @media (min-width: 64rem) { .cal :global(.cal-months) { grid-template-columns: 1fr 1fr; } }
+  .cal :global(.cal-title) { font-weight: 700; text-align: center; margin-bottom: 0.5rem; }
+  .cal :global(.cal-grid) { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+  .cal :global(.cal-wd) { font-size: 0.75rem; text-align: center; padding-block: 0.25rem; color: color-mix(in srgb, var(--color-forest) 60%, transparent); }
+  .cal :global(.cal-day) { height: 2.75rem; font-weight: 500; font-variant-numeric: tabular-nums; border-radius: 0.75rem; transition: background-color 0.15s; }
+  .cal :global(.cal-day:hover:not(:disabled)) { background: var(--color-mint); }
+  .cal :global(.cal-day:disabled) { color: color-mix(in srgb, var(--color-forest) 28%, transparent); }
+  .cal :global(.cal-day.is-today) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-forest) 40%, transparent); }
+  .cal :global(.cal-day.in-range) { background: var(--color-mint); border-radius: 0; }
+  .cal :global(.cal-day.is-start), .cal :global(.cal-day.is-end) { background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
+
+  /* Quick picks under the frame */
+  .quick-chip { min-height: 2.5rem; }
+  .finder[data-service='flights'] [data-for]:not([data-for='flights']),
+  .finder[data-service='hotels'] [data-for]:not([data-for='hotels']),
+  .finder[data-service='esim'] [data-for]:not([data-for='esim']) { display: none; }
+
+  /* Dim the page behind an open panel (flat forest layer) */
+  .scrim { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--color-forest) 45%, transparent); }
+  .scrim:not([hidden]) { animation: fade-in 0.2s var(--ease-out-rahal); }
+  .panel { position: relative; }
+  .panel.has-open { z-index: 55; }
+  :global(html.finder-lock) { overflow: hidden; }
+
+  /* Empty required field on search: forest ring + a small nudge */
+  .field.is-missing { background: var(--color-mint); box-shadow: inset 0 0 0 2px var(--color-forest); }
+
+  /* Calendar month arrows */
+  .cal { position: relative; }
+  .cal :global(.cal-nav) { position: absolute; inset-inline: 0; top: -0.25rem; display: flex; justify-content: space-between; pointer-events: none; }
+  .cal :global(.cal-arrow) { pointer-events: auto; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; transition: background-color 0.2s; }
+  .cal :global(.cal-arrow:hover:not(:disabled)) { background: var(--color-mint); }
+  .cal :global(.cal-arrow:disabled) { opacity: 0.25; }
+  .cal :global(.cal-title) { line-height: 2rem; }
+
+  @keyframes fade-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-in { animation: hero-in 0.5s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 80ms); }
+    @keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
+    .collage > :global(.tile) { animation: tile-in 0.6s var(--ease-out-rahal) both; animation-delay: 120ms; }
+    .collage > :global(:nth-child(2)) { animation-delay: 210ms; }
+    .collage > :global(:nth-child(3)) { animation-delay: 300ms; }
+    @keyframes tile-in { from { opacity: 0; transform: translateY(28px); } }
+    :global(html.js) .panel.is-active .frame { animation: frame-in 0.32s var(--ease-out-rahal) both; }
+    @keyframes frame-in { from { opacity: 0.4; transform: translateY(6px); } }
+    @keyframes value-in { from { opacity: 0; transform: translateY(4px); } }
+    @keyframes sheet-in { from { transform: translateY(100%); } }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(-6px); } }
+    .field.is-missing { animation: nudge 0.4s var(--ease-out-rahal); }
+    @keyframes nudge { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+  }
+</style>
+
+<script>
+  import '../../scripts/home-finder'
+</script>

@@ -20,6 +20,7 @@ import Base from '../../layouts/Base.astro'
 import Placeholder from '../../components/astro/Placeholder.astro'
 import Photo from '../../components/astro/Photo.astro'
 import RowHead from '../../components/astro/RowHead.astro'
+import HomeFinder from '../../components/astro/HomeFinder.astro'
 import { Icon } from '../../components/ui/Icon'
 import { EsimMark } from '../../components/ui/EsimMark'
 import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
@@ -37,11 +38,6 @@ const t = pick(homeLayout, locale, 'home-layout')
 const L = (p: string) => localePath(locale, p)
 const page = 'home'
 
-const services = [
-  { id: 'flights', icon: 'plane', label: t.search.tabs.flights, placeholder: t.search.placeholders.flights },
-  { id: 'hotels', icon: 'hotel', label: t.search.tabs.hotels, placeholder: t.search.placeholders.hotels },
-  { id: 'esim', icon: 'sim', label: t.search.tabs.esim, placeholder: t.search.placeholders.esim },
-] as const
 
 // Banners: real images when the design team adds them, otherwise placeholder frames.
 const banners = await Promise.all(
@@ -79,42 +75,8 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 ---
 
 <Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd}>
-  <!-- 01 · Headline + services (Tripadvisor "Where to?": centred title, icon tabs, one search pill) -->
-  <section class="pt-10 pb-8 lg:pt-16 lg:pb-12" aria-labelledby="home-title">
-    <div class="container-x text-center">
-      <h1 id="home-title" class="hero-in text-h1 font-bold sm:text-display">
-        {t.heading.lead} <span class="rounded-chip bg-volt box-decoration-clone px-2">{t.heading.accent}</span>
-      </h1>
-
-      <div class="hero-in mx-auto mt-6 max-w-[46rem] lg:mt-8" style="--d: 1" data-tabs>
-        <div role="tablist" aria-label={t.search.label} class="u-tabs relative mx-auto flex w-fit justify-center gap-2 sm:gap-6">
-          <span data-tab-pill aria-hidden="true"></span>
-          {
-            services.map((s, i) => (
-              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="u-tab flex min-h-12 items-center gap-2 px-2 font-medium">
-                <Icon name={s.icon} className="size-5" />
-                {s.label}
-              </button>
-            ))
-          }
-        </div>
-
-        {
-          services.map((s, i) => (
-            <form role="tabpanel" id={`svc-${s.id}`} aria-labelledby={`svc-tab-${s.id}`} action={L(`/services/${s.id}`)} method="get" class:list={['panel search mt-4 flex items-center gap-2 rounded-pill border-2 border-line bg-paper py-1.5 ps-4 pe-1.5 text-start sm:ps-5', i === 0 && 'is-active']}>
-              <Icon name="search" className="size-6 text-forest/60" />
-              <label for={`q-${s.id}`} class="sr-only">{s.placeholder}</label>
-              <input id={`q-${s.id}`} name="q" type="search" autocomplete="off" placeholder={s.placeholder} class="h-12 min-w-0 flex-1 bg-transparent text-body placeholder:text-forest/50 focus:outline-none" />
-              <button type="submit" class="btn btn-primary shrink-0 max-sm:size-12 max-sm:px-0" aria-label={t.search.button}>
-                <Icon name="search" className="size-5 sm:hidden" />
-                <span class="max-sm:hidden">{t.search.button}</span>
-              </button>
-            </form>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+  <!-- 01 · Headline + services: forest band, service switch, a framed search per service (Booking/Airbnb/Skyscanner patterns) -->
+  <HomeFinder locale={locale} />
 
   <!-- 02 · Banner row right under the services (Klook "Offers for you"; the team's images, swapped in data) -->
   <section class="pb-10 lg:pb-14" aria-labelledby="banners-title" aria-roledescription="carousel">
@@ -391,12 +353,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   :global(.photo) { transform: scale(1.14); }
 
   /* Search tabs: Tripadvisor-style underline that slides to the active tab. */
-  .u-tab { color: var(--color-ink-60); transition: color 0.2s; }
-  .u-tab[aria-selected='true'] { color: var(--color-forest); font-weight: 700; }
-  .u-tab:hover { color: var(--color-forest); }
-  .u-tabs [data-tab-pill] { top: auto; bottom: 0; height: 3px; background: var(--color-forest); }
-  .search { transition: border-color 0.2s; }
-  .search:focus-within { border-color: var(--color-forest); }
 
   /* Banner row: one banner per view, the next one peeking; sizes follow the design team's three files. */
   .slide { width: calc(100% - 2 * var(--gutter) - 1.5rem); }
