@@ -358,6 +358,19 @@ function init(root: HTMLElement) {
     })
   }
 
+  // The page's filters (travel guide v6) turn the globe to a region and dim pins that no longer match.
+  document.addEventListener('guide:turn', (e) => {
+    const d = (e as CustomEvent<{ region: string; lon?: number; lat?: number }>).detail
+    setRegion(d.region)
+    if (selected && d.region !== 'all' && selected.region !== d.region) close()
+    if (d.region === 'all' || d.lon === undefined || d.lat === undefined) flyTo(homeView.lon, homeView.lat, 1)
+    else flyTo(d.lon, d.lat, Math.max(zoom, d.region === 'mideast' || d.region === 'europe' ? 1.6 : 1.25))
+  })
+  document.addEventListener('guide:match', (e) => {
+    const shown = (e as CustomEvent<string[]>).detail
+    for (const p of pins) p.el.classList.toggle('is-off', !shown.includes(p.slug))
+  })
+
   // ── Preview card ──────────────────────────────────────────────────────
   function open(p: (typeof pins)[number], focusCard = false) {
     selected = p

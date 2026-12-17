@@ -1,23 +1,25 @@
 ---
 /**
- * /travel-guide/[slug] — one country guide (v5, Dec 17 2026). Keeps everything the live rahal.net guide has
- * (title, tagline, save to my trips, share with a friend, visa guide link, the full body, the "before you travel"
- * call with its live copy, sources, back to the map) and adds: a route map from Baghdad (dotted world, arc drawn in),
- * an at-a-glance strip (visa, region, straight-line distance, reading time) and nearby destinations by distance.
- * Images are placeholder frames.
+ * /travel-guide/[slug] — one destination (v6, Dec 17 2026), after the "Istanbul" mockup.
+ * Full-bleed photo hero with the city, save and share; a mint facts strip (best time, visa, currency,
+ * flight or distance, language, plug); sticky section tabs; "why go"; and, where a local layer exists
+ * (src/data/guide-local.ts, Türkiye so far): neighbourhoods on a flat map with photos, where to eat,
+ * a 5-day plan, travel like a local (host, tourist vs local swaps, a local's day, unwritten rules)
+ * and ask a local (the guide's own Q&A). Then the full live guide, a booking card, nearby places.
+ * Photos are free Unsplash photos, hotlinked (see src/data/guide-local.ts).
  */
 import Base from '../../../layouts/Base.astro'
-import PageHero from '../../../components/astro/PageHero.astro'
-import Card from '../../../components/astro/Card.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import RowHead from '../../../components/astro/RowHead.astro'
-import Article from '../blog/_Article.astro'
-import SideCard from '../blog/_SideCard.astro'
+import WebPhoto from '../../../components/astro/WebPhoto.astro'
 import { Icon } from '../../../components/ui/Icon'
 import Blocks from './_Blocks.astro'
 import { LOCALES, formatNumber, localePath, pick, tr, type Locale } from '../../../lib/i18n'
-import { guideVisa, guidesSorted, plain, sectionHeadings, visaKind, type BodyItem, type BodySection, type Guide } from '../../../lib/editorial'
-import { BAGHDAD, distanceKm, guideRegion, kmFromBaghdad, mapX, mapY, readingMinutes, routePath, routeView } from '../../../lib/guide-geo'
+import { guideVisa, guidesSorted, plain, visaKind, type BodyItem, type BodySection, type Guide } from '../../../lib/editorial'
+import { distanceKm, kmFromBaghdad, readingMinutes } from '../../../lib/guide-geo'
+import { EXTRAS, LOCAL, bestLabel, currencyName, easeOf, languageName } from '../../../data/guide-local'
 import { editorial } from '../../../i18n/pages/editorial'
+import { guideV6 } from '../../../i18n/pages/guide-v6'
 import { articleLd, bodyLocales, inLang } from '../../../lib/seo'
 import { ui } from '../../../i18n/ui'
 
@@ -28,168 +30,401 @@ export function getStaticPaths() {
 
 const { locale, guide } = Astro.props as { locale: Locale; guide: Guide }
 const t = pick(editorial, locale, 'editorial')
+const v = pick(guideV6, locale, 'guide-v6')
 const u = pick(ui, locale, 'ui')
+const g = t.guide
 const L = (p: string) => localePath(locale, p)
+const T = (x: { ar?: string; en?: string; ku?: string } | undefined) => tr(x, locale)
+const num = (n: number) => formatNumber(n, locale)
 
 const local = guide.body[locale]
 const fallback = locale !== 'ar' && !(local.title && local.sections.length)
 const body = fallback ? guide.body.ar : local
+const dir = fallback && locale === 'en' ? 'rtl' : undefined
 const country = tr(guide.country, locale)
 const title = body.title || country
 const lead = plain(tr(guide.tagline, locale))
 const kind = visaKind(guide)
-const sections = body.sections as unknown as BodySection[]
+const ease = easeOf(kind)
+const allSections = body.sections as unknown as BodySection[]
 const intro = body.intro as unknown as BodyItem[]
-const headings = sectionHeadings(sections, 'g')
-const meta = body.updated ? `${t.guide.updated}: ${body.updated}` : undefined
+const minutes = readingMinutes(intro, allSections)
 const sources = plain(body.sources)
-const dir = fallback && locale === 'en' ? 'rtl' : undefined
-
-const g = t.guide
-const num = (n: number) => formatNumber(n, locale)
 const km = kmFromBaghdad(guide)
-const region = g.regions[guideRegion(guide)]
-const minutes = readingMinutes(intro, sections)
-const view = routeView(guide)
-const arc = routePath(guide)
-const pins = [
-  { x: mapX(BAGHDAD.lon), y: mapY(BAGHDAD.lat), home: true },
-  { x: mapX(guide.lon), y: mapY(guide.lat), home: false },
-]
-const vbW = Number(view.split(' ')[2])
-const pinR = vbW / 90
+const visaSlug = guideVisa[guide.slug]
 
-const all = guidesSorted()
-const more = all
-  .filter((x) => x.slug !== guide.slug)
-  .map((x) => ({ x, d: distanceKm(guide, x) }))
+const x = EXTRAS[guide.slug]
+const city = x ? T(x.city) : country
+const lc = LOCAL[guide.slug]
+const place = lc ? city : country
+
+// The guide's own Q&A and unwritten rules move up into the local layer; the rest stays in the full guide.
+const faqSec = allSections.filter((s) => s.kind === 'faq' && s.items.length)
+const rulesSec = lc ? allSections.filter((s) => s.id === 'rules' && s.items.length) : []
+const sections = allSections.filter((s) => !faqSec.includes(s) && !rulesSec.includes(s))
+
+const facts = [
+  x && { icon: 'calendar', label: v.facts.best, value: bestLabel(x.best, locale) },
+  { icon: 'shield', label: v.facts.visa, value: kind === 'custom' ? g.visaGuide : g.visa[kind], href: kind === 'custom' ? L(visaSlug ? `/visa/${visaSlug}` : '/visa') : undefined },
+  x && { icon: 'wallet', label: v.facts.currency, value: currencyName(x.currency, locale) },
+  lc?.flight
+    ? { icon: 'plane', label: v.facts.flight, value: `${T(lc.flight)} · ${v.facts.direct}` }
+    : { icon: 'takeoff', label: v.facts.distance, value: `${num(km)} ${g.kmUnit}` },
+  x && { icon: 'translate', label: v.facts.language, value: languageName(x.lang, locale) },
+  x && { icon: 'plug', label: v.facts.plug, value: x.plug },
+].filter(Boolean) as { icon: string; label: string; value: string; href?: string }[]
+
+const tabs = [
+  { id: 'overview', label: v.tabs.overview },
+  ...(lc
+    ? [
+        { id: 'areas', label: v.tabs.areas },
+        { id: 'food', label: v.tabs.food },
+        { id: 'plan', label: v.tabs.plan },
+        { id: 'local', label: v.tabs.local },
+      ]
+    : []),
+  ...(faqSec.length ? [{ id: 'ask', label: v.tabs.ask }] : []),
+  { id: 'guide', label: v.tabs.guide },
+]
+
+// Stylised neighbourhood map: pin spots on a 100×64 board (not to scale).
+const SPOTS = [
+  { x: 28, y: 44 },
+  { x: 40, y: 22 },
+  { x: 74, y: 40 },
+  { x: 58, y: 54 },
+]
+
+const more = guidesSorted()
+  .filter((y) => y.slug !== guide.slug)
+  .map((y) => ({ y, d: distanceKm(guide, y) }))
   .sort((a, b) => a.d - b.d)
   .slice(0, 8)
-  .map((o) => o.x)
-const visaSlug = guideVisa[guide.slug]
+  .map((o) => o.y)
+
 const path = `/travel-guide/${guide.slug}`
 const description = plain(body.description) || plain(tr(guide.excerpt, locale))
 const jsonLd = [
   {
     ...articleLd({ locale, path, headline: title, description, lang: fallback ? 'ar' : inLang(locale), section: u.nav.guide }),
+    ...(x ? { image: [`https://images.unsplash.com/photo-${x.photo}?auto=format&fit=crop&w=1200&q=70`] } : {}),
     about: { '@type': 'Country', name: guide.country.en, alternateName: [guide.country.ar, guide.country.ku].filter(Boolean) },
-    contentLocation: { '@type': 'Place', name: guide.country.en, geo: { '@type': 'GeoCoordinates', latitude: guide.lat, longitude: guide.lon } },
+    contentLocation: x
+      ? { '@type': 'City', name: x.city.en, containedInPlace: { '@type': 'Country', name: guide.country.en }, geo: { '@type': 'GeoCoordinates', latitude: guide.lat, longitude: guide.lon } }
+      : { '@type': 'Place', name: guide.country.en, geo: { '@type': 'GeoCoordinates', latitude: guide.lat, longitude: guide.lon } },
     timeRequired: `PT${minutes}M`,
   },
+  ...(lc
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: `${v.areas.title} ${city}`,
+          itemListElement: lc.areas.map((a, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Place', name: T(a.name), description: T(a.line) } })),
+        },
+      ]
+    : []),
 ]
-const shareText = `${g.hero.title}: ${country}`
+const shareText = `${g.hero.title}: ${place}`
 ---
 
 <Base locale={locale} path={path} pageId={`guide_${guide.slug}`} title={plain(body.metaTitle) || title} description={description} locales={bodyLocales(guide)} jsonLd={jsonLd} ogType="article">
-  <PageHero locale={locale} crumbs={[{ label: u.nav.guide, href: '/travel-guide' }, { label: country }]} eyebrow={kind === 'custom' ? country : `${country} · ${g.visa[kind]}`} title={title} lead={lead}>
-    <button type="button" class="btn btn-forest js-only" data-save-trip={guide.slug} aria-pressed="false">
-      <Icon name="heartOutline" className="h-off size-5" />
-      <Icon name="heart" className="h-on size-5" />
-      <span data-save-label data-on={g.saved} data-off={g.save}>{g.save}</span>
-    </button>
-    <button type="button" class="btn btn-paper" data-share data-title={shareText} data-copied={g.copied}>
-      <Icon name="external" className="size-5" />
-      <span data-share-label>{g.share}</span>
-    </button>
-    {visaSlug && <a href={L(`/visa/${visaSlug}`)} class="btn btn-grey">{g.visaGuide}</a>}
-
-    <figure slot="media" class="route surface-forest overflow-hidden rounded-block" data-route>
-      <svg viewBox={view} class="block aspect-[16/10] w-full" role="img" aria-label={`${g.route} ${country}`}>
-        <image href="/maps/world.svg" x="0" y="0" width="360" height="142" />
-        <path d={arc} class="arc" pathLength="1" fill="none" stroke-width={vbW / 200} />
-        {
-          pins.map((p) => (
-            <g class:list={['route-pin', p.home && 'is-home']}>
-              <circle cx={p.x} cy={p.y} r={pinR * 2.2} class="halo" />
-              <circle cx={p.x} cy={p.y} r={pinR} class="dot" />
-            </g>
-          ))
-        }
-      </svg>
-      <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-line-dark px-5 py-3 text-small">
-        <span class="flex items-center gap-2"><Icon name="takeoff" className="size-4" />{g.route} <b>{country}</b></span>
-        <span class="tabular-nums text-soft"><b class="text-mint">{num(km)}</b> {g.km}</span>
-      </figcaption>
-    </figure>
-  </PageHero>
-
-  <!-- At a glance -->
-  <section class="container-x pt-8" aria-labelledby="facts-title">
-    <h2 id="facts-title" class="sr-only">{g.facts.title}</h2>
-    <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-block border border-grey-200 bg-grey-200 lg:grid-cols-4">
-      <div class="fact">
-        <dt>{g.facts.visa}</dt>
-        <dd>
-          {kind === 'custom' ? <a href={L(visaSlug ? `/visa/${visaSlug}` : '/visa')} class="underline decoration-forest/30 underline-offset-4 hover:decoration-forest">{g.visaGuide}</a> : g.visa[kind]}
-        </dd>
-      </div>
-      <div class="fact"><dt>{g.facts.region}</dt><dd>{region}</dd></div>
-      <div class="fact">
-        <dt>{g.facts.distance}</dt>
-        <dd><span class="tabular-nums">{num(km)}</span> {g.kmUnit} <span class="text-small font-normal text-soft">({g.facts.distanceNote})</span></dd>
-      </div>
-      <div class="fact"><dt>{g.facts.reading}</dt><dd><span class="tabular-nums">{num(minutes)}</span> {g.facts.minutes}</dd></div>
-    </dl>
-  </section>
-
-  <Article locale={locale} headings={headings} meta={meta} coverLabel={country}>
-    {fallback && <p class="mt-6 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
-    <Blocks intro={intro} sections={sections} prefix="g" dir={dir} lang={fallback ? 'ar' : undefined} />
-    {
-      sources && (
-        <p class="mt-12 border-t border-grey-200 pt-6 text-small text-soft break-words [overflow-wrap:anywhere]" dir={dir}>
-          <span class="font-bold">{t.guide.sources}: </span>
-          {sources.replace(/^(المصادر|Sources|سەرچاوەکان)\s*[:：]\s*/, '')}
-        </p>
-      )
-    }
-
-    <Fragment slot="aside">
-      <SideCard
-        title={t.article.side.title}
-        line={t.article.side.line}
-        links={[
-          { href: L('/services/flights'), label: t.article.side.flights },
-          { href: L('/services/hotels'), label: t.article.side.hotels },
-          { href: L('/services/esim'), label: t.article.side.esim },
-        ]}
-      />
-      <a href={L(visaSlug ? `/visa/${visaSlug}` : '/visa')} class="card-link flex min-h-16 items-center justify-between gap-3 rounded-block border border-grey-200 p-5">
-        <span>
-          <span class="block font-bold">{t.guide.visaTitle}</span>
-          <span class="mt-0.5 block text-small text-soft">{t.guide.visaLine}</span>
-        </span>
-        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-grey-100" aria-hidden="true">
-          <Icon name="chevron" className="size-5" />
-        </span>
-      </a>
-    </Fragment>
-  </Article>
-
-  <!-- Before you travel (live copy), then the services -->
-  <section class="container-x pb-12 lg:pb-16" aria-labelledby="before-title">
-    <div class="surface-forest grid gap-6 rounded-block p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:p-10" data-reveal>
-      <div>
-        <h2 id="before-title" class="text-h2 font-bold lg:text-h1">{g.before.title} {country}</h2>
-        <p class="mt-2 max-w-[56ch] text-soft">{g.before.line}</p>
-      </div>
-      <div class="flex flex-wrap gap-3">
-        <a href={L('/services/flights')} class="btn btn-primary"><Icon name="plane" className="size-5" />{t.article.side.flights}</a>
-        <a href={L('/services/hotels')} class="btn btn-paper"><Icon name="hotel" className="size-5" />{t.article.side.hotels}</a>
-        <a href={L('/services/esim')} class="btn btn-paper"><Icon name="sim" className="size-5" />{t.article.side.esim}</a>
+  <!-- Hero: full-bleed photo, paper panel at the start corner -->
+  <section class="hero relative" aria-labelledby="dest-title">
+    <div class="relative h-[24rem] overflow-hidden bg-mint sm:h-[28rem] lg:h-[34rem]">
+      {x && <WebPhoto id={x.photo} alt={`${v.photoOf} ${place}`} sizes="100vw" class="absolute inset-0 size-full" eager widths={[640, 1080, 1600, 2200]} />}
+    </div>
+    <div class="container-x relative -mt-40 sm:-mt-48 lg:absolute lg:inset-x-0 lg:top-10 lg:mt-0">
+      <div class="max-w-[34rem] rounded-block bg-paper p-5 lg:p-7">
+        <Breadcrumbs locale={locale} items={[{ label: u.nav.guide, href: '/travel-guide' }, { label: country }]} />
+        <h1 id="dest-title" class="mt-3 text-[2.5rem] font-bold leading-tight lg:text-[3.5rem]">{place}</h1>
+        {lc && <p class="mt-1 flex items-center gap-1.5 font-medium text-soft"><Icon name="place" className="size-5" />{country}</p>}
+        <p class="mt-3 text-soft">{lead}</p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <button type="button" class="btn btn-forest js-only" data-save-trip={guide.slug} aria-pressed="false">
+            <Icon name="heartOutline" className="h-off size-5" />
+            <Icon name="heart" className="h-on size-5" />
+            <span data-save-label data-on={g.saved} data-off={g.save}>{g.save}</span>
+          </button>
+          <button type="button" class="btn btn-grey" data-share data-title={shareText} data-copied={g.copied}>
+            <Icon name="external" className="size-5" />
+            <span data-share-label>{g.share}</span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- Facts strip -->
+  <section class="container-x relative z-10 mt-6 lg:-mt-14" aria-labelledby="facts-title">
+    <h2 id="facts-title" class="sr-only">{g.facts.title}</h2>
+    <dl class="facts grid grid-cols-2 gap-px overflow-hidden rounded-block bg-forest/10 sm:grid-cols-3 lg:grid-cols-6">
+      {
+        facts.map((f) => (
+          <div class="fact">
+            <dt class="flex items-center gap-1.5"><Icon name={f.icon as never} className="size-4" />{f.label}</dt>
+            <dd>{f.href ? <a href={f.href} class="underline decoration-forest/30 underline-offset-4 hover:decoration-forest">{f.value}</a> : f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <!-- Section tabs -->
+  <nav class="tabs sticky top-0 z-30 mt-8 border-b border-grey-200 bg-paper" aria-label={v.tabs.label}>
+    <ul class="container-x flex gap-1 overflow-x-auto [scrollbar-width:none]">
+      {
+        tabs.map((tb) => (
+          <li class="shrink-0">
+            <a href={`#${tb.id}`} class="tab" data-tab={tb.id}>{tb.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="container-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:py-14">
+    <div class="min-w-0">
+      <!-- Overview -->
+      <section id="overview" class="anchor grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem] md:items-start" aria-labelledby="why-title">
+        <div>
+          <h2 id="why-title" class="text-h2 font-bold lg:text-h1">{v.why} {place}{locale === 'en' ? '?' : '؟'}</h2>
+          <p class="mt-3 text-body leading-relaxed text-soft">{lc ? T(lc.why) : lead}</p>
+          <p class="mt-3 text-small text-soft">{num(km)} {g.km} · {v.ease[ease]}</p>
+        </div>
+        {x && <WebPhoto id={x.photo2} alt={`${v.photoOf} ${place}`} sizes="(min-width: 768px) 16rem, 100vw" class="aspect-[4/3] w-full rounded-card" />}
+      </section>
+
+      {
+        lc && (
+          <>
+            <!-- Neighbourhoods -->
+            <section id="areas" class="anchor mt-14" aria-labelledby="areas-title">
+              <h2 id="areas-title" class="text-h2 font-bold">{v.areas.title} {city}</h2>
+              <p class="mt-1 text-soft">{v.areas.line}</p>
+              <div class="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+                <figure class="map overflow-hidden rounded-card bg-mint">
+                  <svg viewBox="0 0 100 64" class="block aspect-[100/64] w-full" role="img" aria-label={`${v.areas.map}: ${city}`}>
+                    <path d="M0 0H100V64H0Z" class="land" />
+                    <path d="M58 0C55 14 60 22 54 32S50 48 56 64H66C61 50 64 40 68 30S66 10 70 0Z" class="water" />
+                    <path d="M0 30C14 28 26 32 40 30S52 32 56 31" class="water-line" />
+                    {lc.areas.map((_, i) => {
+                      const s = SPOTS[i % SPOTS.length]
+                      return (
+                        <g class="pin">
+                          <circle cx={s.x} cy={s.y} r="4.2" />
+                          <text x={s.x} y={s.y + 1.5} text-anchor="middle">{num(i + 1)}</text>
+                        </g>
+                      )
+                    })}
+                  </svg>
+                </figure>
+                <ol class="grid gap-3">
+                  {lc.areas.map((a, i) => (
+                    <li class="flex gap-4 rounded-card border border-grey-200 p-3">
+                      {a.photo && <WebPhoto id={a.photo} alt={T(a.name)} sizes="7rem" class="aspect-square w-24 shrink-0 rounded-chip sm:w-28" widths={[240, 480]} />}
+                      <div class="min-w-0 py-1">
+                        <h3 class="flex items-center gap-2 font-bold">
+                          <span class="num tabular-nums">{num(i + 1)}</span>
+                          {T(a.name)}
+                        </h3>
+                        <p class="mt-1 text-small text-soft">{T(a.line)}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </section>
+
+            <!-- Food -->
+            <section id="food" class="anchor mt-14" aria-labelledby="food-title">
+              <h2 id="food-title" class="text-h2 font-bold">{v.food.title} {city}</h2>
+              <p class="mt-1 text-soft">{v.food.line}</p>
+              <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+                {lc.food.map((f) => (
+                  <li class="overflow-hidden rounded-card border border-grey-200">
+                    {f.photo && <WebPhoto id={f.photo} alt={T(f.name)} sizes="(min-width: 640px) 22rem, 100vw" class="aspect-[16/9] w-full" />}
+                    <div class="p-4">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-bold">{T(f.name)}</h3>
+                        {f.tag && <span class="chip-tag">{T(f.tag)}</span>}
+                      </div>
+                      <p class="mt-1 text-small text-soft">{T(f.line)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <!-- Plan -->
+            <section id="plan" class="anchor mt-14" aria-labelledby="plan-title">
+              <h2 id="plan-title" class="text-h2 font-bold">
+                {`${num(lc.plan.length)} ${v.plan.title} ${city}`}
+              </h2>
+              <p class="mt-1 text-soft">{v.plan.line}</p>
+              <ol class="timeline mt-6">
+                {lc.plan.map((d, i) => (
+                  <li class="step">
+                    <span class="dot tabular-nums" aria-hidden="true">{num(i + 1)}</span>
+                    <div class="pb-6">
+                      <p class="text-small font-bold text-soft">{v.plan.days[i] ?? num(i + 1)}</p>
+                      <p class="mt-1">{T(d)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <!-- Travel like a local -->
+            <section id="local" class="anchor mt-14" aria-labelledby="local-title">
+              <div class="rounded-block bg-mint p-5 lg:p-8">
+                <h2 id="local-title" class="text-h2 font-bold lg:text-h1">{v.local.title}</h2>
+                <p class="mt-1 text-soft">{v.local.line}</p>
+
+                <div class="mt-6 flex items-start gap-4 rounded-card bg-paper p-4">
+                  <span class="grid size-14 shrink-0 place-items-center rounded-full bg-forest text-mint" aria-hidden="true"><Icon name="place" className="size-7" /></span>
+                  <div>
+                    <p class="text-small font-bold text-soft">{v.local.host}</p>
+                    <p class="font-bold">{T(lc.host.name)}</p>
+                    <p class="mt-1 text-small text-soft">{T(lc.host.line)}</p>
+                  </div>
+                </div>
+
+                <h3 class="mt-8 text-h3 font-bold">{v.local.swaps}</h3>
+                <ul class="mt-4 grid gap-3">
+                  {lc.swaps.map((s) => (
+                    <li class="swap grid overflow-hidden rounded-card bg-paper sm:grid-cols-2">
+                      <div class="p-4">
+                        <p class="text-small font-bold text-soft">{v.local.tourist}</p>
+                        <p class="mt-1 text-soft line-through decoration-forest/30">{T(s.tourist)}</p>
+                      </div>
+                      <div class="border-t border-grey-200 p-4 sm:border-s sm:border-t-0">
+                        <p class="flex items-center gap-1.5 text-small font-bold"><Icon name="check" className="size-4" />{v.local.locals}</p>
+                        <p class="mt-1 font-medium">{T(s.local)}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+
+                <h3 class="mt-8 text-h3 font-bold">{v.local.day}</h3>
+                <ol class="mt-4 grid gap-3 sm:grid-cols-2">
+                  {lc.day.map((d) => (
+                    <li class="rounded-card bg-paper p-4">
+                      <p class="text-small font-bold text-soft">{T(d.when)}</p>
+                      <p class="mt-1">{T(d.what)}</p>
+                    </li>
+                  ))}
+                </ol>
+
+                {rulesSec.length > 0 && (
+                  <div class="rules mt-8 rounded-card bg-paper p-4 lg:p-6">
+                    <p class="text-h3 font-bold">{v.local.rules}</p>
+                    <Blocks sections={rulesSec.map((s) => ({ ...s, title: null }))} prefix="r" dir={dir} lang={fallback ? 'ar' : undefined} />
+                  </div>
+                )}
+              </div>
+            </section>
+          </>
+        )
+      }
+
+      {
+        faqSec.length > 0 && (
+          <section id="ask" class="anchor mt-14" aria-labelledby="ask-title">
+            <h2 id="ask-title" class="text-h2 font-bold">{v.ask.title}</h2>
+            <p class="mt-1 text-soft">{v.ask.line}</p>
+            <div class="ask">
+              <Blocks sections={faqSec.map((s) => ({ ...s, title: null }))} prefix="q" dir={dir} lang={fallback ? 'ar' : undefined} />
+            </div>
+          </section>
+        )
+      }
+
+      <!-- Full guide -->
+      <section id="guide" class="anchor mt-14 border-t border-grey-200 pt-10" aria-labelledby="guide-title">
+        <h2 id="guide-title" class="text-h2 font-bold">{v.guide.title}</h2>
+        <p class="mt-1 text-small text-soft">{v.guide.line}{body.updated && ` · ${g.updated}: ${body.updated}`}</p>
+        {fallback && <p class="mt-6 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
+        <div class="max-w-[44rem]">
+          <Blocks intro={intro} sections={sections} prefix="g" dir={dir} lang={fallback ? 'ar' : undefined} />
+        </div>
+        {
+          sources && (
+            <p class="mt-12 border-t border-grey-200 pt-6 text-small text-soft break-words [overflow-wrap:anywhere]" dir={dir}>
+              <span class="font-bold">{g.sources}: </span>
+              {sources.replace(/^(المصادر|Sources|سەرچاوەکان)\s*[:：]\s*/, '')}
+            </p>
+          )
+        }
+      </section>
+    </div>
+
+    <!-- Booking card -->
+    <aside class="min-w-0" aria-labelledby="book-title">
+      <div class="flex flex-col gap-4 lg:sticky lg:top-20">
+        <div class="rounded-block border border-grey-200 p-5">
+          <h2 id="book-title" class="text-h3 font-bold">{v.book.title} {place} <span class="font-normal text-soft">{v.book.with}</span></h2>
+          <ul class="mt-4 grid gap-2">
+            <li>
+              <a href={L('/services/flights')} class="book-row">
+                <span class="book-ico"><Icon name="plane" className="size-5" /></span>
+                <span class="min-w-0 flex-1"><span class="block font-bold">{v.book.flights}</span><span class="block text-small text-soft">{lc?.flight ? v.book.flightsDirect : v.book.flightsLine}</span></span>
+                <Icon name="chevron" className="size-5 shrink-0" />
+              </a>
+            </li>
+            <li>
+              <a href={L('/services/hotels')} class="book-row">
+                <span class="book-ico"><Icon name="hotel" className="size-5" /></span>
+                <span class="min-w-0 flex-1"><span class="block font-bold">{v.book.hotels}</span><span class="block text-small text-soft">{v.book.hotelsLine}</span></span>
+                <Icon name="chevron" className="size-5 shrink-0" />
+              </a>
+            </li>
+            <li>
+              <a href={L('/services/esim')} class="book-row">
+                <span class="book-ico"><Icon name="sim" className="size-5" /></span>
+                <span class="min-w-0 flex-1"><span class="block font-bold"><bdi>{v.book.esim}</bdi> {country}</span><span class="block text-small text-soft">{v.book.esimLine}</span></span>
+                <Icon name="chevron" className="size-5 shrink-0" />
+              </a>
+            </li>
+          </ul>
+          <div class="mt-4 rounded-card bg-mint p-4">
+            <p class="font-bold">{v.book.aqsati}</p>
+            <p class="mt-1 text-small">{v.book.aqsatiLine}</p>
+          </div>
+          <a href={L('/services/flights')} class="btn btn-primary mt-4 w-full">{v.book.cta}</a>
+        </div>
+        {
+          visaSlug && (
+            <a href={L(`/visa/${visaSlug}`)} class="card-link flex min-h-16 items-center justify-between gap-3 rounded-block border border-grey-200 p-5">
+              <span>
+                <span class="block font-bold">{g.visaTitle}</span>
+                <span class="mt-0.5 block text-small text-soft">{g.visaLine}</span>
+              </span>
+              <span class="grid size-10 shrink-0 place-items-center rounded-full bg-grey-100" aria-hidden="true">
+                <Icon name="chevron" className="size-5" />
+              </span>
+            </a>
+          )
+        }
+      </div>
+    </aside>
+  </div>
+
+  <!-- Nearby -->
   <section class="border-t border-grey-200 py-12 lg:py-16" aria-labelledby="more-title" data-row>
-    <RowHead id="more-title" title={g.nearby} prev={t.article.prev} next={t.article.next} />
+    <RowHead id="more-title" title={v.nearby} prev={t.article.prev} next={t.article.next} />
     <ul class="row-track mt-5" data-track>
       {
-        more.map((x) => {
-          const k = visaKind(x)
+        more.map((y) => {
+          const e = EXTRAS[y.slug]
           return (
             <li class="row-item">
-              <Card href={L(`/travel-guide/${x.slug}`)} title={tr(x.country, locale)} tag={k === 'custom' ? undefined : g.visa[k]} imageLabel={`${num(kmFromBaghdad(x))} ${g.km}`} />
+              <a href={L(`/travel-guide/${y.slug}`)} class="card-link block">
+                {e ? <WebPhoto id={e.photo} alt={`${v.photoOf} ${tr(y.country, locale)}`} sizes="18rem" class="aspect-[4/3] w-full rounded-card" widths={[400, 720]} /> : <div class="aspect-[4/3] rounded-card bg-mint" />}
+                <p class="mt-3 font-bold">{tr(y.country, locale)}</p>
+                <p class="text-small text-soft">{e ? `${T(e.city)} · ` : ''}{num(kmFromBaghdad(y))} {g.km}</p>
+              </a>
             </li>
           )
         })
@@ -199,30 +434,51 @@ const shareText = `${g.hero.title}: ${country}`
       <a href={L('/travel-guide')} class="btn btn-grey"><Icon name="globe" className="size-5" />{g.backToMap}</a>
     </div>
   </section>
+  <div class="h-20 lg:hidden" aria-hidden="true"></div>
+
+  <!-- Phones: book bar -->
+  <nav class="bookbar lg:hidden" aria-label={v.bar.book}>
+    <button type="button" class="barbtn js-only" data-save-trip={guide.slug} aria-pressed="false">
+      <Icon name="heartOutline" className="h-off size-6" />
+      <Icon name="heart" className="h-on size-6" />
+      <span data-save-label data-on={g.saved} data-off={g.save}>{g.save}</span>
+    </button>
+    <a href={L('/services/flights')} class="btn btn-forest flex-1"><Icon name="plane" className="size-5" />{v.book.cta}</a>
+  </nav>
 </Base>
 
 <style>
   :global(html:not(.js)) .js-only { display: none !important; }
-  .route { --arc: #00FF99; }
-  .route image { opacity: 1; }
-  .arc { stroke: var(--arc); stroke-linecap: round; }
-  .route-pin .dot { fill: #E5FFE4; stroke: #003E2B; stroke-width: 0.4; }
-  .route-pin .halo { fill: color-mix(in srgb, #E5FFE4 18%, transparent); }
-  .route-pin.is-home .dot { fill: #00FF99; }
-  .fact { display: grid; gap: 0.25rem; background: var(--color-paper); padding: 1rem 1.25rem; }
-  .fact dt { font-size: var(--text-small); color: color-mix(in srgb, currentColor 65%, transparent); }
+  .facts { background-color: color-mix(in srgb, var(--color-forest) 12%, var(--color-mint)); }
+  .fact { display: grid; align-content: start; gap: 0.25rem; background: var(--color-mint); padding: 1rem 1.25rem; }
+  .fact dt { font-size: var(--text-small); color: color-mix(in srgb, var(--color-forest) 70%, transparent); }
   .fact dd { font-weight: 700; }
-  :global([data-save-trip][aria-pressed='true']) { background: var(--color-forest); color: var(--color-volt); }
-  :global(.btn .h-on) { display: none; }
+  .anchor { scroll-margin-top: 4.5rem; }
+  .tab { display: flex; min-height: 3.25rem; align-items: center; border-bottom: 3px solid transparent; padding-inline: 0.9rem; font-weight: 500; white-space: nowrap; color: color-mix(in srgb, var(--color-forest) 70%, transparent); transition: color 0.2s, border-color 0.2s; }
+  .tab:hover, .tab.is-on { color: var(--color-forest); border-color: var(--color-forest); }
+  .tabs ul::-webkit-scrollbar { display: none; }
+  .map .land { fill: var(--color-mint); }
+  .map .water { fill: var(--color-paper); }
+  .map .water-line { fill: none; stroke: var(--color-paper); stroke-width: 3; stroke-linecap: round; }
+  .map .pin circle { fill: var(--color-forest); }
+  .map .pin text { fill: var(--color-mint); font-size: 4.2px; font-weight: 700; }
+  .num { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; border-radius: 999px; background: var(--color-forest); color: var(--color-mint); font-size: 0.8125rem; }
+  .chip-tag { border-radius: 999px; background: var(--color-mint); padding: 0.15rem 0.65rem; font-size: 0.8125rem; font-weight: 500; }
+  .timeline .step { position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; }
+  .timeline .step::before { content: ''; position: absolute; inset-inline-start: 1.2rem; top: 2.6rem; bottom: 0.25rem; width: 2px; background: var(--color-grey-200); }
+  .timeline .step:last-child::before { display: none; }
+  .timeline .dot { display: grid; place-items: center; size: 2.5rem; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--color-volt); font-weight: 700; }
+  .book-row { display: flex; min-height: 3.75rem; align-items: center; gap: 0.75rem; border-radius: var(--radius-card); padding: 0.6rem 0.75rem; transition: background-color 0.2s; }
+  .book-row:hover { background: var(--color-grey-50); }
+  .book-ico { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 999px; background: var(--color-grey-100); }
+  .bookbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid var(--color-grey-200); background: var(--color-paper); padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); }
+  .barbtn { display: grid; min-width: 3.5rem; min-height: 3rem; justify-items: center; gap: 0.1rem; font-size: 0.6875rem; font-weight: 500; }
+  .rules :global(section), .ask :global(section) { margin-top: 0.75rem; }
+  :global(.btn[data-save-trip][aria-pressed='true']) { background: var(--color-forest); color: var(--color-volt); }
+  :global([data-save-trip] .h-on) { display: none; }
   :global([aria-pressed='true'] .h-on) { display: block; }
   :global([aria-pressed='true'] .h-off) { display: none; }
   @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) .arc { stroke-dasharray: 1; stroke-dashoffset: 1; }
-    :global(html.js) .route.is-drawn .arc { animation: draw 0.8s var(--ease-in-out-rahal) 0.2s forwards; }
-    :global(html.js) .route-pin:not(.is-home) { opacity: 0; transform-box: fill-box; transform-origin: center; }
-    :global(html.js) .route.is-drawn .route-pin:not(.is-home) { animation: land 0.32s var(--ease-out-rahal) 0.95s forwards; }
-    @keyframes draw { to { stroke-dashoffset: 0; } }
-    @keyframes land { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
     :global(.is-popped) { animation: pop 0.32s var(--ease-out-rahal); }
     @keyframes pop { 40% { transform: scale(1.06); } }
   }
@@ -233,17 +489,29 @@ const shareText = `${g.hero.title}: ${country}`
   import '../../../scripts/reveal'
   import '../../../scripts/trips'
 
-  // Draw the route when the map is on screen.
-  const route = document.querySelector<HTMLElement>('[data-route]')
-  if (route) {
-    const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) {
-        route.classList.add('is-drawn')
-        io.disconnect()
-      }
-    }, { threshold: 0.3 })
-    io.observe(route)
-  }
+  // Mark the tab of the section on screen.
+  const tabs = new Map<string, HTMLElement>()
+  document.querySelectorAll<HTMLElement>('[data-tab]').forEach((a) => tabs.set(a.dataset.tab!, a))
+  const io = new IntersectionObserver(
+    (es) => {
+      es.filter((e) => e.isIntersecting).forEach((e) => {
+        tabs.forEach((a) => a.classList.remove('is-on'))
+        const on = tabs.get(e.target.id)
+        if (!on) return
+        on.classList.add('is-on')
+        const ul = on.closest('ul')
+        if (!ul) return
+        const r = on.getBoundingClientRect()
+        const ur = ul.getBoundingClientRect()
+        if (r.left < ur.left || r.right > ur.right) ul.scrollBy({ left: r.left - ur.left - 16, behavior: 'smooth' })
+      })
+    },
+    { rootMargin: '-30% 0px -60% 0px' },
+  )
+  tabs.forEach((_, id) => {
+    const s = document.getElementById(id)
+    if (s) io.observe(s)
+  })
 
   // Share: the phone's share sheet where there is one, otherwise copy the link.
   document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((b) => {
