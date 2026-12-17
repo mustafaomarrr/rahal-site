@@ -18,6 +18,9 @@ import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, type SampleLeg } from '../../../data/search-sample'
 import site from '../../../data/site.json'
+import EsimCheckSheet from '../../../components/astro/EsimCheckSheet.astro'
+import EsimPhoneCheck from '../../../components/astro/EsimPhoneCheck.astro'
+import { esimCheck } from '../../../i18n/pages/esim-check'
 
 type Service = 'flights' | 'hotels' | 'esim'
 export function getStaticPaths() {
@@ -202,6 +205,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
           /* ── eSIM: builder + plans + price card ───────────── */
           <div class="es-layout">
             <div class="min-w-0">
+              <EsimPhoneCheck locale={locale} text={pick(esimCheck, locale, 'esim-check').sheet.results} class="mb-5" />
               <section class="builder" aria-label={t.esim.title}>
                 <div class="b-step">
                   <h2 class="b-q"><span class="b-n">1</span>{v.esim.howLong}</h2>
@@ -290,6 +294,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
               </div>
               <a href={L('/checkout')} class="btn btn-primary">{t.esim.buy}</a>
             </div>
+            <EsimCheckSheet locale={locale} />
           </div>
         ) : (
           /* ── Flights and hotels: filters + results ─────────── */

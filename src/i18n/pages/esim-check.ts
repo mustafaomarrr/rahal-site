@@ -43,6 +43,16 @@ const ar = {
     confirm: 'إي، هذا تلفوني',
   },
   tips: { title: 'تأكد من التلفون نفسه' },
+  /** Pop-up checker on eSIM results and checkout (Dec 17 2026). */
+  sheet: {
+    open: 'افحص تلفونك',
+    close: 'سكّر',
+    done: 'تمام، كمّل',
+    results: 'قبل ما تشتري، تأكد إن تلفونك يدعم eSIM.',
+    checkout: 'الـ eSIM تشتغل بس على التلفونات اللي تدعمها.',
+    yours: 'تلفونك: {model}',
+    guide: 'شلون أنصّب الـ eSIM؟',
+  },
   notes: {
     'unlocked-required': 'يدعم eSIM. لازم يكون التلفون مفتوح (مو مقفول على شركة اتصالات) حتى تنصّب شريحة سفر.',
     'china-no-esim': 'يدعم eSIM، إلا النسخ المبيوعة بالصين (البر الرئيسي) ما بيها eSIM.',
@@ -105,6 +115,15 @@ const en: Localized<EsimCheckCopy>['en'] = {
     confirm: 'Yes, that’s my phone',
   },
   tips: { title: 'Check on the phone itself' },
+  sheet: {
+    open: 'Check my phone',
+    close: 'Close',
+    done: 'Done, carry on',
+    results: 'Before you buy, make sure your phone supports eSIM.',
+    checkout: 'eSIM only works on phones that support it.',
+    yours: 'Your phone: {model}',
+    guide: 'How to install your eSIM',
+  },
   notes: {
     'unlocked-required': 'Supports eSIM. The phone has to be carrier-unlocked to add a travel eSIM.',
     'china-no-esim': 'Supports eSIM, except units sold in mainland China, which have no eSIM.',
@@ -165,6 +184,15 @@ const ku: Localized<EsimCheckCopy>['ku'] = {
     confirm: 'بەڵێ، ئەمە مۆبایلەکەمە',
   },
   tips: { title: 'لە خودی مۆبایلەکە دڵنیابە' },
+  sheet: {
+    open: 'مۆبایلەکەم بپشکنە',
+    close: 'داخستن',
+    done: 'باشە، بەردەوام بە',
+    results: 'پێش کڕین، دڵنیابە مۆبایلەکەت پشتگیری eSIM دەکات.',
+    checkout: 'eSIM تەنها لەسەر ئەو مۆبایلانە کار دەکات کە پشتگیری دەکەن.',
+    yours: 'مۆبایلەکەت: {model}',
+    guide: 'چۆن eSIM دابمەزرێنم؟',
+  },
   notes: {
     'unlocked-required': 'پشتگیری eSIM دەکات. مۆبایلەکە دەبێت کراوە بێت (داخراو نەبێت لەسەر کۆمپانیای پەیوەندی) بۆ دانانی eSIM ی گەشت.',
     'china-no-esim': 'پشتگیری eSIM دەکات، جگە لەو وەشانانەی لە چینی سەرەکی فرۆشراون کە eSIM یان نییە.',

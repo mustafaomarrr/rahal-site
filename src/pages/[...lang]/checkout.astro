@@ -8,6 +8,9 @@
  */
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
+import EsimCheckSheet from '../../components/astro/EsimCheckSheet.astro'
+import EsimPhoneCheck from '../../components/astro/EsimPhoneCheck.astro'
+import { esimCheck } from '../../i18n/pages/esim-check'
 import Placeholder from '../../components/astro/Placeholder.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
@@ -49,6 +52,8 @@ const cfg = {
   perMonth: k.perMonth,
 }
 const field = 'fld'
+const esimNote = pick(esimCheck, locale, 'esim-check').sheet.checkout
+const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 ---
 
 <Base locale={locale} path="/checkout" pageId="checkout" title={k.title} noindex>
@@ -234,12 +239,14 @@ const field = 'fld'
               </li>
             ))}
           </ul>
+          <EsimPhoneCheck locale={locale} text={esimNote} tone="line" class="esim-need mt-4" />
         </section>
 
         <!-- 4 · Payment method -->
         <section class="step-panel" data-panel="pay" aria-labelledby="h-pay" hidden>
           <h2 id="h-pay" class="text-h1 font-bold" tabindex="-1">{k.pay.title}</h2>
           <p class="mt-2 text-ink-60">{k.pay.lead}</p>
+          <EsimPhoneCheck locale={locale} text={esimNote} tone="line" class="esim-need mt-6" />
           <div class="methods mt-6" role="radiogroup" aria-labelledby="h-pay">
             {methods.map((m, i) => (
               <label class="method" data-method-row={m.id}>
@@ -413,6 +420,7 @@ const field = 'fld'
           <ol class="next mt-3">
             {k.done.steps.map((s, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span>{s}</span></li>)}
           </ol>
+          <a href={L('/services/esim/install')} class="esim-need mt-4 w-fit items-center gap-2 text-small font-bold underline underline-offset-4"><Icon name="qr" className="size-4" />{esimGuide}</a>
         </div>
         <div class="mx-auto mt-6 grid max-w-[24rem] gap-3">
           <a href={L('/bookings')} class="btn btn-primary"><Icon name="ticket" className="size-5" />{myBookings}</a>
@@ -421,7 +429,14 @@ const field = 'fld'
       </div>
     </div>
   </div>
+  <EsimCheckSheet locale={locale} />
 </Base>
+
+<style is:global>
+  /* The eSIM phone check shows only while the eSIM extra is in the trip. */
+  .co .esim-need { display: none; }
+  .co:has([data-extra='esim'][aria-pressed='true']) .esim-need { display: flex; }
+</style>
 
 <style>
   .co-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }

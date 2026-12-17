@@ -1,0 +1,83 @@
+---
+/**
+ * Pop-up eSIM phone checker (Dec 17 2026): one per page, opened by any EsimPhoneCheck trigger.
+ * Phones: a bottom sheet; laptops: a centred panel. Native <dialog> (focus trap, Esc, inert page behind).
+ * The person keeps their place on eSIM results or in checkout. Without JS the triggers are plain links
+ * to /services/esim/check.
+ */
+import { Icon } from '../ui/Icon'
+import EsimChecker from './EsimChecker.astro'
+import { pick, type Locale } from '../../lib/i18n'
+import { esimCheck } from '../../i18n/pages/esim-check'
+
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(esimCheck, locale, 'esim-check')
+---
+
+<dialog class="esim-sheet" aria-labelledby="esim-sheet-title" data-esim-sheet>
+  <div class="esim-sheet-head">
+    <h2 id="esim-sheet-title" class="text-h3 font-bold">{t.title}</h2>
+    <button type="button" class="grid size-12 shrink-0 place-items-center rounded-full bg-grey-100 hover:bg-grey-200" aria-label={t.sheet.close} data-esim-sheet-close>
+      <Icon name="close" className="size-5" />
+    </button>
+  </div>
+  <div class="esim-sheet-body">
+    <EsimChecker locale={locale} heading={null} tips={false} sheet />
+  </div>
+</dialog>
+
+<script>
+  import '../../scripts/esim-sheet'
+</script>
+
+<style is:global>
+  .esim-sheet {
+    inset-block: auto 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: min(92dvh, 52rem);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-start-start-radius: 1.25rem;
+    border-start-end-radius: 1.25rem;
+    background: var(--color-paper);
+    color: var(--color-forest);
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+  }
+  .esim-sheet[open] { display: flex; }
+  .esim-sheet::backdrop { background: rgb(0 62 43 / 0.45); }
+  .esim-sheet-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 1rem 1.25rem 0.75rem;
+    border-block-end: 1px solid var(--color-grey-200);
+  }
+  .esim-sheet-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1rem 0.75rem calc(1.25rem + env(safe-area-inset-bottom));
+  }
+  .esim-sheet-body [data-esim-check] > div:first-of-type { background: transparent; padding-inline: 0.5rem; }
+  @media (min-width: 48rem) {
+    .esim-sheet {
+      inset-block: 0;
+      margin: auto;
+      inline-size: min(44rem, calc(100% - 3rem));
+      max-block-size: min(85dvh, 48rem);
+      border-radius: 1.25rem;
+    }
+    .esim-sheet-head { padding: 1.25rem 1.5rem 1rem; }
+    .esim-sheet-body { padding: 1.25rem 1rem 1.5rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .esim-sheet[open] { animation: esim-sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .esim-sheet[open]::backdrop { animation: esim-sheet-fade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @media (min-width: 48rem) { .esim-sheet[open] { animation-name: esim-sheet-in; } }
+  }
+  @keyframes esim-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes esim-sheet-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes esim-sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+  html:has(.esim-sheet[open]) { overflow: hidden; }
+</style>

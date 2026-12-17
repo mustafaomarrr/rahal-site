@@ -23,8 +23,10 @@ interface Props {
   plansHref?: string
   /** Show the "check on the phone itself" tips beside the checker (default true). */
   tips?: boolean
+  /** Inside the pop-up (EsimCheckSheet): no ?phone= in the URL, and the answer's main button closes the pop-up. */
+  sheet?: boolean
 }
-const { locale, heading = 'h2', plansHref = '/search/esim', tips = true } = Astro.props
+const { locale, heading = 'h2', plansHref = '/search/esim', tips = true, sheet = false } = Astro.props
 const t = pick(esimCheck, locale, 'esim-check')
 const p = pick(esimPage, locale, 'esim-page')
 const L = (path: string) => (path.startsWith('#') ? path : localePath(locale, path))
@@ -38,11 +40,13 @@ const payload = {
   notes: t.notes,
   t: {
     status: t.status, verdict: t.verdict, sure: t.sure, cta: t.cta, noAdvice: t.noAdvice, another: t.another, change: t.change,
-    source: t.source, notFound: t.notFound, more: t.more, detect: t.detect, empty: t.empty,
+    source: t.source, notFound: t.notFound, more: t.more, detect: t.detect, empty: t.empty, done: t.sheet.done,
   },
   plansHref: L(plansHref),
+  sheet,
 }
 const H = heading ?? 'h2'
+const uid = sheet ? `${locale}-sheet` : locale
 ---
 
 <div class:list={['grid grid-cols-[minmax(0,1fr)] gap-6 lg:gap-10', tips && 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start']} data-esim-check>
@@ -54,11 +58,11 @@ const H = heading ?? 'h2'
 
     <!-- Search (shown once the script runs) -->
     <div class:list={['esim-js', heading && 'mt-5']} hidden data-esim-js>
-      <label for={`esim-q-${locale}`} class="mb-2 block text-small font-bold">{t.label}</label>
+      <label for={`esim-q-${uid}`} class="mb-2 block text-small font-bold">{t.label}</label>
       <div class="relative">
         <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-soft" />
         <input
-          id={`esim-q-${locale}`}
+          id={`esim-q-${uid}`}
           type="search"
           inputmode="search"
           autocomplete="off"
@@ -68,7 +72,7 @@ const H = heading ?? 'h2'
           role="combobox"
           aria-autocomplete="list"
           aria-expanded="false"
-          aria-controls={`esim-list-${locale}`}
+          aria-controls={`esim-list-${uid}`}
           placeholder={t.placeholder}
           class="esim-input h-14 w-full rounded-pill border-2 border-grey-200 bg-paper ps-12 pe-14 text-body outline-none transition-colors focus:border-forest"
           data-esim-q
@@ -101,8 +105,8 @@ const H = heading ?? 'h2'
 
     <!-- Results list -->
     <div class="mt-4" hidden data-esim-results>
-      <p class="sr-only" id={`esim-results-label-${locale}`}>{t.results}</p>
-      <ul id={`esim-list-${locale}`} role="listbox" aria-labelledby={`esim-results-label-${locale}`} class="divide-y divide-grey-200 overflow-hidden rounded-card bg-paper" data-esim-list></ul>
+      <p class="sr-only" id={`esim-results-label-${uid}`}>{t.results}</p>
+      <ul id={`esim-list-${uid}`} role="listbox" aria-labelledby={`esim-results-label-${uid}`} class="divide-y divide-grey-200 overflow-hidden rounded-card bg-paper" data-esim-list></ul>
       <button type="button" class="btn btn-sm btn-outline mt-3" hidden data-esim-more></button>
     </div>
 
@@ -112,8 +116,8 @@ const H = heading ?? 'h2'
 
   {
     tips && (
-      <aside class="min-w-0" aria-labelledby={`esim-tips-${locale}`}>
-        <h3 id={`esim-tips-${locale}`} class="text-h3 font-bold" data-esim-tips>{t.tips.title}</h3>
+      <aside class="min-w-0" aria-labelledby={`esim-tips-${uid}`}>
+        <h3 id={`esim-tips-${uid}`} class="text-h3 font-bold" data-esim-tips>{t.tips.title}</h3>
         <ul class="mt-4 space-y-3">
           {p.device.items.map((d, i) => (
             <li class="flex gap-4 rounded-card border-2 border-grey-200 p-4 sm:p-5">

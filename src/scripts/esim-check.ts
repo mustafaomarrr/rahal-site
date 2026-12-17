@@ -4,6 +4,7 @@
  * Pick → answer card; the input keeps the model name and ?phone= is written to the URL for sharing.
  */
 import { brandFromQuery, prepare, search } from '../lib/esim-match'
+import { ESIM_PHONE_KEY } from '../lib/esim-phone'
 
 type Support = 'yes' | 'regional' | 'no'
 type Row = [brand: string, model: string, support: Support, note: string, year: number, source: string, aliases: string[]]
@@ -26,8 +27,10 @@ type Payload = {
     more: string
     detect: { iphone: string; ipad: string; android: string; confirm: string }
     empty: string
+    done: string
   }
   plansHref: string
+  sheet?: boolean
 }
 
 const BRAND_LIMIT = 12
@@ -188,6 +191,13 @@ function init(root: HTMLElement) {
     if (d.support === 'no') {
       cta.remove()
       again.className = 'btn btn-primary'
+    } else if (data.sheet) {
+      const done = document.createElement('button')
+      done.type = 'button'
+      done.className = cta.className
+      done.textContent = t.done
+      done.dataset.esimSheetClose = ''
+      cta.replaceWith(done)
     } else {
       cta.href = data.plansHref
       cta.textContent = t.cta
@@ -213,7 +223,14 @@ function init(root: HTMLElement) {
       runSearch()
     })
     answer.replaceChildren(card)
-    if (opts.url !== false) {
+    const picked = { model: d.model, support: d.support }
+    try {
+      sessionStorage.setItem(ESIM_PHONE_KEY, JSON.stringify(picked))
+    } catch {
+      /* private mode: the pop-up triggers just won't remember */
+    }
+    root.dispatchEvent(new CustomEvent('esim:checked', { bubbles: true, detail: picked }))
+    if (opts.url !== false && !data.sheet) {
       const url = new URL(location.href)
       url.searchParams.set('phone', d.model)
       history.replaceState(history.state, '', url)
@@ -227,9 +244,11 @@ function init(root: HTMLElement) {
     answer.replaceChildren()
     pressChip(null)
     closeList()
-    const url = new URL(location.href)
-    url.searchParams.delete('phone')
-    history.replaceState(history.state, '', url)
+    if (!data.sheet) {
+      const url = new URL(location.href)
+      url.searchParams.delete('phone')
+      history.replaceState(history.state, '', url)
+    }
     input.focus()
   }
 
@@ -278,7 +297,7 @@ function init(root: HTMLElement) {
   }
 
   // Shared link: ?phone=<model>
-  const fromUrl = new URL(location.href).searchParams.get('phone')
+  const fromUrl = data.sheet ? null : new URL(location.href).searchParams.get('phone')
   const linked = fromUrl ? devices.find((d) => d.model.toLowerCase() === fromUrl.toLowerCase()) : undefined
   if (linked) choose(linked, { scroll: false, url: false })
   else hint()
