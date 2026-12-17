@@ -95,8 +95,8 @@ const titles: Record<Service, string> = { flights: t.flights.title, hotels: t.ho
 const count = service === 'flights' ? flights.length : service === 'hotels' ? hotels.length : plans.length
 const dates =
   service === 'flights'
-    ? { title: v.dates.titleFlights, legend: v.dates.legendFlights, done: v.dates.done, close: v.dates.close, a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, low: v.dates.low }
-    : { title: v.dates.titleHotels, legend: v.dates.legendHotels, done: v.dates.done, close: v.dates.close, a: v.dates.checkin, b: v.dates.checkout, pickB: v.dates.pickCheckout, cheapest: v.dates.cheapest, low: v.dates.low }
+    ? { title: v.dates.titleFlights, legend: v.dates.legendFlights, done: v.dates.done, close: v.dates.close, a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, low: v.dates.low, prev: f.prevMonth, next: f.nextMonth }
+    : { title: v.dates.titleHotels, legend: v.dates.legendHotels, done: v.dates.done, close: v.dates.close, a: v.dates.checkin, b: v.dates.checkout, pickB: v.dates.pickCheckout, cheapest: v.dates.cheapest, low: v.dates.low, prev: f.prevMonth, next: f.nextMonth }
 const cfg = {
   service,
   intl: numberLocale[locale],

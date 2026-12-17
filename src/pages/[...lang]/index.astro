@@ -149,7 +149,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
         <div data-promo-dots class="segs flex items-center">
           {
             banners.map((_, i) => (
-              <button type="button" class="seg-btn grid h-12 min-w-11 place-items-center" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
+              <button type="button" class="seg-btn grid h-12 min-w-12 place-items-center" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
                 <span class="seg relative block overflow-hidden rounded-pill">
                   <span data-fill class="fill absolute inset-0 block rounded-pill" />
                 </span>
@@ -157,7 +157,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
             ))
           }
         </div>
-        <button type="button" data-promo-toggle data-pause={t.banners.pause} data-play={t.banners.play} aria-label={t.banners.pause} aria-pressed="false" class="toggle grid size-11 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200 motion-reduce:hidden">
+        <button type="button" data-promo-toggle data-pause={t.banners.pause} data-play={t.banners.play} aria-label={t.banners.pause} aria-pressed="false" class="toggle grid size-12 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200 motion-reduce:hidden">
           <Icon name="pause" className="i-pause size-4" />
           <Icon name="play" className="i-play size-4" />
         </button>

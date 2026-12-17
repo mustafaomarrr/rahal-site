@@ -138,10 +138,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     cal.set(pop, st)
     const months = desktop.matches ? 2 : 3
     const rtl = getComputedStyle(pop).direction === 'rtl'
-    let html = `<div class="cal-nav"><button type="button" class="cal-arrow" data-cal-prev aria-label="‹" ${st.offset === 0 ? 'disabled' : ''}>${arrow(rtl ? 'r' : 'l')}</button><button type="button" class="cal-arrow" data-cal-next aria-label="›" ${st.offset >= 10 ? 'disabled' : ''}>${arrow(rtl ? 'l' : 'r')}</button></div><div class="cal-months">`
+    let html = `<div class="cal-nav"><button type="button" class="cal-arrow" data-cal-prev aria-label="${box.dataset.prev ?? ''}" ${st.offset === 0 ? 'disabled' : ''}>${arrow(rtl ? 'r' : 'l')}</button><button type="button" class="cal-arrow" data-cal-next aria-label="${box.dataset.next ?? ''}" ${st.offset >= 10 ? 'disabled' : ''}>${arrow(rtl ? 'l' : 'r')}</button></div><div class="cal-months">`
     for (let m = 0; m < months; m++) {
       const first = new Date(today.getFullYear(), today.getMonth() + st.offset + m, 1)
-      html += `<div><p class="cal-title">${fmtMonth.format(first)}</p><div class="cal-grid" role="grid">`
+      html += `<div><p class="cal-title">${fmtMonth.format(first)}</p><div class="cal-grid" role="group" aria-label="${fmtMonth.format(first)}">`
       for (let i = 0; i < 7; i++) html += `<span class="cal-wd" aria-hidden="true">${fmtWd.format(new Date(2024, 0, 7 + ((WEEK_START + i) % 7)))}</span>`
       const lead = (first.getDay() - WEEK_START + 7) % 7
       for (let i = 0; i < lead; i++) html += '<span></span>'

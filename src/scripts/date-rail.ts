@@ -24,6 +24,9 @@ export type DatesLabels = {
   oneway?: string
   cheapest: string
   low: string
+  /** Price calendar arrows. */
+  prev: string
+  next: string
 }
 export type DatesOpts = {
   kind: 'flights' | 'hotels'
@@ -235,7 +238,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       if (date >= today) ps.push(dayPrice(date))
     }
     const cut = ps.length ? [...ps].sort((a, b) => a - b)[Math.floor(ps.length / 5)] : 0
-    let h = `<div class="pc-month"><p class="pc-mt">${fMonth.format(first)}</p><div class="pc-grid" role="grid">`
+    let h = `<div class="pc-month"><p class="pc-mt">${fMonth.format(first)}</p><div class="pc-grid" role="group" aria-label="${fMonth.format(first)}">`
     for (let i = 0; i < 7; i++) h += `<span class="pc-wd" aria-hidden="true">${fWdN.format(new Date(2024, 0, 7 + ((weekStart + i) % 7)))}</span>`
     const lead = (first.getDay() - weekStart + 7) % 7
     for (let i = 0; i < lead; i++) h += '<span></span>'
@@ -267,7 +270,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     const r = getComputedStyle(panel).direction === 'rtl'
     let html = ''
     if (paged) {
-      html += `<div class="pc-nav"><button type="button" class="pc-arrow" data-pc-step="-1" aria-label="‹" ${offset === 0 ? 'disabled' : ''}>${svg(r ? 'chevron' : 'chevronBack')}</button><button type="button" class="pc-arrow" data-pc-step="1" aria-label="›" ${offset >= 9 ? 'disabled' : ''}>${svg(r ? 'chevronBack' : 'chevron')}</button></div>`
+      html += `<div class="pc-nav"><button type="button" class="pc-arrow" data-pc-step="-1" aria-label="${o.labels.prev}" ${offset === 0 ? 'disabled' : ''}>${svg(r ? 'chevron' : 'chevronBack')}</button><button type="button" class="pc-arrow" data-pc-step="1" aria-label="${o.labels.next}" ${offset >= 9 ? 'disabled' : ''}>${svg(r ? 'chevronBack' : 'chevron')}</button></div>`
     }
     html += '<div class="pc-months">'
     const count = paged ? 2 : 11
