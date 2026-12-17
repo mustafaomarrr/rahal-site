@@ -14,6 +14,8 @@ import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale
 import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
 import { ui } from '../../i18n/ui'
+import { sampleTrip } from '../../data/samples'
+import { INSTALMENT_MONTHS, paymentMethods } from '../../data/payments'
 import type { LineIconName } from '../../lib/line-icons'
 
 export const getStaticPaths = localeParams
@@ -25,12 +27,13 @@ const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
 const money = (n: number) => `${num(n)} ${c.currency}`
 
-const PAX = 2
-const FLIGHT = 298000 * PAX
-const HOTEL = 112000 * 4
+// Sample trip and payment set-up: src/data/samples.ts and src/data/payments.ts.
+const PAX = sampleTrip.pax
+const FLIGHT = sampleTrip.flightEach * PAX
+const HOTEL = sampleTrip.hotelNight * sampleTrip.nights
 const extras = k.extras.items.map((x) => ({ ...x, icon: x.icon as LineIconName, total: x.per ? x.price * PAX : x.price }))
-const methods = k.pay.methods.map((m) => ({ ...m, icon: m.icon as LineIconName }))
-const PLANS = [3, 6, 10]
+const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName }))
+const PLANS = INSTALMENT_MONTHS
 const sampleTotal = FLIGHT + HOTEL
 const cfg = {
   locale: numberLocale[locale],

@@ -17,6 +17,7 @@ import { liveImage } from '../../../lib/images'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { places, say } from '../../../data/places'
+import { FARES, sampleDayPrices, sampleEsimPlans, sampleFlights, sampleHotels } from '../../../data/samples'
 import site from '../../../data/site.json'
 
 type Service = 'flights' | 'hotels' | 'esim'
@@ -44,16 +45,7 @@ const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.co
 
 /* ── Sample data (design only) ─────────────────────────────────── */
 const airlineName = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
-const flights = [
-  { air: 'iraqi-airways', dep: '07:40', dur: 185, stops: 0, via: '', price: 298000 },
-  { air: 'turkish-airlines', dep: '03:15', dur: 190, stops: 0, via: '', price: 365000 },
-  { air: 'flydubai', dep: '10:05', dur: 395, stops: 1, via: 'DXB', price: 229000 },
-  { air: 'pegasus', dep: '13:30', dur: 200, stops: 0, via: '', price: 274000 },
-  { air: 'qatar-airways', dep: '16:50', dur: 430, stops: 1, via: 'DOH', price: 412000 },
-  { air: 'royal-jordanian', dep: '19:20', dur: 350, stops: 1, via: 'AMM', price: 287000 },
-  { air: 'fly-baghdad', dep: '21:45', dur: 195, stops: 0, via: '', price: 262000 },
-  { air: 'emirates', dep: '00:40', dur: 520, stops: 1, via: 'DXB', price: 455000 },
-].map((x, i) => {
+const flights = sampleFlights.map((x, i) => {
   const [h, m] = x.dep.split(':').map(Number)
   const end = h * 60 + m + x.dur
   const arr = `${String(Math.floor(end / 60) % 24).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`
@@ -64,39 +56,17 @@ const cheapest = [...flights].sort((a, b) => a.price - b.price)[0]
 const fastest = [...flights].sort((a, b) => a.dur - b.dur)[0]
 const bestF = [...flights].sort((a, b) => a.best - b.best)[0]
 const flightAirlines = [...new Map(flights.map((x) => [x.air, x.name])).entries()]
-const days = [312000, 289000, 276000, 229000, 298000, 265000, 341000]
+const days = sampleDayPrices
 
 // Fare options drawer (borrowed from Rahal's corporate booking app). Sample rules; `add` = share added to the
 // flight's base price (Light = the price on the card). The drawer script fills prices from the picked card.
 const fc = t.fares
-const fares = [
-  { id: 'light', add: 0, pop: false, rules: [[true, fc.rules.cabin7], [true, fc.rules.bag23], [false, fc.rules.noChange], [false, fc.rules.noRefund]] },
-  { id: 'standard', add: 0.18, pop: true, rules: [[true, fc.rules.cabin7], [true, fc.rules.bag30], [true, fc.rules.changeFee], [false, fc.rules.noRefund]] },
-  { id: 'flex', add: 0.42, pop: false, rules: [[true, fc.rules.cabin10], [true, fc.rules.bag2x], [true, fc.rules.changeFree], [true, fc.rules.refundFull]] },
-] as const satisfies readonly { id: keyof typeof fc.names; add: number; pop: boolean; rules: readonly (readonly [boolean, string])[] }[]
+const fares = FARES.map((x) => ({ ...x, rules: x.rules.map(([ok, key]) => [ok, fc.rules[key]] as const) }))
 const fareCfg = { intl: numberLocale[locale], currency: t.currency, checkout: L('/checkout') }
 
-const hotels = [
-  { stars: 5, score: 9.2, price: 185000, free: true, bf: true },
-  { stars: 4, score: 8.7, price: 112000, free: true, bf: false },
-  { stars: 3, score: 8.1, price: 68000, free: false, bf: true },
-  { stars: 4, score: 9.0, price: 135000, free: false, bf: true },
-  { stars: 5, score: 8.8, price: 240000, free: true, bf: true },
-  { stars: 3, score: 7.6, price: 54000, free: true, bf: false },
-  { stars: 4, score: 8.4, price: 98000, free: true, bf: true },
-  { stars: 5, score: 9.4, price: 310000, free: false, bf: true },
-].map((x, i) => ({ ...x, i, word: x.score >= 9 ? t.hotels.rating[0] : x.score >= 8 ? t.hotels.rating[1] : t.hotels.rating[2], rec: Math.round((x.price / 1000) * (11 - x.score)) }))
+const hotels = sampleHotels.map((x, i) => ({ ...x, i, word: x.score >= 9 ? t.hotels.rating[0] : x.score >= 8 ? t.hotels.rating[1] : t.hotels.rating[2], rec: Math.round((x.price / 1000) * (11 - x.score)) }))
 
-const plans = [
-  { gb: 1, days: 7, price: 6000 },
-  { gb: 3, days: 7, price: 10000 },
-  { gb: 3, days: 15, price: 13000 },
-  { gb: 5, days: 30, price: 19000 },
-  { gb: 10, days: 30, price: 29000 },
-  { gb: 20, days: 30, price: 45000 },
-  { gb: 0, days: 7, price: 39000 },
-  { gb: 0, days: 15, price: 62000 },
-].map((x, i) => ({ ...x, i, dataScore: x.gb === 0 ? 999 : x.gb }))
+const plans = sampleEsimPlans.map((x, i) => ({ ...x, i, dataScore: x.gb === 0 ? 999 : x.gb }))
 
 const titles: Record<Service, string> = { flights: t.flights.title, hotels: t.hotels.title, esim: t.esim.title }
 const count = service === 'flights' ? flights.length : service === 'hotels' ? hotels.length : plans.length

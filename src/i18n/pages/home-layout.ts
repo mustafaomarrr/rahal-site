@@ -34,7 +34,6 @@ const ar = {
   destinations: {
     title: 'وجهات يحبها المسافر العراقي',
     lead: 'اختار وجهتك وكمّل حجزك هنا.',
-    cities: ['اسطنبول', 'دبي', 'القاهرة', 'الدوحة', 'بيروت', 'البتراء', 'بالي', 'لندن'],
   },
   hotels: { title: 'فنادق مختارة', lead: 'إقامات مريحة بأسعار واضحة.' },
   esim: {
@@ -116,7 +115,7 @@ export const homeLayout: Localized<typeof ar> = {
     },
     banners: { label: 'Rahal deals', slot: 'Banner', prev: 'Previous banner', next: 'Next banner', goTo: 'Go to banner', pause: 'Pause auto-play', play: 'Play auto-play' },
     strip: { title: 'Split your booking into months', line: 'Pay part today and the rest monthly, and see the amount before you book.', cta: 'How it works' },
-    destinations: { title: 'Places Iraqi travellers love', lead: 'Pick a destination and finish your booking here.', cities: ['Istanbul', 'Dubai', 'Cairo', 'Doha', 'Beirut', 'Petra', 'Bali', 'London'] },
+    destinations: { title: 'Places Iraqi travellers love', lead: 'Pick a destination and finish your booking here.' },
     hotels: { title: 'Selected hotels', lead: 'Comfortable stays with clear prices.' },
     esim: { badge: 'Rahal eSIM', title: 'Internet that gets there first', lead: 'eSIM plans for 190+ countries. Buy here, activate when you land.', cta: 'See plans', popular: 'Most popular', from: 'From' },
     pay: { title: 'Pay in full or split it', lead: 'Pick the number of months and see the monthly amount before you book.', months: 'months', monthly: 'Monthly payment', payment: 'Payment', cta: 'Learn more' },
@@ -162,7 +161,7 @@ export const homeLayout: Localized<typeof ar> = {
     },
     banners: { label: 'ئۆفەرەکانی ڕەحال', slot: 'بانەر', prev: 'بانەری پێشوو', next: 'بانەری دواتر', goTo: 'بڕۆ بۆ بانەر', pause: 'وەستاندنی گۆڕینی خۆکار', play: 'دەستپێکردنی گۆڕینی خۆکار' },
     strip: { title: 'حجزەکەت بە مانگ دابەش بکە', line: 'بەشێک ئەمڕۆ بدە و ئەوی تر مانگانە، و پێش حجزکردن بڕەکە ببینە.', cta: 'چۆن کار دەکات' },
-    destinations: { title: 'شوێنانێک گەشتیاری عێراقی خۆشی دەوێن', lead: 'مەبەستەکەت هەڵبژێرە و حجزەکەت لێرە تەواو بکە.', cities: ['ئەستەنبوڵ', 'دوبەی', 'قاهیرە', 'دۆحە', 'بەیروت', 'پێترا', 'بالی', 'لەندەن'] },
+    destinations: { title: 'شوێنانێک گەشتیاری عێراقی خۆشی دەوێن', lead: 'مەبەستەکەت هەڵبژێرە و حجزەکەت لێرە تەواو بکە.' },
     hotels: { title: 'هوتێلە هەڵبژێردراوەکان', lead: 'مانەوەی ئاسوودە بە نرخی ڕوون.' },
     esim: { badge: 'eSIM ـی ڕەحال', title: 'ئینتەرنێت پێش تۆ دەگات', lead: 'پاکێجی eSIM بۆ زیاتر لە 190 وڵات. لێرە بیکڕە و کاتێک گەیشتیت چالاکی بکە.', cta: 'پاکێجەکان ببینە', popular: 'زۆرترین داواکراو', from: 'لە' },
     pay: { title: 'بە نەقد یان بە قیست بدە', lead: 'ژمارەی مانگەکان هەڵبژێرە و پارەی مانگانە ببینە پێش حجزکردن.', months: 'مانگ', monthly: 'پارەی مانگانە', payment: 'قیست', cta: 'زیاتر بزانە' },
