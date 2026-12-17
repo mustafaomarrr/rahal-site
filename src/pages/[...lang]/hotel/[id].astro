@@ -1,0 +1,435 @@
+---
+/**
+ * /hotel/[id] — hotel detail page (design pass Dec 17 2026). Opens from a hotel card on /search/hotels and
+ * keeps its query (dates, guests, city), so prices match the card. Picking a room goes on to /checkout.
+ * Patterns: Airbnb (photo grid of one big + four, "All photos" sheet, sticky booking card on laptop),
+ * Booking.com (room table with bed, size, cancellation and breakfast per room; guest score bars by topic),
+ * Expedia (sticky section tabs, total for the stay next to the nightly price), Tripadvisor (map + nearby).
+ * Phones: swipe gallery with a counter, tabs that scroll, a price bar fixed at the bottom.
+ * Content: sample hotel data (src/data/search-sample.ts + detail-sample.ts); photos and reviews are
+ * placeholder frames until the booking API gives real ones (no invented review text).
+ */
+import Base from '../../../layouts/Base.astro'
+import Placeholder from '../../../components/astro/Placeholder.astro'
+import StepBar from '../../../components/astro/StepBar.astro'
+import { Icon } from '../../../components/ui/Icon'
+import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
+import { searchCopy } from '../../../i18n/pages/search'
+import { detailCopy } from '../../../i18n/pages/detail'
+import { homeFinder } from '../../../i18n/pages/home-finder'
+import { sampleHotels } from '../../../data/search-sample'
+import { amenityGroups, hotelPhotos, hotelPolicy, nearbyKm, partScore, reviewParts, roomPrice, sampleRooms } from '../../../data/detail-sample'
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((l) => sampleHotels.map((_, i) => ({ params: { lang: l === 'ar' ? undefined : l, id: String(i + 1) }, props: { locale: l, i } })))
+}
+
+const { locale, i } = Astro.props as { locale: Locale; i: number }
+const s = pick(searchCopy, locale, 'search')
+const d = pick(detailCopy, locale, 'detail')
+const f = pick(homeFinder, locale, 'home-finder')
+const h = d.hotel
+const hotel = sampleHotels[i]
+const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
+const money = (n: number) => `${num(n)} ${s.currency}`
+const name = `${s.hotels.name} ${num(i + 1)}`
+const word = hotel.score >= 9 ? s.hotels.rating[0] : hotel.score >= 8 ? s.hotels.rating[1] : s.hotels.rating[2]
+const near = nearbyKm(hotel)
+const rooms = sampleRooms.map((r) => ({ ...r, price: roomPrice(hotel, r), free: hotel.free && r.id !== 'twin', bf: hotel.bf || r.id === 'family' }))
+const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', family: 'family', gym: 'person' } as const
+const groupIcon = { room: 'hotel', services: 'headset', access: 'person' } as const
+
+type Opt = { code: string; city: string }
+const names: Record<string, string> = {}
+for (const o of [...(f.airports as Opt[]), ...(f.places as Opt[]), ...(f.countries as Opt[])]) names[o.code] = o.city
+
+const tabs = (['overview', 'rooms', 'location', 'amenities', 'reviews', 'policies'] as const).map((k) => ({ id: k, label: h.tabs[k] }))
+const cfg = {
+  intl: numberLocale[locale],
+  currency: s.currency,
+  names,
+  nights: { one: h.night, other: h.nights },
+  guests: { one: f.hotels.people.one, many: f.hotels.people.many, room: f.hotels.people.room, rooms: f.hotels.people.rooms },
+  photoOf: h.photoOf,
+  hotel: i + 1,
+}
+---
+
+<Base locale={locale} path={`/hotel/${i + 1}`} pageId="hotel-detail" title={`${name} · ${s.hotels.title}`} noindex>
+  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-hotel={JSON.stringify(cfg)}>
+    <StepBar locale={locale} back="/search/hotels" />
+
+    <div class="container-x">
+      <!-- Title row -->
+      <header class="head">
+        <div class="min-w-0">
+          <p class="stars" aria-label={`${hotel.stars}`}>{Array.from({ length: hotel.stars }, () => <Icon name="star" className="size-4" />)}</p>
+          <h1 class="title">{name}</h1>
+          <p class="where"><Icon name="place" className="size-4" />{s.hotels.area} · <span data-city>{names.IST}</span> · <bdi>{num(near.centre)}</bdi> {h.fromCentre}</p>
+        </div>
+        <div class="head-acts">
+          <a href="#reviews" class="score-chip">
+            <span class="score">{num(hotel.score)}</span>
+            <span class="min-w-0"><span class="block font-bold">{word}</span><span class="block text-micro text-soft">{num(hotel.reviews)} {h.reviewsWord}</span></span>
+          </a>
+          <button type="button" class="round" data-share aria-label={d.share}><Icon name="external" className="size-5" /></button>
+          <button type="button" class="round fav" data-save aria-pressed="false" aria-label={s.save}><Icon name="heartOutline" className="off size-5" /><Icon name="heart" className="on size-5" /></button>
+        </div>
+      </header>
+
+      <!-- Gallery: swipe on phones, 1 + 4 grid from tablets -->
+      <div class="gallery">
+        <div class="g-track" data-g-track data-drag>
+          {Array.from({ length: hotelPhotos }, (_, n) => (
+            <figure class:list={['g-item', `g-${n}`]} data-g-item>
+              <Placeholder tone={n % 2 ? 'paper' : 'grey'} class="g-ph" label={`${h.photo} ${num(n + 1)}`} />
+            </figure>
+          ))}
+        </div>
+        <p class="g-count" aria-hidden="true"><bdi data-g-n>{num(1)} {h.photoOf} {num(hotelPhotos)}</bdi></p>
+        <button type="button" class="btn btn-paper btn-sm g-all" data-photos-open><Icon name="menu" className="size-4" />{h.allPhotos} <bdi>({num(hotelPhotos)})</bdi></button>
+      </div>
+
+      <!-- Section tabs (sticky) -->
+      <nav class="tabs" aria-label={name} data-tabs>
+        <div class="tabs-track" data-tabs-track>
+          {tabs.map((t) => <a href={`#${t.id}`} class="tab">{t.label}</a>)}
+        </div>
+      </nav>
+
+      <div class="grid-2">
+        <div class="min-w-0 space-y-4">
+          <!-- Overview -->
+          <section id="overview" class="card" aria-labelledby="overview-h">
+            <h2 id="overview-h" class="h2">{h.highlights}</h2>
+            <ul class="hl">
+              {hotel.free && <li class="hl-i is-good"><Icon name="checkCircle" className="size-5" />{h.freeCancel}</li>}
+              {hotel.bf && <li class="hl-i"><Icon name="food" className="size-5" />{h.breakfast}</li>}
+              {hotel.amen.map((a) => <li class="hl-i"><Icon name={amenIcon[a]} className="size-5" />{s.v2.hotels.amen[a]}</li>)}
+            </ul>
+            <h3 class="h3 mt-6">{h.about}</h3>
+            <div class="about" aria-hidden="true"><span class="skeleton" /><span class="skeleton" /><span class="skeleton w-3/4" /></div>
+            <p class="ph-note"><Icon name="info" className="size-4" />{h.aboutPh}</p>
+          </section>
+
+          <!-- Rooms -->
+          <section id="rooms" class="card" aria-labelledby="rooms-h">
+            <h2 id="rooms-h" class="h2">{h.rooms}</h2>
+            <p class="mt-1 text-small text-soft">{h.roomsLead}</p>
+            <ul class="rooms">
+              {rooms.map((r) => (
+                <li class="room" data-room={r.id} data-base={r.price} data-name={h.roomNames[r.id]} data-free={String(r.free)}>
+                  <Placeholder tone="grey" class="room-ph" label={h.roomNames[r.id]} icon={true} />
+                  <div class="room-body">
+                    <h3 class="h3">{h.roomNames[r.id]}</h3>
+                    <ul class="facts">
+                      <li><Icon name="hotel" className="size-4" />{h.beds[r.beds]}</li>
+                      <li><Icon name="tune" className="size-4" /><bdi>{num(r.size)} {h.m2}</bdi></li>
+                      <li><Icon name="family" className="size-4" />{h.upTo} {num(r.guests)} {h.people}</li>
+                      {r.view && <li><Icon name="park" className="size-4" />{h.view}</li>}
+                    </ul>
+                    <ul class="tags">
+                      <li class:list={['tag', r.free && 'is-good']}><Icon name={r.free ? 'check' : 'info'} className="size-4" />{r.free ? h.freeCancel : h.noRefund}</li>
+                      <li class="tag"><Icon name="food" className="size-4" />{r.bf ? h.breakfast : h.roomOnly}</li>
+                    </ul>
+                  </div>
+                  <div class="room-buy">
+                    <div>
+                      <p><span class="price" data-money="night">{money(r.price)}</span> <span class="text-small text-soft">/ {s.hotels.night}</span></p>
+                      <p class="text-micro text-soft">{s.hotels.total} <b class="text-forest" data-money="stay">…</b> · <span data-nights-label>…</span></p>
+                    </div>
+                    <button type="button" class="btn btn-grey btn-sm room-pick" data-pick={r.id} aria-pressed="false">
+                      <span class="pick-off">{h.select}</span>
+                      <span class="pick-on"><Icon name="check" className="size-4" />{h.selected}</span>
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <!-- Location -->
+          <section id="location" class="card" aria-labelledby="location-h">
+            <h2 id="location-h" class="h2">{h.location}</h2>
+            <div class="map" aria-label={h.mapNote}>
+              <svg class="map-art" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="400" height="220" class="m-land" />
+                <path d="M0 160 C70 140 120 176 190 166 S320 120 400 136 V220 H0Z" class="m-water" />
+                <rect x="38" y="26" width="70" height="40" rx="8" class="m-park" />
+                <rect x="262" y="44" width="92" height="36" rx="8" class="m-park" />
+                <path d="M0 92 H400 M0 48 H400 M130 0 V220 M260 0 V220 M40 0 L300 220 M330 0 L60 220" class="m-road" />
+                <path d="M0 120 C120 112 210 70 400 82" class="m-main" />
+              </svg>
+              <span class="pin" style={`inset-inline-start:${hotel.x}%;top:${Math.min(80, hotel.y)}%`}><Icon name="hotel" className="size-5" /></span>
+              <p class="map-note"><Icon name="info" className="size-4" />{h.mapNote}</p>
+            </div>
+            <ul class="near">
+              {h.nearby.map((n) => (
+                <li><Icon name={n.k === 'airport' ? 'plane' : n.k === 'metro' ? 'pin' : 'place'} className="size-5" /><span class="flex-1">{n.label}</span><bdi class="font-bold">{num(near[n.k as keyof typeof near])} {s.v2.hotels.km.split(' ')[0]}</bdi></li>
+              ))}
+            </ul>
+          </section>
+
+          <!-- Amenities -->
+          <section id="amenities" class="card" aria-labelledby="amen-h">
+            <h2 id="amen-h" class="h2">{h.amenities}</h2>
+            <div class="amen-groups">
+              <div>
+                <h3 class="h4">{h.groups.popular}</h3>
+                <ul class="amen">{hotel.amen.map((a) => <li><Icon name={amenIcon[a]} className="size-5" />{s.v2.hotels.amen[a]}</li>)}</ul>
+              </div>
+              {amenityGroups.map((g) => (
+                <div>
+                  <h3 class="h4">{h.groups[g.id]}</h3>
+                  <ul class="amen">{g.items.map((k) => <li><Icon name={groupIcon[g.id]} className="size-5" />{h.items[k]}</li>)}</ul>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <!-- Reviews -->
+          <section id="reviews" class="card" aria-labelledby="rev-h">
+            <h2 id="rev-h" class="h2">{h.reviews}</h2>
+            <div class="rev-top">
+              <span class="score score-lg">{num(hotel.score)}</span>
+              <div>
+                <p class="font-bold text-h3">{word}</p>
+                <p class="text-small text-soft">{h.basedOn} {num(hotel.reviews)} {h.reviewsWord}</p>
+              </div>
+            </div>
+            <ul class="bars">
+              {reviewParts.map((p) => {
+                const v = partScore(hotel.score, p.off)
+                return (
+                  <li>
+                    <p class="bar-row"><span>{h.parts[p.id]}</span><b>{num(v)}</b></p>
+                    <span class="bar" aria-hidden="true"><i style={`--v:${v / 10}`} /></span>
+                  </li>
+                )
+              })}
+            </ul>
+            <ul class="rev-cards" aria-hidden="true">
+              {[0, 1, 2].map(() => (
+                <li class="rev-card">
+                  <div class="flex items-center gap-3"><span class="skeleton size-10 rounded-full" /><span class="flex-1 space-y-2"><span class="skeleton block h-3 w-1/2" /><span class="skeleton block h-3 w-1/3" /></span></div>
+                  <span class="skeleton block h-3" /><span class="skeleton block h-3 w-5/6" />
+                </li>
+              ))}
+            </ul>
+            <p class="ph-note"><Icon name="info" className="size-4" />{h.reviewPh}</p>
+          </section>
+
+          <!-- Policies -->
+          <section id="policies" class="card" aria-labelledby="pol-h">
+            <h2 id="pol-h" class="h2">{h.policies}</h2>
+            <dl class="pol">
+              <div><dt><Icon name="clock" className="size-5" />{h.checkIn}</dt><dd><bdi>{hotelPolicy.checkIn}</bdi></dd></div>
+              <div><dt><Icon name="clock" className="size-5" />{h.checkOut}</dt><dd><bdi>{hotelPolicy.checkOut}</bdi></dd></div>
+              <div><dt><Icon name="calendarCheck" className="size-5" />{h.cancel}</dt><dd>{hotel.free ? h.cancelFree.replace('{n}', num(hotelPolicy.freeCancelDays)) : h.cancelNo}</dd></div>
+              <div><dt><Icon name="payments" className="size-5" />{h.payTitle}</dt><dd>{h.payBody}</dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <!-- Booking card: sticky on laptops -->
+        <aside class="book" aria-labelledby="book-h" data-book>
+          <p id="book-h" class="text-small text-soft">{h.from}</p>
+          <p><span class="price-xl" data-from-price>{money(rooms[0].price)}</span> <span class="text-small text-soft">/ {s.hotels.night}</span></p>
+          <dl class="book-dl">
+            <div><dt><Icon name="calendar" className="size-4" />{h.dates}</dt><dd data-dates>…</dd></div>
+            <div><dt><Icon name="person" className="size-4" />{h.guests}</dt><dd data-guests>…</dd></div>
+            <div><dt><Icon name="hotel" className="size-4" />{h.yourRoom}</dt><dd data-room-name>—</dd></div>
+          </dl>
+          <div class="book-total">
+            <span>{s.hotels.total} · <span data-nights-label>…</span></span>
+            <b data-total>…</b>
+          </div>
+          <p class="inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi data-inst>…</bdi> {s.perMonth}</p>
+          <a href={L('/checkout')} class="btn btn-primary btn-block mt-4" data-book-go data-carry={`kind=hotel&hotel=${i + 1}`}><span data-go-label data-pick={h.pickRoom} data-book={h.book}>{h.pickRoom}</span><Icon name="chevron" className="size-4" /></a>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Phone price bar -->
+    <div class="bar-fixed" data-bar>
+      <div class="min-w-0">
+        <p class="text-micro text-soft truncate" data-room-name-bar>{h.from}</p>
+        <p class="font-bold" data-bar-price>{money(rooms[0].price)}</p>
+      </div>
+      <a href={L('/checkout')} class="btn btn-primary" data-book-go data-carry={`kind=hotel&hotel=${i + 1}`}><span data-go-label data-pick={h.pickRoom} data-book={h.book}>{h.pickRoom}</span></a>
+    </div>
+
+    <!-- All photos -->
+    <dialog class="photos" data-photos aria-label={h.allPhotos}>
+      <div class="photos-head">
+        <p class="font-bold">{name} · {h.allPhotos}</p>
+        <button type="button" class="round" data-photos-close aria-label={s.v2.dates.close}><Icon name="close" className="size-5" /></button>
+      </div>
+      <div class="photos-grid">
+        {Array.from({ length: hotelPhotos }, (_, n) => <Placeholder tone={n % 2 ? 'grey' : 'mint'} class:list={['p-ph', n % 3 === 0 && 'p-wide']} label={`${h.photo} ${num(n + 1)}`} />)}
+      </div>
+    </dialog>
+  </div>
+</Base>
+
+<style>
+  .round { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-grey-100); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .round:hover { background: var(--color-grey-200); }
+  .round:active { transform: scale(0.92); }
+
+  /* ── Title ──────────────────────────────────────────── */
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-block: clamp(1rem, 3vw, 1.75rem) 1rem; }
+  .stars { display: flex; gap: 0.1rem; color: var(--color-forest); }
+  .title { margin-top: 0.25rem; font-size: clamp(var(--text-h2), 1.1rem + 1.6vw, var(--text-h1)); font-weight: 700; line-height: 1.3; }
+  .where { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.35rem; font-size: var(--text-small); color: var(--color-ink-60); }
+  .head-acts { display: flex; align-items: center; gap: 0.5rem; }
+  .score-chip { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0.3rem 0.9rem 0.3rem 0.35rem; padding-inline: 0.35rem 0.9rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-200); transition: border-color 0.2s; }
+  .score-chip:hover { border-color: var(--color-forest); }
+  .score { display: grid; place-items: center; min-width: 2.75rem; height: 2.25rem; padding-inline: 0.4rem; border-radius: 0.6rem 0.6rem 0.6rem 0.15rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
+  .score-lg { min-width: 3.75rem; height: 3.25rem; font-size: var(--text-h2); }
+  .fav :global(.on) { display: none; }
+  .fav[aria-pressed="true"] :global(.on) { display: block; }
+  .fav[aria-pressed="true"] :global(.off) { display: none; }
+  [data-share].is-done { background: var(--color-mint); }
+
+  /* ── Gallery ────────────────────────────────────────── */
+  .gallery { position: relative; margin-inline: -1.25rem; }
+  .g-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .g-track::-webkit-scrollbar { display: none; }
+  .g-item { flex: none; width: 100%; aspect-ratio: 4 / 3; scroll-snap-align: center; }
+  .g-item :global(.g-ph) { width: 100%; height: 100%; }
+  .g-count { position: absolute; bottom: 0.75rem; inset-inline-end: 0.75rem; padding: 0.25rem 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); font-size: var(--text-micro); font-weight: 700; }
+  .g-all { display: none; }
+  @media (min-width: 48rem) {
+    .gallery { margin-inline: 0; }
+    .g-track { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: repeat(2, clamp(8rem, 16vw, 13.5rem)); gap: 0.5rem; overflow: hidden; border-radius: var(--radius-block); }
+    .g-item { width: auto; aspect-ratio: auto; }
+    .g-0 { grid-row: span 2; }
+    .g-5, .g-6 { display: none; }
+    .g-count { display: none; }
+    .g-all { display: inline-flex; position: absolute; bottom: 1rem; inset-inline-end: 1rem; border: 1px solid var(--color-grey-300); }
+  }
+
+  /* ── Tabs ───────────────────────────────────────────── */
+  .tabs { position: sticky; top: 0; z-index: 20; margin-top: 1rem; margin-inline: -1.25rem; padding-inline: 1.25rem; background: var(--color-grey-50); border-bottom: 1px solid var(--color-grey-200); }
+  .tabs-track { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs-track::-webkit-scrollbar { display: none; }
+  .tab { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 0.9rem; font-size: var(--text-small); font-weight: 500; color: var(--color-ink-60); white-space: nowrap; transition: color 0.2s; }
+  .tab::after { content: ""; position: absolute; inset-inline: 0.6rem; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--color-forest); transform: scaleX(0); transition: transform 0.32s var(--ease-out-rahal); }
+  .tab:hover { color: var(--color-forest); }
+  .tab[aria-current="true"] { color: var(--color-forest); font-weight: 700; }
+  .tab[aria-current="true"]::after { transform: scaleX(1); }
+  @media (min-width: 48rem) { .tabs { margin-inline: 0; padding-inline: 0; } }
+  :global(html) { scroll-padding-top: 4rem; }
+
+  /* ── Layout ─────────────────────────────────────────── */
+  .grid-2 { display: grid; gap: 1.5rem 2rem; margin-top: 1.25rem; }
+  @media (min-width: 64rem) { .grid-2 { grid-template-columns: minmax(0, 1fr) clamp(19rem, 28vw, 23rem); align-items: start; } }
+  .card { padding: clamp(1.1rem, 3vw, 1.75rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); scroll-margin-top: 4rem; }
+  .h2 { font-size: var(--text-h2); font-weight: 700; line-height: 1.35; }
+  .h3 { font-size: var(--text-h3); font-weight: 700; line-height: 1.4; }
+  .h4 { font-weight: 700; margin-bottom: 0.6rem; }
+  .ph-note { display: flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-size: var(--text-micro); color: var(--color-ink-60); }
+
+  .hl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 0.5rem; margin-top: 1rem; }
+  .hl-i { display: flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding-inline: 0.85rem; border-radius: var(--radius-chip); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; }
+  .hl-i.is-good { background: var(--color-mint); font-weight: 700; }
+  .about { display: grid; gap: 0.6rem; margin-top: 0.75rem; }
+  .about span { display: block; height: 0.8rem; }
+
+  /* ── Rooms ──────────────────────────────────────────── */
+  .rooms { display: grid; gap: 0.85rem; margin-top: 1.25rem; container-type: inline-size; }
+  .room { display: grid; overflow: hidden; border-radius: var(--radius-card); border: 1.5px solid var(--color-grey-200); transition: border-color 0.2s, background-color 0.2s; }
+  .room.is-on { border-color: var(--color-forest); background: var(--color-grey-50); box-shadow: inset 0 0 0 1px var(--color-forest); }
+  .room :global(.room-ph) { aspect-ratio: 16 / 9; width: 100%; }
+  .room-body { display: grid; gap: 0.6rem; padding: 1rem 1.1rem 0; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: var(--text-small); color: var(--color-grey-700); }
+  .facts li, .tags li { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag { min-height: 1.9rem; padding-inline: 0.65rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
+  .tag.is-good { background: var(--color-mint); font-weight: 700; }
+  .room-buy { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; padding: 0.9rem 1.1rem 1rem; margin-top: 0.9rem; border-top: 1px solid var(--color-grey-200); }
+  .price { font-size: var(--text-h3); font-weight: 700; white-space: nowrap; }
+  .room-pick .pick-on { display: none; align-items: center; gap: 0.3rem; }
+  .room-pick[aria-pressed="true"] { background: var(--color-forest); color: var(--color-paper); }
+  .room-pick[aria-pressed="true"] .pick-on { display: inline-flex; }
+  .room-pick[aria-pressed="true"] .pick-off { display: none; }
+  @container (min-width: 40rem) {
+    .room { grid-template-columns: clamp(10rem, 28cqi, 13rem) minmax(0, 1fr) auto; align-items: stretch; }
+    .room :global(.room-ph) { aspect-ratio: auto; height: 100%; min-height: 9rem; }
+    .room-body { padding-block: 1.1rem; align-content: start; }
+    .room-buy { flex-direction: column; align-items: stretch; justify-content: space-between; margin-top: 0; border-top: 0; border-inline-start: 1px solid var(--color-grey-200); padding-block: 1.1rem; min-width: 12rem; }
+  }
+
+  /* ── Map + nearby ───────────────────────────────────── */
+  .map { position: relative; overflow: hidden; height: clamp(12rem, 36vw, 18rem); margin-top: 1rem; border-radius: var(--radius-card); background: var(--color-grey-100); }
+  .map-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .m-land { fill: var(--color-grey-100); }
+  .m-water { fill: var(--color-grey-200); }
+  .m-park { fill: var(--color-mint); }
+  .m-road { stroke: var(--color-paper); stroke-width: 5; fill: none; }
+  .m-main { stroke: var(--color-paper); stroke-width: 10; fill: none; }
+  .pin { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-forest); color: var(--color-volt); border: 3px solid var(--color-paper); }
+  :global([dir="rtl"]) .pin { translate: 50% -50%; }
+  .map-note { position: absolute; top: 0.75rem; inset-inline-start: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); font-size: var(--text-micro); font-weight: 500; }
+  .near { display: grid; gap: 0.25rem; margin-top: 1rem; }
+  .near li { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding-inline: 0.25rem; border-bottom: 1px solid var(--color-grey-200); font-size: var(--text-small); }
+  .near li:last-child { border-bottom: 0; }
+
+  /* ── Amenities ──────────────────────────────────────── */
+  .amen-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 1.5rem; margin-top: 1.1rem; }
+  .amen { display: grid; gap: 0.6rem; font-size: var(--text-small); }
+  .amen li { display: flex; align-items: center; gap: 0.6rem; }
+
+  /* ── Reviews ────────────────────────────────────────── */
+  .rev-top { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+  .bars { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.9rem 2rem; margin-top: 1.25rem; }
+  .bar-row { display: flex; justify-content: space-between; font-size: var(--text-small); }
+  .bar { display: block; height: 0.5rem; margin-top: 0.35rem; border-radius: 99px; background: var(--color-grey-200); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; border-radius: 99px; background: var(--color-forest); transform: scaleX(var(--v)); transform-origin: var(--origin, left); }
+  :global([dir="rtl"]) .bar i { --origin: right; }
+  .rev-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
+  .rev-card { display: grid; gap: 0.75rem; padding: 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); border: 1px solid var(--color-grey-200); }
+
+  /* ── Policies ───────────────────────────────────────── */
+  .pol { display: grid; gap: 0; margin-top: 0.75rem; }
+  .pol > div { display: grid; gap: 0.25rem 1rem; padding-block: 0.85rem; border-bottom: 1px solid var(--color-grey-200); }
+  .pol > div:last-child { border-bottom: 0; }
+  @media (min-width: 40rem) { .pol > div { grid-template-columns: 13rem minmax(0, 1fr); } }
+  .pol dt { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: var(--text-small); }
+  .pol dd { font-size: var(--text-small); color: var(--color-grey-700); }
+
+  /* ── Booking card + phone bar ───────────────────────── */
+  .book { display: none; }
+  @media (min-width: 64rem) {
+    .book { display: block; position: sticky; top: 4.5rem; padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  }
+  .price-xl { font-size: var(--text-h1); font-weight: 700; line-height: 1.2; }
+  .book-dl { display: grid; margin-top: 1rem; border-radius: var(--radius-chip); border: 1px solid var(--color-grey-200); }
+  .book-dl > div { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3rem; padding: 0.5rem 0.85rem; font-size: var(--text-small); }
+  .book-dl > div + div { border-top: 1px solid var(--color-grey-200); }
+  .book-dl dt { display: flex; align-items: center; gap: 0.4rem; color: var(--color-ink-60); }
+  .book-dl dd { font-weight: 700; text-align: end; }
+  .book-total { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); font-size: var(--text-small); }
+  .book-total b { font-size: var(--text-h3); }
+  .inst { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.6rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
+  .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-grey-200); }
+  @media (min-width: 64rem) { .bar-fixed { display: none; } }
+
+  /* ── All photos dialog ──────────────────────────────── */
+  .photos { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: var(--color-paper); color: var(--color-forest); }
+  .photos[open] { animation: sheet-in 0.5s var(--ease-out-rahal); }
+  .photos::backdrop { background: var(--color-shade); }
+  @keyframes sheet-in { from { transform: translateY(28px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .photos[open] { animation: none; } }
+  .photos-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem; background: var(--color-paper); border-bottom: 1px solid var(--color-grey-200); }
+  .photos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; max-width: 56rem; margin-inline: auto; padding: 1.25rem; }
+  .photos-grid :global(.p-ph) { aspect-ratio: 4 / 3; border-radius: var(--radius-chip); }
+  .photos-grid :global(.p-wide) { grid-column: span 2; aspect-ratio: 16 / 9; }
+</style>
+
+<script>
+  import { initHotelDetail } from '../../../scripts/hotel-detail'
+  initHotelDetail()
+</script>
