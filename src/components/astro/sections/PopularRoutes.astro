@@ -1,0 +1,50 @@
+---
+/**
+ * Links to the most popular route pages (/flights/baghdad-<city>), grouped by origin airport.
+ * Settings: src/data/popular-routes.ts. Routes and city names: src/lib/route-pages.ts.
+ */
+import { localePath, pick, type Locale } from '../../../lib/i18n'
+import { routePages, cityName } from '../../../lib/route-pages'
+import { POPULAR_ROUTES } from '../../../data/popular-routes'
+import { popularRoutes } from '../../../i18n/pages/popular-routes'
+import { Icon } from '../../ui/Icon'
+
+interface Props { locale: Locale }
+const { locale } = Astro.props
+const c = pick(popularRoutes, locale, 'popular-routes')
+const all = routePages()
+const origins = [...new Set(all.map((r) => r.from))]
+const groups = origins.map((from) => ({ from, routes: all.filter((r) => r.from === from).slice(0, POPULAR_ROUTES.max) }))
+const fill = (s: string, from: string, to = '') => s.replace('{from}', cityName(from, locale)).replace('{to}', to && cityName(to, locale))
+---
+
+{
+  POPULAR_ROUTES.on && all.length > 0 && groups.map((g) => (
+    <section class="pt-14 lg:pt-20" aria-labelledby={`routes-${g.from.toLowerCase()}`}>
+      <div class="container-x" data-reveal>
+        <h2 id={`routes-${g.from.toLowerCase()}`} class="text-h2 font-bold lg:text-h1">{fill(c.title, g.from)}</h2>
+        <p class="mt-2 max-w-[52ch] text-soft">{c.line}</p>
+        <ul class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {g.routes.map((r) => (
+            <li>
+              <a href={localePath(locale, r.path)} class="route-link flex min-h-14 items-center gap-3 rounded-card bg-grey-50 px-4 py-3">
+                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-paper"><Icon name="plane" className="size-5" /></span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate font-bold">{fill(c.route, r.from, r.to)}</span>
+                  <span class="block text-small text-soft">{c.kind}</span>
+                </span>
+                <Icon name="chevron" className="size-5 shrink-0" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))
+}
+
+<style>
+  .route-link { transition: background-color 0.2s; }
+  .route-link:hover { background: var(--color-grey-100); }
+  .route-link:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
+</style>

@@ -23,6 +23,7 @@ import Placeholder from '../../components/astro/Placeholder.astro'
 import Card from '../../components/astro/Card.astro'
 import Photo from '../../components/astro/Photo.astro'
 import RowHead from '../../components/astro/RowHead.astro'
+import PopularRoutes from '../../components/astro/sections/PopularRoutes.astro'
 import HomeFinder from '../../components/astro/HomeFinder.astro'
 import Faq from '../../components/astro/Faq.astro'
 import TrustStrip from '../../components/astro/sections/TrustStrip.astro'
@@ -352,6 +353,9 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       </div>
     </div>
   </section>
+
+  <!-- Popular flights from Baghdad: links to the route pages (src/data/popular-routes.ts) -->
+  <PopularRoutes locale={locale} />
 
   <!-- 16 · FAQ (questions and answers from the help page data, unchanged) -->
   <section class="py-14 lg:py-20 cv-auto" aria-labelledby="faq-title">
