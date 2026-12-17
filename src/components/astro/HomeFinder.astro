@@ -131,7 +131,7 @@ type Opt = { code: string; city: string; line: string }
           </div>
           <div class="pop pop-dates" id="pop-fdates" role="dialog" aria-label={f.flights.dates.label} data-pop hidden>
             <div class="pop-head"><p class="pop-title">{f.flights.dates.label}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
-            <div class="cal" data-cal></div>
+            <div class="cal" data-cal data-prev={f.prevMonth} data-next={f.nextMonth}></div>
             <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
           </div>
           <div class="pop pop-people" id="pop-fpeople" role="dialog" aria-label={f.flights.people.label} data-pop data-kind="flights" hidden>
@@ -192,7 +192,7 @@ type Opt = { code: string; city: string; line: string }
           </div>
           <div class="pop pop-dates" id="pop-hdates" role="dialog" aria-label={f.hotels.dates.label} data-pop hidden>
             <div class="pop-head"><p class="pop-title">{f.hotels.dates.label}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
-            <div class="cal" data-cal></div>
+            <div class="cal" data-cal data-prev={f.prevMonth} data-next={f.nextMonth}></div>
             <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
           </div>
           <div class="pop pop-people" id="pop-hpeople" role="dialog" aria-label={f.hotels.people.label} data-pop data-kind="hotels" hidden>
