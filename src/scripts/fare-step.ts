@@ -99,7 +99,7 @@ export function initFareStep() {
 
     setText(root, '[data-sum-fare]', cfg.fareNames[id] ?? id)
     setText(root, '[data-total]', f.money(total))
-    setText(root, '[data-inst]', `3 × ${f.monthly(total)}`)
+    setText(root, '[data-inst]', `${f.parts} × ${f.monthly(total)}`)
     bagOut.textContent = f.num(bags)
     // aria-disabled, not disabled: a disabled button drops keyboard focus at 0 or at the maximum.
     bagBtns[0].setAttribute('aria-disabled', String(bags <= 0))

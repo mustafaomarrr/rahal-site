@@ -778,6 +778,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 </style>
 
 <script>
+  import { instalments, LONGEST_MONTHS, monthlyPart } from '../../lib/aqsati'
   import '../../scripts/date-field'
   import { applyPicks } from '../../scripts/checkout-picks'
   import { dateLocale } from '../../lib/date-locale'
@@ -803,7 +804,6 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
     const state = { flight: cfg.flight > 0, hotel: cfg.hotel > 0, esim: cfg.esim > 0, extras: new Set<string>(), promo: 0, step: 0, reached: 0, method: 'card', plan: 3 }
     const total = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + (state.esim ? cfg.esim : 0) + [...state.extras].reduce((s, id) => s + cfg.extras[id], 0) - state.promo
-    const roundUp = (n: number) => Math.ceil(n / 250) * 250
 
     // Total changes are read out once through a polite live region (not on first load).
     const live = $('[data-live]')
@@ -821,15 +821,15 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       const t = total()
       sayTotal(t)
       $$('[data-total]').forEach((el) => (el.textContent = money(t)))
-      $('[data-monthly]').textContent = money(roundUp(t / 10))
-      $$('[data-plan-amt]').forEach((el) => (el.textContent = `${money(roundUp(t / Number(el.dataset.planAmt)))} / ${cfg.perMonth}`))
+      $('[data-monthly]').textContent = money(monthlyPart(t, LONGEST_MONTHS))
+      $$('[data-plan-amt]').forEach((el) => (el.textContent = `${money(monthlyPart(t, Number(el.dataset.planAmt)))} / ${cfg.perMonth}`))
       $<HTMLElement>('[data-row="flight"]').hidden = !state.flight
       $<HTMLElement>('[data-row="hotel"]').hidden = !state.hotel
       $<HTMLElement>('[data-row="esim"]').hidden = !state.esim
       Object.keys(cfg.extras).forEach((id) => ($<HTMLElement>(`[data-row="x-${id}"]`).hidden = !state.extras.has(id)))
       $<HTMLElement>('[data-row="promo"]').hidden = state.promo === 0
       const last = state.step === cfg.steps.length - 1
-      const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? roundUp(t / state.plan) : t)}` : cfg.next
+      const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? monthlyPart(t, state.plan) : t)}` : cfg.next
       $$<HTMLButtonElement>('[data-next]').forEach((b) => {
         b.textContent = label
         b.disabled = !state.flight && !state.hotel && !state.esim
@@ -1042,7 +1042,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       gw.hidden = false
       const row = $(`[data-method-row="${state.method}"]`)
       const name = row.querySelector('.font-bold')!.textContent
-      const amt = state.method === 'aqsati' ? roundUp(total() / state.plan) : total()
+      const amt = state.method === 'aqsati' ? monthlyPart(total(), state.plan) : total()
       $('[data-gw-method]').textContent = state.method === 'aqsati' ? `${name} · ${nf.format(state.plan)} ${cfg.months}` : name
       $('[data-gw-amt]').textContent = money(amt)
       view(state.method === 'card' || state.method === 'aqsati' ? 'card' : 'app')
@@ -1097,18 +1097,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     const msg = $('[data-done-msg]')
     const say = (t: string) => { msg.textContent = ''; window.setTimeout(() => (msg.textContent = t), 50) }
 
-    /** Aqsati: the first payment is what the gateway took today; the rest spread evenly and add up to the total. */
-    function instalments(t: number, n: number) {
-      const out: number[] = []
-      let left = t
-      for (let i = 0; i < n; i++) {
-        const amt = i === n - 1 ? left : Math.min(left, roundUp(left / (n - i)))
-        out.push(amt)
-        left -= amt
-      }
-      return out
-    }
-
+    /** Aqsati: the first payment is what the gateway took today; the rest spread evenly and add up to the total (src/lib/aqsati.ts). */
     function fillReceipt(ref: string, plan: number[]) {
       $('[data-rc-ref]').textContent = ref
       $('[data-rc-issued]').textContent = longDay.format(new Date())

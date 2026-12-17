@@ -8,6 +8,7 @@
  * Klook eSIM builder (pick days and data, the best plan is picked for you, sticky price card).
  * Layout is fluid: container queries shape each card by the room it has, not by the screen size.
  */
+import { monthlyPart, SHOWN_MONTHS } from '../../../lib/aqsati'
 import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
@@ -46,7 +47,6 @@ const rules = new Intl.PluralRules(pluralTag)
 const dayWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (t.esim.daysOne ?? t.esim.days) : r === 'few' ? (t.esim.daysFew ?? t.esim.days) : t.esim.days }
 const resultWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (t.resultsOne ?? t.results) : r === 'few' ? (t.resultsFew ?? t.results) : t.results }
 const money = (n: number) => `${num(n)} ${t.currency}`
-const monthly = (n: number) => Math.ceil(n / 3 / 250) * 250
 const dur = (min: number) => `${Math.floor(min / 60)}${t.flights.h} ${min % 60 ? `${min % 60}${t.flights.m}` : ''}`.trim()
 const toMin = (hm: string) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m }
 const hm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
@@ -551,7 +551,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                   <li class:list={[!x.meal && 'is-off']}><Icon name="food" className="size-4" />{x.meal ? t.pricing.meal : t.pricing.noMeal}</li>
                                 </ul>
                                 <p class="text-micro text-soft buy-total">{v.flights.totalFor} <span class="font-bold text-forest" data-money="total">{money(x.price)}</span> · <span data-travellers>…</span></p>
-                                <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi data-money="inst">3 × {num(monthly(x.price))}</bdi> {t.perMonth}</p>
+                                <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi data-money="inst">{num(SHOWN_MONTHS)} × {num(monthlyPart(x.price))}</bdi> {t.perMonth}</p>
                               </div>
                               <div class="buy-acts">
                                 <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${x.name}`} /><span aria-hidden="true">{t.compare.add}</span></label>

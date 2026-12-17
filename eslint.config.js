@@ -24,8 +24,13 @@ export default [
   },
   {
     // Arrival notifications service (Node / Vercel functions, Web APIs)
-    files: ['arrival/**/*.js', 'api/**/*.js'],
+    files: ['arrival/**/*.{js,cjs}', 'api/**/*.js'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly', fetch: 'readonly', URL: 'readonly', Request: 'readonly', Response: 'readonly', TextEncoder: 'readonly', btoa: 'readonly', structuredClone: 'readonly', globalThis: 'readonly' } },
+  },
+  {
+    // Arrival test scenarios: shared by Node and the dashboard page (CommonJS or a browser global)
+    files: ['arrival/**/*.cjs'],
+    languageOptions: { globals: { module: 'writable', self: 'readonly' } },
   },
   {
     files: ['scripts/**/*.mjs', 'scripts/**/*.ts'],
