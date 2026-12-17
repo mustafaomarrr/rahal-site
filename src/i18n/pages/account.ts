@@ -111,7 +111,7 @@ const ar = {
       add: 'أضف',
       perPerson: 'للشخص',
       items: [
-        { id: 'esim', icon: 'esim', name: 'eSIM تركيا', line: '3 GB · 15 يوم، تشتغل أول ما توصل', price: 13000, per: true },
+        { id: 'esim', icon: 'esim', name: 'eSIM تركيا', line: 'إنترنت 3 GB لمدة 15 يوم، يشتغل أول ما توصل', price: 13000, per: true },
         { id: 'bag', icon: 'bag', name: 'حقيبة إضافية', line: '23 كغ لكل مسافر، بالذهاب والعودة', price: 45000, per: true },
         { id: 'seat', icon: 'seat', name: 'اختيار المقعد', line: 'مقاعد جنب بعض أو جنب الشباك', price: 15000, per: true },
         { id: 'transfer', icon: 'transfer', name: 'توصيل من المطار', line: 'سيارة خاصة من مطار إسطنبول للفندق', price: 35000, per: false },
@@ -123,7 +123,7 @@ const ar = {
       title: 'طريقة الدفع',
       lead: 'اختار شلون تدفع. الدفع بخطوة آمنة بعدها.',
       methods: [
-        { id: 'card', icon: 'card', name: 'بطاقة', line: 'Visa · Mastercard · كي كارد' },
+        { id: 'card', icon: 'card', name: 'بطاقة', line: 'كي كارد وفيزا وماستركارد' },
         { id: 'superqi', icon: 'wallet', name: 'SuperQi', line: 'ادفع من محفظة Qi بالتطبيق' },
         { id: 'zaincash', icon: 'wallet', name: 'زين كاش', line: 'وافق على الدفع من تطبيق زين كاش' },
         { id: 'fib', icon: 'bank', name: 'المصرف العراقي الأول FIB', line: 'امسح الرمز بتطبيق FIB' },

@@ -100,7 +100,7 @@ const field = 'fld'
                 ].map((l) => (
                   <div class="leg">
                     <p class="text-micro font-bold text-ink-60">{l.lbl} · {l.date}</p>
-                    <div class="mt-2 flex items-center gap-3" dir="ltr">
+                    <div class="mt-2 flex items-center gap-3">
                       <p class="t"><span>{l.a}</span><bdi class="code">{l.from}</bdi></p>
                       <span class="track" aria-hidden="true"><span class="dot2"></span><span class="dot2"></span></span>
                       <p class="t"><span>{l.b}</span><bdi class="code">{l.to}</bdi></p>
@@ -353,7 +353,7 @@ const field = 'fld'
             <span class="badge-icon mx-auto"><LineIcon name="shield" class="size-9" /></span>
             <p class="mt-4 text-h3 font-bold">{k.gateway.otpTitle}</p>
             <p class="mt-1 text-small text-ink-60">{k.gateway.otpLead}</p>
-            <input class={`${field} code mt-6`} dir="ltr" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" aria-label={k.gateway.otpTitle} data-gw-otp />
+            <input class={`${field} otp-in mt-6`} dir="ltr" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" aria-label={k.gateway.otpTitle} data-gw-otp />
             <button type="submit" class="btn btn-primary btn-block mt-6" data-gw-confirm disabled>{k.gateway.confirm}</button>
             <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
           </form>
@@ -402,9 +402,8 @@ const field = 'fld'
             {k.done.steps.map((s, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span>{s}</span></li>)}
           </ol>
         </div>
-        <div class="mx-auto mt-6 grid max-w-[36rem] gap-3 sm:grid-cols-2">
-          <button type="button" class="btn btn-primary" disabled title={c.demo}>{k.done.tickets}</button>
-          <a href={L('/')} class="btn btn-grey">{k.done.home}</a>
+        <div class="mx-auto mt-6 grid max-w-[24rem]">
+          <a href={L('/')} class="btn btn-primary">{k.done.home}</a>
         </div>
       </div>
     </div>
@@ -526,6 +525,7 @@ const field = 'fld'
   /* Phone: bottom bar + summary sheet */
   .mbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-grey-200); }
   .mbar[hidden] { display: none; }
+  @media (min-width: 64rem) { .mbar { display: none; } }
   @media (max-width: 63.99rem) {
     .sum { position: fixed; inset-inline: 0; bottom: 0; z-index: 50; max-height: 80dvh; overflow-y: auto; transform: translateY(100%); transition: transform 0.32s var(--ease-out-rahal); visibility: hidden; }
     .sum.open { transform: none; visibility: visible; }
@@ -542,7 +542,7 @@ const field = 'fld'
   .gw-amt { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block: 1.25rem 1.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-grey-50); }
   .gw-view:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
   .cc-ico { position: absolute; inset-block: 0; right: 0.9rem; display: grid; place-items: center; pointer-events: none; }
-  .code { text-align: center; font-size: 1.5rem; letter-spacing: 0.5em; font-weight: 700; }
+  .otp-in { text-align: center; font-size: 1.5rem; letter-spacing: 0.5em; font-weight: 700; }
   .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
   .note :global(svg) { margin-top: 0.15rem; flex-shrink: 0; }
   .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-mint); --li-accent: var(--color-paper); }
@@ -552,7 +552,7 @@ const field = 'fld'
   .spin { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 999px; border: 2px solid var(--color-grey-200); border-top-color: var(--color-forest); animation: spin 0.8s linear infinite; }
   .spin.big { display: block; width: 3rem; height: 3rem; border-width: 3px; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .btn[disabled] { opacity: 0.4; pointer-events: none; }
+  .btn[disabled] { background: var(--color-grey-100); border-color: var(--color-grey-100); color: var(--color-grey-500); pointer-events: none; }
 
   /* Done */
   .done-card { padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }

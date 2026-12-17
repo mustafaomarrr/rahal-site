@@ -84,6 +84,7 @@
   /* Latin runs inside Arabic: <bdi> or .ltr */
   .ltr { direction: ltr; unicode-bidi: isolate; }
   :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; border-radius: 4px; }
+  [tabindex="-1"]:focus-visible { outline: none; }
   .surface-forest :focus-visible, .surface-dark :focus-visible { outline-color: var(--color-volt); }
   img { max-width: 100%; height: auto; }
   [hidden] { display: none !important; }

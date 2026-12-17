@@ -96,7 +96,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
 
             <button type="submit" class="btn btn-forest btn-block mt-8" data-verify disabled>{t.verify}</button>
             <p class="mt-5 text-center text-small" data-resend-wrap>
-              <span data-timer-line>{t.resendIn} <bdi class="tabular-nums font-bold" data-timer>0:60</bdi></span>
+              <span data-timer-line>{t.resendIn} <bdi class="tabular-nums font-bold" data-timer>1:00</bdi></span>
               <button type="button" class="link font-medium" data-resend hidden>{t.resend}</button>
             </p>
             <p class="demo mt-6"><Icon name="info" className="size-4" />{t.demoCode}</p>
@@ -124,7 +124,8 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
   @media (min-width: 64rem) { .auth-grid { grid-template-columns: 1fr 1fr; align-items: stretch; } }
   .side { flex-direction: column; gap: 0; padding: 2.5rem; border-radius: var(--radius-block); background: var(--color-mint); --li-accent: var(--color-paper); min-height: 34rem; }
   .side-item { display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border-radius: var(--radius-card); background: var(--color-paper); --li-accent: var(--color-mint); }
-  .panel { padding: 2rem 1.5rem; border-radius: var(--radius-block); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .panel { padding: 2rem 1.5rem; border-radius: var(--radius-block); background: var(--color-paper); border: 1px solid var(--color-grey-200); display: flex; flex-direction: column; }
+  .panel > .screen[data-screen="done"] { margin-block: auto; }
   @media (min-width: 40rem) { .panel { padding: 2.5rem; } }
   .screen[hidden] { display: none; }
   .screen:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
@@ -161,7 +162,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
   .link { text-decoration: underline; text-underline-offset: 3px; }
   .demo { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
   .demo :global(svg) { margin-top: 0.15rem; }
-  .btn[disabled] { opacity: 0.4; pointer-events: none; }
+  .btn[disabled] { background: var(--color-grey-100); border-color: var(--color-grey-100); color: var(--color-grey-500); pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .screen:not([hidden]), .otp.is-bad input { animation: none; } }
 </style>
 
@@ -280,7 +281,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
     const resend = root.querySelector<HTMLButtonElement>('[data-resend]')!
     let left = 60
     let tick: number | undefined
-    function render() { timer.textContent = `0:${String(left).padStart(2, '0')}` }
+    function render() { timer.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` }
     function startTimer() {
       stopTimer()
       left = 60
