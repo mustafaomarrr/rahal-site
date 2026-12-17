@@ -1,27 +1,34 @@
 ---
 /**
- * Home: layout pass 2 (Dec 17 2026, design phase). Structure and motion only: every image, card,
- * price and logo is a placeholder frame; content is filled in after the design is approved.
- * Rahal books on the site (decision Dec 17), so the page leads with a booking bar.
- * References: Airbnb (tabs + search pill, card rows with arrows), Tripadvisor (tabs over search,
- * banner under it), Airalo (local/regional/global eSIM), Going (3 steps), TravelPerk (partner strip).
+ * Home: layout pass 3 (Dec 17 2026, design phase), modelled on Tripadvisor's homepage (Mostafa's pick).
+ * Order from his call: 1) headline text, 2) the three services as tabs over one search pill
+ * (eSIM · Flights · Hotels, Tripadvisor "Where to?"), 3) right under it the banner row (Klook "Offers for you":
+ * one banner per view, swipe on phones, next one peeking, smooth auto-advance), then Tripadvisor's flow:
+ * promo strip card, destination row (square photo cards), hotel row (cards with save), a tinted feature band
+ * (eSIM, like "Travelers' Choice"), instalments, how it works, partners.
  *
- * Bands: 01 mint hero (booking card overlaps the next band) · 02 paper (banner rail) · 03 mint (destinations)
- * · 04 paper (hotels) · 05 forest (eSIM) · 06 mint (instalments) · 07 paper (how it works) · 08 mint strip (partners).
- * Skills applied: rahal-ui (wins on brand, RTL, motion tokens), Anthropic frontend-design (type-led hero,
- * one page-load moment), Vercel web interface guidelines (targets, focus, labels), motion principles (restraint).
- * Motion (rahal-ui tokens): sliding tab pill, panel fade, scroll reveals with stagger, card lift
- * and press, row arrows, save toggle. All off with reduced motion.
+ * Content: real Rahal photos from the repo where clean ones exist (destinations, eSIM, app screens, airline
+ * logos); hotel cards, prices, plans and banners stay placeholder frames until content is filled in.
+ * Banners are the design team's images, swapped in src/data/home-banners.ts (sizes 1920×640, 1536×768, 1080×608).
+ * Brand: flat (no gradients, shadows or glow), volt only as a fill, white-led page with one mint band.
+ * Motion (rahal-ui tokens): sliding tab underline, search panel fade, banner auto-advance with a progress pill,
+ * dim/scale of off-screen banners, image zoom on hover, card press, scroll reveals. All calm with reduced motion.
  */
+import { getImage } from 'astro:assets'
+import { Image } from 'astro:assets'
 import Base from '../../layouts/Base.astro'
 import Placeholder from '../../components/astro/Placeholder.astro'
+import Photo from '../../components/astro/Photo.astro'
 import RowHead from '../../components/astro/RowHead.astro'
 import { Icon } from '../../components/ui/Icon'
 import { EsimMark } from '../../components/ui/EsimMark'
 import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
+import { liveImage } from '../../lib/images'
 import { SITE_URL } from '../../lib/site'
 import { home } from '../../i18n/pages/home'
 import { homeLayout } from '../../i18n/pages/home-layout'
+import { homeBanners } from '../../data/home-banners'
+import site from '../../data/site.json'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -30,236 +37,266 @@ const t = pick(homeLayout, locale, 'home-layout')
 const L = (p: string) => localePath(locale, p)
 const page = 'home'
 
-const tabs = [
-  { id: 'flights', icon: 'plane', label: t.book.tabs.flights, fields: t.book.flights, icons: ['takeoff', 'place', 'calendar', 'person'] },
-  { id: 'hotels', icon: 'hotel', label: t.book.tabs.hotels, fields: t.book.hotels, icons: ['place', 'calendar', 'person'] },
-  { id: 'esim', icon: 'sim', label: t.book.tabs.esim, fields: t.book.esim, icons: ['globe', 'clock'] },
+const services = [
+  { id: 'esim', icon: 'sim', label: t.search.tabs.esim, placeholder: t.search.placeholders.esim },
+  { id: 'flights', icon: 'plane', label: t.search.tabs.flights, placeholder: t.search.placeholders.flights },
+  { id: 'hotels', icon: 'hotel', label: t.search.tabs.hotels, placeholder: t.search.placeholders.hotels },
 ] as const
-const banners = [1, 2, 3, 4]
+
+// Banners: real images when the design team adds them, otherwise placeholder frames.
+const banners = await Promise.all(
+  homeBanners.map(async (b) => {
+    const alt = b.alt[locale] ?? b.alt.ar
+    if (!b.images) return { ...b, alt, src: null }
+    const [lg, md, sm] = [b.images.lg, b.images.md, b.images.sm].map((p) => liveImage(p))
+    if (!lg || !md || !sm) return { ...b, alt, src: null }
+    const [l, m, s] = await Promise.all([getImage({ src: lg, width: 1920, format: 'webp' }), getImage({ src: md, width: 1536, format: 'webp' }), getImage({ src: sm, width: 1080, format: 'webp' })])
+    return { ...b, alt, src: { lg: l.src, md: m.src, sm: s.src } }
+  }),
+)
+const bannerTone = { mint: 'bg-mint text-forest/60', forest: 'bg-forest text-mint/80', volt: 'bg-volt text-forest/70', paper: 'bg-paper text-forest/55 border-2 border-line' }
+
+// Clean, text-free photos already in the repo (see docs/assets.md).
+const destinations = [
+  { src: 'live/posts/istanbul-tourist-places-photo.webp', pos: 'object-left' },
+  { src: 'live/visa/uae-visa-from-iraq.webp', pos: 'object-center' },
+  { src: 'live/posts/cairo-tourist-places-photo.webp', pos: 'object-left' },
+  { src: 'live/visa/qatar-visa-from-iraq.webp', pos: 'object-center' },
+  { src: 'live/visa/lebanon-visa-from-iraq.webp', pos: 'object-right' },
+  { src: 'live/visa/jordan-visa-from-iraq.webp', pos: 'object-center' },
+  { src: 'live/visa/bali-visa-iraq.webp', pos: 'object-center' },
+  { src: 'live/visa/uk-visa-from-iraq.webp', pos: 'object-center' },
+].map((d, i) => ({ ...d, city: t.destinations.cities[i] }))
+
+const steps = ['live/app/screen-flight-search.webp', 'live/app/screen-hotel-search.webp', 'live/app/screen-rahal-esim.webp']
+const airlines = site.partners.airlines.slice(0, 12).map((a) => ({ alt: a.alt, img: liveImage(a.image) }))
 const eight = Array.from({ length: 8 }, (_, i) => i)
-const four = eight.slice(0, 4)
+const six = eight.slice(0, 6)
 const months = [3, 5, 10]
 
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rahal', url: SITE_URL, inLanguage: locale === 'ku' ? 'ckb' : locale }]
 ---
 
 <Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd}>
-  <!-- 01 · Hero (mint): big type, booking card that overlaps into the next band -->
-  <section class="surface-mint pt-10 lg:pt-16" aria-labelledby="home-title">
-    <div class="container-x">
-      <h1 id="home-title" class="hero-in max-w-[14ch] text-display font-bold lg:text-mega">
+  <!-- 01 · Headline + services (Tripadvisor "Where to?": centred title, icon tabs, one search pill) -->
+  <section class="pt-10 pb-8 lg:pt-16 lg:pb-12" aria-labelledby="home-title">
+    <div class="container-x text-center">
+      <h1 id="home-title" class="hero-in text-h1 font-bold sm:text-display">
         {t.heading.lead} <span class="rounded-chip bg-volt box-decoration-clone px-2">{t.heading.accent}</span>
       </h1>
-      <p class="hero-in mt-4 max-w-[40ch] text-lead text-soft" style="--d: 1">{t.sub}</p>
-    </div>
 
-    <!-- Booking card: tabs over a search pill -->
-    <div class="container-x hero-in relative z-[1] mt-8 -mb-24 lg:mt-12 lg:-mb-20" style="--d: 2" data-tabs>
-      <div class="rounded-block border-2 border-line bg-paper p-3 lg:p-5">
-        <div role="tablist" aria-label={t.book.label} class="relative inline-flex rounded-pill bg-mint p-1">
+      <div class="hero-in mx-auto mt-6 max-w-[46rem] lg:mt-8" style="--d: 1" data-tabs>
+        <div role="tablist" aria-label={t.search.label} class="u-tabs relative mx-auto flex w-fit justify-center gap-2 sm:gap-6">
           <span data-tab-pill aria-hidden="true"></span>
           {
-            tabs.map((tab, i) => (
-              <button type="button" role="tab" id={`book-tab-${tab.id}`} aria-controls={`book-${tab.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="relative z-[1] inline-flex min-h-12 items-center gap-2 rounded-pill px-4 text-small font-bold sm:px-6">
-                <Icon name={tab.icon} className="size-5" />
-                <bdi>{tab.label}</bdi>
+            services.map((s, i) => (
+              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="u-tab flex min-h-12 items-center gap-2 px-2 font-medium">
+                <Icon name={s.icon} className="size-5" />
+                {s.label}
               </button>
             ))
           }
         </div>
 
         {
-          tabs.map((tab, i) => (
-            <div role="tabpanel" id={`book-${tab.id}`} aria-labelledby={`book-tab-${tab.id}`} class:list={['panel mt-3', i === 0 && 'is-active']}>
-              <div class="search flex flex-col rounded-card border-2 border-line p-1.5 lg:flex-row lg:items-center lg:rounded-pill">
-                {tab.fields.map((f, k) => (
-                  <>
-                    {k > 0 && <span class="mx-4 h-px bg-line lg:mx-0 lg:h-8 lg:w-px" aria-hidden="true" />}
-                    <button type="button" class="seg flex min-h-16 flex-1 items-center gap-3 rounded-card px-4 text-start lg:rounded-pill lg:px-6">
-                      <Icon name={tab.icons[k]} className="size-5 shrink-0 text-forest/60" />
-                      <span class="flex flex-col">
-                        <span class="text-small font-bold">{f.label}</span>
-                        <span class="text-small text-soft">{f.hint}</span>
-                      </span>
-                    </button>
-                  </>
-                ))}
-                <a href={L(`/services/${tab.id}`)} class="go btn btn-primary mt-1.5 min-h-14 lg:ms-2 lg:mt-0 lg:px-7">
-                  <Icon name="search" className="size-5" />
-                  <span>{t.book.search}</span>
-                </a>
-              </div>
-            </div>
+          services.map((s, i) => (
+            <form role="tabpanel" id={`svc-${s.id}`} aria-labelledby={`svc-tab-${s.id}`} action={L(`/services/${s.id}`)} method="get" class:list={['panel search mt-4 flex items-center gap-2 rounded-pill border-2 border-line bg-paper py-1.5 ps-4 pe-1.5 text-start sm:ps-5', i === 0 && 'is-active']}>
+              <Icon name="search" className="size-6 text-forest/60" />
+              <label for={`q-${s.id}`} class="sr-only">{s.placeholder}</label>
+              <input id={`q-${s.id}`} name="q" type="search" autocomplete="off" placeholder={s.placeholder} class="h-12 min-w-0 flex-1 bg-transparent text-body placeholder:text-forest/50 focus:outline-none" />
+              <button type="submit" class="btn btn-primary shrink-0 max-sm:size-12 max-sm:px-0" aria-label={t.search.button}>
+                <Icon name="search" className="size-5 sm:hidden" />
+                <span class="max-sm:hidden">{t.search.button}</span>
+              </button>
+            </form>
           ))
         }
       </div>
     </div>
   </section>
 
-  <!-- 02 · Banner rail (paper) -->
-  <section class="surface-paper pb-14 pt-32 lg:pb-20 lg:pt-32" aria-labelledby="banners-title">
-    <!-- Each frame takes a finished banner from the design team -->
-    <div data-row data-carousel aria-roledescription="carousel" aria-label={t.banners.label}>
-      <RowHead id="banners-title" as="p" title={t.banners.label} prev={t.banners.prev} next={t.banners.next} />
-      <ul data-track class="track no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto lg:gap-5">
+  <!-- 02 · Banner row right under the services (Klook "Offers for you"; the team's images, swapped in data) -->
+  <section class="pb-10 lg:pb-14" aria-labelledby="banners-title" aria-roledescription="carousel">
+    <div data-promo>
+      <div class="container-x mb-4 flex items-end justify-between gap-4">
+        <h2 id="banners-title" class="text-h2 font-bold">{t.banners.label}</h2>
+        <div class="hidden gap-2 md:flex">
+          <button type="button" data-promo-prev aria-label={t.banners.prev} class="row-btn grid size-12 place-items-center rounded-full border-2 border-line hover:border-forest">
+            <Icon name="chevron" className="size-5 rotate-180" />
+          </button>
+          <button type="button" data-promo-next aria-label={t.banners.next} class="row-btn grid size-12 place-items-center rounded-full border-2 border-line hover:border-forest">
+            <Icon name="chevron" className="size-5" />
+          </button>
+        </div>
+      </div>
+
+      <div class="track promo-track no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto lg:gap-4" data-promo-track>
         {
-          banners.map((n) => (
-            <li class="banner shrink-0 snap-start" aria-roledescription="slide" aria-label={`${n} / ${banners.length}`}>
-              <a href="#" class="card-link block" aria-label={`${t.banners.label} ${n}`}>
-                <span class="frame relative block overflow-hidden rounded-block">
-                  <Placeholder class="lift aspect-[1080/608] w-full md:aspect-[1536/768] lg:aspect-[1920/640]" label={t.banners.slot} />
-                  <span class="absolute bottom-3 start-3 rounded-pill bg-paper px-3 py-1 text-micro font-bold" aria-hidden="true">
-                    <bdi class="md:hidden">1080 × 608</bdi>
-                    <bdi class="hidden md:inline lg:hidden">1536 × 768</bdi>
-                    <bdi class="hidden lg:inline">1920 × 640</bdi>
+          banners.map((b, i) => (
+            <div class="slide shrink-0 snap-start" data-slide role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${banners.length}`}>
+              <a href={b.link} class="banner-link block overflow-hidden rounded-card lg:rounded-block">
+                {b.src ? (
+                  <picture>
+                    <source media="(min-width: 64rem)" srcset={b.src.lg} width="1920" height="640" />
+                    <source media="(min-width: 48rem)" srcset={b.src.md} width="1536" height="768" />
+                    <img src={b.src.sm} width="1080" height="608" alt={b.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" class="banner-img block w-full object-cover" />
+                  </picture>
+                ) : (
+                  <span class:list={['banner-img grid w-full place-items-center', bannerTone[b.tone]]}>
+                    <span class="sr-only">{b.alt}</span>
+                    <span class="flex flex-col items-center gap-2 text-center" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" class="size-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="3" />
+                        <circle cx="9" cy="10" r="1.8" />
+                        <path d="m4 18 5-5 4 4 3-3 4 4" />
+                      </svg>
+                      <span class="text-small font-bold">
+                        {t.banners.slot} <span class="tabular-nums">{i + 1}</span>
+                      </span>
+                      <span class="text-micro tabular-nums">
+                        <bdi class="md:hidden">1080 × 608</bdi>
+                        <bdi class="hidden md:inline lg:hidden">1536 × 768</bdi>
+                        <bdi class="hidden lg:inline">1920 × 640</bdi>
+                      </span>
+                    </span>
                   </span>
+                )}
+              </a>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="container-x mt-4 flex items-center justify-center gap-2">
+        <div data-promo-dots class="flex items-center rounded-pill bg-mint px-2">
+          {
+            banners.map((_, i) => (
+              <button type="button" class="grid h-8 place-items-center px-1" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
+                <span class="dot relative block h-1.5 overflow-hidden rounded-pill">
+                  <span data-fill class="fill absolute inset-0 block rounded-pill" />
                 </span>
+              </button>
+            ))
+          }
+        </div>
+        <button type="button" data-promo-toggle data-pause={t.banners.pause} data-play={t.banners.play} aria-label={t.banners.pause} aria-pressed="false" class="toggle grid size-8 place-items-center rounded-full bg-mint motion-reduce:hidden">
+          <svg viewBox="0 0 24 24" class="i-pause size-4" fill="currentColor" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg>
+          <svg viewBox="0 0 24 24" class="i-play size-4 rtl:-scale-x-100" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · Promo strip card (Tripadvisor's tinted editorial card) -->
+  <section class="pb-12 lg:pb-16">
+    <div class="container-x">
+      <a href="#pay-title" class="strip card-link flex items-center gap-4 rounded-card bg-mint p-3 pe-4 sm:gap-6 sm:p-4 sm:pe-6" data-reveal>
+        <Photo src="live/posts/qimastercard-rahal-campaign-photo.webp" alt="" widths={[240]} sizes="7rem" class="tilt size-20 shrink-0 rounded-chip sm:size-28" imgClass="size-full object-cover object-left" />
+        <span class="flex-1">
+          <span class="block text-h3 font-bold">{t.strip.title}</span>
+          <span class="mt-1 hidden text-small text-soft sm:block">{t.strip.line}</span>
+        </span>
+        <span class="btn btn-outline btn-sm shrink-0 max-sm:hidden">{t.strip.cta}</span>
+        <Icon name="chevron" className="size-6 sm:hidden" />
+      </a>
+    </div>
+  </section>
+
+  <!-- 04 · Destinations (Tripadvisor square photo cards, row with arrows) -->
+  <section class="pb-12 lg:pb-16" aria-labelledby="dest-title" data-row>
+    <RowHead id="dest-title" title={t.destinations.title} lead={t.destinations.lead} prev={t.arrows.prev} next={t.arrows.next} />
+    <ul class="track no-scrollbar mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto lg:gap-4" data-track data-reveal="stagger">
+      {
+        destinations.map((d) => (
+          <li class="dest shrink-0 snap-start">
+            <a href="#" class="card-link group block">
+              <span class="relative block aspect-square overflow-hidden rounded-card">
+                <Photo src={d.src} alt="" widths={[360, 720]} sizes="(min-width: 64rem) 18rem, 45vw" class="lift absolute inset-0" imgClass={`size-full object-cover ${d.pos}`} />
+                <span class="absolute bottom-3 start-3 rounded-pill bg-paper px-3 py-1 text-body font-bold">{d.city}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- 05 · Hotels (Tripadvisor "Recently viewed" cards with save) — placeholders until content -->
+  <section class="pb-12 lg:pb-20" aria-labelledby="hotels-title" data-row>
+    <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} prev={t.arrows.prev} next={t.arrows.next} />
+    <ul class="track no-scrollbar mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto lg:gap-4" data-track data-reveal="stagger">
+      {
+        eight.map(() => (
+          <li class="dest relative shrink-0 snap-start">
+            <a href="#" class="card-link block">
+              <span class="block overflow-hidden rounded-card">
+                <Placeholder class="lift aspect-[4/3] w-full" label={t.ph.image} />
+              </span>
+              <span class="mt-3 block font-bold">{t.ph.title}</span>
+              <span class="mt-1 flex items-center gap-1" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((k) => <span class:list={['size-3 rounded-full', k < 4 ? 'bg-forest' : 'border-2 border-forest']} />)}
+              </span>
+              <span class="mt-1 block text-small text-soft">{t.ph.line}</span>
+              <span class="mt-1 block text-small font-bold">{t.ph.price}</span>
+            </a>
+            <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}>
+              <Icon name="heart" className="size-5" />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- 06 · eSIM band (Tripadvisor "Travelers' Choice" tinted band: text + photo with flat shapes), then popular countries (Airalo) -->
+  <section class="surface-mint py-14 lg:py-20" aria-labelledby="esim-title">
+    <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div data-reveal>
+        <span class="grid size-14 place-items-center rounded-chip bg-forest text-volt"><EsimMark className="size-8" /></span>
+        <h2 id="esim-title" class="mt-5 text-h1 font-bold lg:text-display">{t.esim.title}</h2>
+        <p class="mt-3 max-w-[40ch] text-lead text-soft">{t.esim.lead}</p>
+        <a href={L('/services/esim')} class="btn btn-forest mt-7">{t.esim.cta}</a>
+      </div>
+      <div class="relative mx-auto w-full max-w-md lg:max-w-none" data-reveal>
+        <span class="shape absolute -top-6 -start-6 size-32 rounded-full bg-volt lg:size-44" aria-hidden="true"></span>
+        <span class="shape absolute -bottom-6 -end-4 size-24 rounded-full bg-forest lg:size-32" aria-hidden="true"></span>
+        <Photo src="live/posts/what-is-rahal-esim-photo.webp" alt="" widths={[480, 960]} sizes="(min-width: 64rem) 36rem, 90vw" class="relative aspect-[5/4] rounded-block" imgClass="size-full object-cover object-left" />
+      </div>
+    </div>
+
+    <div class="container-x mt-14 lg:mt-20">
+      <h3 class="text-h3 font-bold">{t.esim.popular}</h3>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
+        {
+          six.map(() => (
+            <li>
+              <a href={L('/services/esim')} class="plan flex min-h-16 items-center gap-3 rounded-chip border-2 border-transparent bg-paper px-4 py-3">
+                <span class="h-6 w-8 shrink-0 rounded-[0.25rem] bg-mint" aria-hidden="true" />
+                <span class="flex-1 font-bold">{t.ph.plan}</span>
+                <span class="text-end">
+                  <span class="block text-micro text-soft">{t.esim.from}</span>
+                  <span class="skeleton mt-1 block h-4 w-16" aria-hidden="true" />
+                </span>
+                <Icon name="chevron" className="size-5" />
               </a>
             </li>
           ))
         }
       </ul>
-      <div data-dots class="mt-3 flex justify-center gap-1">
-        {
-          banners.map((n, i) => (
-            <button type="button" class="grid size-6 place-items-center" aria-label={`${t.banners.goTo} ${n}`} aria-current={i === 0 ? 'true' : 'false'}>
-              <span class="dot block h-1.5 rounded-pill bg-forest/20" />
-            </button>
-          ))
-        }
-      </div>
     </div>
   </section>
 
-  <!-- 03 · Destinations (mint band, Airbnb cards) -->
-  <section class="surface-mint py-14 lg:py-20" aria-labelledby="dest-title" data-row>
-    <RowHead id="dest-title" title={t.destinations.title} lead={t.destinations.lead} prev={t.arrows.prev} next={t.arrows.next} tone="mint" />
-    <div class="container-x mt-5" data-reveal>
-      <ul class="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5" data-cats>
-        {
-          t.destinations.cats.map((c, i) => (
-            <li>
-              <button type="button" class="chip bg-paper" aria-pressed={i === 0 ? 'true' : 'false'}>
-                {c}
-              </button>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-    <ul data-track class="track cards no-scrollbar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto lg:gap-6" data-cats-target>
-      {
-        eight.map(() => (
-          <li class="dest shrink-0 snap-start">
-            <a href={L('/services/flights')} class="card-link group block">
-              <span class="frame relative block overflow-hidden rounded-card">
-                <Placeholder class="lift aspect-square w-full" tone="paper" label={t.ph.image} />
-                <span class="absolute start-3 top-3 rounded-pill bg-mint px-3 py-1 text-micro font-bold">{t.ph.badge}</span>
-              </span>
-              <span class="mt-3 flex items-center justify-between gap-2">
-                <span class="font-bold">{t.ph.title}</span>
-                <span class="inline-flex items-center gap-1 text-small"><Icon name="star" className="size-4" />—</span>
-              </span>
-              <span class="block text-small text-soft">{t.ph.line}</span>
-              <span class="mt-1 block text-small font-bold">{t.ph.price}</span>
-            </a>
-            <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}><Icon name="heart" className="size-5" /></button>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <!-- 04 · Hotels (paper band) -->
-  <section class="surface-paper py-14 lg:py-20" aria-labelledby="hotels-title" data-row>
-    <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} prev={t.arrows.prev} next={t.arrows.next} />
-    <ul data-track class="track cards no-scrollbar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto lg:gap-6">
-      {
-        eight.map(() => (
-          <li class="hotel shrink-0 snap-start">
-            <a href={L('/services/hotels')} class="card-link group block">
-              <span class="frame block overflow-hidden rounded-card">
-                <Placeholder class="lift aspect-[4/3] w-full" label={t.ph.image} />
-              </span>
-              <span class="mt-3 flex items-center justify-between gap-2">
-                <span class="font-bold">{t.ph.title}</span>
-                <span class="inline-flex items-center gap-1 text-small"><Icon name="star" className="size-4" />—</span>
-              </span>
-              <span class="block text-small text-soft">{t.ph.line}</span>
-              <span class="mt-1 block text-small font-bold">{t.ph.price}</span>
-            </a>
-            <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}><Icon name="heart" className="size-5" /></button>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <!-- 05 · eSIM (forest band, Airalo local / regional / global) -->
-  <section class="surface-forest py-14 lg:py-24" aria-labelledby="esim-title">
-    <div class="container-x grid gap-10 lg:grid-cols-[5fr_7fr] lg:items-start lg:gap-16">
-      <div data-reveal>
-        <EsimMark className="w-32 text-mint" />
-        <h2 id="esim-title" class="mt-6 text-h1 font-bold lg:text-display">{t.esim.title}</h2>
-        <p class="mt-3 max-w-[38ch] text-lead text-soft">{t.esim.lead}</p>
-        <label class="mt-8 flex min-h-14 items-center gap-3 rounded-pill bg-paper px-5 text-forest">
-          <Icon name="search" className="size-5 shrink-0" />
-          <span class="sr-only">{t.esim.search}</span>
-          <input type="search" placeholder={t.esim.search} class="w-full bg-transparent text-body outline-none placeholder:text-forest/60" />
-        </label>
-      </div>
-
-      <div data-tabs data-reveal>
-        <div role="tablist" aria-label={t.esim.title} class="relative grid grid-cols-3 rounded-pill bg-forest-700 p-1">
-          <span data-tab-pill aria-hidden="true"></span>
-          {
-            t.esim.segs.map((s, i) => (
-              <button type="button" role="tab" id={`esim-tab-${i}`} aria-controls={`esim-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="relative z-[1] min-h-12 rounded-pill px-2 text-small font-bold">
-                {s}
-              </button>
-            ))
-          }
-        </div>
-        {
-          t.esim.segs.map((_, i) => (
-            <ul role="tabpanel" id={`esim-${i}`} aria-labelledby={`esim-tab-${i}`} class:list={['panel mt-5 grid gap-3 sm:grid-cols-2 lg:gap-4', i === 0 && 'is-active']}>
-              {four.map(() => (
-                <li>
-                  <a href={L('/services/esim')} class="plan flex items-center gap-4 rounded-card border-2 border-line-dark bg-forest-700 p-4 lg:p-5">
-                    <Placeholder class="size-12 shrink-0 rounded-full" tone="forest" icon={false} />
-                    <span class="flex flex-1 flex-col">
-                      <span class="font-bold">{t.ph.plan}</span>
-                      <span class="text-small text-soft">{t.ph.line}</span>
-                    </span>
-                    <span class="flex flex-col items-end gap-1">
-                      <span class="text-small font-bold">{t.ph.price}</span>
-                      <span class="pick inline-flex items-center gap-1 rounded-pill bg-volt px-3 py-1 text-micro font-bold text-forest">
-                        {t.esim.pick}
-                        <Icon name="chevron" className="size-3.5" />
-                      </span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ))
-        }
-        <a href={L('/services/esim')} class="btn btn-primary mt-6">{t.esim.all}</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 06 · Instalments (mint band) -->
-  <section class="surface-mint py-14 lg:py-24" aria-labelledby="pay-title">
+  <!-- 07 · Instalments (paper; interactive month picker on a mint card) -->
+  <section class="py-14 lg:py-20" aria-labelledby="pay-title">
     <div class="container-x grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
       <div data-reveal>
-        <h2 id="pay-title" class="text-h1 font-bold lg:text-display">{t.pay.title}</h2>
+        <h2 id="pay-title" class="scroll-mt-24 text-h1 font-bold lg:text-display">{t.pay.title}</h2>
         <p class="mt-3 max-w-[38ch] text-lead text-soft">{t.pay.lead}</p>
-        <a href={L('/services/payments')} class="btn btn-forest mt-8">{t.pay.cta}</a>
+        <a href={L('/services/payments')} class="btn btn-forest mt-7">{t.pay.cta}</a>
       </div>
 
-      <div class="rounded-block bg-paper p-5 lg:p-8" data-tabs data-reveal>
-        <div role="tablist" aria-label={t.pay.title} class="relative grid grid-cols-3 rounded-pill bg-mint p-1">
+      <div class="rounded-block bg-mint p-5 lg:p-8" data-tabs data-reveal>
+        <div role="tablist" aria-label={t.pay.title} class="relative grid grid-cols-3 rounded-pill bg-paper p-1">
           <span data-tab-pill aria-hidden="true"></span>
           {
             months.map((m, i) => (
@@ -274,13 +311,13 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
             <div role="tabpanel" id={`pay-${m}`} aria-labelledby={`pay-tab-${m}`} class:list={['panel mt-6', i === 0 && 'is-active']}>
               <p class="text-small text-soft">{t.pay.monthly}</p>
               <p class="mt-1 flex items-baseline gap-2">
-                <span class="skeleton inline-block h-9 w-40" aria-hidden="true" />
+                <span class="inline-block h-9 w-40 rounded-chip bg-paper" aria-hidden="true" />
                 <span class="text-small font-bold">× <span class="tabular-nums">{m}</span></span>
               </p>
               <ol class="mt-6 flex gap-1.5" data-bars>
                 {Array.from({ length: m }, (_, k) => (
                   <li class="flex flex-1 flex-col items-center gap-2" style={`--i: ${k}`}>
-                    <span class:list={['bar block h-2 w-full rounded-pill', k === 0 ? 'bg-volt' : 'bg-mint']} />
+                    <span class:list={['block h-2 w-full rounded-pill', k === 0 ? 'bg-forest' : 'bg-paper']} />
                     <span class="text-micro text-soft tabular-nums">{k + 1}</span>
                   </li>
                 ))}
@@ -295,20 +332,22 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </div>
   </section>
 
-  <!-- 07 · How it works (paper) -->
-  <section class="surface-paper py-14 lg:py-24" aria-labelledby="how-title">
+  <!-- 08 · How it works (step cards with the real app screens) -->
+  <section class="pb-14 lg:pb-20" aria-labelledby="how-title">
     <div class="container-x">
       <h2 id="how-title" class="text-h1 font-bold lg:text-display" data-reveal>{t.how.title}</h2>
-      <ol class="mt-10 grid gap-10 md:grid-cols-3 md:gap-6 lg:gap-10" data-reveal="stagger">
+      <ol class="mt-8 grid gap-4 md:grid-cols-3 lg:mt-10 lg:gap-6" data-reveal="stagger">
         {
           t.how.steps.map((s, i) => (
-            <li>
-              <span class="relative block">
-                <Placeholder class="aspect-[4/3] w-full rounded-card" label={t.ph.image} />
-                <span class="absolute -bottom-5 start-5 grid size-12 place-items-center rounded-full border-4 border-paper bg-volt text-h3 font-bold tabular-nums">{i + 1}</span>
-              </span>
-              <h3 class="mt-9 text-h3 font-bold">{s}</h3>
-              <p class="mt-1 text-soft">{t.how.lines[i]}</p>
+            <li class="flex flex-col overflow-hidden rounded-block border-2 border-line">
+              <div class="p-5 lg:p-6">
+                <span class="grid size-9 place-items-center rounded-full bg-volt text-small font-bold tabular-nums">{i + 1}</span>
+                <h3 class="mt-4 text-h3 font-bold">{s}</h3>
+                <p class="mt-1 text-soft">{t.how.lines[i]}</p>
+              </div>
+              <div class="mt-auto h-56 overflow-hidden bg-mint px-8 pt-6 lg:h-64">
+                <Photo src={steps[i]} alt="" widths={[360, 720]} sizes="(min-width: 48rem) 16rem, 70vw" class="mx-auto w-full max-w-[15rem] overflow-hidden rounded-t-card" imgClass="block w-full" />
+              </div>
             </li>
           ))
         }
@@ -316,71 +355,94 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </div>
   </section>
 
-  <!-- 08 · Partners strip (mint) -->
-  <section class="surface-mint py-10 lg:py-12" aria-labelledby="trust-title">
-    <div class="container-x flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-10">
-      <h2 id="trust-title" class="shrink-0 font-bold">{t.trust.title}</h2>
-      <ul class="grid flex-1 grid-cols-4 gap-3 lg:grid-cols-8">
-        {eight.map(() => <li><Placeholder class="h-12 w-full rounded-chip" tone="paper" label={t.ph.logo} icon={false} /></li>)}
+  <!-- 09 · Partners (real airline logos) -->
+  <section class="border-t-2 border-line py-12 lg:py-16" aria-labelledby="trust-title">
+    <div class="container-x grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-center">
+      <div data-reveal>
+        <h2 id="trust-title" class="text-h2 font-bold">{t.trust.title}</h2>
+        <p class="mt-1 text-soft">{t.trust.lead}</p>
+      </div>
+      <ul class="grid grid-cols-4 gap-4 sm:grid-cols-6" data-reveal="stagger">
+        {
+          airlines.map((a) => (
+            <li class="grid place-items-center">
+              {a.img ? <Image src={a.img} alt={a.alt} width={128} height={128} class="size-14 object-contain lg:size-16" loading="lazy" /> : <Placeholder class="size-14 rounded-full" />}
+            </li>
+          ))
+        }
       </ul>
     </div>
   </section>
 </Base>
 
 <style>
-  /* Rows and the banner rail line up with .container-x and bleed to the screen edge. */
+  /* Rows line up with .container-x and bleed to the screen edge. */
   .track { --gutter: 1.25rem; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); padding-block: 0.25rem; }
   @media (min-width: 64rem) { .track { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); } }
-  .banner { width: 100%; }
-  .dest { width: 72%; position: relative; }
-  .hotel { width: 80%; position: relative; }
-  @media (min-width: 40rem) { .dest { width: 44%; } .hotel { width: 46%; } }
-  @media (min-width: 48rem) { .dest { width: 31%; } .hotel { width: 38%; } }
-  @media (min-width: 64rem) {
-    .dest { width: calc((100% - 4.5rem) / 4); }
-    .hotel { width: calc((100% - 3rem) / 3); }
+
+  /* Search tabs: Tripadvisor-style underline that slides to the active tab. */
+  .u-tab { color: var(--color-ink-60); transition: color 0.2s; }
+  .u-tab[aria-selected='true'] { color: var(--color-forest); font-weight: 700; }
+  .u-tab:hover { color: var(--color-forest); }
+  .u-tabs [data-tab-pill] { top: auto; bottom: 0; height: 3px; background: var(--color-forest); }
+  .search { transition: border-color 0.2s; }
+  .search:focus-within { border-color: var(--color-forest); }
+
+  /* Banner row: one banner per view, the next one peeking; sizes follow the design team's three files. */
+  .slide { width: calc(100% - 2 * var(--gutter) - 1.5rem); }
+  @media (min-width: 64rem) { .slide { width: min(75rem, 100% - 2 * var(--gutter)); } }
+  .banner-img { aspect-ratio: 1080 / 608; }
+  @media (min-width: 48rem) { .banner-img { aspect-ratio: 1536 / 768; } }
+  @media (min-width: 64rem) { .banner-img { aspect-ratio: 1920 / 640; } }
+  .banner-link { transition: transform 0.12s var(--ease-out-rahal); }
+  .banner-link:active { transform: scale(0.99); }
+  :global([data-promo].is-ready) .slide { transition: opacity 0.5s var(--ease-out-rahal), transform 0.5s var(--ease-out-rahal); }
+  :global([data-promo].is-ready) .slide:not(.is-active) { opacity: 0.55; transform: scale(0.97); }
+  /* Progress pill: the active dot widens and fills while the banner is showing. */
+  .dot { width: 0.5rem; background: color-mix(in srgb, var(--color-forest) 22%, transparent); transition: width 0.32s var(--ease-out-rahal); }
+  [aria-current='true'] .dot { width: 2.5rem; }
+  .fill { background: var(--color-forest); transform: scaleX(0); transform-origin: left; }
+  :global([dir='rtl']) .fill { transform-origin: right; }
+  [aria-current='true'] .fill { transform: scaleX(1); }
+  .toggle .i-play { display: none; }
+  .toggle[aria-pressed='true'] .i-play { display: block; }
+  .toggle[aria-pressed='true'] .i-pause { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-promo].is-running) [aria-current='true'] .fill { animation: fill var(--promo-ms, 6s) linear both; }
+    :global([data-promo].is-paused) [aria-current='true'] .fill { animation-play-state: paused; }
+    @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   }
 
-  /* Search pill: segments light up on hover and press. */
-  .seg { transition: background-color 0.2s; }
-  .seg:hover, .seg:focus-visible { background: var(--color-mint); }
-  .search:focus-within { border-color: var(--color-forest); }
-  .search { transition: border-color 0.2s; }
-
-  /* Cards: image lifts on hover, whole card presses. */
+  /* Cards: 2.2 per view on phones, 3 on tablets, 4 on laptops (Tripadvisor rows). */
+  .dest { width: 44%; }
+  @media (min-width: 48rem) { .dest { width: calc((100% - 2 * var(--gutter) - 1.5rem) / 3); } }
+  @media (min-width: 64rem) { .dest { width: calc((100% - 2 * var(--gutter) - 3rem) / 4); } }
   .card-link { border-radius: var(--radius-card); transition: transform 0.12s var(--ease-out-rahal); }
   .card-link:active { transform: scale(0.98); }
   .lift { transition: transform 0.5s var(--ease-out-rahal); }
-  @media (hover: hover) { .card-link:hover .lift { transform: scale(1.04); } }
+  @media (hover: hover) { .card-link:hover .lift { transform: scale(1.05); } }
 
-  /* Save (heart) toggle on cards. */
+  /* Promo strip: the photo sits slightly turned, and straightens on hover. */
+  .tilt { transform: rotate(-4deg); transition: transform 0.32s var(--ease-out-rahal); }
+  :global([dir='rtl']) .tilt { transform: rotate(4deg); }
+  @media (hover: hover) { .strip:hover .tilt { transform: rotate(0deg); } }
+
+  /* Save (heart) toggle on hotel cards. */
   .save { position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); transition: transform 0.12s var(--ease-out-rahal), background-color 0.2s, color 0.2s; }
   .save:active { transform: scale(0.88); }
   .save[aria-pressed='true'] { background: var(--color-forest); color: var(--color-volt); }
 
-  /* eSIM plan cards. */
-  .plan { transition: border-color 0.2s, transform 0.2s var(--ease-out-rahal); }
-  .plan:hover { border-color: var(--color-volt); }
+  /* eSIM country rows. */
+  .plan { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .plan:hover { border-color: var(--color-forest); }
   .plan:active { transform: scale(0.98); }
 
-  /* Banner dots. */
-  .dot { width: 0.375rem; transition: width 0.32s var(--ease-out-rahal), background-color 0.2s; }
-  [aria-current='true'] .dot { width: 1.25rem; background: var(--color-forest); }
-
-  /* Category chips: press feedback; the row dips while it "filters". */
-  [data-cats] .chip { transition: background-color 0.2s, border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  [data-cats] .chip:active { transform: scale(0.95); }
-  [data-cats-target] { transition: opacity 0.2s; }
-  [data-cats-target].is-switching { opacity: 0.35; }
-
   @media (prefers-reduced-motion: no-preference) {
-    /* One hero moment: heading, line and booking bar rise in on load. */
+    /* One hero moment: headline, then the services rise in on load. */
     .hero-in { animation: hero-in 0.5s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 70ms); }
     @keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
-    /* Tab panels fade up when switched. */
     :global(html.js) .panel.is-active { animation: panel-in 0.32s var(--ease-out-rahal) both; }
     @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } }
-    /* Instalment bars fill one after another. */
     .panel.is-active [data-bars] li { animation: bar-in 0.32s var(--ease-out-rahal) both; animation-delay: calc(var(--i) * 40ms); }
     @keyframes bar-in { from { opacity: 0; transform: scaleY(0.4); } }
   }
@@ -389,25 +451,11 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 <script>
   import '../../scripts/tabs'
   import '../../scripts/rows'
-  import '../../scripts/carousel'
+  import '../../scripts/promo-carousel'
   import '../../scripts/reveal'
 
   // Save toggles (design only).
   for (const b of document.querySelectorAll<HTMLButtonElement>('.save')) {
     b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')))
-  }
-
-  // Destination categories (design only): mark the chip and dip the row as if it filtered.
-  for (const list of document.querySelectorAll<HTMLElement>('[data-cats]')) {
-    const chips = [...list.querySelectorAll<HTMLButtonElement>('button')]
-    const target = list.closest('section')?.querySelector<HTMLElement>('[data-cats-target]')
-    chips.forEach((c) =>
-      c.addEventListener('click', () => {
-        chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)))
-        if (!target) return
-        target.classList.add('is-switching')
-        setTimeout(() => target.classList.remove('is-switching'), 200)
-      }),
-    )
   }
 </script>
