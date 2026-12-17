@@ -13,6 +13,7 @@ import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../lib/i18n
 import { ANALYTICS, SITE_URL } from '../lib/site'
 import { DEFAULT_OG, clipDescription, clipTitle, defaultOgAlt, hasBrandName, siteGraph } from '../lib/seo'
 import { ui } from '../i18n/ui'
+import { shareImage, type ShareFor } from '../lib/share'
 
 interface Props {
   locale: Locale
@@ -27,6 +28,8 @@ interface Props {
   ogImage?: string
   /** Alt text for ogImage (defaults to the default share image's alt). */
   ogImageAlt?: string
+  /** Page type for the share card picture (src/data/share.ts); used when ogImage is not given. */
+  share?: ShareFor
   /** "article" for blog posts, offers, guides and entry requirements. */
   ogType?: 'website' | 'article'
   /** ISO dates for og article:published_time / article:modified_time. */
@@ -42,15 +45,18 @@ interface Props {
   /** Unprefixed path of the canonical page when this page duplicates another one (default: path). */
   canonicalPath?: string
 }
-const { locale, path, pageId, title: longTitle, metaTitle, description: rawDescription, ogImage, ogImageAlt, ogType = 'website', published, modified, jsonLd = [], noindex = false, locales = LOCALES, canonicalPath = path } = Astro.props
+const { locale, path, pageId, title: longTitle, metaTitle, description: rawDescription, ogImage, ogImageAlt, share, ogType = 'website', published, modified, jsonLd = [], noindex = false, locales = LOCALES, canonicalPath = path } = Astro.props
 const meta = LOCALE_META[locale]
 const t = pick(ui, locale, 'ui')
 const canonicalLocale: Locale = locales.includes(locale) ? locale : (locales[0] ?? 'ar')
 const canonical = SITE_URL + localePath(canonicalLocale, canonicalPath)
 /** hreflang only on the canonical page itself (a duplicate or fallback page points away and lists nothing). */
 const selfCanonical = canonicalLocale === locale && canonicalPath === path
-const og = ogImage ? new URL(ogImage, SITE_URL).href : SITE_URL + DEFAULT_OG.path
-const ogAlt = ogImageAlt ?? defaultOgAlt[locale]
+// Share card picture: an explicit ogImage, else the picture for this page type (src/data/share.ts), else the default.
+const card = ogImage ? null : await shareImage(share, locale)
+const og = ogImage ? new URL(ogImage, SITE_URL).href : card ? new URL(card.src, SITE_URL).href : SITE_URL + DEFAULT_OG.path
+const ogSize = ogImage ? null : card ? { width: card.width, height: card.height } : DEFAULT_OG
+const ogAlt = ogImageAlt ?? card?.alt ?? defaultOgAlt[locale]
 const title = metaTitle?.trim() || clipTitle(longTitle)
 const hasBrand = hasBrandName(title)
 // Brand is appended when the result stays within ~70 characters (long live headlines go as they are).
@@ -81,8 +87,8 @@ const hasFont = existsSync('public/fonts/GraphikArabic-Regular.woff2')
     {description && <meta property="og:description" content={description} />}
     <meta property="og:url" content={noindex ? pageUrl : canonical} />
     <meta property="og:image" content={og} />
-    {!ogImage && <meta property="og:image:width" content={String(DEFAULT_OG.width)} />}
-    {!ogImage && <meta property="og:image:height" content={String(DEFAULT_OG.height)} />}
+    {ogSize && <meta property="og:image:width" content={String(ogSize.width)} />}
+    {ogSize && <meta property="og:image:height" content={String(ogSize.height)} />}
     <meta property="og:image:alt" content={ogAlt} />
     <meta property="og:locale" content={meta.og} />
     {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={LOCALE_META[l].og} />)}
