@@ -116,7 +116,7 @@ const jsonLd = [
 const shareText = `${g.hero.title}: ${place}`
 ---
 
-<Base locale={locale} path={path} pageId={`guide_${guide.slug}`} title={plain(body.metaTitle) || title} description={description} locales={bodyLocales(guide)} jsonLd={jsonLd} ogType="article">
+<Base locale={locale} path={path} pageId={`guide_${guide.slug}`} title={plain(body.metaTitle) || title} description={description} locales={bodyLocales(guide)} jsonLd={jsonLd} ogType="article" share={{ kind: 'guide', guide: guide.slug, place }}>
   <!-- Hero: full-bleed photo, paper panel at the start corner -->
   <section class="hero relative" aria-labelledby="dest-title">
     <div class="relative h-[24rem] overflow-hidden bg-mint sm:h-[28rem] lg:h-[34rem]">

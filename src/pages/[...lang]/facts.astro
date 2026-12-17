@@ -1,0 +1,76 @@
+---
+/**
+ * /facts (Dec 17 2026): Rahal's key facts as short questions and plain answers that people and AI search tools
+ * can quote. Which answers and their order: src/data/facts.ts; questions: src/i18n/pages/facts.ts. Each answer
+ * reuses copy that already lives on the site (about summary, services, payments, eSIM, homepage numbers, footer),
+ * so it stays in step with those pages.
+ */
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/astro/PageHero.astro'
+import { formatDate, formatNumber, localeParams, localePath, pick, type Locale } from '../../lib/i18n'
+import { ORG_ID, WEBSITE_ID, absUrl, inLang } from '../../lib/seo'
+import { CONTACT } from '../../lib/site'
+import { FACTS_PAGE, FACT_NUMBERS, type FactId } from '../../data/facts'
+import { facts } from '../../i18n/pages/facts'
+import { company } from '../../i18n/pages/company'
+import { servicesPage } from '../../i18n/pages/services'
+import { paymentsPage } from '../../i18n/pages/payments'
+import { esimPage } from '../../i18n/pages/esim-page'
+import { homeLayout } from '../../i18n/pages/home-layout'
+
+export function getStaticPaths() {
+  return FACTS_PAGE.on ? localeParams() : []
+}
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(facts, locale, 'facts')
+const L = (p: string) => localePath(locale, p)
+
+const numbers = pick(homeLayout, locale, 'home-layout').numbers.labels
+const answers: Record<FactId, string> = {
+  what: pick(company, locale, 'company').about.summary.body,
+  book: pick(servicesPage, locale, 'services').meta.description,
+  pay: pick(paymentsPage, locale, 'payments').meta.description,
+  esim: pick(esimPage, locale, 'esim-page').meta.description,
+  numbers: FACT_NUMBERS.map((n, i) => `${formatNumber(n, locale)}+ ${numbers[i]}`).join(locale === 'ar' ? '، ' : locale === 'ku' ? '، ' : ', '),
+  contact: t.contactLine.replace('{phone}', CONTACT.phone.label).replace('{email}', CONTACT.email.label),
+}
+const items = FACTS_PAGE.items.filter((f) => f.on).map((f) => ({ id: f.id, q: t.q[f.id], a: answers[f.id] }))
+const checked = t.checked.replace('{date}', formatDate(FACTS_PAGE.checked, locale))
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': `${absUrl(locale, '/facts')}#page`,
+    url: absUrl(locale, '/facts'),
+    name: t.title,
+    description: t.meta.description,
+    inLanguage: inLang(locale),
+    about: { '@id': ORG_ID },
+    isPartOf: { '@id': WEBSITE_ID },
+    dateModified: FACTS_PAGE.checked,
+  },
+]
+---
+
+<Base locale={locale} path="/facts" pageId="facts" title={t.meta.title} description={t.meta.description} jsonLd={jsonLd}>
+  <PageHero locale={locale} crumbs={[{ label: t.crumb }]} title={t.title} lead={t.lead} media={false} />
+
+  <section class="py-12 lg:py-16" aria-labelledby="facts-list">
+    <div class="container-x max-w-[48rem]">
+      <h2 id="facts-list" class="sr-only">{t.crumb}</h2>
+      <dl class="divide-y divide-grey-200 border-y border-grey-200">
+        {
+          items.map((f) => (
+            <div id={f.id} class="grid gap-2 py-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:gap-8">
+              <dt class="text-lead font-bold">{f.q}</dt>
+              <dd class="text-soft"><bdi>{f.a}</bdi></dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="mt-6 text-small text-soft">{checked}</p>
+      <a href={L('/about')} class="btn btn-grey mt-6">{t.more}</a>
+    </div>
+  </section>
+</Base>

@@ -90,7 +90,7 @@ const faqItems = faqIds
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rahal', url: SITE_URL, inLanguage: locale === 'ku' ? 'ckb' : locale }, faqLd(faqItems)].filter(Boolean)
 ---
 
-<Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd}>
+<Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd} share={{ kind: 'home' }}>
   <!-- 01 · Headline + services: forest band, service switch, a framed search per service (Booking/Airbnb/Skyscanner patterns) -->
   <HomeFinder locale={locale} />
   <!-- 01b · Trust strip: four facts checked on rahal.net, right under the search (data: src/data/trust-strip.ts) -->
