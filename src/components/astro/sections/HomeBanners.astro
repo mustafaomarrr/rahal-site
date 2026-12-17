@@ -261,7 +261,7 @@ const eagerCount = layout === 'row' ? pv.laptop : 1
   @media (min-width: 64rem) { .promo-stage { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); --peek: 2.5rem; } }
   .promo-stage:focus-visible .slide.is-active .banner-link { outline: 3px solid var(--color-forest); outline-offset: 3px; }
   .slide { grid-area: 1 / 1; width: min(72rem, 100% - 2 * var(--gutter) - 2 * var(--peek)); will-change: transform, opacity; }
-  :global(html.js) .slide { opacity: 0; }
+  :global(html.js) .slide:not(:first-child) { opacity: 0; } /* the first banner shows before the script runs */
   .slide:not(.is-active) { cursor: pointer; }
   @media (hover: hover) { .promo-stage { cursor: grab; } }
   :global(.promo-stage.is-dragging) { cursor: grabbing; }
