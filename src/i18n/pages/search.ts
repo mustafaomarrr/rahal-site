@@ -3,6 +3,7 @@
  * Prices, times, ratings and plans are samples for the design only; real results come from the booking API later.
  * NEW MICROCOPY – review.
  */
+import { labels } from '../../data/glossary'
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
@@ -63,11 +64,11 @@ const ar = {
     title: 'باقات eSIM',
     for: 'باقات eSIM إلى',
     sort: { fit: 'تناسب رحلتك', cheap: 'الأرخص', data: 'أكثر بيانات' },
-    days: 'يوم',
-    daysFew: 'أيام',
-    daysOne: 'يوم',
+    days: labels.days.ar,
+    daysFew: labels.daysFew.ar,
+    daysOne: labels.day.ar,
     gb: 'GB',
-    unlimited: 'بلا حدود',
+    unlimited: labels.unlimited.ar,
     fits: 'تغطي رحلتك',
     data: 'حجم البيانات',
     validity: 'المدة',
@@ -209,7 +210,7 @@ const en: Localized<SearchCopy>['en'] = {
   esim: {
     title: 'eSIM plans', for: 'eSIM plans for',
     sort: { fit: 'Fits your trip', cheap: 'Cheapest', data: 'Most data' },
-    days: 'days', daysOne: 'day', daysFew: 'days', gb: 'GB', unlimited: 'Unlimited', fits: 'Covers your trip', data: 'Data', validity: 'Validity',
+    days: labels.days.en, daysOne: labels.day.en, daysFew: labels.daysFew.en, gb: 'GB', unlimited: labels.unlimited.en, fits: 'Covers your trip', data: 'Data', validity: 'Validity',
     speed: '4G/5G', hotspot: 'Hotspot allowed', buy: 'Buy',
   },
   /* NEW MICROCOPY – review */
@@ -275,6 +276,7 @@ const en: Localized<SearchCopy>['en'] = {
 const ku: Localized<SearchCopy>['ku'] = {
   // DRAFT ku – team review
   hotels: { total: 'کۆی گشتی' },
+  esim: { days: labels.days.ku, daysFew: labels.daysFew.ku, daysOne: labels.day.ku, unlimited: labels.unlimited.ku },
   fares: {
     title: 'جۆری بلیت هەڵبژێرە',
     sub: 'هەمان گەشت، جیاوازییەکە لە بار، گۆڕین و گەڕاندنەوەی پارەدایە.',
