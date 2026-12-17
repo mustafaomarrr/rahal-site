@@ -1,0 +1,174 @@
+{
+  "$comment": "Homepage promo banners. The team edits this file each week (see docs/BANNERS.md). Order = order on the page. Art is exported at 1600x840 (same as the app banner) into src/assets/live/posts or src/assets/banners. DESIGN PHASE: the four draft-* entries are placeholders (every text starts with ✎). The real entries below them are switched off until we fill content.",
+  "home": [
+    {
+      "id": "draft-flights",
+      "kind": "ticket",
+      "active": true,
+      "draft": {
+        "tag": {
+          "ar": "طيران",
+          "en": "Flights",
+          "ku": "فڕین"
+        },
+        "icon": "plane",
+        "tone": "forest",
+        "from": "BGW",
+        "to": "✎ XXX",
+        "title": {
+          "ar": "✎ عنوان عرض الطيران هنا",
+          "en": "✎ Flight deal headline here",
+          "ku": "✎ سەردێڕی ئۆفەری فڕین لێرە"
+        },
+        "code": "✎CODE",
+        "value": {
+          "ar": "00",
+          "en": "00",
+          "ku": "00"
+        },
+        "unit": {
+          "ar": "✎ الوحدة",
+          "en": "✎ unit",
+          "ku": "✎ یەکە"
+        }
+      }
+    },
+    {
+      "id": "draft-hotels",
+      "kind": "ticket",
+      "active": true,
+      "draft": {
+        "tag": {
+          "ar": "فنادق",
+          "en": "Hotels",
+          "ku": "هوتێل"
+        },
+        "icon": "hotel",
+        "tone": "mint",
+        "title": {
+          "ar": "✎ عنوان عرض الفنادق هنا",
+          "en": "✎ Hotel deal headline here",
+          "ku": "✎ سەردێڕی ئۆفەری هوتێل لێرە"
+        },
+        "code": "✎CODE",
+        "value": {
+          "ar": "00",
+          "en": "00",
+          "ku": "00"
+        },
+        "unit": {
+          "ar": "✎ الوحدة",
+          "en": "✎ unit",
+          "ku": "✎ یەکە"
+        }
+      }
+    },
+    {
+      "id": "draft-esim",
+      "kind": "ticket",
+      "active": true,
+      "draft": {
+        "tag": {
+          "ar": "eSIM",
+          "en": "eSIM",
+          "ku": "eSIM"
+        },
+        "icon": "sim",
+        "tone": "forest",
+        "title": {
+          "ar": "✎ عنوان عرض الـ eSIM هنا",
+          "en": "✎ eSIM deal headline here",
+          "ku": "✎ سەردێڕی ئۆفەری eSIM لێرە"
+        },
+        "value": {
+          "ar": "00",
+          "en": "00",
+          "ku": "00"
+        },
+        "unit": {
+          "ar": "✎ الوحدة",
+          "en": "✎ unit",
+          "ku": "✎ یەکە"
+        }
+      }
+    },
+    {
+      "id": "draft-installments",
+      "kind": "ticket",
+      "active": true,
+      "draft": {
+        "tag": {
+          "ar": "تقسيط",
+          "en": "Installments",
+          "ku": "قیست"
+        },
+        "icon": "payments",
+        "tone": "mint",
+        "title": {
+          "ar": "✎ عنوان عرض التقسيط هنا",
+          "en": "✎ Installments headline here",
+          "ku": "✎ سەردێڕی قیست لێرە"
+        },
+        "value": {
+          "ar": "00",
+          "en": "00",
+          "ku": "00"
+        },
+        "unit": {
+          "ar": "✎ الوحدة",
+          "en": "✎ unit",
+          "ku": "✎ یەکە"
+        }
+      }
+    },
+    {
+      "id": "ahlan31",
+      "kind": "ticket",
+      "active": false,
+      "offer": "rahal-welcome-promo-code",
+      "value": {
+        "ar": "31",
+        "en": "31K",
+        "ku": "31"
+      },
+      "unit": {
+        "ar": "ألف د.ع",
+        "en": "IQD",
+        "ku": "هەزار دینار"
+      }
+    },
+    {
+      "id": "payday40",
+      "kind": "ticket",
+      "active": false,
+      "offer": "rahal-payday40-promo-code",
+      "value": {
+        "ar": "40",
+        "en": "40K",
+        "ku": "40"
+      },
+      "unit": {
+        "ar": "ألف د.ع",
+        "en": "IQD",
+        "ku": "هەزار دینار"
+      }
+    },
+    {
+      "id": "esim",
+      "kind": "esim",
+      "active": false
+    },
+    {
+      "id": "new-year-destinations",
+      "kind": "guide",
+      "active": false,
+      "post": "new-year-travel-destinations-iraqis",
+      "places": [
+        "dubai",
+        "baku",
+        "istanbul",
+        "beirut"
+      ]
+    }
+  ]
+}

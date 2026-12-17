@@ -1,0 +1,137 @@
+---
+/**
+ * One promo banner. Every kind fills the same 1600×840 box (the team's app-banner export size) and
+ * sizes its type with container units, so the same banner works on a phone, a desktop rail and a
+ * small bento tile. Flat brand colours only.
+ */
+import Photo from '../astro/Photo.astro'
+import { Icon } from '../ui/Icon'
+import { Logo } from '../ui/Logo'
+import { pick, type Locale } from '../../lib/i18n'
+import { ui } from '../../i18n/ui'
+import { esimCopy } from '../../i18n/esim'
+import { bannersCopy } from '../../i18n/banners'
+import type { Slide } from '../../lib/banners'
+
+interface Props {
+  slide: Slide
+  locale: Locale
+  page: string
+  priority?: boolean
+}
+const { slide: s, locale, page, priority = false } = Astro.props
+const c = pick(bannersCopy, locale, 'banners')
+const u = pick(ui, locale, 'ui')
+const e = pick(esimCopy, locale, 'esim')
+const handoff = {
+  'data-handoff': true,
+  'data-handoff-page': page,
+  'data-handoff-placement': 'promo_banner',
+  'data-handoff-detail': s.detail,
+}
+---
+
+{
+  s.endsAt && (
+    <p class="promo-cd" data-countdown={s.endsAt} data-ended-label={c.ended} aria-live="off">
+      <Icon name="clock" className="size-[1.1em]" />
+      <span data-cd-label>{c.endsIn}</span>
+      <bdi class="tabular" dir="ltr" data-cd-time>--:--:--</bdi>
+      <span class="sr-only" data-cd-units data-d={c.units.d} data-h={c.units.h} data-m={c.units.m} data-s={c.units.s}></span>
+    </p>
+  )
+}
+{s.sample && <p class="promo-sample">{c.sample}</p>}
+
+{
+  s.kind === 'art' && (
+    <a href={s.href} {...handoff} data-handoff-code={s.code} data-handoff-title={s.title} class="promo-card promo-art" aria-label={s.title}>
+      <Photo src={s.art} alt={s.alt} widths={[640, 960, 1600]} sizes="(min-width: 64rem) 56rem, 92vw" priority={priority} class="size-full" imgClass="size-full object-cover" />
+    </a>
+  )
+}
+
+{
+  s.kind === 'ticket' && (
+    <article class:list={['promo-card promo-ticket ticket', s.tone === 'mint' ? 'is-mint bg-mint' : 'on-dark bg-forest']} style="--stub: 34%">
+      <span class="ticket-notch top" aria-hidden="true" />
+      <span class="ticket-notch bottom" aria-hidden="true" />
+      <div class="promo-ticket-main">
+        <div class="flex items-center gap-2" data-pop>
+          <span class:list={['promo-logo', s.tone === 'mint' ? 'text-forest' : 'text-volt']}><Logo className="h-full w-auto" /></span>
+          {s.forNew && <span class="promo-tag">{c.forNew}</span>}
+          {s.tag && <span class="promo-tag">{s.icon && <Icon name={s.icon} className="size-[1.1em]" />}<bdi>{s.tag}</bdi></span>}
+        </div>
+        {
+          s.from && s.to && (
+            <p class="promo-route-line" dir="ltr" data-pop>
+              <bdi>{s.from}</bdi>
+              <span class="promo-route-dash" aria-hidden="true"><Icon name="plane" className="size-[1.1em]" /></span>
+              <bdi>{s.to}</bdi>
+            </p>
+          )
+        }
+        <h3 class="promo-title" data-pop>{s.title}</h3>
+        {
+          s.code && (
+            <div class="promo-code" data-pop>
+              <span class="promo-code-label">{c.useCode}</span>
+              <bdi dir="ltr" class="promo-code-value">{s.code}</bdi>
+              <button type="button" data-copy={s.code} data-copied-label={u.common.copied} class="promo-copy" aria-label={`${u.common.copy} ${s.code}`}>
+                <Icon name="copy" className="size-5" />
+                <span class="sr-only" data-label aria-live="polite">{u.common.copy}</span>
+              </button>
+            </div>
+          )
+        }
+      </div>
+      <a href={s.href} {...handoff} data-handoff-code={s.code} data-handoff-title={s.title} class="promo-ticket-stub">
+        <span class="promo-stub-upto">{c.upTo}</span>
+        <bdi class="promo-stub-value tabular">{s.value}</bdi>
+        <span class="promo-stub-unit">{s.unit}</span>
+        <span class="promo-stub-cta">
+          {u.common.useInApp}
+          <Icon name="arrowForward" className="size-4" />
+        </span>
+      </a>
+    </article>
+  )
+}
+
+{
+  s.kind === 'esim' && (
+    <a href={s.href} {...handoff} data-handoff-title={s.eyebrow} class="promo-card promo-esim on-dark bg-forest">
+      <div class="promo-esim-text">
+        <span class="promo-tag promo-tag-volt" data-pop><Icon name="sim" className="size-[1.1em]" /><bdi>{s.eyebrow}</bdi></span>
+        <h3 class="promo-title" data-pop>{s.title}</h3>
+        <span class="promo-cta promo-cta-volt" data-pop>{e.checker.cta}<Icon name="arrowForward" className="size-4" /></span>
+      </div>
+      <div class="promo-esim-art" aria-hidden="true">
+        <span class="promo-bars"><i /><i /><i /><i /></span>
+        {s.count && <bdi dir="ltr" class="promo-esim-count">{s.count}+</bdi>}
+        <span class="promo-esim-fact">{s.facts[0]}</span>
+      </div>
+      <span class="sr-only">{s.facts.join('، ')}</span>
+    </a>
+  )
+}
+
+{
+  s.kind === 'guide' && (
+    <a href={s.href} {...handoff} data-handoff-title={s.title} class="promo-card promo-guide bg-mint">
+      <div class="promo-guide-text">
+        <span class="promo-tag promo-tag-paper" data-pop><Icon name="globe" className="size-[1.1em]" />{c.guide}</span>
+        <h3 class="promo-title" data-pop>{s.title}</h3>
+        <ul class="promo-route" data-pop aria-label={s.sub || s.title}>
+          {s.photos.map((p) => <li>{p.name}</li>)}
+        </ul>
+        <span class="promo-cta promo-cta-forest" data-pop>{u.common.planTrip}<Icon name="arrowForward" className="size-4" /></span>
+      </div>
+      <div class="promo-arches" aria-hidden="true">
+        {s.photos.map((p, i) => (
+          <Photo src={p.src} alt="" widths={[240, 480]} sizes="12rem" priority={priority && i < 2} class="promo-arch" imgClass="size-full object-cover" />
+        ))}
+      </div>
+    </a>
+  )
+}

@@ -12,7 +12,7 @@ import Base from '../../layouts/Base.astro'
 import Section from '../../components/astro/Section.astro'
 import Photo from '../../components/astro/Photo.astro'
 import AppBand from '../../components/astro/AppBand.astro'
-import HomeBanners from '../../components/astro/HomeBanners.astro'
+import PromoBanners from '../../components/banners/PromoBanners.astro'
 import { Icon } from '../../components/ui/Icon'
 import { EsimMark } from '../../components/ui/EsimMark'
 import { localeParams, localePath, pick, tr, formatNumber, type Locale } from '../../lib/i18n'
@@ -77,8 +77,8 @@ const jsonLd = [
         {t.heading.lead} <span class="rounded-chip bg-volt box-decoration-clone px-2">{t.heading.accent}</span>
       </h1>
     </div>
-    <!-- Banner slot: swap HomeBanners for the new banner component when it lands. -->
-    <HomeBanners locale={locale} page={page} />
+    <!-- Banner slot: boarding-pass promo banners (src/data/banners.json). Design phase: placeholder content. -->
+    <PromoBanners locale={locale} page={page} class="mt-5 lg:mt-7" />
 
     <!-- 02 · Services -->
     <div class="container-x mt-10 lg:mt-14">
