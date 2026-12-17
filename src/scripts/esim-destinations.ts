@@ -22,6 +22,18 @@ if (form && input && results && browse && countEl && empty) {
   const template = (n: number) => (countEl.dataset.tpl ?? '{n}').replace('{n}', nf.format(n))
   const hay = rows.map((li) => (li.dataset.hay ?? '').split('|'))
   const isRegion = rows.map((li) => li.hasAttribute('data-region'))
+  // Screen readers hear a short count once typing pauses, and "not found" once, not on every key
+  const status = document.querySelector<HTMLElement>('[data-dst-status]')
+  let said = ''
+  let sayTimer = 0
+  const say = (text: string) => {
+    clearTimeout(sayTimer)
+    sayTimer = window.setTimeout(() => {
+      if (!status || text === said) return
+      said = text
+      status.textContent = text
+    }, 450)
+  }
 
   const run = (raw: string, keepUrl = false) => {
     const q = fold(raw)
@@ -35,6 +47,8 @@ if (form && input && results && browse && countEl && empty) {
     if (!q) {
       results.hidden = true
       browse.hidden = false
+      said = ''
+      clearTimeout(sayTimer)
       return
     }
     // Rank: better match first; a country before a bundle with the same score; then page order (A–Z).
@@ -51,6 +65,7 @@ if (form && input && results && browse && countEl && empty) {
     browse.hidden = true
     empty.hidden = ranked.length > 0
     countEl.textContent = ranked.length ? template(ranked.length) : ''
+    say(ranked.length ? template(ranked.length) : (status?.dataset.none ?? ''))
   }
 
   input.addEventListener('input', () => run(input.value))

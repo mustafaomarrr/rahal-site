@@ -25,13 +25,18 @@ interface Props {
   tips?: boolean
   /** Inside the pop-up (EsimCheckSheet): no ?phone= in the URL, and the answer's main button closes the pop-up. */
   sheet?: boolean
+  /** Heading level for the tips, answer and not-found boxes (default: one below the checker title, h2 without one). */
+  subLevel?: 'h2' | 'h3'
 }
-const { locale, heading = 'h2', plansHref = '/search/esim', tips = true, sheet = false } = Astro.props
+const { locale, heading = 'h2', plansHref = '/search/esim', tips = true, sheet = false, subLevel } = Astro.props
 const t = pick(esimCheck, locale, 'esim-check')
 const p = pick(esimPage, locale, 'esim-page')
 const L = (path: string) => (path.startsWith('#') ? path : localePath(locale, path))
 const tipIcons = ['smartphone', 'smartphone', 'phone'] as const
 const brandList = Object.keys(ESIM_BRANDS)
+
+/** Headings under the checker (tips, answer, not found): one level below the checker title, or h2 when the page h1 is the title. */
+const Sub = subLevel ?? (heading === 'h2' ? 'h3' : 'h2')
 
 const payload = {
   devices: ESIM_DEVICES.map((d) => [d.brand, d.model, d.support, d.note, d.year, d.source, d.aliases]),
@@ -40,10 +45,11 @@ const payload = {
   notes: t.notes,
   t: {
     status: t.status, verdict: t.verdict, sure: t.sure, cta: t.cta, noAdvice: t.noAdvice, another: t.another, change: t.change,
-    source: t.source, notFound: t.notFound, more: t.more, detect: t.detect, empty: t.empty, done: t.sheet.done,
+    source: t.source, notFound: t.notFound, more: t.more, detect: t.detect, empty: t.empty, done: t.sheet.done, live: t.live,
   },
   plansHref: L(plansHref),
   sheet,
+  sub: Sub,
 }
 const H = heading ?? 'h2'
 const uid = sheet ? `${locale}-sheet` : locale
@@ -74,10 +80,11 @@ const uid = sheet ? `${locale}-sheet` : locale
           aria-expanded="false"
           aria-controls={`esim-list-${uid}`}
           placeholder={t.placeholder}
-          class="esim-input h-14 w-full rounded-pill border-2 border-grey-200 bg-paper ps-12 pe-14 text-body outline-none transition-colors focus:border-forest"
+          dir="auto"
+          class="esim-input h-14 w-full rounded-pill border-2 border-grey-500 bg-paper px-14 text-body outline-none transition-colors focus:border-forest"
           data-esim-q
         />
-        <button type="button" class="absolute end-1.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full hover:bg-grey-100" aria-label={t.clear} hidden data-esim-clear>
+        <button type="button" class="absolute end-1 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full hover:bg-grey-100" aria-label={t.clear} hidden data-esim-clear>
           <Icon name="close" className="size-5" />
         </button>
       </div>
@@ -87,7 +94,7 @@ const uid = sheet ? `${locale}-sheet` : locale
       <div class="esim-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={t.brands}>
         {
           brandList.map((b) => (
-            <button type="button" class="chip shrink-0 bg-paper" aria-pressed="false" data-esim-brand={b}>
+            <button type="button" class="chip min-h-12 shrink-0 bg-paper" aria-pressed="false" aria-controls={`esim-list-${uid}`} data-esim-brand={b}>
               {b.replace('Nokia/HMD', 'Nokia / HMD')}
             </button>
           ))
@@ -100,24 +107,25 @@ const uid = sheet ? `${locale}-sheet` : locale
     <div class="esim-pop mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-paper p-4 text-small" hidden data-esim-detect>
       <Icon name="info" className="size-5 shrink-0" />
       <span class="min-w-0 flex-1" data-esim-detect-text></span>
-      <button type="button" class="btn btn-sm btn-grey" hidden data-esim-detect-go>{t.detect.confirm}</button>
+      <button type="button" class="btn btn-sm btn-grey min-h-12" hidden data-esim-detect-go>{t.detect.confirm}</button>
     </div>
 
     <!-- Results list -->
     <div class="mt-4" hidden data-esim-results>
       <p class="sr-only" id={`esim-results-label-${uid}`}>{t.results}</p>
       <ul id={`esim-list-${uid}`} role="listbox" aria-labelledby={`esim-results-label-${uid}`} class="divide-y divide-grey-200 overflow-hidden rounded-card bg-paper" data-esim-list></ul>
-      <button type="button" class="btn btn-sm btn-outline mt-3" hidden data-esim-more></button>
+      <button type="button" class="btn btn-sm btn-outline mt-3 min-h-12" hidden data-esim-more></button>
     </div>
 
     <!-- Answer -->
-    <div aria-live="polite" data-esim-answer></div>
+    <p class="sr-only" role="status" aria-live="polite" data-esim-status></p>
+    <div data-esim-answer></div>
   </div>
 
   {
     tips && (
       <aside class="min-w-0" aria-labelledby={`esim-tips-${uid}`}>
-        <h3 id={`esim-tips-${uid}`} class="text-h3 font-bold" data-esim-tips>{t.tips.title}</h3>
+        <Sub id={`esim-tips-${uid}`} class="text-h3 font-bold" data-esim-tips>{t.tips.title}</Sub>
         <ul class="mt-4 space-y-3">
           {p.device.items.map((d, i) => (
             <li class="flex gap-4 rounded-card border-2 border-grey-200 p-4 sm:p-5">
@@ -141,7 +149,7 @@ const uid = sheet ? `${locale}-sheet` : locale
 </div>
 
 <template data-esim-tpl-option>
-  <li role="option" aria-selected="false" class="esim-opt flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2.5">
+  <li role="option" aria-selected="false" tabindex="-1" class="esim-opt flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2.5 outline-none">
     <span class="min-w-0 flex-1">
       <bdi class="block truncate font-bold" data-model></bdi>
       <span class="block text-micro text-soft" data-brand></span>
@@ -164,7 +172,7 @@ const uid = sheet ? `${locale}-sheet` : locale
         <p class="esim-pill inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-micro font-bold" data-pill>
           <span class="size-2 rounded-full bg-current" aria-hidden="true"></span><span data-pill-text></span>
         </p>
-        <h3 class="mt-2 text-h3 font-bold lg:text-h2" data-verdict></h3>
+        <Sub class="mt-2 text-h3 font-bold outline-none lg:text-h2" tabindex="-1" data-verdict></Sub>
         <p class="mt-2 text-soft" data-note></p>
       </div>
     </div>
@@ -178,15 +186,15 @@ const uid = sheet ? `${locale}-sheet` : locale
     </div>
     <p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-soft">
       <span data-source></span>
-      <button type="button" class="min-h-11 underline underline-offset-4" data-change></button>
+      <button type="button" class="min-h-12 underline underline-offset-4" data-change></button>
     </p>
   </article>
 </template>
 
 <style is:global>
-  [data-esim-check] .esim-opt:hover,
-  [data-esim-check] .esim-opt[aria-selected='true'] { background: var(--color-grey-50); }
-  [data-esim-check] .esim-opt[aria-selected='true'] { background: var(--color-grey-100); }
+  [data-esim-check] .esim-opt:hover { background: var(--color-grey-50); }
+  [data-esim-check] .esim-opt[aria-selected='true'],
+  [data-esim-check] .esim-opt:focus-visible { background: var(--color-mint); box-shadow: none; outline: 2px solid var(--color-forest); outline-offset: -2px; border-radius: var(--radius-chip); }
   [data-esim-check] [data-status='yes'] .esim-pill,
   [data-esim-check] .esim-pill[data-status='yes'] { background: var(--color-success); color: var(--color-success-fg); }
   [data-esim-check] [data-status='regional'] .esim-pill,
