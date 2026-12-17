@@ -54,6 +54,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   const fWd = new Intl.DateTimeFormat(loc, { weekday: 'short' })
   const fWdN = new Intl.DateTimeFormat(loc, { weekday: 'narrow' })
   const fMonth = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' })
+  const fMonthOnly = new Intl.DateTimeFormat(loc, { month: 'long' })
   const fShort = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' })
   const fFull = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long' })
   const nf = new Intl.NumberFormat(o.intl)
@@ -95,7 +96,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       const low = prices[i] <= cut.get(`${d.getFullYear()}-${d.getMonth()}`)!
       const h = 0.25 + (0.75 * (prices[i] - min)) / (max - min || 1)
       const first = d.getDate() === 1 && i > 0
-      html += `<button type="button" class="rd${low ? ' is-low' : ''}${first ? ' is-first' : ''}" data-iso="${isoDay(d)}" aria-pressed="false" aria-label="${fFull.format(d)}، ${nf.format(prices[i])}">${first ? `<span class="rd-m">${fMonth.format(d).split(' ')[0]}</span>` : ''}<span class="rd-wd">${fWd.format(d)}</span><span class="rd-n">${nf.format(d.getDate())}</span><span class="rd-bar" aria-hidden="true"><i style="--h:${h.toFixed(3)}"></i></span><span class="rd-p">${compact.format(prices[i])}</span><span class="rd-tag" aria-hidden="true"></span></button>`
+      html += `<button type="button" class="rd${low ? ' is-low' : ''}${first ? ' is-first' : ''}" data-iso="${isoDay(d)}" aria-pressed="false" aria-label="${fFull.format(d)}، ${nf.format(prices[i])}">${first ? `<span class="rd-m">${fMonthOnly.format(d)}</span>` : ''}<span class="rd-wd">${fWd.format(d)}</span><span class="rd-n">${nf.format(d.getDate())}</span><span class="rd-bar" aria-hidden="true"><i style="--h:${h.toFixed(3)}"></i></span><span class="rd-p">${compact.format(prices[i])}</span><span class="rd-tag" aria-hidden="true"></span></button>`
     })
     track.innerHTML = html
     buttons = [...track.querySelectorAll<HTMLButtonElement>('.rd')]
@@ -149,9 +150,15 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     raf = 0
     if (!monthOut) return
     const tr = track.getBoundingClientRect()
-    const x = rtl() ? tr.right - 24 : tr.left + 24
-    const el = document.elementFromPoint(x, tr.top + tr.height / 2)?.closest<HTMLElement>('.rd')
-    if (el) monthOut.textContent = fMonth.format(parseDay(el.dataset.iso)!)
+    const isRtl = rtl()
+    // First day (in reading order) whose box reaches past the start edge.
+    let el: HTMLElement | undefined
+    for (const b of track.querySelectorAll<HTMLElement>('.rd')) {
+      const br = b.getBoundingClientRect()
+      if (isRtl ? br.left < tr.right - 16 : br.right > tr.left + 16) { el = b; break }
+    }
+    const iso = el?.dataset.iso ?? (start ? isoDay(start) : undefined)
+    if (iso) monthOut.textContent = fMonth.format(parseDay(iso)!)
   }
   track.addEventListener('scroll', () => (raf ||= requestAnimationFrame(showMonth)), { passive: true })
 
