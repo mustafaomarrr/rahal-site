@@ -17,7 +17,7 @@ type Payload = {
   numberLocale: string
   plural: string
   base: string
-  t: { result: { unlimited: string; need: string; perDay: string; cta: string; ctaUnlimited: string }; days: Words }
+  t: { result: { title: string; unlimited: string; need: string; perDay: string; cta: string; ctaUnlimited: string }; days: Words }
 }
 
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '')
@@ -53,6 +53,18 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-esim-data]')) {
   const mbText = (mb: number) => (mb < 1024 ? `\u2066${nf.format(Math.round(mb / 10) * 10)} MB\u2069` : gbText(roundGb(mb / 1024)))
   const set = (sel: string, text: string) => ($(sel).textContent = text)
   let lastPlan = -1
+  const status = $('[data-ed-status]')
+  let sayTimer = 0
+  let said = ''
+  let ready = false
+  const say = (msg: string) => {
+    clearTimeout(sayTimer)
+    sayTimer = window.setTimeout(() => {
+      if (msg === said) return
+      said = msg
+      status.textContent = msg
+    }, 450)
+  }
 
   const render = () => {
     const country = select.value
@@ -73,6 +85,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-esim-data]')) {
     }
     lastPlan = plan
     set('[data-ed-need]', fill(data.t.result.need, { gb: gbText(roundGb(gb)), days: `${nf.format(days)} ${dayWord(days)}` }))
+    if (ready) say(`${data.t.result.title}: ${sizeText(plan)}. ${$('[data-ed-need]').textContent}`)
     set('[data-ed-day]', fill(data.t.result.perDay, { mb: mbText(mbPerDay(data.usage, hours)) }))
     $('[data-ed-meter-wrap]').hidden = plan === 0
     $('[data-ed-big]').hidden = plan !== 0
@@ -104,4 +117,5 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-esim-data]')) {
       render()
     })
   render()
+  ready = true
 }

@@ -86,7 +86,7 @@ const H = heading ?? 'h2'
       <div class="min-w-0">
         <label for={`ed-country-${locale}`} class="mb-2 block text-small font-bold">{t.country.label}</label>
         <div class="relative">
-          <select id={`ed-country-${locale}`} class="ed-select h-14 w-full rounded-pill border-2 border-grey-200 bg-paper ps-5 pe-12 text-body outline-none transition-colors focus:border-forest" data-ed-country>
+          <select id={`ed-country-${locale}`} class="ed-select h-14 w-full rounded-pill border-2 border-grey-500 bg-paper ps-5 pe-12 text-body outline-none transition-colors focus:border-forest" data-ed-country>
             <optgroup label={d.popular}>
               {popular.map((c) => <option value={c.code} selected={c.code === start}>{c.name}</option>)}
             </optgroup>
@@ -102,9 +102,9 @@ const H = heading ?? 'h2'
       </div>
       <div>
         <span id={`ed-days-l-${locale}`} class="mb-2 block text-small font-bold">{t.days.label}</span>
-        <div class="flex h-14 items-center justify-between gap-1 rounded-pill border-2 border-grey-200 bg-paper p-1 sm:w-48" role="group" aria-labelledby={`ed-days-l-${locale}`}>
+        <div class="flex h-14 items-center justify-between gap-1 rounded-pill border-2 border-grey-500 bg-paper p-1 sm:w-48" role="group" aria-labelledby={`ed-days-l-${locale}`}>
           <button type="button" class="ed-step" aria-label={t.days.less} data-ed-days="-1"><Icon name="minus" className="size-5" /></button>
-          <output class="min-w-0 flex-1 text-center font-bold tabular-nums" aria-live="polite" data-ed-days-out>{num(days)} {dayWord(days)}</output>
+          <output class="min-w-0 flex-1 text-center font-bold tabular-nums" aria-live="off" data-ed-days-out>{num(days)} {dayWord(days)}</output>
           <button type="button" class="ed-step" aria-label={t.days.more} data-ed-days="1"><Icon name="plus" className="size-5" /></button>
         </div>
       </div>
@@ -163,7 +163,8 @@ const H = heading ?? 'h2'
   </div>
 
   <!-- Suggestion -->
-  <div class="ed-result rounded-block bg-forest p-5 text-paper sm:p-6 lg:sticky lg:top-24 lg:p-8" aria-live="polite" data-ed-result>
+  <div class="ed-result rounded-block bg-forest p-5 text-paper sm:p-6 lg:sticky lg:top-24 lg:p-8" data-ed-result>
+    <p class="sr-only" role="status" data-ed-status></p>
     <p class="text-small text-mint">{t.result.title}</p>
     <p class="mt-1 text-display-sm font-bold leading-tight" data-ed-plan>{sizeText(plan)}</p>
     <p class="mt-2 font-medium" data-ed-need>{fill(t.result.need, { gb: gbText(roundGb(gb)), days: `${num(days)} ${dayWord(days)}` })}</p>
