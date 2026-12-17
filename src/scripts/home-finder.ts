@@ -119,6 +119,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     }
     const empty = pop.querySelector<HTMLElement>('[data-empty]')
     if (empty) empty.hidden = shown > 0
+    // "Popular now" only labels the starting list, not search results.
+    const sub = pop.querySelector<HTMLElement>('.pop-sub')
+    if (sub) sub.hidden = !!k
   }
 
   /* ── Calendar ────────────────────────────────────── */
