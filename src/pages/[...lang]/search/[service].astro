@@ -380,8 +380,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                     {([['best', t.flights.sort.best, bestF], ['cheap', t.flights.sort.cheap, cheapF], ['fast', t.flights.sort.fast, fastF]] as const).map(([k, label, x], i) => (
                       <button type="button" class="sort" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
                         <span class="font-bold">{label}</span>
-                        <span class="sort-price" data-sort-price={x.i}>{money(x.price)}</span>
-                        <span class="text-micro text-soft">{dur(x.out.dur)}</span>
+                        <span class="sort-price" data-sort-price={k}>{money(x.price)}</span>
+                        <span class="text-micro text-soft" data-sort-dur>{dur(x.out.dur)}</span>
                       </button>
                     ))}
                   </div>
