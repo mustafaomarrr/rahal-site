@@ -34,7 +34,10 @@ type Cfg = {
   unlimited: string
   /** Hotels: demo map centre per destination code, [lng, lat]. */
   centres?: Record<string, [number, number]>
-  cmp: CompareLabels & { perNight: string; perPerson: string }
+  cmp: CompareLabels & { perNight: string; perPerson: string; total: string }
+  /** Hotels: labels inside the live map, and the list separator for the page language. */
+  mapUi?: { title: string; marker: string; credit: string; feedback: string }
+  listSep?: string
 }
 
 const DAY = 86_400_000
@@ -181,7 +184,11 @@ export function initSearchResults() {
   const pinPrices = () => {
     root.querySelectorAll<HTMLElement>('[data-pin-price]').forEach((el) => {
       const card = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.pinPrice}"]`)
-      if (card) el.textContent = compactNf.format(shownPrice(card))
+      if (!card) return
+      el.textContent = compactNf.format(shownPrice(card))
+      // The pin's spoken name: the hotel and its price as shown (per night or whole stay), in the page language.
+      const pin = el.closest<HTMLElement>('[data-pin]')
+      if (pin?.dataset.name) pin.setAttribute('aria-label', `${pin.dataset.name}${cfg.listSep ?? ', '}${money(shownPrice(card))}${stayTotal ? ` ${cfg.cmp.total}` : ''}`)
     })
     root.querySelectorAll<HTMLElement>('[data-mini-price]').forEach((el) => {
       const card = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.miniPrice}"]`)
@@ -297,6 +304,10 @@ export function initSearchResults() {
     })
     visible = verdicts.filter(([, ok]) => ok).map(([el]) => el)
     const shown = visible.length
+    // If the focused element is about to be hidden (a card the filters drop, or Clear in the empty state),
+    // focus moves to the first card left, or to the empty state's Clear when nothing is left.
+    const at = document.activeElement
+    const losing = at instanceof HTMLElement && (verdicts.some(([el, ok]) => !ok && el.contains(at)) || (shown > 0 && empty.contains(at)))
     showWinners()
     withTransition(() => verdicts.forEach(([el, ok]) => (el.hidden = !ok)))
     const okIds = new Set(visible.map((el) => el.dataset.i!))
@@ -308,6 +319,13 @@ export function initSearchResults() {
     if (applied) say(countText(shown))
     applied = true
     empty.hidden = shown > 0
+    if (losing) {
+      const next = shown ? visible[0] : empty.querySelector<HTMLElement>('button, a')
+      if (next) {
+        if (shown) next.tabIndex = -1
+        next.focus()
+      }
+    }
     const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)
     for (const badge of badges) {
       badge.hidden = active === 0
@@ -490,6 +508,7 @@ export function initSearchResults() {
           centre: cfg.centres![dest] ?? cfg.centres!.IST,
           pins,
           lang: document.documentElement.lang || 'ar',
+          ui: cfg.mapUi ?? { title: '', marker: '', credit: '', feedback: '' },
           reduce,
           pad: () =>
             isFull()
@@ -506,7 +525,47 @@ export function initSearchResults() {
     return glStart
   }
   onFiltered.push((ids) => gl?.fit(ids))
-  const lock = () => document.documentElement.classList.toggle('map-lock', isFull())
+  // Full screen on phones, the map is a dialog: the page behind is inert and Tab stays inside.
+  // The filters sheet (opened from the map) stays usable.
+  let behind: HTMLElement[] = []
+  const modal = (on: boolean) => {
+    if (!mapBox || on === behind.length > 0) return
+    if (on) {
+      mapBox.setAttribute('role', 'dialog')
+      mapBox.setAttribute('aria-modal', 'true')
+      for (let n: HTMLElement | null = mapBox; n && n !== document.body; n = n.parentElement) {
+        for (const sib of n.parentElement?.children ?? []) {
+          if (sib === n || !(sib instanceof HTMLElement) || sib.inert || sib.matches('[data-filters], [data-scrim], script, style')) continue
+          sib.inert = true
+          behind.push(sib)
+        }
+      }
+    } else {
+      mapBox.setAttribute('role', 'region')
+      mapBox.removeAttribute('aria-modal')
+      behind.forEach((el) => (el.inert = false))
+      behind = []
+    }
+  }
+  const minisHeight = () => mapBox?.style.setProperty('--minis-h', `${minis?.offsetHeight ?? 0}px`)
+  const lock = () => {
+    document.documentElement.classList.toggle('map-lock', isFull())
+    modal(isFull())
+    requestAnimationFrame(minisHeight)
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !isFull() || !mapBox || root.querySelector('[data-filters].is-open')) return
+    const f = [...mapBox.querySelectorAll<HTMLElement>('a[href], button, [tabindex]')].filter((el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0)
+    if (!f.length) return
+    const at = document.activeElement
+    if (e.shiftKey && (at === f[0] || !mapBox.contains(at))) {
+      e.preventDefault()
+      f[f.length - 1].focus()
+    } else if (!e.shiftKey && (at === f[f.length - 1] || !mapBox.contains(at))) {
+      e.preventDefault()
+      f[0].focus()
+    }
+  })
   let openedAt = 0
   const setView = (v: string, save = true) => {
     const was = isMap()

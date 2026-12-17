@@ -24,8 +24,10 @@ type Opts = {
   box: HTMLElement
   centre: [number, number]
   pins: HTMLElement[]
-  /** Page language, for place names on the map. */
+  /** Page language, for place names on the map (ar, en, ckb or ku). */
   lang: string
+  /** The map's own labels in the page language. */
+  ui: { title: string; marker: string; credit: string; feedback: string }
   reduce: boolean
   /** Extra space at the bottom (the phone card row) and the top (the phone bar), in px. */
   pad: () => { top: number; bottom: number }
@@ -39,7 +41,7 @@ const toLngLat = (c: [number, number], at: [number, number]): [number, number] =
 
 /** Place names in the page language, then Latin, then the local name. */
 const nameField = (lang: string): ExpressionSpecification => {
-  const keys = lang === 'ku' ? ['name:ckb', 'name:ar'] : lang === 'ar' ? ['name:ar'] : ['name:en', 'name:latin']
+  const keys = /^(ckb|ku)/.test(lang) ? ['name:ckb', 'name:ar'] : lang.startsWith('ar') ? ['name:ar'] : ['name:en', 'name:latin']
   return ['coalesce', ...keys.map((k) => ['get', k] as ExpressionSpecification), ['get', 'name']] as ExpressionSpecification
 }
 
@@ -47,7 +49,10 @@ export async function mountHotelMap(o: Opts): Promise<HotelMap | null> {
   setWorkerUrl(workerUrl)
   const host = document.createElement('div')
   host.className = 'map-gl'
-  o.box.prepend(host)
+  // After the phone bar, so its back button stays first in the Tab order.
+  const bar = o.box.querySelector('.map-bar')
+  if (bar) bar.after(host)
+  else o.box.prepend(host)
 
   const where = new Map<string, [number, number]>()
   for (const p of o.pins) where.set(p.dataset.pin!, toLngLat(o.centre, JSON.parse(p.dataset.at!) as [number, number]))
@@ -66,6 +71,12 @@ export async function mountHotelMap(o: Opts): Promise<HotelMap | null> {
       pitchWithRotate: false,
       touchPitch: false,
       fadeDuration: o.reduce ? 0 : 300,
+      locale: {
+        'Map.Title': o.ui.title,
+        'Marker.Title': o.ui.marker,
+        'AttributionControl.ToggleAttribution': o.ui.credit,
+        'AttributionControl.MapFeedback': o.ui.feedback,
+      },
     })
   } catch {
     host.remove()
@@ -102,7 +113,10 @@ export async function mountHotelMap(o: Opts): Promise<HotelMap | null> {
   o.box.classList.add('has-gl')
   for (const p of o.pins) {
     p.removeAttribute('style')
+    // MapLibre labels every marker "Map marker"; put the pin's own label (hotel and price) back after.
+    const label = p.getAttribute('aria-label')
     new Marker({ element: p, anchor: 'center' }).setLngLat(where.get(p.dataset.pin!)!).addTo(map)
+    if (label) p.setAttribute('aria-label', label)
   }
 
   const padding = () => {
