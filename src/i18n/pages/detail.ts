@@ -165,6 +165,7 @@ const ar = {
     ref: 'رقم الحجز',
     copy: 'انسخ',
     copyRef: 'انسخ رقم الحجز',
+    copyFail: 'ما قدرنا ننسخ الرقم، حددناه حتى تنسخه بنفسك',
     copied: 'تم نسخ رقم الحجز',
     paid: 'المدفوع',
     firstPaid: 'أول قسط',
@@ -355,6 +356,7 @@ const en: Localized<DetailCopy>['en'] = {
     ref: 'Booking reference',
     copy: 'Copy',
     copyRef: 'Copy booking reference',
+    copyFail: "Couldn't copy. The reference is selected so you can copy it yourself.",
     copied: 'Booking reference copied',
     paid: 'Paid',
     firstPaid: 'First instalment',
@@ -547,6 +549,7 @@ const ku: Localized<DetailCopy>['ku'] = {
     ref: 'ژمارەی حجز',
     copy: 'کۆپی',
     copyRef: 'ژمارەی حجز کۆپی بکە',
+    copyFail: 'نەتوانرا کۆپی بکرێت، ژمارەکە دیاری کرا بۆ ئەوەی خۆت کۆپی بکەیت', // DRAFT ku – team review
     copied: 'ژمارەی حجز کۆپی کرا',
     paid: 'پارەی دراو',
     firstPaid: 'یەکەم قیست',
