@@ -34,6 +34,7 @@ import { EsimMark } from '../../components/ui/EsimMark'
 import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
 import { postCategory, postsByDate } from '../../lib/editorial'
 import { CONTACT, SITE_URL } from '../../lib/site'
+import { faqLd } from '../../lib/seo'
 import { liveImage } from '../../lib/images'
 import { home } from '../../i18n/pages/home'
 import { homeLayout } from '../../i18n/pages/home-layout'
@@ -103,7 +104,9 @@ const faqItems = faqIds
   .filter((f): f is (typeof faq)[number] => Boolean(f))
   .map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) }))
 
-const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rahal', url: SITE_URL, inLanguage: locale === 'ku' ? 'ckb' : locale }]
+// FAQPage schema for the homepage questions (same six as on screen, in this page's language): helps Google and
+// AI answer engines quote Rahal's own answers. One block for the page, so the Faq component itself emits none.
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rahal', url: SITE_URL, inLanguage: locale === 'ku' ? 'ckb' : locale }, faqLd(faqItems)].filter(Boolean)
 ---
 
 <Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd}>
