@@ -1,0 +1,46 @@
+---
+/**
+ * Booking step bar for the detail pages: back to results, then Results ✓ → Choose (here) → Checkout.
+ * The back link carries the page's query on (data-carry, filled by src/scripts/detail-common.ts).
+ */
+import { Icon } from '../ui/Icon'
+import { localePath, pick, type Locale } from '../../lib/i18n'
+import { detailCopy } from '../../i18n/pages/detail'
+
+interface Props {
+  locale: Locale
+  /** Unprefixed results path, e.g. "/search/hotels". */
+  back: string
+}
+const { locale, back } = Astro.props
+const d = pick(detailCopy, locale, 'detail')
+---
+
+<div class="sb">
+  <div class="container-x sb-in">
+    <a href={localePath(locale, back)} class="sb-back" data-carry aria-label={d.backResults}><Icon name="chevronBack" className="size-5" /></a>
+    <ol class="sb-steps">
+      <li class="is-done"><Icon name="check" className="size-4" />{d.steps.results}</li>
+      <li class="is-on" aria-current="step"><span class="sb-dot" aria-hidden="true" />{d.steps.choose}</li>
+      <li>{d.steps.checkout}</li>
+    </ol>
+    <p class="sb-sample"><Icon name="info" className="size-4" />{d.sampleNote}</p>
+  </div>
+</div>
+
+<style>
+  .sb { background: var(--color-paper); border-bottom: 1px solid var(--color-grey-200); }
+  .sb-in { display: flex; align-items: center; gap: 0.75rem 1rem; padding-block: 0.75rem; }
+  .sb-back { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-grey-100); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .sb-back:hover { background: var(--color-grey-200); }
+  .sb-back:active { transform: scale(0.92); }
+  .sb-steps { display: flex; align-items: center; gap: 0.35rem; flex: 1; min-width: 0; font-size: var(--text-small); color: var(--color-ink-60); overflow-x: auto; scrollbar-width: none; }
+  .sb-steps::-webkit-scrollbar { display: none; }
+  .sb-steps li { display: inline-flex; align-items: center; gap: 0.3rem; flex: none; white-space: nowrap; }
+  .sb-steps li + li::before { content: ""; width: 1.25rem; height: 2px; margin-inline-end: 0.35rem; background: var(--color-grey-300); }
+  .sb-steps .is-done { color: var(--color-forest); }
+  .sb-steps .is-on { color: var(--color-forest); font-weight: 700; }
+  .sb-dot { width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--color-volt-600); }
+  .sb-sample { display: inline-flex; flex: none; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; color: var(--color-grey-700); }
+  @media (max-width: 39.99rem) { .sb-sample { display: none; } }
+</style>

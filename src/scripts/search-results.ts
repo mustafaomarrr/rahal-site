@@ -424,6 +424,8 @@ export function initSearchResults() {
         set('[data-sum-gb]', gb === 0 ? cfg.unlimited : `\u2066${nf.format(gb)} GB\u2069`)
         set('[data-sum-days]', `${nf.format(days)} ${plural(days, cfg.dayWords)}`)
         set('[data-sum-price]', money(Number(best.dataset.price)))
+        const n = Number(best.dataset.i) + 1
+        root.querySelectorAll<HTMLAnchorElement>('a[data-best-plan]').forEach((a) => (a.href = a.href.replace(/\/esim\/plan\/\d+/, `/esim/plan/${n}`)))
       }
       q.set('days', String(need))
       q.set('gb', String(want))
@@ -455,4 +457,12 @@ export function initSearchResults() {
 
   sortBy(sortBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.sort ?? '', false)
   stagger()
+
+  /* Detail links (hotel, flight fare step, eSIM plan) carry the current search on, so the detail page shows
+     the same dates, travellers and prices. The URL changes as filters move, so read it when the link is used. */
+  const carry = (e: Event) => {
+    const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[data-detail]')
+    if (a) a.href = a.href.split('?')[0] + location.search
+  }
+  for (const type of ['pointerdown', 'focusin', 'click']) root.addEventListener(type, carry, true)
 }

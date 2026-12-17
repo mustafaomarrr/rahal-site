@@ -54,17 +54,6 @@ export const samplePlans: SamplePlan[] = [
 export const esimDataSteps = [1, 3, 5, 10, 20, 0] as const
 export const esimMaxDays = 30
 
-/**
- * Fare types in the fare drawer. `add` = share added to the flight's base price (Light = the card's price).
- * `rules` = [included?, rule key in src/i18n/pages/search.ts fares.rules]. Add a fare by adding one entry here
- * and its name under fares.names.
- */
-export const FARES = [
-  { id: 'light', add: 0, pop: false, rules: [[true, 'cabin7'], [true, 'bag23'], [false, 'noChange'], [false, 'noRefund']] },
-  { id: 'standard', add: 0.18, pop: true, rules: [[true, 'cabin7'], [true, 'bag30'], [true, 'changeFee'], [false, 'noRefund']] },
-  { id: 'flex', add: 0.42, pop: false, rules: [[true, 'cabin10'], [true, 'bag2x'], [true, 'changeFree'], [true, 'refundFull']] },
-] as const
-
 /** Hotels on the results page (price per night). */
 
 /** The sample trip on the checkout: travellers, flight price per person, hotel price per night and nights. */
