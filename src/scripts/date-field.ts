@@ -112,6 +112,15 @@ document.querySelectorAll<HTMLElement>('[data-date-field]').forEach((root, n) =>
     root.classList.toggle('is-open', on)
     input.setAttribute('aria-expanded', String(on))
     if (on) (panel.querySelector<HTMLButtonElement>('.dp-day.is-sel, .dp-day.is-today:not(:disabled)') ?? panel.querySelector<HTMLSelectElement>('[data-y]'))?.focus({ preventScroll: true })
+    if (on) requestAnimationFrame(reveal)
+  }
+  // On phones the field can sit near the bottom, under the fixed total bar: scroll the whole panel into view.
+  function reveal() {
+    const r = panel.getBoundingClientRect()
+    const bar = document.querySelector<HTMLElement>('.mbar')
+    const floor = window.innerHeight - (bar && getComputedStyle(bar).display !== 'none' ? bar.offsetHeight : 0) - 12
+    const over = r.bottom - floor
+    if (over > 0) window.scrollBy({ top: Math.min(over, r.top - 80), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
   function close() { open(false) }
 
