@@ -213,8 +213,8 @@ export function initSearchResults() {
     const shown = verdicts.filter(([, ok]) => ok).length
     withTransition(() => verdicts.forEach(([el, ok]) => (el.hidden = !ok)))
     set('[data-count]', nf.format(shown))
-    const form = new Intl.PluralRules(cfg.intl.split('-u-')[0]).select(shown)
-    set('[data-count-word]', form === 'one' ? cfg.resultWords.one : form === 'few' ? cfg.resultWords.few : cfg.resultWords.other)
+    const plural = new Intl.PluralRules(cfg.intl.split('-u-')[0]).select(shown)
+    set('[data-count-word]', plural === 'one' ? cfg.resultWords.one : plural === 'few' ? cfg.resultWords.few : cfg.resultWords.other)
     empty.hidden = shown > 0
     const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)
     if (badge) {
