@@ -16,6 +16,8 @@ import { Icon } from '../ui/Icon'
 import { localePath, pick, type Locale } from '../../lib/i18n'
 import { homeLayout } from '../../i18n/pages/home-layout'
 import { homeFinder } from '../../i18n/pages/home-finder'
+import { recentSearches } from '../../i18n/pages/recent-searches'
+import { RECENT_SEARCHES } from '../../data/recent-searches'
 
 interface Props {
   locale: Locale
@@ -30,6 +32,7 @@ interface Props {
 const { locale, service: start = 'flights', title, sub, compact = false } = Astro.props
 const t = pick(homeLayout, locale, 'home-layout')
 const f = pick(homeFinder, locale, 'home-finder')
+const rs = pick(recentSearches, locale, 'recent-searches')
 const L = (p: string) => localePath(locale, p)
 const intl = locale === 'ar' ? 'ar-IQ-u-nu-latn' : locale === 'ku' ? 'ckb-IQ-u-nu-latn' : 'en-GB'
 
@@ -253,6 +256,14 @@ type Opt = { code: string; city: string; line: string }
 
   <!-- Under the frame, on white: quick picks for the open service -->
   <div class="container-x quick flex flex-wrap items-center gap-2 pt-16 pb-8 lg:pt-[4.5rem] lg:pb-10">
+    {RECENT_SEARCHES.on && (
+      <div class="recent basis-full flex flex-wrap items-center gap-2 pb-3" data-recent data-max={RECENT_SEARCHES.max} data-key={RECENT_SEARCHES.storageKey} data-again={rs.again} hidden>
+        <span class="me-1 text-small font-bold text-soft"><Icon name="history" className="size-4 inline-block align-[-2px] me-1" />{rs.title}</span>
+        <div class="contents" data-recent-list></div>
+        <button type="button" class="recent-clear" aria-label={rs.clearLabel} data-recent-clear>{rs.clear}</button>
+        {services.map((s) => <template data-icon={s.id}><Icon name={s.icon} className="size-4 shrink-0" /></template>)}
+      </div>
+    )}
     <span class="me-1 text-small font-bold text-soft">{f.quick}</span>
     {(f.places as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="flights" data-quick="fld-to" data-value={o.code} data-label={`${o.city} (${o.code})`}>{o.city}</button>)}
     {(f.places as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="hotels" data-quick="fld-dest" data-value={o.code} data-label={o.city}>{o.city}</button>)}
@@ -406,6 +417,12 @@ type Opt = { code: string; city: string; line: string }
 
   /* Quick picks under the frame */
   .quick-chip { min-height: 2.5rem; }
+  /* Recent searches (src/scripts/recent-searches.ts): white chips with a grey line, the city first, dates softer. */
+  .quick :global(.recent-chip) { min-height: 2.5rem; background: var(--color-paper, #fff); border-color: var(--color-grey-200); max-inline-size: 100%; }
+  .quick :global(.recent-chip span) { overflow: hidden; text-overflow: ellipsis; }
+  .quick :global(.recent-detail) { color: var(--color-ink-60, inherit); font-weight: 400; }
+  .recent-clear { min-height: 2.5rem; min-inline-size: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  .recent-clear:hover { background: var(--color-grey-100); }
   .finder[data-service='flights'] [data-for]:not([data-for='flights']),
   .finder[data-service='hotels'] [data-for]:not([data-for='hotels']),
   .finder[data-service='esim'] [data-for]:not([data-for='esim']) { display: none; }
@@ -447,4 +464,5 @@ type Opt = { code: string; city: string; line: string }
 <script>
   import '../../scripts/tabs'
   import '../../scripts/home-finder'
+  import '../../scripts/recent-searches'
 </script>
