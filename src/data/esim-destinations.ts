@@ -101,6 +101,14 @@ export const ALIASES: Record<string, string[]> = {
   NL: ['holland', 'هولندا'],
 }
 
+/** Names people here use, where the browser's own name is long or not the usual one. */
+const NAMES: Record<string, Text> = {
+  PS: { ar: 'فلسطين', en: 'Palestine', ku: 'فەلەستین' },
+  SA: { ar: 'السعودية', en: 'Saudi Arabia', ku: 'سعودیە' },
+  US: { ar: 'أمريكا', en: 'United States', ku: 'ئەمریکا' },
+  GB: { ar: 'بريطانيا', en: 'United Kingdom', ku: 'بەریتانیا' },
+}
+
 export const flag = (code: string) =>
   /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : ''
 
@@ -123,7 +131,8 @@ export function esimName(code: string, locale: Locale): string {
   const r = regionOf(code)
   if (r) return say(r.name, locale)
   const p = places.find((x) => x.code === code && x.kind === 'esim')
-  return p ? say(p.name, locale) : intlName(code, locale)
+  if (p) return say(p.name, locale)
+  return NAMES[code] ? say(NAMES[code], locale) : intlName(code, locale)
 }
 
 /** Every name a country or region goes by, in all three languages plus aliases, for search. */
@@ -139,12 +148,15 @@ export const regionsFor = (code: string) => REGIONS.filter((r) => r.countries.in
 /** Countries of a bundle; the global plan covers every country on the list. */
 export const countriesOf = (r: EsimRegion) => (r.countries.length ? r.countries : COUNTRY_CODES).filter((c) => c !== 'IL')
 
+/** Sort key: Arabic and Kurdish names sort without the leading "ال", as people look them up ("الأردن" under أ). */
+export const sortKey = (name: string) => name.replace(/^ال(?=\S{2})/, '')
+
 /** All countries, sorted by name in this language. */
 export function esimCountries(locale: Locale) {
   const coll = new Intl.Collator(INTL[locale])
   return COUNTRY_CODES.filter((c) => c !== 'IL')
     .map((code) => ({ code, name: esimName(code, locale), flag: flag(code), regions: regionsFor(code).map((r) => say(r.name, locale)) }))
-    .sort((a, b) => coll.compare(a.name, b.name))
+    .sort((a, b) => coll.compare(sortKey(a.name), sortKey(b.name)))
 }
 
 /** Codes the eSIM results page can show a name for (countries, bundles, global). */

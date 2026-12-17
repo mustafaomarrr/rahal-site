@@ -13,7 +13,7 @@ import { formatNumber, localeParams, localePath, pick, type Locale } from '../..
 import { esimDestinations } from '../../../../i18n/pages/esim-destinations'
 import { ui } from '../../../../i18n/ui'
 import { say } from '../../../../data/places'
-import { GLOBAL, POPULAR, REGIONS, countriesOf, esimCountries, esimName, esimSearchWords, flag, regionsFor } from '../../../../data/esim-destinations'
+import { GLOBAL, POPULAR, REGIONS, countriesOf, esimCountries, esimName, esimSearchWords, flag, regionsFor, sortKey } from '../../../../data/esim-destinations'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -29,11 +29,11 @@ const lineFor = (code: string) => {
 }
 
 const countries = esimCountries(locale)
-const popular = POPULAR.map((code) => ({ code, name: esimName(code, locale), flag: flag(code), line: lineFor(code) }))
+const popular = POPULAR.map((code) => ({ code, name: esimName(code, locale), flag: flag(code), line: t.local }))
 const FIRST = 24
 const regions = REGIONS.map((r) => {
   const codes = countriesOf(r)
-  return { ...r, codes, label: say(r.name, locale), sub: say(r.line, locale), names: codes.map((c) => esimName(c, locale)).sort(new Intl.Collator(locale === 'ku' ? 'ckb' : locale).compare) }
+  return { ...r, codes, label: say(r.name, locale), sub: say(r.line, locale), names: codes.map((c) => esimName(c, locale)).sort((a, b) => new Intl.Collator(locale === 'ku' ? 'ckb' : locale).compare(sortKey(a), sortKey(b))) }
 })
 const globalCount = countriesOf(GLOBAL).length
 const hay = (code: string) => esimSearchWords(code).filter(Boolean).join('|')
