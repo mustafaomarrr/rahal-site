@@ -66,6 +66,10 @@ const field = 'fld'
    script prices it with the same sample data as the detail pages (src/scripts/checkout-picks.ts). */
 const s = pick(searchCopy, locale, 'search')
 const d = pick(detailCopy, locale, 'detail')
+/* Confirmation copy (detail.ts `confirm`) and what its script needs. */
+const cf = d.confirm
+const brand = pick(ui, locale, 'ui').brand
+const cfJs = { ref: cf.ref, copied: cf.copied, calendarDone: cf.calendarDone, shareCopied: cf.shareCopied, shareFail: cf.shareFail, nth: cf.nth, today: cf.today, cal: cf.cal, months: k.pay.months, brand, home: L('/') }
 const hf = pick(homeFinder, locale, 'home-finder')
 type Opt = { code: string; city: string }
 const names: Record<string, string> = {}
@@ -461,33 +465,90 @@ const picks: Picks = {
       </div>
     </div>
 
-    <!-- 6 · Confirmed -->
-    <div class="done" data-done hidden>
-      <div class="container-x py-10 lg:py-16">
-        <div class="mx-auto max-w-[36rem] text-center">
+    <!-- 6 · Confirmed: a clear "you're booked" with the reference, the trip, calendar, share and a printable
+         receipt (Booking / Airbnb pattern). Everything is filled from the order by the script below. -->
+    <div class="done" data-done hidden data-cf={JSON.stringify(cfJs)}>
+      <div class="container-x py-10 lg:py-14">
+        <header class="mx-auto max-w-[40rem] text-center">
           <span class="badge-icon big mx-auto"><LineIcon name="done" class="size-12" /></span>
-          <h2 class="mt-6 text-display font-bold" tabindex="-1" data-done-title>{k.done.title}</h2>
-          <p class="mt-2 text-lead text-ink-60">{k.done.lead} <bdi class="font-bold text-forest" data-done-phone>+964 770 123 4567</bdi></p>
-        </div>
-        <div class="done-card mx-auto mt-8 max-w-[36rem]">
-          <div class="grid grid-cols-2 gap-4">
-            <div><p class="text-micro text-ink-60">{k.done.ref}</p><p class="mt-1 font-mono text-h3 font-semibold tracking-wide" dir="ltr" data-done-ref>RH-7Q4K2M</p></div>
-            <div class="text-end"><p class="text-micro text-ink-60" data-done-paid-lbl data-plan={k.done.plan}>{k.done.paid}</p><p class="mt-1 text-h3 font-bold tabular-nums" data-done-paid>…</p></div>
+          <h2 class="mt-6 text-display font-bold" tabindex="-1" data-done-title>{cf.title}</h2>
+          <p class="mt-2 text-lead text-ink-60">{cf.lead} <bdi class="font-bold text-forest" data-done-phone>+964 770 123 4567</bdi></p>
+          <div class="ref-pill mt-6">
+            <span class="text-small text-ink-60">{cf.ref}</span>
+            <span class="font-mono text-h3 font-semibold" dir="ltr" data-done-ref>RH-7Q4K2M</span>
+            <button type="button" class="ref-copy" data-copy-ref aria-label={cf.copyRef}><Icon name="copy" className="size-5" /><span aria-hidden="true">{cf.copy}</span></button>
           </div>
-          <div class="mt-5 flex items-center gap-3 border-t border-grey-200 pt-5">
-            <span class="inline-flex" data-done-ico="flight"><LineIcon name="flight" class="size-8" /></span>
-            <span class="inline-flex" data-done-ico="hotel" hidden><LineIcon name="hotel" class="size-8" /></span>
-            <span class="inline-flex" data-done-ico="esim" hidden><LineIcon name="esim" class="size-8" /></span>
-            <p class="text-small"><b data-done-name>{k.trip.airline}</b> · <bdi data-done-route>BGW → IST</bdi><br /><span class="text-ink-60" data-done-dates>{k.trip.outDate} – {k.trip.retDate}</span></p>
+        </header>
+        <p class="sr-only" role="status" data-done-msg></p>
+
+        <div class="done-grid mx-auto mt-8">
+          <div class="grid min-w-0 content-start gap-5">
+            <section class="done-card" aria-labelledby="h-done-trip">
+              <h3 id="h-done-trip" class="text-small font-medium text-ink-60">{cf.trip}</h3>
+              <div class="mt-3 flex items-start gap-3">
+                <span class="inline-flex" data-done-ico="flight"><LineIcon name="flight" class="size-8" /></span>
+                <span class="inline-flex" data-done-ico="hotel" hidden><LineIcon name="hotel" class="size-8" /></span>
+                <span class="inline-flex" data-done-ico="esim" hidden><LineIcon name="esim" class="size-8" /></span>
+                <p class="min-w-0 text-small"><b data-done-name>{k.trip.airline}</b> · <bdi data-done-route>BGW → IST</bdi><br /><span class="text-ink-60" data-done-dates>{k.trip.outDate} – {k.trip.retDate}</span></p>
+              </div>
+              <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-grey-200 pt-4">
+                <p class="text-small text-ink-60" data-done-paid-lbl data-plan={cf.firstPaid}>{cf.paid}</p>
+                <p class="text-h3 font-bold tabular-nums" data-done-paid>…</p>
+              </div>
+              <div class="acts mt-5" role="group" aria-label={cf.actions}>
+                <button type="button" class="btn btn-grey" data-add-cal><Icon name="calendar" className="size-5" />{cf.calendar}</button>
+                <button type="button" class="btn btn-grey" data-share-trip><Icon name="external" className="size-5" />{cf.share}</button>
+                <button type="button" class="btn btn-grey" data-print><Icon name="payments" className="size-5" />{cf.print}</button>
+              </div>
+            </section>
+
+            <section class="done-card" aria-labelledby="h-esim-install" data-esim-install hidden>
+              <h3 id="h-esim-install" class="font-bold">{cf.esim.title}</h3>
+              <ol class="next mt-3">
+                {cf.esim.steps.map((x, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span>{x}</span></li>)}
+              </ol>
+              <div class="esim-check mt-5">
+                <p class="min-w-0 flex-1 text-small font-medium">{cf.esim.check}</p>
+                <a href={L('/services/esim/check')} class="btn btn-forest btn-sm">{cf.esim.checkCta}<Icon name="chevron" className="size-4" /></a>
+              </div>
+            </section>
+
+            <section class="done-card" aria-labelledby="h-done-next">
+              <h3 id="h-done-next" class="font-bold">{cf.next}</h3>
+              <ol class="next mt-3" data-done-steps>
+                {d.checkout.doneSteps.flight.map((x, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span data-step-text>{x}</span></li>)}
+              </ol>
+            </section>
+
+            <div class="done-links">
+              <a href={L('/bookings')} class="btn btn-primary" data-done-bookings><Icon name="ticket" className="size-5" />{myBookings}</a>
+              <a href={L('/')} class="btn btn-grey">{k.done.home}</a>
+            </div>
           </div>
-          <p class="mt-6 font-bold">{k.done.next}</p>
-          <ol class="next mt-3" data-done-steps>
-            {k.done.steps.map((s, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span data-step-text>{s}</span></li>)}
-          </ol>
-        </div>
-        <div class="mx-auto mt-6 grid max-w-[24rem] gap-3">
-          <a href={L('/bookings')} class="btn btn-primary" data-done-bookings><Icon name="ticket" className="size-5" />{myBookings}</a>
-          <a href={L('/')} class="btn btn-grey">{k.done.home}</a>
+
+          <!-- Receipt: also the only thing printed (see the print styles) -->
+          <section class="done-card receipt" aria-labelledby="h-receipt" data-receipt>
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+              <div>
+                <p class="text-small font-bold text-ink-60">{brand}</p>
+                <h3 id="h-receipt" class="text-h3 font-bold">{cf.receipt}</h3>
+              </div>
+              <p class="font-mono font-semibold" dir="ltr" data-rc-ref>RH-7Q4K2M</p>
+            </div>
+            <dl class="rc-list mt-4">
+              <div><dt>{cf.issued}</dt><dd data-rc-issued>…</dd></div>
+              <div><dt>{cf.method}</dt><dd data-rc-method>…</dd></div>
+              <div><dt>{cf.trip}</dt><dd data-rc-trip>…</dd></div>
+            </dl>
+            <dl class="rc-list rc-rows mt-4" data-rc-rows></dl>
+            <p class="rc-total"><span>{cf.total}</span><span class="tabular-nums" data-rc-total>…</span></p>
+            <div class="mt-5" data-rc-plan hidden>
+              <h4 class="font-bold">{cf.plan}</h4>
+              <ol class="rc-plan mt-2" data-rc-plan-list></ol>
+              <p class="mt-2 text-micro text-ink-60">{k.pay.noInterest}</p>
+            </div>
+            <p class="note mt-5"><Icon name="info" className="size-4" />{c.demo}</p>
+          </section>
         </div>
       </div>
     </div>
@@ -651,13 +712,46 @@ const picks: Picks = {
   .next { display: grid; gap: 0.75rem; font-size: var(--text-small); }
   .next li { display: flex; gap: 0.75rem; }
   .next .n { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex-shrink: 0; border-radius: 999px; background: var(--color-mint); font-weight: 700; font-size: var(--text-micro); }
+  .ref-pill { display: inline-flex; max-width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.875rem; padding: 0.625rem 0.75rem 0.625rem 1.125rem; border-radius: 1.5rem; background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .ref-copy { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.375rem; padding-inline: 1rem; border-radius: 999px; background: var(--color-mint); color: var(--color-forest); font-size: var(--text-small); font-weight: 500; cursor: pointer; transition: transform 0.12s var(--ease-out-rahal); }
+  .ref-copy:active, .acts .btn:active { transform: scale(0.97); }
+  .done-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 66rem; }
+  @media (min-width: 56rem) { .done-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; } }
+  .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 0.625rem; }
+  .acts .btn { padding-inline: 1rem; font-size: var(--text-small); }
+  .esim-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1rem; border-radius: 1rem; background: var(--color-mint); }
+  .done-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
+  .rc-list { display: grid; gap: 0.5rem; font-size: var(--text-small); }
+  .rc-list > div { display: flex; justify-content: space-between; gap: 1rem; }
+  .rc-list dt { color: var(--color-ink-60); flex-shrink: 0; max-width: 45%; }
+  .rc-list dd { min-width: 0; text-align: end; font-weight: 500; overflow-wrap: anywhere; }
+  .rc-rows { padding-top: 1rem; border-top: 1px dashed var(--color-grey-300); }
+  .rc-rows dt { flex-shrink: 1; max-width: none; }
+  .rc-rows dd { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .rc-total { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); font-size: var(--text-h3); font-weight: 700; }
+  .rc-plan { display: grid; font-size: var(--text-small); }
+  .rc-plan li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.625rem; border-bottom: 1px solid var(--color-grey-100); }
+  .rc-plan li:last-child { border-bottom: 0; }
+  .rc-plan small { display: block; color: var(--color-ink-60); font-size: var(--text-micro); }
 
   @media (prefers-reduced-motion: reduce) { .step-panel:not([hidden]), .gw-view:not([hidden]) { animation: none; } .sum { transition: none; } }
+</style>
+
+<style is:global>
+  /* Print: only the receipt (cloned into #rahal-print just before printing). */
+  #rahal-print { display: none; }
+  @media print {
+    html.is-printing body > :not(#rahal-print) { display: none !important; }
+    html.is-printing #rahal-print { display: block; padding: 0; color: #003e2b; background: #fff; }
+    #rahal-print .receipt { max-width: 42rem; margin-inline: auto; border: 0; padding: 0; }
+    #rahal-print .rc-plan li { break-inside: avoid; }
+  }
 </style>
 
 <script>
   import '../../scripts/date-field'
   import { applyPicks } from '../../scripts/checkout-picks'
+  import { dateLocale } from '../../lib/date-locale'
   type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
   if (root) {
@@ -961,21 +1055,175 @@ const picks: Picks = {
     $<HTMLFormElement>('[data-gw-view="otp"]').addEventListener('submit', (e) => { e.preventDefault(); gwOtp.value = ''; finish() })
     $('[data-gw-approve]').addEventListener('click', finish)
 
+    /* ── Confirmation: receipt, instalments, calendar, share, print ── */
+    type CF = { ref: string; copied: string; calendarDone: string; shareCopied: string; shareFail: string; nth: string; today: string; cal: { out: string; back: string; stay: string }; months: string; brand: string; home: string }
+    const done = $('[data-done]')
+    const cf = JSON.parse(done.dataset.cf!) as CF
+    const longDay = new Intl.DateTimeFormat(dateLocale(cfg.locale), { day: 'numeric', month: 'long', year: 'numeric' })
+    // The sample order's dates are the ones printed in the sample trip (Thu 14 – Mon 18 Jan 2027).
+    const days = order ? { start: order.start, end: order.end } : { start: new Date(2027, 0, 14), end: new Date(2027, 0, 18) }
+    let doneRef = ''
+    const plain = (sel: string) => (root.querySelector(sel)?.textContent ?? '').replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim()
+    const tripLine = () => [plain('[data-done-name]'), plain('[data-done-route]'), plain('[data-done-dates]')].filter(Boolean).join(' · ')
+    const msg = $('[data-done-msg]')
+    const say = (t: string) => { msg.textContent = ''; window.setTimeout(() => (msg.textContent = t), 50) }
+
+    /** Aqsati: the first payment is what the gateway took today; the rest spread evenly and add up to the total. */
+    function instalments(t: number, n: number) {
+      const out: number[] = []
+      let left = t
+      for (let i = 0; i < n; i++) {
+        const amt = i === n - 1 ? left : Math.min(left, roundUp(left / (n - i)))
+        out.push(amt)
+        left -= amt
+      }
+      return out
+    }
+
+    function fillReceipt(ref: string, plan: number[]) {
+      $('[data-rc-ref]').textContent = ref
+      $('[data-rc-issued]').textContent = longDay.format(new Date())
+      const name = plain(`[data-method-row="${state.method}"] .font-bold`)
+      $('[data-rc-method]').textContent = plan.length ? `${name} · ${nf.format(plan.length)} ${cf.months}` : name
+      $('[data-rc-trip]').textContent = tripLine()
+      // The price lines are the ones the summary shows (trip items, extras, promo), so the two always agree.
+      $('[data-rc-rows]').replaceChildren(...$$('[data-row]').filter((r) => !r.hidden).map((r) => {
+        const div = document.createElement('div')
+        div.append(
+          Object.assign(document.createElement('dt'), { textContent: r.querySelector('dt')?.textContent ?? '' }),
+          Object.assign(document.createElement('dd'), { textContent: r.querySelector('dd')?.textContent ?? '' }),
+        )
+        return div
+      }))
+      $('[data-rc-total]').textContent = money(total())
+      $('[data-rc-plan]').hidden = plan.length === 0
+      $('[data-rc-plan-list]').replaceChildren(...plan.map((amt, i) => {
+        const li = document.createElement('li')
+        const when = new Date()
+        when.setMonth(when.getMonth() + i)
+        const lbl = document.createElement('span')
+        lbl.append(cf.nth.replace('{n}', nf.format(i + 1)), Object.assign(document.createElement('small'), { textContent: i === 0 ? cf.today : longDay.format(when) }))
+        li.append(lbl, Object.assign(document.createElement('span'), { textContent: money(amt), className: 'font-medium tabular-nums' }))
+        return li
+      }))
+    }
+
+    // Copy the reference (if the clipboard is blocked, select it so it can be copied by hand).
+    $('[data-copy-ref]').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(doneRef)
+        say(cf.copied)
+      } catch {
+        const r = document.createRange()
+        r.selectNodeContents($('[data-done-ref]'))
+        getSelection()?.removeAllRanges()
+        getSelection()?.addRange(r)
+      }
+    })
+
+    // Add to calendar: an .ics file with all-day events (flight days, hotel stay); Google, Apple and Outlook open it.
+    function calendarFile(ref: string) {
+      const { start, end } = days
+      if (!start) return null
+      const ymd = (x: Date) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`
+      const nextDay = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1)
+      const esc = (t: string) => t.replace(/\\/g, '\\\\').replace(/[;,]/g, (m) => `\\${m}`).replace(/\n/g, '\\n')
+      const route = plain('[data-done-route]')
+      const ev: { title: string; from: Date; to: Date; info: string }[] = []
+      if (state.flight) {
+        ev.push({ title: `${cf.cal.out} · ${route}`, from: start, to: nextDay(start), info: plain('[data-f-row]') })
+        if (end) ev.push({ title: `${cf.cal.back} · ${route.split(' → ').reverse().join(' → ')}`, from: end, to: nextDay(end), info: plain('[data-f-row]') })
+      }
+      if (state.hotel) ev.push({ title: `${cf.cal.stay} · ${plain('[data-h-name]')}`, from: start, to: nextDay(end ?? start), info: plain('[data-h-sub]') })
+      if (!ev.length) return null
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rahal//Booking//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
+      ev.forEach((e, i) => lines.push(
+        'BEGIN:VEVENT',
+        `UID:${ref}-${i + 1}@rahal.net`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${ymd(e.from)}`,
+        `DTEND;VALUE=DATE:${ymd(e.to)}`,
+        `SUMMARY:${esc(`${cf.brand} · ${e.title}`)}`,
+        `DESCRIPTION:${esc(`${cf.ref}: ${ref}\n${e.info}`)}`,
+        'TRANSP:TRANSPARENT',
+        'END:VEVENT',
+      ))
+      lines.push('END:VCALENDAR')
+      // Lines over 75 bytes fold onto the next line (RFC 5545); Arabic and Sorani letters take 2 bytes each.
+      const enc = new TextEncoder()
+      const fold = (line: string) => {
+        const out: string[] = []
+        let cur = ''
+        for (const ch of line) {
+          if (enc.encode(cur + ch).length > (out.length ? 74 : 75)) { out.push(cur); cur = '' }
+          cur += ch
+        }
+        out.push(cur)
+        return out.join('\r\n ')
+      }
+      return lines.map(fold).join('\r\n') + '\r\n'
+    }
+    $('[data-add-cal]').addEventListener('click', () => {
+      const txt = calendarFile(doneRef)
+      if (!txt) return
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([txt], { type: 'text/calendar;charset=utf-8' })), download: `rahal-${doneRef}.ics` })
+      document.body.append(a)
+      a.click()
+      a.remove()
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+      say(cf.calendarDone)
+    })
+
+    // Share the trip (never the booking reference): the phone's share sheet, or a copy where there is none.
+    $('[data-share-trip]').addEventListener('click', async () => {
+      const text = `${cf.brand} · ${tripLine()}`
+      const url = new URL(cf.home, location.href).href
+      if (navigator.share) {
+        try { await navigator.share({ title: cf.brand, text, url }); return } catch (e) { if ((e as Error).name === 'AbortError') return }
+      }
+      try { await navigator.clipboard.writeText(`${text}\n${url}`); say(cf.shareCopied) } catch { say(cf.shareFail) }
+    })
+
+    // Print: only the receipt goes to paper or PDF. This also covers Ctrl+P on the confirmation.
+    let printRoot: HTMLElement | null = null
+    window.addEventListener('beforeprint', () => {
+      if (done.hidden || printRoot) return
+      const copy = $('[data-receipt]').cloneNode(true) as HTMLElement
+      copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
+      copy.removeAttribute('aria-labelledby')
+      printRoot = Object.assign(document.createElement('div'), { id: 'rahal-print' })
+      printRoot.dir = document.documentElement.dir
+      printRoot.append(copy)
+      document.body.append(printRoot)
+      document.documentElement.classList.add('is-printing')
+    })
+    window.addEventListener('afterprint', () => {
+      printRoot?.remove()
+      printRoot = null
+      document.documentElement.classList.remove('is-printing')
+    })
+    $('[data-print]').addEventListener('click', () => window.print())
+
     function finish() {
       view('proc')
       window.setTimeout(() => {
         if (gwTick) clearInterval(gwTick)
         gw.hidden = true
         const aq = state.method === 'aqsati'
-        $('[data-done-paid]').textContent = aq ? `${money(roundUp(total() / state.plan))} × ${nf.format(state.plan)}` : money(total())
+        const plan = aq ? instalments(total(), state.plan) : []
+        $('[data-done-paid]').textContent = money(aq ? plan[0] : total())
         const lbl = $('[data-done-paid-lbl]')
         if (aq) lbl.textContent = lbl.dataset.plan ?? lbl.textContent
         // A demo booking reference, and a My bookings link that shows this booking at the top.
         const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
         const ref = 'RH-' + Array.from({ length: 6 }, () => ABC[Math.floor(Math.random() * ABC.length)]).join('')
         $('[data-done-ref]').textContent = ref
+        doneRef = ref
         const shown = $$<HTMLElement>('[data-done-ico]').find((el) => !el.hidden)?.dataset.doneIco ?? 'flight'
-        const plain = (sel: string) => ($(sel).textContent ?? '').replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim()
+        fillReceipt(ref, plan)
+        $('[data-esim-install]').hidden = shown !== 'esim'
+        $('[data-add-cal]').hidden = !days.start
         const bk = $<HTMLAnchorElement>('[data-done-bookings]')
         const u = new URL(bk.href, location.href)
         u.search = new URLSearchParams({ just: shown, n: plain('[data-done-name]'), r: plain('[data-done-route]'), d: plain('[data-done-dates]'), p: String(total()), ref }).toString()
