@@ -113,6 +113,11 @@ const { cities, home, copy } = Astro.props
   .gg-pin:focus-visible .gg-pill { outline: 2px solid var(--color-forest); outline-offset: 1px; }
   .gg-pin.is-back, .gg-home.is-back { opacity: 0; pointer-events: none; }
   .gg-pin.is-off { opacity: 0.3; }
+  /* A name that would cover another city's name fades out (see declutter in globe.ts); hover or focus shows it. */
+  .gg-pin .gg-pill { transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s; }
+  .gg-pin.is-crowded .gg-pill { opacity: 0; }
+  .gg-pin.is-crowded:hover .gg-pill, .gg-pin.is-crowded:focus-visible .gg-pill { opacity: 1; }
+  .gg-pin.is-crowded:hover, .gg-pin.is-crowded:focus-visible { z-index: 3; }
   .gg-home { z-index: 1; }
   .gg-home .gg-mark { left: -1rem; top: -2rem; width: 2rem; height: 2rem; }
   .gg-pill-home { left: 50%; top: 0.35rem; transform: translateX(-50%); background: var(--color-forest); color: var(--color-paper); border-color: var(--color-forest); font-size: 0.9375rem; padding-inline: 0.9rem; }

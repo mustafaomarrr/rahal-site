@@ -309,8 +309,32 @@ function init(root: HTMLElement) {
       homeEl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
       homeEl.classList.toggle('is-back', !texReady || z < 0.04)
     }
+    declutter()
     if (active && !active.front) close()
     else if (active) place()
+  }
+
+  // Close cities (Beirut and Cairo, Baku and Tbilisi) can put their names on top of each other, more so on small
+  // screens. Keep the first name that fits and fade the ones it would cover; the pin stays, and its name comes back
+  // on hover, focus or when it is open. Order: open pin, Baghdad, pins matching the filters, then the rest.
+  const homePill = homeEl?.querySelector<HTMLElement>('.gg-pill') ?? null
+  function declutter() {
+    const taken: DOMRect[] = []
+    if (homePill && homeEl && !homeEl.classList.contains('is-back')) taken.push(homePill.getBoundingClientRect())
+    const rank = (p: (typeof pins)[number]) => (p === active ? 0 : p.el.classList.contains('is-off') ? 2 : 1)
+    const order = [...pins].sort((a, b) => rank(a) - rank(b))
+    for (const p of order) {
+      const pill = p.el.querySelector<HTMLElement>('.gg-pill')
+      if (!pill || !p.front) {
+        p.el.classList.remove('is-crowded')
+        continue
+      }
+      const r = pill.getBoundingClientRect()
+      const hit = taken.some((t) => r.left < t.right - 2 && r.right > t.left + 2 && r.top < t.bottom - 2 && r.bottom > t.top + 2)
+      const keep = !hit || p === active
+      p.el.classList.toggle('is-crowded', !keep)
+      if (keep) taken.push(r)
+    }
   }
 
   // ── Frame loop ───────────────────────────────────────────────────────
