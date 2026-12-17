@@ -17,6 +17,7 @@
  * Motion (rahal-ui tokens): sliding tab underline, search panel fade, banner auto-advance with a progress pill,
  * dim/scale of off-screen banners, image zoom on hover, card press, scroll reveals. All calm with reduced motion.
  */
+import { SITE_NUMBERS } from '../../data/site-numbers'
 import { Image } from 'astro:assets'
 import Base from '../../layouts/Base.astro'
 import Placeholder from '../../components/astro/Placeholder.astro'
@@ -74,8 +75,8 @@ const months = [3, 5, 10]
 
 // ── Sections from the live homepage ──
 const why = (['person', 'chat', 'shield', 'smartphone'] as const).map((icon, i) => ({ icon, label: t.why.points[i] }))
-// Live numbers (rahal.net homepage): 500,000+ hotels, 700+ airlines, 190+ eSIM countries.
-const stats = [500000, 700, 190].map((n, i) => ({ value: `${formatNumber(n, locale)}+`, label: t.numbers.labels[i] }))
+// Live numbers (rahal.net homepage), from src/data/site-numbers.ts.
+const stats = SITE_NUMBERS.map((n, i) => ({ value: `${formatNumber(n, locale)}+`, label: t.numbers.labels[i] }))
 const ed = pick(editorial, locale, 'editorial')
 const latest = postsByDate().slice(0, 3)
 // FAQ: questions and answers exactly as on /help (src/data/faq.json); which six: src/data/home-faq.ts.
@@ -280,7 +281,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </div>
   </section>
 
-  <!-- 11 · Numbers (live: 500,000+ hotels, 700+ airlines, 190+ eSIM countries) -->
+  <!-- 11 · Numbers (live, src/data/site-numbers.ts) -->
   <section class="bg-grey-50 py-14 lg:py-20 cv-auto" aria-labelledby="numbers-title">
     <div class="container-x">
       <h2 id="numbers-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.numbers.title}</h2>

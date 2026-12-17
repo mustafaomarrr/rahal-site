@@ -14,10 +14,8 @@ export const FACTS_PAGE: { on: boolean; checked: string; items: { id: FactId; on
     { id: 'book', on: true, source: 'rahal.net/services' },
     { id: 'pay', on: true, source: 'rahal.net/blog/installments-with-zero-fees, rahal.net/services/payments' },
     { id: 'esim', on: true, source: 'rahal.net/services/esim' },
-    { id: 'numbers', on: true, source: 'rahal.net homepage numbers: 500,000+ hotels, 700+ airlines, 190+ eSIM countries' },
+    { id: 'numbers', on: true, source: 'rahal.net homepage numbers (values in src/data/site-numbers.ts)' },
     { id: 'contact', on: true, source: 'rahal.net footer: phone, email, Baghdad' },
   ],
 }
 
-/** Live homepage numbers (rahal.net): hotels, airlines, eSIM countries. */
-export const FACT_NUMBERS = [500000, 700, 190] as const
