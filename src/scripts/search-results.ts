@@ -124,6 +124,32 @@ export function initSearchResults() {
   const nights = () => (end ? Math.max(1, Math.round((end.getTime() - start.getTime()) / DAY)) : 1)
   let priceScale = 1
 
+  const keys: Record<string, (el: HTMLElement) => number> = {
+    best: (el) => Number(el.dataset.best),
+    cheap: (el) => Number(el.dataset.price),
+    fast: (el) => Number(el.dataset.dur),
+    rec: (el) => Number(el.dataset.rec),
+    rating: (el) => -Number(el.dataset.score),
+    fit: (el) => (el.classList.contains('is-best') ? -1e12 : 0) + Number(el.dataset.fit) * 1e9 + Number(el.dataset.price),
+    data: (el) => -Number(el.dataset.data) * 1e6 + Number(el.dataset.price),
+  }
+  /**
+   * Sort tabs (flights) show the winner of each sort among the cards that are shown now,
+   * so a filter like Direct changes the Cheapest and Fastest prices too.
+   */
+  let visible: HTMLElement[] | null = null
+  const showWinners = () => {
+    const pool = visible ?? items()
+    root.querySelectorAll<HTMLElement>('[data-sort-price]').forEach((el) => {
+      const key = keys[el.dataset.sortPrice ?? ''] as ((el: HTMLElement) => number) | undefined
+      const tab = el.closest<HTMLElement>('[data-sort]')
+      const durOut = tab?.querySelector<HTMLElement>('[data-sort-dur]')
+      const winner = key && pool.length ? pool.reduce((a, b) => (key(b) < key(a) ? b : a)) : undefined
+      el.textContent = winner ? money(Number(winner.dataset.price)) : '—'
+      if (durOut) durOut.textContent = winner?.dataset.durLabel ?? ''
+    })
+  }
+
   /** Move every card's price with the demo price curve for the picked dates. */
   const reprice = () => {
     if (cfg.service === 'esim') return
@@ -141,11 +167,7 @@ export function initSearchResults() {
       el.querySelectorAll<HTMLElement>('[data-money="inst"]').forEach((m) => (m.textContent = `3 × ${nf.format(monthly(total))}`))
       el.querySelectorAll<HTMLElement>('[data-money="total"]').forEach((m) => (m.textContent = money(total)))
     }
-    // Sort tabs show the price of their winner.
-    root.querySelectorAll<HTMLElement>('[data-sort-price]').forEach((el) => {
-      const winner = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.sortPrice}"]`)
-      if (winner) el.textContent = money(Number(winner.dataset.price))
-    })
+    showWinners()
     root.querySelectorAll<HTMLElement>('[data-pin-price]').forEach((el) => {
       const card = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.pinPrice}"]`)
       if (card) el.textContent = new Intl.NumberFormat(cfg.intl, { notation: 'compact', maximumFractionDigits: 0 }).format(Number(card.dataset.price))
@@ -163,15 +185,6 @@ export function initSearchResults() {
   reprice()
 
   /* ── Sort ─────────────────────────────────────────── */
-  const keys: Record<string, (el: HTMLElement) => number> = {
-    best: (el) => Number(el.dataset.best),
-    cheap: (el) => Number(el.dataset.price),
-    fast: (el) => Number(el.dataset.dur),
-    rec: (el) => Number(el.dataset.rec),
-    rating: (el) => -Number(el.dataset.score),
-    fit: (el) => (el.classList.contains('is-best') ? -1e12 : 0) + Number(el.dataset.fit) * 1e9 + Number(el.dataset.price),
-    data: (el) => -Number(el.dataset.data) * 1e6 + Number(el.dataset.price),
-  }
   const withTransition = (fn: () => void) => {
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
     if (!reduce && doc.startViewTransition) doc.startViewTransition(fn)
@@ -221,7 +234,9 @@ export function initSearchResults() {
         })
       return [el, ok] as const
     })
-    const shown = verdicts.filter(([, ok]) => ok).length
+    visible = verdicts.filter(([, ok]) => ok).map(([el]) => el)
+    const shown = visible.length
+    showWinners()
     withTransition(() => verdicts.forEach(([el, ok]) => (el.hidden = !ok)))
     root.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => (p.hidden = !verdicts.find(([el]) => el.dataset.i === p.dataset.pin)?.[1]))
     set('[data-count]', nf.format(shown))
