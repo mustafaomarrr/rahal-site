@@ -23,7 +23,6 @@ import { guidesSorted, plain, visaKind } from '../../../lib/editorial'
 import { BAGHDAD, REGIONS, REGION_VIEW, guideRegion, kmFromBaghdad, landDots } from '../../../lib/guide-geo'
 import { CURATED, EXTRAS, LOCAL, SEASONS, STYLES, bestLabel, easeOf, seasonsOf, type Ease, type Style } from '../../../data/guide-local'
 import { absUrl, inLang } from '../../../lib/seo'
-import { whatsappLink } from '../../../lib/site'
 import { editorial } from '../../../i18n/pages/editorial'
 import { guideV6 } from '../../../i18n/pages/guide-v6'
 import { homeLayout } from '../../../i18n/pages/home-layout'
@@ -76,7 +75,6 @@ const guides = guidesSorted()
 
 const regions = REGIONS.filter((r) => guides.some((x) => x.region === r))
 const eases: Ease[] = ['free', 'easy', 'needed']
-const featured = new Set(guides.slice(0, 9).map((x) => x.slug))
 const dots = JSON.stringify(landDots())
 const tripsData = JSON.stringify(Object.fromEntries(guides.map((x) => [x.slug, { name: x.name, href: x.href, line: `${x.city} · ${x.kmLabel}` }]))).replace(/</g, '\\u003c')
 
@@ -85,7 +83,6 @@ const curated = CURATED.flatMap((c) => {
   const x = guides.find((y) => y.slug === c.slug)
   return x ? [{ ...x, plan: c.plan && LOCAL[c.slug] ? c.plan : undefined }] : []
 }) as (GuideRow & { plan?: number })[]
-const wa = whatsappLink()
 
 const jsonLd = [
   {
@@ -111,11 +108,10 @@ const jsonLd = [
     <div class="container-x grid gap-6 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:pt-4">
       <div class="min-w-0 text-center lg:text-start">
         <div class="flex justify-center lg:justify-start"><Breadcrumbs locale={locale} items={[{ label: u.nav.guide }]} /></div>
-        <h1 id="guide-title" class="mt-2 text-[2.75rem] font-bold leading-[1.15] lg:text-[4.25rem]">{g.hero.title}</h1>
-        <p class="mt-2 text-h3 font-medium text-soft lg:text-h2">{g.hero.line}</p>
-        <p class="mx-auto mt-4 hidden max-w-[48ch] text-lead text-soft lg:mx-0 lg:block">{v.hero.desc}</p>
+        <h1 id="guide-title" class="mt-3 text-[2.5rem] font-bold leading-[1.15] lg:text-[3.75rem]">{g.hero.title}</h1>
+        <p class="mt-3 text-lead text-soft">{g.hero.line}</p>
 
-        <form class="search mt-6 hidden lg:flex" data-f-search role="search">
+        <form class="search mt-8 hidden lg:flex" data-f-search role="search">
           <label for="guide-q" class="sr-only">{v.hero.search}</label>
           <Icon name="search" className="pointer-events-none size-6 shrink-0 text-forest/70" />
           <input id="guide-q" type="search" data-f-q placeholder={v.hero.search} autocomplete="off" class="min-w-0 flex-1 bg-transparent text-lead outline-none" />
@@ -131,7 +127,7 @@ const jsonLd = [
             <span class="home-pin" data-globe-home aria-hidden="true"><span class="home-dot"></span><span class="home-label">{g.globe.home}</span></span>
             {
               guides.map((x) => (
-                <button type="button" class:list={['pin', featured.has(x.slug) && 'is-featured']} data-slug={x.slug} data-lat={x.lat} data-lon={x.lon} data-region={x.region} aria-pressed="false" aria-label={`${x.name}, ${x.city}`}>
+                <button type="button" class="pin" data-slug={x.slug} data-lat={x.lat} data-lon={x.lon} data-region={x.region} aria-pressed="false" aria-label={`${x.name}, ${x.city}`}>
                   <svg viewBox="0 0 24 24" class="pin-mark" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" /><circle cx="12" cy="9" r="2.6" /></svg>
                   <span class="pin-label" aria-hidden="true">{x.city}</span>
                 </button>
@@ -140,8 +136,6 @@ const jsonLd = [
           </div>
 
           <div class="absolute bottom-3 start-0 z-[2] flex flex-col gap-2 lg:bottom-6">
-            <button type="button" class="ctrl" data-globe-zoom="in" aria-label={g.globe.zoomIn}><Icon name="plus" className="size-5" /></button>
-            <button type="button" class="ctrl" data-globe-zoom="out" aria-label={g.globe.zoomOut}><Icon name="minus" className="size-5" /></button>
             <button type="button" class="ctrl" data-globe-reset aria-label={g.globe.reset}><Icon name="place" className="size-5" /></button>
           </div>
 
@@ -156,7 +150,6 @@ const jsonLd = [
             </div>
           </div>
         </div>
-        <p class="mt-2 text-center text-small text-soft">{g.globe.hint}</p>
 
         {
           guides.map((x) => (
@@ -191,44 +184,11 @@ const jsonLd = [
       </form>
     </div>
 
-    <!-- Filters -->
-    <div class="tools container-x mt-5 lg:mt-8">
-      <div class="chips -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-3 lg:px-0">
-        <button type="button" class="fsel fopen lg:hidden" data-f-open aria-haspopup="dialog"><Icon name="tune" className="size-5" />{v.filters.open}</button>
-        <label class="fsel">
-          <Icon name="place" className="size-5 shrink-0" />
-          <span class="sr-only">{v.filters.region}</span>
-          <select data-f="region">
-            <option value="all">{v.filters.region}: {v.filters.any}</option>
-            {regions.map((r) => <option value={r} data-lon={REGION_VIEW[r].lon} data-lat={REGION_VIEW[r].lat}>{g.regions[r]}</option>)}
-          </select>
-        </label>
-        <label class="fsel">
-          <Icon name="bag" className="size-5 shrink-0" />
-          <span class="sr-only">{v.filters.style}</span>
-          <select data-f="style">
-            <option value="all">{v.filters.style}: {v.filters.any}</option>
-            {STYLES.map((s) => <option value={s}>{v.styles[s]}</option>)}
-          </select>
-        </label>
-        <label class="fsel">
-          <Icon name="calendar" className="size-5 shrink-0" />
-          <span class="sr-only">{v.filters.season}</span>
-          <select data-f="season">
-            <option value="all">{v.filters.season}: {v.filters.any}</option>
-            {SEASONS.map((s) => <option value={s}>{v.seasons[s]}</option>)}
-          </select>
-        </label>
-        <label class="fsel">
-          <Icon name="shield" className="size-5 shrink-0" />
-          <span class="sr-only">{v.filters.visaFull}</span>
-          <select data-f="ease">
-            <option value="all">{v.filters.visaFull}</option>
-            {eases.map((e) => <option value={e}>{v.ease[e]}</option>)}
-          </select>
-        </label>
-      </div>
-      <div class="chips -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label={v.filters.style}>
+    <!-- Filters: one row. More choices (region, season, visa) sit in the filter sheet. -->
+    <div class="tools container-x mt-6 lg:mt-10">
+      <div class="chips -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label={v.filters.style}>
+        <button type="button" class="fchip fopen" data-f-open aria-haspopup="dialog"><Icon name="tune" className="size-5" />{v.filters.open}<span class="fbadge tabular-nums" data-f-active hidden></span></button>
+        <span class="mx-1 hidden w-px self-stretch bg-grey-200 lg:block" aria-hidden="true"></span>
         <button type="button" class="fchip" data-f-chip="style" data-value="all" aria-pressed="true">{v.filters.any}</button>
         {
           STYLES.map((s) => (
@@ -243,32 +203,28 @@ const jsonLd = [
   </section>
 
   <!-- 02 · Destinations, as photo cards -->
-  <section id="browse" class="scroll-mt-20 pb-12 pt-10 lg:pb-16 lg:pt-14" data-browse aria-labelledby="browse-title">
+  <section id="browse" class="scroll-mt-20 pb-14 pt-12 lg:pb-20 lg:pt-16" data-browse aria-labelledby="browse-title">
     <div class="container-x">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="browse-title" class="text-h1 font-bold lg:text-display">{v.picks.title}</h2>
+          <h2 id="browse-title" class="text-h2 font-bold lg:text-h1">{v.picks.title}</h2>
           <p class="mt-1 text-soft">{v.picks.line}</p>
         </div>
         <p class="tools text-soft" aria-live="polite"><b class="tabular-nums" data-f-count>{num(guides.length)}</b> {v.picks.shown}</p>
       </div>
 
-      <ul class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+      <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
         {
           guides.map((x, i) => (
-            <li class="relative min-w-0" data-item data-slug={x.slug} data-name={x.names} data-region={x.region} data-styles={x.styles.join(' ')} data-seasons={x.seasons.join(' ')} data-ease={x.ease}>
-              <a href={x.href} class="dcard card-link group flex h-full flex-col overflow-hidden rounded-card border border-grey-200 bg-paper">
-                <span class="block overflow-hidden">
+            <li class="relative min-w-0" data-item data-more={i >= 12 ? '' : undefined} data-slug={x.slug} data-name={x.names} data-region={x.region} data-styles={x.styles.join(' ')} data-seasons={x.seasons.join(' ')} data-ease={x.ease}>
+              <a href={x.href} class="dcard card-link group flex h-full flex-col bg-paper">
+                <span class="block overflow-hidden rounded-card">
                   <WebPhoto id={x.photo} alt={`${v.photoOf} ${x.city}، ${x.name}`} eager={i < 4} sizes="(min-width: 64rem) 22rem, (min-width: 48rem) 33vw, 50vw" class="lift aspect-[4/3] w-full" />
                 </span>
-                <span class="flex flex-1 flex-col p-3 lg:p-4">
-                  <span class="block text-h3 font-bold leading-snug lg:text-h2">{x.name}</span>
-                  <span class="block text-small font-medium text-soft lg:text-body">{x.city}</span>
-                  <span class="mt-3 grid gap-1.5 border-t border-grey-200 pt-3 text-micro lg:text-small">
-                    <span class="meta"><Icon name="calendar" className="size-4 shrink-0" /><span><span class="text-soft">{v.card.best}: </span>{x.best}</span></span>
-                    <span class="meta"><Icon name="check" className="size-4 shrink-0" /><span><span class="text-soft">{v.card.visa}: </span>{x.visaLine}</span></span>
-                    <span class="meta"><Icon name="plane" className="size-4 shrink-0" /><span><span class="text-soft">{v.card.distance}: </span><span class="tabular-nums">{x.kmLabel}</span></span></span>
-                  </span>
+                <span class="flex flex-1 flex-col px-1 pb-1 pt-3">
+                  <span class="block text-h3 font-bold leading-snug">{x.name}</span>
+                  <span class="block text-small text-soft">{x.city}</span>
+                  <span class:list={['vtag mt-2', `vtag-${x.ease}`]}><span class="sr-only">{v.card.visa}: </span>{v.ease[x.ease]}</span>
                 </span>
               </a>
               <button type="button" class="save js-only" data-save-trip={x.slug} aria-pressed="false" aria-label={`${g.save}: ${x.name}`}>
@@ -280,6 +236,9 @@ const jsonLd = [
         }
       </ul>
       <p class="mt-8 rounded-card bg-grey-50 p-6 text-center text-soft" data-f-empty hidden>{v.picks.empty}</p>
+      <div class="tools mt-10 flex justify-center">
+        <button type="button" class="btn btn-grey" data-f-more hidden>{v.picks.all} (<span class="tabular-nums">{num(guides.length)}</span>)</button>
+      </div>
     </div>
   </section>
 
@@ -316,31 +275,6 @@ const jsonLd = [
     </div>
   </section>
 
-  <!-- 05 · The support team (live names and lines) -->
-  <section class="container-x pb-14 lg:pb-20" aria-labelledby="team-title">
-    <div data-reveal>
-      <h2 id="team-title" class="text-h2 font-bold lg:text-h1">{v.team.title}</h2>
-      <p class="mt-1 text-soft">{v.team.line}</p>
-    </div>
-    <ul class="mt-6 grid gap-3 md:grid-cols-2 lg:gap-4" data-reveal="stagger">
-      {
-        hl.team.members.map((m) => (
-          <li class="flex items-center gap-4 rounded-card border border-grey-200 bg-paper p-4 lg:p-5">
-            <Placeholder class="size-20 shrink-0 rounded-full" label={hl.team.avatar} />
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-h3 font-bold">{m.name}</h3>
-                <span class="inline-flex items-center gap-1.5 rounded-pill bg-mint px-2.5 py-0.5 text-micro font-bold"><span class="size-2 rounded-full bg-forest" />{v.team.badge}</span>
-              </div>
-              <p class="mt-0.5 text-small text-soft">{m.line}</p>
-              <a href={wa} class="btn btn-forest btn-sm mt-3" target="_blank" rel="noopener"><Icon name="chat" className="size-4" />{m.cta}</a>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
   <!-- Phones: a sticky bar with saved trips, the guide and booking -->
   <div class="h-20 lg:hidden" aria-hidden="true"></div>
   <nav class="bookbar on-light lg:hidden" aria-label={v.bar.book}>
@@ -348,7 +282,6 @@ const jsonLd = [
       <span class="relative"><Icon name="heartOutline" className="size-6" /><span class="barcount tabular-nums" data-trips-count>0</span></span>
       <span>{v.bar.saved}</span>
     </button>
-    <a href="#guide-title" class="barbtn"><Icon name="globe" className="size-6" /><span>{v.bar.guide}</span></a>
     <a href={L('/services/flights')} class="btn btn-forest flex-1"><Icon name="plane" className="size-5" />{v.bar.book}</a>
   </nav>
 
@@ -365,7 +298,7 @@ const jsonLd = [
           <label for="s-region" class="flex items-center gap-2 font-bold"><Icon name="place" className="size-5" />{v.filters.region}</label>
           <select id="s-region" data-s-region class="mt-3 min-h-12 w-full rounded-chip border border-grey-300 bg-paper px-4">
             <option value="all">{g.regions.all}</option>
-            {regions.map((r) => <option value={r}>{g.regions[r]}</option>)}
+            {regions.map((r) => <option value={r} data-lon={REGION_VIEW[r].lon} data-lat={REGION_VIEW[r].lat}>{g.regions[r]}</option>)}
           </select>
         </div>
         <fieldset>
@@ -488,17 +421,20 @@ const jsonLd = [
   .fsel:hover, .fsel:focus-within { border-color: var(--color-forest); background: var(--color-paper); }
   .fsel select { min-width: 0; flex: 1; appearance: none; background: transparent; padding-inline-end: 1.5rem; outline: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23003E2B'%3E%3Cpath d='M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.25rem; background-position: right center; }
   :global([dir='rtl']) .fsel select { background-position: left center; }
-  .fopen { cursor: pointer; background: var(--color-forest); color: var(--color-paper); border-color: var(--color-forest); }
-  .fopen:hover { background: var(--color-forest-700); }
+  .fopen { background: var(--color-forest); color: var(--color-paper); border-color: var(--color-forest); }
+  .fopen:hover { background: var(--color-forest-700); border-color: var(--color-forest-700); }
   .fchip { display: inline-flex; min-height: 3rem; flex-shrink: 0; align-items: center; gap: 0.5rem; padding-inline: 1.25rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-grey-200); background: var(--color-paper); font-weight: 500; font-size: var(--text-small); white-space: nowrap; transition: background-color 0.2s, border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   .fchip:hover { border-color: var(--color-forest); }
   .fchip:active { transform: scale(0.96); }
   .fchip[aria-pressed='true'] { background: var(--color-mint); border-color: var(--color-forest); font-weight: 700; }
 
   /* Destination cards. */
-  .dcard { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .dcard:hover { border-color: var(--color-forest); }
-  .meta { display: flex; align-items: flex-start; gap: 0.4rem; line-height: 1.5; }
+  .dcard { transition: transform 0.12s var(--ease-out-rahal); }
+  .dcard:active { transform: scale(0.98); }
+  .vtag { align-self: flex-start; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.75rem; font-weight: 700; background: var(--color-grey-100); }
+  .vtag-free { background: var(--color-mint); }
+  .fbadge { display: inline-grid; min-width: 1.35rem; height: 1.35rem; place-items: center; border-radius: 999px; background: var(--color-volt); color: var(--color-forest); font-size: 0.75rem; }
+  :global(html.js [data-more].is-folded) { display: none; }
   .save { position: absolute; top: 0.6rem; inset-inline-end: 0.6rem; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); transition: transform 0.12s var(--ease-out-rahal), background-color 0.2s; }
   .save:active { transform: scale(0.9); }
 
@@ -543,7 +479,10 @@ const jsonLd = [
     @keyframes fade { from { opacity: 0; } }
     :global([dir='rtl']) .trips { --sheet-from: -100%; }
   }
-  @media (min-width: 64rem) { .bookbar, .fopen { display: none; } }
+  @media (min-width: 64rem) {
+    .bookbar { display: none; }
+    .fsheet { margin: auto; width: 32rem; border-radius: var(--radius-sheet); }
+  }
 </style>
 
 <script>

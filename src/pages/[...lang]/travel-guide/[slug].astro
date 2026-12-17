@@ -10,14 +10,13 @@
  */
 import Base from '../../../layouts/Base.astro'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
-import RowHead from '../../../components/astro/RowHead.astro'
 import WebPhoto from '../../../components/astro/WebPhoto.astro'
 import { Icon } from '../../../components/ui/Icon'
 import Blocks from './_Blocks.astro'
 import { LOCALES, formatNumber, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { guideVisa, guidesSorted, plain, visaKind, type BodyItem, type BodySection, type Guide } from '../../../lib/editorial'
 import { distanceKm, kmFromBaghdad, readingMinutes } from '../../../lib/guide-geo'
-import { EXTRAS, LOCAL, bestLabel, currencyName, easeOf, languageName } from '../../../data/guide-local'
+import { EXTRAS, LOCAL, bestLabel, currencyName } from '../../../data/guide-local'
 import { editorial } from '../../../i18n/pages/editorial'
 import { guideV6 } from '../../../i18n/pages/guide-v6'
 import { articleLd, bodyLocales, inLang } from '../../../lib/seo'
@@ -45,7 +44,6 @@ const country = tr(guide.country, locale)
 const title = body.title || country
 const lead = plain(tr(guide.tagline, locale))
 const kind = visaKind(guide)
-const ease = easeOf(kind)
 const allSections = body.sections as unknown as BodySection[]
 const intro = body.intro as unknown as BodyItem[]
 const minutes = readingMinutes(intro, allSections)
@@ -70,37 +68,26 @@ const facts = [
   lc?.flight
     ? { icon: 'plane', label: v.facts.flight, value: `${T(lc.flight)} · ${v.facts.direct}` }
     : { icon: 'takeoff', label: v.facts.distance, value: `${num(km)} ${g.kmUnit}` },
-  x && { icon: 'translate', label: v.facts.language, value: languageName(x.lang, locale) },
-  x && { icon: 'plug', label: v.facts.plug, value: x.plug },
 ].filter(Boolean) as { icon: string; label: string; value: string; href?: string }[]
 
 const tabs = [
   { id: 'overview', label: v.tabs.overview },
   ...(lc
     ? [
+        { id: 'local', label: v.tabs.local },
         { id: 'areas', label: v.tabs.areas },
         { id: 'food', label: v.tabs.food },
         { id: 'plan', label: v.tabs.plan },
-        { id: 'local', label: v.tabs.local },
       ]
     : []),
-  ...(faqSec.length ? [{ id: 'ask', label: v.tabs.ask }] : []),
   { id: 'guide', label: v.tabs.guide },
-]
-
-// Stylised neighbourhood map: pin spots on a 100×64 board (not to scale).
-const SPOTS = [
-  { x: 28, y: 44 },
-  { x: 40, y: 22 },
-  { x: 74, y: 40 },
-  { x: 58, y: 54 },
 ]
 
 const more = guidesSorted()
   .filter((y) => y.slug !== guide.slug)
   .map((y) => ({ y, d: distanceKm(guide, y) }))
   .sort((a, b) => a.d - b.d)
-  .slice(0, 8)
+  .slice(0, 4)
   .map((o) => o.y)
 
 const path = `/travel-guide/${guide.slug}`
@@ -141,15 +128,15 @@ const shareText = `${g.hero.title}: ${place}`
         <h1 id="dest-title" class="mt-3 text-[2.5rem] font-bold leading-tight lg:text-[3.5rem]">{place}</h1>
         {lc && <p class="mt-1 flex items-center gap-1.5 font-medium text-soft"><Icon name="place" className="size-5" />{country}</p>}
         <p class="mt-3 text-soft">{lead}</p>
-        <div class="mt-5 flex flex-wrap gap-2">
+        <div class="mt-5 flex items-center gap-2">
           <button type="button" class="btn btn-forest js-only" data-save-trip={guide.slug} aria-pressed="false">
             <Icon name="heartOutline" className="h-off size-5" />
             <Icon name="heart" className="h-on size-5" />
             <span data-save-label data-on={g.saved} data-off={g.save}>{g.save}</span>
           </button>
-          <button type="button" class="btn btn-grey" data-share data-title={shareText} data-copied={g.copied}>
+          <button type="button" class="iconbtn" data-share data-title={shareText} data-copied={g.copied} aria-label={g.share} title={g.share}>
             <Icon name="external" className="size-5" />
-            <span data-share-label>{g.share}</span>
+            <span data-share-label class="sr-only">{g.share}</span>
           </button>
         </div>
       </div>
@@ -159,7 +146,7 @@ const shareText = `${g.hero.title}: ${place}`
   <!-- Facts strip -->
   <section class="container-x relative z-10 mt-6 lg:-mt-14" aria-labelledby="facts-title">
     <h2 id="facts-title" class="sr-only">{g.facts.title}</h2>
-    <dl class="facts grid grid-cols-2 gap-px overflow-hidden rounded-block bg-forest/10 sm:grid-cols-3 lg:grid-cols-6">
+    <dl class="facts grid grid-cols-2 gap-px overflow-hidden rounded-block bg-forest/10 lg:grid-cols-4">
       {
         facts.map((f) => (
           <div class="fact">
@@ -187,70 +174,78 @@ const shareText = `${g.hero.title}: ${place}`
   <div class="container-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:py-14">
     <div class="min-w-0">
       <!-- Overview -->
-      <section id="overview" class="anchor grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem] md:items-start" aria-labelledby="why-title">
-        <div>
-          <h2 id="why-title" class="text-h2 font-bold lg:text-h1">{v.why} {place}{locale === 'en' ? '?' : '؟'}</h2>
-          <p class="mt-3 text-body leading-relaxed text-soft">{lc ? T(lc.why) : lead}</p>
-          <p class="mt-3 text-small text-soft">{num(km)} {g.km} · {v.ease[ease]}</p>
-        </div>
-        {x && <WebPhoto id={x.photo2} alt={`${v.photoOf} ${place}`} sizes="(min-width: 768px) 16rem, 100vw" class="aspect-[4/3] w-full rounded-card" />}
+      <section id="overview" class="anchor max-w-[42rem]" aria-labelledby="why-title">
+        <h2 id="why-title" class="text-h2 font-bold">{v.why} {place}{locale === 'en' ? '?' : '؟'}</h2>
+        <p class="mt-3 text-lead leading-relaxed text-soft">{lc ? T(lc.why) : lead}</p>
       </section>
 
       {
         lc && (
           <>
-            <!-- Neighbourhoods -->
-            <section id="areas" class="anchor mt-14" aria-labelledby="areas-title">
-              <h2 id="areas-title" class="text-h2 font-bold">{v.areas.title} {city}</h2>
-              <p class="mt-1 text-soft">{v.areas.line}</p>
-              <div class="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-                <figure class="map overflow-hidden rounded-card bg-mint">
-                  <svg viewBox="0 0 100 64" class="block aspect-[100/64] w-full" role="img" aria-label={`${v.areas.map}: ${city}`}>
-                    <path d="M0 0H100V64H0Z" class="land" />
-                    <path d="M58 0C55 14 60 22 54 32S50 48 56 64H66C61 50 64 40 68 30S66 10 70 0Z" class="water" />
-                    <path d="M0 30C14 28 26 32 40 30S52 32 56 31" class="water-line" />
-                    {lc.areas.map((_, i) => {
-                      const s = SPOTS[i % SPOTS.length]
-                      return (
-                        <g class="pin">
-                          <circle cx={s.x} cy={s.y} r="4.2" />
-                          <text x={s.x} y={s.y + 1.5} text-anchor="middle">{num(i + 1)}</text>
-                        </g>
-                      )
-                    })}
-                  </svg>
-                </figure>
-                <ol class="grid gap-3">
-                  {lc.areas.map((a, i) => (
-                    <li class="flex gap-4 rounded-card border border-grey-200 p-3">
-                      {a.photo && <WebPhoto id={a.photo} alt={T(a.name)} sizes="7rem" class="aspect-square w-24 shrink-0 rounded-chip sm:w-28" widths={[240, 480]} />}
-                      <div class="min-w-0 py-1">
-                        <h3 class="flex items-center gap-2 font-bold">
-                          <span class="num tabular-nums">{num(i + 1)}</span>
-                          {T(a.name)}
-                        </h3>
-                        <p class="mt-1 text-small text-soft">{T(a.line)}</p>
-                      </div>
+            <!-- Travel like a local: the heart of the page -->
+            <section id="local" class="anchor sec" aria-labelledby="local-title">
+              <div class="rounded-block bg-mint p-5 lg:p-8">
+                <h2 id="local-title" class="text-h2 font-bold">{v.local.title}</h2>
+                <div class="mt-4 flex items-center gap-3">
+                  <span class="grid size-11 shrink-0 place-items-center rounded-full bg-forest text-mint" aria-hidden="true"><Icon name="place" className="size-5" /></span>
+                  <p class="text-small"><span class="font-bold">{T(lc.host.name)}</span> <span class="text-soft">· {v.local.host}</span></p>
+                </div>
+
+                <h3 class="mt-8 font-bold">{v.local.swaps}</h3>
+                <ul class="swaps mt-3 overflow-hidden rounded-card bg-paper">
+                  {lc.swaps.slice(0, 3).map((s) => (
+                    <li class="swap">
+                      <p class="text-small text-soft line-through decoration-forest/30"><span class="sr-only">{v.local.tourist}: </span>{T(s.tourist)}</p>
+                      <p class="flex items-start gap-1.5 font-medium"><Icon name="check" className="mt-1 size-4 shrink-0" /><span><span class="sr-only">{v.local.locals}: </span>{T(s.local)}</span></p>
+                    </li>
+                  ))}
+                </ul>
+
+                <h3 class="mt-8 font-bold">{v.local.day}</h3>
+                <ol class="day mt-3 grid gap-px overflow-hidden rounded-card sm:grid-cols-2 lg:grid-cols-4">
+                  {lc.day.map((d) => (
+                    <li class="bg-paper p-4">
+                      <p class="text-micro font-bold text-soft">{T(d.when)}</p>
+                      <p class="mt-1 text-small">{T(d.what)}</p>
                     </li>
                   ))}
                 </ol>
+
+                {rulesSec.length > 0 && (
+                  <details class="more rules mt-4 rounded-card bg-paper">
+                    <summary class="summ">{v.local.rules}<Icon name="chevronDown" className="chev size-5" /></summary>
+                    <div class="px-4 pb-4 lg:px-6">
+                      <Blocks sections={rulesSec.map((s) => ({ ...s, title: null }))} prefix="r" dir={dir} lang={fallback ? 'ar' : undefined} />
+                    </div>
+                  </details>
+                )}
               </div>
             </section>
 
+            <!-- Neighbourhoods -->
+            <section id="areas" class="anchor sec" aria-labelledby="areas-title">
+              <h2 id="areas-title" class="text-h2 font-bold">{v.areas.title} {city}</h2>
+              <ul class="mt-5 grid gap-4 sm:grid-cols-3">
+                {lc.areas.map((a) => (
+                  <li>
+                    {a.photo && <WebPhoto id={a.photo} alt={T(a.name)} sizes="(min-width: 640px) 15rem, 100vw" class="aspect-[4/3] w-full rounded-card" widths={[400, 720]} />}
+                    <h3 class="mt-3 font-bold">{T(a.name)}</h3>
+                    <p class="mt-0.5 text-small text-soft">{T(a.line)}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
             <!-- Food -->
-            <section id="food" class="anchor mt-14" aria-labelledby="food-title">
+            <section id="food" class="anchor sec" aria-labelledby="food-title">
               <h2 id="food-title" class="text-h2 font-bold">{v.food.title} {city}</h2>
-              <p class="mt-1 text-soft">{v.food.line}</p>
-              <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+              <ul class="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
                 {lc.food.map((f) => (
-                  <li class="overflow-hidden rounded-card border border-grey-200">
-                    {f.photo && <WebPhoto id={f.photo} alt={T(f.name)} sizes="(min-width: 640px) 22rem, 100vw" class="aspect-[16/9] w-full" />}
-                    <div class="p-4">
-                      <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="font-bold">{T(f.name)}</h3>
-                        {f.tag && <span class="chip-tag">{T(f.tag)}</span>}
-                      </div>
-                      <p class="mt-1 text-small text-soft">{T(f.line)}</p>
+                  <li class="flex items-center gap-4">
+                    {f.photo && <WebPhoto id={f.photo} alt={T(f.name)} sizes="5.5rem" class="aspect-square w-20 shrink-0 rounded-chip sm:w-22" widths={[200, 400]} />}
+                    <div class="min-w-0">
+                      <h3 class="font-bold">{T(f.name)}</h3>
+                      <p class="mt-0.5 text-small text-soft">{T(f.line)}</p>
                     </div>
                   </li>
                 ))}
@@ -258,72 +253,21 @@ const shareText = `${g.hero.title}: ${place}`
             </section>
 
             <!-- Plan -->
-            <section id="plan" class="anchor mt-14" aria-labelledby="plan-title">
+            <section id="plan" class="anchor sec" aria-labelledby="plan-title">
               <h2 id="plan-title" class="text-h2 font-bold">
                 {`${num(lc.plan.length)} ${v.plan.title} ${city}`}
               </h2>
-              <p class="mt-1 text-soft">{v.plan.line}</p>
-              <ol class="timeline mt-6">
+              <ol class="timeline mt-5">
                 {lc.plan.map((d, i) => (
                   <li class="step">
                     <span class="dot tabular-nums" aria-hidden="true">{num(i + 1)}</span>
-                    <div class="pb-6">
-                      <p class="text-small font-bold text-soft">{v.plan.days[i] ?? num(i + 1)}</p>
-                      <p class="mt-1">{T(d)}</p>
+                    <div class="pb-5">
+                      <p class="text-micro font-bold text-soft">{v.plan.days[i] ?? num(i + 1)}</p>
+                      <p class="mt-0.5">{T(d)}</p>
                     </div>
                   </li>
                 ))}
               </ol>
-            </section>
-
-            <!-- Travel like a local -->
-            <section id="local" class="anchor mt-14" aria-labelledby="local-title">
-              <div class="rounded-block bg-mint p-5 lg:p-8">
-                <h2 id="local-title" class="text-h2 font-bold lg:text-h1">{v.local.title}</h2>
-                <p class="mt-1 text-soft">{v.local.line}</p>
-
-                <div class="mt-6 flex items-start gap-4 rounded-card bg-paper p-4">
-                  <span class="grid size-14 shrink-0 place-items-center rounded-full bg-forest text-mint" aria-hidden="true"><Icon name="place" className="size-7" /></span>
-                  <div>
-                    <p class="text-small font-bold text-soft">{v.local.host}</p>
-                    <p class="font-bold">{T(lc.host.name)}</p>
-                    <p class="mt-1 text-small text-soft">{T(lc.host.line)}</p>
-                  </div>
-                </div>
-
-                <h3 class="mt-8 text-h3 font-bold">{v.local.swaps}</h3>
-                <ul class="mt-4 grid gap-3">
-                  {lc.swaps.map((s) => (
-                    <li class="swap grid overflow-hidden rounded-card bg-paper sm:grid-cols-2">
-                      <div class="p-4">
-                        <p class="text-small font-bold text-soft">{v.local.tourist}</p>
-                        <p class="mt-1 text-soft line-through decoration-forest/30">{T(s.tourist)}</p>
-                      </div>
-                      <div class="border-t border-grey-200 p-4 sm:border-s sm:border-t-0">
-                        <p class="flex items-center gap-1.5 text-small font-bold"><Icon name="check" className="size-4" />{v.local.locals}</p>
-                        <p class="mt-1 font-medium">{T(s.local)}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-
-                <h3 class="mt-8 text-h3 font-bold">{v.local.day}</h3>
-                <ol class="mt-4 grid gap-3 sm:grid-cols-2">
-                  {lc.day.map((d) => (
-                    <li class="rounded-card bg-paper p-4">
-                      <p class="text-small font-bold text-soft">{T(d.when)}</p>
-                      <p class="mt-1">{T(d.what)}</p>
-                    </li>
-                  ))}
-                </ol>
-
-                {rulesSec.length > 0 && (
-                  <div class="rules mt-8 rounded-card bg-paper p-4 lg:p-6">
-                    <p class="text-h3 font-bold">{v.local.rules}</p>
-                    <Blocks sections={rulesSec.map((s) => ({ ...s, title: null }))} prefix="r" dir={dir} lang={fallback ? 'ar' : undefined} />
-                  </div>
-                )}
-              </div>
             </section>
           </>
         )
@@ -331,9 +275,8 @@ const shareText = `${g.hero.title}: ${place}`
 
       {
         faqSec.length > 0 && (
-          <section id="ask" class="anchor mt-14" aria-labelledby="ask-title">
+          <section id="ask" class="anchor sec" aria-labelledby="ask-title">
             <h2 id="ask-title" class="text-h2 font-bold">{v.ask.title}</h2>
-            <p class="mt-1 text-soft">{v.ask.line}</p>
             <div class="ask">
               <Blocks sections={faqSec.map((s) => ({ ...s, title: null }))} prefix="q" dir={dir} lang={fallback ? 'ar' : undefined} />
             </div>
@@ -342,21 +285,30 @@ const shareText = `${g.hero.title}: ${place}`
       }
 
       <!-- Full guide -->
-      <section id="guide" class="anchor mt-14 border-t border-grey-200 pt-10" aria-labelledby="guide-title">
-        <h2 id="guide-title" class="text-h2 font-bold">{v.guide.title}</h2>
-        <p class="mt-1 text-small text-soft">{v.guide.line}{body.updated && ` · ${g.updated}: ${body.updated}`}</p>
-        {fallback && <p class="mt-6 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
-        <div class="max-w-[44rem]">
-          <Blocks intro={intro} sections={sections} prefix="g" dir={dir} lang={fallback ? 'ar' : undefined} />
-        </div>
+      <section id="guide" class="anchor sec" aria-labelledby="guide-title">
+        <details class="more guide rounded-block border border-grey-200" open={!lc}>
+          <summary class="summ px-5 py-5 lg:px-7">
+            <span>
+              <span id="guide-title" class="block text-h3 font-bold">{v.guide.title}</span>
+              <span class="mt-0.5 block text-small font-normal text-soft">{num(minutes)} {v.guide.minutes}{body.updated && ` · ${g.updated}: ${body.updated}`}</span>
+            </span>
+            <Icon name="chevronDown" className="chev size-6" />
+          </summary>
+          <div class="px-5 pb-6 lg:px-7">
+            {fallback && <p class="mb-6 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
+            <div class="max-w-[44rem]">
+              <Blocks intro={intro} sections={sections} prefix="g" dir={dir} lang={fallback ? 'ar' : undefined} />
+            </div>
         {
           sources && (
-            <p class="mt-12 border-t border-grey-200 pt-6 text-small text-soft break-words [overflow-wrap:anywhere]" dir={dir}>
+            <p class="mt-10 border-t border-grey-200 pt-6 text-small text-soft break-words [overflow-wrap:anywhere]" dir={dir}>
               <span class="font-bold">{g.sources}: </span>
               {sources.replace(/^(المصادر|Sources|سەرچاوەکان)\s*[:：]\s*/, '')}
             </p>
           )
         }
+          </div>
+        </details>
       </section>
     </div>
 
@@ -364,7 +316,7 @@ const shareText = `${g.hero.title}: ${place}`
     <aside class="min-w-0" aria-labelledby="book-title">
       <div class="flex flex-col gap-4 lg:sticky lg:top-20">
         <div class="rounded-block border border-grey-200 p-5">
-          <h2 id="book-title" class="text-h3 font-bold">{v.book.title} {place} <span class="font-normal text-soft">{v.book.with}</span></h2>
+          <h2 id="book-title" class="text-h3 font-bold">{v.book.title} {place}</h2>
           <ul class="mt-4 grid gap-2">
             <li>
               <a href={L('/services/flights')} class="book-row">
@@ -383,43 +335,27 @@ const shareText = `${g.hero.title}: ${place}`
             <li>
               <a href={L('/services/esim')} class="book-row">
                 <span class="book-ico"><Icon name="sim" className="size-5" /></span>
-                <span class="min-w-0 flex-1"><span class="block font-bold"><bdi>{v.book.esim}</bdi> {country}</span><span class="block text-small text-soft">{v.book.esimLine}</span></span>
+                <span class="min-w-0 flex-1"><span class="block font-bold"><bdi>eSIM</bdi> {v.book.esim.replace('eSIM', '').trim()} {country}</span><span class="block text-small text-soft">{v.book.esimLine}</span></span>
                 <Icon name="chevron" className="size-5 shrink-0" />
               </a>
             </li>
           </ul>
-          <div class="mt-4 rounded-card bg-mint p-4">
-            <p class="font-bold">{v.book.aqsati}</p>
-            <p class="mt-1 text-small">{v.book.aqsatiLine}</p>
-          </div>
           <a href={L('/services/flights')} class="btn btn-primary mt-4 w-full">{v.book.cta}</a>
+          <p class="mt-3 text-center text-small text-soft"><span class="font-bold text-forest">{v.book.aqsati}</span> · {v.book.aqsatiLine}</p>
         </div>
-        {
-          visaSlug && (
-            <a href={L(`/visa/${visaSlug}`)} class="card-link flex min-h-16 items-center justify-between gap-3 rounded-block border border-grey-200 p-5">
-              <span>
-                <span class="block font-bold">{g.visaTitle}</span>
-                <span class="mt-0.5 block text-small text-soft">{g.visaLine}</span>
-              </span>
-              <span class="grid size-10 shrink-0 place-items-center rounded-full bg-grey-100" aria-hidden="true">
-                <Icon name="chevron" className="size-5" />
-              </span>
-            </a>
-          )
-        }
       </div>
     </aside>
   </div>
 
   <!-- Nearby -->
-  <section class="border-t border-grey-200 py-12 lg:py-16" aria-labelledby="more-title" data-row>
-    <RowHead id="more-title" title={v.nearby} prev={t.article.prev} next={t.article.next} />
-    <ul class="row-track mt-5" data-track>
+  <section class="container-x border-t border-grey-200 py-12 lg:py-16" aria-labelledby="more-title">
+    <h2 id="more-title" class="text-h2 font-bold">{v.nearby}</h2>
+    <ul class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
       {
         more.map((y) => {
           const e = EXTRAS[y.slug]
           return (
-            <li class="row-item">
+            <li>
               <a href={L(`/travel-guide/${y.slug}`)} class="card-link block">
                 {e ? <WebPhoto id={e.photo} alt={`${v.photoOf} ${tr(y.country, locale)}`} sizes="18rem" class="aspect-[4/3] w-full rounded-card" widths={[400, 720]} /> : <div class="aspect-[4/3] rounded-card bg-mint" />}
                 <p class="mt-3 font-bold">{tr(y.country, locale)}</p>
@@ -430,9 +366,7 @@ const shareText = `${g.hero.title}: ${place}`
         })
       }
     </ul>
-    <div class="container-x mt-6">
-      <a href={L('/travel-guide')} class="btn btn-grey"><Icon name="globe" className="size-5" />{g.backToMap}</a>
-    </div>
+    <a href={L('/travel-guide')} class="btn btn-grey mt-6"><Icon name="globe" className="size-5" />{g.backToMap}</a>
   </section>
   <div class="h-20 lg:hidden" aria-hidden="true"></div>
 
@@ -457,13 +391,20 @@ const shareText = `${g.hero.title}: ${place}`
   .tab { display: flex; min-height: 3.25rem; align-items: center; border-bottom: 3px solid transparent; padding-inline: 0.9rem; font-weight: 500; white-space: nowrap; color: color-mix(in srgb, var(--color-forest) 70%, transparent); transition: color 0.2s, border-color 0.2s; }
   .tab:hover, .tab.is-on { color: var(--color-forest); border-color: var(--color-forest); }
   .tabs ul::-webkit-scrollbar { display: none; }
-  .map .land { fill: var(--color-mint); }
-  .map .water { fill: var(--color-paper); }
-  .map .water-line { fill: none; stroke: var(--color-paper); stroke-width: 3; stroke-linecap: round; }
-  .map .pin circle { fill: var(--color-forest); }
-  .map .pin text { fill: var(--color-mint); font-size: 4.2px; font-weight: 700; }
-  .num { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; border-radius: 999px; background: var(--color-forest); color: var(--color-mint); font-size: 0.8125rem; }
-  .chip-tag { border-radius: 999px; background: var(--color-mint); padding: 0.15rem 0.65rem; font-size: 0.8125rem; font-weight: 500; }
+  .sec { margin-top: 4rem; }
+  @media (min-width: 64rem) { .sec { margin-top: 5rem; } }
+  .iconbtn { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 999px; background: var(--color-grey-100); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .iconbtn:hover { background: var(--color-grey-200); }
+  .iconbtn:active { transform: scale(0.92); }
+  .swap { display: grid; gap: 0.25rem; padding: 0.9rem 1rem; }
+  .swap + .swap { border-top: 1px solid var(--color-grey-200); }
+  @media (min-width: 40rem) { .swap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: 1.5rem; } }
+  .day { background: var(--color-grey-200); }
+  .summ { display: flex; min-height: 3.5rem; cursor: pointer; list-style: none; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
+  .rules .summ { padding: 0.75rem 1rem; }
+  .summ::-webkit-details-marker { display: none; }
+  .more .chev { flex-shrink: 0; transition: transform 0.2s var(--ease-out-rahal); }
+  .more[open] > .summ .chev { transform: rotate(180deg); }
   .timeline .step { position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; }
   .timeline .step::before { content: ''; position: absolute; inset-inline-start: 1.2rem; top: 2.6rem; bottom: 0.25rem; width: 2px; background: var(--color-grey-200); }
   .timeline .step:last-child::before { display: none; }
@@ -486,7 +427,6 @@ const shareText = `${g.hero.title}: ${place}`
 </style>
 
 <script>
-  import '../../../scripts/rows'
   import '../../../scripts/reveal'
   import '../../../scripts/trips'
 

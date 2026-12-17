@@ -22,6 +22,9 @@ if (root) {
   const sheetChips = [...(sheet?.querySelectorAll<HTMLButtonElement>('[data-s-chip]') ?? [])]
   const sheetRegion = sheet?.querySelector<HTMLSelectElement>('[data-s-region]')
   const sheetCount = sheet?.querySelector<HTMLElement>('[data-s-count]')
+  const more = document.querySelector<HTMLButtonElement>('[data-f-more]')
+  const badge = document.querySelector<HTMLElement>('[data-f-active]')
+  let open = false
   const nf = new Intl.NumberFormat(document.documentElement.lang === 'ar' ? 'ar-IQ-u-nu-latn' : undefined)
   const norm = (s: string) => s.toLocaleLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim()
 
@@ -39,12 +42,20 @@ if (root) {
     )
   }
 
+  // With no filter or search, the first 12 show and the rest wait behind "Show all".
+  const isDefault = (s: State) => !s.q.trim() && s.region === 'all' && s.style === 'all' && s.season === 'all' && s.ease === 'all'
+
   function render(animate = true) {
     let n = 0
+    let folded = 0
+    const fold = !open && isDefault(state)
     const shown: string[] = []
     for (const it of items) {
       const ok = matches(it, state)
       it.hidden = !ok
+      const f = ok && fold && it.hasAttribute('data-more')
+      it.classList.toggle('is-folded', f)
+      if (f) folded++
       if (!ok) continue
       n++
       shown.push(it.dataset.slug ?? '')
@@ -56,6 +67,12 @@ if (root) {
       }
     }
     if (count) count.textContent = nf.format(n)
+    if (more) more.hidden = folded === 0
+    const active = (['region', 'season', 'ease'] as Key[]).filter((k) => state[k] !== 'all').length
+    if (badge) {
+      badge.hidden = active === 0
+      badge.textContent = nf.format(active)
+    }
     if (empty) empty.hidden = n > 0
     for (const s of selects) s.value = state[s.dataset.f as Key]
     for (const c of chips) c.setAttribute('aria-pressed', String(state[c.dataset.fChip as Key] === c.dataset.value))
@@ -63,7 +80,8 @@ if (root) {
   }
 
   function turn(region: string) {
-    const opt = selects.find((s) => s.dataset.f === 'region')?.querySelector<HTMLOptionElement>(`option[value="${region}"]`)
+    const box = selects.find((s) => s.dataset.f === 'region') ?? sheetRegion
+    const opt = box?.querySelector<HTMLOptionElement>(`option[value="${region}"]`)
     document.dispatchEvent(new CustomEvent('guide:turn', { detail: { region, lon: opt?.dataset.lon ? Number(opt.dataset.lon) : undefined, lat: opt?.dataset.lat ? Number(opt.dataset.lat) : undefined } }))
   }
 
@@ -74,6 +92,10 @@ if (root) {
     if (key === 'region' && was !== value) turn(value)
   }
 
+  more?.addEventListener('click', () => {
+    open = true
+    render()
+  })
   for (const s of selects) s.addEventListener('change', () => set(s.dataset.f as Key, s.value))
   for (const c of chips) c.addEventListener('click', () => set(c.dataset.fChip as Key, c.dataset.value ?? 'all'))
   q?.addEventListener('input', () => {
