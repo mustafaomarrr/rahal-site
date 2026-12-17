@@ -121,6 +121,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
 
 <style>
   .auth-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  @media (max-width: 63.99rem) { .auth-grid { max-width: 32rem; } }
   .auth-grid > * { min-width: 0; }
   @media (min-width: 64rem) { .auth-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; } }
   .side { flex-direction: column; gap: 0; padding: 2.5rem; border-radius: var(--radius-block); background: var(--color-mint); --li-accent: var(--color-paper); min-height: 34rem; }

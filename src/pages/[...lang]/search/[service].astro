@@ -110,9 +110,9 @@ const cfg = {
                 <span data-to-name class="sum-place">{names.IST}</span>
               </>
             ) : service === 'hotels' ? (
-              <span data-head class="truncate">{t.hotels.in} {names.IST}</span>
+              <span data-head class="sum-place">{t.hotels.in} {names.IST}</span>
             ) : (
-              <span data-head class="truncate">{t.esim.for} {names.TR}</span>
+              <span data-head class="sum-place">{t.esim.for} {names.TR}</span>
             )}
           </h1>
           <ul class="sum-meta" data-meta>
@@ -471,8 +471,8 @@ const cfg = {
   .sum-title { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.4rem; min-width: 0; font-size: var(--text-body); line-height: 1.4; }
   .sum-place { min-width: 0; overflow-wrap: anywhere; }
   @media (min-width: 64rem) { .sum-title { gap: 0.5rem; font-size: var(--text-h2); line-height: 1.3; } }
-  .sum-meta { margin-top: 0.1rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-small); color: var(--color-ink-60); }
-  .sum-meta .meta { display: inline; }
+  .sum-meta { margin-top: 0.1rem; font-size: var(--text-small); color: var(--color-ink-60); }
+  .sum-meta .meta { display: inline; white-space: nowrap; }
   .sum-meta .meta + .meta::before { content: " · "; }
   .sum-meta :global(.meta-i) { display: none; }
   @media (min-width: 64rem) {
@@ -544,10 +544,11 @@ const cfg = {
   .seg-btn { min-height: 2.75rem; padding-inline: 1.1rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
   .seg-btn:hover { background: var(--color-grey-100); }
   .seg-btn[aria-pressed="true"] { background: var(--color-paper); font-weight: 700; }
+  @media (max-width: 30rem) { .seg { display: flex; width: 100%; } .seg-btn { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; white-space: normal; line-height: 1.2; } }
 
   /* Cards */
   .list { display: grid; gap: 0.75rem; }
-  .plans { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+  .plans { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
   .card-r { background: var(--color-paper); border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); transition: border-color 0.2s; animation: rise 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--n, 0) * 45ms); }
   .card-r:hover { border-color: var(--color-grey-300); }
   .card-r[hidden] { display: none; }
