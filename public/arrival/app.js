@@ -16,12 +16,58 @@ function h(tag, attrs = {}, ...kids) {
   return el
 }
 
+// Small flat line icons (stroke only). Checkmarks, clocks and chevron-down are not mirrored in RTL.
+const SVG = 'http://www.w3.org/2000/svg'
+const ICONS = {
+  check: ['M5 12.5l4.5 4.5L19 7.5'],
+  x: ['M7 7l10 10', 'M17 7L7 17'],
+  clock: ['M12 7v5l3 2', 'circle:12:12:8.5'],
+  chevron: ['M6 9l6 6 6-6'],
+  inbox: ['M4 13l2.5-7h11L20 13', 'M4 13v5h16v-5h-5l-1 2h-4l-1-2H4'],
+  signal: ['M3 12h4l2-6 4 12 2-6h6'],
+  people: ['circle:9:8:3.5', 'M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5', 'M15.5 4.8a3.5 3.5 0 010 6.4', 'M17.5 13.8c2 .7 3.5 2.6 3.5 5.2'],
+  alert: ['M12 8v5', 'M12 16.5v.5', 'circle:12:12:8.5'],
+}
+function icon(name, cls = 'icon') {
+  const s = document.createElementNS(SVG, 'svg')
+  s.setAttribute('viewBox', '0 0 24 24')
+  s.setAttribute('class', cls)
+  s.setAttribute('aria-hidden', 'true')
+  s.setAttribute('focusable', 'false')
+  for (const d of ICONS[name] || []) {
+    let p
+    if (d.startsWith('circle:')) {
+      const [, cx, cy, r] = d.split(':')
+      p = document.createElementNS(SVG, 'circle')
+      p.setAttribute('cx', cx); p.setAttribute('cy', cy); p.setAttribute('r', r)
+    } else {
+      p = document.createElementNS(SVG, 'path')
+      p.setAttribute('d', d)
+    }
+    p.setAttribute('fill', 'none')
+    p.setAttribute('stroke', 'currentColor')
+    p.setAttribute('stroke-width', '2')
+    p.setAttribute('stroke-linecap', 'round')
+    p.setAttribute('stroke-linejoin', 'round')
+    s.append(p)
+  }
+  return s
+}
+
 const fmt = new Intl.DateTimeFormat('ar-IQ', { timeZone: 'Asia/Baghdad', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+const nf = new Intl.NumberFormat('ar-IQ')
 const when = (ms) => fmt.format(ms)
+const num = (n) => nf.format(n)
 const cname = (cc) => (state.data && state.data.countries[cc]) || cc
 const flag = (cc) => (cc && cc.length === 2 ? String.fromCodePoint(...[...cc].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : '')
+const tail = (iccid) => h('bdi', { class: 'ltr num' }, '…' + String(iccid || '').slice(-4))
+// Outcome of a whole run: [label, class, icon]
 const OUT = {
-  sent: ['انرسلت للمرسل', 'sent'], hold: ['بالانتظار', 'hold'], drop: ['ما تنرسل', 'drop'], stop: ['توقفت', 'stop'],
+  sent: ['انرسلت للمرسل', 'sent', 'check'], hold: ['بالانتظار', 'hold', 'clock'], drop: ['ما تنرسل', 'drop', 'x'], stop: ['توقفت', 'stop', 'x'],
+}
+// One check row: short label next to each of the nine checks
+const RTAG = {
+  pass: 'عدّى', sent: 'انسلّمت', hold: 'ينتظر', drop: 'ما تنرسل', stop: 'وقف', earlier: 'قبل',
 }
 const STATUS = {
   recorded: ['انحفظت (تجربة، ما انرسلت)', ''], sent: ['انرسلت', 'sent'], failed: ['فشلت', 'bad'], skipped: ['ما بقائمة التجربة', ''], queued: ['بالطابور', ''],
@@ -36,13 +82,37 @@ async function api(path, body) {
   return res.json()
 }
 
-async function load() {
+function busy(btn, on) {
+  if (!btn) return
+  btn.disabled = on
+  btn.setAttribute('aria-busy', String(on))
+}
+
+function emptyState(iconName, title, hint, action) {
+  return h('div', { class: 'empty' },
+    h('span', { class: 'e-icon' }, icon(iconName)),
+    h('strong', {}, title),
+    hint && h('p', {}, hint),
+    action || null)
+}
+
+async function load(btn) {
+  busy(btn, true)
+  $('#panel').setAttribute('aria-busy', 'true')
   try {
     state.data = await api('state')
     $('#admin').hidden = true
     render()
   } catch (e) {
-    if (e.message !== 'admin') $('#panel').replaceChildren(h('p', { class: 'empty' }, 'ما گدرنا نجيب البيانات. جرّب "حدّث".'))
+    if (e.message !== 'admin') {
+      const retry = h('button', { class: 'btn ghost small', type: 'button', onclick: (ev) => load(ev.currentTarget) }, h('span', { class: 'spin', 'aria-hidden': 'true' }), 'جرّب مرة ثانية')
+      const err = emptyState('alert', 'ما گدرنا نجيب البيانات', 'تأكد من الاتصال وجرّب "حدّث".', retry)
+      err.classList.add('error')
+      $('#panel').replaceChildren(err)
+    }
+  } finally {
+    $('#panel').setAttribute('aria-busy', 'false')
+    busy(btn, false)
   }
 }
 
@@ -53,7 +123,15 @@ function renderMode() {
     m.paused && h('span', { class: 'pill warn' }, 'الإرسال موقوف'),
     h('span', { class: 'pill' }, m.store === 'redis' ? 'الحفظ: قاعدة بيانات' : 'الحفظ: مؤقت'),
   ]
-  $('#mode').replaceChildren(...pills)
+  $('#mode').replaceChildren(...pills.filter(Boolean))
+}
+
+function renderStats() {
+  const c = state.data.counts || {}
+  for (const dd of document.querySelectorAll('#stats [data-stat]')) {
+    const v = c[dd.dataset.stat]
+    dd.textContent = typeof v === 'number' ? num(v) : '–'
+  }
 }
 
 function renderForm() {
@@ -72,26 +150,46 @@ function renderCountries() {
   const list = [...new Set([...t.plan_countries, 'QA', 'IQ'])]
   sel.replaceChildren(...list.map((c) => h('option', { value: c }, `${flag(c)} ${cname(c)}${t.plan_countries.includes(c) ? '' : c === 'IQ' ? ' (رجوع)' : ' (خارج الباقة)'}`)))
   if (list.includes(keep)) sel.value = keep
-  const bits = [
-    `الباقة: ${t.plan}`,
-    t.destination ? `الوجهة: ${cname(t.destination)}` : 'الوجهة مو معروفة',
-    t.hotels.length ? `فندق من رحّال ب${t.hotels[0].city_ar}` : null,
-    t.opt_in ? 'موافق على الرسائل' : 'ما موافق على الرسائل',
-  ].filter(Boolean)
-  $('#f-traveller-info').textContent = bits.join(' · ')
+  const tags = [
+    h('span', { class: 'tag' }, `الباقة: ${t.plan}`),
+    h('span', { class: 'tag' + (t.destination ? '' : ' off') }, t.destination ? `الوجهة: ${flag(t.destination)} ${cname(t.destination)}` : 'الوجهة مو معروفة'),
+    t.hotels.length ? h('span', { class: 'tag' }, `فندق من رحّال ب${t.hotels[0].city_ar}`) : null,
+    h('span', { class: 'tag' + (t.opt_in ? '' : ' off') }, t.opt_in ? 'موافق على الرسائل' : 'ما موافق على الرسائل'),
+  ]
+  $('#f-traveller-info').replaceChildren(...tags.filter(Boolean))
 }
 
 function checksList(checks) {
   return h('ol', { class: 'checks' }, checks.map((c) =>
-    h('li', { class: c.r }, h('span', { class: 'n' }, c.n), h('div', {}, h('b', {}, c.name), c.r !== 'earlier' ? h('small', {}, c.note) : h('small', {}, 'انفحص قبل الانتظار')))))
+    h('li', { class: c.r },
+      h('span', { class: 'n' }, num(c.n)),
+      h('div', { class: 'txt' },
+        h('b', {}, c.name),
+        c.r !== 'earlier' ? h('small', {}, c.note) : h('small', {}, 'انفحص قبل الانتظار')),
+      h('span', { class: 'rtag ' + c.r }, RTAG[c.r] || c.r))))
+}
+
+// What happened to the nine checks: a 9-segment bar, the rows, and which ones were never reached.
+function checksBlock(checks) {
+  const last = checks.length ? checks[checks.length - 1] : null
+  const byN = Object.fromEntries(checks.map((c) => [c.n, c.r]))
+  const reached = last ? last.n : 0
+  const bar = h('div', { class: 'meter-bar', role: 'img', 'aria-label': `وصل للفحص ${num(reached)} من ${num(9)}` },
+    Array.from({ length: 9 }, (_, i) => h('span', { class: byN[i + 1] || '' })))
+  const rest = reached && reached < 9 ? h('p', { class: 'checks-rest' }, reached === 8 ? `ما وصلنا للفحص ${num(9)}.` : `ما وصلنا للفحوصات من ${num(reached + 1)} إلى ${num(9)}.`) : null
+  return h('div', { class: 'meter' },
+    h('div', { class: 'meter-label' }, h('span', {}, 'الفحوصات التسعة'), h('span', {}, `${num(reached)} من ${num(9)}`)),
+    bar,
+    checksList(checks),
+    rest)
 }
 
 function notif(m, compact) {
   const st = STATUS[m.status] || [m.status, '']
   return h('article', { class: 'notif' },
     h('div', { class: 'app', 'aria-hidden': 'true' }, 'ر'),
-    h('div', {},
-      h('div', { class: 'meta' }, h('span', {}, 'رحّال · SuperQi'), h('span', {}, when(m.at))),
+    h('div', { class: 'body' },
+      h('div', { class: 'meta' }, h('span', {}, 'رحّال · ', h('bdi', {}, 'SuperQi')), h('span', { class: 'num' }, when(m.at))),
       h('strong', {}, m.title),
       h('p', {}, m.body),
       !compact && h('div', { class: 'foot' },
@@ -101,79 +199,100 @@ function notif(m, compact) {
         h('span', { class: 'chip' }, m.page === 'hotels' ? 'تفتح: الفنادق' : 'تفتح: الترحيب'))))
 }
 
+function verdictBox(label, cls, iconName, note) {
+  return h('div', { class: 'verdict ' + cls },
+    h('span', { class: 'v-icon' }, icon(iconName)),
+    h('div', {}, h('strong', {}, label), note ? h('p', {}, note) : null))
+}
+
 function verdict(o) {
   if (!o) return null
-  const x = OUT[o.r] || [o.r, '']
-  return h('div', { class: 'verdict' }, h('span', { class: 'chip ' + x[1] }, x[0]), h('span', {}, o.note))
+  const x = OUT[o.r] || [o.r, '', 'alert']
+  return verdictBox(x[0], x[1], x[2], o.note)
 }
 
 function renderResult(r) {
   const box = $('#result')
   box.hidden = false
+  const head = h('p', { class: 'result-h' }, 'نتيجة الإشارة')
+  if (r.error) {
+    box.replaceChildren(head, verdictBox('ما وصل الطلب', 'bad', 'alert', 'صار خطأ بالاتصال. جرّب مرة ثانية.'))
+    return
+  }
   if (!r.trace) {
-    box.replaceChildren(h('div', { class: 'verdict' }, h('span', { class: 'chip bad' }, `رفض ${r.status}`), h('span', {}, r.reason === 'bad_signature' ? 'التوقيع غلط: نرفض الطلب قبل ما يوصل للفحوصات.' : 'الإشارة انرفضت قبل الفحوصات.')))
+    box.replaceChildren(head, verdictBox(`رفض ${num(r.status)}`, 'bad', 'x', r.reason === 'bad_signature' ? 'التوقيع غلط: نرفض الطلب قبل ما يوصل للفحوصات.' : 'الإشارة انرفضت قبل الفحوصات.'))
     return
   }
   const t = r.trace
-  box.replaceChildren(
+  box.replaceChildren(...[
+    head,
     verdict(t.outcome),
     t.message && notif(t.message),
-    checksList(t.checks),
+    checksBlock(t.checks),
     h('div', { class: 'row' },
       h('button', { class: 'btn ghost small', type: 'button', onclick: () => send({ repeatOf: r.webhookId }) }, 'أعد نفس الإشارة (كأن المزوّد عاد المحاولة)'),
-      t.outcome && t.outcome.r === 'hold' && h('button', { class: 'btn ghost small', type: 'button', onclick: skipAhead }, 'قدّم الوقت وخلّص الانتظار')))
+      t.outcome && t.outcome.r === 'hold' && h('button', { class: 'btn ghost small', type: 'button', onclick: (e) => skipAhead(e.currentTarget) }, h('span', { class: 'spin', 'aria-hidden': 'true' }), 'قدّم الوقت وخلّص الانتظار')),
+  ].filter(Boolean))
 }
 
 const PANELS = {
   messages() {
     const ms = state.data.messages
-    if (!ms.length) return [h('p', { class: 'empty' }, 'ما في رسائل بعد. جرّب إشارة من فوق.')]
+    if (!ms.length) return [emptyState('inbox', 'ما في رسائل بعد', 'أرسل إشارة تجريبية وراح تطلع الرسالة هنا.')]
     return ms.map((m) => notif(m))
   },
   log() {
     const l = state.data.log
-    if (!l.length) return [h('p', { class: 'empty' }, 'ما وصلت إشارات بعد.')]
+    if (!l.length) return [emptyState('signal', 'ما وصلت إشارات بعد', 'كل إشارة توصل من المزوّد تنحفظ هنا ويا فحوصاتها.')]
     return l.map((e) => {
       const o = e.outcome || {}
       const x = OUT[o.r] || ['', '']
-      const title = e.kind === 'adapter' ? `إشارة انرفضت (${e.status})` :
-        e.kind === 'release' ? `خلص الانتظار · ${flag(e.evt.country)} ${cname(e.evt.country)}` :
-        `${flag(e.evt.country)} ${cname(e.evt.country)} · ${e.evt.iccid.slice(-4)}`
-      return h('div', { class: 'item' },
-        h('header', {}, h('span', { class: 't' }, title), h('span', { class: 'chip ' + (e.kind === 'adapter' ? 'bad' : x[1]) }, e.kind === 'adapter' ? 'مرفوضة' : x[0])),
-        h('span', { class: 'when' }, when(e.at)),
+      const title = e.kind === 'adapter' ? [`إشارة انرفضت (${num(e.status)})`] :
+        e.kind === 'release' ? [`خلص الانتظار · ${flag(e.evt.country)} ${cname(e.evt.country)}`] :
+        [`${flag(e.evt.country)} ${cname(e.evt.country)} · `, tail(e.evt.iccid)]
+      return h('article', { class: 'item' },
+        h('header', {}, h('span', { class: 't' }, ...title), x[0] || e.kind === 'adapter' ? h('span', { class: 'chip ' + (e.kind === 'adapter' ? 'bad' : x[1]) }, e.kind === 'adapter' ? 'مرفوضة' : x[0]) : null),
+        h('span', { class: 'when' }, icon('clock', 'icon sm'), when(e.at)),
         h('p', { class: 'muted' }, o.note || ''),
-        e.checks && e.checks.length ? h('details', {}, h('summary', {}, 'الفحوصات التسعة'), checksList(e.checks)) : null,
-        e.raw ? h('details', {}, h('summary', {}, 'اللي وصل من المزوّد'), h('pre', {}, e.raw)) : null)
+        e.checks && e.checks.length ? h('details', {}, h('summary', {}, h('span', {}, `الفحوصات التسعة (${num(e.checks[e.checks.length - 1].n)} من ${num(9)})`), icon('chevron')), checksBlock(e.checks)) : null,
+        e.raw ? h('details', {}, h('summary', {}, h('span', {}, 'اللي وصل من المزوّد'), icon('chevron')), h('pre', {}, e.raw)) : null)
     })
   },
   holds() {
     const hs = state.data.holds
-    const head = h('p', { class: 'muted' }, 'الترانزيت ينتظر ٣ ساعات، والليل ينتظر لـ ٨ الصبح بالوجهة.')
-    if (!hs.length) return [head, h('p', { class: 'empty' }, 'ماكو شي بالانتظار.')]
-    return [head, ...hs.map((x) => h('div', { class: 'item' },
-      h('header', {}, h('span', { class: 't' }, `${flag(x.country)} ${cname(x.country)} · ${x.iccid.slice(-4)}`), h('span', { class: 'chip hold' }, x.kind === 'night' ? 'ليل' : 'ترانزيت؟')),
-      h('span', { class: 'when' }, `يكمل: ${when(x.dueAt)}`))),
-    h('button', { class: 'btn ghost', type: 'button', onclick: skipAhead }, 'قدّم الوقت وخلّص كل الانتظار')]
+    const head = h('p', { class: 'panel-note' }, icon('clock'), h('span', {}, 'الترانزيت ينتظر ٣ ساعات، والليل ينتظر لـ ٨ الصبح بالوجهة.'))
+    if (!hs.length) return [head, emptyState('clock', 'ماكو شي بالانتظار', null)]
+    return [head, ...hs.map((x) => h('article', { class: 'item' },
+      h('header', {}, h('span', { class: 't' }, `${flag(x.country)} ${cname(x.country)} · `, tail(x.iccid)), h('span', { class: 'chip hold' }, x.kind === 'night' ? 'ليل' : 'ترانزيت؟')),
+      h('span', { class: 'when' }, icon('clock', 'icon sm'), `يكمل: ${when(x.dueAt)}`))),
+    h('button', { class: 'btn ghost', type: 'button', onclick: (e) => skipAhead(e.currentTarget) }, h('span', { class: 'spin', 'aria-hidden': 'true' }), 'قدّم الوقت وخلّص كل الانتظار')]
   },
   people() {
-    return state.data.travellers.map((t) => h('div', { class: 'item' },
-      h('header', {}, h('span', { class: 't' }, t.label), h('span', { class: 'chip' }, statusLabel(t.status))),
-      h('span', { class: 'muted' }, `الباقة: ${t.plan} · ${t.plan_countries.map((c) => flag(c)).join(' ')}`),
+    const ts = state.data.travellers
+    if (!ts.length) return [emptyState('people', 'ما في مسافرين', 'صفّر التجربة حتى يرجعون المسافرين التجريبيين.')]
+    return ts.map((t) => h('article', { class: 'item' },
+      h('header', {}, h('span', { class: 't' }, t.label), h('span', { class: 'chip' + (t.status === 'abroad' ? ' sent' : '') }, statusLabel(t.status))),
+      h('div', { class: 'sub-line' }, h('span', {}, `الباقة: ${t.plan}`), h('span', { 'aria-hidden': 'true' }, t.plan_countries.map((c) => flag(c)).join(' '))),
       h('label', { class: 'switch' }, h('span', {}, 'يستلم رسائل الرحلة'),
-        h('input', { type: 'checkbox', role: 'switch', checked: t.opt_in, onchange: (e) => optIn(t.user_id, e.target.checked) }))))
+        h('input', { type: 'checkbox', role: 'switch', checked: t.opt_in, onchange: (e) => optIn(t.user_id, e.target.checked, e.target) }))))
   },
 }
 const statusLabel = (s) => ({ planned: 'قبل السفر', abroad: 'برّه', home: 'رجع' })[s] || s
 
-function renderPanel() {
+function renderPanel(animate) {
+  const counts = { messages: state.data.messages.length, log: state.data.log.length, holds: state.data.holds.length, people: state.data.travellers.length }
   for (const b of document.querySelectorAll('.tabs button')) {
-    b.setAttribute('aria-selected', String(b.dataset.tab === state.tab))
-    const n = { messages: state.data.messages.length, log: state.data.log.length, holds: state.data.holds.length, people: state.data.travellers.length }[b.dataset.tab]
-    const base = b.dataset.label || (b.dataset.label = b.textContent)
-    b.replaceChildren(base, h('span', { class: 'count' }, n))
+    const on = b.dataset.tab === state.tab
+    b.setAttribute('aria-selected', String(on))
+    b.tabIndex = on ? 0 : -1
+    const base = b.dataset.label || (b.dataset.label = b.textContent.trim())
+    b.replaceChildren(base, h('span', { class: 'count' }, num(counts[b.dataset.tab])))
   }
-  $('#panel').replaceChildren(...PANELS[state.tab]())
+  const panel = $('#panel')
+  panel.setAttribute('aria-labelledby', 'tab-' + state.tab)
+  panel.classList.remove('enter')
+  if (animate) { void panel.offsetWidth; panel.classList.add('enter') }
+  panel.replaceChildren(...PANELS[state.tab]().filter(Boolean))
 }
 
 function renderMissing() {
@@ -185,11 +304,16 @@ function renderMissing() {
     [false, 'ربط مشتريات رحّال: سيرفر رحّال يبلّغنا بكل شريحة تنباع (POST /api/arrival/purchases)'],
     [m.sender === 'live', 'تشغيل الإرسال الحقيقي (ARRIVAL_SEND_LIVE=true) بعد التجربة على حسابات الفريق'],
   ]
-  $('#missing').replaceChildren(...items.map(([ok, t]) => h('li', { class: ok ? 'ok' : '' }, t)))
+  const done = items.filter(([ok]) => ok).length
+  $('#missing').replaceChildren(...items.map(([ok, t]) => h('li', { class: ok ? 'ok' : '' },
+    h('span', { class: 'li-icon' }, ok ? icon('check', 'icon sm') : null),
+    h('span', {}, h('span', { class: 'sr-only' }, ok ? 'جاهز: ' : 'ناقص: '), t))))
+  $('#missing-count').textContent = `${num(done)} من ${num(items.length)} جاهزة`
 }
 
 function render() {
   renderMode()
+  renderStats()
   renderForm()
   renderPanel()
   renderMissing()
@@ -202,7 +326,7 @@ function toUtc(local) {
 
 async function send(extra = {}) {
   const btn = $('#f-send')
-  btn.disabled = true
+  busy(btn, true)
   try {
     const custom = document.querySelector('input[name="when"]:checked').value === 'custom' && $('#f-at').value
     const body = {
@@ -215,19 +339,35 @@ async function send(extra = {}) {
     state.last = r
     renderResult(r)
     await load()
-  } finally { btn.disabled = false }
+  } catch (e) {
+    if (e.message !== 'admin') renderResult({ error: true })
+  } finally { busy(btn, false) }
 }
 
-async function skipAhead() {
-  await api('tick', { all: true })
-  await load()
-  state.tab = 'messages'
-  renderPanel()
+async function skipAhead(btn) {
+  busy(btn, true)
+  try {
+    await api('tick', { all: true })
+    await load()
+    state.tab = 'messages'
+    renderPanel(true)
+  } finally { if (btn && btn.isConnected) busy(btn, false) }
 }
 
-async function optIn(uid, on) {
-  await api('opt-out', { user_id: uid, opt_in: on })
-  await load()
+async function optIn(uid, on, input) {
+  if (input) input.disabled = true
+  try {
+    await api('opt-out', { user_id: uid, opt_in: on })
+  } finally {
+    await load()
+  }
+}
+
+function selectTab(tab, focus) {
+  if (!state.data) return
+  state.tab = tab
+  renderPanel(true)
+  if (focus) $(`#tab-${tab}`).focus()
 }
 
 $('#try').addEventListener('submit', (e) => { e.preventDefault(); send() })
@@ -237,13 +377,31 @@ for (const r of document.querySelectorAll('input[name="when"]')) r.addEventListe
   $('#f-at-wrap').hidden = !custom
   if (custom && !$('#f-at').value) $('#f-at').value = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16)
 })
-for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => { state.tab = b.dataset.tab; renderPanel() })
-$('#refresh').addEventListener('click', load)
-$('#reset').addEventListener('click', async () => {
+const tabs = [...document.querySelectorAll('.tabs button')]
+for (const b of tabs) b.addEventListener('click', () => selectTab(b.dataset.tab))
+// Arrow keys move between tabs. In RTL the next tab is to the left.
+$('.tabs').addEventListener('keydown', (e) => {
+  const i = tabs.findIndex((b) => b.dataset.tab === state.tab)
+  const rtl = document.dir !== 'ltr'
+  const step = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[e.key]
+  let j = null
+  if (step) j = (i + step + tabs.length) % tabs.length
+  else if (e.key === 'Home') j = 0
+  else if (e.key === 'End') j = tabs.length - 1
+  if (j === null) return
+  e.preventDefault()
+  selectTab(tabs[j].dataset.tab, true)
+})
+$('#refresh').addEventListener('click', (e) => load(e.currentTarget))
+$('#reset').addEventListener('click', async (e) => {
   if (!confirm('نمسح كل الإشارات والرسائل التجريبية ونرجع المسافرين من جديد؟')) return
-  await api('reset', {})
-  $('#result').hidden = true
-  await load()
+  const btn = e.currentTarget
+  busy(btn, true)
+  try {
+    await api('reset', {})
+    $('#result').hidden = true
+    await load()
+  } finally { busy(btn, false) }
 })
 $('#admin').addEventListener('submit', (e) => { e.preventDefault(); localStorage.setItem('arrival-admin', $('#admin-token').value); load() })
 
