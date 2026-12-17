@@ -130,15 +130,18 @@ const { cities, home, copy } = Astro.props
   .gg-x { position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 999px; }
   .gg-x:hover { background: var(--color-grey-100); }
   .gg-card :global(h3) { padding-inline-end: 2.5rem; }
+  .gg-card :global(.gg-photo) { width: 8rem; height: 6.5rem; flex-shrink: 0; border-radius: 0.875rem; }
+  .gg-card :global(.gg-chip) { display: flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.35rem; border-radius: 999px; background: var(--color-grey-100); font-size: var(--text-small); font-weight: 700; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   @media (min-width: 64rem) and (hover: hover) {
-    .gg-card { position: absolute; inset-inline: auto; bottom: auto; left: 0; top: 0; width: 22rem; border-radius: var(--radius-card); padding: 1rem; }
+    .gg-card { position: absolute; inset-inline: auto; bottom: auto; left: 0; top: 0; width: 24rem; border-radius: var(--radius-card); padding: 0.875rem; }
+    .gg-card :global(.gg-chip) { min-height: 2.75rem; }
+    .gg-card :global(.gg-photo) { height: 6rem; }
+    .gg-card :global(.btn) { min-height: 3rem; }
     .gg-grab, .gg-x { display: none; }
     .gg-card :global(h3) { padding-inline-end: 0; }
   }
   .gg-card :global(.gg-line) { margin-top: 0.4rem; display: flex; align-items: center; gap: 0.5rem; font-size: var(--text-small); }
   .gg-card :global(.gg-line .line-icon) { color: var(--color-forest); }
-  .gg-card :global(.gg-photo) { width: 8rem; height: 6.5rem; flex-shrink: 0; border-radius: 0.875rem; }
-  .gg-card :global(.gg-chip) { display: flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.35rem; border-radius: 999px; background: var(--color-grey-100); font-size: var(--text-small); font-weight: 700; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   .gg-card :global(.gg-chip:hover) { background: var(--color-grey-200); }
   .gg-card :global(.gg-chip:active) { transform: scale(0.96); }
   @media (prefers-reduced-motion: no-preference) {

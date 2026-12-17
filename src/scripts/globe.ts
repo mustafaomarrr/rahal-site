@@ -492,7 +492,9 @@ function init(root: HTMLElement) {
     const px = st.left - box.left + active.x
     const py = st.top - box.top + active.y
     const left = Math.max(0, Math.min(box.width - cw, px - cw / 2))
-    const top = py - 44 - ch > -60 ? py - 44 - ch : py + 30
+    // Above the pin when it fits under the site header (the card may rise past the globe's top), else below.
+    const above = py - 40 - ch
+    const top = box.top + above >= 68 ? above : py + 30
     card!.style.left = `${left}px`
     card!.style.top = `${top}px`
   }
