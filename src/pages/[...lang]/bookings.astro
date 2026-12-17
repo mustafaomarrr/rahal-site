@@ -7,24 +7,29 @@
  */
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
+import MyEsims from '../../components/astro/MyEsims.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
+import { myEsims } from '../../i18n/pages/my-esims'
+import { MY_ESIMS } from '../../data/my-esims'
 import type { LineIconName } from '../../lib/line-icons'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const t = pick(bookings, locale, 'bookings')
 const demo = pick(account, locale, 'account').demo
+const me = pick(myEsims, locale, 'myEsims')
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
 const money = (n: number) => `${num(n)} ${t.currency}`
 
 type Kind = 'flight' | 'hotel' | 'esim'
 type Status = 'issued' | 'confirmed' | 'pending' | 'cancelled' | 'draft'
-type Booking = { id: string; kind: Kind; status: Status; ref: string; price: number; route?: [string, string]; aqsati?: { paid: number; of: number } }
-type TabId = 'current' | 'past' | 'requests' | 'drafts'
+type Booking = { id: string; kind: Kind; status: Status; ref: string; price: number; route?: [string, string]; aqsati?: { paid: number; of: number }; esim?: string }
+type TabId = 'current' | 'esims' | 'past' | 'requests' | 'drafts'
+type ListTab = Exclude<TabId, 'esims'>
 
 const KIND_ICON: Record<Kind, LineIconName> = { flight: 'flight', hotel: 'hotel', esim: 'esim' }
 const META_ICONS: Record<Kind, IconName[]> = { flight: ['calendar', 'plane', 'person'], hotel: ['calendar', 'hotel'], esim: ['signal', 'clock'] }
@@ -36,11 +41,11 @@ const STATUS: Record<Status, { cls: string; icon: IconName }> = {
   draft: { cls: 'bg-policy text-policy-fg', icon: 'history' },
 }
 
-const DATA: Record<TabId, Booking[]> = {
+const DATA: Record<ListTab, Booking[]> = {
   current: [
     { id: 'ist', kind: 'flight', status: 'issued', ref: 'RH-7Q4K2M', price: 596000, route: ['BGW', 'IST'], aqsati: { paid: 1, of: 3 } },
     { id: 'istHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-3HT8VA', price: 448000 },
-    { id: 'trEsim', kind: 'esim', status: 'confirmed', ref: 'RH-E5M2TR', price: 13000 },
+    { id: 'trEsim', kind: 'esim', status: 'confirmed', ref: 'RH-E5M2TR', price: 13000, esim: 'tr' },
     { id: 'dxb', kind: 'flight', status: 'pending', ref: 'RH-9DX4BW', price: 245000, route: ['BGW', 'DXB'] },
   ],
   past: [
@@ -54,7 +59,10 @@ const DATA: Record<TabId, Booking[]> = {
     { id: 'geEsim', kind: 'esim', status: 'draft', ref: 'RH-1GE9SM', price: 22000 },
   ],
 }
-const TABS: TabId[] = ['current', 'past', 'requests', 'drafts']
+/** My eSIMs (components/astro/MyEsims.astro) is its own tab, second, with the eSIM count. */
+const TABS: TabId[] = ['current', 'esims', 'past', 'requests', 'drafts']
+const tabLabel = (id: TabId) => (id === 'esims' ? me.tab : t.tabs[id])
+const viewHref = (b: Booking) => (b.esim && MY_ESIMS.some((e) => e.id === b.esim) ? `?tab=esims#esim-${b.esim}` : '#')
 const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}', num(a.paid)).replace('{of}', num(a.of))
 ---
 
@@ -80,15 +88,18 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
               tabindex={i === 0 ? 0 : -1}
               data-tab={id}
             >
-              <span>{t.tabs[id]}</span>
+              <span>{tabLabel(id)}</span>
               {id === 'drafts' && <span class="count tabular-nums">{num(DATA.drafts.length)}</span>}
+              {id === 'esims' && MY_ESIMS.length > 0 && <span class="count tabular-nums">{num(MY_ESIMS.length)}</span>}
             </button>
           ))}
         </div>
 
         {TABS.map((id, i) => (
           <section id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} tabindex="0" class="panel mt-6" hidden={i !== 0} data-panel={id}>
-            {DATA[id].length === 0 ? (
+            {id === 'esims' ? (
+              <MyEsims locale={locale} refLabel={t.ref} />
+            ) : DATA[id].length === 0 ? (
               <div class="empty">
                 <span class="badge-icon mx-auto"><LineIcon name="ticket" class="size-9" /></span>
                 <p class="mt-5 font-medium">{t.empty}</p>
@@ -135,7 +146,7 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
                     </article>
                   </li>
                 )}
-                {DATA[id].map((b) => {
+                {DATA[id].map((b: Booking) => {
                   const s = t.samples[b.id]
                   const st = STATUS[b.status]
                   return (
@@ -184,8 +195,8 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
                           </div>
                         </div>
 
-                        <a href="#" class="view">
-                          <span>{b.status === 'draft' ? t.resume : t.view}<span class="sr-only"> <bdi dir="ltr">{b.ref}</bdi></span></span>
+                        <a href={viewHref(b)} class="view">
+                          <span>{b.status === 'draft' ? t.resume : b.esim ? me.open : t.view}<span class="sr-only"> <bdi dir="ltr">{b.ref}</bdi></span></span>
                           <Icon name="arrowForward" className="size-5" />
                         </a>
                       </article>
@@ -301,6 +312,9 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
     })
     const start = ids.indexOf(new URLSearchParams(location.search).get('tab') ?? '')
     if (start > 0) select(start, false, false)
+    // A link to one eSIM (?tab=esims#esim-tr): its panel was hidden at load, so bring the card into view now.
+    const hashed = location.hash.startsWith('#esim-') ? document.getElementById(location.hash.slice(1)) : null
+    if (hashed && start > 0) requestAnimationFrame(() => { hashed.scrollIntoView({ block: 'start' }); hashed.focus({ preventScroll: true }) })
 
     // The booking just made at checkout (?just=flight|hotel|esim plus name, route, dates, amount and reference).
     // Only what the confirmation screen showed travels in the link; every value goes in as plain text.
