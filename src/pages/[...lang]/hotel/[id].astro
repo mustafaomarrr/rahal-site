@@ -74,7 +74,7 @@ const cfg = {
             <span class="min-w-0"><span class="block font-bold">{word}</span><span class="block text-micro text-soft">{num(hotel.reviews)} {h.reviewsWord}</span></span>
           </a>
           <button type="button" class="round" data-share aria-label={d.share}><Icon name="external" className="size-5" /></button>
-          <button type="button" class="round save" data-save aria-pressed="false" aria-label={s.save}><Icon name="heartOutline" className="off size-5" /><Icon name="heart" className="on size-5" /></button>
+          <button type="button" class="round fav" data-save aria-pressed="false" aria-label={s.save}><Icon name="heartOutline" className="off size-5" /><Icon name="heart" className="on size-5" /></button>
         </div>
       </header>
 
@@ -288,9 +288,9 @@ const cfg = {
   .score-chip:hover { border-color: var(--color-forest); }
   .score { display: grid; place-items: center; min-width: 2.75rem; height: 2.25rem; padding-inline: 0.4rem; border-radius: 0.6rem 0.6rem 0.6rem 0.15rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
   .score-lg { min-width: 3.75rem; height: 3.25rem; font-size: var(--text-h2); }
-  .save :global(.on) { display: none; }
-  .save[aria-pressed="true"] :global(.on) { display: block; }
-  .save[aria-pressed="true"] :global(.off) { display: none; }
+  .fav :global(.on) { display: none; }
+  .fav[aria-pressed="true"] :global(.on) { display: block; }
+  .fav[aria-pressed="true"] :global(.off) { display: none; }
   [data-share].is-done { background: var(--color-mint); }
 
   /* ── Gallery ────────────────────────────────────────── */

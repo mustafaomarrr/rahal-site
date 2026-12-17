@@ -44,7 +44,7 @@ const names: Record<string, string> = {}
 for (const o of f.countries as Opt[]) names[o.code] = o.city
 
 const included = [
-  { icon: 'signal', text: `${t.speed} ${esimFacts.speed}`, ltr: true },
+  { icon: 'signal', text: t.speed, latin: esimFacts.speed },
   { icon: 'smartphone', text: t.hotspot },
   { icon: 'qr', text: t.qr },
   { icon: 'clock', text: t.instant },
@@ -83,7 +83,7 @@ const cfg = { names, plan: i + 1 }
             <h2 id="inc-h" class="h2">{t.included}</h2>
             <ul class="inc">
               {included.map((x) => (
-                <li><span class="inc-i"><Icon name={x.icon} className="size-5" /></span><span class:list={['ltr' in x && 'ltr-run']}>{x.text}</span></li>
+                <li><span class="inc-i"><Icon name={x.icon} className="size-5" /></span><span>{x.text}{'latin' in x && <> <bdi>{x.latin}</bdi></>}</span></li>
               ))}
             </ul>
           </section>
@@ -173,7 +173,6 @@ const cfg = { names, plan: i + 1 }
 </Base>
 
 <style>
-  .ltr-run { direction: ltr; unicode-bidi: isolate; }
   .grid-2 { display: grid; gap: 1.5rem 2rem; padding-top: clamp(1rem, 3vw, 1.75rem); }
   @media (min-width: 64rem) { .grid-2 { grid-template-columns: minmax(0, 1fr) clamp(19rem, 28vw, 23rem); align-items: start; } }
   .card { padding: clamp(1rem, 3vw, 1.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
