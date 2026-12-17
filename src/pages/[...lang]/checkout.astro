@@ -64,7 +64,7 @@ const field = 'fld'
         <ol class="stepper ms-auto hidden md:flex" data-stepper>
           {k.steps.map((s, i) => (
             <li>
-              <button type="button" class="step" data-step-go={cfg.steps[i]} disabled={i > 0}>
+              <button type="button" class:list={['step', i === 0 && 'is-now']} data-step-go={cfg.steps[i]} disabled={i > 0}>
                 <span class="dot tabular-nums">{num(i + 1)}</span>
                 <span class="lbl">{s}</span>
               </button>
@@ -435,9 +435,14 @@ const field = 'fld'
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   /* Stepper */
-  .stepper { gap: 0.25rem; }
-  .stepper li { display: flex; align-items: center; }
-  .stepper li + li::before { content: ''; width: 2rem; height: 1.5px; margin-inline: 0.25rem; background: var(--color-grey-300); }
+  .stepper { gap: 0.25rem; min-width: 0; }
+  .stepper li { display: flex; align-items: center; min-width: 0; }
+  .step .lbl { white-space: nowrap; }
+  /* Tablets: only the current step shows its name, so long Kurdish or Arabic labels never push the bar off screen. */
+  @media (max-width: 79.99rem) {
+    .step:not(.is-now) .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  .stepper li + li::before { content: ''; width: clamp(0.75rem, 2.5vw, 2rem); height: 1.5px; margin-inline: 0.25rem; background: var(--color-grey-300); }
   .step { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); color: var(--color-grey-500); }
   .step:not([disabled]):hover { background: var(--color-grey-100); }
   .step .dot { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; border: 1.5px solid var(--color-grey-300); font-weight: 700; font-size: var(--text-micro); }

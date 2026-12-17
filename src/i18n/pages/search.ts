@@ -271,8 +271,78 @@ const en: Localized<SearchCopy>['en'] = {
   },
 }
 
-/* NEW MICROCOPY – review: Sorani for the fare options drawer only; the rest of this page falls back to Arabic. */
+/* DRAFT SORANI – needs review by the Rahal team (whole Kurdish block). */
 const ku: Localized<SearchCopy>['ku'] = {
+  /* DRAFT SORANI (Dec 17 2026), written to fill the gaps so the Kurdish pages read in Kurdish.
+     NEEDS REVIEW by the Rahal team before launch. */
+  sample: 'نرخی نموونە بۆ دیزاین',
+  edit: 'گەڕان بگۆڕە',
+  back: 'گەڕانەوە بۆ سەرەکی',
+  currency: 'د.ع',
+  filters: 'فلتەرەکان',
+  clear: 'هەمووی بسڕەوە',
+  show: 'ئەنجامەکان پیشان بدە',
+  results: 'ئەنجام',
+  resultsFew: 'ئەنجام',
+  resultsOne: 'ئەنجام',
+  none: 'بەم فلتەرانە هیچ ئەنجامێک نییە. فلتەرێک بسڕەوە.',
+  select: 'هەڵبژێرە',
+  instalments: 'یان بە قیست بیدە',
+  perMonth: 'لە مانگێکدا',
+  save: 'پاشەکەوت',
+  priceTo: 'نرخ تا',
+  flights: {
+    title: 'گەشتی ئاسمانی', to: 'بۆ', oneway: 'تەنها چوون', round: 'چوون و گەڕانەوە',
+    sort: { best: 'باشترین', cheap: 'هەرزانترین', fast: 'خێراترین' },
+    direct: 'ڕاستەوخۆ', stop: '1 وەستان', via: 'لە ڕێگەی', h: 'ک', m: 'خ', bag: 'جانتای 23 کگم', perPerson: 'بۆ هەر کەسێک',
+    stops: 'وەستانەکان', airlines: 'کۆمپانیا ئاسمانییەکان', time: 'کاتی ڕۆیشتن',
+    slots: { morning: 'بەیانی', afternoon: 'نیوەڕۆ', evening: 'ئێوارە', night: 'شەو' },
+    days: 'نرخی ڕۆژانی نزیک', cabin: 'ئابووری',
+  },
+  hotels: {
+    title: 'هوتێل', in: 'هوتێلەکانی',
+    sort: { rec: 'پێشنیارکراو', cheap: 'هەرزانترین', rating: 'بەرزترین هەڵسەنگاندن' },
+    name: 'ناوی هوتێل', area: 'ناوچە', night: 'شەو', nights: 'شەو', total: 'کۆی گشتی',
+    free: 'هەڵوەشاندنەوەی بەخۆڕایی', breakfast: 'نانی بەیانی لەگەڵە', stars: 'ئەستێرە',
+    rating: ['نایاب', 'زۆر باش', 'باش'], options: 'هەڵبژاردەکان', guests: 'میوان',
+  },
+  esim: {
+    title: 'پاکێجەکانی eSIM', for: 'پاکێجەکانی eSIM بۆ',
+    sort: { fit: 'گونجاو بۆ گەشتەکەت', cheap: 'هەرزانترین', data: 'زۆرترین داتا' },
+    days: 'ڕۆژ', daysOne: 'ڕۆژ', daysFew: 'ڕۆژ', gb: 'GB', unlimited: 'بێسنوور', fits: 'گەشتەکەت دادەپۆشێت', data: 'داتا', validity: 'ماوە',
+    speed: '4G/5G', hotspot: 'دەتوانیت ئینتەرنێت بەش بکەیت', buy: 'بیکڕە',
+  },
+  v2: {
+    dates: {
+      pickOut: 'ڕۆژی ڕۆیشتن هەڵبژێرە', pickIn: 'ڕۆژی چوونەژوورەوە هەڵبژێرە', all: 'هەموو ڕێکەوتەکان',
+      titleFlights: 'ڕێکەوتی گەشتەکەت هەڵبژێرە', titleHotels: 'ڕێکەوتی مانەوەکەت هەڵبژێرە',
+      legendFlights: 'نرخ بە هەزار دینار بۆ هەر کەسێک', legendHotels: 'نرخی شەوێک بە هەزار دینار',
+      done: 'تەواو', close: 'داخستن', depart: 'ڕۆیشتن', ret: 'گەڕانەوە', checkin: 'چوونەژوورەوە', checkout: 'چوونەدەرەوە',
+      pickReturn: 'ئێستا ڕۆژی گەڕانەوە هەڵبژێرە', pickCheckout: 'ئێستا ڕۆژی چوونەدەرەوە هەڵبژێرە',
+      cheapest: 'هەرزانترین ڕۆژی نزیک', prev: 'ڕۆژانی پێشوو', next: 'ڕۆژانی دواتر', low: 'نرخی کەمتر', perNight: 'بۆ شەوێک',
+    },
+    flights: {
+      outbound: 'چوون', inbound: 'گەڕانەوە', details: 'وردەکاری گەشت', hide: 'وردەکاری بشارەوە', layover: 'وەستان لە',
+      cabinBag: 'جانتای دەست', checked: 'بار', kg: 'کگم', totalFor: 'کۆی گشتی',
+      tags: { best: 'باشترین', cheap: 'هەرزانترین', fast: 'خێراترین' },
+      quick: 'فلتەری خێرا',
+      chips: { direct: 'تەنها ڕاستەوخۆ', morning: 'ڕۆیشتنی بەیانی', evening: 'ڕۆیشتنی ئێوارە', bag30: 'باری 30 کگم' },
+      price: 'نرخ',
+    },
+    hotels: {
+      list: 'لیست', map: 'نەخشە', mapNote: 'نەخشەی نموونە', km: 'کم لە ناوەندەوە', reviews: 'هەڵسەنگاندن',
+      amen: { wifi: 'وای فای', pool: 'مەلەوانگە', parking: 'شوێنی ئۆتۆمبێل', food: 'چێشتخانە', family: 'ژووری خێزانی', gym: 'هۆڵی وەرزش' },
+      chips: { free: 'هەڵوەشاندنەوەی بەخۆڕایی', bf: 'نانی بەیانی لەگەڵە', five: '5 ئەستێرە', top: 'هەڵسەنگاندنی 9+' },
+      photo: 'وێنە', prevPhoto: 'وێنەی پێشوو', nextPhoto: 'وێنەی دواتر', showOnMap: 'لەسەر نەخشە پیشانی بدە', score: 'هەڵسەنگاندنی میوانان', amenities: 'خزمەتگوزارییەکان',
+    },
+    esim: {
+      howLong: 'چەند ڕۆژ داتات پێویستە؟', howMuch: 'چەند داتات پێویستە؟',
+      hints: { 1: 'چات و نەخشە', 3: 'سۆشیاڵ میدیای کەم', 5: 'بەکارهێنانی ڕۆژانە', 10: 'ڤیدیۆ و وێنە', 20: 'کار و پەیوەندی ڤیدیۆیی', 0: 'بە ئازادی بەکاری بهێنە' },
+      yourPlan: 'پاکێجەکەت', best: 'گونجاوترین', all: 'هەموو پاکێجەکان',
+      noFit: 'هیچ پاکێجێکی ئەم قەبارەیە ئەو هەموو ڕۆژە داناپۆشێت. داتای زیاتر یان بێسنوور تاقی بکەرەوە.',
+      qr: 'بە کۆدی QR چالاکی بکە', instant: 'یەکسەر دەگات', country: 'وڵات', change: 'گۆڕین', covers: 'دادەپۆشێت', price: 'نرخ',
+    },
+  },
   fares: {
     title: 'جۆری بلیت هەڵبژێرە',
     sub: 'هەمان گەشت، جیاوازییەکە لە بار، گۆڕین و گەڕاندنەوەی پارەدایە.',
