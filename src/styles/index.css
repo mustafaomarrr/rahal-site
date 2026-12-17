@@ -5,6 +5,9 @@
    Until then the fallback stack is used (Q19). Kurdish (ckb) gets a stack that is known to
    cover ڕ ڵ ۆ ێ ە (V2 brief §3.2). */
 /* @font-face rules live in public/fonts/fonts.css and are linked only when the files exist (no 404s). */
+/* JetBrains Mono (SIL OFL, see public/fonts/JetBrainsMono-OFL.txt), Latin subset ~9 KB, for booking refs. */
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0020-007E, U+00B7, U+2190, U+2192, U+2013; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-SemiBold.woff2") format("woff2"); font-weight: 600 700; font-display: swap; unicode-range: U+0020-007E, U+00B7, U+2190, U+2192, U+2013; }
 
 /* ───────────────────────── Design tokens ─────────────────────────
    Flat colour only: no gradients, glow, shadows, glass, bevels or 3D. */
@@ -27,12 +30,31 @@
   /* Neutral scale (Dec 17, Mostafa): greys for surfaces, fields, containers and depth, so the brand
      colours stay accents. A hint of forest keeps them warm-green rather than blue-grey. */
   --color-ink: #121614;
-  --color-grey-50: #F6F7F6;
-  --color-grey-100: #EEF0EF;
-  --color-grey-200: #E1E5E3;
-  --color-grey-300: #CBD1CE;
-  --color-grey-500: #858D89;
-  --color-grey-700: #48504C;
+  /* Dec 17: neutrals aligned with Rahal Corporate (corporate.rahal.net): search-zone, muted, border,
+     field-border, muted-foreground, subtle-foreground. */
+  --color-grey-50: #F7F9F8;
+  --color-grey-100: #F4F7F5;
+  --color-grey-150: #EEF1F0;
+  --color-grey-200: #E6EBE8;
+  --color-grey-300: #D7DAD9;
+  --color-grey-500: #666B70;
+  --color-grey-700: #535A5F;
+  --color-page-top: #F1F8F4;
+  /* Status colours from Rahal Corporate, always with a text label. */
+  --color-success: oklch(0.95 0.052 163.051);
+  --color-success-line: oklch(0.905 0.093 164.15);
+  --color-success-fg: oklch(0.432 0.095 166.913);
+  --color-warning: oklch(0.962 0.059 95.617);
+  --color-warning-line: oklch(0.924 0.12 95.746);
+  --color-warning-fg: oklch(0.408 0.123 38.172);
+  --color-info: oklch(0.951 0.026 236.824);
+  --color-info-line: oklch(0.901 0.058 230.902);
+  --color-info-fg: oklch(0.293 0.066 243.157);
+  --color-danger: oklch(0.936 0.032 17.717);
+  --color-danger-line: oklch(0.885 0.062 18.334);
+  --color-danger-fg: oklch(0.505 0.213 27.518);
+  --color-policy: #FFF3DA;
+  --color-policy-fg: #8A4B00;
   --color-shade: color-mix(in srgb, #000 38%, transparent);
   /* Status colours for the departures board, always paired with a text label. */
   --color-status-ok: #00FF99;
@@ -41,7 +63,8 @@
 
   --font-sans: "Graphik Arabic", "Segoe UI", "SF Arabic", Tahoma, "Geeza Pro", "Noto Sans Arabic", system-ui, sans-serif;
   --font-ku: "Graphik Arabic", "Noto Sans Arabic UI", "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  /* Booking references and PNRs, as in Rahal Corporate. */
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 
   /* Type scale. Display sizes are large on purpose: typography as image (§6.5). */
   --text-mega: 3.25rem;     --text-mega--line-height: 1.22;
@@ -55,10 +78,12 @@
   --text-micro: 0.75rem;    --text-micro--line-height: 1.5;
 
   /* Shape: deliberately varied (not the same radius everywhere, §6 checklist). */
+  /* Dec 17: tightened toward Rahal Corporate's 8 / 12 / 16 px scale. */
+  --radius-field: 0.5rem;
   --radius-chip: 0.75rem;
-  --radius-card: 1.25rem;
-  --radius-block: 2rem;
-  --radius-sheet: 1.75rem;
+  --radius-card: 1rem;
+  --radius-block: 1.5rem;
+  --radius-sheet: 1.5rem;
   --radius-pill: 999px;
 
   --ease-out-rahal: cubic-bezier(0.22, 1, 0.36, 1);

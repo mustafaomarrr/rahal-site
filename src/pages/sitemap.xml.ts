@@ -23,7 +23,7 @@ import visa from '../data/visa.json'
 type Entry = { path: string; locales: readonly Locale[]; lastmod?: string }
 
 const PAGES_DIR = 'src/pages/[...lang]'
-const SKIP = [/^\/search(\/|$)/, /^\/sign-in$/, /^\/checkout$/]
+const SKIP = [/^\/search(\/|$)/, /^\/sign-in$/, /^\/checkout$/, /^\/bookings$/]
 
 /** Unprefixed paths of the static (non-dynamic) pages under [...lang]. */
 function staticPaths(dir = PAGES_DIR, base = ''): string[] {

@@ -70,6 +70,31 @@ const ar = {
     hotspot: 'تقدر تشارك النت',
     buy: 'اشتري',
   },
+  /* NEW MICROCOPY – review: fare options drawer (flights). Rules and prices are samples for the design. */
+  fares: {
+    title: 'اختار نوع التذكرة',
+    sub: 'نفس الرحلة، الفرق بالعفش والتغيير والاسترجاع.',
+    close: 'سدّ',
+    popular: 'الأكثر طلباً',
+    select: 'اختار',
+    perPerson: 'للشخص',
+    yes: 'مشمول:',
+    no: 'مو مشمول:',
+    note: 'شروط وأسعار تجريبية للتصميم',
+    names: { light: 'سياحية لايت', standard: 'سياحية عادية', flex: 'سياحية مرنة' },
+    rules: {
+      cabin7: 'حقيبة يد 7 كغ',
+      cabin10: 'حقيبة يد 10 كغ',
+      bag23: 'عفش 23 كغ',
+      bag30: 'عفش 30 كغ',
+      bag2x: 'عفش 2 × 23 كغ',
+      noChange: 'ما تقدر تغيّر الموعد',
+      changeFee: 'تغيّر الموعد برسوم',
+      changeFree: 'تغيّر الموعد ببلاش',
+      noRefund: 'ما ترجع فلوسها',
+      refundFull: 'ترجعلك فلوسك كاملة',
+    },
+  },
 }
 
 export type SearchCopy = typeof ar
@@ -110,6 +135,59 @@ const en: Localized<SearchCopy>['en'] = {
     days: 'days', gb: 'GB', unlimited: 'Unlimited', fits: 'Covers your trip', data: 'Data', validity: 'Validity',
     speed: '4G/5G', hotspot: 'Hotspot allowed', buy: 'Buy',
   },
+  /* NEW MICROCOPY – review */
+  fares: {
+    title: 'Choose your fare',
+    sub: 'Same flight. The difference is bags, changes and refunds.',
+    close: 'Close',
+    popular: 'Most picked',
+    select: 'Select',
+    perPerson: 'per person',
+    yes: 'Included:',
+    no: 'Not included:',
+    note: 'Sample rules and prices for the design',
+    names: { light: 'Economy Light', standard: 'Economy Standard', flex: 'Economy Flex' },
+    rules: {
+      cabin7: '7 kg cabin bag',
+      cabin10: '10 kg cabin bag',
+      bag23: '23 kg checked bag',
+      bag30: '30 kg checked bag',
+      bag2x: '2 × 23 kg checked bags',
+      noChange: 'No date changes',
+      changeFee: 'Change dates for a fee',
+      changeFree: 'Free date changes',
+      noRefund: 'No refund',
+      refundFull: 'Full refund',
+    },
+  },
 }
 
-export const searchCopy: Localized<SearchCopy> = { ar, en }
+/* NEW MICROCOPY – review: Sorani for the fare options drawer only; the rest of this page falls back to Arabic. */
+const ku: Localized<SearchCopy>['ku'] = {
+  fares: {
+    title: 'جۆری بلیت هەڵبژێرە',
+    sub: 'هەمان گەشت، جیاوازییەکە لە بار، گۆڕین و گەڕاندنەوەی پارەدایە.',
+    close: 'داخستن',
+    popular: 'زۆرترین هەڵبژاردن',
+    select: 'هەڵبژێرە',
+    perPerson: 'بۆ هەر کەسێک',
+    yes: 'لەخۆدەگرێت:',
+    no: 'لەخۆناگرێت:',
+    note: 'مەرج و نرخی نموونە بۆ دیزاین',
+    names: { light: 'ئابووری لایت', standard: 'ئابووری ستاندارد', flex: 'ئابووری فلێکس' },
+    rules: {
+      cabin7: 'جانتای دەست 7 کگم',
+      cabin10: 'جانتای دەست 10 کگم',
+      bag23: 'باری 23 کگم',
+      bag30: 'باری 30 کگم',
+      bag2x: 'باری 2 × 23 کگم',
+      noChange: 'گۆڕینی ڕێکەوت نییە',
+      changeFee: 'گۆڕینی ڕێکەوت بە کرێ',
+      changeFree: 'گۆڕینی ڕێکەوت بەخۆڕایی',
+      noRefund: 'پارە ناگەڕێتەوە',
+      refundFull: 'هەموو پارەکەت دەگەڕێتەوە',
+    },
+  },
+}
+
+export const searchCopy: Localized<SearchCopy> = { ar, en, ku }

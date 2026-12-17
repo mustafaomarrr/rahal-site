@@ -17,11 +17,7 @@ const toneClass = tone === 'grey' ? 'bg-grey-100 text-forest/45' : tone === 'pap
   <span class="flex flex-col items-center gap-1 px-3 text-center">
     {
       icon && (
-        <svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="16" rx="3" />
-          <circle cx="9" cy="10" r="1.8" />
-          <path d="m4 18 5-5 4 4 3-3 4 4" />
-        </svg>
+        <svg viewBox="0 0 256 256" class="size-7" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z" /></svg>
       )
     }
     {label && <span class="text-micro font-medium">{label}</span>}

@@ -1,4 +1,4 @@
-/** React icon (paths in src/lib/icons.ts). Directional icons mirror in RTL via rtl:-scale-x-100. */
+/** React icon (Phosphor paths in src/lib/icons.ts). Directional icons mirror in RTL via rtl:-scale-x-100. */
 import { ICONS, type IconName } from '../../lib/icons'
 
 export type { IconName }
@@ -7,7 +7,7 @@ export function Icon({ name, className = 'size-6', label }: { name: IconName; cl
   const icon = ICONS[name]
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox="0 0 256 256"
       fill="currentColor"
       role={label ? 'img' : undefined}
       aria-label={label}

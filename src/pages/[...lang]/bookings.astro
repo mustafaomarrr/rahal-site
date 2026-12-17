@@ -1,0 +1,296 @@
+---
+/**
+ * My bookings, design pass Dec 17 2026. Borrowed from Rahal's corporate booking app: a segmented tab bar
+ * (Current, Past, Requests, Drafts), one card per booking with a status badge and a copyable booking reference.
+ * Design preview only: every booking, reference and price is a sample; nothing is loaded, saved or sent.
+ * Without JS the Current tab shows; with JS the tabs switch in place and the open tab is kept in ?tab=.
+ */
+import Base from '../../layouts/Base.astro'
+import LineIcon from '../../components/astro/LineIcon.astro'
+import { Icon, type IconName } from '../../components/ui/Icon'
+import { formatNumber, localeParams, localePath, pick, type Locale } from '../../lib/i18n'
+import { account } from '../../i18n/pages/account'
+import { bookings } from '../../i18n/pages/bookings'
+import type { LineIconName } from '../../lib/line-icons'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(bookings, locale, 'bookings')
+const demo = pick(account, locale, 'account').demo
+const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
+const money = (n: number) => `${num(n)} ${t.currency}`
+
+type Kind = 'flight' | 'hotel' | 'esim'
+type Status = 'issued' | 'confirmed' | 'pending' | 'cancelled' | 'draft'
+type Booking = { id: string; kind: Kind; status: Status; ref: string; price: number; route?: [string, string]; aqsati?: { paid: number; of: number } }
+type TabId = 'current' | 'past' | 'requests' | 'drafts'
+
+const KIND_ICON: Record<Kind, LineIconName> = { flight: 'flight', hotel: 'hotel', esim: 'esim' }
+const META_ICONS: Record<Kind, IconName[]> = { flight: ['calendar', 'plane', 'person'], hotel: ['calendar', 'hotel'], esim: ['signal', 'clock'] }
+const STATUS: Record<Status, { cls: string; icon: IconName }> = {
+  issued: { cls: 'bg-success text-success-fg', icon: 'ticket' },
+  confirmed: { cls: 'bg-info text-info-fg', icon: 'checkCircle' },
+  pending: { cls: 'bg-warning text-warning-fg', icon: 'clock' },
+  cancelled: { cls: 'bg-danger text-danger-fg', icon: 'xCircle' },
+  draft: { cls: 'bg-policy text-policy-fg', icon: 'history' },
+}
+
+const DATA: Record<TabId, Booking[]> = {
+  current: [
+    { id: 'ist', kind: 'flight', status: 'issued', ref: 'RH-7Q4K2M', price: 596000, route: ['BGW', 'IST'], aqsati: { paid: 1, of: 3 } },
+    { id: 'istHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-3HT8VA', price: 448000 },
+    { id: 'trEsim', kind: 'esim', status: 'confirmed', ref: 'RH-E5M2TR', price: 13000 },
+    { id: 'dxb', kind: 'flight', status: 'pending', ref: 'RH-9DX4BW', price: 245000, route: ['BGW', 'DXB'] },
+  ],
+  past: [
+    { id: 'bey', kind: 'flight', status: 'issued', ref: 'RH-2BY6LN', price: 1170000, route: ['BGW', 'BEY'], aqsati: { paid: 4, of: 6 } },
+    { id: 'dxbHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-8MR3DB', price: 690000 },
+    { id: 'aeEsim', kind: 'esim', status: 'cancelled', ref: 'RH-4AE7SM', price: 18000 },
+  ],
+  requests: [],
+  drafts: [
+    { id: 'doh', kind: 'flight', status: 'draft', ref: 'RH-6QD2HA', price: 310000, route: ['BSR', 'DOH'] },
+    { id: 'geEsim', kind: 'esim', status: 'draft', ref: 'RH-1GE9SM', price: 22000 },
+  ],
+}
+const TABS: TabId[] = ['current', 'past', 'requests', 'drafts']
+const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}', num(a.paid)).replace('{of}', num(a.of))
+---
+
+<Base locale={locale} path="/bookings" pageId="bookings" title={t.title} noindex>
+  <div class="bk bg-grey-50 pb-16 pt-8 lg:pb-24 lg:pt-14" data-bookings data-copied-live={t.copiedLive}>
+    <div class="container-x">
+      <div class="mx-auto max-w-[48rem]">
+        <h1 class="text-h1 font-bold">{t.title}</h1>
+        <p class="mt-2 text-ink-60">{t.lead}</p>
+
+        <!-- Segmented tabs -->
+        <div class="seg-track mt-6" role="tablist" aria-label={t.tabsLabel} data-tablist>
+          {TABS.map((id, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              class="seg-tab"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${id}`}
+              tabindex={i === 0 ? 0 : -1}
+              data-tab={id}
+            >
+              <span>{t.tabs[id]}</span>
+              {id === 'drafts' && <span class="count tabular-nums">{num(DATA.drafts.length)}</span>}
+            </button>
+          ))}
+        </div>
+
+        {TABS.map((id, i) => (
+          <section id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} tabindex="0" class="panel mt-6" hidden={i !== 0} data-panel={id}>
+            {DATA[id].length === 0 ? (
+              <div class="empty">
+                <span class="badge-icon mx-auto"><LineIcon name="ticket" class="size-9" /></span>
+                <p class="mt-5 font-medium">{t.empty}</p>
+                <a href={L('/search/flights')} class="btn btn-forest mt-6"><Icon name="search" className="size-5" />{t.emptyCta}</a>
+              </div>
+            ) : (
+              <ul class="grid gap-4">
+                {DATA[id].map((b) => {
+                  const s = t.samples[b.id]
+                  const st = STATUS[b.status]
+                  return (
+                    <li>
+                      <article class="bcard" aria-labelledby={`bk-${b.id}`}>
+                        <div class="flex items-start gap-3">
+                          <span class="ico"><LineIcon name={KIND_ICON[b.kind]} class="size-7" /></span>
+                          <div class="min-w-0 flex-1">
+                            <p class="text-micro font-medium text-ink-60">{t.kinds[b.kind]} · {s.sub}</p>
+                            <h2 id={`bk-${b.id}`} class="mt-0.5 font-bold leading-snug">{s.title}</h2>
+                            {b.route && (
+                              <p class="mt-1 text-small font-bold"><bdi dir="ltr" class="route">{b.route[0]} <span aria-hidden="true">→</span> {b.route[1]}</bdi></p>
+                            )}
+                          </div>
+                          <span class={`status ${st.cls}`}><Icon name={st.icon} className="size-4" />{t.status[b.status]}</span>
+                        </div>
+
+                        <ul class="meta">
+                          {s.meta.map((m, k) => (
+                            <li><Icon name={META_ICONS[b.kind][k] ?? 'info'} className="size-4" /><span>{m}</span></li>
+                          ))}
+                        </ul>
+
+                        {b.aqsati && (
+                          <div class="aq">
+                            <p class="flex items-center gap-2 text-small font-medium"><LineIcon name="instalments" class="size-5" />{aqsatiLine(b.aqsati)}</p>
+                            <span class="aq-bar" aria-hidden="true"><span style={`inline-size: ${(b.aqsati.paid / b.aqsati.of) * 100}%`}></span></span>
+                          </div>
+                        )}
+
+                        <div class="foot">
+                          <div class="ref">
+                            <div class="min-w-0">
+                              <p class="text-micro text-ink-60">{t.ref}</p>
+                              <bdi dir="ltr" class="font-mono text-small font-bold" data-ref>{b.ref}</bdi>
+                            </div>
+                            <button type="button" class="copy" data-copy-ref={b.ref} data-copied-text={t.copied} aria-label={`${t.copyLabel} ${b.ref}`}>
+                              <span class="i-copy"><Icon name="copy" className="size-4" /></span>
+                              <span class="i-done"><Icon name="check" className="size-4" /></span>
+                              <span data-copy-text aria-hidden="true">{t.copy}</span>
+                            </button>
+                          </div>
+                          <div class="text-end">
+                            <p class="text-micro text-ink-60">{t.price}</p>
+                            <p class="font-bold tabular-nums">{money(b.price)}</p>
+                          </div>
+                        </div>
+
+                        <a href="#" class="view">
+                          <span>{b.status === 'draft' ? t.resume : t.view}<span class="sr-only"> <bdi dir="ltr">{b.ref}</bdi></span></span>
+                          <Icon name="arrowForward" className="size-5" />
+                        </a>
+                      </article>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        <p class="sr-only" aria-live="polite" data-live></p>
+        <p class="note mt-8 justify-center"><Icon name="info" className="size-4" />{demo}</p>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  /* Segmented control: grey track, active tab is a white pill with forest text. */
+  .seg-track { display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: var(--radius-pill); background: var(--color-grey-100); overflow-x: auto; scrollbar-width: none; }
+  .seg-track::-webkit-scrollbar { display: none; }
+  .seg-tab { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 3rem; padding-inline: 0.85rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-ink-60); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  .seg-tab:hover { color: var(--color-forest); }
+  .seg-tab[aria-selected='true'] { background: var(--color-paper); color: var(--color-forest); font-weight: 700; }
+  .seg-tab:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .count { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding-inline: 0.3rem; border-radius: var(--radius-pill); background: var(--color-grey-200); color: var(--color-forest); font-size: var(--text-micro); font-weight: 700; line-height: 1; }
+  .seg-tab[aria-selected='true'] .count { background: var(--color-forest); color: var(--color-paper); }
+
+  .panel[hidden] { display: none; }
+  .panel:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
+  .panel:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 4px; border-radius: var(--radius-card); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Booking card */
+  .bcard { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  @media (min-width: 40rem) { .bcard { padding: 1.5rem; } }
+  .ico { display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 0.9rem; background: var(--color-grey-50); }
+  .route { letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+  .status { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; min-height: 1.75rem; padding-inline: 0.6rem; border-radius: var(--radius-pill); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: 1rem; font-size: var(--text-small); color: var(--color-grey-700); }
+  .meta li { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .meta :global(svg) { color: var(--color-ink-60); }
+  .aq { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-mint); --li-accent: var(--color-paper); }
+  .aq-bar { display: block; height: 0.375rem; margin-top: 0.6rem; border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
+  .aq-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--color-forest); }
+
+  .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
+  .ref { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .copy { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 3rem; min-height: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 700; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .copy:hover { background: var(--color-grey-200); }
+  .copy:active { transform: scale(0.96); }
+  .copy:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .copy .i-done { display: none; }
+  .copy.is-copied { background: var(--color-mint); }
+  .copy.is-copied .i-copy { display: none; }
+  .copy.is-copied .i-done { display: inline-flex; }
+
+  .view { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3rem; margin-top: 1rem; padding-inline: 1.25rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-grey-200); font-weight: 700; font-size: var(--text-small); transition: border-color 0.2s, background-color 0.2s; }
+  .view:hover { border-color: var(--color-forest); background: var(--color-grey-50); }
+  .view:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+
+  .empty { padding: 2.5rem 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); text-align: center; }
+  .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-mint); --li-accent: var(--color-paper); }
+
+  .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
+  .note :global(svg) { margin-top: 0.15rem; flex-shrink: 0; }
+  @media (prefers-reduced-motion: reduce) { .panel:not([hidden]) { animation: none; } .copy:active { transform: none; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-bookings]')
+  if (root) {
+    // Tabs: arrow keys follow the reading direction, Home/End jump; the open tab is mirrored in ?tab=.
+    const list = root.querySelector<HTMLElement>('[data-tablist]')!
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls') ?? ''))
+    const ids = tabs.map((tab) => tab.dataset.tab ?? '')
+    const select = (i: number, focus = false, sync = true) => {
+      tabs.forEach((tab, k) => {
+        const on = k === i
+        tab.setAttribute('aria-selected', String(on))
+        tab.tabIndex = on ? 0 : -1
+        const p = panels[k]
+        if (p) p.hidden = !on
+      })
+      if (focus) tabs[i].focus()
+      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      if (sync) {
+        const url = new URL(location.href)
+        if (i === 0) url.searchParams.delete('tab')
+        else url.searchParams.set('tab', ids[i])
+        history.replaceState(history.state, '', url)
+      }
+    }
+    tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)))
+    list.addEventListener('keydown', (e) => {
+      const i = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')
+      const rtl = getComputedStyle(list).direction === 'rtl'
+      const keys: Record<string, number> = {
+        [rtl ? 'ArrowLeft' : 'ArrowRight']: (i + 1) % tabs.length,
+        [rtl ? 'ArrowRight' : 'ArrowLeft']: (i - 1 + tabs.length) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      }
+      const next = keys[e.key]
+      if (next === undefined) return
+      e.preventDefault()
+      select(next, true)
+    })
+    const start = ids.indexOf(new URLSearchParams(location.search).get('tab') ?? '')
+    if (start > 0) select(start, false, false)
+
+    // Copy a booking reference; the result is announced once through the live region.
+    const live = root.querySelector<HTMLElement>('[data-live]')!
+    const copiedLive = root.dataset.copiedLive ?? ''
+    root.addEventListener('click', (e) => {
+      const btn = (e.target as Element | null)?.closest<HTMLButtonElement>('[data-copy-ref]')
+      if (!btn) return
+      const ref = btn.dataset.copyRef ?? ''
+      const label = btn.querySelector<HTMLElement>('[data-copy-text]')!
+      const done = () => {
+        const before = btn.dataset.copyIdle ?? label.textContent ?? ''
+        btn.dataset.copyIdle = before
+        label.textContent = btn.dataset.copiedText ?? before
+        btn.classList.add('is-copied')
+        live.textContent = ''
+        window.setTimeout(() => (live.textContent = `${copiedLive} ${ref}`), 50)
+        window.clearTimeout(Number(btn.dataset.timer))
+        btn.dataset.timer = String(window.setTimeout(() => {
+          btn.classList.remove('is-copied')
+          label.textContent = before
+        }, 2000))
+      }
+      const selectRef = () => {
+        // No clipboard access: select the reference so it can be copied by hand.
+        const el = btn.closest('.ref')?.querySelector('[data-ref]')
+        if (!el) return
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const sel = window.getSelection()
+        sel?.removeAllRanges()
+        sel?.addRange(range)
+      }
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(ref).then(done, selectRef)
+      else selectRef()
+    })
+  }
+</script>

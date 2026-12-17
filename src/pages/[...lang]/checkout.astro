@@ -12,6 +12,7 @@ import Placeholder from '../../components/astro/Placeholder.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
+import { bookings } from '../../i18n/pages/bookings'
 import { ui } from '../../i18n/ui'
 import type { LineIconName } from '../../lib/line-icons'
 
@@ -19,6 +20,7 @@ export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const c = pick(account, locale, 'account')
 const k = c.checkout
+const myBookings = pick(bookings, locale, 'bookings').title
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
 const money = (n: number) => `${num(n)} ${c.currency}`
@@ -391,7 +393,7 @@ const field = 'fld'
         </div>
         <div class="done-card mx-auto mt-8 max-w-[36rem]">
           <div class="grid grid-cols-2 gap-4">
-            <div><p class="text-micro text-ink-60">{k.done.ref}</p><p class="mt-1 text-h3 font-bold" dir="ltr">RH-7Q4K2M</p></div>
+            <div><p class="text-micro text-ink-60">{k.done.ref}</p><p class="mt-1 font-mono text-h3 font-semibold tracking-wide" dir="ltr">RH-7Q4K2M</p></div>
             <div class="text-end"><p class="text-micro text-ink-60" data-done-paid-lbl data-plan={k.done.plan}>{k.done.paid}</p><p class="mt-1 text-h3 font-bold tabular-nums" data-done-paid>…</p></div>
           </div>
           <div class="mt-5 flex items-center gap-3 border-t border-grey-200 pt-5">
@@ -403,8 +405,9 @@ const field = 'fld'
             {k.done.steps.map((s, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span>{s}</span></li>)}
           </ol>
         </div>
-        <div class="mx-auto mt-6 grid max-w-[24rem]">
-          <a href={L('/')} class="btn btn-primary">{k.done.home}</a>
+        <div class="mx-auto mt-6 grid max-w-[24rem] gap-3">
+          <a href={L('/bookings')} class="btn btn-primary"><Icon name="ticket" className="size-5" />{myBookings}</a>
+          <a href={L('/')} class="btn btn-grey">{k.done.home}</a>
         </div>
       </div>
     </div>

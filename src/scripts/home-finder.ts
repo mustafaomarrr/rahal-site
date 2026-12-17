@@ -5,6 +5,7 @@
  * with the page dimmed behind. Picking a value fills the field and moves on to the next one.
  * Works without JS as a plain form (hidden inputs keep their defaults).
  */
+import { ICONS } from '../lib/icons'
 const desktop = window.matchMedia('(min-width: 64rem)')
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
 const norm = (s: string) => s.toLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').trim()
@@ -156,7 +157,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     }
     box.innerHTML = html + '</div>'
   }
-  const arrow = (dir: 'l' | 'r') => `<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir === 'l' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`
+  const arrow = (dir: 'l' | 'r') => `<svg viewBox="0 0 256 256" class="size-5" fill="currentColor" aria-hidden="true"><path d="${ICONS[dir === 'l' ? 'chevronBack' : 'chevron'].d}"/></svg>`
 
   const pickDay = (pop: HTMLElement, value: string) => {
     const st = cal.get(pop)!
