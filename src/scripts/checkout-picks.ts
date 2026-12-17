@@ -55,6 +55,9 @@ export type Picks = {
     hotelLead: string
     esimLead: string
     contactOnly: string
+    guestDetails: string
+    guestStep: string
+    hotelContact: string
     doneSteps: { flight: string[]; hotel: string[]; esim: string[] }
   }
 }
@@ -111,7 +114,12 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
       // A hotel needs the lead guest's name only: no passport, birth date or nationality.
       fs.querySelectorAll<HTMLElement>('[data-doc]').forEach((el) => (el.hidden = list === 'lead'))
     })
-    if (list === 'lead') setText(root, '[data-trav-lead]', w.hotelLead)
+    if (list === 'lead') {
+      setText(root, '[data-trav-lead]', w.hotelLead)
+      setText(root, '#h-trav', w.guestDetails)
+      setText(root, '[data-step-go="travellers"] .lbl', w.guestStep)
+      setText(root, '[data-contact-lead]', w.hotelContact)
+    }
     if (list === 'none') {
       setText(root, '[data-trav-lead]', w.esimLead)
       setText(root, '#h-trav', w.contactOnly)
