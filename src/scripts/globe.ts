@@ -27,6 +27,7 @@ uniform vec2 res;     // canvas size in device pixels
 uniform float R;      // sphere radius in device pixels
 uniform mat3 rot;     // view -> world
 uniform vec3 ocean;
+uniform float D;      // camera distance in sphere radii (perspective: the middle is magnified, like the design)
 out vec4 o;
 const float PI = 3.141592653589793;
 void main() {
@@ -34,8 +35,13 @@ void main() {
   float r = length(q);
   float edge = 1.0 - smoothstep(1.0 - 1.5 / R, 1.0, r);
   if (edge <= 0.0) { o = vec4(0.0); return; }
-  float z = sqrt(max(0.0, 1.0 - r * r));
-  vec3 w = rot * vec3(q, z);
+  // Ray from a camera at (0, 0, D) through this pixel, hitting the unit sphere.
+  vec3 dir = normalize(vec3(q * inversesqrt(D * D - 1.0), -1.0));
+  float b = -D * dir.z;
+  float t = -b - sqrt(max(0.0, b * b - (D * D - 1.0)));
+  vec3 p = vec3(0.0, 0.0, D) + t * dir;
+  float z = clamp((p.z - 1.0 / D) / (1.0 - 1.0 / D), 0.0, 1.0);
+  vec3 w = rot * p;
   float lat = asin(clamp(w.y, -1.0, 1.0));
   float lon = atan(w.x, w.z);
   vec2 uv = vec2(lon / (2.0 * PI) + 0.5, 0.5 - lat / PI);
@@ -47,7 +53,7 @@ void main() {
   vec3 c = textureGrad(tex, uv, second ? dx2 : dx1, second ? dy2 : dy1).rgb;
   float white = smoothstep(0.86, 0.98, min(c.r, min(c.g, c.b)));
   c = mix(c, ocean, white);
-  c *= 0.9 + 0.1 * z;
+  c *= 0.88 + 0.12 * sqrt(z);
   // Thin forest rim.
   float rim = smoothstep(1.0 - 3.0 / R, 1.0 - 1.0 / R, r);
   c = mix(c, vec3(0.0, 0.243, 0.169), rim * 0.25);
@@ -72,7 +78,7 @@ function init(root: HTMLElement) {
   const fine = matchMedia('(hover: hover) and (pointer: fine)')
   const wide = matchMedia('(min-width: 64rem)')
   const home = { lat: Number(root.dataset.homeLat), lon: Number(root.dataset.homeLon) }
-  const homeView = { lon: home.lon + 10, lat: 26 }
+  const homeView = { lon: home.lon + 13, lat: 24 }
   const homeEl = root.querySelector<HTMLElement>('[data-gg-home]')
   const pins = [...root.querySelectorAll<HTMLButtonElement>('[data-gg-pin]')].map((el) => ({ el, slug: el.dataset.ggPin ?? '', lat: Number(el.dataset.lat), lon: Number(el.dataset.lon), x: 0, y: 0, front: false }))
 
@@ -84,6 +90,9 @@ function init(root: HTMLElement) {
   let pinned = false
   let texReady = false
   const OCEAN = [0.937, 0.984, 0.937]
+  // Camera distance: 2 radii shows a 60° cap with the middle about 1.7× larger than a flat-on globe.
+  const CAM = 2
+  const LENS = Math.sqrt(CAM * CAM - 1)
 
   // ── Earth renderer: WebGL2 when it works, a plain canvas otherwise ───
   type Earth = { size: (px: number) => number; paint: (M: number[], R: number) => void; load: (img: HTMLImageElement) => void }
@@ -116,8 +125,9 @@ function init(root: HTMLElement) {
     const loc = gl.getAttribLocation(prog, 'p')
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    const U = { res: gl.getUniformLocation(prog, 'res'), R: gl.getUniformLocation(prog, 'R'), rot: gl.getUniformLocation(prog, 'rot'), ocean: gl.getUniformLocation(prog, 'ocean') }
+    const U = { D: gl.getUniformLocation(prog, 'D'), res: gl.getUniformLocation(prog, 'res'), R: gl.getUniformLocation(prog, 'R'), rot: gl.getUniformLocation(prog, 'rot'), ocean: gl.getUniformLocation(prog, 'ocean') }
     gl.uniform3f(U.ocean, OCEAN[0], OCEAN[1], OCEAN[2])
+    gl.uniform1f(U.D, CAM)
     const tex = gl.createTexture()
     return {
       size: (px) => px,
@@ -185,14 +195,23 @@ function init(root: HTMLElement) {
               if (r2 >= 1) continue
               const r = Math.sqrt(r2)
               const edge = Math.min(1, (1 - r) * R / 1.5)
-              const z = Math.sqrt(1 - r2)
-              const wx = M[0] * qx + M[3] * qy + M[6] * z
-              const wy = M[1] * qx + M[4] * qy + M[7] * z
-              const wz = M[2] * qx + M[5] * qy + M[8] * z
+              const dl = Math.hypot(qx / LENS, qy / LENS, 1)
+              const dx = qx / LENS / dl
+              const dy = qy / LENS / dl
+              const dz = -1 / dl
+              const bb = -CAM * dz
+              const t = -bb - Math.sqrt(Math.max(0, bb * bb - (CAM * CAM - 1)))
+              const vx = t * dx
+              const vy = t * dy
+              const vz = CAM + t * dz
+              const z = Math.min(1, Math.max(0, (vz - 1 / CAM) / (1 - 1 / CAM)))
+              const wx = M[0] * vx + M[3] * vy + M[6] * vz
+              const wy = M[1] * vx + M[4] * vy + M[7] * vz
+              const wz = M[2] * vx + M[5] * vy + M[8] * vz
               const u = Math.atan2(wx, wz) / (2 * Math.PI) + 0.5
               const v = 0.5 - Math.asin(Math.max(-1, Math.min(1, wy))) / Math.PI
               const si = ((Math.min(th - 1, (v * th) | 0) * tw + (((u * tw) | 0) % tw)) * 4)
-              const shade = (0.9 + 0.1 * z) * edge
+              const shade = (0.88 + 0.12 * Math.sqrt(z)) * edge
               const o = (py * S + px) * 4
               d[o] = src[si] * shade
               d[o + 1] = src[si + 1] * shade
@@ -227,13 +246,13 @@ function init(root: HTMLElement) {
     return [cb, 0, -sb, sb * sa, ca, cb * sa, sb * ca, -sa, cb * ca]
   }
   const toVec = (lat: number, lon: number) => [Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad), Math.cos(lat * rad) * Math.cos(lon * rad)]
-  // view = Mᵀ · world → CSS pixels in the stage, plus depth (z > 0 is the front).
+  // view = Mᵀ · world → CSS pixels in the stage (perspective from the camera), plus depth: > 0 faces the camera.
   function project(w: number[], M: number[]): [number, number, number] {
     const x = M[0] * w[0] + M[1] * w[1] + M[2] * w[2]
     const y = M[3] * w[0] + M[4] * w[1] + M[5] * w[2]
     const z = M[6] * w[0] + M[7] * w[1] + M[8] * w[2]
-    const R = radius()
-    return [W / 2 + R * x, W / 2 - R * y, z]
+    const k = (radius() * LENS) / (CAM - z)
+    return [W / 2 + k * x, W / 2 - k * y, z - 1 / CAM]
   }
 
   // ── Drawing ──────────────────────────────────────────────────────────
@@ -261,11 +280,11 @@ function init(root: HTMLElement) {
           const t = s / steps
           const k1 = Math.sin((1 - t) * omega) / Math.sin(omega)
           const k2 = Math.sin(t * omega) / Math.sin(omega)
-          const [x, y, z] = project([a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2], M)
-          const lift = 1 + 0.12 * Math.sin(Math.PI * t) * Math.min(1, omega / 0.9)
-          const X = W / 2 + (x - W / 2) * lift
-          const Y = W / 2 + (y - W / 2) * lift
-          if (z > 0.05) {
+          const lift = 1 + 0.08 * Math.sin(Math.PI * t) * Math.min(1, omega / 0.9)
+          const v = [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2]
+          const z = project(v, M)[2]
+          const [X, Y] = project(v.map((c) => c * lift), M)
+          if (z > 0.02) {
             if (pen) ctx!.lineTo(X, Y)
             else ctx!.moveTo(X, Y)
             pen = true
@@ -279,7 +298,7 @@ function init(root: HTMLElement) {
       const [x, y, z] = project(toVec(p.lat, p.lon), M)
       p.x = x
       p.y = y
-      p.front = texReady && z > 0.15
+      p.front = texReady && z > 0.06
       p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
       p.el.classList.toggle('is-back', !p.front)
       p.el.tabIndex = p.front ? 0 : -1
@@ -287,7 +306,7 @@ function init(root: HTMLElement) {
     if (homeEl) {
       const [x, y, z] = project(toVec(home.lat, home.lon), M)
       homeEl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
-      homeEl.classList.toggle('is-back', !texReady || z < 0.1)
+      homeEl.classList.toggle('is-back', !texReady || z < 0.04)
     }
     if (active && !active.front) close()
     else if (active) place()
@@ -389,7 +408,7 @@ function init(root: HTMLElement) {
   })
   stage.addEventListener('pointermove', (e) => {
     if (!dragging) return
-    const k = 1 / (radius() * rad)
+    const k = (CAM - 1) / (radius() * LENS * rad)
     const dx = e.clientX - last.x
     const dy = e.clientY - last.y
     lon0 -= dx * k
