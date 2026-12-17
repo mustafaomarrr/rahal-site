@@ -12,6 +12,7 @@ import Placeholder from '../../components/astro/Placeholder.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
+import { ui } from '../../i18n/ui'
 import type { LineIconName } from '../../lib/line-icons'
 
 export const getStaticPaths = localeParams
@@ -271,7 +272,7 @@ const field = 'fld'
         <div class="sum-in">
           <div class="flex items-center justify-between gap-3">
             <h2 id="h-sum" class="text-h3 font-bold">{k.summary}</h2>
-            <button type="button" class="grid size-11 place-items-center rounded-full bg-grey-100 lg:hidden" data-sum-close aria-label={k.back}><Icon name="close" className="size-5" /></button>
+            <button type="button" class="grid size-11 place-items-center rounded-full bg-grey-100 lg:hidden" data-sum-close aria-label={(ui[locale] ?? ui.ar).a11y.close}><Icon name="close" className="size-5" /></button>
           </div>
           <p class="mt-1 text-small text-ink-60">{k.trip.outDate} – {k.trip.retDate} · {k.trip.adults}</p>
           <dl class="rows mt-5">
@@ -492,6 +493,12 @@ const field = 'fld'
   .extra[aria-pressed='true'] .tog { background: var(--color-forest); color: var(--color-paper); }
   .extra[aria-pressed='true'] .tog .on { display: inline-flex; }
   .extra[aria-pressed='true'] .tog .off { display: none; }
+  @media (max-width: 39.99rem) {
+    .extra { display: grid; grid-template-columns: 2.25rem 1fr; column-gap: 0.9rem; align-items: start; padding: 1rem; }
+    .extra > :global(.line-icon) { grid-row: 1 / span 3; width: 2.25rem; height: 2.25rem; }
+    .extra > span:nth-of-type(1) { margin-top: 0.15rem; }
+    .extra > span:nth-of-type(3) { padding-top: 0.6rem; }
+  }
 
   /* Methods */
   .methods { display: grid; gap: 0.75rem; }
