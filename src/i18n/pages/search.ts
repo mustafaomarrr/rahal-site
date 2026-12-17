@@ -1,0 +1,115 @@
+/**
+ * Search results pages (flights, hotels, eSIM), design pass Dec 17 2026.
+ * Prices, times, ratings and plans are samples for the design only; real results come from the booking API later.
+ * NEW MICROCOPY – review.
+ */
+import type { Localized } from '../../lib/i18n'
+
+const ar = {
+  sample: 'أسعار تجريبية للتصميم',
+  edit: 'عدّل البحث',
+  back: 'رجوع للرئيسية',
+  currency: 'د.ع',
+  filters: 'الفلاتر',
+  clear: 'امسح الكل',
+  show: 'اعرض النتائج',
+  results: 'نتيجة',
+  none: 'ما في نتائج بهالفلاتر. جرّب تمسح فلتر.',
+  select: 'اختار',
+  instalments: 'أو قسّطها',
+  perMonth: 'بالشهر',
+  save: 'احفظ',
+  priceTo: 'السعر لحد',
+  flights: {
+    title: 'رحلات',
+    to: 'إلى',
+    oneway: 'ذهاب فقط',
+    round: 'ذهاب وعودة',
+    sort: { best: 'الأفضل', cheap: 'الأرخص', fast: 'الأسرع' },
+    direct: 'مباشرة',
+    stop: 'توقف واحد',
+    via: 'عبر',
+    h: 'س',
+    m: 'د',
+    bag: 'حقيبة 23 كغ',
+    perPerson: 'للشخص',
+    stops: 'التوقفات',
+    airlines: 'شركات الطيران',
+    time: 'وقت المغادرة',
+    slots: { morning: 'الصبح', afternoon: 'الظهر', evening: 'المسا', night: 'بالليل' },
+    days: 'أسعار الأيام القريبة',
+    cabin: 'سياحية',
+  },
+  hotels: {
+    title: 'فنادق',
+    in: 'فنادق في',
+    sort: { rec: 'المقترحة', cheap: 'الأرخص', rating: 'الأعلى تقييماً' },
+    name: 'اسم الفندق',
+    area: 'المنطقة',
+    night: 'لليلة',
+    nights: 'ليالي',
+    total: 'المجموع',
+    free: 'إلغاء مجاني',
+    breakfast: 'فطور مشمول',
+    stars: 'التصنيف',
+    rating: ['ممتاز', 'جيد جداً', 'جيد'],
+    options: 'الخيارات',
+    guests: 'ضيوف',
+  },
+  esim: {
+    title: 'باقات eSIM',
+    for: 'باقات eSIM لـ',
+    sort: { fit: 'تناسب رحلتك', cheap: 'الأرخص', data: 'أكثر بيانات' },
+    days: 'يوم',
+    gb: 'GB',
+    unlimited: 'بلا حدود',
+    fits: 'تغطي رحلتك',
+    data: 'حجم البيانات',
+    validity: 'المدة',
+    speed: '4G/5G',
+    hotspot: 'تقدر تشارك النت',
+    buy: 'اشتري',
+  },
+}
+
+export type SearchCopy = typeof ar
+
+const en: Localized<SearchCopy>['en'] = {
+  sample: 'Sample prices for the design',
+  edit: 'Edit search',
+  back: 'Back to home',
+  currency: 'IQD',
+  filters: 'Filters',
+  clear: 'Clear all',
+  show: 'Show results',
+  results: 'results',
+  none: 'No results with these filters. Try clearing one.',
+  select: 'Select',
+  instalments: 'or pay in instalments',
+  perMonth: 'a month',
+  save: 'Save',
+  priceTo: 'Price up to',
+  flights: {
+    title: 'Flights', to: 'to', oneway: 'One way', round: 'Round trip',
+    sort: { best: 'Best', cheap: 'Cheapest', fast: 'Fastest' },
+    direct: 'Direct', stop: '1 stop', via: 'via', h: 'h', m: 'm', bag: '23 kg bag', perPerson: 'per person',
+    stops: 'Stops', airlines: 'Airlines', time: 'Departure time',
+    slots: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' },
+    days: 'Prices on nearby days', cabin: 'Economy',
+  },
+  hotels: {
+    title: 'Hotels', in: 'Hotels in',
+    sort: { rec: 'Recommended', cheap: 'Cheapest', rating: 'Top rated' },
+    name: 'Hotel name', area: 'Area', night: 'night', nights: 'nights', total: 'Total',
+    free: 'Free cancellation', breakfast: 'Breakfast included', stars: 'Stars',
+    rating: ['Excellent', 'Very good', 'Good'], options: 'Options', guests: 'guests',
+  },
+  esim: {
+    title: 'eSIM plans', for: 'eSIM plans for',
+    sort: { fit: 'Fits your trip', cheap: 'Cheapest', data: 'Most data' },
+    days: 'days', gb: 'GB', unlimited: 'Unlimited', fits: 'Covers your trip', data: 'Data', validity: 'Validity',
+    speed: '4G/5G', hotspot: 'Hotspot allowed', buy: 'Buy',
+  },
+}
+
+export const searchCopy: Localized<SearchCopy> = { ar, en }

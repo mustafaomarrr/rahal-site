@@ -5,12 +5,12 @@
  */
 interface Props {
   label?: string
-  tone?: 'mint' | 'paper' | 'forest'
+  tone?: 'mint' | 'paper' | 'forest' | 'grey'
   class?: string
   icon?: boolean
 }
 const { label, tone = 'mint', class: cls, icon = true } = Astro.props
-const toneClass = tone === 'paper' ? 'bg-paper text-forest/55' : tone === 'forest' ? 'bg-forest-700 text-mint/70' : 'bg-mint text-forest/55'
+const toneClass = tone === 'grey' ? 'bg-grey-100 text-forest/45' : tone === 'paper' ? 'bg-paper text-forest/55' : tone === 'forest' ? 'bg-forest-700 text-mint/70' : 'bg-mint text-forest/55'
 ---
 
 <div class:list={['ph grid place-items-center overflow-hidden', toneClass, cls]} aria-hidden="true">

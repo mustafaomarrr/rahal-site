@@ -24,6 +24,16 @@
   --color-ink-60: color-mix(in srgb, #003E2B 72%, white);
   --color-line: color-mix(in srgb, #003E2B 14%, white);
   --color-line-dark: color-mix(in srgb, #E5FFE4 18%, #003E2B);
+  /* Neutral scale (Dec 17, Mostafa): greys for surfaces, fields, containers and depth, so the brand
+     colours stay accents. A hint of forest keeps them warm-green rather than blue-grey. */
+  --color-ink: #121614;
+  --color-grey-50: #F6F7F6;
+  --color-grey-100: #EEF0EF;
+  --color-grey-200: #E1E5E3;
+  --color-grey-300: #CBD1CE;
+  --color-grey-500: #858D89;
+  --color-grey-700: #48504C;
+  --color-shade: color-mix(in srgb, #000 38%, transparent);
   /* Status colours for the departures board, always paired with a text label. */
   --color-status-ok: #00FF99;
   --color-status-wait: #E5FFE4;
@@ -116,7 +126,7 @@
   .duotone-soft::after { opacity: 0.35; }
 
   /* Flat mint skeleton (no shimmer). */
-  .skeleton { background: var(--color-mint); border-radius: var(--radius-chip); }
+  .skeleton { background: var(--color-grey-100); border-radius: var(--radius-chip); }
 
   /* Long-form content migrated from the live site (guides, posts, visa, privacy). */
   .prose-rahal { font-size: var(--text-lead); line-height: 1.85; }
@@ -146,13 +156,16 @@
   .btn-primary:hover { background: var(--color-volt-600); }
   .btn-forest { background: var(--color-forest); color: var(--color-paper); }
   .btn-forest:hover { background: var(--color-forest-700); }
+  .btn-grey { background: var(--color-grey-100); color: var(--color-forest); }
+  .btn-grey:hover { background: var(--color-grey-200); }
   .btn-outline { border-color: currentColor; background: transparent; }
   .btn-outline:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
   .btn-paper { background: var(--color-paper); color: var(--color-forest); }
   .btn-sm { min-height: 2.75rem; padding-inline: 1rem; font-size: var(--text-small); }
   .btn-block { width: 100%; }
-  .chip { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; padding-inline: 1rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-line); font-weight: 500; font-size: var(--text-small); white-space: nowrap; }
-  .surface-forest .chip { border-color: var(--color-line-dark); }
+  .chip { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; padding-inline: 1rem; border-radius: var(--radius-pill); border: 1.5px solid transparent; background: var(--color-grey-100); font-weight: 500; font-size: var(--text-small); white-space: nowrap; transition: background-color 0.2s; }
+  button.chip:hover, a.chip:hover { background: var(--color-grey-200); }
+  .surface-forest .chip { border-color: var(--color-line-dark); background: transparent; }
   .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip.is-active { background: var(--color-volt); color: var(--color-forest); border-color: var(--color-volt); }
   .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--text-small); font-weight: 700; letter-spacing: 0; }
   .card { border-radius: var(--radius-card); }

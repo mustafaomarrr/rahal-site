@@ -200,7 +200,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     const f = field.dataset
     if (pop.dataset.kind === 'flights') {
       const total = n.adults + n.children + n.infants
-      const cls = pop.querySelector<HTMLElement>('[data-class][aria-pressed="true"]')?.dataset.class ?? ''
+      const picked = pop.querySelector<HTMLElement>('[data-class][aria-pressed="true"]')
+      const cls = picked?.dataset.class ?? ''
+      const cabin = pop.closest('form')?.querySelector<HTMLInputElement>('[data-cabin]')
+      if (cabin && picked) cabin.value = String([...pop.querySelectorAll('[data-class]')].indexOf(picked))
       setField(field, `${total} ${total === 1 ? f.one : f.many} · ${cls}`, `${n.adults}-${n.children}-${n.infants}`)
     } else {
       const guests = n.adults + n.children

@@ -84,10 +84,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       <div class="container-x mb-4 flex items-end justify-between gap-4">
         <h2 id="banners-title" class="text-h2 font-bold">{t.banners.label}</h2>
         <div class="hidden gap-2 md:flex">
-          <button type="button" data-promo-prev aria-label={t.banners.prev} class="row-btn grid size-12 place-items-center rounded-full border-2 border-line hover:border-forest">
+          <button type="button" data-promo-prev aria-label={t.banners.prev} class="row-btn grid size-12 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200">
             <Icon name="chevron" className="size-5 rotate-180" />
           </button>
-          <button type="button" data-promo-next aria-label={t.banners.next} class="row-btn grid size-12 place-items-center rounded-full border-2 border-line hover:border-forest">
+          <button type="button" data-promo-next aria-label={t.banners.next} class="row-btn grid size-12 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200">
             <Icon name="chevron" className="size-5" />
           </button>
         </div>
@@ -131,7 +131,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       </div>
 
       <div class="container-x mt-4 flex items-center justify-center gap-2">
-        <div data-promo-dots class="flex items-center rounded-pill bg-mint px-2">
+        <div data-promo-dots class="flex items-center rounded-pill bg-grey-100 px-2">
           {
             banners.map((_, i) => (
               <button type="button" class="grid h-8 place-items-center px-1" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
@@ -142,7 +142,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
             ))
           }
         </div>
-        <button type="button" data-promo-toggle data-pause={t.banners.pause} data-play={t.banners.play} aria-label={t.banners.pause} aria-pressed="false" class="toggle grid size-8 place-items-center rounded-full bg-mint motion-reduce:hidden">
+        <button type="button" data-promo-toggle data-pause={t.banners.pause} data-play={t.banners.play} aria-label={t.banners.pause} aria-pressed="false" class="toggle grid size-8 place-items-center rounded-full bg-grey-100 motion-reduce:hidden">
           <svg viewBox="0 0 24 24" class="i-pause size-4" fill="currentColor" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg>
           <svg viewBox="0 0 24 24" class="i-play size-4 rtl:-scale-x-100" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
         </button>
@@ -360,6 +360,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   .banner-img { aspect-ratio: 1080 / 608; }
   @media (min-width: 48rem) { .banner-img { aspect-ratio: 1536 / 768; } }
   @media (min-width: 64rem) { .banner-img { aspect-ratio: 1920 / 640; } }
+  /* Mouse drag: the row follows the pointer, no snapping or text selection until release. */
+  .promo-track { cursor: grab; }
+  :global(.promo-track.is-dragging) { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+  :global(.promo-track.is-dragging) a { pointer-events: none; }
   .banner-link { transition: transform 0.12s var(--ease-out-rahal); }
   .banner-link:active { transform: scale(0.99); }
   :global([data-promo].is-ready) .slide { transition: opacity 0.5s var(--ease-out-rahal), transform 0.5s var(--ease-out-rahal); }

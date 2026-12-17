@@ -32,32 +32,23 @@ const services = [
   { id: 'esim', icon: 'sim', label: t.search.tabs.esim },
 ] as const
 
-const collage = [
-  { src: 'live/posts/istanbul-tourist-places-photo.webp', pos: 'object-left', cls: 'h-44 w-36 self-end' },
-  { src: 'live/visa/uae-visa-from-iraq.webp', pos: 'object-center', cls: 'h-56 w-40' },
-  { src: 'live/posts/cairo-tourist-places-photo.webp', pos: 'object-left', cls: 'h-40 w-32 self-center' },
-]
-
 type Opt = { code: string; city: string; line: string }
 ---
 
 <section class="finder" aria-labelledby="home-title" data-finder data-service="flights" data-intl={intl}>
-  <div class="surface-forest">
-    <div class="container-x pt-8 pb-0 lg:pt-14">
-      <div class="flex items-end justify-between gap-10">
-        <div class="hero-in max-w-[40rem]">
-          <h1 id="home-title" class="text-[2rem] leading-[1.25] font-bold text-paper sm:text-h1 lg:text-[3.5rem] lg:leading-[1.2]">
-            {t.heading.lead} {t.heading.accent}
-          </h1>
-          <p class="mt-3 text-body text-mint/80 sm:text-lead">{f.sub}</p>
-        </div>
-        <div class="collage hidden shrink-0 items-start gap-3 lg:flex" aria-hidden="true">
-          {collage.map((c) => <Photo src={c.src} alt="" widths={[320]} sizes="10rem" priority class={`tile rounded-card ${c.cls}`} imgClass={`photo absolute inset-0 size-full object-cover ${c.pos}`} />)}
-        </div>
+  <div class="hero surface-forest">
+    <Photo src="live/misc/mountain-hero.webp" alt="" widths={[640, 1024, 1600]} sizes="100vw" priority class="hero-photo" imgClass="absolute inset-0 size-full object-cover" />
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="container-x relative pt-10 pb-0 lg:pt-24">
+      <div class="hero-in max-w-[44rem]">
+        <h1 id="home-title" class="text-[2rem] leading-[1.25] font-bold text-paper sm:text-h1 lg:text-[3.75rem] lg:leading-[1.15]">
+          {t.heading.lead} {t.heading.accent}
+        </h1>
+        <p class="mt-3 text-body text-paper sm:text-lead">{f.sub}</p>
       </div>
 
       <div class="mt-7 flow-root lg:mt-9" data-tabs>
-        <div role="tablist" aria-label={t.search.label} class="svc hero-in relative inline-flex rounded-pill bg-forest-700 p-1" style="--d: 1">
+        <div role="tablist" aria-label={t.search.label} class="svc hero-in relative inline-flex rounded-pill bg-shade p-1" style="--d: 1">
           <span data-tab-pill aria-hidden="true"></span>
           {
             services.map((s, i) => (
@@ -70,7 +61,7 @@ type Opt = { code: string; city: string; line: string }
         </div>
 
         <!-- Flights -->
-        <form role="tabpanel" id="svc-flights" aria-labelledby="svc-tab-flights" action={L('/services/flights')} method="get" class="panel is-active mt-4" data-form>
+        <form role="tabpanel" id="svc-flights" aria-labelledby="svc-tab-flights" action={L('/search/flights')} method="get" class="panel is-active mt-4" data-form>
           <div class="trip mb-3 flex gap-5 text-small" role="radiogroup" aria-label={f.trip.round}>
             <label class="trip-opt"><input type="radio" name="trip" value="round" checked class="sr-only" data-trip /><span>{f.trip.round}</span></label>
             <label class="trip-opt"><input type="radio" name="trip" value="oneway" class="sr-only" data-trip /><span>{f.trip.oneway}</span></label>
@@ -105,7 +96,8 @@ type Opt = { code: string; city: string; line: string }
                 <Icon name="person" className="field-icon" />
                 <span class="field-text"><span class="field-label">{f.flights.people.label}</span><span class="field-value" data-display>1 {f.flights.people.one} · {f.people.classes[0]}</span></span>
               </button>
-              <input type="hidden" name="people" value="1" data-input />
+              <input type="hidden" name="people" value="1-0-0" data-input />
+              <input type="hidden" name="cabin" value="0" data-cabin />
             </div>
             <button type="submit" class="go"><Icon name="search" className="size-5" /><span>{f.flights.button}</span></button>
           </div>
@@ -155,7 +147,7 @@ type Opt = { code: string; city: string; line: string }
         </form>
 
         <!-- Hotels -->
-        <form role="tabpanel" id="svc-hotels" aria-labelledby="svc-tab-hotels" action={L('/services/hotels')} method="get" class="panel mt-4" data-form>
+        <form role="tabpanel" id="svc-hotels" aria-labelledby="svc-tab-hotels" action={L('/search/hotels')} method="get" class="panel mt-4" data-form>
           <div class="frame">
             <div class="cell cell-wide">
               <button type="button" class="field is-empty" data-field="place" data-next="dates" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-dest" id="fld-dest">
@@ -176,7 +168,7 @@ type Opt = { code: string; city: string; line: string }
                 <Icon name="person" className="field-icon" />
                 <span class="field-text"><span class="field-label">{f.hotels.people.label}</span><span class="field-value" data-display>2 {f.hotels.people.many} · 1 {f.hotels.people.room}</span></span>
               </button>
-              <input type="hidden" name="people" value="2" data-input />
+              <input type="hidden" name="people" value="2-0-1" data-input />
             </div>
             <button type="submit" class="go"><Icon name="search" className="size-5" /><span>{f.hotels.button}</span></button>
           </div>
@@ -212,7 +204,7 @@ type Opt = { code: string; city: string; line: string }
         </form>
 
         <!-- eSIM -->
-        <form role="tabpanel" id="svc-esim" aria-labelledby="svc-tab-esim" action={L('/services/esim')} method="get" class="panel mt-4" data-form>
+        <form role="tabpanel" id="svc-esim" aria-labelledby="svc-tab-esim" action={L('/search/esim')} method="get" class="panel mt-4" data-form>
           <div class="frame">
             <div class="cell cell-wide">
               <button type="button" class="field is-empty" data-field="place" data-next="days" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-country" id="fld-country">
@@ -265,11 +257,17 @@ type Opt = { code: string; city: string; line: string }
 <style>
   /* ── Band + service switch ───────────────────────────────── */
   .finder { position: relative; }
+  /* Hero: a real Rahal travel photo under a flat forest veil (one solid layer, no gradient) so the white
+     headline stays readable; the band runs taller on laptops so the photo reads as a place. */
+  .hero { position: relative; isolation: isolate; }
+  .hero :global(.hero-photo) { position: absolute; inset: 0; z-index: -2; margin: 0; }
+  .hero :global(.hero-photo img) { object-position: center 60%; }
+  .hero-veil { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--color-forest) 52%, transparent); }
+  .hero h1, .hero p { text-wrap: balance; }
   .svc [data-tab-pill] { background: var(--color-paper); }
   .svc-tab { color: color-mix(in srgb, var(--color-mint) 85%, transparent); transition: color 0.2s; }
   .svc-tab:hover { color: var(--color-paper); }
   .svc-tab[aria-selected='true'] { color: var(--color-forest); }
-  .tile { position: relative; overflow: hidden; }
 
   /* Trip type: text toggles on the band (Skyscanner) */
   .trip-opt { display: inline-flex; align-items: center; min-height: 2.5rem; gap: 0.5rem; cursor: pointer; color: color-mix(in srgb, var(--color-mint) 75%, transparent); font-weight: 500; }
@@ -285,11 +283,11 @@ type Opt = { code: string; city: string; line: string }
   @media (min-width: 64rem) { .pair { flex-direction: row; flex: 2.1; } }
   .cell { position: relative; flex: 1; min-width: 0; }
   @media (min-width: 64rem) { .cell-wide { flex: 1.6; } .cell-dates { flex: 1.25; } }
-  .field { display: flex; width: 100%; height: 100%; min-height: 4rem; align-items: center; gap: 0.75rem; padding: 0.625rem 1rem; border-radius: 1.25rem; background: var(--color-paper); text-align: start; transition: background-color 0.2s, box-shadow 0.2s; }
+  .field { display: flex; width: 100%; height: 100%; min-height: 4rem; align-items: center; gap: 0.75rem; padding: 0.625rem 1rem; border-radius: 1.25rem; background: var(--color-paper); text-align: start; transition: box-shadow 0.2s; }
   .frame > .cell:first-child .field, .pair .cell:first-child .field { border-start-start-radius: 1.25rem; }
-  .field:hover { background: var(--color-mint); }
+  .field:hover { background: var(--color-grey-50); }
   .field:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-forest); }
-  .field[aria-expanded='true'] { background: var(--color-mint); box-shadow: inset 0 0 0 2px var(--color-forest); }
+  .field[aria-expanded='true'] { box-shadow: inset 0 0 0 2px var(--color-forest); }
   .field :global(.field-icon) { width: 1.5rem; height: 1.5rem; color: color-mix(in srgb, var(--color-forest) 70%, transparent); }
   .field-text { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 0.125rem; }
   .field-label { font-size: 0.75rem; font-weight: 500; line-height: 1.3; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
@@ -300,9 +298,9 @@ type Opt = { code: string; city: string; line: string }
   /* Swap: a round button on the seam between From and To (Skyscanner) */
   .swap { position: absolute; z-index: 2; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); border: 4px solid var(--color-volt); transition: transform 0.32s var(--ease-out-rahal), background-color 0.2s; }
   .swap :global(svg) { rotate: 90deg; }
-  .swap:hover { background: var(--color-mint); }
+  .swap:hover { background: var(--color-grey-100); }
   .swap.is-spun { transform: rotate(180deg); }
-  @media (min-width: 64rem) { .swap { inset-inline-end: auto; inset-inline-start: 50%; translate: 50% -50%; } .swap :global(svg) { rotate: 0deg; } :global([dir='ltr']) .swap { translate: -50% -50%; } }
+  @media (min-width: 64rem) { .pair .cell:first-child .field { padding-inline-end: 2.25rem; } .pair .cell + .cell .field { padding-inline-start: 2.25rem; } .swap { inset-inline-end: auto; inset-inline-start: 50%; translate: 50% -50%; } .swap :global(svg) { rotate: 0deg; } :global([dir='ltr']) .swap { translate: -50% -50%; } }
 
   /* Search button: forest block inside the volt frame */
   .go { display: inline-flex; min-height: 3.5rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: 1.25rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
@@ -322,26 +320,27 @@ type Opt = { code: string; city: string; line: string }
   }
   .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
   .pop-title { font-weight: 700; font-size: 1.125rem; }
-  .pop-x { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-mint); }
+  .pop-x { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-grey-100); transition: background-color 0.2s; }
+  .pop-x:hover { background: var(--color-grey-200); }
   @media (min-width: 64rem) { .pop-x { display: none; } .pop-head { margin-bottom: 0.5rem; } .pop-title { font-size: 1rem; } }
   .pop-search { width: 100%; height: 3rem; padding-inline: 1rem; border-radius: 0.75rem; border: 2px solid color-mix(in srgb, var(--color-forest) 22%, transparent); background: var(--color-paper); font-size: 1rem; }
   .pop-search:focus { outline: none; border-color: var(--color-forest); }
   .pop-sub { margin-top: 1rem; margin-bottom: 0.375rem; font-size: 0.75rem; font-weight: 700; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
   .pop-list { display: flex; flex-direction: column; }
   .opt { display: flex; width: 100%; min-height: 3.5rem; align-items: center; gap: 0.75rem; padding: 0.5rem; border-radius: 0.75rem; text-align: start; transition: background-color 0.2s; }
-  .opt:hover, .opt:focus-visible { background: var(--color-mint); outline: none; }
-  .opt-tile { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 0.75rem; background: var(--color-mint); }
-  .opt:hover .opt-tile { background: var(--color-paper); }
+  .opt:hover, .opt:focus-visible { background: var(--color-grey-50); outline: none; }
+  .opt-tile { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 0.75rem; background: var(--color-grey-100); }
+  .opt:hover .opt-tile { background: var(--color-grey-200); }
   .opt-code { font-size: 0.75rem; font-weight: 700; padding: 0.125rem 0.5rem; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--color-forest) 25%, transparent); }
   .pop-empty { padding: 1rem 0.5rem; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
   .pop-foot { display: flex; justify-content: flex-end; margin-top: 1rem; padding-top: 1rem; border-top: 1.5px solid color-mix(in srgb, var(--color-forest) 14%, transparent); }
 
   /* Steppers */
   .step-row { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.75rem; border-bottom: 1.5px solid color-mix(in srgb, var(--color-forest) 10%, transparent); }
-  .step { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 2px solid var(--color-forest); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .step:hover { background: var(--color-mint); }
+  .step { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-grey-100); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .step:hover:not(:disabled) { background: var(--color-grey-200); }
   .step:active { transform: scale(0.9); }
-  .step:disabled { border-color: color-mix(in srgb, var(--color-forest) 20%, transparent); color: color-mix(in srgb, var(--color-forest) 30%, transparent); background: none; }
+  .step:disabled { border-color: color-mix(in srgb, var(--color-forest) 20%, transparent); color: color-mix(in srgb, var(--color-forest) 30%, transparent); background: var(--color-grey-50); }
   .step-n { min-width: 1.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
   .day-opt { min-height: 3.5rem; border-radius: 1rem; border: 2px solid color-mix(in srgb, var(--color-forest) 18%, transparent); font-weight: 700; transition: border-color 0.2s, background-color 0.2s; }
   .day-opt:hover { border-color: var(--color-forest); }
@@ -354,10 +353,10 @@ type Opt = { code: string; city: string; line: string }
   .cal :global(.cal-grid) { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
   .cal :global(.cal-wd) { font-size: 0.75rem; text-align: center; padding-block: 0.25rem; color: color-mix(in srgb, var(--color-forest) 60%, transparent); }
   .cal :global(.cal-day) { height: 2.75rem; font-weight: 500; font-variant-numeric: tabular-nums; border-radius: 0.75rem; transition: background-color 0.15s; }
-  .cal :global(.cal-day:hover:not(:disabled)) { background: var(--color-mint); }
+  .cal :global(.cal-day:hover:not(:disabled)) { background: var(--color-grey-100); }
   .cal :global(.cal-day:disabled) { color: color-mix(in srgb, var(--color-forest) 28%, transparent); }
   .cal :global(.cal-day.is-today) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-forest) 40%, transparent); }
-  .cal :global(.cal-day.in-range) { background: var(--color-mint); border-radius: 0; }
+  .cal :global(.cal-day.in-range) { background: var(--color-grey-100); border-radius: 0; }
   .cal :global(.cal-day.is-start), .cal :global(.cal-day.is-end) { background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
 
   /* Quick picks under the frame */
@@ -376,13 +375,13 @@ type Opt = { code: string; city: string; line: string }
   .pop :global(.text-soft) { color: color-mix(in srgb, var(--color-forest) 66%, transparent); }
 
   /* Empty required field on search: forest ring + a small nudge */
-  .field.is-missing { background: var(--color-mint); box-shadow: inset 0 0 0 2px var(--color-forest); }
+  .field.is-missing { box-shadow: inset 0 0 0 2px var(--color-forest); }
 
   /* Calendar month arrows */
   .cal { position: relative; }
   .cal :global(.cal-nav) { position: absolute; inset-inline: 0; top: -0.25rem; display: flex; justify-content: space-between; pointer-events: none; }
   .cal :global(.cal-arrow) { pointer-events: auto; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; transition: background-color 0.2s; }
-  .cal :global(.cal-arrow:hover:not(:disabled)) { background: var(--color-mint); }
+  .cal :global(.cal-arrow:hover:not(:disabled)) { background: var(--color-grey-100); }
   .cal :global(.cal-arrow:disabled) { opacity: 0.25; }
   .cal :global(.cal-title) { line-height: 2rem; }
 
@@ -390,10 +389,6 @@ type Opt = { code: string; city: string; line: string }
   @media (prefers-reduced-motion: no-preference) {
     .hero-in { animation: hero-in 0.5s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 80ms); }
     @keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
-    .collage > :global(.tile) { animation: tile-in 0.6s var(--ease-out-rahal) both; animation-delay: 120ms; }
-    .collage > :global(:nth-child(2)) { animation-delay: 210ms; }
-    .collage > :global(:nth-child(3)) { animation-delay: 300ms; }
-    @keyframes tile-in { from { opacity: 0; transform: translateY(28px); } }
     :global(html.js) .panel.is-active .frame { animation: frame-in 0.32s var(--ease-out-rahal) both; }
     @keyframes frame-in { from { opacity: 0.4; transform: translateY(6px); } }
     @keyframes value-in { from { opacity: 0; transform: translateY(4px); } }
