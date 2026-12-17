@@ -12,6 +12,8 @@ export const SHARE = {
   on: true,
   width: 1200,
   height: 630,
+  /** JPEG quality for share images (0-100). 75 keeps each card well under 200 KB. */
+  quality: 75,
   home: 'live/misc/mountain-hero.webp',
   esim: 'live/posts/what-is-rahal-esim-photo.webp',
 }

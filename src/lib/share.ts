@@ -21,14 +21,14 @@ export type ShareFor =
 
 export type ShareImage = { src: string; width: number; height: number; alt: string }
 
-const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${SHARE.width}&h=${SHARE.height}&q=75&fm=jpg`
+const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${SHARE.width}&h=${SHARE.height}&q=${SHARE.quality}&fm=jpg`
 
 /** A local photo resized to the card width (JPEG, the format every platform reads). */
 async function local(path: string, alt: string): Promise<ShareImage | null> {
   const file = liveImage(path)
   if (!file) return null
   const width = Math.min(file.width, SHARE.width)
-  const img = await getImage({ src: file, width, format: 'jpg' })
+  const img = await getImage({ src: file, width, format: 'jpg', quality: SHARE.quality })
   return { src: img.src, width, height: Math.round((file.height * width) / file.width), alt }
 }
 
