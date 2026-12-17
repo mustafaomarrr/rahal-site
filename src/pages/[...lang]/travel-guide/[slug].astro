@@ -16,6 +16,7 @@ import Blocks from './_Blocks.astro'
 import { LOCALES, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { guideVisa, guidesSorted, plain, sectionHeadings, visaKind, type BodyItem, type BodySection, type Guide } from '../../../lib/editorial'
 import { editorial } from '../../../i18n/pages/editorial'
+import { articleLd, bodyLocales, inLang } from '../../../lib/seo'
 import { ui } from '../../../i18n/ui'
 
 export function getStaticPaths() {
@@ -46,9 +47,12 @@ const all = guidesSorted()
 const at = all.findIndex((g) => g.slug === guide.slug)
 const more = [...all.slice(at + 1), ...all.slice(0, at)].slice(0, 8)
 const visaSlug = guideVisa[guide.slug]
+const path = `/travel-guide/${guide.slug}`
+const description = plain(body.description) || plain(tr(guide.excerpt, locale))
+const jsonLd = [articleLd({ locale, path, headline: title, description, lang: fallback ? 'ar' : inLang(locale), section: u.nav.guide })]
 ---
 
-<Base locale={locale} path={`/travel-guide/${guide.slug}`} pageId={`guide_${guide.slug}`} title={plain(body.metaTitle) || title} description={plain(body.description) || plain(tr(guide.excerpt, locale))}>
+<Base locale={locale} path={path} pageId={`guide_${guide.slug}`} title={plain(body.metaTitle) || title} description={description} locales={bodyLocales(guide)} jsonLd={jsonLd} ogType="article">
   <PageHero locale={locale} crumbs={[{ label: u.nav.guide, href: '/travel-guide' }, { label: country }]} eyebrow={kind === 'custom' ? country : `${country} · ${t.guide.visa[kind]}`} title={title} lead={lead} media={false} />
 
   <Article locale={locale} headings={headings} meta={meta} coverLabel={country}>

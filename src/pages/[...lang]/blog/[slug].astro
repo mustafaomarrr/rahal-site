@@ -16,6 +16,7 @@ import { LOCALES, formatDate, hasLocale, localePath, pick, tr, type Locale } fro
 import { plain, postCategory, postsByDate, renderMarkdown, type Post } from '../../../lib/editorial'
 import { editorial } from '../../../i18n/pages/editorial'
 import { ui } from '../../../i18n/ui'
+import { articleLd, inLang, postLocales } from '../../../lib/seo'
 
 export function getStaticPaths() {
   const posts = postsByDate()
@@ -28,7 +29,7 @@ const u = pick(ui, locale, 'ui')
 const L = (p: string) => localePath(locale, p)
 
 const cat = postCategory(post)
-const title = tr(post.title, locale)
+const title = plain(tr(post.title, locale))
 const lead = plain(tr(post.excerpt, locale))
 const fallback = locale !== 'ar' && !hasLocale(post.body, locale)
 const titles = [post.title.ar, post.title.en, post.title.ku].filter((s): s is string => Boolean(s))
@@ -40,21 +41,27 @@ const faqs = post.faqs.map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) })).
 const others = postsByDate().filter((p) => p.slug !== post.slug)
 const more = [...others.filter((p) => postCategory(p) === cat), ...others.filter((p) => postCategory(p) !== cat)].slice(0, 8)
 
-const crumbs = [{ label: u.nav.blog, href: '/blog' }, ...(cat === 'offers' ? [{ label: u.nav.offers, href: '/blog/offers' }] : []), { label: title }]
+const catCrumb = cat === 'offers' ? [{ label: u.nav.offers, href: '/blog/offers' }] : cat === 'travel-tips' || cat === 'news' ? [{ label: t.blog.categories[cat], href: `/blog/${cat}` }] : []
+const crumbs = [{ label: u.nav.blog, href: '/blog' }, ...catCrumb, { label: title }]
+const path = `/blog/${post.slug}`
+const locales = postLocales(post)
 const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
+  articleLd({
+    locale,
+    path,
+    type: 'BlogPosting',
     headline: title,
-    datePublished: post.created,
-    dateModified: post.updated || post.created,
-    ...(author ? { author: { '@type': 'Person', name: author } } : {}),
-    inLanguage: fallback ? 'ar' : locale === 'ku' ? 'ckb' : locale,
-  },
+    description: lead,
+    published: post.created,
+    modified: post.updated || post.created,
+    author,
+    lang: fallback ? 'ar' : inLang(locale),
+    section: t.blog.categories[cat],
+  }),
 ]
 ---
 
-<Base locale={locale} path={`/blog/${post.slug}`} pageId={`blog_${post.slug}`} title={title} description={lead} jsonLd={jsonLd}>
+<Base locale={locale} path={path} pageId={`blog_${post.slug}`} title={title} description={lead} jsonLd={jsonLd} locales={locales} ogType="article" published={post.created} modified={post.updated || post.created}>
   <PageHero locale={locale} crumbs={crumbs} eyebrow={t.blog.categories[cat]} title={title} lead={lead} media={false} />
 
   <Article locale={locale} headings={headings} meta={meta} coverLabel={t.article.cover}>

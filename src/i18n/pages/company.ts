@@ -33,10 +33,21 @@ const ar = {
   },
 
   about: {
-    meta: { title: 'من نحن', description: 'تعرّف على رحّال، تطبيق السفر داخل سوبركي: قصتنا، رسالتنا، وركائزنا.' },
+    meta: { title: 'من نحن', description: 'تعرّف على رحّال، تطبيق السفر داخل سوبركي ووكيل السفر المعتمد من IATA في بغداد: قصتنا، رسالتنا، رؤيتنا، وركائزنا الأربع.' },
     // LIVE
     title: 'رحلتنا بدأت بخطوة أولى',
     lead: 'رحّال هو تطبيق السفر الكامل جوّا سوبركي. كل شي يخص سفرتك من الطيارة للفندق للتأشيرة بمكان واحد وبضغطة وحدة.',
+    // GEO summary (Dec 17): facts from the live footer (name, IATA, SuperQi, Baghdad), services and contact.
+    summary: {
+      title: 'شنو هو رحّال؟',
+      body: 'رحّال (رحّال للسياحة والسفر) تطبيق سفر عراقي ووكيل سفر معتمد من IATA، مقرّه بغداد، وجزء من منظومة SuperQi. من داخل تطبيق سوبركي تحجز تذاكر الطيران والفنادق، وتشتري باقات eSIM للسفر، وتدفع بالدينار العراقي بالبطاقة أو المحفظة أو بالأقساط بدون فوائد (0%).',
+      facts: [
+        { label: 'المقر', value: 'بغداد، العراق' },
+        { label: 'الاعتماد', value: 'وكيل معتمد من IATA' },
+        { label: 'جزء من', value: 'منظومة SuperQi' },
+        { label: 'الخدمات', value: 'طيران، فنادق، eSIM، دفع بالأقساط' },
+      ],
+    },
     story: {
       eyebrow: 'القصة',
       title: 'لأن الحاجة إلى التنقل لا تتوقف',
@@ -82,7 +93,7 @@ const ar = {
   },
 
   app: {
-    meta: { title: 'تطبيق رحّال', description: 'احصل على رحّال داخل تطبيق سوبركي واحجز بأقل من دقيقتين.' },
+    meta: { title: 'تطبيق رحّال', description: 'احصل على رحّال داخل تطبيق سوبركي واحجز بأقل من دقيقتين: دفع آمن بالدينار العراقي أو بالأقساط، وكل تفاصيل رحلتك بجيبك دائماً.' },
     // LIVE
     title: 'احصل على رحّال داخل تطبيق سوبركي',
     lead: 'حمل تطبيق رحّال داخل سوبركي وأحجز في اقل من دقيقتين.',
@@ -169,7 +180,7 @@ const ar = {
   },
 
   careers: {
-    meta: { title: 'الوظائف', description: 'الوظائف المفتوحة بفريق رحّال، والقيم اللي نشتغل بيها كل يوم.' },
+    meta: { title: 'الوظائف', description: 'الوظائف المفتوحة بفريق رحّال، والقيم اللي نشتغل بيها كل يوم. إذا ما لكيت شي يناسبك اليوم، ارجع باچر، الفريق يكبر.' },
     // LIVE
     lead: 'كل وظيفة مفتوحة تلكاها هنا. إذا ما لكيت شي يناسبك اليوم، ارجع باچر، الفريق يكبر.',
     rolesCta: 'شوف الوظائف',
@@ -204,7 +215,7 @@ const ar = {
   },
 
   privacy: {
-    meta: { title: 'سياسة الخصوصية', description: 'شلون رحّال يجمع بياناتك ويستخدمها ويحميها.' },
+    meta: { title: 'سياسة الخصوصية', description: 'سياسة الخصوصية في رحّال: شلون نجمع بياناتك ونستخدمها ونخزنها ونحميها لما تستخدم موقعنا وتطبيقنا وخدماتنا. مصمّم للمسافرين العراقيين.' },
     // LIVE
     eyebrow: 'خصوصيتك أولاً',
     lead: 'مصمّم للمسافرين العراقيين. نحمي خصوصيتك لنمنحك راحة البال.',
@@ -262,9 +273,19 @@ const en: Localized<CompanyCopy>['en'] = {
   },
 
   about: {
-    meta: { title: 'About Us', description: "Learn about Rahal, the travel app inside SuperQi: our story, mission and pillars." },
+    meta: { title: 'About Us', description: 'Learn about Rahal, the travel app inside SuperQi and an IATA accredited agent in Baghdad: our story, mission, vision and four pillars.' },
     title: 'Our journey started with the first step',
     lead: 'Rahal is your everything travel app inside Super Qi. Everything for your trip — flights, hotels, visas — in one place, one tap away.',
+    summary: {
+      title: 'What is Rahal?',
+      body: 'Rahal (Rahal Tourism & Travel) is an Iraqi travel app and an IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars by card or wallet, or in 0% installments.',
+      facts: [
+        { label: 'Based in', value: 'Baghdad, Iraq' },
+        { label: 'Accreditation', value: 'IATA accredited agent' },
+        { label: 'Part of', value: 'The SuperQi ecosystem' },
+        { label: 'Services', value: 'Flights, hotels, eSIM, installments' },
+      ],
+    },
     story: {
       eyebrow: 'The Story',
       title: 'Because the need to move never stops',
@@ -306,7 +327,7 @@ const en: Localized<CompanyCopy>['en'] = {
   },
 
   app: {
-    meta: { title: 'Rahal App', description: 'Get Rahal inside the SuperQi app and book in less than two minutes.' },
+    meta: { title: 'Rahal App', description: 'Get Rahal inside the SuperQi app and book in less than two minutes: secure payment in IQD, paperless boarding passes, and your whole trip in your pocket.' },
     title: 'Get Rahal inside the SuperQI app',
     lead: 'Download the Rahal app and book in less than two minutes.',
     features: {
@@ -386,7 +407,7 @@ const en: Localized<CompanyCopy>['en'] = {
   },
 
   careers: {
-    meta: { title: 'Careers', description: 'Open roles on the Rahal team, and the values we work by every day.' },
+    meta: { title: 'Careers', description: 'Open roles on the Rahal team, and the values we work by every day. Nothing that fits today? Check back soon. The team is growing.' },
     lead: 'Every open role is listed here. Nothing that fits today? Check back soon. The team is growing.',
     rolesCta: 'See open roles',
     values: {
@@ -417,7 +438,7 @@ const en: Localized<CompanyCopy>['en'] = {
   },
 
   privacy: {
-    meta: { title: 'Privacy Policy', description: 'How Rahal collects, uses and protects your data.' },
+    meta: { title: 'Privacy Policy', description: 'Rahal privacy policy: how we collect, use, store and protect your data when you use our website, app or services. Designed for Iraqi travelers.' },
     eyebrow: 'Privacy First',
     lead: 'Designed for Iraqi travelers. We protect your privacy to give you peace of mind.',
     toc: 'On this page',
@@ -472,9 +493,20 @@ const ku: Localized<CompanyCopy>['ku'] = {
   },
 
   about: {
-    meta: { title: 'دەربارەمان', description: 'ڕەحال بناسە، ئەپی گەشت لە ناو SuperQi: چیرۆکەکەمان، ئەرکمان و ستوونەکانمان.' },
+    meta: { title: 'دەربارەمان', description: 'ڕەحال بناسە، ئەپی گەشت لە ناو SuperQi و بریکاری بڕوانامەدار لە IATA لە بەغدا: چیرۆکەکەمان، ئەرک، دید و چوار ستوونەکەمان.' },
     title: 'گەشتەکەمان دەستی پێکرد بە هەنگاوی یەکەم',
     lead: 'ڕەحال ئەپی هەموو پێویستییەکانی گەشتە لە ناو SuperQi. هەموو شتێک بۆ گەشتەکەت — فڕین، هوتێل، ویزا — هەمووی لە یەک شوێن، تەنها بە یەک کرتە لەبەردەستن.',
+    // Kurdish summary: draft for review (Q20), from the Kurdish footer and services strings.
+    summary: {
+      title: 'ڕەحال چییە؟',
+      body: 'ڕەحال (ڕەحال بۆ گەشت و گوزار) ئەپێکی گەشتی عێراقی و بریکاری گەشتی بڕوانامەدار لە IATA یە، بارەگاکەی لە بەغدایە و بەشێکە لە سیستەمی SuperQi. لە ناو ئەپی SuperQi بلیتی فڕۆکە و هوتێل حجز دەکەیت، پاکێجی eSIM ی گەشت دەکڕیت، و بە دیناری عێراقی بە کارت یان جزدان، یان بێ سوود بە قیست (0%) پارە دەدەیت.',
+      facts: [
+        { label: 'بارەگا', value: 'بەغدا، عێراق' },
+        { label: 'بڕوانامە', value: 'بریکاری بڕوانامەدار لە IATA' },
+        { label: 'بەشێک لە', value: 'سیستەمی SuperQi' },
+        { label: 'خزمەتگوزارییەکان', value: 'فڕین، هوتێل، eSIM، قیست' },
+      ],
+    },
     story: {
       eyebrow: 'چیرۆکەکە',
       title: 'چونکە پێویستی بە گواستنەوە هەرگیز ناوەستێت',
@@ -627,7 +659,7 @@ const ku: Localized<CompanyCopy>['ku'] = {
   },
 
   privacy: {
-    meta: { title: 'سیاسەتی تایبەتمەندی', description: 'رەحال چۆن زانیارییەکانت کۆدەکاتەوە و بەکاریان دەهێنێت و دەیانپارێزێت.' },
+    meta: { title: 'سیاسەتی تایبەتمەندی', description: 'سیاسەتی تایبەتمەندی رەحال: چۆن زانیارییەکانت کۆدەکەینەوە و بەکاریان دەهێنین و دەیانپارێزین کاتێک ماڵپەڕ، ئەپ یان خزمەتگوزارییەکانمان بەکاردەهێنیت.' },
     eyebrow: 'تایبەتمەندیت لە پێشەوەیە',
     lead: 'بۆ گەشتیارانی عێراقی دیزاینکراوە. تایبەتمەندیت دەپارێزین بۆ ئەوەی دڵنیا بیت.',
     toc: 'لەم لاپەڕەیەدا',

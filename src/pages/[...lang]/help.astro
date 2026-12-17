@@ -13,6 +13,7 @@ import { CONTACT, whatsappLink } from '../../lib/site'
 import { company } from '../../i18n/pages/company'
 import { ui } from '../../i18n/ui'
 import faq from '../../data/faq.json'
+import { faqLd } from '../../lib/seo'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -25,13 +26,7 @@ const groups = order
   .map((id) => ({ id, label: t.categories[id], items: faq.filter((f) => f.category === id).map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) })) }))
   .filter((g) => g.items.length > 0)
 
-const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: groups.flatMap((g) => g.items).map((it) => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
-  },
-]
+const jsonLd = [faqLd(groups.flatMap((g) => g.items))]
 
 const tiles = [
   { icon: 'chat' as const, title: t.contact.whatsapp, line: t.contact.whatsappLine, href: whatsappLink(), external: true },

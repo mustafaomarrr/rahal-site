@@ -61,6 +61,47 @@ const ar = {
   trust: { title: 'شركاؤنا بالسفر', lead: 'نحجزلك على أكثر من 700 شركة طيران.' }, // 700: LIVE (flights service page)
   ph: { image: 'صورة', title: 'اسم الفندق', line: 'المدينة', price: 'السعر لليلة', plan: 'الدولة', save: 'احفظ' },
   arrows: { prev: 'السابق', next: 'التالي' },
+  // ── Sections carried over from the live rahal.net homepage (Dec 17). Facts only from the live site. ──
+  app: {
+    title: 'رحلتك بجيبك دائما', // LIVE
+    lead: 'احجز بأقل من دقيقتين من رحّال داخل تطبيق سوبركي.', // LIVE fact (under two minutes)
+    features: ['ادفع بالدينار العراقي', 'تذكرتك بدون طباعة', 'الدعم من داخل التطبيق'],
+    download: 'حمّل سوبركي من',
+    qr: 'رمز QR',
+    qrLine: 'امسح الرمز من تلفونك',
+  },
+  why: {
+    title: 'لماذا رحّال؟', // LIVE
+    points: ['عراقيين بخدمة العراقيين', 'دعم يرافقك طول رحلتك', 'فريق خبراء بخبرة تمتد لعقود', 'تقنية حديثة'], // LIVE facts
+  },
+  numbers: {
+    title: 'رحلتنا في أرقام', // LIVE
+    labels: ['فندق', 'شركة طيران', 'دولة لشرائح eSIM'], // LIVE facts: 500,000+ / 700+ / 190+
+  },
+  blog: { title: 'أحدث المقالات', all: 'كل المقالات' },
+  team: {
+    title: 'تكلّم ويا فريقنا',
+    lead: 'فريق الدعم يجاوبك على واتساب.',
+    members: [
+      { name: 'عمر', line: 'للعروض وأفضل مسارات الطيران', cta: 'اسأل عمر عن العروض' }, // LIVE
+      { name: 'ليلى', line: 'لمتطلبات التأشيرة والاحتياجات الخاصة', cta: 'تحدث مع ليلى' }, // LIVE
+    ],
+    avatar: 'صورة',
+  },
+  partner: {
+    title: 'تريد العمل معنا؟', // LIVE
+    line: 'سواء كنت وكيل سفر او مزود خدمات، نفتح الباب لشراكة مثمرة تربطك بالاف المسافرين العراقيين شهريا.', // LIVE
+    cta: 'كن شريكا', // LIVE
+  },
+  faq: { title: 'لديك سؤال؟', all: 'كل الأسئلة' }, // title LIVE
+  newsletter: {
+    title: 'النشرة الإخبارية', // LIVE
+    line: 'عروض حصرية وآخر أخبار السفر توصلك على بريدك.',
+    label: 'بريدك الإلكتروني',
+    placeholder: 'name@example.com',
+    cta: 'اشترك',
+    thanks: 'شكراً لاشتراكك!',
+  },
 }
 
 export const homeLayout: Localized<typeof ar> = {
@@ -83,6 +124,33 @@ export const homeLayout: Localized<typeof ar> = {
     trust: { title: 'Our travel partners', lead: 'We book with 700+ airlines.' },
     ph: { image: 'Image', title: 'Hotel name', line: 'City', price: 'Price per night', plan: 'Country', save: 'Save' },
     arrows: { prev: 'Previous', next: 'Next' },
+    app: {
+      title: 'Your journey always in your pocket',
+      lead: 'Book in under two minutes with Rahal inside the SuperQi app.',
+      features: ['Pay in Iraqi dinar', 'Paperless boarding pass', 'Support inside the app'],
+      download: 'Get SuperQi on',
+      qr: 'QR code',
+      qrLine: 'Scan it with your phone',
+    },
+    why: { title: 'Why Rahal?', points: ['Iraqis serving Iraqis', 'Support all the way through your trip', 'An expert team with decades of experience', 'Modern technology'] },
+    numbers: { title: 'Our journey in numbers', labels: ['hotels', 'airlines', 'countries for eSIM'] },
+    blog: { title: 'Latest from the blog', all: 'All articles' },
+    team: {
+      title: 'Talk to our team',
+      lead: 'Our support team answers on WhatsApp.',
+      members: [
+        { name: 'Omar', line: 'Finds the best deals and flight routes', cta: 'Ask Omar about offers' },
+        { name: 'Layla', line: 'Helps with visa requirements and special needs', cta: 'Talk to Layla' },
+      ],
+      avatar: 'Photo',
+    },
+    partner: {
+      title: 'Ready to grow with us?',
+      line: 'Whether you are a travel agent or a service provider, we open the door to a fruitful partnership connecting you with thousands of Iraqi travellers monthly.',
+      cta: 'Become a partner',
+    },
+    faq: { title: 'Have a question?', all: 'All questions' },
+    newsletter: { title: 'Newsletter', line: 'Exclusive offers and travel updates, straight to your inbox.', label: 'Your email', placeholder: 'name@example.com', cta: 'Subscribe', thanks: 'Thanks for subscribing!' },
   },
   ku: {
     heading: { lead: 'لە دڵی عێراقەوە', accent: 'بۆ جیهان' },
@@ -102,5 +170,32 @@ export const homeLayout: Localized<typeof ar> = {
     trust: { title: 'هاوبەشەکانمان لە گەشتدا', lead: 'لەگەڵ زیاتر لە 700 کۆمپانیای فڕۆکەوانی حجز دەکەین.' },
     ph: { image: 'وێنە', title: 'ناوی هوتێل', line: 'شار', price: 'نرخی شەوێک', plan: 'وڵات', save: 'پاشەکەوت' },
     arrows: { prev: 'پێشوو', next: 'دواتر' },
+    app: {
+      title: 'گەشتەکەت هەمیشە لە گیرفانتدایە',
+      lead: 'لە کەمتر لە دوو خولەکدا لە ڕێگەی ڕەحال لە ناو ئەپی SuperQi حجز بکە.',
+      features: ['بە دیناری عێراقی پارە بدە', 'پاسی سواربوون بەبێ کاغەز', 'پشتگیری لە ناو ئەپەکەدا'],
+      download: 'SuperQi دابەزێنە لە',
+      qr: 'کۆدی QR',
+      qrLine: 'بە مۆبایلەکەت سکانی بکە',
+    },
+    why: { title: 'بۆچی ڕەحال؟', points: ['عێراقی لە خزمەتی عێراقییەکاندا', 'پشتگیری بە درێژایی گەشتەکەت', 'تیمێکی پسپۆڕ بە ئەزموونی چەندین دەیە', 'تەکنەلۆجیای نوێ'] },
+    numbers: { title: 'گەشتەکەمان بە ژمارە', labels: ['هوتێل', 'کۆمپانیای فڕۆکەوانی', 'وڵات بۆ eSIM'] },
+    blog: { title: 'نوێترین بابەتەکان', all: 'هەموو بابەتەکان' },
+    team: {
+      title: 'لەگەڵ تیمەکەمان قسە بکە',
+      lead: 'تیمی پشتگیریمان لە واتساپ وەڵامت دەداتەوە.',
+      members: [
+        { name: 'عومەر', line: 'باشترین ئۆفەر و ڕێڕەوی فڕین دەدۆزێتەوە', cta: 'پرسیار لە عومەر بکە دەربارەی ئۆفەرەکان' },
+        { name: 'لەیلا', line: 'یارمەتی دەدات لە مەرجەکانی ڤیزا و پێداویستییە تایبەتەکان', cta: 'قسە لەگەڵ لەیلا بکە' },
+      ],
+      avatar: 'وێنە',
+    },
+    partner: {
+      title: 'دەتەوێت لەگەڵمان کار بکەیت؟',
+      line: 'جا بریکاری گەشت بیت یان دابینکەری خزمەتگوزاری، دەرگا دەکەینەوە بۆ هاوبەشییەکی بەرهەمدار کە بە هەزاران گەشتیاری عێراقی مانگانە دەتبەستێتەوە.',
+      cta: 'ببە بە هاوبەش',
+    },
+    faq: { title: 'پرسیارت هەیە؟', all: 'هەموو پرسیارەکان' },
+    newsletter: { title: 'هەواڵنامە', line: 'ئۆفەری تایبەت و نوێترین هەواڵی گەشت دەگاتە ئیمەیڵەکەت.', label: 'ئیمەیڵەکەت', placeholder: 'name@example.com', cta: 'بەشداربە', thanks: 'سوپاس بۆ بەشداریکردنت!' },
   },
 }

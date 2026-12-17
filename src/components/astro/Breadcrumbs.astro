@@ -16,10 +16,12 @@ interface Props {
 const { locale, items, tone = 'light' } = Astro.props
 const t = pick(ui, locale, 'ui')
 const all = [{ label: t.nav.home, href: '/' }, ...items]
+// The current page (last crumb, no href) gets its own URL so every ListItem has an item.
+const here = SITE_URL + (Astro.url.pathname.replace(/\/+$/, '') || '/')
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
-  itemListElement: all.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.label, ...(it.href ? { item: SITE_URL + localePath(locale, it.href) } : {}) })),
+  itemListElement: all.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.label.replace(/\*\*/g, ''), item: it.href ? SITE_URL + localePath(locale, it.href) : here })),
 }
 ---
 
@@ -43,4 +45,4 @@ const ld = {
     }
   </ol>
 </nav>
-<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+<script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />

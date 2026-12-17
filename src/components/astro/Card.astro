@@ -20,7 +20,9 @@ interface Props {
   ratio?: 'wide' | 'square'
   imageLabel?: string
 }
-const { href, title, line, price, stars, tag, ratio = 'wide', imageLabel } = Astro.props
+const { href, title: rawTitle, line, price, stars, tag, ratio = 'wide', imageLabel } = Astro.props
+// Some translated live titles still carry Markdown bold markers (**…**); show them as plain text.
+const title = rawTitle.replace(/\*\*|__/g, '')
 ---
 
 <a href={href} class="card-link group">

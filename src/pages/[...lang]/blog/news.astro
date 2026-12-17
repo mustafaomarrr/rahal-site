@@ -1,0 +1,10 @@
+---
+/** /blog/news — blog category page (live rahal.net URL). Layout and data: ./_Category.astro. */
+import Category from './_Category.astro'
+import { localeParams, type Locale } from '../../../lib/i18n'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+---
+
+<Category locale={locale} category="news" />

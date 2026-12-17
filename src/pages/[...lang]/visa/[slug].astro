@@ -18,6 +18,7 @@ import { plain, sectionHeadings, visaGuide, type BodyItem, type BodySection, typ
 import { editorial } from '../../../i18n/pages/editorial'
 import { ui } from '../../../i18n/ui'
 import visa from '../../../data/visa.json'
+import { articleLd, bodyLocales, inLang } from '../../../lib/seo'
 
 export function getStaticPaths() {
   return LOCALES.flatMap((l) => visa.map((v) => ({ params: { lang: l === 'ar' ? undefined : l, slug: v.slug }, props: { locale: l, page: v } })))
@@ -40,9 +41,11 @@ const note = plain(body.updated) || t.visa.note
 const dir = fallback && locale === 'en' ? 'rtl' : undefined
 const guideSlug = visaGuide[page.slug]
 const more = visa.filter((v) => v.slug !== page.slug)
+const path = `/visa/${page.slug}`
+const jsonLd = [articleLd({ locale, path, headline: title, description: lead, lang: fallback ? 'ar' : inLang(locale), section: u.nav.visa })]
 ---
 
-<Base locale={locale} path={`/visa/${page.slug}`} pageId={`visa_${page.slug}`} title={title} description={lead}>
+<Base locale={locale} path={path} pageId={`visa_${page.slug}`} title={title} description={lead} locales={bodyLocales(page)} jsonLd={jsonLd} ogType="article">
   <PageHero locale={locale} crumbs={[{ label: u.nav.visa, href: '/visa' }, { label: title }]} eyebrow={u.nav.visa} title={title} lead={lead} media={false} />
 
   <Article locale={locale} headings={headings} coverLabel={t.article.cover}>

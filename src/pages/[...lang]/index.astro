@@ -11,6 +11,9 @@
  * logos); hotel cards, prices, plans and banners stay placeholder frames until content is filled in.
  * Banners are the design team's images, swapped in src/data/home-banners.ts (sizes 1920×640, 1536×768, 1080×608).
  * Brand: flat (no gradients, shadows or glow), volt only as a fill, white-led page with one mint band.
+ * Then the sections the live rahal.net homepage has (Dec 17, facts only from the live site): app (SuperQi), why Rahal,
+ * numbers, latest blog posts, talk to our team (WhatsApp), partners (B2B), FAQ (live faq.json, same answers as /help)
+ * and a design-only newsletter form (sends nothing). Backgrounds alternate white and grey-50 from here on.
  * Motion (rahal-ui tokens): sliding tab underline, search panel fade, banner auto-advance with a progress pill,
  * dim/scale of off-screen banners, image zoom on hover, card press, scroll reveals. All calm with reduced motion.
  */
@@ -22,15 +25,20 @@ import Card from '../../components/astro/Card.astro'
 import Photo from '../../components/astro/Photo.astro'
 import RowHead from '../../components/astro/RowHead.astro'
 import HomeFinder from '../../components/astro/HomeFinder.astro'
+import Faq from '../../components/astro/Faq.astro'
 import { Icon } from '../../components/ui/Icon'
 import { EsimMark } from '../../components/ui/EsimMark'
-import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
+import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
+import { postCategory, postsByDate } from '../../lib/editorial'
+import { superQiLink } from '../../lib/handoff'
+import { CONTACT, SITE_URL, whatsappLink } from '../../lib/site'
 import { liveImage } from '../../lib/images'
-import { SITE_URL } from '../../lib/site'
 import { home } from '../../i18n/pages/home'
 import { homeLayout } from '../../i18n/pages/home-layout'
+import { editorial } from '../../i18n/pages/editorial'
 import { homeBanners } from '../../data/home-banners'
 import site from '../../data/site.json'
+import faq from '../../data/faq.json'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -71,6 +79,33 @@ const airlines = site.partners.airlines.slice(0, 12).map((a) => ({ alt: a.alt, i
 const eight = Array.from({ length: 8 }, (_, i) => i)
 const six = eight.slice(0, 6)
 const months = [3, 5, 10]
+
+// ── Sections from the live homepage ──
+const appFeatures = (['payments', 'ticket', 'chat'] as const).map((icon, i) => ({ icon, label: t.app.features[i] }))
+// Both store buttons open Rahal in SuperQi (same link as the header's "Get the app"; it falls back to the store).
+const stores = [
+  { id: 'appstore', label: 'App Store' },
+  { id: 'googleplay', label: 'Google Play' },
+].map((s) => ({ ...s, href: superQiLink({ page, placement: 'app_section', locale, detail: s.id }) }))
+const why = (['person', 'chat', 'shield', 'smartphone'] as const).map((icon, i) => ({ icon, label: t.why.points[i] }))
+// Live numbers (rahal.net homepage): 500,000+ hotels, 700+ airlines, 190+ eSIM countries.
+const stats = [500000, 700, 190].map((n, i) => ({ value: `${formatNumber(n, locale)}+`, label: t.numbers.labels[i] }))
+const ed = pick(editorial, locale, 'editorial')
+const latest = postsByDate().slice(0, 3)
+const wa = whatsappLink()
+// FAQ: questions and answers exactly as on /help (src/data/faq.json). FAQPage JSON-LD stays on /help only (one instance per site).
+const faqIds = [
+  'bbbbbbbb-0001-0001-0001-000000000001', // What is Rahal?
+  'bbbbbbbb-0001-0001-0001-000000000004', // How do I book a ticket?
+  'bbbbbbbb-0001-0001-0001-000000000007', // Payment methods
+  'what-is-rahal-esim-1', // How do I buy a Rahal eSIM?
+  'what-is-rahal-esim-2', // When can I activate the eSIM?
+  'bbbbbbbb-0001-0001-0001-000000000010', // How can I contact support?
+]
+const faqItems = faqIds
+  .map((id) => faq.find((f) => f.id === id))
+  .filter((f): f is (typeof faq)[number] => Boolean(f))
+  .map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) }))
 
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rahal', url: SITE_URL, inLanguage: locale === 'ku' ? 'ckb' : locale }]
 ---
@@ -308,8 +343,89 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </div>
   </section>
 
-  <!-- 09 · Partners (real airline logos) -->
-  <section class="border-t-2 border-line py-12 lg:py-16" aria-labelledby="trust-title">
+  <!-- 09 · App (live "رحلتك بجيبك دائما"): book in Rahal inside SuperQi, three features, store buttons, QR (laptops) -->
+  <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="app-title">
+    <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div data-reveal>
+        <h2 id="app-title" class="text-h1 font-bold lg:text-display">{t.app.title}</h2>
+        <p class="mt-3 max-w-[40ch] text-lead text-soft">{t.app.lead}</p>
+        <ul class="mt-7 grid gap-3">
+          {
+            appFeatures.map((f) => (
+              <li class="flex min-h-16 items-center gap-4 rounded-chip bg-paper px-4 py-3">
+                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-grey-100">
+                  <Icon name={f.icon} className="size-5" />
+                </span>
+                <h3 class="font-bold">{f.label}</h3>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-7 text-small font-bold" id="app-stores">{t.app.download}</p>
+        <div class="mt-3 flex flex-wrap gap-3" role="group" aria-labelledby="app-stores">
+          {
+            stores.map((s) => (
+              <a href={s.href} class="btn btn-forest min-w-40" rel="noopener">
+                <bdi dir="ltr">{s.label}</bdi>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="flex items-end justify-center gap-8" data-reveal>
+        <Placeholder class="aspect-[9/16] w-full max-w-[15rem] rounded-block" label={t.ph.image} />
+        <div class="hidden flex-col items-center gap-3 text-center lg:flex">
+          <div class="grid size-40 place-items-center rounded-card border-2 border-grey-200 bg-paper text-forest/40" aria-hidden="true">
+            <Icon name="qr" className="size-16" />
+          </div>
+          <p class="font-bold">{t.app.qr}</p>
+          <p class="-mt-2 text-small text-soft">{t.app.qrLine}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · Why Rahal (live four points) -->
+  <section id="why-rahal" class="scroll-mt-24 py-14 lg:py-20" aria-labelledby="why-rahal-title">
+    <div class="container-x">
+      <h2 id="why-rahal-title" class="text-h1 font-bold lg:text-display" data-reveal>{t.why.title}</h2>
+      <ul class="mt-8 grid grid-cols-2 gap-3 lg:mt-10 lg:grid-cols-4 lg:gap-4" data-reveal="stagger">
+        {
+          why.map((w) => (
+            <li class="flex min-w-0 flex-col gap-5 rounded-block bg-grey-50 p-5 lg:p-6">
+              <span class="grid size-12 place-items-center rounded-full bg-paper">
+                <Icon name={w.icon} className="size-6" />
+              </span>
+              <h3 class="text-h3 font-bold">{w.label}</h3>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 11 · Numbers (live: 500,000+ hotels, 700+ airlines, 190+ eSIM countries) -->
+  <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="numbers-title">
+    <div class="container-x">
+      <h2 id="numbers-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.numbers.title}</h2>
+      <dl class="mt-8 grid gap-3 sm:grid-cols-3 lg:gap-4" data-reveal="stagger">
+        {
+          stats.map((s) => (
+            <div class="flex flex-col rounded-block bg-paper p-6 lg:p-8">
+              <dt class="order-2 mt-1 text-soft">{s.label}</dt>
+              <dd class="order-1 text-display font-bold tabular-nums">
+                <bdi dir="ltr">{s.value}</bdi>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- 12 · Airline partners (real logos) -->
+  <section class="py-12 lg:py-16" aria-labelledby="trust-title">
     <div class="container-x grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-center">
       <div data-reveal>
         <h2 id="trust-title" class="text-h2 font-bold">{t.trust.title}</h2>
@@ -324,6 +440,99 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
           ))
         }
       </ul>
+    </div>
+  </section>
+
+  <!-- 13 · Latest from the blog (3 newest posts, the one Card style; swipe on phones, three across from tablets) -->
+  <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="blog-title">
+    <div class="container-x flex items-end justify-between gap-4" data-reveal>
+      <h2 id="blog-title" class="text-h2 font-bold lg:text-h1">{t.blog.title}</h2>
+      <a href={L('/blog')} class="btn btn-outline shrink-0">
+        {t.blog.all}
+        <Icon name="chevron" className="size-5" />
+      </a>
+    </div>
+    <ul class="row-track mt-5" data-reveal="stagger">
+      {
+        latest.map((p) => (
+          <li class="row-item lg:w-[calc((100%_-_2*var(--gutter)_-_2rem)/3)]">
+            <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={ed.blog.categories[postCategory(p)]} line={formatDate(p.created, locale)} imageLabel={t.ph.image} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- 14 · Talk to our team (live: two support contacts on WhatsApp; round placeholder avatars) -->
+  <section class="py-14 lg:py-20" aria-labelledby="team-title">
+    <div class="container-x">
+      <div data-reveal>
+        <h2 id="team-title" class="text-h2 font-bold lg:text-h1">{t.team.title}</h2>
+        <p class="mt-2 text-soft">{t.team.lead}</p>
+      </div>
+      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 lg:gap-4" data-reveal="stagger">
+        {
+          t.team.members.map((m) => (
+            <li class="flex min-w-0 flex-col rounded-block border border-grey-200 bg-paper p-5 lg:p-6">
+              <div class="flex items-center gap-4">
+                <Placeholder class="size-16 shrink-0 rounded-full" />
+                <div class="min-w-0">
+                  <h3 class="text-h3 font-bold">{m.name}</h3>
+                  <p class="mt-0.5 text-soft">{m.line}</p>
+                </div>
+              </div>
+              <a href={wa} class="btn btn-primary mt-5 w-full sm:w-auto sm:self-start" target="_blank" rel="noopener">
+                <Icon name="chat" className="size-5" />
+                {m.cta}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 15 · Partners, B2B (live copy; opens an email to hello@rahal.net) -->
+  <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="partner-title">
+    <div class="container-x">
+      <div class="grid gap-6 rounded-block bg-paper p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:p-10" data-reveal>
+        <div>
+          <h2 id="partner-title" class="text-h2 font-bold lg:text-h1">{t.partner.title}</h2>
+          <p class="mt-2 max-w-[56ch] text-lead text-soft">{t.partner.line}</p>
+        </div>
+        <a href={CONTACT.email.href} class="btn btn-forest justify-self-start">{t.partner.cta}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 · FAQ (questions and answers from the help page data, unchanged) -->
+  <section class="py-14 lg:py-20" aria-labelledby="faq-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
+      <div data-reveal>
+        <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
+        <a href={L('/help')} class="btn btn-grey mt-5">{t.faq.all}</a>
+      </div>
+      <div data-reveal>
+        <Faq items={faqItems} jsonLd={false} />
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 · Newsletter (design only: the form sends nothing, it shows a short thanks) -->
+  <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="news-title">
+    <div class="container-x grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-16">
+      <div data-reveal>
+        <h2 id="news-title" class="text-h2 font-bold lg:text-h1">{t.newsletter.title}</h2>
+        <p class="mt-2 text-soft">{t.newsletter.line}</p>
+      </div>
+      <form class="grid gap-2" data-newsletter data-thanks={t.newsletter.thanks} aria-labelledby="news-title" data-reveal>
+        <label for="news-email" class="font-bold">{t.newsletter.label}</label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <input id="news-email" type="email" required autocomplete="email" inputmode="email" dir="ltr" placeholder={t.newsletter.placeholder} class="field min-h-12 w-full min-w-0 flex-1 rounded-pill border-2 border-grey-200 bg-paper px-5 text-body" />
+          <button type="submit" class="btn btn-primary shrink-0">{t.newsletter.cta}</button>
+        </div>
+        <p class="min-h-6 text-small font-bold" role="status" data-newsletter-done></p>
+      </form>
     </div>
   </section>
 </Base>
@@ -372,6 +581,11 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   @media (hover: hover) { .strip:hover .tilt { transform: rotate(0deg); } }
 
 
+  /* Newsletter field: forest border on focus (flat, no glow). */
+  .field { transition: border-color 0.2s; }
+  .field:focus { border-color: var(--color-forest); outline: none; }
+  .field:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
+
   /* eSIM country rows. */
   .plan { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   .plan:hover { border-color: var(--color-forest); }
@@ -393,6 +607,16 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   import '../../scripts/rows'
   import '../../scripts/promo-carousel'
   import '../../scripts/reveal'
+
+  // Newsletter (design only): nothing is sent; the browser checks the email, then a short thanks shows.
+  for (const f of document.querySelectorAll<HTMLFormElement>('[data-newsletter]')) {
+    f.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const done = f.querySelector<HTMLElement>('[data-newsletter-done]')
+      if (done) done.textContent = f.dataset.thanks ?? ''
+      f.reset()
+    })
+  }
 
   // Save toggles (design only).
   for (const b of document.querySelectorAll<HTMLButtonElement>('.save')) {

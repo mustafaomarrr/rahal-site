@@ -15,6 +15,7 @@ import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i1
 import { hotelsPage } from '../../../i18n/pages/hotels'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { ui } from '../../../i18n/ui'
+import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
 
 export const getStaticPaths = localeParams
@@ -22,6 +23,7 @@ const { locale } = Astro.props as { locale: Locale }
 const t = pick(hotelsPage, locale, 'hotels')
 const f = pick(homeFinder, locale, 'home-finder')
 const u = pick(ui, locale, 'ui')
+const jsonLd = [serviceLd({ locale, path: '/services/hotels', name: u.nav.hotels, serviceType: 'Hotel booking', description: t.meta.description })]
 const L = (p: string) => localePath(locale, p)
 const page = 'hotels'
 
@@ -30,7 +32,7 @@ const whyIcons = ['place', 'search', 'star', 'chat'] as const
 const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'payments').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) }))
 ---
 
-<Base locale={locale} path="/services/hotels" pageId={page} title={t.meta.title} description={t.meta.description}>
+<Base locale={locale} path="/services/hotels" pageId={page} title={t.meta.title} description={t.meta.description} jsonLd={jsonLd}>
   <HomeFinder locale={locale} service="hotels" compact title={t.hero.title} sub={t.hero.lead}>
     <Breadcrumbs slot="crumbs" locale={locale} items={[{ label: u.nav.services, href: '/services' }, { label: u.nav.hotels }]} />
   </HomeFinder>

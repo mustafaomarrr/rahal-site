@@ -2,8 +2,11 @@
 /**
  * FAQ accordion on native <details> (works without JS, keyboard and screen-reader friendly)
  * + optional FAQPage JSON-LD. Answers are plain text (no HTML from content files).
+ * Google reads one FAQPage per page: a page that shows several Faq lists passes jsonLd={false} to each and
+ * emits one combined block itself (faqLd in src/lib/seo.ts), as help.astro and travel-guide/_Blocks.astro do.
  */
 import { Icon } from '../ui/Icon'
+import { faqLd } from '../../lib/seo'
 
 interface Props {
   items: { q: string; a: string; tag?: string }[]
@@ -11,11 +14,7 @@ interface Props {
   class?: string
 }
 const { items, jsonLd = true, class: cls } = Astro.props
-const ld = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: items.map((it) => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
-}
+const ld = jsonLd ? faqLd(items) : null
 ---
 
 <ul class:list={['divide-y-2 divide-line overflow-hidden rounded-card border-2 border-line bg-paper text-forest', cls]}>
@@ -38,4 +37,4 @@ const ld = {
     ))
   }
 </ul>
-{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+{ld && <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}

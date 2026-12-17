@@ -11,6 +11,7 @@ import Footer from '../components/astro/Footer.astro'
 import HandoffSheet from '../components/astro/HandoffSheet.astro'
 import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../lib/i18n'
 import { ANALYTICS, SITE_URL } from '../lib/site'
+import { DEFAULT_OG, clipDescription, defaultOgAlt, siteGraph } from '../lib/seo'
 import { ui } from '../i18n/ui'
 
 interface Props {
@@ -22,17 +23,39 @@ interface Props {
   title: string
   description?: string
   ogImage?: string
-  jsonLd?: Record<string, unknown>[]
+  /** Alt text for ogImage (defaults to the default share image's alt). */
+  ogImageAlt?: string
+  /** "article" for blog posts, offers, guides and entry requirements. */
+  ogType?: 'website' | 'article'
+  /** ISO dates for og article:published_time / article:modified_time. */
+  published?: string | null
+  modified?: string | null
+  jsonLd?: (Record<string, unknown> | null)[]
   noindex?: boolean
-  /** Locales this page exists in (default: all). */
+  /**
+   * Locales this page really exists in (default: all). On a locale outside this list (e.g. an Arabic-only post
+   * under /en) the canonical points at the first listed locale and hreflang lists only the real ones.
+   */
   locales?: readonly Locale[]
+  /** Unprefixed path of the canonical page when this page duplicates another one (default: path). */
+  canonicalPath?: string
 }
-const { locale, path, pageId, title, description, ogImage, jsonLd = [], noindex = false, locales = LOCALES } = Astro.props
+const { locale, path, pageId, title, description: rawDescription, ogImage, ogImageAlt, ogType = 'website', published, modified, jsonLd = [], noindex = false, locales = LOCALES, canonicalPath = path } = Astro.props
 const meta = LOCALE_META[locale]
 const t = pick(ui, locale, 'ui')
-const canonical = SITE_URL + localePath(locale, path)
-const og = ogImage ? new URL(ogImage, SITE_URL).href : `${SITE_URL}/og-default.png`
-const fullTitle = title.includes('رحّال') || title.includes('Rahal') || title.includes('رەحال') ? title : `${title} | ${t.brand}`
+const canonicalLocale: Locale = locales.includes(locale) ? locale : (locales[0] ?? 'ar')
+const canonical = SITE_URL + localePath(canonicalLocale, canonicalPath)
+/** hreflang only on the canonical page itself (a duplicate or fallback page points away and lists nothing). */
+const selfCanonical = canonicalLocale === locale && canonicalPath === path
+const og = ogImage ? new URL(ogImage, SITE_URL).href : SITE_URL + DEFAULT_OG.path
+const ogAlt = ogImageAlt ?? defaultOgAlt[locale]
+const hasBrand = title.includes('رحّال') || title.includes('Rahal') || title.includes('رەحال')
+// Brand is appended when the result stays within ~70 characters (long live headlines go as they are).
+const fullTitle = hasBrand || title.length + t.brand.length + 3 > 70 ? title : `${title} | ${t.brand}`
+const description = clipDescription(rawDescription)
+const pageUrl = SITE_URL + localePath(locale, path)
+// The site graph already holds WebSite and Organization; a page's own copy of either is dropped (one of each per page).
+const ld = [siteGraph(locale), ...jsonLd.filter((j): j is Record<string, unknown> => Boolean(j) && j?.['@type'] !== 'WebSite' && j?.['@type'] !== 'Organization')]
 const analytics = import.meta.env.PUBLIC_ANALYTICS === '1'
 const hasFont = existsSync('public/fonts/GraphikArabic-Regular.woff2')
 ---
@@ -47,21 +70,31 @@ const hasFont = existsSync('public/fonts/GraphikArabic-Regular.woff2')
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    {!noindex && locales.map((l) => <link rel="alternate" hreflang={LOCALE_META[l].hreflang} href={SITE_URL + localePath(l, path)} />)}
-    {!noindex && <link rel="alternate" hreflang="x-default" href={SITE_URL + localePath('ar', path)} />}
-    <meta property="og:type" content="website" />
+    {!noindex && selfCanonical && locales.map((l) => <link rel="alternate" hreflang={LOCALE_META[l].hreflang} href={SITE_URL + localePath(l, path)} />)}
+    {!noindex && selfCanonical && locales.includes('ar') && <link rel="alternate" hreflang="x-default" href={SITE_URL + localePath('ar', path)} />}
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Rahal" />
     <meta property="og:title" content={fullTitle} />
     {description && <meta property="og:description" content={description} />}
-    <meta property="og:url" content={canonical} />
+    <meta property="og:url" content={noindex ? pageUrl : canonical} />
     <meta property="og:image" content={og} />
+    {!ogImage && <meta property="og:image:width" content={String(DEFAULT_OG.width)} />}
+    {!ogImage && <meta property="og:image:height" content={String(DEFAULT_OG.height)} />}
+    <meta property="og:image:alt" content={ogAlt} />
     <meta property="og:locale" content={meta.og} />
+    {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={LOCALE_META[l].og} />)}
+    {ogType === 'article' && published && <meta property="article:published_time" content={published} />}
+    {ogType === 'article' && (modified || published) && <meta property="article:modified_time" content={modified || published} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    {description && <meta name="twitter:description" content={description} />}
+    <meta name="twitter:image" content={og} />
+    <meta name="twitter:image:alt" content={ogAlt} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {hasFont && <link rel="stylesheet" href="/fonts/fonts.css" />}
     {hasFont && <link rel="preload" href="/fonts/GraphikArabic-Regular.woff2" as="font" type="font/woff2" crossorigin />}
     {hasFont && <link rel="preload" href="/fonts/GraphikArabic-Bold.woff2" as="font" type="font/woff2" crossorigin />}
-    {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+    {ld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}
     {analytics && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ANALYTICS.ga4}`} />}
     {analytics && (
       <script is:inline define:vars={{ ga4: ANALYTICS.ga4, ads: ANALYTICS.googleAds }}>

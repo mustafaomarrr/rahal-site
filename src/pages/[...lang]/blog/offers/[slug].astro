@@ -19,6 +19,7 @@ import { editorial } from '../../../../i18n/pages/editorial'
 import { ui } from '../../../../i18n/ui'
 import offers from '../../../../data/offers.json'
 import posts from '../../../../data/posts.json'
+import { articleLd, postLocales } from '../../../../lib/seo'
 
 type Offer = (typeof offers)[number]
 export function getStaticPaths() {
@@ -34,7 +35,7 @@ type Tag = keyof typeof t.offers.tags
 const isTag = (s: string): s is Tag => s in t.offers.tags
 const active = offer.status === 'active'
 const status = active ? t.offers.active : t.offers.ended
-const title = tr(offer.title, locale)
+const title = plain(tr(offer.title, locale))
 const lead = plain(tr(offer.excerpt, locale))
 const tags = offer.tags.filter(isTag)
 
@@ -50,9 +51,16 @@ const sideLinks = [...services.map((k) => ({ href: L(`/services/${k}`), label: t
 
 const more = [...offers].filter((o) => o.slug !== offer.slug).sort((a, b) => Number(b.status === 'active') - Number(a.status === 'active') || b.updated.localeCompare(a.updated)).slice(0, 8)
 const headings = [{ id: 'details', text: t.offers.details }, ...details.headings]
+
+// SEO: the offer's full text is also the blog post at /blog/<slug> (the live URL), so that post is canonical and
+// carries the BlogPosting schema; an offer without a post is its own canonical Article.
+const path = `/blog/offers/${offer.slug}`
+const locales = post ? postLocales(post) : LOCALES.filter((l) => l === 'ar' || hasLocale(offer.title, l))
+const canonicalPath = post ? `/blog/${offer.slug}` : path
+const jsonLd = post ? [] : [articleLd({ locale, path, headline: title, description: lead, modified: offer.updated })]
 ---
 
-<Base locale={locale} path={`/blog/offers/${offer.slug}`} pageId={`offer_${offer.slug}`} title={title} description={lead}>
+<Base locale={locale} path={path} pageId={`offer_${offer.slug}`} title={title} description={lead} locales={locales} canonicalPath={canonicalPath} jsonLd={jsonLd} ogType="article" modified={offer.updated}>
   <PageHero locale={locale} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label: u.nav.offers, href: '/blog/offers' }, { label: title }]} eyebrow={status} title={title} lead={lead} media={false} />
 
   <Article locale={locale} headings={details.html ? headings : []} meta={meta} coverLabel={t.article.cover}>

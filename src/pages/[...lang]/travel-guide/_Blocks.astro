@@ -8,6 +8,7 @@
  */
 import Faq from '../../../components/astro/Faq.astro'
 import { isRelatedList, type BodyItem, type BodySection } from '../../../lib/editorial'
+import { faqLd } from '../../../lib/seo'
 
 interface Props {
   intro?: BodyItem[]
@@ -53,6 +54,9 @@ const introRuns = runs(intro).filter(isOne).filter((r) => r.item.t === 'p')
 const body = sections
   .map((s, i) => ({ id: `${prefix}-${i + 1}`, title: txt(s.title), faqLd: s.kind === 'faq', segs: isRelatedList(s) ? [] : segments(s.items) }))
   .filter((s) => s.segs.length > 0)
+const qaItems = (items: BodyItem[]) => items.map((q) => ({ q: txt(q.q), a: txt(q.a) })).filter((q) => q.q && q.a)
+// One FAQPage for the whole page (Google reads one per page): every Q&A run in the body's FAQ sections.
+const faq = faqLd(body.filter((s) => s.faqLd).flatMap((s) => s.segs.flatMap((seg) => (seg.kind === 'qa' ? qaItems(seg.items) : []))))
 ---
 
 {
@@ -73,7 +77,7 @@ const body = sections
       )}
       {s.segs.map((seg) =>
         seg.kind === 'qa' ? (
-          <Faq items={seg.items.map((q) => ({ q: txt(q.q), a: txt(q.a) })).filter((q) => q.q && q.a)} jsonLd={s.faqLd} class="mt-5" />
+          <Faq items={qaItems(seg.items)} jsonLd={false} class="mt-5" />
         ) : (
           <div class="prose-rahal mt-5 break-words [overflow-wrap:anywhere]" dir={dir} lang={lang}>
             {seg.runs.map((r) =>
@@ -109,3 +113,4 @@ const body = sections
     </section>
   ))
 }
+{faq && <script type="application/ld+json" set:html={JSON.stringify(faq).replace(/</g, '\\u003c')} />}

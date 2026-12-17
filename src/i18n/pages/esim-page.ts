@@ -18,6 +18,21 @@ const ar = {
     title: 'شنو هي شريحة رحّال eSIM؟', // LIVE-POST
     lead: 'شريحة إلكترونية مدمجة توفرلك باقات إنترنت ومكالمات ورسائل دولية تشتغل بأي مكان بالعالم تقريباً.', // LIVE-POST
   },
+  // GEO answer block (Dec 17): short, self-contained facts for search and AI answers. LIVE-META = live
+  // rahal.net/services/esim meta description; the rest joins LIVE-POST and LIVE-SVC sentences.
+  answer: {
+    title: 'شنو هي الـ eSIM وشلون تشتغل رحّال eSIM؟',
+    short: 'شريحة eSIM للسفر تعمل في أكثر من 190 دولة وتُفعّل خلال دقائق، بدون شريحة مادية.', // LIVE-META
+    body: [
+      'الـ eSIM شريحة إلكترونية مدمجة بتلفونك، ما تحتاج قطعة بلاستيكية ولا تطلّع شريحتك الأصلية. رحّال eSIM توفرلك باقات إنترنت ومكالمات ورسائل دولية بأكثر من 190 دولة.', // LIVE-SVC + LIVE-POST + LIVE-META
+      'تشتري الباقة من داخل تطبيق سوبركي (SuperQi) وتدفع بالدينار العراقي، تمسح رمز الـ QR حتى تتثبت الشريحة بجهازك، وأول ما تهبط تفعّلها وتكون عالإنترنت. ورقمك العراقي يبقى شغّال للمكالمات.', // LIVE-POST + LIVE-SVC
+    ],
+    facts: [
+      { label: 'التغطية', value: 'أكثر من 190 دولة' }, // LIVE-META
+      { label: 'التفعيل', value: 'خلال دقائق، بدون شريحة مادية' }, // LIVE-META
+      { label: 'الدفع', value: 'بالدينار العراقي داخل سوبركي' }, // LIVE-POST
+    ],
+  },
   countries: {
     title: 'تغطية عالمية، باقات تناسب كل رحلة', // LIVE-SVC
     lead: 'اختار البلد وشوف الباقات المتاحة.',
@@ -60,6 +75,19 @@ export type EsimPageCopy = typeof ar
 const en: Localized<EsimPageCopy>['en'] = {
   meta: { title: 'Rahal eSIM | Internet that reaches your destination before you do', description: 'Rahal eSIM: international data, call and messaging bundles in 190+ countries, paid in Iraqi dinars.' },
   hero: { title: 'What is a Rahal eSIM?', lead: 'A built-in digital SIM that gives you international data, call and messaging bundles that work almost anywhere in the world.' },
+  answer: {
+    title: 'What is an eSIM, and how does Rahal eSIM work?',
+    short: 'Travel eSIM that works in 190+ countries and activates in minutes - no physical SIM needed.',
+    body: [
+      'An eSIM is a digital SIM built into your phone: no piece of plastic, and no need to take out your original SIM. Rahal eSIM gives you international data, call and messaging bundles in 190+ countries.',
+      'You buy the bundle inside the SuperQi app and pay in Iraqi dinars, scan the QR code to install it on your phone, then switch it on as soon as you land and you are online. Your Iraqi number keeps working for calls.',
+    ],
+    facts: [
+      { label: 'Coverage', value: '190+ countries' },
+      { label: 'Activation', value: 'In minutes, no physical SIM' },
+      { label: 'Payment', value: 'In Iraqi dinars, inside SuperQi' },
+    ],
+  },
   countries: { title: 'Global coverage, bundles for every trip', lead: 'Pick a country and see the available bundles.', from: 'From' },
   how: {
     title: 'How does it work?',
@@ -96,6 +124,20 @@ const en: Localized<EsimPageCopy>['en'] = {
 const ku: Localized<EsimPageCopy>['ku'] = {
   meta: { title: 'eSIM ی ڕەحاڵ | ئینتەرنێتێک کە پێش تۆ دەگاتە شوێنەکەت', description: 'eSIM ی ڕەحاڵ: پاکێجی ئینتەرنێت و پەیوەندی و نامەی نێودەوڵەتی لە زیاتر لە 190 وڵات، بە دیناری عێراقی.' },
   hero: { title: 'eSIM ی ڕەحاڵ چییە؟', lead: 'سیمکارتێکی ئەلیکترۆنی چەسپاوە کە پاکێجی ئینتەرنێت و پەیوەندی و نامەی نێودەوڵەتیت بۆ دابین دەکات و لە نزیکەی هەر شوێنێکی جیهاندا کار دەکات.' },
+  // Kurdish answer: draft for review (Q20), built from the Kurdish LIVE-SVC and hero strings above.
+  answer: {
+    title: 'eSIM چییە و eSIM ی ڕەحاڵ چۆن کار دەکات؟',
+    short: 'eSIM ی گەشت کە لە زیاتر لە 190 وڵات کار دەکات و لە چەند خولەکێکدا چالاک دەبێت، بەبێ سیمکارتی پلاستیک.',
+    body: [
+      'eSIM سیمکارتێکی ئەلیکترۆنییە کە لە ناو مۆبایلەکەت چەسپاوە و پێویستی بە پارچەیەکی پلاستیکی نییە. eSIM ی ڕەحاڵ پاکێجی ئینتەرنێت و پەیوەندی و نامەی نێودەوڵەتیت لە زیاتر لە 190 وڵات بۆ دابین دەکات.',
+      'پاکێجەکە لە ناو ئەپی SuperQi دەکڕیت و بە دیناری عێراقی پارە دەدەیت، کۆدی QR سکان دەکەیت بۆ دامەزراندنی لەسەر مۆبایلەکەت، و کاتی گەیشتن چالاکی دەکەیت. ژمارە عێراقییەکەت بۆ پەیوەندی کار دەکات.',
+    ],
+    facts: [
+      { label: 'داپۆشین', value: 'زیاتر لە 190 وڵات' },
+      { label: 'چالاککردن', value: 'لە چەند خولەکێکدا، بێ سیمکارتی پلاستیک' },
+      { label: 'پارەدان', value: 'بە دیناری عێراقی، لە ناو SuperQi' },
+    ],
+  },
   countries: { title: 'داپۆشینی جیهانی، پاکێج بۆ هەموو گەشتێک', lead: 'وڵاتێک هەڵبژێرە و پاکێجە بەردەستەکان ببینە.', from: 'لە' },
   how: {
     title: 'چۆن کار دەکات؟',

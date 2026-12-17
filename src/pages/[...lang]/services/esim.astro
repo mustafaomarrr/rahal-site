@@ -14,6 +14,7 @@ import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i1
 import { esimPage } from '../../../i18n/pages/esim-page'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { ui } from '../../../i18n/ui'
+import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
 
 export const getStaticPaths = localeParams
@@ -21,6 +22,7 @@ const { locale } = Astro.props as { locale: Locale }
 const t = pick(esimPage, locale, 'esim-page')
 const f = pick(homeFinder, locale, 'home-finder')
 const u = pick(ui, locale, 'ui')
+const jsonLd = [serviceLd({ locale, path: '/services/esim', name: u.nav.esim, serviceType: 'Travel eSIM data plan', description: t.answer.short })]
 const L = (p: string) => localePath(locale, p)
 const page = 'esim'
 
@@ -28,10 +30,30 @@ const deviceIcons = ['smartphone', 'smartphone', 'phone'] as const
 const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) })), ...t.faq.edu]
 ---
 
-<Base locale={locale} path="/services/esim" pageId={page} title={t.meta.title} description={t.meta.description}>
+<Base locale={locale} path="/services/esim" pageId={page} title={t.meta.title} description={t.meta.description} jsonLd={jsonLd}>
   <HomeFinder locale={locale} service="esim" compact title={t.hero.title} sub={t.hero.lead}>
     <Breadcrumbs slot="crumbs" locale={locale} items={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim }]} />
   </HomeFinder>
+
+  <!-- Short answer (GEO): what an eSIM is and how Rahal eSIM works, in a few self-contained sentences -->
+  <section class="border-b border-grey-200 py-12 lg:py-16" aria-labelledby="answer-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start lg:gap-14">
+      <div data-reveal>
+        <h2 id="answer-title" class="text-h2 font-bold lg:text-h1">{t.answer.title}</h2>
+        {t.answer.body.map((p) => <p class="mt-4 max-w-[62ch] text-lead text-soft">{p}</p>)}
+      </div>
+      <dl class="divide-y divide-grey-200 rounded-block bg-grey-50 px-5 lg:px-6" data-reveal>
+        {
+          t.answer.facts.map((f) => (
+            <div class="flex min-h-14 items-center justify-between gap-4 py-3">
+              <dt class="text-soft">{f.label}</dt>
+              <dd class="text-end font-bold">{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
 
   <!-- Popular countries -->
   <section class="py-12 lg:py-16" aria-labelledby="countries-title">

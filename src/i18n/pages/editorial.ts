@@ -8,7 +8,7 @@ import type { Localized } from '../../lib/i18n'
 const ar = {
   blog: {
     metaTitle: 'مدونة رحّال: نصائح سفر، أخبار وعروض',
-    description: 'نصائح سفر للعراقيين، أخبار رحّال وكل العروض بمكان واحد.',
+    description: 'مدونة رحّال: نصائح سفر للعراقيين، أدلة الوجهات، أخبار رحّال وكل العروض وأكواد الخصم بمكان واحد. نصائح تخليك تسافر أذكى.',
     lead: 'نصائح سفر، أخبار رحّال وعروض تخليك تسافر أذكى.',
     filterLabel: 'نوع المقال',
     all: 'الكل',
@@ -16,6 +16,19 @@ const ar = {
     count: 'مقال',
     empty: 'ماكو مقالات بهذا النوع حالياً.',
     more: 'مقالات ممكن تعجبك',
+    // Category pages /blog/travel-tips and /blog/news (live titles and one-line descriptions, Dec 17).
+    categoryPages: {
+      'travel-tips': {
+        metaTitle: 'نصائح السفر', // LIVE
+        description: 'نصائح عملية لرحلات أذكى: مقالات سفر وأدلة عملية من فريق رحّال، تقارير الوجهات ودلائل للمسافرين العراقيين.', // LIVE (title line + blog description)
+        lead: 'نصائح عملية لرحلات أذكى', // LIVE
+      },
+      news: {
+        metaTitle: 'الأخبار', // LIVE
+        description: 'أخبار رحّال وعالم السفر: آخر أخبار رحّال داخل سوبركي، وسفراء رحّال، وأخبار السفر اللي تهم المسافر العراقي.', // LIVE first half + NEW
+        lead: 'أخبار رحّال وعالم السفر', // LIVE
+      },
+    },
   },
   offers: {
     metaTitle: 'عروض رحّال وأكواد الخصم',
@@ -56,7 +69,7 @@ const ar = {
   },
   visa: {
     metaTitle: 'متطلبات الدخول والفيزا للمسافر العراقي',
-    description: 'خطوات الفيزا، الكلفة والأوراق المطلوبة لأشهر الوجهات من العراق.',
+    description: 'شنو تحتاج حتى تدخل كل بلد بالجواز العراقي: خطوات الفيزا، الكلفة والأوراق المطلوبة لأشهر الوجهات من العراق، مع أسئلة المسافرين.',
     lead: 'شنو تحتاج حتى تدخل كل بلد بالجواز العراقي: الخطوات، الكلفة والأوراق.',
     intro: 'كل دليل هنا يشرح نوع الفيزا، شلون تقدّم وشكد تكلف، مع أسئلة يسألها المسافرين دائماً. القوانين والرسوم ممكن تتغير، فتأكد من الموقع الرسمي للسفارة قبل ما تقدّم.',
     note: 'القوانين والرسوم ممكن تتغير. تأكد دائماً من المصدر الرسمي قبل ما تقدّم.',
@@ -96,6 +109,18 @@ export const editorial: Localized<Copy> = {
       count: 'articles',
       empty: 'No articles of this type yet.',
       more: 'You might also like',
+      categoryPages: {
+        'travel-tips': {
+          metaTitle: 'Travel Tips',
+          description: 'Practical tips for smarter trips: travel articles and practical guides from the Rahal team, destination reports and advice for Iraqi travellers.',
+          lead: 'Practical tips for smarter trips',
+        },
+        news: {
+          metaTitle: 'News',
+          description: 'Rahal and travel-industry news: the latest from Rahal inside SuperQi, Rahal ambassadors, and travel news that matters to Iraqi travellers.',
+          lead: 'Rahal and travel-industry news',
+        },
+      },
     },
     offers: {
       metaTitle: 'Rahal offers and promo codes',
@@ -136,7 +161,7 @@ export const editorial: Localized<Copy> = {
     },
     visa: {
       metaTitle: 'Entry requirements and visas for Iraqi travellers',
-      description: 'Visa steps, costs and documents for popular destinations from Iraq.',
+      description: 'What you need to enter each country on an Iraqi passport: visa steps, costs and documents for popular destinations from Iraq, with travellers’ common questions.',
       lead: 'What you need to enter each country on an Iraqi passport: the steps, the cost and the documents.',
       intro: 'Each guide explains the visa type, how to apply and what it costs, with the questions travellers ask most. Rules and fees can change, so check the embassy’s official site before you apply.',
       note: 'Rules and fees can change. Always check the official source before you apply.',
@@ -171,6 +196,18 @@ export const editorial: Localized<Copy> = {
       count: 'بابەت',
       empty: 'هێشتا هیچ بابەتێک لەم جۆرە نییە.',
       more: 'لەوانەیە ئەمانەشت بەدڵ بێت',
+      categoryPages: {
+        'travel-tips': {
+          metaTitle: 'ئامۆژگاری گەشت',
+          description: 'ئامۆژگاری کرداری بۆ گەشتی زیرەکتر: بابەتی گەشت و ڕێبەری کرداری لە تیمی ڕەحالەوە، ڕاپۆرتی شوێنەکان و ئامۆژگاری بۆ گەشتیارانی عێراقی.',
+          lead: 'ئامۆژگاری کرداری بۆ گەشتی زیرەکتر',
+        },
+        news: {
+          metaTitle: 'هەواڵەکان',
+          description: 'هەواڵی ڕەحاڵ و جیهانی گەشت: دوایین هەواڵەکانی ڕەحال لە ناو SuperQi، باڵیۆزەکانی ڕەحال، و هەواڵی گەشت کە گرنگە بۆ گەشتیاری عێراقی.',
+          lead: 'هەواڵی ڕەحاڵ و جیهانی گەشت',
+        },
+      },
     },
     offers: {
       metaTitle: 'ئۆفەر و کۆدی داشکاندنی ڕەحال',

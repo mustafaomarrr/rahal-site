@@ -13,6 +13,7 @@ import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i1
 import { paymentsPage } from '../../../i18n/pages/payments'
 import { homeLayout } from '../../../i18n/pages/home-layout'
 import { ui } from '../../../i18n/ui'
+import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
 
 export const getStaticPaths = localeParams
@@ -20,6 +21,7 @@ const { locale } = Astro.props as { locale: Locale }
 const t = pick(paymentsPage, locale, 'payments')
 const h = pick(homeLayout, locale, 'home-layout')
 const u = pick(ui, locale, 'ui')
+const jsonLd = [serviceLd({ locale, path: '/services/payments', name: u.nav.payments, serviceType: 'Travel payments and installment plans', description: t.meta.description })]
 const L = (p: string) => localePath(locale, p)
 const page = 'payments'
 
@@ -28,7 +30,7 @@ const months = [3, 5, 10]
 const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) }))
 ---
 
-<Base locale={locale} path="/services/payments" pageId={page} title={t.meta.title} description={t.meta.description}>
+<Base locale={locale} path="/services/payments" pageId={page} title={t.meta.title} description={t.meta.description} jsonLd={jsonLd}>
   <PageHero locale={locale} crumbs={[{ label: u.nav.services, href: '/services' }, { label: u.nav.payments }]} eyebrow={u.nav.payments} title={t.hero.title} lead={t.hero.lead} mediaLabel={h.ph.image}>
     <a href="#plan-title" class="btn btn-forest">{t.hero.cta}<Icon name="arrowDown" className="size-5" /></a>
     <a href="#who-title" class="btn btn-outline">{t.hero.who}</a>

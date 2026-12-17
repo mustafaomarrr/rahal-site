@@ -12,6 +12,7 @@ import { Icon, type IconName } from '../../components/ui/Icon'
 import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
 import { company } from '../../i18n/pages/company'
 import { ui } from '../../i18n/ui'
+import { ORG_ID, WEBSITE_ID, absUrl, inLang } from '../../lib/seo'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -26,6 +27,9 @@ const services = [
   { href: '/services/esim', title: u.nav.esim },
   { href: '/services/payments', title: u.nav.payments },
 ]
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'AboutPage', '@id': `${absUrl(locale, '/about')}#page`, url: absUrl(locale, '/about'), name: t.summary.title, description: t.summary.body, inLanguage: inLang(locale), about: { '@id': ORG_ID }, isPartOf: { '@id': WEBSITE_ID } },
+]
 const pillarIcons: IconName[] = ['check', 'payments', 'shield', 'globe']
 const join = [
   { href: '/careers', title: t.join.careersTitle, body: t.join.careersBody, cta: t.join.careersCta, icon: 'person' as const },
@@ -33,11 +37,31 @@ const join = [
 ]
 ---
 
-<Base locale={locale} path="/about" pageId="about" title={t.meta.title} description={t.meta.description}>
+<Base locale={locale} path="/about" pageId="about" title={t.meta.title} description={t.meta.description} jsonLd={jsonLd}>
   <PageHero locale={locale} crumbs={[{ label: u.nav.about }]} eyebrow={u.nav.about} title={t.title} lead={t.lead} mediaLabel={c.ph.team}>
     <a href={L('/services')} class="btn btn-forest">{u.nav.services}</a>
     <a href="#join-title" class="btn btn-grey">{t.join.title}</a>
   </PageHero>
+
+  <!-- Short factual summary (GEO): who Rahal is, in one self-contained paragraph + key facts -->
+  <section class="border-b border-grey-200 py-12 lg:py-16" aria-labelledby="summary-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start lg:gap-14">
+      <div data-reveal>
+        <h2 id="summary-title" class="text-h2 font-bold lg:text-h1">{t.summary.title}</h2>
+        <p class="mt-4 max-w-[62ch] text-lead text-soft"><bdi>{t.summary.body}</bdi></p>
+      </div>
+      <dl class="divide-y divide-grey-200 rounded-block bg-grey-50 px-5 lg:px-6" data-reveal>
+        {
+          t.summary.facts.map((f) => (
+            <div class="flex min-h-14 items-center justify-between gap-4 py-3">
+              <dt class="text-soft">{f.label}</dt>
+              <dd class="text-end font-bold"><bdi>{f.value}</bdi></dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
 
   <!-- The story + the name -->
   <section class="py-12 lg:py-16" aria-labelledby="story-title">
