@@ -69,7 +69,7 @@ const d = pick(detailCopy, locale, 'detail')
 /* Confirmation copy (detail.ts `confirm`) and what its script needs. */
 const cf = d.confirm
 const brand = pick(ui, locale, 'ui').brand
-const cfJs = { ref: cf.ref, copied: cf.copied, calendarDone: cf.calendarDone, shareCopied: cf.shareCopied, shareFail: cf.shareFail, nth: cf.nth, today: cf.today, cal: cf.cal, months: k.pay.months, brand, home: L('/') }
+const cfJs = { ref: cf.ref, copied: cf.copied, calendarDone: cf.calendarDone, shareCopied: cf.shareCopied, shareFail: cf.shareFail, copyFail: cf.copyFail, nth: cf.nth, today: cf.today, cal: cf.cal, months: k.pay.months, brand, home: L('/') }
 const hf = pick(homeFinder, locale, 'home-finder')
 type Opt = { code: string; city: string }
 const names: Record<string, string> = {}
@@ -471,11 +471,11 @@ const picks: Picks = {
       <div class="container-x py-10 lg:py-14">
         <header class="mx-auto max-w-[40rem] text-center">
           <span class="badge-icon big mx-auto"><LineIcon name="done" class="size-12" /></span>
-          <h2 class="mt-6 text-display font-bold" tabindex="-1" data-done-title>{cf.title}</h2>
+          <h2 class="mt-6 text-display font-bold" tabindex="-1" aria-describedby="done-ref-lbl done-ref" data-done-title>{cf.title}</h2>
           <p class="mt-2 text-lead text-ink-60">{cf.lead} <bdi class="font-bold text-forest" data-done-phone>+964 770 123 4567</bdi></p>
           <div class="ref-pill mt-6">
-            <span class="text-small text-ink-60">{cf.ref}</span>
-            <span class="font-mono text-h3 font-semibold" dir="ltr" data-done-ref>RH-7Q4K2M</span>
+            <span id="done-ref-lbl" class="text-small text-ink-60">{cf.ref}</span>
+            <span id="done-ref" class="font-mono text-h3 font-semibold" dir="ltr" data-done-ref>RH-7Q4K2M</span>
             <button type="button" class="ref-copy" data-copy-ref aria-label={cf.copyRef}><Icon name="copy" className="size-5" /><span aria-hidden="true">{cf.copy}</span></button>
           </div>
         </header>
@@ -712,13 +712,14 @@ const picks: Picks = {
   .next { display: grid; gap: 0.75rem; font-size: var(--text-small); }
   .next li { display: flex; gap: 0.75rem; }
   .next .n { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex-shrink: 0; border-radius: 999px; background: var(--color-mint); font-weight: 700; font-size: var(--text-micro); }
-  .ref-pill { display: inline-flex; max-width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.875rem; padding: 0.625rem 0.75rem 0.625rem 1.125rem; border-radius: 1.5rem; background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .ref-pill { display: inline-flex; max-width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.875rem; padding-block: 0.625rem; padding-inline: 1.125rem 0.75rem; border-radius: 1.5rem; background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   .ref-copy { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.375rem; padding-inline: 1rem; border-radius: 999px; background: var(--color-mint); color: var(--color-forest); font-size: var(--text-small); font-weight: 500; cursor: pointer; transition: transform 0.12s var(--ease-out-rahal); }
   .ref-copy:active, .acts .btn:active { transform: scale(0.97); }
   .done-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 66rem; }
   @media (min-width: 56rem) { .done-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; } }
   .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 0.625rem; }
   .acts .btn { padding-inline: 1rem; font-size: var(--text-small); }
+  .esim-check .btn { min-height: 3rem; }
   .esim-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1rem; border-radius: 1rem; background: var(--color-mint); }
   .done-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
   .rc-list { display: grid; gap: 0.5rem; font-size: var(--text-small); }
@@ -1056,7 +1057,7 @@ const picks: Picks = {
     $('[data-gw-approve]').addEventListener('click', finish)
 
     /* ── Confirmation: receipt, instalments, calendar, share, print ── */
-    type CF = { ref: string; copied: string; calendarDone: string; shareCopied: string; shareFail: string; nth: string; today: string; cal: { out: string; back: string; stay: string }; months: string; brand: string; home: string }
+    type CF = { ref: string; copied: string; calendarDone: string; shareCopied: string; shareFail: string; copyFail: string; nth: string; today: string; cal: { out: string; back: string; stay: string }; months: string; brand: string; home: string }
     const done = $('[data-done]')
     const cf = JSON.parse(done.dataset.cf!) as CF
     const longDay = new Intl.DateTimeFormat(dateLocale(cfg.locale), { day: 'numeric', month: 'long', year: 'numeric' })
@@ -1118,6 +1119,7 @@ const picks: Picks = {
         r.selectNodeContents($('[data-done-ref]'))
         getSelection()?.removeAllRanges()
         getSelection()?.addRange(r)
+        say(cf.copyFail)
       }
     })
 
@@ -1134,7 +1136,7 @@ const picks: Picks = {
         ev.push({ title: `${cf.cal.out} · ${route}`, from: start, to: nextDay(start), info: plain('[data-f-row]') })
         if (end) ev.push({ title: `${cf.cal.back} · ${route.split(' → ').reverse().join(' → ')}`, from: end, to: nextDay(end), info: plain('[data-f-row]') })
       }
-      if (state.hotel) ev.push({ title: `${cf.cal.stay} · ${plain('[data-h-name]')}`, from: start, to: nextDay(end ?? start), info: plain('[data-h-sub]') })
+      if (state.hotel) ev.push({ title: `${cf.cal.stay} · ${plain('[data-h-name]')}`, from: start, to: end ?? nextDay(start), info: plain('[data-h-sub]') })
       if (!ev.length) return null
       const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
       const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rahal//Booking//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
@@ -1223,7 +1225,8 @@ const picks: Picks = {
         const shown = $$<HTMLElement>('[data-done-ico]').find((el) => !el.hidden)?.dataset.doneIco ?? 'flight'
         fillReceipt(ref, plan)
         $('[data-esim-install]').hidden = shown !== 'esim'
-        $('[data-add-cal]').hidden = !days.start
+        // Only when there is a dated event to add (an eSIM on its own has none).
+        $('[data-add-cal]').hidden = !calendarFile(ref)
         const bk = $<HTMLAnchorElement>('[data-done-bookings]')
         const u = new URL(bk.href, location.href)
         u.search = new URLSearchParams({ just: shown, n: plain('[data-done-name]'), r: plain('[data-done-route]'), d: plain('[data-done-dates]'), p: String(total()), ref }).toString()
