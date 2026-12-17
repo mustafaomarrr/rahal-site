@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>إشعارات الوصول · رحّال</title>
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/arrival/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">رحّال · لوحة داخلية</p>
+      <h1>إشعارات الوصول</h1>
+      <p class="lead">لما شريحة رحّال تتصل ببلد جديد، السيستم يفحصها تسع مرات ويقرر شنو يرسل.</p>
+      <div id="mode" class="pills" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card try" aria-labelledby="try-h">
+      <h2 id="try-h">جرّب إشارة</h2>
+      <p class="muted">كأن شركة الـ eSIM بلّغتنا إن الشريحة اتصلت ببلد. الإشارة تنرسل بنفس شكل المزوّد وتمر على نفس الطريق الحقيقي.</p>
+      <form id="try">
+        <label class="field">
+          <span>المسافر</span>
+          <select id="f-traveller" required></select>
+        </label>
+        <p id="f-traveller-info" class="hint"></p>
+        <label class="field">
+          <span>البلد اللي اتصل بيه</span>
+          <select id="f-country" required></select>
+        </label>
+        <fieldset class="field">
+          <legend>شكل الإشارة</legend>
+          <div class="seg">
+            <label><input type="radio" name="provider" value="esimgo" checked /><span><bdi>eSIM Go</bdi></span></label>
+            <label><input type="radio" name="provider" value="network" /><span>شبكة <bdi>MCC</bdi></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>الوقت</legend>
+          <div class="seg">
+            <label><input type="radio" name="when" value="now" checked /><span>هسه</span></label>
+            <label><input type="radio" name="when" value="custom" /><span>وقت ثاني</span></label>
+          </div>
+          <label class="field sub" id="f-at-wrap" hidden>
+            <span>بتوقيت بغداد</span>
+            <input type="datetime-local" id="f-at" />
+          </label>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="f-forged" /><span>توقيع مزوّر (كأن واحد غريب يرسل)</span></label>
+        <button class="btn primary" type="submit" id="f-send">أرسل الإشارة</button>
+      </form>
+      <div id="result" class="result" hidden aria-live="polite"></div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="الأقسام">
+      <button role="tab" aria-selected="true" data-tab="messages">الرسائل</button>
+      <button role="tab" aria-selected="false" data-tab="log">الإشارات</button>
+      <button role="tab" aria-selected="false" data-tab="holds">بالانتظار</button>
+      <button role="tab" aria-selected="false" data-tab="people">المسافرين</button>
+    </nav>
+    <section id="panel" class="panel" role="tabpanel" aria-live="polite"></section>
+
+    <section class="card golive" aria-labelledby="go-h">
+      <h2 id="go-h">شنو ناقص حتى يشتغل حقيقي</h2>
+      <ul id="missing" class="list"></ul>
+      <div class="row">
+        <button class="btn ghost" id="reset" type="button">صفّر التجربة</button>
+        <button class="btn ghost" id="refresh" type="button">حدّث</button>
+      </div>
+    </section>
+
+    <form id="admin" class="card" hidden>
+      <h2>رمز الدخول</h2>
+      <label class="field"><span>الرمز</span><input id="admin-token" type="password" autocomplete="off" /></label>
+      <button class="btn primary" type="submit">دخول</button>
+    </form>
+  </main>
+
+  <template id="t-checks"><ol class="checks"></ol></template>
+  <script type="module" src="/arrival/app.js"></script>
+</body>
+</html>
