@@ -5,6 +5,8 @@
  *  - Add a place: add one line. `popular: true` also shows it as a chip under the search.
  *  - Names are per language; a language left out falls back to Arabic.
  *  - `kind`: 'airport' = where people fly from, 'city' = flight and hotel destination, 'esim' = eSIM country or region.
+ *  - `country` (cities): ISO country code. It links the city to its travel guide, eSIM country and blog posts
+ *    (src/lib/trip-links.ts), so a new city line with a country links itself across the site.
  */
 import type { Locale } from '../lib/i18n'
 
@@ -15,6 +17,8 @@ export interface Place {
   name: Text
   line: Text
   popular?: boolean
+  /** ISO country code of a city (links it to the guide, eSIM and blog pages). */
+  country?: string
   /** Photo for cards, from src/assets ('live/...'), and how to crop it. Cards show a placeholder until photos are approved. */
   image?: string
   imagePos?: 'object-left' | 'object-center' | 'object-right'
@@ -26,18 +30,18 @@ export const places: Place[] = [
   { code: 'BSR', kind: 'airport', name: { ar: 'البصرة', en: 'Basra', ku: 'بەسرە' }, line: { ar: 'مطار البصرة الدولي', en: 'Basra International Airport', ku: 'فڕۆکەخانەی نێودەوڵەتی بەسرە' } },
   { code: 'NJF', kind: 'airport', name: { ar: 'النجف', en: 'Najaf', ku: 'نەجەف' }, line: { ar: 'مطار النجف الدولي', en: 'Al Najaf International Airport', ku: 'فڕۆکەخانەی نێودەوڵەتی نەجەف' } },
   { code: 'ISU', kind: 'airport', name: { ar: 'السليمانية', en: 'Sulaymaniyah', ku: 'سلێمانی' }, line: { ar: 'مطار السليمانية الدولي', en: 'Sulaymaniyah International Airport', ku: 'فڕۆکەخانەی نێودەوڵەتی سلێمانی' } },
-  { code: 'IST', kind: 'city', name: { ar: 'اسطنبول', en: 'Istanbul', ku: 'ئەستەنبوڵ' }, line: { ar: 'تركيا', en: 'Türkiye', ku: 'تورکیا' }, popular: true, image: 'live/posts/istanbul-tourist-places-photo.webp', imagePos: 'object-left' },
-  { code: 'DXB', kind: 'city', name: { ar: 'دبي', en: 'Dubai', ku: 'دوبەی' }, line: { ar: 'الإمارات', en: 'UAE', ku: 'ئیمارات' }, popular: true, image: 'live/visa/uae-visa-from-iraq.webp', imagePos: 'object-center' },
-  { code: 'CAI', kind: 'city', name: { ar: 'القاهرة', en: 'Cairo', ku: 'قاهیرە' }, line: { ar: 'مصر', en: 'Egypt', ku: 'میسر' }, popular: true, image: 'live/posts/cairo-tourist-places-photo.webp', imagePos: 'object-left' },
-  { code: 'BEY', kind: 'city', name: { ar: 'بيروت', en: 'Beirut', ku: 'بەیروت' }, line: { ar: 'لبنان', en: 'Lebanon', ku: 'لوبنان' }, popular: true, image: 'live/visa/lebanon-visa-from-iraq.webp', imagePos: 'object-right' },
-  { code: 'AMM', kind: 'city', name: { ar: 'عمّان', en: 'Amman', ku: 'عەممان' }, line: { ar: 'الأردن', en: 'Jordan', ku: 'ئوردن' } },
-  { code: 'DOH', kind: 'city', name: { ar: 'الدوحة', en: 'Doha', ku: 'دۆحە' }, line: { ar: 'قطر', en: 'Qatar', ku: 'قەتەر' }, image: 'live/visa/qatar-visa-from-iraq.webp', imagePos: 'object-center' },
-  { code: 'TBS', kind: 'city', name: { ar: 'تبليسي', en: 'Tbilisi', ku: 'تبلیسی' }, line: { ar: 'جورجيا', en: 'Georgia', ku: 'جۆرجیا' } },
-  { code: 'GYD', kind: 'city', name: { ar: 'باكو', en: 'Baku', ku: 'باکۆ' }, line: { ar: 'أذربيجان', en: 'Azerbaijan', ku: 'ئازەربایجان' } },
-  { code: 'KUL', kind: 'city', name: { ar: 'كوالالمبور', en: 'Kuala Lumpur', ku: 'کوالالامپور' }, line: { ar: 'ماليزيا', en: 'Malaysia', ku: 'مالیزیا' } },
-  { code: 'AQJ', kind: 'city', name: { ar: 'البتراء', en: 'Petra', ku: 'پێترا' }, line: { ar: 'الأردن', en: 'Jordan', ku: 'ئوردن' }, image: 'live/visa/jordan-visa-from-iraq.webp', imagePos: 'object-center' },
-  { code: 'DPS', kind: 'city', name: { ar: 'بالي', en: 'Bali', ku: 'بالی' }, line: { ar: 'إندونيسيا', en: 'Indonesia', ku: 'ئیندۆنیزیا' }, image: 'live/visa/bali-visa-iraq.webp', imagePos: 'object-center' },
-  { code: 'LHR', kind: 'city', name: { ar: 'لندن', en: 'London', ku: 'لەندەن' }, line: { ar: 'المملكة المتحدة', en: 'United Kingdom', ku: 'بەریتانیا' }, image: 'live/visa/uk-visa-from-iraq.webp', imagePos: 'object-center' },
+  { code: 'IST', kind: 'city', country: 'TR', name: { ar: 'اسطنبول', en: 'Istanbul', ku: 'ئەستەنبوڵ' }, line: { ar: 'تركيا', en: 'Türkiye', ku: 'تورکیا' }, popular: true, image: 'live/posts/istanbul-tourist-places-photo.webp', imagePos: 'object-left' },
+  { code: 'DXB', kind: 'city', country: 'AE', name: { ar: 'دبي', en: 'Dubai', ku: 'دوبەی' }, line: { ar: 'الإمارات', en: 'UAE', ku: 'ئیمارات' }, popular: true, image: 'live/visa/uae-visa-from-iraq.webp', imagePos: 'object-center' },
+  { code: 'CAI', kind: 'city', country: 'EG', name: { ar: 'القاهرة', en: 'Cairo', ku: 'قاهیرە' }, line: { ar: 'مصر', en: 'Egypt', ku: 'میسر' }, popular: true, image: 'live/posts/cairo-tourist-places-photo.webp', imagePos: 'object-left' },
+  { code: 'BEY', kind: 'city', country: 'LB', name: { ar: 'بيروت', en: 'Beirut', ku: 'بەیروت' }, line: { ar: 'لبنان', en: 'Lebanon', ku: 'لوبنان' }, popular: true, image: 'live/visa/lebanon-visa-from-iraq.webp', imagePos: 'object-right' },
+  { code: 'AMM', kind: 'city', country: 'JO', name: { ar: 'عمّان', en: 'Amman', ku: 'عەممان' }, line: { ar: 'الأردن', en: 'Jordan', ku: 'ئوردن' } },
+  { code: 'DOH', kind: 'city', country: 'QA', name: { ar: 'الدوحة', en: 'Doha', ku: 'دۆحە' }, line: { ar: 'قطر', en: 'Qatar', ku: 'قەتەر' }, image: 'live/visa/qatar-visa-from-iraq.webp', imagePos: 'object-center' },
+  { code: 'TBS', kind: 'city', country: 'GE', name: { ar: 'تبليسي', en: 'Tbilisi', ku: 'تبلیسی' }, line: { ar: 'جورجيا', en: 'Georgia', ku: 'جۆرجیا' } },
+  { code: 'GYD', kind: 'city', country: 'AZ', name: { ar: 'باكو', en: 'Baku', ku: 'باکۆ' }, line: { ar: 'أذربيجان', en: 'Azerbaijan', ku: 'ئازەربایجان' } },
+  { code: 'KUL', kind: 'city', country: 'MY', name: { ar: 'كوالالمبور', en: 'Kuala Lumpur', ku: 'کوالالامپور' }, line: { ar: 'ماليزيا', en: 'Malaysia', ku: 'مالیزیا' } },
+  { code: 'AQJ', kind: 'city', country: 'JO', name: { ar: 'البتراء', en: 'Petra', ku: 'پێترا' }, line: { ar: 'الأردن', en: 'Jordan', ku: 'ئوردن' }, image: 'live/visa/jordan-visa-from-iraq.webp', imagePos: 'object-center' },
+  { code: 'DPS', kind: 'city', country: 'ID', name: { ar: 'بالي', en: 'Bali', ku: 'بالی' }, line: { ar: 'إندونيسيا', en: 'Indonesia', ku: 'ئیندۆنیزیا' }, image: 'live/visa/bali-visa-iraq.webp', imagePos: 'object-center' },
+  { code: 'LHR', kind: 'city', country: 'GB', name: { ar: 'لندن', en: 'London', ku: 'لەندەن' }, line: { ar: 'المملكة المتحدة', en: 'United Kingdom', ku: 'بەریتانیا' }, image: 'live/visa/uk-visa-from-iraq.webp', imagePos: 'object-center' },
   { code: 'TR', kind: 'esim', name: { ar: 'تركيا', en: 'Türkiye', ku: 'تورکیا' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' }, popular: true },
   { code: 'AE', kind: 'esim', name: { ar: 'الإمارات', en: 'UAE', ku: 'ئیمارات' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' }, popular: true },
   { code: 'EG', kind: 'esim', name: { ar: 'مصر', en: 'Egypt', ku: 'میسر' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' }, popular: true },
