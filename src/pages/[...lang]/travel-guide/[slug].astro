@@ -96,7 +96,7 @@ const shareText = `${g.hero.title}: ${country}`
     <figure slot="media" class="route surface-forest overflow-hidden rounded-block" data-route>
       <svg viewBox={view} class="block aspect-[16/10] w-full" role="img" aria-label={`${g.route} ${country}`}>
         <image href="/maps/world.svg" x="0" y="0" width="360" height="142" />
-        <path d={arc} class="arc" pathLength="1" fill="none" vector-effect="non-scaling-stroke" />
+        <path d={arc} class="arc" pathLength="1" fill="none" stroke-width={vbW / 200} />
         {
           pins.map((p) => (
             <g class:list={['route-pin', p.home && 'is-home']}>
@@ -205,7 +205,7 @@ const shareText = `${g.hero.title}: ${country}`
   :global(html:not(.js)) .js-only { display: none !important; }
   .route { --arc: #00FF99; }
   .route image { opacity: 1; }
-  .arc { stroke: var(--arc); stroke-width: 2.5; stroke-linecap: round; }
+  .arc { stroke: var(--arc); stroke-linecap: round; }
   .route-pin .dot { fill: #E5FFE4; stroke: #003E2B; stroke-width: 0.4; }
   .route-pin .halo { fill: color-mix(in srgb, #E5FFE4 18%, transparent); }
   .route-pin.is-home .dot { fill: #00FF99; }
