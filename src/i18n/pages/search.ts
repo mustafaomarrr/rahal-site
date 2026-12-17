@@ -172,6 +172,20 @@ const ar = {
       refundFull: 'ترجعلك فلوسك كاملة',
     },
   },
+  /** Loading, empty and error states on the results pages. */
+  states: {
+    loading: 'جاري نجيب أفضل النتائج…',
+    empty: { flights: 'ما لگينا رحلات بهالتواريخ', hotels: 'ما لگينا فنادق متوفرة بهالتواريخ', esim: 'ما لگينا باقة لهالوجهة' },
+    filtered: { flights: 'ما في رحلة تطابق فلاترك', hotels: 'ما في فندق يطابق فلاترك', esim: 'ما في باقة تطابق اختيارك' },
+    emptyLead: 'جرّب يوم قبل أو بعد، أو غيّر البحث.',
+    filteredLead: 'امسح الفلاتر حتى تشوف كل النتائج، أو جرّب يوم قريب.',
+    nearby: 'تواريخ قريبة',
+    newSearch: 'غيّر البحث',
+    errorTitle: 'ما گدرنا نجيب النتائج',
+    errorLead: 'صار خلل بالاتصال. تأكد من الإنترنت وجرّب مرة ثانية.',
+    offline: 'انت بدون إنترنت هسه. نرجع نحاول أول ما يرجع الاتصال.',
+    retry: 'جرّب مرة ثانية',
+  },
 }
 
 export type SearchCopy = typeof ar
@@ -271,6 +285,19 @@ const en: Localized<SearchCopy>['en'] = {
       refundFull: 'Full refund',
     },
   },
+  states: {
+    loading: 'Finding the best results…',
+    empty: { flights: 'No flights on these dates', hotels: 'No hotels free on these dates', esim: 'No plans for this destination' },
+    filtered: { flights: 'No flights match your filters', hotels: 'No hotels match your filters', esim: 'No plans match your choice' },
+    emptyLead: 'Try a day earlier or later, or change your search.',
+    filteredLead: 'Clear your filters to see every result, or try a nearby day.',
+    nearby: 'Nearby dates',
+    newSearch: 'Change search',
+    errorTitle: "We couldn't load the results",
+    errorLead: 'Something went wrong with the connection. Check your internet and try again.',
+    offline: "You're offline right now. We'll try again as soon as you're back online.",
+    retry: 'Try again',
+  },
 }
 
 /* DRAFT SORANI – needs review by the Rahal team (whole Kurdish block). */
@@ -368,6 +395,20 @@ const ku: Localized<SearchCopy>['ku'] = {
       noRefund: 'پارە ناگەڕێتەوە',
       refundFull: 'هەموو پارەکەت دەگەڕێتەوە',
     },
+  },
+  /* DRAFT SORANI (Dec 17 2026) – states block NEEDS REVIEW by the Rahal team. */
+  states: {
+    loading: 'باشترین ئەنجامەکان دەدۆزینەوە…',
+    empty: { flights: 'لەم ڕێکەوتانەدا هیچ فڕینێک نییە', hotels: 'لەم ڕێکەوتانەدا هیچ هوتێلێکی بەتاڵ نییە', esim: 'هیچ پاکێجێک بۆ ئەم شوێنە نییە' },
+    filtered: { flights: 'هیچ فڕینێک لەگەڵ فلتەرەکانت ناگونجێت', hotels: 'هیچ هوتێلێک لەگەڵ فلتەرەکانت ناگونجێت', esim: 'هیچ پاکێجێک لەگەڵ هەڵبژاردنەکەت ناگونجێت' },
+    emptyLead: 'ڕۆژێک پێشتر یان دواتر تاقی بکەرەوە، یان گەڕانەکە بگۆڕە.',
+    filteredLead: 'فلتەرەکان بسڕەوە بۆ بینینی هەموو ئەنجامەکان، یان ڕۆژێکی نزیک تاقی بکەرەوە.',
+    nearby: 'ڕێکەوتە نزیکەکان',
+    newSearch: 'گەڕانەکە بگۆڕە',
+    errorTitle: 'نەمانتوانی ئەنجامەکان بهێنین',
+    errorLead: 'کێشەیەک لە پەیوەندیدا هەیە. ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.',
+    offline: 'ئێستا ئینتەرنێتت نییە. هەر کە پەیوەندی گەڕایەوە دووبارە هەوڵ دەدەینەوە.',
+    retry: 'دووبارە هەوڵ بدەرەوە',
   },
 }
 

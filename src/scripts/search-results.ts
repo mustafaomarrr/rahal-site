@@ -120,16 +120,51 @@ export function initSearchResults() {
   const list = root.querySelector<HTMLElement>('[data-list]')!
   const items = () => [...list.querySelectorAll<HTMLElement>('[data-item]')]
   const stagger = () => items().filter((el) => !el.hidden).forEach((el, n) => el.style.setProperty('--n', String(n)))
-  const reload = () => {
-    if (reduce) return
-    results.classList.add('is-loading')
-    setTimeout(() => {
-      results.classList.remove('is-loading')
-      stagger()
-    }, 420)
+  const loadingNote = root.querySelector<HTMLElement>('[data-loading-note]')
+  const errorBox = root.querySelector<HTMLElement>('[data-error]')
+  const errorLead = root.querySelector<HTMLElement>('[data-error-lead]')
+  /** ?state=loading | empty | error shows that state for review (and is what a failed API call will use). */
+  let forced = q.get('state')
+  const setLoading = (on: boolean) => {
+    results.classList.toggle('is-loading', on)
+    results.setAttribute('aria-busy', String(on))
+    if (loadingNote) loadingNote.textContent = on ? loadingNote.dataset.text ?? '' : ''
   }
-  if (reduce) results.classList.remove('is-loading')
-  else setTimeout(() => results.classList.remove('is-loading'), 500)
+  const showError = (offline: boolean) => {
+    setLoading(false)
+    results.classList.add('is-failed')
+    if (errorLead) errorLead.textContent = (offline ? errorLead.dataset.offlineText : errorLead.dataset.errorText) ?? ''
+    if (errorBox) errorBox.hidden = false
+    root.querySelectorAll<HTMLElement>('[data-empty]').forEach((el) => (el.hidden = true))
+  }
+  /** Show the skeleton for a moment, then the cards (or the state the page is in). */
+  const finish = (after?: () => void) => {
+    if (forced === 'loading') return
+    if (forced === 'error' || !navigator.onLine) return showError(!navigator.onLine)
+    setLoading(false)
+    if (!form) esimEmpty()
+    after?.()
+    stagger()
+  }
+  const reload = (after?: () => void) => {
+    if (forced === 'loading') return
+    if (reduce) return finish(after)
+    setLoading(true)
+    setTimeout(() => finish(after), 420)
+  }
+  const retry = () => {
+    if (forced) {
+      forced = null
+      q.delete('state')
+      saveUrl()
+    }
+    results.classList.remove('is-failed')
+    if (errorBox) errorBox.hidden = true
+    reload(() => (form ? apply() : esimEmpty()))
+  }
+  root.querySelector('[data-retry]')?.addEventListener('click', retry)
+  addEventListener('online', () => errorBox && !errorBox.hidden && retry())
+  addEventListener('offline', () => showError(true))
 
   const range = root.querySelector<HTMLInputElement>('[data-range]')
   const rangeOut = root.querySelector<HTMLElement>('[data-range-out]')
@@ -225,6 +260,54 @@ export function initSearchResults() {
   /* ── Filters (sidebar + quick chips + price graph) ── */
   const form = root.querySelector<HTMLFormElement>('[data-filter-form]')
   const empty = root.querySelector<HTMLElement>('[data-empty]')!
+  /** Empty state: 'filtered' when filters hide every card, 'empty' when there is nothing for these dates. */
+  const showEmpty = (on: boolean, kind: 'empty' | 'filtered' = 'empty') => {
+    empty.hidden = !on || results.classList.contains('is-failed')
+    if (!on) return
+    empty.dataset.kind = kind
+    empty.querySelectorAll<HTMLElement>('[data-empty-title], [data-empty-lead]').forEach((el) => (el.textContent = (kind === 'empty' ? el.dataset.emptyText : el.dataset.filteredText) ?? ''))
+    empty.querySelectorAll<HTMLElement>('[data-if-filtered]').forEach((el) => (el.hidden = kind !== 'filtered'))
+    renderNearby()
+  }
+  /** eSIM has no filters: only a forced empty (no plans for the place) hides the plans. */
+  const esimEmpty = () => {
+    const none = forced === 'empty'
+    items().forEach((el) => (el.hidden = none))
+    showEmpty(none)
+  }
+  /** Two days either side of the trip start; picking one moves the date strip, like tapping it there. */
+  let pickDay: ((d: Date) => void) | undefined
+  const nearbyRow = root.querySelector<HTMLElement>('[data-nearby]')
+  const wdFmt = new Intl.DateTimeFormat(dl, { weekday: 'short' })
+  const renderNearby = () => {
+    if (!nearbyRow) return
+    const days = [-2, -1, 1, 2].map((n) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + n)).filter((d) => d >= today)
+    nearbyRow.replaceChildren(
+      ...days.map((d) => {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.dataset.nearbyDay = isoDay(d)
+        const wd = document.createElement('span')
+        wd.className = 'nd-wd'
+        wd.textContent = wdFmt.format(d)
+        const dd = document.createElement('span')
+        dd.className = 'nd-d'
+        dd.textContent = df.format(d)
+        b.append(wd, dd)
+        return b
+      }),
+    )
+    nearbyRow.closest<HTMLElement>('[data-nearby-box]')!.hidden = !pickDay || !days.length
+  }
+  nearbyRow?.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('[data-nearby-day]')
+    if (!b || !pickDay) return
+    if (forced === 'empty') {
+      forced = null
+      q.delete('state')
+    }
+    pickDay(parseDay(b.dataset.nearbyDay)!)
+  })
   const badge = root.querySelector<HTMLElement>('[data-active]')
   const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-chip]')]
   const bars = [...root.querySelectorAll<HTMLElement>('[data-hist] i')]
@@ -249,6 +332,7 @@ export function initSearchResults() {
         })
       return [el, ok] as const
     })
+    if (forced === 'empty') verdicts.forEach((v) => ((v as [HTMLElement, boolean])[1] = false))
     visible = verdicts.filter(([, ok]) => ok).map(([el]) => el)
     const shown = visible.length
     showWinners()
@@ -258,8 +342,8 @@ export function initSearchResults() {
     set('[data-count-word]', plural(shown, cfg.resultWords))
     if (applied) say(countText(shown))
     applied = true
-    empty.hidden = shown > 0
     const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)
+    showEmpty(shown === 0, active && forced !== 'empty' ? 'filtered' : 'empty')
     if (badge) {
       badge.hidden = active === 0
       badge.textContent = nf.format(active)
@@ -304,7 +388,7 @@ export function initSearchResults() {
   /* ── Flexible dates ───────────────────────────────── */
   const rail = root.querySelector<HTMLElement>('[data-rail]')
   if (rail && cfg.dates) {
-    initDates(rail, {
+    const dates = initDates(rail, {
       kind: cfg.service as 'flights' | 'hotels',
       intl: cfg.intl,
       seed,
@@ -327,6 +411,8 @@ export function initSearchResults() {
         reload()
       },
     })
+    pickDay = dates.moveTo
+    renderNearby()
   }
 
   /* ── Filters sheet on phones and tablets ──────────── */
@@ -522,6 +608,11 @@ export function initSearchResults() {
 
   sortBy(sortBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.sort ?? '', false)
   stagger()
+
+  // First load: the skeleton, then the cards or the page's state (?state=…, offline).
+  setLoading(true)
+  if (reduce) finish()
+  else setTimeout(() => finish(), 500)
 
   /* Detail links (hotel, flight fare step, eSIM plan) carry the current search on, so the detail page shows
      the same dates, travellers and prices. The URL changes as filters move, so read it when the link is used. */

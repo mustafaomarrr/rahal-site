@@ -426,5 +426,5 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   paint()
   centre(false)
   showMonth()
-  return { open }
+  return { open, moveTo }
 }
