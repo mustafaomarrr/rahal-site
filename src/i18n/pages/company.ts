@@ -18,7 +18,7 @@ const ar = {
     meta: { title: 'المساعدة والأسئلة الشائعة', description: 'أجوبة لأكثر الأسئلة عن الحجز والدفع وeSIM، وطرق التواصل ويا فريق رحّال.' },
     lead: 'أجوبة لأكثر الأسئلة تكراراً، وإذا تحتاج أكثر فريقنا وياك.',
     topics: 'تصفّح حسب الموضوع',
-    categories: { booking: 'الحجز', payments: 'الدفع', esim: 'eSIM', account: 'عن رحّال', travel: 'السفر والتأشيرات' },
+    categories: { booking: 'الحجز', payments: 'الدفع', esim: 'eSIM', account: 'عن رحّال', travel: 'السفر' },
     contact: {
       title: 'تواصل معنا',
       // LIVE (app showcase support line)
@@ -36,7 +36,7 @@ const ar = {
     meta: { title: 'من نحن', description: 'تعرّف على رحّال، تطبيق السفر داخل سوبركي ووكيل السفر المعتمد من IATA في بغداد: قصتنا، رسالتنا، رؤيتنا، وركائزنا الأربع.' },
     // LIVE
     title: 'رحلتنا بدأت بخطوة أولى',
-    lead: 'رحّال هو تطبيق السفر الكامل جوّا سوبركي. كل شي يخص سفرتك من الطيارة للفندق للتأشيرة بمكان واحد وبضغطة وحدة.',
+    lead: 'رحّال هو تطبيق السفر الكامل جوّا سوبركي. كل شي يخص سفرتك من الطيارة للفندق لشريحة eSIM بمكان واحد وبضغطة وحدة.',
     // GEO summary (Dec 17): facts from the live footer (name, IATA, SuperQi, Baghdad), services and contact.
     summary: {
       title: 'شنو هو رحّال؟',
@@ -74,7 +74,7 @@ const ar = {
         { title: 'البساطة', body: 'يعرفك زين؛ الأسعار بالدينار العراقي بس، تضيف تفاصيلك مرة وحدة، وحجز سريع وبسيط.' },
         { title: 'أسعار بمتناولك', body: 'صديق جيبك؛ أسعار صافية منافسة، ودفع بالتقسيط للمؤهّلين، وباقات سفر مدروسة بكل تفاصيلها.' },
         { title: 'موثوقية', body: 'جوّا Super Qi؛ بياناتك محمية، ودفعاتك آمنة.' },
-        { title: 'كلشي بمكان واحد', body: 'طيران، فنادق، شرائح eSIM، مواصلات وتأمين تذاكر، تأمين صحي للسفر، باقات سفر، وتأشيرات.' },
+        { title: 'كلشي بمكان واحد', body: 'طيران، فنادق، شرائح eSIM، مواصلات وتأمين تذاكر، تأمين صحي للسفر، وباقات سفر.' },
       ],
       iata: 'وكيل معتمد من IATA',
     },
@@ -260,7 +260,7 @@ const en: Localized<CompanyCopy>['en'] = {
     meta: { title: 'Help and FAQ', description: 'Answers to common questions about booking, payments and eSIM, and how to reach the Rahal team.' },
     lead: 'Answers to the questions we hear most. Need more? Our team is here.',
     topics: 'Browse by topic',
-    categories: { booking: 'Booking', payments: 'Payments', esim: 'eSIM', account: 'About Rahal', travel: 'Travel and visas' },
+    categories: { booking: 'Booking', payments: 'Payments', esim: 'eSIM', account: 'About Rahal', travel: 'Travel' },
     contact: {
       title: 'Contact us',
       lead: 'Our team is available 24/7 via WhatsApp and the app',
@@ -276,7 +276,7 @@ const en: Localized<CompanyCopy>['en'] = {
   about: {
     meta: { title: 'About Us', description: 'Learn about Rahal, the travel app inside SuperQi and an IATA accredited agent in Baghdad: our story, mission, vision and four pillars.' },
     title: 'Our journey started with the first step',
-    lead: 'Rahal is your everything travel app inside Super Qi. Everything for your trip — flights, hotels, visas — in one place, one tap away.',
+    lead: 'Rahal is your everything travel app inside Super Qi. Everything for your trip — flights, hotels, eSIM — in one place, one tap away.',
     summary: {
       title: 'What is Rahal?',
       body: 'Rahal (Rahal Tourism & Travel) is an Iraqi travel app and an IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars by card or wallet, or in 0% installments.',
@@ -311,7 +311,7 @@ const en: Localized<CompanyCopy>['en'] = {
         { title: 'Simplicity', body: 'Knows you well; IQD-only pricing, add your details once, fast and simple booking.' },
         { title: 'Affordability', body: 'Pocket-friendly; competitive net rates, BNPL for eligible users, and travel packages with every detail thought through.' },
         { title: 'Trustworthy', body: 'Inside Super Qi; your data is safe, your payments are safe.' },
-        { title: 'Convenient', body: 'All in one place; flights, hotels, eSIM, transfers and ticket insurance, travel health insurance, packages, and visas.' },
+        { title: 'Convenient', body: 'All in one place; flights, hotels, eSIM, transfers and ticket insurance, travel health insurance, and packages.' },
       ],
       iata: 'IATA Accredited Agent',
     },
@@ -481,7 +481,7 @@ const ku: Localized<CompanyCopy>['ku'] = {
     meta: { title: 'یارمەتی و پرسیارە باوەکان', description: 'وەڵامی پرسیارە باوەکان دەربارەی حجز و پارەدان و eSIM، و چۆنیەتی پەیوەندیکردن بە تیمی رەحال.' },
     lead: 'وەڵامی ئەو پرسیارانەی زۆرتر دەکرێن. پێویستت بە زیاتر هەیە؟ تیمەکەمان لەگەڵتە.',
     topics: 'بەپێی بابەت بگەڕێ',
-    categories: { booking: 'حجز', payments: 'پارەدان', esim: 'eSIM', account: 'دەربارەی رەحال', travel: 'گەشت و ڤیزا' },
+    categories: { booking: 'حجز', payments: 'پارەدان', esim: 'eSIM', account: 'دەربارەی رەحال', travel: 'گەشت' },
     contact: {
       title: 'پەیوەندیمان پێوە بکە',
       lead: 'تیمی ئێمە 24 کاتژمێر لە 7 ڕۆژدا لە ڕێگەی واتساپ و ئەپەکە ئامادەی یارمەتیدانە.',
@@ -497,7 +497,7 @@ const ku: Localized<CompanyCopy>['ku'] = {
   about: {
     meta: { title: 'دەربارەمان', description: 'ڕەحال بناسە، ئەپی گەشت لە ناو SuperQi و بریکاری بڕوانامەدار لە IATA لە بەغدا: چیرۆکەکەمان، ئەرک، دید و چوار ستوونەکەمان.' },
     title: 'گەشتەکەمان دەستی پێکرد بە هەنگاوی یەکەم',
-    lead: 'ڕەحال ئەپی هەموو پێویستییەکانی گەشتە لە ناو SuperQi. هەموو شتێک بۆ گەشتەکەت — فڕین، هوتێل، ویزا — هەمووی لە یەک شوێن، تەنها بە یەک کرتە لەبەردەستن.',
+    lead: 'ڕەحال ئەپی هەموو پێویستییەکانی گەشتە لە ناو SuperQi. هەموو شتێک بۆ گەشتەکەت — فڕین، هوتێل، eSIM — هەمووی لە یەک شوێن، تەنها بە یەک کرتە لەبەردەستن.',
     // Kurdish summary: draft for review (Q20), from the Kurdish footer and services strings.
     summary: {
       title: 'ڕەحال چییە؟',
@@ -533,7 +533,7 @@ const ku: Localized<CompanyCopy>['ku'] = {
         { title: 'سادەیی', body: 'باش دەزانێت کێیت؛ نرخەکان تەنها بە دیناری عێراقی، تەنها یەک جار زانیارییەکانت داخڵ بکە، و حجزێکی خێرا و سادە ئەنجام بدە.' },
         { title: 'بە نرخی گونجاو', body: 'گونجاو بۆ گیرفانەکەت؛ نرخی پێشبرکێکارانە، پارەدان بە قست بۆ بەکارهێنەرانی شیاو، و پاکێجی گەشت کە هەموو وردەکارییەکانی بە وردی بۆ بیر لێکراوەتەوە.' },
         { title: 'متمانەپێکراو', body: 'لە ناو SuperQi؛ زانیارییەکانت پارێزراون و پارەدانەکانیشت بە سەلامەتین.' },
-        { title: 'ئاسان و گونجاو', body: 'هەموو شتێک لە یەک شوێن؛ فڕین، هوتێل، eSIM، گواستنەوە و بیمەی تیکەت، بیمەی تەندروستی گەشت، پاکێجەکان، و ویزا.' },
+        { title: 'ئاسان و گونجاو', body: 'هەموو شتێک لە یەک شوێن؛ فڕین، هوتێل، eSIM، گواستنەوە و بیمەی تیکەت، بیمەی تەندروستی گەشت، و پاکێجەکان.' },
       ],
       iata: 'بریکاری بڕوانامەدار لە IATA',
     },

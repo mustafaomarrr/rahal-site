@@ -21,19 +21,6 @@ Arabic is the default language at https://rahal.net/ (right-to-left), English is
 - [Maktab Rahal](https://rahal.net/en/maktab-rahal): Rahal's training programme for young Iraqis.
 - [Privacy policy](https://rahal.net/en/privacy)
 
-## Entry requirements (visas for Iraqi passport holders)
-
-- [All entry requirements](https://rahal.net/en/visa)
-- [USA Visa from Iraq 2026: The Steps, the Cost and the New Restrictions](https://rahal.net/en/visa/usa-visa-from-iraq)
-- [UK Visa from Iraq 2026: Standard Visitor Visa, Cost and How to Apply](https://rahal.net/en/visa/uk-visa-from-iraq)
-- [Tunisia Visa Free for Iraqis 2026: 15 Days Free and the Full Rules](https://rahal.net/en/visa/tunisia-visa-from-iraq)
-- [Jordan Visa from Iraq 2026: Cost, Types and the Cheaper Jordan Pass Route](https://rahal.net/en/visa/jordan-visa-from-iraq)
-- [Lebanon Visa from Iraq 2026: Free Visa on Arrival and the Full Requirements](https://rahal.net/en/visa/lebanon-visa-from-iraq)
-- [UAE Visa from Iraq 2026: Types, Cost and How to Apply](https://rahal.net/en/visa/uae-visa-from-iraq)
-- [Qatar Visa from Iraq 2026: Requirements, Cost and How to Apply via Hayya](https://rahal.net/en/visa/qatar-visa-from-iraq)
-- [Turkey Visa from Iraq 2026: Requirements, Cost and How to Apply via VFS](https://rahal.net/en/visa/2026-vfs)
-- [Bali Visa for Iraqi Travelers: The Complete 2026 Guide](https://rahal.net/en/visa/bali-visa-iraq)
-
 ## Travel guide
 
 - [All travel guides](https://rahal.net/en/travel-guide): country guides for travellers from Iraq.
