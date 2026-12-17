@@ -2,7 +2,7 @@
  * Search results pages v2 (flights, hotels, eSIM). Static site, so everything here is client-side:
  * reads the finder's URL into the summary, runs the flexible dates (date-rail.ts), re-prices the sample cards
  * for the picked dates, sorts, filters (sidebar, quick chips, price graph), flight details, hotel photos and
- * map view, and the eSIM plan builder. Motion: a short flat skeleton when results change, cards rise in,
+ * map view, and the eSIM plan builder. Motion: results show at once (no skeleton), cards rise in,
  * re-sorting uses a view transition when the browser has one; all off with reduced motion.
  */
 import { dateLocale } from '../lib/date-locale'
@@ -121,20 +121,12 @@ export function initSearchResults() {
   if (cfg.service !== 'esim') renderDates()
 
   /* ── Results, skeleton and prices ─────────────────── */
-  const results = root.querySelector<HTMLElement>('[data-results]')!
   const list = root.querySelector<HTMLElement>('[data-list]')!
   const items = () => [...list.querySelectorAll<HTMLElement>('[data-item]')]
   const stagger = () => items().filter((el) => !el.hidden).forEach((el, n) => el.style.setProperty('--n', String(n)))
-  const reload = () => {
-    if (reduce) return
-    results.classList.add('is-loading')
-    setTimeout(() => {
-      results.classList.remove('is-loading')
-      stagger()
-    }, 420)
-  }
-  if (reduce) results.classList.remove('is-loading')
-  else setTimeout(() => results.classList.remove('is-loading'), 500)
+  // The results are in the page already, so they show at once. The skeleton (.is-loading) stays in the CSS
+  // for a real fetch later; changing dates or filters only re-orders the entry delays.
+  const reload = () => stagger()
 
   const range = root.querySelector<HTMLInputElement>('[data-range]')
   const rangeOut = root.querySelector<HTMLElement>('[data-range-out]')
