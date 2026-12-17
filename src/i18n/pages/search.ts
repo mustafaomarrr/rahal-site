@@ -123,6 +123,8 @@ const ar = {
       mapNoteLive: 'مواقع الفنادق تجريبية',
       backToList: 'رجوع للقائمة',
       mapCards: 'الفنادق على الخريطة',
+      /** Labels inside the map itself (MapLibre controls). */
+      mapUi: { marker: 'فندق على الخريطة', credit: 'إظهار أو إخفاء مصادر الخريطة', feedback: 'حسّن هذه الخريطة' },
       km: 'كم من المركز',
       reviews: 'تقييم',
       amen: { wifi: 'واي فاي', pool: 'مسبح', parking: 'موقف', food: 'مطعم', family: 'غرف عائلية', gym: 'نادي رياضي' },
@@ -236,7 +238,7 @@ const en: Localized<SearchCopy>['en'] = {
       price: 'Price',
     },
     hotels: {
-      list: 'List', map: 'Map', mapNote: 'Sample map', mapNoteLive: 'Hotel spots are samples', backToList: 'Back to list', mapCards: 'Hotels on the map', km: 'km from centre', reviews: 'reviews',
+      list: 'List', map: 'Map', mapNote: 'Sample map', mapNoteLive: 'Hotel spots are samples', backToList: 'Back to list', mapCards: 'Hotels on the map', mapUi: { marker: 'Hotel on the map', credit: 'Show or hide the map credits', feedback: 'Improve this map' }, km: 'km from centre', reviews: 'reviews',
       amen: { wifi: 'Wi-Fi', pool: 'Pool', parking: 'Parking', food: 'Restaurant', family: 'Family rooms', gym: 'Gym' },
       chips: { free: 'Free cancellation', bf: 'Breakfast included', five: '5 stars', top: 'Rated 9+' },
       photo: 'Photo', prevPhoto: 'Previous photo', nextPhoto: 'Next photo', showOnMap: 'Show on map', score: 'Guest rating', amenities: 'Amenities',
@@ -300,6 +302,17 @@ const ku: Localized<SearchCopy>['ku'] = {
       changeFree: 'گۆڕینی ڕێکەوت بەخۆڕایی',
       noRefund: 'پارە ناگەڕێتەوە',
       refundFull: 'هەموو پارەکەت دەگەڕێتەوە',
+    },
+  },
+  /* DRAFT KURDISH (Sorani) – needs review by a native speaker before launch. */
+  v2: {
+    hotels: {
+      list: 'لیست',
+      map: 'نەخشە',
+      mapNoteLive: 'شوێنی هوتێلەکان نموونەن',
+      backToList: 'گەڕانەوە بۆ لیست',
+      mapCards: 'هوتێلەکان لەسەر نەخشە',
+      mapUi: { marker: 'هوتێل لەسەر نەخشە', credit: 'سەرچاوەکانی نەخشە پیشان بدە یان بیشارەوە', feedback: 'ئەم نەخشەیە باشتر بکە' },
     },
   },
 }

@@ -80,6 +80,7 @@ const fares = [
 const fareCfg = { intl: numberLocale[locale], currency: t.currency, checkout: L('/checkout') }
 
 /* ── Hotels ──────────────────────────────────────────── */
+const listSep = locale === 'en' ? ', ' : '، '
 const hotels = sampleHotels.map((x, i) => ({ ...x, i, word: x.score >= 9 ? t.hotels.rating[0] : x.score >= 8 ? t.hotels.rating[1] : t.hotels.rating[2], rec: Math.round((x.price / 1000) * (11 - x.score)) }))
 const compact = (n: number) => new Intl.NumberFormat(numberLocale[locale], { notation: 'compact', maximumFractionDigits: 0 }).format(n)
 
@@ -128,6 +129,8 @@ const cfg = {
   dates: service === 'esim' ? undefined : dates,
   unlimited: t.esim.unlimited,
   centres: service === 'hotels' ? hotelCityCentres : undefined,
+  mapUi: { ...v.hotels.mapUi, title: v.hotels.map },
+  listSep,
 }
 const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', family: 'family', gym: 'person' } as const
 ---
@@ -581,7 +584,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                       </svg>
                       <p class="map-note"><Icon name="info" className="size-4" /><span class="note-flat">{v.hotels.mapNote}</span><span class="note-gl">{v.hotels.mapNoteLive}</span></p>
                       {hotels.map((x) => (
-                        <button type="button" class="pin" data-pin={x.i} data-at={JSON.stringify(x.at)} style={`inset-inline-start:${x.x}%;top:${x.y}%`} aria-label={`${t.hotels.name} ${num(x.i + 1)}`}>
+                        <button type="button" class="pin" data-pin={x.i} data-at={JSON.stringify(x.at)} style={`inset-inline-start:${x.x}%;top:${x.y}%`} data-name={`${t.hotels.name} ${num(x.i + 1)}`} aria-label={`${t.hotels.name} ${num(x.i + 1)}${listSep}${money(x.price)}`}>
                           <bdi data-pin-price={x.i}>{compact(x.price)}</bdi>
                         </button>
                       ))}
@@ -892,8 +895,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .h-wrap { display: grid; gap: 1rem; }
   .map { display: none; position: relative; overflow: hidden; border-radius: var(--radius-card); border: 1px solid var(--color-grey-200); background: var(--color-grey-100); }
   .is-map .map { display: block; order: -1; }
-  .map-gl { position: absolute; inset: 0; }
-  .map-gl :global(.maplibregl-ctrl-attrib) { font-size: 0.6875rem; }
+  .map :global(.map-gl) { position: absolute; inset: 0; }
+  .map :global(.maplibregl-ctrl-attrib) { font-size: 0.6875rem; }
   .has-gl .map-art { display: none; }
   .note-gl, .has-gl .note-flat { display: none; }
   .has-gl .note-gl { display: inline; }
@@ -907,7 +910,10 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
     .map-round:active { scale: 0.94; }
     .map-round .badge { position: absolute; top: -0.2rem; inset-inline-end: -0.2rem; }
     .map-count { padding: 0.55rem 1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-200); font-size: var(--text-small); }
-    .map-note { top: auto; bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
+    /* The card row's height is set by the script (--minis-h), so the map credit (an OpenStreetMap licence
+       requirement) and the note always sit above it. */
+    .is-map .map :global(.maplibregl-ctrl-bottom-left), .is-map .map :global(.maplibregl-ctrl-bottom-right) { bottom: var(--minis-h, 9rem); }
+    .map-note { top: auto; bottom: calc(var(--minis-h, 9rem) + 2.5rem); }
     .minis { position: absolute; z-index: 3; inset-inline: 0; bottom: 0; display: flex; gap: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom)); scroll-padding-inline: 1rem; }
     .minis::-webkit-scrollbar { display: none; }
     .mini { position: relative; display: flex; flex: none; width: min(19rem, 82vw); gap: 0.75rem; padding: 0.6rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); scroll-snap-align: center; transition: border-color 0.2s; }
