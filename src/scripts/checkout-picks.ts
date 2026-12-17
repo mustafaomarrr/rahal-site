@@ -64,6 +64,8 @@ export type Order = { flight: number; hotel: number; esim: number; pax: number; 
 const DAY = 86_400_000
 const MAX_TRAVELLERS = 9
 const fill = (t: string, key: string, v: string) => t.replace(`{${key}}`, v)
+/** Keeps a Latin run like "5 GB" in one piece inside Arabic text (textContent can't use <bdi>). */
+const iso = (s: string) => `\u2068${s}\u2069`
 
 export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null {
   const raw = root.dataset.picks
@@ -109,6 +111,9 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     if (list === 'none') {
       setText(root, '[data-trav-lead]', w.esimLead)
       setText(root, '#h-trav', w.contactOnly)
+      setText(root, '[data-step-go="travellers"] .lbl', w.contactOnly)
+      // The page heading already says "contact details": drop the form's own title and ticket line.
+      root.querySelectorAll<HTMLElement>('[data-contact-head]').forEach((el) => (el.hidden = true))
     }
   }
 
@@ -224,13 +229,13 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const rules = new Intl.PluralRules(p.intl.startsWith('en') ? 'en' : 'ar')
     const r = rules.select(plan.days)
     const dayWord = r === 'one' ? w.days.one : r === 'few' ? w.days.few : w.days.many
-    const size = `${plan.gb === 0 ? w.unlimited : `${f.num(plan.gb)} ${w.gb}`} · ${f.num(plan.days)} ${dayWord}`
+    const size = `${plan.gb === 0 ? w.unlimited : iso(`${f.num(plan.gb)} ${w.gb}`)} · ${f.num(plan.days)} ${dayWord}`
 
     show('esim')
     setText(root, '[data-trip-title]', fill(w.esimFor, 'country', cname))
     setText(root, '[data-e-title]', size)
     setText(root, '[data-e-sub]', cname)
-    setText(root, '[data-e-row]', `eSIM · ${size}`)
+    setText(root, '[data-e-row]', `${iso('eSIM')} · ${size}`)
     setText(root, '[data-e-price]', f.money(plan.price))
     setText(root, '[data-sum-dates]', cname)
     setText(root, '[data-sum-who]', size)
@@ -240,6 +245,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     // An eSIM needs no extras step.
     root.querySelector('[data-panel="extras"]')?.remove()
     root.querySelector('[data-step-go="extras"]')?.closest('li')?.remove()
+    root.querySelectorAll<HTMLElement>('[data-step-go] .dot').forEach((el, i) => (el.textContent = f.num(i + 1)))
     return { flight: 0, hotel: 0, esim: plan.price, pax: 1, steps: allSteps.filter((s) => s !== 'extras'), extras: [] }
   }
 
