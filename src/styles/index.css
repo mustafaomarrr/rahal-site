@@ -305,6 +305,8 @@ html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
   .save { position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); transition: transform 0.12s var(--ease-out-rahal), background-color 0.2s, color 0.2s; }
   .save:active { transform: scale(0.88); }
   .save[aria-pressed='true'] { background: var(--color-forest); color: var(--color-volt); }
+  .save .save-on, .save[aria-pressed='true'] .save-off { display: none; }
+  .save[aria-pressed='true'] .save-on { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .card-link, .lift, .save { transition: none; } }
 

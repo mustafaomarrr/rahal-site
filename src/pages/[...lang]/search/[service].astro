@@ -355,7 +355,7 @@ const cfg = {
                     <li class="card-r hotel" data-item data-price={x.price} data-score={x.score} data-rec={x.rec} data-stars={x.stars} data-opts={[x.free && 'free', x.bf && 'bf'].filter(Boolean).join(' ')} style={`view-transition-name: r${x.i}`}>
                       <div class="hotel-photo">
                         <Placeholder tone="grey" class="size-full" label={t.hotels.name} />
-                        <button type="button" class="save" aria-label={t.save}><Icon name="heartOutline" className="size-5" /></button>
+                        <button type="button" class="save" aria-pressed="false" aria-label={t.save}><Icon name="heartOutline" className="save-off size-5" /><Icon name="heart" className="save-on size-5" /></button>
                       </div>
                       <div class="flex min-w-0 flex-1 flex-col gap-3 p-4 lg:p-5">
                         <div class="flex items-start justify-between gap-3">

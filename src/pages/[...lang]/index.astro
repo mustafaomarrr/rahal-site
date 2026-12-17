@@ -61,7 +61,7 @@ const banners = await Promise.all(
     return { ...b, alt, src: { lg: l.src, md: m.src, sm: s.src } }
   }),
 )
-const bannerTone = { mint: 'bg-mint text-forest/60', forest: 'bg-forest text-mint/80', volt: 'bg-volt text-forest/70', paper: 'bg-paper text-forest/55 border-2 border-line' }
+const bannerTone = { mint: 'bg-mint text-forest/60', forest: 'bg-forest text-mint/80', volt: 'bg-volt text-forest/70', paper: 'bg-grey-100 text-forest/60' }
 
 // Clean, text-free photos already in the repo (see docs/assets.md).
 const destinations = [
@@ -218,7 +218,8 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
           <li class="row-item relative">
             <Card href={L('/search/hotels')} title={t.ph.title} stars={4} line={t.ph.line} price={t.ph.price} imageLabel={t.ph.image} />
             <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}>
-              <Icon name="heart" className="size-5" />
+              <Icon name="heartOutline" className="save-off size-5" />
+              <Icon name="heart" className="save-on size-5" />
             </button>
           </li>
         ))

@@ -185,6 +185,15 @@ export function initSearchResults() {
   }
   sortBy(sortBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.sort ?? '')
 
+  /* ── Save (heart) on hotel cards ──────────────────── */
+  for (const b of root.querySelectorAll<HTMLButtonElement>('.save')) {
+    b.addEventListener('click', (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))
+    })
+  }
+
   /* ── Filters ──────────────────────────────────────── */
   const form = root.querySelector<HTMLFormElement>('[data-filter-form]')!
   const range = form.querySelector<HTMLInputElement>('[data-range]')

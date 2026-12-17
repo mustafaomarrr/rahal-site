@@ -60,7 +60,8 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
           <li class="row-item relative">
             <Card href={L('/search/hotels')} title={t.ph.title} stars={4} line={t.ph.line} price={t.ph.price} imageLabel={t.ph.image} />
             <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}>
-              <Icon name="heart" className="size-5" />
+              <Icon name="heartOutline" className="save-off size-5" />
+              <Icon name="heart" className="save-on size-5" />
             </button>
           </li>
         ))
