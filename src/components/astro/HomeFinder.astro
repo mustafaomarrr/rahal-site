@@ -35,6 +35,9 @@ const t = pick(homeLayout, locale, 'home-layout')
 const f = pick(homeFinder, locale, 'home-finder')
 const L = (p: string) => localePath(locale, p)
 const intl = locale === 'ar' ? 'ar-IQ-u-nu-latn' : locale === 'ku' ? 'ckb-IQ-u-nu-latn' : 'en-GB'
+// Route pages fill in From and To (flights tab).
+const fromOpt = fromCode ? f.airports.find((o) => o.code === fromCode) : undefined
+const toOpt = toCode ? f.places.find((o) => o.code === toCode) : undefined
 
 const services = [
   { id: 'flights', icon: 'plane', label: t.search.tabs.flights },
@@ -43,8 +46,6 @@ const services = [
 ] as const
 
 type Opt = { code: string; city: string; line: string }
-const fromOpt = fromCode ? (f.airports as Opt[]).find((o) => o.code === fromCode) : undefined
-const toOpt = toCode ? (f.places as Opt[]).find((o) => o.code === toCode) : undefined
 ---
 
 <section class:list={['finder', compact && 'is-compact']} aria-labelledby="home-title" data-finder data-service={start} data-intl={intl}>
