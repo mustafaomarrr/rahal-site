@@ -54,6 +54,11 @@ if (sheet) {
     const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
     if (!inside) sheet.close()
   })
+  // An Escape the checker used to close its list doesn't also close the pop-up.
+  sheet.addEventListener('cancel', (e) => {
+    const at = Number(sheet.querySelector<HTMLElement>('[data-esim-check]')?.dataset.escAt ?? 0)
+    if (Date.now() - at < 150) e.preventDefault()
+  })
   sheet.addEventListener('close', () => opener?.focus({ preventScroll: true }))
   document.addEventListener('esim:checked', (e) => paint((e as CustomEvent<Picked>).detail))
 }
