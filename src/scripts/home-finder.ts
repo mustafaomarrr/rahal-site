@@ -6,13 +6,14 @@
  * Works without JS as a plain form (hidden inputs keep their defaults).
  */
 import { ICONS } from '../lib/icons'
+import { dateLocale } from '../lib/date-locale'
 const desktop = window.matchMedia('(min-width: 64rem)')
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
 const norm = (s: string) => s.toLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').trim()
 
 for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   const scrim = root.querySelector<HTMLElement>('[data-scrim]')!
-  const intl = root.dataset.intl || 'ar-IQ-u-nu-latn'
+  const intl = dateLocale(root.dataset.intl || 'ar-IQ-u-nu-latn')
   let open: { field: HTMLButtonElement; pop: HTMLElement; form: HTMLElement } | null = null
 
   const popOf = (f: HTMLButtonElement) => document.getElementById(f.getAttribute('aria-controls') || '')

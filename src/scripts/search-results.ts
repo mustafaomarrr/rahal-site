@@ -3,6 +3,7 @@
  * sample cards. Static site, so everything here is client-side. Motion: a short flat skeleton on load,
  * cards rise in, and re-sorting uses a view transition when the browser has one (off with reduced motion).
  */
+import { dateLocale } from '../lib/date-locale'
 type Cfg = {
   service: 'flights' | 'hotels' | 'esim'
   intl: string
@@ -38,9 +39,9 @@ export function initSearchResults() {
   const q = new URLSearchParams(location.search)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const nf = new Intl.NumberFormat(cfg.intl)
-  const dateLocale = `${cfg.intl.split('-u-')[0]}-u-nu-latn-ca-gregory`
-  const df = new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short' })
-  const wf = new Intl.DateTimeFormat(dateLocale, { weekday: 'short' })
+  const dl = dateLocale(cfg.intl)
+  const df = new Intl.DateTimeFormat(dl, { day: 'numeric', month: 'short' })
+  const wf = new Intl.DateTimeFormat(dl, { weekday: 'short' })
   const name = (code: string | null) => (code ? cfg.names[code] ?? code : '')
   const set = (sel: string, text: string) => root.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text))
 
