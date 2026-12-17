@@ -172,7 +172,16 @@ const field = 'fld'
                     { id: 'dob', label: k.travellers.dob, type: 'date' as const, ltr: true },
                     { id: 'passport', label: k.travellers.passport, type: 'text' as const, ltr: true },
                     { id: 'expiry', label: k.travellers.expiry, type: 'date' as const, ltr: true },
-                  ].map((f) => (
+                  ].map((f) => f.type === 'date' ? (
+                    <div class="f" data-req data-date-field data-range={f.id === 'dob' ? 'past' : 'future'}>
+                      <label for={`${f.id}${i}`}>{f.label}</label>
+                      <div class="dp-wrap">
+                        <input id={`${f.id}${i}`} class={`${field} dp-input`} type="text" autocomplete="off" data-k={f.id} data-date-input />
+                        <Icon name="calendar" className="dp-ico size-5" />
+                      </div>
+                      <p class="ferr" hidden>{k.travellers.required}</p>
+                    </div>
+                  ) : (
                     <div class="f" data-req>
                       <label for={`${f.id}${i}`}>{f.label}</label>
                       <input id={`${f.id}${i}`} class={field} type={f.type} dir={f.ltr ? 'ltr' : undefined} autocomplete="off" data-k={f.id} />
@@ -276,7 +285,7 @@ const field = 'fld'
             <h2 id="h-sum" class="text-h3 font-bold">{k.summary}</h2>
             <button type="button" class="grid size-11 place-items-center rounded-full bg-grey-100 lg:hidden" data-sum-close aria-label={pick(ui, locale, 'ui').a11y.close}><Icon name="close" className="size-5" /></button>
           </div>
-          <p class="mt-1 text-small text-ink-60">{k.trip.outDate} – {k.trip.retDate} · {k.trip.adults}</p>
+          <p class="mt-1 text-small text-ink-60">{k.trip.outDate} – {k.trip.retDate}<span class="block">{k.trip.adults}</span></p>
           <dl class="rows mt-5">
             <div data-row="flight"><dt>{k.trip.flight}</dt><dd>{money(FLIGHT)}</dd></div>
             <div data-row="hotel"><dt>{k.trip.hotel} · {k.trip.nights.split('·')[0]}</dt><dd>{money(HOTEL)}</dd></div>
@@ -575,6 +584,7 @@ const field = 'fld'
 </style>
 
 <script>
+  import '../../scripts/date-field'
   type Cfg = { locale: string; currency: string; flight: number; hotel: number; extras: Record<string, number>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
   if (root) {
@@ -710,7 +720,12 @@ const field = 'fld'
       $$('[data-trav] fieldset').forEach((fs, i) => {
         const s = sample[i]
         if (!s) return
-        fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach((inp) => (inp.value = s[inp.dataset.k as keyof typeof s] ?? inp.value))
+        fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach((inp) => {
+          const v = s[inp.dataset.k as keyof typeof s]
+          if (v === undefined) return
+          if (inp.hasAttribute('data-date-input')) inp.dispatchEvent(new CustomEvent('date:set', { detail: v }))
+          else inp.value = v
+        })
         if (i === 1) fs.querySelector<HTMLInputElement>('input[value="mrs"]')!.checked = true
       })
       const p = $<HTMLInputElement>('[data-contact-phone]')
