@@ -34,7 +34,8 @@ const nav = [
   { href: '/travel-guide', label: t.nav.guide },
   { href: '/blog', label: t.nav.blog },
   { href: '/help', label: t.nav.help },
-  { href: '/about', label: t.nav.about },
+  // wide: shown on wide laptops only (1280+); About stays in the menu and footer, so long Kurdish labels fit at 1024.
+  { href: '/about', label: t.nav.about, wide: true },
 ]
 const cta = superQiLink({ page: pageId, placement: 'header', locale })
 ---
@@ -78,7 +79,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
         </div>
       </details>
       {nav.map((n) => (
-        <a href={L(n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined} class:list={['grid min-h-12 place-items-center whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100', isCurrent(n.href) && 'bg-grey-100']}>
+        <a href={L(n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined} class:list={['grid min-h-12 place-items-center whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100', isCurrent(n.href) && 'bg-grey-100', n.wide && 'lg:max-xl:hidden']}>
           {n.label}
         </a>
       ))}
