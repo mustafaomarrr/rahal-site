@@ -78,7 +78,7 @@ function init(root: HTMLElement) {
   const fine = matchMedia('(hover: hover) and (pointer: fine)')
   const wide = matchMedia('(min-width: 64rem)')
   const home = { lat: Number(root.dataset.homeLat), lon: Number(root.dataset.homeLon) }
-  const homeView = { lon: home.lon + 13, lat: 24 }
+  const homeView = { lon: home.lon + 10, lat: 30 }
   const homeEl = root.querySelector<HTMLElement>('[data-gg-home]')
   const pins = [...root.querySelectorAll<HTMLButtonElement>('[data-gg-pin]')].map((el) => ({ el, slug: el.dataset.ggPin ?? '', lat: Number(el.dataset.lat), lon: Number(el.dataset.lon), x: 0, y: 0, front: false }))
 
