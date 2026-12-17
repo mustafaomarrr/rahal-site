@@ -35,6 +35,8 @@ import { EsimMark } from '../../components/ui/EsimMark'
 import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
 import { postCategory, postsByDate } from '../../lib/editorial'
 import { CONTACT, SITE_URL } from '../../lib/site'
+import { faqLd } from '../../lib/seo'
+import { HOME_FAQ_IDS } from '../../data/home-faq'
 import { liveImage } from '../../lib/images'
 import { home } from '../../i18n/pages/home'
 import { homeLayout } from '../../i18n/pages/home-layout'
@@ -75,21 +77,16 @@ const why = (['person', 'chat', 'shield', 'smartphone'] as const).map((icon, i) 
 const stats = [500000, 700, 190].map((n, i) => ({ value: `${formatNumber(n, locale)}+`, label: t.numbers.labels[i] }))
 const ed = pick(editorial, locale, 'editorial')
 const latest = postsByDate().slice(0, 3)
-// FAQ: questions and answers exactly as on /help (src/data/faq.json). FAQPage JSON-LD stays on /help only (one instance per site).
-const faqIds = [
-  'bbbbbbbb-0001-0001-0001-000000000001', // What is Rahal?
-  'bbbbbbbb-0001-0001-0001-000000000004', // How do I book a ticket?
-  'bbbbbbbb-0001-0001-0001-000000000007', // Payment methods
-  'what-is-rahal-esim-1', // How do I buy a Rahal eSIM?
-  'what-is-rahal-esim-2', // When can I activate the eSIM?
-  'bbbbbbbb-0001-0001-0001-000000000010', // How can I contact support?
-]
+// FAQ: questions and answers exactly as on /help (src/data/faq.json); which six: src/data/home-faq.ts.
+const faqIds = HOME_FAQ_IDS
 const faqItems = faqIds
   .map((id) => faq.find((f) => f.id === id))
   .filter((f): f is (typeof faq)[number] => Boolean(f))
   .map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) }))
 
-const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rahal', url: SITE_URL, inLanguage: locale === 'ku' ? 'ckb' : locale }]
+// FAQPage schema for the homepage questions (same six as on screen, in this page's language): helps Google and
+// AI answer engines quote Rahal's own answers. One block for the page, so the Faq component itself emits none.
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rahal', url: SITE_URL, inLanguage: locale === 'ku' ? 'ckb' : locale }, faqLd(faqItems)].filter(Boolean)
 ---
 
 <Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd}>

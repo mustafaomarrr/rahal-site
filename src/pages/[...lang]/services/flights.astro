@@ -179,7 +179,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
           <a href={L('/visa')} class="btn btn-grey btn-sm">{t.faq.visa}</a>
         </div>
       </div>
-      <Faq items={faqItems} />
+      <Faq items={faqItems} jsonLd={false} />
     </div>
   </section>
   <StickyFind locale={locale} service="flights" />

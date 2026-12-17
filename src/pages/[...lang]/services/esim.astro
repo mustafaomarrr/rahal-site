@@ -15,7 +15,7 @@ import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i1
 import { esimPage } from '../../../i18n/pages/esim-page'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { ui } from '../../../i18n/ui'
-import { serviceLd } from '../../../lib/seo'
+import { faqLd, serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
 
 export const getStaticPaths = localeParams
@@ -23,7 +23,8 @@ const { locale } = Astro.props as { locale: Locale }
 const t = pick(esimPage, locale, 'esim-page')
 const f = pick(homeFinder, locale, 'home-finder')
 const u = pick(ui, locale, 'ui')
-const jsonLd = [serviceLd({ locale, path: '/services/esim', name: u.nav.esim, serviceType: 'Travel eSIM data plan', description: t.answer.short })]
+// FAQ schema here covers only this page's own eSIM explainers (t.faq.edu); questions from faq.json are marked up on /help.
+const jsonLd = [serviceLd({ locale, path: '/services/esim', name: u.nav.esim, serviceType: 'Travel eSIM data plan', description: t.answer.short }), faqLd(t.faq.edu)]
 const L = (p: string) => localePath(locale, p)
 const page = 'esim'
 
@@ -150,7 +151,7 @@ const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: t
         <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
         <a href={L('/help')} class="btn btn-outline btn-sm mt-5">{t.faq.help}</a>
       </div>
-      <Faq items={faqItems} />
+      <Faq items={faqItems} jsonLd={false} />
     </div>
   </section>
   <StickyFind locale={locale} service="esim" />
