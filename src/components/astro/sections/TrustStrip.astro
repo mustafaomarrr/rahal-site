@@ -22,7 +22,7 @@ const iata = liveImage(site.iata)
 const copy: Record<TrustItemId, { icon: IconName | 'iata'; text: string }> = {
   iata: { icon: 'iata', text: u.footer.iata },
   superqi: { icon: 'sealCheck', text: u.footer.partOf },
-  instalments: { icon: 'payments', text: p.fee },
+  instalments: { icon: 'payments', text: p.schedule.fee },
   dinar: { icon: 'wallet', text: h.app.features[0] },
 }
 const items = TRUST_STRIP.on ? TRUST_STRIP.items.filter((i) => i.on).map((i) => ({ id: i.id, ...copy[i.id] })) : []
