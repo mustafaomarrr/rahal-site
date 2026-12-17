@@ -1,0 +1,355 @@
+---
+/**
+ * My eSIMs (Dec 18 2026), the eSIM tab inside My bookings, after the way Airalo's "My eSIMs" works:
+ * one card per eSIM with its country, data left, days left and status; install steps, a QR code and the
+ * two manual codes behind a reveal; Top up (or Buy again) opens that country's plans in a sheet.
+ * A low-data reminder sits on top when an active eSIM runs low (demo only; the app would send a notification).
+ * Data: src/data/my-esims.ts. Copy: src/i18n/pages/my-esims.ts. Every eSIM, figure and code is a sample.
+ * Without JS: the reveal still works (<details>), Top up links to the country page's plans, copy is select-to-copy.
+ */
+import { Icon, type IconName } from '../ui/Icon'
+import { formatNumber, localePath, pick, type Locale } from '../../lib/i18n'
+import { myEsims } from '../../i18n/pages/my-esims'
+import { LOW_DATA_REMINDER, MY_ESIMS, type MyEsimStatus } from '../../data/my-esims'
+import { ESIM_COUNTRY_PAGES } from '../../data/esim-country-pages'
+import { esimName, flag } from '../../data/esim-destinations'
+import { esimCountryPath } from '../../lib/esim-country-pages'
+import { dataAmount, gbLeft, isLow, shareLeft } from '../../lib/my-esims'
+
+interface Props {
+  locale: Locale
+  /** Label for the booking reference line (shared with the booking cards). */
+  refLabel: string
+}
+const { locale, refLabel } = Astro.props
+const t = pick(myEsims, locale, 'myEsims')
+const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
+const amount = (gb: number) => { const a = dataAmount(gb); return `${num(a.value)} ${a.unit}` }
+const gbLabel = (gb: number) => (gb === 0 ? t.unlimited : amount(gb))
+/** Day word for a count: Arabic takes أيام for 3 to 10 and يوم otherwise. */
+const dayWord = (n: number) => (n === 1 ? t.dayWord.one : n >= 3 && n <= 10 ? t.dayWord.few : t.dayWord.other)
+const daysText = (tpl: string, n: number) => fill(tpl, { n: num(n), d: dayWord(n) })
+
+/** Split a template into text and values, so each value can sit in its own <bdi>. */
+type Part = { text: string; value?: boolean }
+const parts = (tpl: string, vars: Record<string, string>): Part[] =>
+  tpl.split(/(\{\w+\})/).filter(Boolean).map((s) => {
+    const k = /^\{(\w+)\}$/.exec(s)?.[1]
+    return k && k in vars ? { text: vars[k], value: true } : { text: s }
+  })
+const fill = (tpl: string, vars: Record<string, string>) => parts(tpl, vars).map((p) => p.text).join('')
+
+const STATUS: Record<MyEsimStatus, { cls: string; icon: IconName }> = {
+  notInstalled: { cls: 'bg-info text-info-fg', icon: 'qr' },
+  active: { cls: 'bg-success text-success-fg', icon: 'signal' },
+  expired: { cls: 'bg-grey-150 text-grey-700', icon: 'history' },
+}
+
+const list = MY_ESIMS.map((e) => {
+  const name = esimName(e.country, locale)
+  const page = esimCountryPath(e.country)
+  const plansHref = page ? L(`${page}#plans`) : L(`/search/esim?country=${e.country}`)
+  return { ...e, name, flagSrc: flag(e.country), plansHref, low: isLow(e), left: gbLeft(e), share: shareLeft(e) }
+})
+const lowOne = LOW_DATA_REMINDER ? list.find((e) => e.low) : undefined
+const PLANS = ESIM_COUNTRY_PAGES.plans
+---
+
+<div class="me" data-my-esims data-copied={t.copied}>
+  <p class="text-ink-60">{t.lead}</p>
+
+  {lowOne && (
+    <aside class="me-remind mt-5" aria-labelledby="me-remind-title" data-me-remind>
+      <span class="me-remind-ico" aria-hidden="true"><Icon name="bell" className="size-5" /></span>
+      <div class="min-w-0 flex-1">
+        <p id="me-remind-title" class="font-bold leading-snug">
+          {parts(t.reminder.title, { country: lowOne.name, left: amount(lowOne.left) }).map((p) => (p.value ? <bdi>{p.text}</bdi> : p.text))}
+        </p>
+        <p class="mt-1 text-small">{t.reminder.body}</p>
+        <p class="mt-2 flex items-start gap-1.5 text-micro text-grey-700"><Icon name="info" className="mt-0.5 size-3.5 shrink-0" />{t.reminder.demo}</p>
+        <a href={lowOne.plansHref} class="btn btn-forest me-btn mt-3" data-topup={lowOne.id}><Icon name="plus" className="size-5" />{t.reminder.cta}<span class="sr-only"> {lowOne.name}</span></a>
+      </div>
+      <button type="button" class="me-x" aria-label={t.reminder.dismiss} data-me-dismiss><Icon name="close" className="size-5" /></button>
+    </aside>
+  )}
+
+  {list.length === 0 ? (
+    <div class="me-empty mt-6">
+      <p class="font-medium">{t.empty}</p>
+      <a href={L('/services/esim/destinations')} class="btn btn-forest mt-5"><Icon name="search" className="size-5" />{t.emptyCta}</a>
+    </div>
+  ) : (
+    <ul class="mt-6 grid gap-4">
+      {list.map((e) => (
+        <li>
+          <article class="me-card" id={`esim-${e.id}`} aria-labelledby={`me-${e.id}`} tabindex="-1">
+            <div class="flex items-start gap-3">
+              {e.flagSrc ? <img src={e.flagSrc} alt="" width="48" height="48" class="me-flag" loading="lazy" decoding="async" /> : <span class="me-flag" aria-hidden="true"><Icon name="globe" className="size-6" /></span>}
+              <div class="min-w-0 flex-1">
+                <h2 id={`me-${e.id}`} class="font-bold leading-snug">{fill(t.name, { country: e.name })}</h2>
+                <p class="mt-0.5 text-micro text-ink-60">{refLabel} <bdi dir="ltr" class="font-mono">{e.ref}</bdi></p>
+              </div>
+              <span class={`me-status ${STATUS[e.status].cls}`}><Icon name={STATUS[e.status].icon} className="size-4" />{t.status[e.status]}</span>
+            </div>
+
+            <div class="me-stats">
+              <div class={`me-stat ${e.low ? 'is-low' : ''} ${e.status === 'expired' ? 'is-off' : ''}`}>
+                <p class="text-micro font-medium text-ink-60">{t.data}</p>
+                <p class="mt-1 font-bold tabular-nums">
+                  {e.gb === 0 ? t.unlimited
+                    : e.status === 'notInstalled' ? <>{gbLabel(e.gb)} <span class="font-normal text-ink-60">· {t.notUsed}</span></>
+                    : parts(e.status === 'expired' ? t.dataUsed : t.dataLeft, { left: amount(e.left), used: amount(e.usedGb), total: amount(e.gb) }).map((p) => (p.value ? <bdi>{p.text}</bdi> : p.text))}
+                </p>
+                <span class="me-bar" aria-hidden="true"><span style={`inline-size: ${Math.round(e.share * 100)}%`}></span></span>
+                {e.low && <p class="me-low"><Icon name="warning" className="size-4" />{t.low}</p>}
+              </div>
+              <div class={`me-stat ${e.status === 'expired' ? 'is-off' : ''}`}>
+                <p class="text-micro font-medium text-ink-60">{t.days}</p>
+                <p class="mt-1 font-bold tabular-nums">
+                  {e.status === 'expired' ? t.ended
+                    : e.status === 'notInstalled' ? daysText(t.notStarted, e.days)
+                    : daysText(t.daysLeft, e.daysLeft)}
+                </p>
+                <span class="me-bar" aria-hidden="true"><span style={`inline-size: ${Math.round((e.daysLeft / e.days) * 100)}%`}></span></span>
+              </div>
+            </div>
+
+            {e.status !== 'expired' && (
+              <details class="me-reveal">
+                <summary>
+                  <Icon name="qr" className="size-5" />
+                  <span class="flex-1">{t.reveal}</span>
+                  <span class="me-chev"><Icon name="chevronDown" className="size-5" /></span>
+                </summary>
+                <div class="me-reveal-body">
+                  <ol class="me-steps">
+                    {t.steps.map((s, i) => <li><span class="n tabular-nums" aria-hidden="true">{num(i + 1)}</span><span>{s}</span></li>)}
+                  </ol>
+                  <div class="me-codes">
+                    <figure class="me-qr">
+                      <span class="me-qr-box" aria-hidden="true"><Icon name="qr" className="size-16" /></span>
+                      <figcaption class="text-micro"><span class="font-bold">{t.qr}</span><br /><span class="text-ink-60">{t.qrNote}</span></figcaption>
+                    </figure>
+                    <dl class="me-dl">
+                      {([['smdp', e.smdp], ['code', e.code]] as const).map(([k, v]) => (
+                        <div class="me-code">
+                          <dt class="text-micro text-ink-60">{t[k]}</dt>
+                          <dd>
+                            <bdi dir="ltr" class="me-val font-mono" data-me-val>{v}</bdi>
+                            <button type="button" class="me-copy" data-me-copy={v} data-me-label={t[k]} aria-label={fill(t.copyLabel, { label: t[k] })}>
+                              <span class="i-copy"><Icon name="copy" className="size-4" /></span>
+                              <span class="i-done"><Icon name="check" className="size-4" /></span>
+                              <span data-me-copy-text aria-hidden="true">{t.copy}</span>
+                            </button>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                  <p class="me-once"><Icon name="warning" className="size-4" />{t.once}</p>
+                  <a href={L('/services/esim/install')} class="me-guide"><Icon name="arrowForward" className="size-4" />{t.guide}</a>
+                </div>
+              </details>
+            )}
+
+            <div class="me-acts">
+              <a href={e.plansHref} class={`btn me-btn ${e.status === 'expired' ? 'btn-forest' : 'btn-primary'}`} data-topup={e.id}>
+                <Icon name={e.status === 'expired' ? 'history' : 'plus'} className="size-5" />
+                {e.status === 'expired' ? t.buyAgain : t.topUp}<span class="sr-only"> {e.name}</span>
+              </a>
+            </div>
+          </article>
+
+          <dialog class="me-sheet" id={`topup-${e.id}`} aria-labelledby={`topup-${e.id}-t`} data-me-sheet>
+            <div class="me-sheet-head">
+              <div class="min-w-0">
+                <h2 id={`topup-${e.id}-t`} class="text-h3 font-bold">{fill(t.sheetTitle, { country: e.name })}</h2>
+                <p class="mt-1 text-small text-ink-60">{t.sheetLead}</p>
+              </div>
+              <button type="button" class="me-x" aria-label={t.close} data-me-close><Icon name="close" className="size-5" /></button>
+            </div>
+            <ul class="me-sheet-body">
+              {PLANS.map((p) => (
+                <li>
+                  <a href={L(`/search/esim?country=${e.country}&days=${p.days}&gb=${p.gb}`)} class="me-plan">
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-bold">{parts(t.plan, { gb: gbLabel(p.gb), n: num(p.days), d: dayWord(p.days) }).map((x) => (x.value ? <bdi>{x.text}</bdi> : x.text))}</span>
+                      <span class="block text-small text-ink-60 tabular-nums">{t.price}</span>
+                    </span>
+                    <span class="me-choose">{t.choose}<Icon name="chevron" className="size-4" /></span>
+                  </a>
+                </li>
+              ))}
+              <li><a href={e.plansHref} class="me-guide mt-2"><Icon name="arrowForward" className="size-4" />{fill(t.allPlans, { country: e.name })}</a></li>
+            </ul>
+          </dialog>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <p class="sr-only" aria-live="polite" data-me-live data-copied-tpl={t.copiedLive}></p>
+  <p class="mt-6 flex items-start justify-center gap-1.5 text-micro text-grey-700"><Icon name="info" className="mt-0.5 size-4 shrink-0" />{t.demo}</p>
+</div>
+
+<style>
+  .me-remind { display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem; border-radius: var(--radius-card); background: var(--color-warning); border: 1px solid var(--color-warning-line); }
+  @media (min-width: 40rem) { .me-remind { padding: 1.25rem 1.5rem; } }
+  .me-remind-ico { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-warning-fg); }
+  .me-remind[hidden] { display: none; }
+  .me-x { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex-shrink: 0; margin-block-start: -0.5rem; margin-inline-end: -0.5rem; border-radius: var(--radius-pill); transition: background-color 0.2s; }
+  .me-x:hover { background: color-mix(in srgb, var(--color-forest) 8%, transparent); }
+
+  .me-card { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); scroll-margin-block: 6rem; }
+  .me-card:target, .me-card:focus { border-color: var(--color-forest); outline: none; }
+  @media (min-width: 40rem) { .me-card { padding: 1.5rem; } }
+  .me-flag { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex-shrink: 0; border-radius: var(--radius-pill); border: 1px solid var(--color-grey-200); object-fit: cover; background: var(--color-grey-50); }
+  .me-status { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; min-height: 1.75rem; padding-inline: 0.6rem; border-radius: var(--radius-pill); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+
+  .me-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.75rem; margin-top: 1rem; }
+  .me-stat { min-width: 0; padding: 0.85rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); }
+  .me-bar { display: block; block-size: 0.5rem; margin-top: 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-200); overflow: hidden; }
+  .me-bar > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-forest); }
+  .me-stat.is-low .me-bar > span { background: var(--color-warning-fg); }
+  .me-stat.is-off .me-bar > span { background: var(--color-grey-300); }
+  .me-low { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.5rem; font-size: var(--text-micro); font-weight: 700; color: var(--color-warning-fg); }
+
+  .me-reveal { margin-top: 1rem; border-radius: var(--radius-chip); border: 1px solid var(--color-grey-200); }
+  .me-reveal summary { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding-inline: 1rem; font-size: var(--text-small); font-weight: 700; cursor: pointer; list-style: none; border-radius: inherit; }
+  .me-reveal summary::-webkit-details-marker { display: none; }
+  .me-reveal summary:hover { background: var(--color-grey-50); }
+  .me-chev { display: inline-flex; transition: transform 0.2s var(--ease-out-rahal); }
+  .me-reveal[open] .me-chev { transform: rotate(180deg); }
+  .me-reveal-body { padding: 0.25rem 1rem 1rem; }
+  .me-steps { display: grid; gap: 0.6rem; font-size: var(--text-small); }
+  .me-steps li { display: flex; align-items: flex-start; gap: 0.6rem; }
+  .me-steps .n { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-mint); font-size: var(--text-micro); font-weight: 700; }
+
+  .me-codes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; margin-top: 1rem; }
+  .me-qr { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; inline-size: 9rem; flex-shrink: 0; margin: 0; text-align: center; }
+  .me-qr-box { display: grid; place-items: center; inline-size: 9rem; block-size: 9rem; border-radius: var(--radius-chip); border: 1.5px dashed var(--color-grey-300); color: var(--color-forest); }
+  .me-dl { display: grid; gap: 0.75rem; flex: 1 1 14rem; min-width: 0; margin: 0; }
+  .me-code dd { display: flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0 0; min-width: 0; }
+  .me-val { flex: 1; min-width: 0; padding: 0.5rem 0.75rem; border-radius: 0.6rem; background: var(--color-grey-50); font-size: var(--text-small); font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+  .me-copy { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 3rem; min-height: 3rem; flex-shrink: 0; padding-inline: 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 700; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .me-copy:hover { background: var(--color-grey-200); }
+  .me-copy:active { transform: scale(0.96); }
+  .me-copy .i-done { display: none; }
+  .me-copy.is-copied { background: var(--color-mint); }
+  .me-copy.is-copied .i-copy { display: none; }
+  .me-copy.is-copied .i-done { display: inline-flex; }
+  .me-once { display: flex; align-items: flex-start; gap: 0.4rem; margin-top: 1rem; font-size: var(--text-micro); color: var(--color-grey-700); }
+  .me-once :global(svg) { margin-top: 0.1rem; flex-shrink: 0; }
+  .me-guide { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 3rem; font-size: var(--text-small); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+  .me-acts { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
+  .me-btn { flex: 1 1 12rem; font-weight: 700; }
+  @media (min-width: 40rem) { .me-acts .me-btn { flex: 0 0 auto; } }
+  .me-remind .me-btn { flex: 0 0 auto; }
+
+  .me-empty { padding: 2.5rem 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); text-align: center; }
+
+  /* Top-up sheet: bottom sheet on phones, centred panel from tablets up. */
+  .me-sheet { inset-block: auto 0; inline-size: 100%; max-inline-size: 100%; max-block-size: min(88dvh, 44rem); margin: 0; padding: 0; border: 0; border-start-start-radius: 1.25rem; border-start-end-radius: 1.25rem; background: var(--color-paper); color: var(--color-forest); overflow: hidden; display: none; flex-direction: column; }
+  .me-sheet[open] { display: flex; }
+  .me-sheet::backdrop { background: rgb(0 62 43 / 0.45); }
+  .me-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.25rem 1rem; border-block-end: 1px solid var(--color-grey-200); }
+  .me-sheet-head .me-x { margin-block-start: -0.25rem; }
+  .me-sheet-body { display: grid; gap: 0.6rem; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+  .me-plan { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.75rem 1rem; border-radius: var(--radius-chip); border: 1px solid var(--color-grey-200); transition: border-color 0.2s, background-color 0.2s; }
+  .me-plan:hover { border-color: var(--color-forest); background: var(--color-grey-50); }
+  .me-choose { display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0; min-height: 2.5rem; padding-inline: 0.9rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-small); font-weight: 700; }
+  @media (min-width: 48rem) {
+    .me-sheet { inset-block: 0; margin: auto; inline-size: min(32rem, calc(100% - 3rem)); max-block-size: min(85dvh, 40rem); border-radius: 1.25rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .me-sheet[open] { animation: me-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .me-sheet[open]::backdrop { animation: me-fade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @media (min-width: 48rem) { .me-sheet[open] { animation-name: me-in; } }
+  }
+  @media (prefers-reduced-motion: reduce) { .me-chev { transition: none; } .me-copy:active { transform: none; } }
+  @keyframes me-up { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes me-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes me-fade { from { opacity: 0; } to { opacity: 1; } }
+  :global(html:has(.me-sheet[open])) { overflow: hidden; }
+</style>
+
+<script>
+  const REMIND_KEY = 'rahal:esim-remind-hidden'
+  const root = document.querySelector<HTMLElement>('[data-my-esims]')
+  if (root) {
+    const live = root.querySelector<HTMLElement>('[data-me-live]')!
+    const say = (text: string) => { live.textContent = ''; window.setTimeout(() => (live.textContent = text), 50) }
+
+    // Low-data reminder: hidden for the rest of the visit once dismissed; focus moves to the first card.
+    const remind = root.querySelector<HTMLElement>('[data-me-remind]')
+    try { if (remind && sessionStorage.getItem(REMIND_KEY)) remind.hidden = true } catch { /* storage off */ }
+
+    let opener: HTMLElement | null = null
+    root.addEventListener('click', (e) => {
+      const target = e.target as Element
+      const me = e as MouseEvent
+
+      const top = target.closest<HTMLAnchorElement>('[data-topup]')
+      if (top && !me.metaKey && !me.ctrlKey && !me.shiftKey) {
+        const sheet = document.getElementById(`topup-${top.dataset.topup}`) as HTMLDialogElement | null
+        if (sheet?.showModal) {
+          e.preventDefault()
+          opener = top
+          sheet.showModal()
+          return
+        }
+      }
+
+      if (target.closest('[data-me-close]')) {
+        target.closest<HTMLDialogElement>('dialog')?.close()
+        return
+      }
+
+      if (target.closest('[data-me-dismiss]') && remind) {
+        remind.hidden = true
+        try { sessionStorage.setItem(REMIND_KEY, '1') } catch { /* storage off */ }
+        root.querySelector<HTMLElement>('.me-card')?.focus()
+        return
+      }
+
+      const btn = target.closest<HTMLButtonElement>('[data-me-copy]')
+      if (btn) {
+        const value = btn.dataset.meCopy ?? ''
+        const label = btn.querySelector<HTMLElement>('[data-me-copy-text]')!
+        const done = () => {
+          const before = btn.dataset.idle ?? label.textContent ?? ''
+          btn.dataset.idle = before
+          label.textContent = root.dataset.copied ?? before
+          btn.classList.add('is-copied')
+          say((live.dataset.copiedTpl ?? '{label}').replace('{label}', btn.dataset.meLabel ?? ''))
+          window.clearTimeout(Number(btn.dataset.timer))
+          btn.dataset.timer = String(window.setTimeout(() => { btn.classList.remove('is-copied'); label.textContent = before }, 2000))
+        }
+        const selectIt = () => {
+          // No clipboard access: select the code so it can be copied by hand.
+          const el = btn.parentElement?.querySelector('[data-me-val]')
+          if (!el) return
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          const sel = window.getSelection()
+          sel?.removeAllRanges()
+          sel?.addRange(range)
+        }
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value).then(done, selectIt)
+        else selectIt()
+      }
+    })
+
+    for (const sheet of root.querySelectorAll<HTMLDialogElement>('[data-me-sheet]')) {
+      // A tap on the dimmed area outside the panel closes it; focus goes back to the button that opened it.
+      sheet.addEventListener('click', (e) => {
+        if (e.target !== sheet) return
+        const r = sheet.getBoundingClientRect()
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) sheet.close()
+      })
+      sheet.addEventListener('close', () => { opener?.focus(); opener = null })
+    }
+  }
+</script>
