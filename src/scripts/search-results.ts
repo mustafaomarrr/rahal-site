@@ -9,6 +9,7 @@ import { dateLocale } from '../lib/date-locale'
 import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
 import { initDates, type DatesLabels } from './date-rail'
 import type { HotelMap } from './hotel-map'
+import { initCompare, type CompareLabels } from './compare'
 
 type Cfg = {
   service: 'flights' | 'hotels' | 'esim'
@@ -33,6 +34,7 @@ type Cfg = {
   unlimited: string
   /** Hotels: demo map centre per destination code, [lng, lat]. */
   centres?: Record<string, [number, number]>
+  cmp: CompareLabels & { perNight: string; perPerson: string }
 }
 
 const DAY = 86_400_000
@@ -165,6 +167,42 @@ export function initSearchResults() {
     })
   }
 
+  /** Hotels: show prices per night or for the whole stay (remembered on this device). */
+  const PMODE = 'rahal.hotelPrice'
+  let stayTotal = false
+  try {
+    stayTotal = cfg.service === 'hotels' && localStorage.getItem(PMODE) === 'total'
+  } catch {
+    /* storage blocked: per night */
+  }
+  /** What a hotel shows as its main price right now (per night or the whole stay). */
+  const shownPrice = (card: HTMLElement) => Number(card.dataset.price) * (stayTotal ? nights() * rooms : 1)
+  const compactNf = new Intl.NumberFormat(cfg.intl, { notation: 'compact', maximumFractionDigits: 0 })
+  const pinPrices = () => {
+    root.querySelectorAll<HTMLElement>('[data-pin-price]').forEach((el) => {
+      const card = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.pinPrice}"]`)
+      if (card) el.textContent = compactNf.format(shownPrice(card))
+    })
+    root.querySelectorAll<HTMLElement>('[data-mini-price]').forEach((el) => {
+      const card = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.miniPrice}"]`)
+      if (card) el.textContent = money(shownPrice(card))
+    })
+  }
+  const modeBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-pmode]')]
+  const setMode = (total: boolean, save = true) => {
+    stayTotal = total
+    root.classList.toggle('is-total', total)
+    modeBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.pmode === 'total') === total)))
+    pinPrices()
+    if (!save) return
+    try {
+      localStorage.setItem(PMODE, total ? 'total' : 'night')
+    } catch {
+      /* not remembered */
+    }
+  }
+  modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.pmode === 'total')))
+
   /** Move every card's price with the demo price curve for the picked dates. */
   const reprice = () => {
     if (cfg.service === 'esim') return
@@ -173,7 +211,10 @@ export function initSearchResults() {
     let max = 0
     let min = Infinity
     for (const el of items()) {
-      const p = round1000(Number(el.dataset.base) * f)
+      // Hotels: taxes and fees are always added to the shown price, never left for checkout.
+      const room = round1000(Number(el.dataset.base) * f)
+      const tax = cfg.service === 'hotels' ? Math.round((room * Number(el.dataset.tax ?? 0)) / 100 / 250) * 250 : 0
+      const p = room + tax
       el.dataset.price = String(p)
       max = Math.max(max, p)
       min = Math.min(min, p)
@@ -181,16 +222,11 @@ export function initSearchResults() {
       el.querySelectorAll<HTMLElement>('[data-money="one"]').forEach((m) => (m.textContent = money(p)))
       el.querySelectorAll<HTMLElement>('[data-money="inst"]').forEach((m) => (m.textContent = `3 × ${nf.format(monthly(total))}`))
       el.querySelectorAll<HTMLElement>('[data-money="total"]').forEach((m) => (m.textContent = money(total)))
+      el.querySelectorAll<HTMLElement>('[data-money="tax-one"]').forEach((m) => (m.textContent = money(tax)))
+      el.querySelectorAll<HTMLElement>('[data-money="tax-total"]').forEach((m) => (m.textContent = money(tax * nights() * rooms)))
     }
     showWinners()
-    root.querySelectorAll<HTMLElement>('[data-pin-price]').forEach((el) => {
-      const card = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.pinPrice}"]`)
-      if (card) el.textContent = new Intl.NumberFormat(cfg.intl, { notation: 'compact', maximumFractionDigits: 0 }).format(Number(card.dataset.price))
-    })
-    root.querySelectorAll<HTMLElement>('[data-mini-price]').forEach((el) => {
-      const card = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.miniPrice}"]`)
-      if (card) el.textContent = money(Number(card.dataset.price))
-    })
+    pinPrices()
     set('[data-nights-label]', `${nf.format(nights())} ${cfg.nights}`)
     set('[data-from-price]', money(min))
     if (range) {
@@ -202,6 +238,7 @@ export function initSearchResults() {
     }
   }
   reprice()
+  if (modeBtns.length) setMode(stayTotal, false)
 
   /* ── Sort ─────────────────────────────────────────── */
   const withTransition = (fn: () => void) => {
@@ -628,4 +665,24 @@ export function initSearchResults() {
 
   sortBy(sortBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.sort ?? '', false)
   stagger()
+
+  /* ── Compare tray (up to 3, side by side) ─────────── */
+  initCompare({
+    root,
+    intl: cfg.intl,
+    labels: cfg.cmp,
+    say,
+    priceText: (card) => {
+      if (cfg.service === 'hotels') return `${money(shownPrice(card))} · ${stayTotal ? `${nf.format(nights())} ${cfg.nights}` : cfg.cmp.perNight}`
+      if (cfg.service === 'flights') return `${money(Number(card.dataset.price))} · ${cfg.cmp.perPerson}`
+      return money(Number(card.dataset.price))
+    },
+    price: (card) => (cfg.service === 'hotels' ? shownPrice(card) : Number(card.dataset.price)),
+    show: (card) => {
+      if (isMap() && phone.matches) setView('list')
+      card.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+      flash(card)
+    },
+  })
+
 }

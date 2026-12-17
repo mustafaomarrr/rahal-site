@@ -6,17 +6,18 @@
  */
 
 export type SampleLeg = { dep: string; dur: number; stops: 0 | 1; via: string }
-export type SampleFlight = { air: string; out: SampleLeg; back: SampleLeg; price: number; bag: 20 | 23 | 30; cabin: 7 | 10 }
+/** price = per traveller, taxes included. seat = seat choice included free or for a fee. meal = meal on board included. */
+export type SampleFlight = { air: string; out: SampleLeg; back: SampleLeg; price: number; bag: 20 | 23 | 30; cabin: 7 | 10; seat: 'free' | 'fee'; meal: boolean }
 
 export const sampleFlights: SampleFlight[] = [
-  { air: 'iraqi-airways', out: { dep: '07:40', dur: 185, stops: 0, via: '' }, back: { dep: '12:10', dur: 180, stops: 0, via: '' }, price: 298000, bag: 23, cabin: 7 },
-  { air: 'turkish-airlines', out: { dep: '03:15', dur: 190, stops: 0, via: '' }, back: { dep: '19:55', dur: 185, stops: 0, via: '' }, price: 365000, bag: 30, cabin: 7 },
-  { air: 'flydubai', out: { dep: '10:05', dur: 395, stops: 1, via: 'DXB' }, back: { dep: '08:30', dur: 410, stops: 1, via: 'DXB' }, price: 229000, bag: 20, cabin: 7 },
-  { air: 'pegasus', out: { dep: '13:30', dur: 200, stops: 0, via: '' }, back: { dep: '06:45', dur: 195, stops: 0, via: '' }, price: 274000, bag: 20, cabin: 7 },
-  { air: 'qatar-airways', out: { dep: '16:50', dur: 430, stops: 1, via: 'DOH' }, back: { dep: '14:20', dur: 445, stops: 1, via: 'DOH' }, price: 412000, bag: 30, cabin: 7 },
-  { air: 'royal-jordanian', out: { dep: '19:20', dur: 350, stops: 1, via: 'AMM' }, back: { dep: '10:40', dur: 365, stops: 1, via: 'AMM' }, price: 287000, bag: 23, cabin: 7 },
-  { air: 'fly-baghdad', out: { dep: '21:45', dur: 195, stops: 0, via: '' }, back: { dep: '02:30', dur: 190, stops: 0, via: '' }, price: 262000, bag: 23, cabin: 7 },
-  { air: 'emirates', out: { dep: '00:40', dur: 520, stops: 1, via: 'DXB' }, back: { dep: '22:15', dur: 505, stops: 1, via: 'DXB' }, price: 455000, bag: 30, cabin: 10 },
+  { air: 'iraqi-airways', out: { dep: '07:40', dur: 185, stops: 0, via: '' }, back: { dep: '12:10', dur: 180, stops: 0, via: '' }, price: 298000, bag: 23, cabin: 7, seat: 'fee', meal: true },
+  { air: 'turkish-airlines', out: { dep: '03:15', dur: 190, stops: 0, via: '' }, back: { dep: '19:55', dur: 185, stops: 0, via: '' }, price: 365000, bag: 30, cabin: 7, seat: 'free', meal: true },
+  { air: 'flydubai', out: { dep: '10:05', dur: 395, stops: 1, via: 'DXB' }, back: { dep: '08:30', dur: 410, stops: 1, via: 'DXB' }, price: 229000, bag: 20, cabin: 7, seat: 'fee', meal: false },
+  { air: 'pegasus', out: { dep: '13:30', dur: 200, stops: 0, via: '' }, back: { dep: '06:45', dur: 195, stops: 0, via: '' }, price: 274000, bag: 20, cabin: 7, seat: 'fee', meal: false },
+  { air: 'qatar-airways', out: { dep: '16:50', dur: 430, stops: 1, via: 'DOH' }, back: { dep: '14:20', dur: 445, stops: 1, via: 'DOH' }, price: 412000, bag: 30, cabin: 7, seat: 'free', meal: true },
+  { air: 'royal-jordanian', out: { dep: '19:20', dur: 350, stops: 1, via: 'AMM' }, back: { dep: '10:40', dur: 365, stops: 1, via: 'AMM' }, price: 287000, bag: 23, cabin: 7, seat: 'free', meal: true },
+  { air: 'fly-baghdad', out: { dep: '21:45', dur: 195, stops: 0, via: '' }, back: { dep: '02:30', dur: 190, stops: 0, via: '' }, price: 262000, bag: 23, cabin: 7, seat: 'fee', meal: false },
+  { air: 'emirates', out: { dep: '00:40', dur: 520, stops: 1, via: 'DXB' }, back: { dep: '22:15', dur: 505, stops: 1, via: 'DXB' }, price: 455000, bag: 30, cabin: 10, seat: 'free', meal: true },
 ]
 
 /** Amenity keys map to icons and words on the page. */
@@ -25,17 +26,18 @@ export type Amenity = 'wifi' | 'pool' | 'parking' | 'food' | 'family' | 'gym'
  * at = where the hotel sits from the city centre, in km [east, north] (demo positions for the map).
  * x, y = the same spot in % on the flat fallback map, used when the live map can't load.
  */
-export type SampleHotel = { stars: 3 | 4 | 5; score: number; reviews: number; price: number; free: boolean; bf: boolean; at: [number, number]; x: number; y: number; amen: Amenity[] }
+/** price = room per night before taxes; tax = taxes and fees in % of the room price (shown up front, always added). */
+export type SampleHotel = { stars: 3 | 4 | 5; score: number; reviews: number; price: number; tax: number; free: boolean; bf: boolean; at: [number, number]; x: number; y: number; amen: Amenity[] }
 
 export const sampleHotels: SampleHotel[] = [
-  { stars: 5, score: 9.2, reviews: 1840, price: 185000, free: true, bf: true, at: [-0.24, 0.72], x: 46, y: 38, amen: ['wifi', 'pool', 'gym', 'food'] },
-  { stars: 4, score: 8.7, reviews: 962, price: 112000, free: true, bf: false, at: [0.72, -0.12], x: 62, y: 52, amen: ['wifi', 'parking', 'food'] },
-  { stars: 3, score: 8.1, reviews: 431, price: 68000, free: false, bf: true, at: [-1.56, -0.84], x: 24, y: 64, amen: ['wifi', 'family'] },
-  { stars: 4, score: 9.0, reviews: 1215, price: 135000, free: false, bf: true, at: [0.3, 1.32], x: 55, y: 28, amen: ['wifi', 'gym', 'food', 'family'] },
-  { stars: 5, score: 8.8, reviews: 2307, price: 240000, free: true, bf: true, at: [1.32, 0.96], x: 72, y: 34, amen: ['wifi', 'pool', 'parking', 'gym'] },
-  { stars: 3, score: 7.6, reviews: 288, price: 54000, free: true, bf: false, at: [-1.92, 0.48], x: 18, y: 42, amen: ['wifi'] },
-  { stars: 4, score: 8.4, reviews: 744, price: 98000, free: true, bf: true, at: [-0.72, -1.44], x: 38, y: 74, amen: ['wifi', 'parking', 'family'] },
-  { stars: 5, score: 9.4, reviews: 3105, price: 310000, free: false, bf: true, at: [-0.06, 0.18], x: 49, y: 47, amen: ['wifi', 'pool', 'gym', 'food', 'parking'] },
+  { stars: 5, score: 9.2, reviews: 1840, price: 185000, tax: 12, free: true, bf: true, at: [-0.24, 0.72], x: 46, y: 38, amen: ['wifi', 'pool', 'gym', 'food'] },
+  { stars: 4, score: 8.7, reviews: 962, price: 112000, tax: 10, free: true, bf: false, at: [0.72, -0.12], x: 62, y: 52, amen: ['wifi', 'parking', 'food'] },
+  { stars: 3, score: 8.1, reviews: 431, price: 68000, tax: 8, free: false, bf: true, at: [-1.56, -0.84], x: 24, y: 64, amen: ['wifi', 'family'] },
+  { stars: 4, score: 9.0, reviews: 1215, price: 135000, tax: 10, free: false, bf: true, at: [0.3, 1.32], x: 55, y: 28, amen: ['wifi', 'gym', 'food', 'family'] },
+  { stars: 5, score: 8.8, reviews: 2307, price: 240000, tax: 12, free: true, bf: true, at: [1.32, 0.96], x: 72, y: 34, amen: ['wifi', 'pool', 'parking', 'gym'] },
+  { stars: 3, score: 7.6, reviews: 288, price: 54000, tax: 8, free: true, bf: false, at: [-1.92, 0.48], x: 18, y: 42, amen: ['wifi'] },
+  { stars: 4, score: 8.4, reviews: 744, price: 98000, tax: 10, free: true, bf: true, at: [-0.72, -1.44], x: 38, y: 74, amen: ['wifi', 'parking', 'family'] },
+  { stars: 5, score: 9.4, reviews: 3105, price: 310000, tax: 15, free: false, bf: true, at: [-0.06, 0.18], x: 49, y: 47, amen: ['wifi', 'pool', 'gym', 'food', 'parking'] },
 ]
 
 /**
