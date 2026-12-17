@@ -6,7 +6,7 @@
  * (phones) opens the same card as a bottom sheet. Drag to spin; a slow sway while idle.
  *
  * The earth map is the user's ChatGPT render, warped to a true equirectangular map so pins land on the right
- * spots (public/globe/earth.webp, 2048 × 1024). Without WebGL or JS the globe is hidden and the cards below it
+ * spots (public/globe/earth-2048/4096/8192.webp, from his 11776 × 5888 map). Without WebGL or JS the globe is hidden and the cards below it
  * still list every destination.
  */
 import WebPhoto from './WebPhoto.astro'
@@ -36,7 +36,7 @@ interface Props {
 const { cities, home, copy } = Astro.props
 ---
 
-<div class="gg js-only" data-gg data-home-lat={home.lat} data-home-lon={home.lon} data-texture="/globe/earth.webp">
+<div class="gg js-only" data-gg data-home-lat={home.lat} data-home-lon={home.lon} data-texture="/globe/earth">
   <div class="gg-stage" data-gg-stage tabindex="0" role="application" aria-label={copy.label}>
     <canvas class="gg-earth" data-gg-earth aria-hidden="true"></canvas>
     <canvas class="gg-routes" data-gg-routes aria-hidden="true"></canvas>

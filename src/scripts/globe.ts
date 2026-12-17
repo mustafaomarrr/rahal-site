@@ -26,7 +26,6 @@ uniform sampler2D tex;
 uniform vec2 res;     // canvas size in device pixels
 uniform float R;      // sphere radius in device pixels
 uniform mat3 rot;     // view -> world
-uniform vec3 ocean;
 uniform float D;      // camera distance in sphere radii (perspective: the middle is magnified, like the design)
 out vec4 o;
 const float PI = 3.141592653589793;
@@ -51,8 +50,6 @@ void main() {
   vec2 dx2 = vec2(dFdx(u2), dx1.y), dy2 = vec2(dFdy(u2), dy1.y);
   bool second = abs(dx2.x) + abs(dy2.x) < abs(dx1.x) + abs(dy1.x) - 1e-6;
   vec3 c = textureGrad(tex, uv, second ? dx2 : dx1, second ? dy2 : dy1).rgb;
-  float white = smoothstep(0.86, 0.98, min(c.r, min(c.g, c.b)));
-  c = mix(c, ocean, white);
   c *= 0.88 + 0.12 * sqrt(z);
   // Thin forest rim.
   float rim = smoothstep(1.0 - 3.0 / R, 1.0 - 1.0 / R, r);
@@ -89,13 +86,12 @@ function init(root: HTMLElement) {
   let active: (typeof pins)[number] | null = null
   let pinned = false
   let texReady = false
-  const OCEAN = [0.937, 0.984, 0.937]
   // Camera distance: 2 radii shows a 60° cap with the middle about 1.7× larger than a flat-on globe.
   const CAM = 2
   const LENS = Math.sqrt(CAM * CAM - 1)
 
   // ── Earth renderer: WebGL2 when it works, a plain canvas otherwise ───
-  type Earth = { size: (px: number) => number; paint: (M: number[], R: number) => void; load: (img: HTMLImageElement) => void }
+  type Earth = { maxTexture: number; size: (px: number) => number; paint: (M: number[], R: number) => void; load: (img: HTMLImageElement) => void }
   let canvas = earth
   const renderer: Earth = webgl(canvas) ?? cpu((canvas = swapCanvas(canvas)))
   function swapCanvas(c: HTMLCanvasElement) {
@@ -125,11 +121,11 @@ function init(root: HTMLElement) {
     const loc = gl.getAttribLocation(prog, 'p')
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    const U = { D: gl.getUniformLocation(prog, 'D'), res: gl.getUniformLocation(prog, 'res'), R: gl.getUniformLocation(prog, 'R'), rot: gl.getUniformLocation(prog, 'rot'), ocean: gl.getUniformLocation(prog, 'ocean') }
-    gl.uniform3f(U.ocean, OCEAN[0], OCEAN[1], OCEAN[2])
+    const U = { D: gl.getUniformLocation(prog, 'D'), res: gl.getUniformLocation(prog, 'res'), R: gl.getUniformLocation(prog, 'R'), rot: gl.getUniformLocation(prog, 'rot') }
     gl.uniform1f(U.D, CAM)
     const tex = gl.createTexture()
     return {
+      maxTexture: gl.getParameter(gl.MAX_TEXTURE_SIZE) as number,
       size: (px) => px,
       load(img) {
         gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -163,22 +159,17 @@ function init(root: HTMLElement) {
     let th = 0
     let out: ImageData | null = null
     return {
+      maxTexture: 2048,
       size: (px) => Math.min(px, 720),
       load(img) {
-        tw = 1024
-        th = 512
+        tw = 2048
+        th = 1024
         const t = document.createElement('canvas')
         t.width = tw
         t.height = th
         const tg = t.getContext('2d')!
         tg.drawImage(img, 0, 0, tw, th)
         src = tg.getImageData(0, 0, tw, th).data
-        for (let i = 0; i < src.length; i += 4) {
-          const m = Math.min(src[i], src[i + 1], src[i + 2]) / 255
-          const k = Math.min(1, Math.max(0, (m - 0.86) / 0.12))
-          const w = k * k * (3 - 2 * k)
-          for (let j = 0; j < 3; j++) src[i + j] = src[i + j] * (1 - w) + OCEAN[j] * 255 * w
-        }
       },
       paint(M, R) {
         const S = c.width
@@ -225,15 +216,23 @@ function init(root: HTMLElement) {
     }
   }
 
-  const img = new Image()
-  img.decoding = 'async'
-  img.onload = () => {
-    renderer.load(img)
-    texReady = true
-    root.classList.add('is-ready')
-    request()
+  // His 8K earth map in three sizes: a light one paints first, then the sharp one replaces it.
+  // Phones and the plain canvas stop at 4096 / 2048 to save memory.
+  const base = root.dataset.texture ?? '/globe/earth'
+  const big = renderer.maxTexture >= 8192 && Math.min(screen.width, screen.height) >= 700 ? 8192 : renderer.maxTexture >= 4096 ? 4096 : 2048
+  const fetchTexture = (size: number, then?: () => void) => {
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      renderer.load(img)
+      texReady = true
+      root.classList.add('is-ready')
+      request()
+      then?.()
+    }
+    img.src = `${base}-${size}.webp`
   }
-  img.src = root.dataset.texture ?? '/globe/earth.webp'
+  fetchTexture(2048, big > 2048 ? () => fetchTexture(big) : undefined)
 
   // ── Projection ───────────────────────────────────────────────────────
   const radius = () => W * 0.47
