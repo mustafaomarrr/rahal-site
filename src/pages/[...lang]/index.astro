@@ -196,8 +196,8 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
                 <Placeholder class="lift aspect-[4/3] w-full" label={t.ph.image} />
               </span>
               <span class="mt-3 block font-bold">{t.ph.title}</span>
-              <span class="mt-1 flex items-center gap-1" aria-hidden="true">
-                {[0, 1, 2, 3, 4].map((k) => <span class:list={['size-3 rounded-full', k < 4 ? 'bg-forest' : 'border-2 border-forest']} />)}
+              <span class="mt-1 flex items-center gap-0.5" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((k) => <Icon name="star" className={`size-4 ${k < 4 ? 'text-forest' : 'text-grey-300'}`} />)}
               </span>
               <span class="mt-1 block text-small text-soft">{t.ph.line}</span>
               <span class="mt-1 block text-small font-bold">{t.ph.price}</span>
