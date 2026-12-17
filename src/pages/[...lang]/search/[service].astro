@@ -14,6 +14,7 @@ import Placeholder from '../../../components/astro/Placeholder.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
+import { starsLabel } from '../../../lib/stars'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, type SampleLeg } from '../../../data/search-sample'
@@ -510,7 +511,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                             <div class="h-body">
                               <div class="h-top">
                                 <div class="min-w-0">
-                                  <p class="stars" aria-label={`${x.stars}`}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-4" />)}</p>
+                                  <p class="stars" role="img" aria-label={starsLabel(locale, x.stars)}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-4" />)}</p>
                                   <p class="h-name"><a href={L(`/hotel/${x.i + 1}`)} class="h-link" data-detail>{t.hotels.name} {num(x.i + 1)}</a></p>
                                   <p class="text-small text-soft"><Icon name="place" className="me-1 inline size-4 align-[-3px]" />{t.hotels.area} · <span data-city>{names.IST}</span> · <bdi>{num(x.km)}</bdi> {v.hotels.km}</p>
                                 </div>

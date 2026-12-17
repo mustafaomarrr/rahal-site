@@ -3,7 +3,7 @@
  * dates like the results card, adds extra bags, and builds the price breakdown by traveller type. The total
  * and the checkout link update as you pick; checkout gets the trip plus `flight`, `fare` and `bags`.
  */
-import { carryQuery, fmt, readTrip, round1000, setText, tripFactor } from './detail-common'
+import { announcer, carryQuery, fmt, readTrip, round1000, setText, tripFactor } from './detail-common'
 
 type Cfg = {
   intl: string
@@ -80,7 +80,9 @@ export function initFareStep() {
     return div
   }
 
-  const render = () => {
+  const say = announcer(root)
+  const live = root.querySelector<HTMLElement>('[data-live]')
+  const render = (speak = true) => {
     const el = fareEls.find((x) => x.querySelector<HTMLInputElement>('input')!.checked) ?? fareEls[0]
     const id = el.dataset.fare!
     const per = fareOf(el)
@@ -99,8 +101,10 @@ export function initFareStep() {
     setText(root, '[data-total]', f.money(total))
     setText(root, '[data-inst]', `3 × ${f.monthly(total)}`)
     bagOut.textContent = f.num(bags)
-    bagBtns[0].disabled = bags <= 0
-    bagBtns[1].disabled = bags >= cfg.bag.max
+    // aria-disabled, not disabled: a disabled button drops keyboard focus at 0 or at the maximum.
+    bagBtns[0].setAttribute('aria-disabled', String(bags <= 0))
+    bagBtns[1].setAttribute('aria-disabled', String(bags >= cfg.bag.max))
+    if (speak) say(`${cfg.fareNames[id] ?? id} · ${rows.dataset.bagLabel} ${f.num(bags)} · ${live?.dataset.label ?? ''} ${f.money(total)}`)
 
     q.set('fare', id)
     q.set('bags', String(bags))
@@ -109,12 +113,13 @@ export function initFareStep() {
     carryQuery(root)
   }
 
-  fareEls.forEach((el) => el.querySelector('input')!.addEventListener('change', render))
+  fareEls.forEach((el) => el.querySelector('input')!.addEventListener('change', () => render()))
   bagBtns.forEach((b) =>
     b.addEventListener('click', () => {
+      if (b.getAttribute('aria-disabled') === 'true') return
       bags = Math.max(0, Math.min(cfg.bag.max, bags + Number(b.dataset.bagStep)))
       render()
     }),
   )
-  render()
+  render(false)
 }

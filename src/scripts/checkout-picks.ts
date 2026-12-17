@@ -7,6 +7,7 @@
  * Prices use the same sample data and date curve as the results cards and detail pages, so the total at
  * checkout is the total the person saw. No `kind` (or an unknown one) keeps the sample flight + hotel order.
  */
+import { starsLabel } from '../lib/stars'
 import { fmt, readTrip, round1000, setText, tripFactor } from './detail-common'
 import { hm, toMin } from '../lib/flight-time'
 
@@ -157,7 +158,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     setText(root, '[data-h-row]', `${h.name} · ${nightsTxt}`)
     setText(root, '[data-h-price]', f.money(total))
     root.querySelectorAll<HTMLElement>('[data-h-stars]').forEach((el) => {
-      el.setAttribute('aria-label', String(h.stars))
+      el.setAttribute('aria-label', starsLabel(document.documentElement.lang, h.stars))
       ;[...el.children].forEach((s, i) => ((s as HTMLElement).hidden = i >= h.stars))
     })
     const freeBy = new Date(trip.start.getTime() - p.freeDays * DAY)
