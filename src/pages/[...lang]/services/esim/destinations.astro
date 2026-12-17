@@ -2,7 +2,8 @@
 /**
  * eSIM destinations (Dec 17 2026): /services/esim/destinations, ar/en/ku.
  * Airalo's store layout: one search box, then Countries (most popular + all, A–Z) / Regions / Global.
- * Every row opens the eSIM results for that country or bundle (/search/esim?country=XX).
+ * A country row opens its eSIM page (/services/esim/<country>, src/lib/esim-country-pages.ts); a bundle row opens
+ * the eSIM results for it (/search/esim?country=XX), as does a country when country pages are off.
  * Data: src/data/esim-destinations.ts (countries from countries.ts, names from places.ts or the browser).
  * Words: src/i18n/pages/esim-destinations.ts. Sample coverage; Rahal's real list is still owed (Q33).
  */
@@ -13,6 +14,7 @@ import { formatNumber, localeParams, localePath, pick, type Locale } from '../..
 import { esimDestinations } from '../../../../i18n/pages/esim-destinations'
 import { ui } from '../../../../i18n/ui'
 import { say } from '../../../../data/places'
+import { esimCountryPath } from '../../../../lib/esim-country-pages'
 import { GLOBAL, POPULAR, REGIONS, countriesOf, esimCountries, esimName, esimSearchWords, flag, regionsFor, sortKey } from '../../../../data/esim-destinations'
 
 export const getStaticPaths = localeParams
@@ -21,7 +23,7 @@ const t = pick(esimDestinations, locale, 'esim-destinations')
 const u = pick(ui, locale, 'ui')
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
-const go = (code: string) => L(`/search/esim?country=${code}`)
+const go = (code: string) => L(esimCountryPath(code) ?? `/search/esim?country=${code}`)
 const count = (n: number) => (locale === 'ar' && n >= 3 && n <= 10 ? t.countriesFew : t.countries).replace('{n}', num(n))
 const lineFor = (code: string) => {
   const r = regionsFor(code)
@@ -46,6 +48,8 @@ const itemList = {
     '@type': 'ListItem',
     position: i + 1,
     name: x.name,
+    // Only countries with their own page get a url: the results page (/search/esim) is noindex.
+    ...(esimCountryPath(x.code) ? { url: new URL(go(x.code), Astro.site ?? 'https://rahal.net').href } : {}),
   })),
 }
 ---
