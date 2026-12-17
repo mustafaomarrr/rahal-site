@@ -3,7 +3,7 @@
  * way the results cards do, lets you pick a room (booking card on laptops, price bar on phones), and carries
  * everything on to checkout. Gallery: swipe counter on phones, "All photos" dialog from tablets up.
  */
-import { carryQuery, fmt, followTabs, readTrip, round1000, saveShare, setText, tripFactor } from './detail-common'
+import { announcer, carryQuery, fmt, followTabs, readTrip, round1000, saveShare, setText, tripFactor } from './detail-common'
 
 type Cfg = {
   intl: string
@@ -49,7 +49,9 @@ export function initHotelDetail() {
   /* ── Pick a room ────────────────────────────────────── */
   const goLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-book-go]')]
   let picked: HTMLElement | null = null
-  const pick = (el: HTMLElement) => {
+  const say = announcer(root)
+  const totalWord = root.querySelector<HTMLElement>('[data-live]')?.dataset.label ?? ''
+  const pick = (el: HTMLElement, speak = true) => {
     picked = el
     rooms.forEach((r) => {
       r.classList.toggle('is-on', r === el)
@@ -61,6 +63,7 @@ export function initHotelDetail() {
     setText(root, '[data-bar-price]', f.money(total))
     setText(root, '[data-total]', f.money(total))
     setText(root, '[data-inst]', `3 × ${f.monthly(total)}`)
+    if (speak) say(`${el.dataset.name} · ${totalWord} ${f.money(total)}`)
     goLinks.forEach((a) => {
       const label = a.querySelector<HTMLElement>('[data-go-label]')
       if (label) label.textContent = label.dataset.book ?? ''
@@ -81,7 +84,7 @@ export function initHotelDetail() {
   )
   const want = q.get('room')
   const pre = want && rooms.find((r) => r.dataset.room === want)
-  if (pre) pick(pre)
+  if (pre) pick(pre, false)
   carryQuery(root)
 
   /* ── Gallery counter (phones) + all photos dialog ───── */

@@ -6,6 +6,7 @@
  */
 import Placeholder from './Placeholder.astro'
 import { Icon } from '../ui/Icon'
+import { starsLabel } from '../../lib/stars'
 
 interface Props {
   href: string
@@ -21,6 +22,8 @@ interface Props {
   imageLabel?: string
 }
 const { href, title: rawTitle, line, price, stars, tag, ratio = 'wide', imageLabel } = Astro.props
+// The page language from the URL (Arabic has no prefix), for the spoken star rating.
+const locale = Astro.url.pathname.split('/')[1]?.match(/^(en|ku)$/)?.[0] ?? 'ar'
 // Some translated live titles still carry Markdown bold markers (**…**); show them as plain text.
 const title = rawTitle.replace(/\*\*|__/g, '')
 ---
@@ -33,7 +36,7 @@ const title = rawTitle.replace(/\*\*|__/g, '')
   <span class="mt-3 block font-bold">{title}</span>
   {
     stars !== undefined && (
-      <span class="mt-1 flex items-center gap-0.5" aria-label={`${stars} / 5`}>
+      <span class="mt-1 flex items-center gap-0.5" role="img" aria-label={starsLabel(locale, stars)}>
         {[0, 1, 2, 3, 4].map((k) => <Icon name="star" className={`size-4 ${k < stars ? 'text-forest' : 'text-grey-300'}`} />)}
       </span>
     )

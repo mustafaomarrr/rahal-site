@@ -70,6 +70,7 @@ const cfg = {
 
 <Base locale={locale} path={`/flight/${i + 1}`} pageId="flight-fare" title={`${t.title} · ${airName}`} noindex>
   <div class="dt bg-grey-50 pb-28 lg:pb-20" data-fare-step={JSON.stringify(cfg)}>
+    <p class="sr-only" aria-live="polite" data-live data-label={d.total}></p>
     <StepBar locale={locale} back="/search/flights" />
 
     <div class="container-x">
@@ -158,7 +159,7 @@ const cfg = {
             </div>
             <div class="stepper" role="group" aria-labelledby="bags-h">
               <button type="button" class="st-btn" data-bag-step="-1" aria-label={t.remove}><Icon name="minus" className="size-5" /></button>
-              <output class="st-n" data-bags aria-live="polite">{num(0)}</output>
+              <output class="st-n" data-bags aria-live="off">{num(0)}</output>
               <button type="button" class="st-btn" data-bag-step="1" aria-label={t.add}><Icon name="plus" className="size-5" /></button>
             </div>
           </section>
@@ -230,7 +231,7 @@ const cfg = {
   .fare-tag { position: absolute; top: 0; inset-inline-start: 1rem; translate: 0 -50%; padding: 0.2rem 0.65rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
   .fare-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
   .fare-name { font-size: var(--text-h3); font-weight: 700; line-height: 1.35; }
-  .fare-radio { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 99px; border: 2px solid var(--color-grey-300); display: grid; place-items: center; transition: border-color 0.2s; }
+  .fare-radio { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 99px; border: 2px solid var(--color-grey-500); display: grid; place-items: center; transition: border-color 0.2s; }
   .fare-radio::after { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 99px; background: var(--color-forest); transform: scale(0); transition: transform 0.2s var(--ease-out-rahal); }
   .fare:has(input:checked) .fare-radio { border-color: var(--color-forest); }
   .fare:has(input:checked) .fare-radio::after { transform: scale(1); }
@@ -256,9 +257,9 @@ const cfg = {
   .bags-i { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border-radius: var(--radius-chip); background: var(--color-mint); }
   .stepper { display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem; border-radius: var(--radius-pill); background: var(--color-grey-100); }
   .st-btn { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-paper); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .st-btn:hover:not(:disabled) { background: var(--color-grey-200); }
-  .st-btn:active:not(:disabled) { transform: scale(0.9); }
-  .st-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .st-btn:hover:not([aria-disabled='true']) { background: var(--color-grey-200); }
+  .st-btn:active:not([aria-disabled='true']) { transform: scale(0.9); }
+  .st-btn[aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }
   .st-n { min-width: 2rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 
   /* ── Breakdown ──────────────────────────────────────── */

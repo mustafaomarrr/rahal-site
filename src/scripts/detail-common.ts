@@ -111,3 +111,21 @@ export function saveShare(root: ParentNode) {
     }),
   )
 }
+
+/**
+ * Says a changed total out loud once, through a small polite live region ([data-live] in the page). Rapid
+ * changes (several taps on a stepper) are merged, so only the latest total is read.
+ */
+export function announcer(root: ParentNode) {
+  const el = root.querySelector<HTMLElement>('[data-live]')
+  let t: number | undefined
+  return (text: string) => {
+    if (!el) return
+    window.clearTimeout(t)
+    t = window.setTimeout(() => {
+      el.textContent = ''
+      // A fresh text node after a tick makes screen readers read the same total again if it repeats.
+      window.setTimeout(() => (el.textContent = text), 50)
+    }, 350)
+  }
+}

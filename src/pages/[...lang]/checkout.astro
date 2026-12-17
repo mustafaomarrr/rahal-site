@@ -10,6 +10,7 @@ import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
 import Placeholder from '../../components/astro/Placeholder.astro'
 import { Icon } from '../../components/ui/Icon'
+import { starsLabel } from '../../lib/stars'
 import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
@@ -184,7 +185,7 @@ const picks: Picks = {
               <div class="mt-4 flex items-center gap-4">
                 <Placeholder tone="grey" class="h-20 w-28 shrink-0 rounded-chip" />
                 <div class="text-small">
-                  <p class="flex items-center gap-0.5 text-forest" aria-label="4" data-h-stars>{Array.from({ length: 5 }, (_, n) => <span class="inline-flex" hidden={n >= 4}><Icon name="star" className="size-4" /></span>)}</p>
+                  <p class="flex items-center gap-0.5 text-forest" role="img" aria-label={starsLabel(locale, 4)} data-h-stars>{Array.from({ length: 5 }, (_, n) => <span class="inline-flex" hidden={n >= 4}><Icon name="star" className="size-4" /></span>)}</p>
                   <p class="mt-1 flex items-center gap-1.5 font-medium"><span class="inline-flex" data-h-free-ico><Icon name="check" className="size-4" /></span><span data-h-free-text>{k.trip.free}</span></p>
                 </div>
               </div>
@@ -248,13 +249,13 @@ const picks: Picks = {
                         <input id={`${f.id}${i}`} class={`${field} dp-input`} type="text" autocomplete="off" data-k={f.id} data-date-input />
                         <Icon name="calendar" className="dp-ico size-5" />
                       </div>
-                      <p class="ferr" hidden>{k.travellers.required}</p>
+                      <p class="ferr" id={`${f.id}${i}-err`} hidden>{k.travellers.required}</p>
                     </div>
                   ) : (
                     <div class="f" data-req data-doc={f.id === 'passport' ? '' : undefined}>
                       <label for={`${f.id}${i}`}>{f.label}</label>
                       <input id={`${f.id}${i}`} class={field} type={f.type} dir={f.ltr ? 'ltr' : undefined} autocomplete="off" data-k={f.id} />
-                      <p class="ferr" hidden>{k.travellers.required}</p>
+                      <p class="ferr" id={`${f.id}${i}-err`} hidden>{k.travellers.required}</p>
                     </div>
                   ))}
                   <div class="f" data-doc>
@@ -271,12 +272,12 @@ const picks: Picks = {
                 <div class="f" data-req>
                   <label for="cphone">{k.travellers.phone}</label>
                   <input id="cphone" class={field} type="tel" dir="ltr" placeholder="+964 7XX XXX XXXX" autocomplete="off" data-contact-phone data-k="phone" />
-                  <p class="ferr" hidden>{k.travellers.required}</p>
+                  <p class="ferr" id="cphone-err" hidden>{k.travellers.required}</p>
                 </div>
                 <div class="f" data-req>
                   <label for="cemail">{k.travellers.email}</label>
                   <input id="cemail" class={field} type="email" dir="ltr" autocomplete="off" data-k="email" />
-                  <p class="ferr" hidden>{k.travellers.required}</p>
+                  <p class="ferr" id="cemail-err" hidden>{k.travellers.required}</p>
                 </div>
               </div>
             </fieldset>
@@ -348,7 +349,7 @@ const picks: Picks = {
       </div>
 
       <!-- Summary: sticky on laptop, a sheet on phones -->
-      <aside class="sum" data-sum aria-labelledby="h-sum">
+      <aside class="sum" id="co-sum" data-sum aria-labelledby="h-sum">
         <div class="sum-in">
           <div class="flex items-center justify-between gap-3">
             <h2 id="h-sum" class="text-h3 font-bold">{k.summary}</h2>
@@ -381,7 +382,8 @@ const picks: Picks = {
       </button>
       <button type="button" class="btn btn-forest flex-1" data-next>{k.next}</button>
     </div>
-    <button type="button" class="scrim" data-scrim hidden aria-label={k.back}></button>
+    <div class="scrim" data-scrim hidden aria-hidden="true"></div>
+    <p class="sr-only" aria-live="polite" data-live data-label={k.total}></p>
 
     <!-- 5 · Secure payment page (mocked gateway) -->
     <div class="gw" data-gw hidden>
@@ -553,9 +555,10 @@ const picks: Picks = {
   .link { text-decoration: underline; text-underline-offset: 3px; }
 
   /* Fields */
-  .fld { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 1rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-chip); background: var(--color-paper); font-size: 1rem; outline: none; transition: border-color 0.2s; }
+  .fld { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 1rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); background: var(--color-paper); font-size: 1rem; outline: none; transition: border-color 0.2s; }
   .fld:focus { border-color: var(--color-forest); }
-  .fld.is-bad { border-color: var(--color-status-alert); }
+  /* Field, radio and error borders reach at least 3:1 against white (WCAG 1.4.11). */
+  .fld.is-bad { border-color: #B42318; }
   .f label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
   .ferr { margin-top: 0.35rem; font-size: var(--text-micro); font-weight: 500; }
   .ferr[hidden] { display: none; }
@@ -568,7 +571,7 @@ const picks: Picks = {
   .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
   .seg label { position: relative; }
   .seg input { position: absolute; opacity: 0; inset: 0; }
-  .seg span { display: flex; min-height: 2.75rem; align-items: center; padding-inline: 1.25rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-grey-200); font-size: var(--text-small); font-weight: 500; cursor: pointer; }
+  .seg span { display: flex; min-height: 2.75rem; align-items: center; padding-inline: 1.25rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-grey-500); font-size: var(--text-small); font-weight: 500; cursor: pointer; }
   .seg input:checked + span { border-color: var(--color-forest); background: var(--color-mint); font-weight: 700; }
   .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
@@ -601,13 +604,13 @@ const picks: Picks = {
   .method:has(input:checked) { border-color: var(--color-forest); background: var(--color-mint); --li-accent: var(--color-paper); }
   .method:has(input:checked) .ico { background: var(--color-paper); }
   .method:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  .radio { width: 1.375rem; height: 1.375rem; flex-shrink: 0; border-radius: 999px; border: 1.5px solid var(--color-grey-300); background: var(--color-paper); }
+  .radio { width: 1.375rem; height: 1.375rem; flex-shrink: 0; border-radius: 999px; border: 1.5px solid var(--color-grey-500); background: var(--color-paper); }
   .method:has(input:checked) .radio { border: 6px solid var(--color-forest); }
   .plans { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   .plans[hidden] { display: none; }
   .plan { position: relative; }
   .plan input { position: absolute; opacity: 0; inset: 0; }
-  .plan > span { display: block; padding: 0.85rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-200); text-align: center; cursor: pointer; }
+  .plan > span { display: block; padding: 0.85rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); text-align: center; cursor: pointer; }
   .plan input:checked + span { border-color: var(--color-forest); background: var(--color-mint); }
   .plan input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
@@ -690,8 +693,21 @@ const picks: Picks = {
     const total = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + (state.esim ? cfg.esim : 0) + [...state.extras].reduce((s, id) => s + cfg.extras[id], 0) - state.promo
     const roundUp = (n: number) => Math.ceil(n / 250) * 250
 
+    // Total changes are read out once through a polite live region (not on first load).
+    const live = $('[data-live]')
+    let said = -1
+    let sayT: number | undefined
+    const sayTotal = (t: number) => {
+      if (said === -1) { said = t; return }
+      if (t === said) return
+      said = t
+      window.clearTimeout(sayT)
+      sayT = window.setTimeout(() => { live.textContent = ''; window.setTimeout(() => (live.textContent = `${live.dataset.label} ${money(t)}`), 50) }, 350)
+    }
+
     function render() {
       const t = total()
+      sayTotal(t)
       $$('[data-total]').forEach((el) => (el.textContent = money(t)))
       $('[data-monthly]').textContent = money(roundUp(t / 10))
       $$('[data-plan-amt]').forEach((el) => (el.textContent = `${money(roundUp(t / Number(el.dataset.planAmt)))} / ${cfg.perMonth}`))
@@ -792,8 +808,11 @@ const picks: Picks = {
         const input = f.querySelector<HTMLInputElement>('input')!
         const bad = input.value.trim() === ''
         input.classList.toggle('is-bad', bad)
-        input.setAttribute('aria-invalid', String(bad))
-        f.querySelector<HTMLElement>('.ferr')!.hidden = !bad
+        const err = f.querySelector<HTMLElement>('.ferr')!
+        err.hidden = !bad
+        // Tie the message to its field only while it shows, so a filled field isn't read as "required".
+        if (bad) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', err.id) }
+        else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby') }
         if (bad && !first) first = input
       })
       const msg = $('[data-trav-msg]')
@@ -803,7 +822,7 @@ const picks: Picks = {
       return !first
     }
     $$<HTMLInputElement>('[data-panel="travellers"] [data-req] input').forEach((i) => i.addEventListener('input', () => {
-      if (i.value.trim()) { i.classList.remove('is-bad'); i.removeAttribute('aria-invalid'); i.closest('[data-req]')!.querySelector<HTMLElement>('.ferr')!.hidden = true }
+      if (i.value.trim()) { i.classList.remove('is-bad'); i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); i.closest('[data-req]')!.querySelector<HTMLElement>('.ferr')!.hidden = true }
     }))
     const sample = [
       { first: 'ALI', last: 'HASSAN', dob: '1990-04-12', passport: 'A12345678', expiry: '2031-06-30' },
@@ -857,12 +876,44 @@ const picks: Picks = {
     }))
 
     // Phone summary sheet
+    // A dialog while open: focus moves in, Tab stays inside, Escape or Close returns focus to the total button.
     const sum = $('[data-sum]')
-    const scrim = $<HTMLButtonElement>('[data-scrim]')
-    const openSum = (on: boolean) => { sum.classList.toggle('open', on); scrim.hidden = !on }
-    $('[data-sum-open]').addEventListener('click', () => openSum(true))
-    $('[data-sum-close]').addEventListener('click', () => openSum(false))
+    const scrim = $('[data-scrim]')
+    const sumOpenBtn = $<HTMLButtonElement>('[data-sum-open]')
+    const sumClose = $<HTMLButtonElement>('[data-sum-close]')
+    const sumOpen = () => sum.classList.contains('open')
+    const openSum = (on: boolean, back = true) => {
+      if (on === sumOpen()) return
+      sum.classList.toggle('open', on)
+      scrim.hidden = !on
+      sumOpenBtn.setAttribute('aria-expanded', String(on))
+      if (on) {
+        sum.setAttribute('role', 'dialog')
+        sum.setAttribute('aria-modal', 'true')
+        sumClose.focus({ preventScroll: true })
+      } else {
+        sum.removeAttribute('role')
+        sum.removeAttribute('aria-modal')
+        if (back) sumOpenBtn.focus({ preventScroll: true })
+      }
+    }
+    sumOpenBtn.setAttribute('aria-expanded', 'false')
+    sumOpenBtn.setAttribute('aria-controls', sum.id)
+    sumOpenBtn.addEventListener('click', () => openSum(true))
+    sumClose.addEventListener('click', () => openSum(false))
     scrim.addEventListener('click', () => openSum(false))
+    sum.addEventListener('keydown', (e) => {
+      if (!sumOpen()) return
+      if (e.key === 'Escape') { e.preventDefault(); openSum(false); return }
+      if (e.key !== 'Tab') return
+      const f = [...sum.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null)
+      if (!f.length) return
+      const first = f[0], last = f[f.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    })
+    // Back to laptop width: the sheet is a plain side panel again.
+    matchMedia('(min-width: 64rem)').addEventListener('change', (e) => e.matches && openSum(false, false))
 
     // Gateway (mocked)
     const gw = $('[data-gw]')
@@ -874,7 +925,7 @@ const picks: Picks = {
     }
     let gwTick: number | undefined
     function openGateway() {
-      openSum(false)
+      openSum(false, false)
       chrome.forEach((el) => (el.hidden = true))
       gw.hidden = false
       const row = $(`[data-method-row="${state.method}"]`)

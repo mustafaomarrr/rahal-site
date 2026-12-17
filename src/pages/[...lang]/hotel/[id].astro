@@ -14,6 +14,7 @@ import Placeholder from '../../../components/astro/Placeholder.astro'
 import StepBar from '../../../components/astro/StepBar.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
+import { starsLabel } from '../../../lib/stars'
 import { searchCopy } from '../../../i18n/pages/search'
 import { detailCopy } from '../../../i18n/pages/detail'
 import { homeFinder } from '../../../i18n/pages/home-finder'
@@ -58,13 +59,14 @@ const cfg = {
 
 <Base locale={locale} path={`/hotel/${i + 1}`} pageId="hotel-detail" title={`${name} · ${s.hotels.title}`} noindex>
   <div class="dt bg-grey-50 pb-28 lg:pb-20" data-hotel={JSON.stringify(cfg)}>
+    <p class="sr-only" aria-live="polite" data-live data-label={s.hotels.total}></p>
     <StepBar locale={locale} back="/search/hotels" />
 
     <div class="container-x">
       <!-- Title row -->
       <header class="head">
         <div class="min-w-0">
-          <p class="stars" aria-label={`${hotel.stars}`}>{Array.from({ length: hotel.stars }, () => <Icon name="star" className="size-4" />)}</p>
+          <p class="stars" role="img" aria-label={starsLabel(locale, hotel.stars)}>{Array.from({ length: hotel.stars }, () => <Icon name="star" className="size-4" />)}</p>
           <h1 class="title">{name}</h1>
           <p class="where"><Icon name="place" className="size-4" />{s.hotels.area} · <span data-city>{names.IST}</span> · <bdi>{num(near.centre)}</bdi> {h.fromCentre}</p>
         </div>
