@@ -104,8 +104,8 @@ const titles: Record<Service, string> = { flights: t.flights.title, hotels: t.ho
 const count = service === 'flights' ? flights.length : service === 'hotels' ? hotels.length : plans.length
 const dates =
   service === 'flights'
-    ? { title: v.dates.titleFlights, legend: v.dates.legendFlights, done: v.dates.done, close: v.dates.close, a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, low: v.dates.low }
-    : { title: v.dates.titleHotels, legend: v.dates.legendHotels, done: v.dates.done, close: v.dates.close, a: v.dates.checkin, b: v.dates.checkout, pickB: v.dates.pickCheckout, cheapest: v.dates.cheapest, low: v.dates.low }
+    ? { title: v.dates.titleFlights, legend: v.dates.legendFlights, done: v.dates.done, close: v.dates.close, a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, low: v.dates.low, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth }
+    : { title: v.dates.titleHotels, legend: v.dates.legendHotels, done: v.dates.done, close: v.dates.close, a: v.dates.checkin, b: v.dates.checkout, pickB: v.dates.pickCheckout, cheapest: v.dates.cheapest, low: v.dates.low, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth }
 const cfg = {
   service,
   intl: numberLocale[locale],
@@ -178,7 +178,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
             <div class="rail-head">
               <div class="min-w-0">
                 <h2 id="rail-h" class="rail-h">{service === 'flights' ? v.dates.pickOut : v.dates.pickIn}</h2>
-                <p class="rail-month" data-rail-month aria-live="polite">…</p>
+                <p class="rail-month" data-rail-month>…</p>
               </div>
               <button type="button" class="rail-cheap" data-rail-cheap>
                 <span class="rail-dot" aria-hidden="true" />
@@ -297,7 +297,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
             <div class="scrim" data-scrim hidden />
             <aside class="filters" id="filters" aria-label={t.filters} data-filters>
               <div class="filters-head">
-                <p class="text-h3 font-bold">{t.filters}</p>
+                <p class="text-h3 font-bold" id="filters-title">{t.filters}</p>
                 <button type="button" class="link-btn" data-clear>{t.clear}</button>
                 <button type="button" class="sheet-x" aria-label={f.close} data-close-filters><Icon name="close" className="size-5" /></button>
               </div>
@@ -373,7 +373,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
               </div>
             </aside>
 
-            <section class="min-w-0" aria-live="polite">
+            <section class="min-w-0">
+              <p class="sr-only" role="status" data-announce></p>
               {
                 service === 'flights' ? (
                   <div class="sorts" role="group" aria-label={t.flights.title}>
@@ -458,7 +459,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                   </div>
                                 </div>
                               ))}
-                              <div class="f-detail" id={`fd-${x.i}`}>
+                              <div class="f-detail" id={`fd-${x.i}`} inert>
                                 <div class="f-detail-in">
                                   {([['out', x.out, x.out2], ['back', x.back, x.back2]] as const).map(([key, leg, seg]) => (
                                     <div class="tl" data-leg={key}>

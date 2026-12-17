@@ -96,6 +96,8 @@ const ar = {
       cheapest: 'أرخص يوم قريب',
       prev: 'أيام قبل',
       next: 'أيام بعد',
+      prevMonth: 'الشهر اللي قبل',
+      nextMonth: 'الشهر اللي بعد',
       low: 'سعر أرخص',
       perNight: 'لليلة',
     },
@@ -220,7 +222,7 @@ const en: Localized<SearchCopy>['en'] = {
       legendFlights: 'Prices in thousands of IQD per person', legendHotels: 'Price per night in thousands of IQD',
       done: 'Done', close: 'Close', depart: 'Depart', ret: 'Return', checkin: 'Check-in', checkout: 'Check-out',
       pickReturn: 'Now pick your return day', pickCheckout: 'Now pick your check-out day',
-      cheapest: 'Cheapest day nearby', prev: 'Earlier days', next: 'Later days', low: 'Lower price', perNight: 'per night',
+      cheapest: 'Cheapest day nearby', prev: 'Earlier days', next: 'Later days', prevMonth: 'Previous month', nextMonth: 'Next month', low: 'Lower price', perNight: 'per night',
     },
     flights: {
       outbound: 'Outbound', inbound: 'Return', details: 'Flight details', hide: 'Hide details', layover: 'Layover in',

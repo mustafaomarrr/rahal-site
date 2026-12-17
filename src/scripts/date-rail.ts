@@ -24,6 +24,8 @@ export type DatesLabels = {
   oneway?: string
   cheapest: string
   low: string
+  prevMonth: string
+  nextMonth: string
 }
 export type DatesOpts = {
   kind: 'flights' | 'hotels'
@@ -225,7 +227,19 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   let dOne = oneway
   let offset = 0
   let opener: HTMLElement | null = null
+  /** The one day in the grid that takes the Tab stop (roving tabindex); arrows move it. */
+  let fIso: string | null = null
   const dRanged = () => o.kind === 'hotels' || !dOne
+  const monthIndex = (d: Date) => (d.getFullYear() - today.getFullYear()) * 12 + d.getMonth() - today.getMonth()
+  const dayBtn = (iso: string | null) => (iso ? body.querySelector<HTMLButtonElement>(`.pc-d[data-iso="${iso}"]:not([disabled])`) : null)
+  const rove = (focus = false) => {
+    const days = [...body.querySelectorAll<HTMLButtonElement>('.pc-d:not([disabled])')]
+    const el = dayBtn(fIso) ?? days.find((b) => b.classList.contains('is-start')) ?? days[0]
+    for (const b of days) b.tabIndex = b === el ? 0 : -1
+    if (!el) return
+    fIso = el.dataset.iso!
+    if (focus) el.focus({ preventScroll: wide.matches })
+  }
 
   const monthHtml = (first: Date) => {
     const n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
@@ -235,7 +249,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       if (date >= today) ps.push(dayPrice(date))
     }
     const cut = ps.length ? [...ps].sort((a, b) => a - b)[Math.floor(ps.length / 5)] : 0
-    let h = `<div class="pc-month"><p class="pc-mt">${fMonth.format(first)}</p><div class="pc-grid" role="grid">`
+    let h = `<div class="pc-month"><p class="pc-mt">${fMonth.format(first)}</p><div class="pc-grid" role="group" aria-label="${fMonth.format(first)}">`
     for (let i = 0; i < 7; i++) h += `<span class="pc-wd" aria-hidden="true">${fWdN.format(new Date(2024, 0, 7 + ((weekStart + i) % 7)))}</span>`
     const lead = (first.getDay() - weekStart + 7) % 7
     for (let i = 0; i < lead; i++) h += '<span></span>'
@@ -257,7 +271,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       ]
         .filter(Boolean)
         .join(' ')
-      h += `<button type="button" class="${cls}" data-iso="${isoDay(date)}" aria-pressed="${t === s || t === e}" aria-label="${fFull.format(date)}${past ? '' : `، ${nf.format(p)}`}" ${past ? 'disabled' : ''}><span class="pc-n">${nf.format(d)}</span>${past ? '' : `<span class="pc-p">${nf.format(Math.round(p / 1000))}</span>`}</button>`
+      h += `<button type="button" class="${cls}" data-iso="${isoDay(date)}" tabindex="-1" aria-pressed="${t === s || t === e}" aria-label="${fFull.format(date)}${past ? '' : `، ${nf.format(p)}`}" ${past ? 'disabled' : ''}><span class="pc-n">${nf.format(d)}</span>${past ? '' : `<span class="pc-p">${nf.format(Math.round(p / 1000))}</span>`}</button>`
     }
     return h + '</div></div>'
   }
@@ -267,7 +281,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     const r = getComputedStyle(panel).direction === 'rtl'
     let html = ''
     if (paged) {
-      html += `<div class="pc-nav"><button type="button" class="pc-arrow" data-pc-step="-1" aria-label="‹" ${offset === 0 ? 'disabled' : ''}>${svg(r ? 'chevron' : 'chevronBack')}</button><button type="button" class="pc-arrow" data-pc-step="1" aria-label="›" ${offset >= 9 ? 'disabled' : ''}>${svg(r ? 'chevronBack' : 'chevron')}</button></div>`
+      html += `<div class="pc-nav"><button type="button" class="pc-arrow" data-pc-step="-1" aria-label="${o.labels.prevMonth}" ${offset === 0 ? 'disabled' : ''}>${svg(r ? 'chevron' : 'chevronBack')}</button><button type="button" class="pc-arrow" data-pc-step="1" aria-label="${o.labels.nextMonth}" ${offset >= 9 ? 'disabled' : ''}>${svg(r ? 'chevronBack' : 'chevron')}</button></div>`
     }
     html += '<div class="pc-months">'
     const count = paged ? 2 : 11
@@ -283,6 +297,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     doneBtn.disabled = !ok
     hint.textContent = dRanged() && dS && !dE ? o.labels.pickB : ''
     layer.querySelectorAll<HTMLButtonElement>('[data-pc-trip]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.pcTrip === 'oneway') === dOne)))
+    rove()
   }
 
   const open = (from: HTMLElement | null) => {
@@ -292,6 +307,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     dOne = oneway
     offset = Math.max(0, (start.getFullYear() - today.getFullYear()) * 12 + start.getMonth() - today.getMonth())
     offset = Math.min(offset, 9)
+    fIso = isoDay(start)
     render()
     layer.hidden = false
     document.documentElement.classList.add('pc-lock')
@@ -314,14 +330,21 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     if (t.closest('[data-pc-close]')) return close()
     const step = t.closest<HTMLElement>('[data-pc-step]')
     if (step) {
-      offset = Math.max(0, Math.min(9, offset + Number(step.dataset.pcStep)))
-      return render()
+      const dir = step.dataset.pcStep!
+      offset = Math.max(0, Math.min(9, offset + Number(dir)))
+      render()
+      // The arrows are rebuilt: keep focus on the same arrow, or the other one at the end of the year.
+      const again = body.querySelector<HTMLButtonElement>(`[data-pc-step="${dir}"]:not([disabled])`) ?? body.querySelector<HTMLButtonElement>('[data-pc-step]:not([disabled])')
+      again?.focus({ preventScroll: true })
+      return
     }
     const trip = t.closest<HTMLElement>('[data-pc-trip]')
     if (trip) {
       dOne = trip.dataset.pcTrip === 'oneway'
       if (dOne) dE = null
-      return render()
+      render()
+      ;(trip as HTMLElement).focus({ preventScroll: true })
+      return
     }
     const day = t.closest<HTMLButtonElement>('.pc-d')
     if (day && !day.disabled) {
@@ -330,8 +353,10 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       else if (!dS || dE || d <= dS) [dS, dE] = [d, null]
       else dE = d
       const keep = body.scrollTop
+      fIso = day.dataset.iso!
       render()
       body.scrollTop = keep
+      dayBtn(fIso)?.focus({ preventScroll: true })
       return
     }
     if (t.closest('[data-pc-done]') && dS) {
@@ -348,6 +373,50 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   })
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !layer.hidden) close()
+  })
+  // Arrow keys move between days (the grid is one Tab stop). Left and right follow the page direction.
+  body.addEventListener('keydown', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('.pc-d')
+    if (!b) return
+    const r = getComputedStyle(panel).direction === 'rtl'
+    const from = parseDay(b.dataset.iso)!
+    const col = (from.getDay() - weekStart + 7) % 7
+    const steps: Record<string, number> = { ArrowRight: r ? -1 : 1, ArrowLeft: r ? 1 : -1, ArrowDown: 7, ArrowUp: -7, Home: -col, End: 6 - col }
+    let d: Date
+    if (e.key in steps) d = addDays(from, steps[e.key])
+    else if (e.key === 'PageDown' || e.key === 'PageUp') {
+      const m = e.key === 'PageDown' ? 1 : -1
+      const last = new Date(from.getFullYear(), from.getMonth() + m + 1, 0).getDate()
+      d = new Date(from.getFullYear(), from.getMonth() + m, Math.min(from.getDate(), last))
+    } else return
+    e.preventDefault()
+    const hi = addDays(today, SPAN + 30)
+    if (d < today) d = new Date(today)
+    if (d > hi) d = hi
+    fIso = isoDay(d)
+    if (!dayBtn(fIso) && wide.matches) {
+      // Page the two-month view so the day is on screen.
+      const mi = monthIndex(d)
+      offset = Math.max(0, Math.min(9, mi < offset ? mi : mi - 1))
+      render()
+    }
+    rove(true)
+  })
+  // Keep Tab inside the open calendar.
+  layer.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return
+    const f = [...panel.querySelectorAll<HTMLElement>('button, [href], input, [tabindex]')].filter((el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0)
+    if (!f.length) return
+    const first = f[0]
+    const last = f[f.length - 1]
+    const at = document.activeElement
+    if (e.shiftKey && (at === first || at === panel)) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && (at === last || !panel.contains(at))) {
+      e.preventDefault()
+      first.focus()
+    }
   })
   wide.addEventListener('change', () => !layer.hidden && render())
   root.querySelectorAll<HTMLElement>('[data-cal-open]').forEach((b) => b.addEventListener('click', () => open(b)))

@@ -52,6 +52,18 @@ export function initSearchResults() {
   const money = (n: number) => `${nf.format(n)} ${cfg.currency}`
   const monthly = (n: number) => Math.ceil(n / 3 / 250) * 250
   const saveUrl = () => history.replaceState(null, '', `${location.pathname}?${q}`)
+  /** Short polite message for screen readers (a count, a sort), instead of reading the whole list. */
+  const announcer = root.querySelector<HTMLElement>('[data-announce]')
+  let sayT = 0
+  const say = (text: string) => {
+    if (!announcer) return
+    clearTimeout(sayT)
+    sayT = window.setTimeout(() => {
+      announcer.textContent = ''
+      requestAnimationFrame(() => (announcer.textContent = text))
+    }, 350)
+  }
+  const countText = (n: number) => `${nf.format(n)} ${plural(n, cfg.resultWords)}`
 
   /* ── State from the URL ───────────────────────────── */
   const today = new Date()
@@ -205,6 +217,8 @@ export function initSearchResults() {
     b.addEventListener('click', () => {
       sortBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
       sortBy(b.dataset.sort!)
+      const label = (b.querySelector('.font-bold') ?? b).textContent?.trim() ?? ''
+      say(`${label}${document.documentElement.dir === 'rtl' ? '، ' : ', '}${countText(visible ? visible.length : items().length)}`)
     })
   }
 
@@ -214,6 +228,7 @@ export function initSearchResults() {
   const badge = root.querySelector<HTMLElement>('[data-active]')
   const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-chip]')]
   const bars = [...root.querySelectorAll<HTMLElement>('[data-hist] i')]
+  let applied = false
   const apply = () => {
     if (!form) return
     const groups = [...form.querySelectorAll<HTMLFieldSetElement>('[data-group]')].map((g) => ({
@@ -241,6 +256,8 @@ export function initSearchResults() {
     root.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => (p.hidden = !verdicts.find(([el]) => el.dataset.i === p.dataset.pin)?.[1]))
     set('[data-count]', nf.format(shown))
     set('[data-count-word]', plural(shown, cfg.resultWords))
+    if (applied) say(countText(shown))
+    applied = true
     empty.hidden = shown > 0
     const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)
     if (badge) {
@@ -317,19 +334,49 @@ export function initSearchResults() {
   const scrim = root.querySelector<HTMLElement>('[data-scrim]')
   const opener = root.querySelector<HTMLButtonElement>('[data-open-filters]')
   if (sheet && scrim) {
+    let back: HTMLElement | null = null
+    const isOpen = () => sheet.classList.contains('is-open')
     const openSheet = (open: boolean) => {
+      if (open) back = document.activeElement as HTMLElement | null
       sheet.classList.toggle('is-open', open)
       scrim.hidden = !open
-      opener?.setAttribute('aria-expanded', String(open))
+      root.querySelectorAll('[data-open-filters]').forEach((b) => b.setAttribute('aria-expanded', String(open)))
       document.documentElement.style.overflow = open ? 'hidden' : ''
-      if (open) sheet.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
-      else opener?.focus({ preventScroll: true })
+      // As a sheet it is a modal dialog; as the desktop sidebar it is a plain region.
+      if (open) {
+        sheet.setAttribute('role', 'dialog')
+        sheet.setAttribute('aria-modal', 'true')
+        sheet.setAttribute('aria-labelledby', 'filters-title')
+        sheet.removeAttribute('aria-label')
+        sheet.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
+      } else {
+        sheet.removeAttribute('role')
+        sheet.removeAttribute('aria-modal')
+        sheet.removeAttribute('aria-labelledby')
+        sheet.setAttribute('aria-label', document.getElementById('filters-title')?.textContent?.trim() ?? '')
+        ;(back && back.isConnected ? back : opener)?.focus({ preventScroll: true })
+      }
     }
-    opener?.addEventListener('click', () => openSheet(true))
+    // Tab stays inside the open sheet.
+    sheet.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || !isOpen()) return
+      const f = [...sheet.querySelectorAll<HTMLElement>('button, [href], input, select, [tabindex]')].filter((el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0)
+      if (!f.length) return
+      const first = f[0]
+      const last = f[f.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    })
+    root.querySelectorAll<HTMLButtonElement>('[data-open-filters]').forEach((b) => b.addEventListener('click', () => openSheet(true)))
     scrim.addEventListener('click', () => openSheet(false))
     root.querySelectorAll('[data-close-filters]').forEach((b) => b.addEventListener('click', () => openSheet(false)))
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && sheet.classList.contains('is-open')) openSheet(false)
+      if (e.key === 'Escape' && isOpen()) openSheet(false)
     })
     matchMedia('(min-width: 64rem)').addEventListener('change', (e) => e.matches && sheet.classList.contains('is-open') && openSheet(false))
   }
@@ -341,6 +388,9 @@ export function initSearchResults() {
       const open = b.getAttribute('aria-expanded') !== 'true'
       b.setAttribute('aria-expanded', String(open))
       card.classList.toggle('is-open', open)
+      // A closed panel is out of the reading and Tab order.
+      const panel = b.getAttribute('aria-controls') ? document.getElementById(b.getAttribute('aria-controls')!) : null
+      if (panel) panel.inert = !open
       b.querySelector<HTMLElement>('[data-more-label]')!.textContent = open ? b.dataset.hide! : b.dataset.show!
     })
   }
