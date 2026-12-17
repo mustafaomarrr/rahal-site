@@ -22,7 +22,7 @@ import { searchCopy } from '../../i18n/pages/search'
 import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { places, say } from '../../data/places'
-import { sampleFlights, sampleHotels, samplePlans } from '../../data/search-sample'
+import { sampleFlights, sampleHotels, samplePlans, tripBundle } from '../../data/search-sample'
 import { extraBag, fares, hotelPolicy, paxShare, roomPrice, sampleRooms } from '../../data/detail-sample'
 import site from '../../data/site.json'
 import type { Picks } from '../../scripts/checkout-picks'
@@ -78,13 +78,15 @@ const picks: Picks = {
   currency: c.currency,
   base: L('/').replace(/\/$/, ''),
   names,
-  hotels: sampleHotels.map((h, i) => ({ name: `${s.hotels.name} ${num(i + 1)}`, stars: h.stars, free: h.free, bf: h.bf, rooms: Object.fromEntries(sampleRooms.map((r) => [r.id, roomPrice(h, r)])) })),
+  hotels: sampleHotels.map((h, i) => ({ name: `${s.hotels.name} ${num(i + 1)}`, price: h.price, stars: h.stars, free: h.free, bf: h.bf, rooms: Object.fromEntries(sampleRooms.map((r) => [r.id, roomPrice(h, r)])) })),
   flights: sampleFlights.map((x) => ({ air: x.air, name: site.partners.airlines.find((a) => a.id === x.air)?.alt ?? x.air, price: x.price, out: x.out, back: x.back })),
   fares: Object.fromEntries(fares.map((x) => [x.id, { add: x.add, bags: [x.bags[0], x.bags[1]] as [number, number] }])),
   plans: samplePlans,
   pax: paxShare,
   bag: extraBag,
   freeDays: hotelPolicy.freeCancelDays,
+  hubs: Object.fromEntries(places.filter((p) => p.hub).map((p) => [p.code, p.hub!])),
+  bundle: { onewayNights: tripBundle.onewayNights, guestsPerRoom: tripBundle.guestsPerRoom },
   w: {
     roomNames: d.hotel.roomNames,
     fareNames: s.fares.names,
@@ -150,7 +152,7 @@ const picks: Picks = {
               <div class="item-head">
                 <span class="ico"><LineIcon name="flight" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="font-bold" data-f-title>{k.trip.flight}</p>
+                  <p class="item-title"><span class="font-bold" data-f-title>{k.trip.flight}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
                   <p class="text-small text-ink-60" data-f-sub>{k.trip.airline} · {k.trip.adults}</p>
                 </div>
                 <p class="price" data-f-price>{money(FLIGHT)}</p>
@@ -177,7 +179,7 @@ const picks: Picks = {
               <div class="item-head">
                 <span class="ico"><LineIcon name="hotel" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="font-bold" data-h-name>{k.trip.hotelName}</p>
+                  <p class="item-title"><span class="font-bold" data-h-name>{k.trip.hotelName}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
                   <p class="text-small text-ink-60" data-h-sub>{k.trip.nights}</p>
                 </div>
                 <p class="price" data-h-price>{money(HOTEL)}</p>
@@ -195,7 +197,7 @@ const picks: Picks = {
               <div class="item-head">
                 <span class="ico"><LineIcon name="esim" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="font-bold" data-e-title>eSIM</p>
+                  <p class="item-title"><span class="font-bold" data-e-title>eSIM</span><span class="added" data-added hidden>{d.trip.added}</span></p>
                   <p class="text-small text-ink-60" data-e-sub></p>
                 </div>
                 <p class="price" data-e-price></p>
@@ -541,6 +543,8 @@ const picks: Picks = {
   .code { font-size: var(--text-micro); font-weight: 500; color: var(--color-ink-60); }
   .track { position: relative; flex: 1; height: 1.5px; background: var(--color-grey-300); display: flex; justify-content: space-between; align-items: center; }
   .dot2 { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--color-forest); }
+  .item-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+  .added { display: inline-flex; align-items: center; min-height: 1.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); background: var(--color-mint); color: var(--color-forest); font-size: var(--text-micro); font-weight: 700; }
   .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
   .rm:hover { background: var(--color-grey-100); }
   .item.is-removed > :not(.removed) { display: none; }
@@ -763,11 +767,25 @@ const picks: Picks = {
       const item = $(`[data-item="${id}"]`)
       state[id] = false
       item.classList.add('is-removed')
+      // An add-on from "Complete your trip" leaves the page address too, so a reload or Back doesn't bring it back.
+      const key = item.dataset.addon
+      const was = key ? new URLSearchParams(location.search).get(key) : null
+      const address = (v: string | null) => {
+        if (!key) return
+        const u = new URL(location.href)
+        if (v === null) u.searchParams.delete(key)
+        else u.searchParams.set(key, v)
+        history.replaceState(history.state, '', u)
+      }
+      address(null)
+      order?.refit(state)
       const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement
       item.append(node)
       node.querySelector<HTMLButtonElement>('[data-undo]')!.addEventListener('click', () => {
         state[id] = true
         item.classList.remove('is-removed')
+        address(was)
+        order?.refit(state)
         node.remove()
         render()
         b.focus()
