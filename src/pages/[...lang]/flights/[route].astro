@@ -1,0 +1,190 @@
+---
+/**
+ * /flights/<from>-<to> route landing pages (Dec 17 2026; design phase, placeholders for fares).
+ * One page per origin × destination in src/data/route-pages.ts, in ar, en and ckb; listed in the sitemap.
+ * Search band with From/To filled in → route facts + "See flights" → eSIM and travel guide for the destination
+ * → how booking works (live copy) → instalments → other routes → booking and payment FAQ (schema lives on /help).
+ */
+import Base from '../../../layouts/Base.astro'
+import HomeFinder from '../../../components/astro/HomeFinder.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import Card from '../../../components/astro/Card.astro'
+import RowHead from '../../../components/astro/RowHead.astro'
+import Faq from '../../../components/astro/Faq.astro'
+import DealAlert from '../../../components/astro/sections/DealAlert.astro'
+import { Icon } from '../../../components/ui/Icon'
+import { LOCALES, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { routePages, cityName, type RoutePage } from '../../../lib/route-pages'
+import { ROUTE_PAGES } from '../../../data/route-pages'
+import { routePagesCopy } from '../../../i18n/pages/route-pages'
+import { flightsPage } from '../../../i18n/pages/flights'
+import { ui } from '../../../i18n/ui'
+import { serviceLd } from '../../../lib/seo'
+import faq from '../../../data/faq.json'
+import guides from '../../../data/guides.json'
+
+export function getStaticPaths() {
+  const routes = routePages()
+  return LOCALES.flatMap((l) => routes.map((r) => ({ params: { lang: l === 'ar' ? undefined : l, route: r.slug }, props: { locale: l, route: r } })))
+}
+
+const { locale, route: r } = Astro.props as { locale: Locale; route: RoutePage }
+const c = pick(routePagesCopy, locale, 'route-pages')
+const t = pick(flightsPage, locale, 'flights')
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+
+const from = cityName(r.from, locale)
+const to = cityName(r.to, locale)
+const guide = guides.find((g) => g.slug === r.guide)
+const country = guide ? tr(guide.country, locale) : ''
+const countryOf = (slug: string) => tr(guides.find((g) => g.slug === slug)?.country, locale)
+const fill = (s: string) => s.replaceAll('{from}', from).replaceAll('{to}', to).replaceAll('{country}', country)
+
+const title = fill(c.meta.title)
+const description = fill(c.meta.description)
+const heading = fill(c.hero.title)
+const search = L(`/search/flights?from=${r.from}&to=${r.to}`)
+const jsonLd = [serviceLd({ locale, path: r.path, name: heading, serviceType: 'Flight booking', description })]
+
+const others = routePages().filter((o) => o.from === r.from && o.to !== r.to)
+const ready = [
+  r.esim && { href: L(`/search/esim?country=${r.esim}`), icon: 'sim' as const, title: fill(c.ready.esim), line: c.ready.esimLine },
+  guide && { href: L(`/travel-guide/${guide.slug}`), icon: 'globe' as const, title: fill(c.ready.guide), line: c.ready.guideLine },
+].filter((x): x is { href: string; icon: 'sim' | 'globe'; title: string; line: string } => Boolean(x))
+const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'payments').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) }))
+---
+
+<Base locale={locale} path={r.path} pageId="flights" title={title} description={description} jsonLd={jsonLd} noindex={!r.index}>
+  <HomeFinder locale={locale} service="flights" compact title={heading} sub={fill(c.hero.lead)} from={r.from} to={r.to}>
+    <Breadcrumbs slot="crumbs" locale={locale} items={[{ label: u.nav.flights, href: '/services/flights' }, { label: heading }]} />
+  </HomeFinder>
+
+  <!-- Route facts -->
+  <section class="py-12 lg:py-16" aria-labelledby="facts-title">
+    <div class="container-x">
+      <h2 id="facts-title" class="text-h2 font-bold lg:text-h1" data-reveal>{c.facts.title}</h2>
+      <dl class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))]" data-reveal="stagger">
+        <div class="rounded-card bg-grey-50 p-5">
+          <dt class="text-small text-soft">{c.facts.route}</dt>
+          <dd class="mt-1 text-h2 font-bold"><bdi dir="ltr" class="tabular-nums">{r.from} – {r.to}</bdi></dd>
+          <dd class="mt-0.5 text-small text-soft">{from} · {to}</dd>
+        </div>
+        <div class="rounded-card bg-grey-50 p-5">
+          <dt class="text-small text-soft">{c.facts.price}</dt>
+          <dd class="mt-1 text-h2 font-bold">{t.routes.price}</dd>
+        </div>
+        <div class="rounded-card bg-grey-50 p-5">
+          <dt class="text-small text-soft">{c.facts.pay}</dt>
+          <dd class="mt-1 text-h2 font-bold">{c.facts.payValue}</dd>
+        </div>
+      </dl>
+      <a href={search} class="btn btn-primary mt-6 w-full sm:w-auto"><Icon name="search" className="size-5" />{c.facts.cta}</a>
+    </div>
+  </section>
+
+  <!-- eSIM and travel guide for the destination -->
+  {
+    ready.length > 0 && (
+      <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="ready-title">
+        <div class="container-x">
+          <h2 id="ready-title" class="text-h2 font-bold lg:text-h1" data-reveal>{fill(c.ready.title)}</h2>
+          <ul class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))]" data-reveal="stagger">
+            {ready.map((x) => (
+              <li>
+                <a href={x.href} class="tile flex h-full min-h-24 items-center gap-4 rounded-card border-2 border-transparent bg-paper p-5">
+                  <span class="grid size-12 shrink-0 place-items-center rounded-full bg-volt"><Icon name={x.icon} className="size-6" /></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-bold">{x.title}</span>
+                    <span class="mt-0.5 block text-small text-soft">{x.line}</span>
+                  </span>
+                  <Icon name="chevron" className="size-5 shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- How booking works (live copy from /services/flights) -->
+  <section class="py-12 lg:py-16" aria-labelledby="how-title">
+    <div class="container-x">
+      <div data-reveal>
+        <h2 id="how-title" class="text-h2 font-bold lg:text-h1">{t.how.title}</h2>
+        <p class="mt-1 max-w-[48ch] text-soft">{t.how.lead}</p>
+      </div>
+      <ol class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]" data-reveal="stagger">
+        {
+          t.how.steps.map((s, i) => (
+            <li class="rounded-block border-2 border-grey-200 p-5">
+              <span class="grid size-9 place-items-center rounded-full bg-volt text-small font-bold tabular-nums">{i + 1}</span>
+              <h3 class="mt-4 text-h3 font-bold">{s.title}</h3>
+              <p class="mt-1 text-small text-soft">{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Instalments callout (live copy) -->
+  <section class="pb-12 lg:pb-16" aria-labelledby="pay-title">
+    <div class="container-x">
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-block bg-grey-100 p-6 sm:p-8 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-10 lg:p-10" data-reveal>
+        <span class="grid size-14 place-items-center rounded-full bg-volt"><Icon name="payments" className="size-7" /></span>
+        <div class="min-w-0">
+          <h2 id="pay-title" class="text-h2 font-bold">{t.pay.title}</h2>
+          <p class="mt-2 max-w-[52ch] text-soft">{t.pay.body}</p>
+        </div>
+        <a href={L('/services/payments')} class="btn btn-forest justify-self-start">{t.pay.cta}<Icon name="arrowForward" className="size-5" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Other routes from the same airport -->
+  {
+    others.length > 0 && (
+      <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="others-title" data-row>
+        <RowHead id="others-title" title={fill(c.others.title)} prev={t.arrows.prev} next={t.arrows.next} />
+        <ul class="row-track mt-5" data-track data-reveal="stagger">
+          {others.map((o) => (
+            <li class="row-item">
+              <Card href={L(o.path)} title={cityName(o.to, locale)} line={countryOf(o.guide)} price={t.routes.price} tag={`${o.from} – ${o.to}`} imageLabel={t.image} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <!-- FAQ (questions from faq.json; their schema is on /help) -->
+  <section class="py-12 lg:py-16" aria-labelledby="faq-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div data-reveal>
+        <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <a href={L('/help')} class="btn btn-grey btn-sm min-h-12">{t.faq.help}</a>
+          <a href={L('/visa')} class="btn btn-grey btn-sm min-h-12">{t.faq.visa}</a>
+        </div>
+      </div>
+      <Faq items={faqItems} jsonLd={false} />
+    </div>
+  </section>
+
+  <!-- Price alert for this route (design only; on/off: priceAlert in src/data/route-pages.ts) -->
+  {ROUTE_PAGES.priceAlert && <DealAlert locale={locale} route={{ from: r.from, to: r.to, fromName: from, toName: to }} />}
+</Base>
+
+<style>
+  :global(main) { overflow-x: clip; }
+  .tile { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .tile:hover { border-color: var(--color-forest); }
+  .tile:active { transform: scale(0.98); }
+  @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+</style>
+
+<script>
+  import '../../../scripts/rows'
+</script>

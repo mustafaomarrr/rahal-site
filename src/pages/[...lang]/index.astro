@@ -17,31 +17,34 @@
  * Motion (rahal-ui tokens): sliding tab underline, search panel fade, banner auto-advance with a progress pill,
  * dim/scale of off-screen banners, image zoom on hover, card press, scroll reveals. All calm with reduced motion.
  */
-import { getImage } from 'astro:assets'
 import { Image } from 'astro:assets'
 import Base from '../../layouts/Base.astro'
 import Placeholder from '../../components/astro/Placeholder.astro'
 import Card from '../../components/astro/Card.astro'
 import Photo from '../../components/astro/Photo.astro'
 import RowHead from '../../components/astro/RowHead.astro'
+import PopularRoutes from '../../components/astro/sections/PopularRoutes.astro'
 import HomeFinder from '../../components/astro/HomeFinder.astro'
 import Faq from '../../components/astro/Faq.astro'
+import TrustStrip from '../../components/astro/sections/TrustStrip.astro'
 import AppBlock from '../../components/astro/sections/AppBlock.astro'
 import TeamBlock from '../../components/astro/sections/TeamBlock.astro'
 import NewsletterBlock from '../../components/astro/sections/NewsletterBlock.astro'
+import HomeBanners from '../../components/astro/sections/HomeBanners.astro'
 import { Icon } from '../../components/ui/Icon'
 import { EsimMark } from '../../components/ui/EsimMark'
 import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
 import { postCategory, postsByDate } from '../../lib/editorial'
 import { CONTACT, SITE_URL } from '../../lib/site'
+import { faqLd } from '../../lib/seo'
+import { HOME_FAQ_IDS } from '../../data/home-faq'
 import { liveImage } from '../../lib/images'
 import { home } from '../../i18n/pages/home'
 import { homeLayout } from '../../i18n/pages/home-layout'
 import { editorial } from '../../i18n/pages/editorial'
 import { placesByCode } from '../../data/places'
 import { INSTALMENT_MONTHS } from '../../data/payments'
-import { HOME_AIRLINES, HOME_DESTINATIONS, HOME_ESIM_CARDS, HOME_FAQ, HOME_HOTEL_CARDS, HOME_STATS, HOME_WHY_ICONS } from '../../data/home'
-import { homeBanners, BANNER_SIZE } from '../../data/home-banners'
+import { HOME_AIRLINES, HOME_DESTINATIONS, HOME_ESIM_CARDS, HOME_HOTEL_CARDS, HOME_STATS, HOME_WHY_ICONS } from '../../data/home'
 import site from '../../data/site.json'
 import faq from '../../data/faq.json'
 
@@ -52,20 +55,6 @@ const t = pick(homeLayout, locale, 'home-layout')
 const L = (p: string) => localePath(locale, p)
 const page = 'home'
 
-
-// Banners come from src/data/home-banners.ts: the ones switched on, in list order, in this language's image.
-const banners = await Promise.all(
-  homeBanners
-    .filter((b) => b.on)
-    .map(async (b) => {
-      const alt = b.alt[locale] ?? b.alt.ar
-      const file = liveImage(b.byLocale?.[locale] ?? b.image)
-      if (!file) return { ...b, alt, src: null }
-      const [big, small] = await Promise.all([getImage({ src: file, width: Math.min(file.width, BANNER_SIZE.width), format: 'webp' }), getImage({ src: file, width: Math.min(file.width, 1080), format: 'webp' })])
-      return { ...b, alt, src: { big: big.src, small: small.src } }
-    }),
-)
-const bannerTone = { mint: 'bg-mint text-forest/60', forest: 'bg-forest text-mint/80', volt: 'bg-volt text-forest/70', paper: 'bg-grey-100 text-forest/60' }
 
 // Destination cards: codes in src/data/home.ts, names and photos in src/data/places.ts.
 const destinations = placesByCode(HOME_DESTINATIONS, locale)
@@ -83,87 +72,27 @@ const why = HOME_WHY_ICONS.map((icon, i) => ({ icon, label: t.why.points[i] }))
 const stats = HOME_STATS.map((n, i) => ({ value: `${formatNumber(n, locale)}+`, label: t.numbers.labels[i] }))
 const ed = pick(editorial, locale, 'editorial')
 const latest = postsByDate().slice(0, 3)
-// FAQ: questions and answers exactly as on /help (src/data/faq.json). FAQPage JSON-LD stays on /help only (one instance per site).
-const faqIds = HOME_FAQ
+// FAQ: questions and answers exactly as on /help (src/data/faq.json); which six: src/data/home-faq.ts.
+const faqIds = HOME_FAQ_IDS
 const faqItems = faqIds
   .map((id) => faq.find((f) => f.id === id))
   .filter((f): f is (typeof faq)[number] => Boolean(f))
   .map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) }))
 
-const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rahal', url: SITE_URL, inLanguage: locale === 'ku' ? 'ckb' : locale }]
+// FAQPage schema for the homepage questions (same six as on screen, in this page's language): helps Google and
+// AI answer engines quote Rahal's own answers. One block for the page, so the Faq component itself emits none.
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rahal', url: SITE_URL, inLanguage: locale === 'ku' ? 'ckb' : locale }, faqLd(faqItems)].filter(Boolean)
 ---
 
 <Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd}>
   <!-- 01 · Headline + services: forest band, service switch, a framed search per service (Booking/Airbnb/Skyscanner patterns) -->
   <HomeFinder locale={locale} />
+  <!-- 01b · Trust strip: four facts checked on rahal.net, right under the search (data: src/data/trust-strip.ts) -->
+  <TrustStrip locale={locale} />
 
-  <!-- 02 · Banner stage right under the services: the active banner in the middle, its neighbours peeking
-       at both sides, slide + settle motion, story-style progress segments, drag/swipe/keys, endless loop.
-       The banners themselves are the design team's images (swapped in data). -->
-  <section class="pb-10 lg:pb-14" aria-labelledby="banners-title">
-    <div data-promo aria-roledescription="carousel">
-      <div class="container-x mb-4 flex items-end justify-between gap-4">
-        <h2 id="banners-title" class="text-h2 font-bold">{t.banners.label}</h2>
-        <p class="promo-count text-small tabular-nums" aria-hidden="true">
-          <bdi dir="ltr"><span data-promo-now class="font-bold">01</span><span class="text-grey-500"> / {String(banners.length).padStart(2, '0')}</span></bdi>
-        </p>
-      </div>
-
-      <div class="promo-stage" data-promo-stage tabindex="0" aria-label={t.banners.label}>
-        {
-          banners.map((b, i) => (
-            <div class="slide" data-slide role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${banners.length}`}>
-              <a href={b.link.startsWith("/") ? L(b.link) : b.link} class="banner-link block overflow-hidden rounded-card lg:rounded-block" draggable="false">
-                {b.src ? (
-                  <picture>
-                    <source media="(min-width: 48rem)" srcset={b.src.big} width={BANNER_SIZE.width} height={BANNER_SIZE.height} />
-                    <img src={b.src.small} width={BANNER_SIZE.width} height={BANNER_SIZE.height} alt={b.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" class="banner-img block w-full object-cover" />
-                  </picture>
-                ) : (
-                  <span class:list={['banner-img grid w-full place-items-center', bannerTone[b.tone ?? 'mint']]}>
-                    <span class="sr-only">{b.alt}</span>
-                    <span class="flex flex-col items-center gap-2 text-center" aria-hidden="true">
-                      <svg viewBox="0 0 256 256" class="size-8" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z" /></svg>
-                      <span class="text-small font-bold">
-                        {t.banners.slot} <span class="tabular-nums">{i + 1}</span>
-                      </span>
-                      <span class="text-micro tabular-nums">
-                        <bdi>{BANNER_SIZE.width} × {BANNER_SIZE.height}</bdi>
-                      </span>
-                    </span>
-                  </span>
-                )}
-              </a>
-            </div>
-          ))
-        }
-        <button type="button" data-promo-prev aria-label={t.banners.prev} class="stage-btn stage-prev">
-          <Icon name="chevron" className="size-5 rotate-180" />
-        </button>
-        <button type="button" data-promo-next aria-label={t.banners.next} class="stage-btn stage-next">
-          <Icon name="chevron" className="size-5" />
-        </button>
-      </div>
-
-      <div class="container-x mt-5 flex items-center justify-center gap-3">
-        <div data-promo-dots class="segs flex items-center">
-          {
-            banners.map((_, i) => (
-              <button type="button" class="seg-btn grid h-12 min-w-12 place-items-center" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
-                <span class="seg relative block overflow-hidden rounded-pill">
-                  <span data-fill class="fill absolute inset-0 block rounded-pill" />
-                </span>
-              </button>
-            ))
-          }
-        </div>
-        <button type="button" data-promo-toggle data-pause={t.banners.pause} data-play={t.banners.play} aria-label={t.banners.pause} aria-pressed="false" class="toggle grid size-12 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200 motion-reduce:hidden">
-          <Icon name="pause" className="i-pause size-4" />
-          <Icon name="play" className="i-play size-4" />
-        </button>
-      </div>
-    </div>
-  </section>
+  <!-- 02 · Banner row right under the services: everything (banners, layout, per-screen count, auto-play,
+       optional buttons) is set in src/data/home-banners.ts. -->
+  <HomeBanners locale={locale} />
 
   <!-- 03 · Promo strip card (Tripadvisor's tinted editorial card) -->
   <section class="pb-12 lg:pb-16">
@@ -327,7 +256,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   <AppBlock locale={locale} page={page} />
 
   <!-- 10 · Why Rahal (live four points) -->
-  <section id="why-rahal" class="scroll-mt-24 py-14 lg:py-20" aria-labelledby="why-rahal-title">
+  <section id="why-rahal" class="scroll-mt-24 py-14 lg:py-20 cv-auto" aria-labelledby="why-rahal-title">
     <div class="container-x">
       <h2 id="why-rahal-title" class="text-h1 font-bold lg:text-display" data-reveal>{t.why.title}</h2>
       <ul class="mt-8 grid grid-cols-2 gap-3 lg:mt-10 lg:grid-cols-4 lg:gap-4" data-reveal="stagger">
@@ -346,7 +275,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   </section>
 
   <!-- 11 · Numbers (live: 500,000+ hotels, 700+ airlines, 190+ eSIM countries) -->
-  <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="numbers-title">
+  <section class="bg-grey-50 py-14 lg:py-20 cv-auto" aria-labelledby="numbers-title">
     <div class="container-x">
       <h2 id="numbers-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.numbers.title}</h2>
       <dl class="mt-8 grid gap-3 sm:grid-cols-3 lg:gap-4" data-reveal="stagger">
@@ -365,7 +294,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   </section>
 
   <!-- 12 · Airline partners (real logos) -->
-  <section class="py-12 lg:py-16" aria-labelledby="trust-title">
+  <section class="py-12 lg:py-16 cv-auto" aria-labelledby="trust-title">
     <div class="container-x grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-center">
       <div data-reveal>
         <h2 id="trust-title" class="text-h2 font-bold">{t.trust.title}</h2>
@@ -384,7 +313,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   </section>
 
   <!-- 13 · Latest from the blog (3 newest posts, the one Card style; swipe on phones, three across from tablets) -->
-  <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="blog-title">
+  <section class="bg-grey-50 py-14 lg:py-20 cv-auto" aria-labelledby="blog-title">
     <div class="container-x flex items-end justify-between gap-4" data-reveal>
       <h2 id="blog-title" class="text-h2 font-bold lg:text-h1">{t.blog.title}</h2>
       <a href={L('/blog')} class="btn btn-outline shrink-0">
@@ -407,7 +336,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   <TeamBlock locale={locale} />
 
   <!-- 15 · Partners, B2B (live copy; opens an email to hello@rahal.net) -->
-  <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="partner-title">
+  <section class="bg-grey-50 py-14 lg:py-20 cv-auto" aria-labelledby="partner-title">
     <div class="container-x">
       <div class="grid gap-6 rounded-block bg-paper p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:p-10" data-reveal>
         <div>
@@ -419,8 +348,11 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </div>
   </section>
 
+  <!-- Popular flights from Baghdad: links to the route pages (src/data/popular-routes.ts) -->
+  <PopularRoutes locale={locale} />
+
   <!-- 16 · FAQ (questions and answers from the help page data, unchanged) -->
-  <section class="py-14 lg:py-20" aria-labelledby="faq-title">
+  <section class="py-14 lg:py-20 cv-auto" aria-labelledby="faq-title">
     <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
       <div data-reveal>
         <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
@@ -443,45 +375,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   :global(.photo) { transform: scale(1.14); }
 
   /* Search tabs: Tripadvisor-style underline that slides to the active tab. */
-
-  /* Banner stage: all banners share one grid cell; the script places each by its distance from the
-     active one (slide, scale down, fade). Sizes follow the design team's three files. */
-  .promo-stage { --gutter: 1.25rem; --peek: 2.5rem; position: relative; display: grid; justify-items: center; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-  @media (min-width: 64rem) { .promo-stage { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); --peek: 2.5rem; } }
-  .promo-stage:focus-visible .slide.is-active .banner-link { outline: 3px solid var(--color-forest); outline-offset: 3px; }
-  .slide { grid-area: 1 / 1; width: min(72rem, 100% - 2 * var(--gutter) - 2 * var(--peek)); will-change: transform, opacity; }
-  :global(html.js) .slide { opacity: 0; }
-  .slide:not(.is-active) { cursor: pointer; }
-  .banner-img { aspect-ratio: 3 / 1; }
-  .banner-link { transition: transform 0.12s var(--ease-out-rahal); }
-  .banner-link:active { transform: scale(0.99); }
-  @media (hover: hover) { .promo-stage { cursor: grab; } }
-  :global(.promo-stage.is-dragging) { cursor: grabbing; }
-  :global(.promo-stage.is-dragging) a { pointer-events: none; }
-  /* Round arrows sit on the neighbours' inner edges (desktop with a mouse). */
-  .stage-btn { position: absolute; top: 50%; z-index: 20; display: none; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); border: 1px solid var(--color-grey-200); transform: translateY(-50%); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .stage-btn:hover { background: var(--color-mint); }
-  .stage-btn:active { transform: translateY(-50%) scale(0.94); }
-  .stage-prev { inset-inline-start: calc(var(--gutter) + 0.5rem); }
-  .stage-next { inset-inline-end: calc(var(--gutter) + 0.5rem); }
-  @media (min-width: 64rem) and (hover: hover) { .stage-btn { display: grid; } }
-  /* Story-style progress: one segment per banner; past ones full, the active one fills while it shows. */
-  .segs { gap: 0; } /* each dot's button is 48px tall and at least 44px wide; the bar inside stays thin */
-  .seg-btn { padding-inline: 0.3125rem; }
-  .seg { width: 1.5rem; height: 0.25rem; background: var(--color-grey-200); transition: width 0.28s var(--ease-out-rahal); }
-  [aria-current='true'] .seg { width: 3.5rem; }
-  @media (min-width: 64rem) { .seg { width: 2.5rem; } [aria-current='true'] .seg { width: 5rem; } }
-  .fill { background: var(--color-forest); transform: scaleX(0); transform-origin: left; }
-  :global([dir='rtl']) .fill { transform-origin: right; }
-  :global(.seg-btn.is-past) .fill, [aria-current='true'] .fill { transform: scaleX(1); }
-  .toggle :global(.i-play) { display: none; }
-  .toggle[aria-pressed='true'] :global(.i-play) { display: block; }
-  .toggle[aria-pressed='true'] :global(.i-pause) { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global([data-promo].is-running) [aria-current='true'] .fill { animation: fill var(--promo-ms, 6s) linear both; }
-    :global([data-promo].is-paused) [aria-current='true'] .fill { animation-play-state: paused; }
-    @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  }
 
   /* Promo strip: the photo sits slightly turned, and straightens on hover. */
   .tilt { transform: rotate(-4deg); transition: transform 0.28s var(--ease-out-rahal); }
@@ -508,7 +401,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 <script>
   import '../../scripts/tabs'
   import '../../scripts/rows'
-  import '../../scripts/promo-carousel'
   import '../../scripts/reveal'
 
   // Save toggles (design only).

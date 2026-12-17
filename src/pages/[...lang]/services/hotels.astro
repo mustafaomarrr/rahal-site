@@ -6,6 +6,7 @@
  */
 import Base from '../../../layouts/Base.astro'
 import HomeFinder from '../../../components/astro/HomeFinder.astro'
+import StickyFind from '../../../components/astro/StickyFind.astro'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Card from '../../../components/astro/Card.astro'
 import RowHead from '../../../components/astro/RowHead.astro'
@@ -107,9 +108,10 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
         <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
         <a href={L('/help')} class="btn btn-grey btn-sm mt-5">{t.faq.help}</a>
       </div>
-      <Faq items={faqItems} />
+      <Faq items={faqItems} jsonLd={false} />
     </div>
   </section>
+  <StickyFind locale={locale} service="hotels" />
 </Base>
 
 <style>

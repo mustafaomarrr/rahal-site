@@ -9,12 +9,51 @@
  *    3:1, at least 1920 × 640. Put the file in src/assets/live/banners/ and write its path.
  *    `image` is used for every language; add `byLocale` for a language that has its own version.
  *  - `image: null` shows an empty placeholder frame in `tone` (design phase).
+ *  - Button (optional, off by default): most banners already have their button drawn in the image, so
+ *    this stays `on: false`. Turn it on for a banner whose image has no button, and the site draws a real,
+ *    clickable button on top of it: set `on: true`, the label in each language, where it sits and its colour.
+ *    `link` is optional: without it the button goes where the banner goes.
+ *  - How the whole row behaves is in BANNER_SETTINGS just below (layout, banners per screen, auto-play).
  *
  * Current images come from the Rahal AI Brand Kit (SuperQi app banners, December 2026).
  */
 import type { Locale } from '../lib/i18n'
 
 export const BANNER_SIZE = { width: 1920, height: 640 } as const
+
+/**
+ * Settings for the whole banner row.
+ *  - layout: 'row'   = a row of banners that scrolls sideways like the other rows on the page
+ *                      (swipe on phones, drag or arrows on laptops), the next banner peeking at the edge.
+ *            'stage' = the earlier look: one big banner in the middle, the neighbours dimmed at both sides.
+ *  - perView: how many banners fit on one screen, per screen size (in 'row' layout).
+ *  - autoplay: move to the next banner by itself every `autoplaySeconds` (it pauses on hover, touch,
+ *    keyboard focus, a hidden tab and for people who turned on reduced motion). Off by default.
+ */
+export const BANNER_SETTINGS: {
+  layout: 'row' | 'stage'
+  perView: { phone: number; tablet: number; laptop: number }
+  autoplay: boolean
+  autoplaySeconds: number
+} = {
+  layout: 'row',
+  perView: { phone: 1, tablet: 1, laptop: 2 },
+  autoplay: false,
+  autoplaySeconds: 6,
+}
+
+export type BannerButtonPosition = 'bottom-start' | 'bottom-center' | 'bottom-end' | 'middle-start' | 'middle-end'
+
+export interface BannerButton {
+  on: boolean
+  label: Partial<Record<Locale, string>> & { ar: string }
+  /** Where the button goes; leave out to use the banner's own link. */
+  link?: string
+  /** Start = the reading start (right in Arabic and Kurdish, left in English). Default 'bottom-start'. */
+  position?: BannerButtonPosition
+  /** 'volt' (green), 'forest' (dark) or 'paper' (white). Default 'volt'. */
+  style?: 'volt' | 'forest' | 'paper'
+}
 
 export interface HomeBanner {
   id: string
@@ -25,6 +64,8 @@ export interface HomeBanner {
   byLocale?: Partial<Record<Locale, string>>
   /** Placeholder colour, only used while `image` is null. */
   tone?: 'mint' | 'forest' | 'volt' | 'paper'
+  /** Optional button drawn by the site on top of the banner (off by default). */
+  button?: BannerButton
 }
 
 export const homeBanners: HomeBanner[] = [
@@ -35,6 +76,7 @@ export const homeBanners: HomeBanner[] = [
     alt: { ar: 'eSIM رحّال: أكثر من 190 دولة', en: 'Rahal eSIM: 190+ countries', ku: 'eSIMی ڕەحاڵ: زیاتر لە 190 وڵات' },
     image: 'live/banners/esim-ar.webp',
     byLocale: { en: 'live/banners/esim-en.webp', ku: 'live/banners/esim-ku.webp' },
+    button: { on: false, label: { ar: 'شوف الباقات', en: 'See plans', ku: 'پاکێجەکان ببینە' }, position: 'bottom-start', style: 'volt' },
   },
   {
     id: 'aqsati-zero',
@@ -42,6 +84,7 @@ export const homeBanners: HomeBanner[] = [
     link: '/services/payments',
     alt: { ar: 'سافر بالأقساط بدون فوائد', en: 'Travel in instalments with 0% interest', ku: 'بە قیست گەشت بکە بەبێ سوود' },
     image: 'live/banners/aqsati-ar.webp',
+    button: { on: false, label: { ar: 'اعرف أكثر', en: 'Learn more', ku: 'زیاتر بزانە' }, position: 'bottom-start', style: 'forest' },
   },
   {
     id: 'hello27',

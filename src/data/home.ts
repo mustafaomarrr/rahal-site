@@ -19,12 +19,4 @@ export const HOME_STATS = [500000, 700, 190]
 /** "Why Rahal" icons, in the order of home-layout why.points. */
 export const HOME_WHY_ICONS = ['person', 'chat', 'shield', 'smartphone'] as const
 
-/** Questions in the homepage FAQ: ids from src/data/faq.json (answers stay on /help). */
-export const HOME_FAQ = [
-  'bbbbbbbb-0001-0001-0001-000000000001', // What is Rahal?
-  'bbbbbbbb-0001-0001-0001-000000000004', // How do I book a ticket?
-  'bbbbbbbb-0001-0001-0001-000000000007', // Payment methods
-  'what-is-rahal-esim-1', // How do I buy a Rahal eSIM?
-  'what-is-rahal-esim-2', // When can I activate the eSIM?
-  'bbbbbbbb-0001-0001-0001-000000000010', // How can I contact support?
-]
+// The homepage FAQ list lives in src/data/home-faq.ts.

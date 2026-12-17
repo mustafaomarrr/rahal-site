@@ -11,7 +11,7 @@ import Footer from '../components/astro/Footer.astro'
 import HandoffSheet from '../components/astro/HandoffSheet.astro'
 import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../lib/i18n'
 import { ANALYTICS, SITE_URL } from '../lib/site'
-import { DEFAULT_OG, clipDescription, defaultOgAlt, siteGraph } from '../lib/seo'
+import { DEFAULT_OG, clipDescription, clipTitle, defaultOgAlt, hasBrandName, siteGraph } from '../lib/seo'
 import { ui } from '../i18n/ui'
 
 interface Props {
@@ -21,6 +21,8 @@ interface Props {
   /** Page id used in UTM tags (website_<placement>_<pageId>_<locale>). */
   pageId: string
   title: string
+  /** Short title for search results and share cards (about 60 characters); the long title is clipped at a word when this is missing. */
+  metaTitle?: string | null
   description?: string
   ogImage?: string
   /** Alt text for ogImage (defaults to the default share image's alt). */
@@ -40,7 +42,7 @@ interface Props {
   /** Unprefixed path of the canonical page when this page duplicates another one (default: path). */
   canonicalPath?: string
 }
-const { locale, path, pageId, title, description: rawDescription, ogImage, ogImageAlt, ogType = 'website', published, modified, jsonLd = [], noindex = false, locales = LOCALES, canonicalPath = path } = Astro.props
+const { locale, path, pageId, title: longTitle, metaTitle, description: rawDescription, ogImage, ogImageAlt, ogType = 'website', published, modified, jsonLd = [], noindex = false, locales = LOCALES, canonicalPath = path } = Astro.props
 const meta = LOCALE_META[locale]
 const t = pick(ui, locale, 'ui')
 const canonicalLocale: Locale = locales.includes(locale) ? locale : (locales[0] ?? 'ar')
@@ -49,7 +51,8 @@ const canonical = SITE_URL + localePath(canonicalLocale, canonicalPath)
 const selfCanonical = canonicalLocale === locale && canonicalPath === path
 const og = ogImage ? new URL(ogImage, SITE_URL).href : SITE_URL + DEFAULT_OG.path
 const ogAlt = ogImageAlt ?? defaultOgAlt[locale]
-const hasBrand = title.includes('رحّال') || title.includes('Rahal') || title.includes('رەحال')
+const title = metaTitle?.trim() || clipTitle(longTitle)
+const hasBrand = hasBrandName(title)
 // Brand is appended when the result stays within ~70 characters (long live headlines go as they are).
 const fullTitle = hasBrand || title.length + t.brand.length + 3 > 70 ? title : `${title} | ${t.brand}`
 const description = clipDescription(rawDescription)
@@ -91,6 +94,11 @@ const hasFont = existsSync('public/fonts/GraphikArabic-Regular.woff2')
     <meta name="twitter:image" content={og} />
     <meta name="twitter:image:alt" content={ogAlt} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Instant page changes (Speculation Rules): a page starts loading when a link is hovered or pressed,
+         so it opens at once. Only this site's own pages; never sign-in, checkout, bookings or search results. -->
+    <script is:inline type="speculationrules" set:html={JSON.stringify({
+      prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/api/*', '/*sign-in*', '/*checkout*', '/*bookings*', '/*search/*'] } }, { not: { selector_matches: '[rel~=nofollow], [target=_blank], [download]' } }] }, eagerness: 'moderate' }],
+    })} />
     {hasFont && <link rel="stylesheet" href="/fonts/fonts.css" />}
     {hasFont && <link rel="preload" href="/fonts/GraphikArabic-Regular.woff2" as="font" type="font/woff2" crossorigin />}
     {hasFont && <link rel="preload" href="/fonts/GraphikArabic-Bold.woff2" as="font" type="font/woff2" crossorigin />}

@@ -7,6 +7,7 @@
  */
 import Base from '../../../layouts/Base.astro'
 import HomeFinder from '../../../components/astro/HomeFinder.astro'
+import StickyFind from '../../../components/astro/StickyFind.astro'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Card from '../../../components/astro/Card.astro'
 import RowHead from '../../../components/astro/RowHead.astro'
@@ -18,6 +19,7 @@ import { flightsPage } from '../../../i18n/pages/flights'
 import { placesFor } from '../../../data/places'
 import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
+import { routePages } from '../../../lib/route-pages'
 import faq from '../../../data/faq.json'
 
 export const getStaticPaths = localeParams
@@ -27,6 +29,8 @@ const u = pick(ui, locale, 'ui')
 const jsonLd = [serviceLd({ locale, path: '/services/flights', name: u.nav.flights, serviceType: 'Flight booking', description: t.meta.description })]
 const L = (p: string) => localePath(locale, p)
 const page = 'flights'
+// Route cards open the route landing page when there is one (src/data/route-pages.ts), else the search results.
+const routeHref = (code: string) => L(routePages().find((r) => r.from === 'BGW' && r.to === code)?.path ?? `/search/flights?from=BGW&to=${code}`)
 
 const logos = Array.from({ length: 12 }, (_, i) => i)
 const regionIcons = ['place', 'globe', 'takeoff'] as const
@@ -45,7 +49,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
       {
         placesFor('city', locale).map((p) => (
           <li class="row-item">
-            <Card href={L(`/search/flights?from=BGW&to=${p.code}`)} title={p.city} line={p.line} price={t.routes.price} tag={`BGW – ${p.code}`} imageLabel={t.image} />
+            <Card href={routeHref(p.code)} title={p.city} line={p.line} price={t.routes.price} tag={`BGW – ${p.code}`} imageLabel={t.image} />
           </li>
         ))
       }
@@ -177,9 +181,10 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
           <a href={L('/visa')} class="btn btn-grey btn-sm">{t.faq.visa}</a>
         </div>
       </div>
-      <Faq items={faqItems} />
+      <Faq items={faqItems} jsonLd={false} />
     </div>
   </section>
+  <StickyFind locale={locale} service="flights" />
 </Base>
 
 <style>

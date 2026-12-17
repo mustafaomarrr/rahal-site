@@ -73,7 +73,8 @@ const ar = {
 export type EsimPageCopy = typeof ar
 
 const en: Localized<EsimPageCopy>['en'] = {
-  meta: { title: 'Rahal eSIM | Internet that reaches your destination before you do', description: 'Rahal eSIM: international data, call and messaging bundles in 190+ countries, paid in Iraqi dinars.' },
+  meta: { title: 'Rahal eSIM | Internet that gets there before you do', // shortened for search results (was 67 characters)
+    description: 'Rahal eSIM: international data, call and messaging bundles in 190+ countries, paid in Iraqi dinars.' },
   hero: { title: 'What is a Rahal eSIM?', lead: 'A built-in digital SIM that gives you international data, call and messaging bundles that work almost anywhere in the world.' },
   answer: {
     title: 'What is an eSIM, and how does Rahal eSIM work?',

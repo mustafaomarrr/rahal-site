@@ -164,7 +164,7 @@ const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: t
         <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
         <a href={L('/help')} class="btn btn-grey btn-sm mt-5">{t.faq.help}</a>
       </div>
-      <Faq items={faqItems} />
+      <Faq items={faqItems} jsonLd={false} />
     </div>
   </section>
 </Base>

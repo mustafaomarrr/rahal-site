@@ -55,6 +55,19 @@ export function siteGraph(locale: Locale) {
         contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', telephone: CONTACT.phone.label.replace(/\s/g, ''), email: CONTACT.email.label, availableLanguage: ['ar', 'en', 'ckb'] }],
         sameAs: SOCIALS.map((s) => s.href),
         knowsAbout: ['Flight booking', 'Hotel booking', 'Travel eSIM', 'Installment payments for travel'],
+        currenciesAccepted: 'IQD',
+        paymentAccepted: ['Card', 'SuperQi wallet', 'Installments'],
+        // What Rahal sells, as a catalogue AI answers and rich results can read (facts from the service pages).
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Rahal travel services',
+          itemListElement: [
+            ['Flights', '/services/flights'],
+            ['Hotels', '/services/hotels'],
+            ['Travel eSIM (190+ countries)', '/services/esim'],
+            ['Payments and interest-free installments', '/services/payments'],
+          ].map(([name, path]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, url: absUrl(locale, path), provider: { '@id': ORG_ID } } })),
+        },
         parentOrganization: { '@type': 'Organization', name: 'SuperQi' },
       },
       {
@@ -148,6 +161,18 @@ export function clipDescription(s: string | undefined, max = 160): string | unde
   const at = cut.lastIndexOf(' ')
   return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,،.;:؛\-–—]+$/, '')}…`
 }
+
+/** Page title for search results: kept whole up to `max` characters, otherwise cut at the last word before it (no ellipsis). */
+export function clipTitle(s: string, max = 60): string {
+  const t = s.replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max)
+  const at = cut.lastIndexOf(' ')
+  return (at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,،.;:؛|\-–—]+$/, '')
+}
+
+/** True when a title already names the brand in any of its spellings (Arabic, English, every Sorani spelling). */
+export const hasBrandName = (s: string): boolean => /رحّال|رحال|Rahal|[رڕ]ەحا[لڵ]/i.test(s)
 
 // ── Which locales a page really exists in ─────────────────────────────────
 /** A post exists in a locale when it has its own title and body there (Arabic always). */

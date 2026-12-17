@@ -218,6 +218,11 @@
     html.js [data-routemap] .arc { stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s var(--ease-in-out-rahal); transition-delay: calc(var(--i, 0) * 40ms); }
     html.js [data-routemap].is-in .arc { stroke-dashoffset: 0; }
   }
+  /* Long pages (Dec 17): the browser skips layout and paint for sections far below the screen until the
+     visitor scrolls near them, so the first screen draws sooner and scrolling stays smooth on cheap phones.
+     The size hint keeps the scrollbar steady; `auto` remembers the real height once a section was drawn. */
+  .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+
   /* Reveal on scroll (src/scripts/reveal.ts). Without JS or with reduced motion everything is visible. */
   @media (prefers-reduced-motion: no-preference) {
     /* Gentle: 12px rise and fade in 0.3s; siblings follow 50ms apart (capped), all transform/opacity, no layout shift. */
@@ -240,6 +245,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* Soft page-to-page change (cross-document View Transitions, no JavaScript): the old page fades into the
+   new one in 0.2s instead of a white flash. Browsers without it just load the page; off with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: 0.16s var(--ease-out-rahal, ease-out) both vt-out; }
+  ::view-transition-new(root) { animation: 0.24s var(--ease-out-rahal, ease-out) both vt-in; }
+  @keyframes vt-out { to { opacity: 0; } }
+  @keyframes vt-in { from { opacity: 0; } }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
