@@ -96,7 +96,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       <div class="track promo-track no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto lg:gap-4" data-promo-track>
         {
           banners.map((b, i) => (
-            <div class="slide shrink-0 snap-start" data-slide role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${banners.length}`}>
+            <div class="slide relative shrink-0 snap-start" data-slide role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${banners.length}`}>
               <a href={b.link} class="banner-link block overflow-hidden rounded-card lg:rounded-block">
                 {b.src ? (
                   <picture>
