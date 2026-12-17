@@ -66,8 +66,10 @@ const show = STICKY_CTA.on && STICKY_CTA.pages.includes(service)
     go.addEventListener('click', () => {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
       finder.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-      const first = finder.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden]) button')
-      first?.focus({ preventScroll: true })
+      // Panels switch with .is-active; move focus to the open panel's first field (never leave it on the hidden bar).
+      const first = finder.querySelector<HTMLElement>('[role="tabpanel"].is-active .field')
+      if (first) first.focus({ preventScroll: true })
+      else go.blur()
     })
   }
 </script>
