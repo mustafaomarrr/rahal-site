@@ -1,0 +1,111 @@
+---
+/**
+ * /travel-guide/[slug] — one country guide (v4 design pass, Dec 17 2026). PageHero without media (visa type as
+ * eyebrow, the guide's own title and tagline), then the shared article frame with the structured body from
+ * src/data/guides.json (_Blocks.astro), sources, side cards (services; entry requirements for the same country
+ * where that page exists) and a row of more guides. Images are placeholder frames.
+ */
+import Base from '../../../layouts/Base.astro'
+import PageHero from '../../../components/astro/PageHero.astro'
+import Card from '../../../components/astro/Card.astro'
+import RowHead from '../../../components/astro/RowHead.astro'
+import Article from '../blog/_Article.astro'
+import SideCard from '../blog/_SideCard.astro'
+import { Icon } from '../../../components/ui/Icon'
+import Blocks from './_Blocks.astro'
+import { LOCALES, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { guideVisa, guidesSorted, plain, sectionHeadings, visaKind, type BodyItem, type BodySection, type Guide } from '../../../lib/editorial'
+import { editorial } from '../../../i18n/pages/editorial'
+import { ui } from '../../../i18n/ui'
+
+export function getStaticPaths() {
+  const guides = guidesSorted()
+  return LOCALES.flatMap((l) => guides.map((g) => ({ params: { lang: l === 'ar' ? undefined : l, slug: g.slug }, props: { locale: l, guide: g } })))
+}
+
+const { locale, guide } = Astro.props as { locale: Locale; guide: Guide }
+const t = pick(editorial, locale, 'editorial')
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+
+const local = guide.body[locale]
+const fallback = locale !== 'ar' && !(local.title && local.sections.length)
+const body = fallback ? guide.body.ar : local
+const country = tr(guide.country, locale)
+const title = body.title || country
+const lead = plain(tr(guide.tagline, locale))
+const kind = visaKind(guide)
+const sections = body.sections as unknown as BodySection[]
+const intro = body.intro as unknown as BodyItem[]
+const headings = sectionHeadings(sections, 'g')
+const meta = body.updated ? `${t.guide.updated}: ${body.updated}` : undefined
+const sources = plain(body.sources)
+const dir = fallback && locale === 'en' ? 'rtl' : undefined
+
+const all = guidesSorted()
+const at = all.findIndex((g) => g.slug === guide.slug)
+const more = [...all.slice(at + 1), ...all.slice(0, at)].slice(0, 8)
+const visaSlug = guideVisa[guide.slug]
+---
+
+<Base locale={locale} path={`/travel-guide/${guide.slug}`} pageId={`guide_${guide.slug}`} title={plain(body.metaTitle) || title} description={plain(body.description) || plain(tr(guide.excerpt, locale))}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.guide, href: '/travel-guide' }, { label: country }]} eyebrow={kind === 'custom' ? country : `${country} · ${t.guide.visa[kind]}`} title={title} lead={lead} media={false} />
+
+  <Article locale={locale} headings={headings} meta={meta} coverLabel={country}>
+    {fallback && <p class="mt-6 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
+    <Blocks intro={intro} sections={sections} prefix="g" dir={dir} lang={fallback ? 'ar' : undefined} />
+    {
+      sources && (
+        <p class="mt-12 border-t border-grey-200 pt-6 text-small text-soft break-words [overflow-wrap:anywhere]" dir={dir}>
+          <span class="font-bold">{t.guide.sources}: </span>
+          {sources.replace(/^(المصادر|Sources|سەرچاوەکان)\s*[:：]\s*/, '')}
+        </p>
+      )
+    }
+
+    <Fragment slot="aside">
+      <SideCard
+        title={t.article.side.title}
+        line={t.article.side.line}
+        links={[
+          { href: L('/services/flights'), label: t.article.side.flights },
+          { href: L('/services/hotels'), label: t.article.side.hotels },
+          { href: L('/services/esim'), label: t.article.side.esim },
+        ]}
+      />
+      <a href={L(visaSlug ? `/visa/${visaSlug}` : '/visa')} class="card-link flex min-h-16 items-center justify-between gap-3 rounded-block border border-grey-200 p-5">
+        <span>
+          <span class="block font-bold">{t.guide.visaTitle}</span>
+          <span class="mt-0.5 block text-small text-soft">{t.guide.visaLine}</span>
+        </span>
+        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-grey-100" aria-hidden="true">
+          <Icon name="chevron" className="size-5" />
+        </span>
+      </a>
+    </Fragment>
+  </Article>
+
+  <section class="border-t border-grey-200 py-12 lg:py-16" aria-labelledby="more-title" data-row>
+    <RowHead id="more-title" title={t.guide.more} prev={t.article.prev} next={t.article.next} />
+    <ul class="row-track mt-5" data-track>
+      {
+        more.map((g) => {
+          const k = visaKind(g)
+          return (
+            <li class="row-item">
+              <Card href={L(`/travel-guide/${g.slug}`)} title={tr(g.country, locale)} tag={k === 'custom' ? undefined : t.guide.visa[k]} imageLabel={t.article.image} />
+            </li>
+          )
+        })
+      }
+    </ul>
+    <div class="container-x mt-6">
+      <a href={L('/travel-guide')} class="btn btn-grey">{t.article.readAll}</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../../scripts/rows'
+  import '../../../scripts/reveal'
+</script>

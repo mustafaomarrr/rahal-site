@@ -1,0 +1,41 @@
+---
+/**
+ * The one card style for every page (v4, Dec 17; same as the homepage rows): light-green placeholder image,
+ * bold title, optional soft line, star rating and price, optional tag on the image. Wrap it in an <li>
+ * (with class "row-item" inside a .row-track row, or inside a grid).
+ */
+import Placeholder from './Placeholder.astro'
+import { Icon } from '../ui/Icon'
+
+interface Props {
+  href: string
+  title: string
+  line?: string
+  price?: string
+  /** 0–5 stars (hotels). */
+  stars?: number
+  /** Small label on the image, e.g. a category or a status. */
+  tag?: string
+  /** Image ratio: 'wide' 4:3 (default) or 'square'. */
+  ratio?: 'wide' | 'square'
+  imageLabel?: string
+}
+const { href, title, line, price, stars, tag, ratio = 'wide', imageLabel } = Astro.props
+---
+
+<a href={href} class="card-link group">
+  <span class="relative block overflow-hidden rounded-card">
+    <Placeholder class:list={['lift w-full', ratio === 'square' ? 'aspect-square' : 'aspect-[4/3]']} label={imageLabel} />
+    {tag && <span class="absolute start-3 top-3 rounded-pill bg-paper px-3 py-1 text-micro font-bold">{tag}</span>}
+  </span>
+  <span class="mt-3 block font-bold">{title}</span>
+  {
+    stars !== undefined && (
+      <span class="mt-1 flex items-center gap-0.5" aria-label={`${stars} / 5`}>
+        {[0, 1, 2, 3, 4].map((k) => <Icon name="star" className={`size-4 ${k < stars ? 'text-forest' : 'text-grey-300'}`} />)}
+      </span>
+    )
+  }
+  {line && <span class="mt-1 block text-small text-soft">{line}</span>}
+  {price && <span class="mt-1 block text-small font-bold">{price}</span>}
+</a>

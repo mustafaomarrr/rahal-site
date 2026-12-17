@@ -1,0 +1,145 @@
+---
+/**
+ * /maktab-rahal (v4 look, Dec 17, design phase): PageHero → what the programme is (+ orange-season quote)
+ * → what you will do (tiles) → who it's for → entry criteria → how to apply (steps; the live form is not
+ * rebuilt yet, so the CTA goes to /help#contact-us) → FAQ. Copy: live maktab-rahal page via company.ts.
+ */
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/astro/PageHero.astro'
+import Placeholder from '../../components/astro/Placeholder.astro'
+import Faq from '../../components/astro/Faq.astro'
+import { Icon, type IconName } from '../../components/ui/Icon'
+import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
+import { company } from '../../i18n/pages/company'
+import { ui } from '../../i18n/ui'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const c = pick(company, locale, 'company')
+const t = c.maktab
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+const getIcons: IconName[] = ['search', 'globe', 'star', 'person', 'check', 'clock']
+---
+
+<Base locale={locale} path="/maktab-rahal" pageId="maktab" title={t.meta.title} description={t.meta.description}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.about, href: '/about' }, { label: u.nav.maktab }]} title={u.nav.maktab} lead={t.lead} mediaLabel={c.ph.office}>
+    <a href="#apply" class="btn btn-forest">{t.applyCta}</a>
+  </PageHero>
+
+  <!-- What is it -->
+  <section class="py-12 lg:py-16" aria-labelledby="what-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+      <div data-reveal>
+        <h2 id="what-title" class="text-h2 font-bold lg:text-h1">{t.what.title}</h2>
+        {
+          t.what.body.map((p) => (
+            <p class="mt-4 max-w-[60ch] text-lead text-soft">
+              <bdi>{p}</bdi>
+            </p>
+          ))
+        }
+        <figure class="mt-8 rounded-block bg-grey-50 p-6">
+          <blockquote class="text-h3 font-bold">{t.what.quote}</blockquote>
+          <figcaption class="mt-2 text-soft">{t.what.quoteBody}</figcaption>
+        </figure>
+      </div>
+      <Placeholder class="aspect-[4/3] w-full rounded-block" label={c.ph.office} />
+    </div>
+  </section>
+
+  <!-- What you will do -->
+  <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="get-title">
+    <div class="container-x">
+      <h2 id="get-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.get.title}</h2>
+      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4" data-reveal="stagger">
+        {
+          t.get.items.map((it, i) => (
+            <li class="rounded-block border border-grey-200 bg-paper p-6">
+              <span class="grid size-12 place-items-center rounded-full bg-grey-100" aria-hidden="true">
+                <Icon name={getIcons[i] ?? 'check'} className="size-6" />
+              </span>
+              <h3 class="mt-5 text-h3 font-bold">{it.title}</h3>
+              <p class="mt-1 text-soft">{it.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Who it's for + entry criteria -->
+  <section class="py-12 lg:py-16" aria-labelledby="who-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <h2 id="who-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.who.title}</h2>
+        <ul class="mt-8 grid gap-3" data-reveal="stagger">
+          {
+            t.who.items.map((it) => (
+              <li class="flex gap-4 rounded-block bg-grey-50 p-5">
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-volt" aria-hidden="true">
+                  <Icon name="check" className="size-5" />
+                </span>
+                <div class="min-w-0">
+                  <h3 class="font-bold">{it.title}</h3>
+                  <p class="mt-1 text-small text-soft">
+                    <bdi>{it.body}</bdi>
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2 class="text-h2 font-bold lg:text-h1" data-reveal>{t.criteria.title}</h2>
+        <dl class="mt-8 divide-y divide-grey-200 rounded-block border border-grey-200" data-reveal>
+          {
+            t.criteria.items.map((it) => (
+              <div class="grid gap-1 p-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
+                <dt class="font-bold">{it.label}</dt>
+                <dd class="text-soft">
+                  <bdi>{it.body}</bdi>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- How to apply -->
+  <section id="apply" class="scroll-mt-24 bg-grey-50 py-12 lg:py-16" aria-labelledby="apply-title">
+    <div class="container-x">
+      <h2 id="apply-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.apply.title}</h2>
+      <ol class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-3 lg:gap-4" data-reveal="stagger">
+        {
+          t.apply.steps.map((s, i) => (
+            <li class="rounded-block border border-grey-200 bg-paper p-6">
+              <span class="grid size-9 place-items-center rounded-full bg-volt text-small font-bold tabular-nums">{i + 1}</span>
+              <h3 class="mt-4 text-h3 font-bold">
+                <bdi>{s}</bdi>
+              </h3>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mt-6 flex flex-col gap-5 rounded-block border border-dashed border-grey-300 bg-paper p-6 sm:flex-row sm:items-center sm:justify-between" data-reveal>
+        <p class="max-w-[52ch] text-soft">{t.apply.note}</p>
+        <a href={L('/help') + '#contact-us'} class="btn btn-forest w-full shrink-0 sm:w-auto">{t.apply.cta}</a>
+      </div>
+      <p class="mt-10 max-w-[60ch] text-h3 font-bold" data-reveal>{t.apply.closing}</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="py-12 lg:py-16" aria-labelledby="maktab-faq-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14">
+      <h2 id="maktab-faq-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.faqTitle}</h2>
+      <div data-reveal>
+        <Faq items={t.faq} />
+      </div>
+    </div>
+  </section>
+</Base>

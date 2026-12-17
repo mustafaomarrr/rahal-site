@@ -22,10 +22,10 @@ const L = (p: string) => localePath(locale, p)
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'))
 
 const services = [
-  { href: '/services/flights', label: t.nav.flights, icon: 'takeoff' as const },
-  { href: '/services/hotels', label: t.nav.hotels, icon: 'hotel' as const },
-  { href: '/services/esim', label: t.nav.esim, icon: 'sim' as const },
-  { href: '/services/payments', label: t.nav.payments, icon: 'payments' as const },
+  { href: '/services/flights', label: t.nav.flights, desc: t.nav.servicesDesc.flights, icon: 'takeoff' as const },
+  { href: '/services/hotels', label: t.nav.hotels, desc: t.nav.servicesDesc.hotels, icon: 'hotel' as const },
+  { href: '/services/esim', label: t.nav.esim, desc: t.nav.servicesDesc.esim, icon: 'sim' as const },
+  { href: '/services/payments', label: t.nav.payments, desc: t.nav.servicesDesc.payments, icon: 'payments' as const },
 ]
 const nav = [
   { href: '/blog/offers', label: t.nav.offers },
@@ -44,45 +44,54 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
     </a>
 
     <nav aria-label={t.nav.services} class="hidden items-center gap-1 lg:flex">
-      <details class="mega relative">
-        <summary class:list={['flex min-h-12 items-center gap-1 rounded-pill px-4 font-medium hover:bg-mint', isCurrent('/services') && 'bg-mint']}>
+      <!-- Not `relative`: the panel is placed against the sticky header, so it spans the full width under it. -->
+      <details class="mega group" data-header-menu>
+        <summary class:list={['flex min-h-12 cursor-pointer items-center gap-1 rounded-pill px-4 font-medium transition-colors duration-200 hover:bg-grey-100 group-open:bg-grey-100', isCurrent('/services') && 'bg-grey-100']}>
           {t.nav.services}
-          <Icon name="chevronDown" className="size-5" />
+          <Icon name="chevronDown" className="size-5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
-        <div class="absolute start-0 top-full z-50 mt-2 w-[36rem] rounded-card border border-line bg-paper p-3">
-          <ul class="grid grid-cols-2 gap-2">
-            {services.map((s) => (
-              <li>
-                <a href={L(s.href)} class="flex min-h-16 items-center gap-3 rounded-chip p-3 hover:bg-mint" aria-current={isCurrent(s.href) ? 'page' : undefined}>
-                  <span class="grid size-11 place-items-center rounded-full bg-volt"><Icon name={s.icon} className="size-6" /></span>
-                  <span class="font-medium">{s.label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a href={L('/services')} class="mt-2 flex min-h-12 items-center justify-between rounded-chip bg-mint px-4 font-medium">
-            <span>{t.nav.servicesBlurb}</span>
-            <Icon name="arrowForward" className="size-5" />
-          </a>
+        <div class="mega-panel absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-y border-grey-200 bg-paper">
+          <div class="container-x py-6">
+            <ul class="grid grid-cols-2 gap-2 xl:grid-cols-4">
+              {services.map((s) => (
+                <li>
+                  <a href={L(s.href)} aria-current={isCurrent(s.href) ? 'page' : undefined} class:list={['flex h-full min-h-12 items-start gap-4 rounded-card p-4 transition-colors duration-200 hover:bg-grey-50', isCurrent(s.href) && 'bg-grey-50']}>
+                    <span class="grid size-12 shrink-0 place-items-center rounded-chip bg-grey-100"><Icon name={s.icon} className="size-6" /></span>
+                    <span class="min-w-0 pt-0.5">
+                      <span class="block font-bold">{s.label}</span>
+                      <span class="mt-1 block text-small text-soft">{s.desc}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href={L('/services')} aria-current={path === '/services' ? 'page' : undefined} class="mt-4 flex min-h-14 items-center justify-between gap-4 rounded-card bg-grey-50 px-5 py-3 transition-colors duration-200 hover:bg-grey-100">
+              <span class="min-w-0">
+                <span class="block font-bold">{t.nav.allServices}</span>
+                <span class="block text-small text-soft">{t.nav.servicesBlurb}</span>
+              </span>
+              <Icon name="arrowForward" className="size-5" />
+            </a>
+          </div>
         </div>
       </details>
       {nav.map((n) => (
-        <a href={L(n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined} class:list={['grid min-h-12 place-items-center rounded-pill px-4 font-medium hover:bg-mint', isCurrent(n.href) && 'bg-mint']}>
+        <a href={L(n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined} class:list={['grid min-h-12 place-items-center rounded-pill px-4 font-medium transition-colors duration-200 hover:bg-grey-100', isCurrent(n.href) && 'bg-grey-100']}>
           {n.label}
         </a>
       ))}
     </nav>
 
     <div class="flex items-center gap-1">
-      <details class="lang relative hidden lg:block">
-        <summary class="flex min-h-12 items-center gap-1 rounded-pill px-3 font-medium hover:bg-mint" aria-label={t.a11y.language}>
+      <details class="lang group relative hidden lg:block" data-header-menu>
+        <summary class="flex min-h-12 cursor-pointer items-center gap-1 rounded-pill px-3 font-medium transition-colors duration-200 hover:bg-grey-100 group-open:bg-grey-100" aria-label={t.a11y.language}>
           <Icon name="globe" className="size-5" />
           <span>{LOCALE_META[locale].label}</span>
         </summary>
-        <ul class="absolute end-0 top-full z-50 mt-2 min-w-40 rounded-card border border-line bg-paper p-2">
+        <ul class="lang-panel absolute end-0 top-full mt-2 min-w-40 rounded-card border border-grey-200 bg-paper p-2">
           {LOCALES.map((l) => (
             <li>
-              <a href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} aria-current={l === locale ? 'true' : undefined} class:list={['flex min-h-12 items-center rounded-chip px-3 hover:bg-mint', l === locale && 'font-bold']}>
+              <a href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} aria-current={l === locale ? 'true' : undefined} class:list={['flex min-h-12 items-center rounded-chip px-3 transition-colors duration-200 hover:bg-grey-100', l === locale && 'font-bold']}>
                 {LOCALE_META[l].label}
               </a>
             </li>
@@ -98,6 +107,8 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
     </div>
   </div>
 </header>
+<!-- Dims the page while a header menu is open: under the sticky header (z-40), over page content. Click closes. -->
+<div id="header-scrim" class="header-scrim" aria-hidden="true" hidden></div>
 
 <dialog id="site-menu" class="site-menu surface-forest m-0 h-dvh max-h-none w-full max-w-none p-0 text-paper" aria-label={t.brand}>
   <div class="flex h-full flex-col">
@@ -157,7 +168,18 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
   @keyframes menu-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
   @keyframes menu-link { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
   .mega > summary::-webkit-details-marker, .lang > summary::-webkit-details-marker { display: none; }
+  .mega > summary, .lang > summary { list-style: none; }
   .is-hidden { transform: translateY(-100%); }
+
+  /* Desktop menus: flat forest scrim under the header, panel fades and rises 8px. */
+  .header-scrim { position: fixed; inset: 0; z-index: 30; background: color-mix(in srgb, var(--color-forest) 40%, transparent); }
+  .header-scrim:not([hidden]) { animation: scrim-in 0.2s var(--ease-out-rahal); }
+  .mega[open] .mega-panel, .lang[open] .lang-panel { animation: panel-in 0.2s var(--ease-out-rahal); }
+  @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .header-scrim:not([hidden]), .mega[open] .mega-panel, .lang[open] .lang-panel { animation: none; }
+  }
 </style>
 
 <script>
@@ -168,28 +190,80 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
     const t = e.target as HTMLElement
     if (t === menu || t.closest('[data-menu-close]') || t.closest('a')) menu.close()
   })
-  // Close open <details> menus when clicking elsewhere or pressing Esc.
-  document.addEventListener('click', (e) => {
-    document.querySelectorAll<HTMLDetailsElement>('details.mega[open], details.lang[open]').forEach((d) => {
-      if (!d.contains(e.target as Node)) d.open = false
+
+  /* Desktop menus (services mega menu + language). Native <details>, so they open without JS too. */
+  const header = document.getElementById('site-header')
+  const scrim = document.getElementById('header-scrim')
+  const menus = Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-header-menu]'))
+  const mega = document.querySelector<HTMLDetailsElement>('details.mega')
+  const anyOpen = () => menus.some((d) => d.open)
+  const closeAll = (except?: HTMLDetailsElement) => menus.forEach((d) => { if (d !== except) d.open = false })
+  const syncScrim = () => { if (scrim) scrim.hidden = !anyOpen() }
+
+  // Hover intent for the services menu (mouse only); click and keyboard keep the native toggle.
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+  let openTimer = 0
+  let closeTimer = 0
+  let openedByHover = false
+  const clearTimers = () => { window.clearTimeout(openTimer); window.clearTimeout(closeTimer) }
+  const searchOpen = () => !!document.querySelector('[data-pop]:not([hidden])')
+
+  menus.forEach((d) => {
+    d.addEventListener('toggle', () => {
+      if (d.open) closeAll(d) // one menu at a time
+      else if (d === mega) { openedByHover = false; clearTimers() }
+      syncScrim()
     })
+    // A link inside the menu closes it (and keeps it closed if the page comes back from the back/forward cache).
+    d.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) d.open = false })
+  })
+
+  if (mega) {
+    mega.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || !finePointer.matches) return
+      window.clearTimeout(closeTimer)
+      if (mega.open || searchOpen()) return
+      openTimer = window.setTimeout(() => { openedByHover = true; mega.open = true }, 120)
+    })
+    mega.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return
+      window.clearTimeout(openTimer)
+      if (mega.open && openedByHover) closeTimer = window.setTimeout(() => { mega.open = false }, 200)
+    })
+    // A click on a menu that hover opened pins it open instead of closing it straight away.
+    mega.querySelector('summary')?.addEventListener('click', (e) => {
+      window.clearTimeout(openTimer)
+      if (mega.open && openedByHover) {
+        e.preventDefault()
+        openedByHover = false
+        clearTimers()
+      }
+    })
+  }
+
+  // Close on outside click (the scrim included) and on Esc.
+  document.addEventListener('click', (e) => {
+    menus.forEach((d) => { if (d.open && !d.contains(e.target as Node)) d.open = false })
   })
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return
-    document.querySelectorAll<HTMLDetailsElement>('details.mega[open], details.lang[open]').forEach((d) => {
+    menus.forEach((d) => {
+      if (!d.open) return
       d.open = false
       d.querySelector('summary')?.focus()
     })
   })
-  // Hide on scroll down, show on scroll up.
-  const header = document.getElementById('site-header')
+  // Close on back/forward navigation (bfcache restore) and when the window drops below the lg breakpoint.
+  window.addEventListener('pageshow', () => { closeAll(); syncScrim() })
+  window.matchMedia('(min-width: 64rem)').addEventListener('change', (e) => { if (!e.matches) closeAll() })
+
+  // Hide on scroll down, show on scroll up (never while a menu is open).
   let last = window.scrollY
   window.addEventListener(
     'scroll',
     () => {
       const y = window.scrollY
-      const anyOpen = document.querySelector('details.mega[open], details.lang[open]')
-      header?.classList.toggle('is-hidden', y > last && y > 140 && !anyOpen)
+      header?.classList.toggle('is-hidden', y > last && y > 140 && !anyOpen())
       last = y
     },
     { passive: true },

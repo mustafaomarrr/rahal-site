@@ -1,0 +1,103 @@
+---
+/**
+ * /blog/[slug] — blog article (v4 design pass, Dec 17 2026). PageHero without media, then the shared article
+ * frame: wide placeholder cover, author and date, the post body (Markdown from src/data/posts.json rendered by
+ * src/lib/editorial.ts, images removed), FAQs when the post has them, a side CTA card, and a "more like this"
+ * row. A body missing in English or Kurdish falls back to the Arabic text (shown right-to-left with a notice).
+ */
+import Base from '../../../layouts/Base.astro'
+import PageHero from '../../../components/astro/PageHero.astro'
+import Card from '../../../components/astro/Card.astro'
+import RowHead from '../../../components/astro/RowHead.astro'
+import Faq from '../../../components/astro/Faq.astro'
+import Article from './_Article.astro'
+import SideCard from './_SideCard.astro'
+import { LOCALES, formatDate, hasLocale, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { plain, postCategory, postsByDate, renderMarkdown, type Post } from '../../../lib/editorial'
+import { editorial } from '../../../i18n/pages/editorial'
+import { ui } from '../../../i18n/ui'
+
+export function getStaticPaths() {
+  const posts = postsByDate()
+  return LOCALES.flatMap((l) => posts.map((p) => ({ params: { lang: l === 'ar' ? undefined : l, slug: p.slug }, props: { locale: l, post: p } })))
+}
+
+const { locale, post } = Astro.props as { locale: Locale; post: Post }
+const t = pick(editorial, locale, 'editorial')
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+
+const cat = postCategory(post)
+const title = tr(post.title, locale)
+const lead = plain(tr(post.excerpt, locale))
+const fallback = locale !== 'ar' && !hasLocale(post.body, locale)
+const titles = [post.title.ar, post.title.en, post.title.ku].filter((s): s is string => Boolean(s))
+const { html, headings } = renderMarkdown(tr(post.body, locale), locale, { dropLead: titles })
+const author = tr(post.author, locale)
+const meta = [author && `${t.article.by} ${author}`, `${t.article.updated} ${formatDate(post.updated || post.created, locale)}`].filter(Boolean).join(' · ')
+const faqs = post.faqs.map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) })).filter((f) => f.q && f.a)
+
+const others = postsByDate().filter((p) => p.slug !== post.slug)
+const more = [...others.filter((p) => postCategory(p) === cat), ...others.filter((p) => postCategory(p) !== cat)].slice(0, 8)
+
+const crumbs = [{ label: u.nav.blog, href: '/blog' }, ...(cat === 'offers' ? [{ label: u.nav.offers, href: '/blog/offers' }] : []), { label: title }]
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    datePublished: post.created,
+    dateModified: post.updated || post.created,
+    ...(author ? { author: { '@type': 'Person', name: author } } : {}),
+    inLanguage: fallback ? 'ar' : locale === 'ku' ? 'ckb' : locale,
+  },
+]
+---
+
+<Base locale={locale} path={`/blog/${post.slug}`} pageId={`blog_${post.slug}`} title={title} description={lead} jsonLd={jsonLd}>
+  <PageHero locale={locale} crumbs={crumbs} eyebrow={t.blog.categories[cat]} title={title} lead={lead} media={false} />
+
+  <Article locale={locale} headings={headings} meta={meta} coverLabel={t.article.cover}>
+    {fallback && <p class="mt-6 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
+    <div class="prose-rahal mt-8 break-words [overflow-wrap:anywhere]" dir={fallback ? 'rtl' : undefined} lang={fallback ? 'ar' : undefined} set:html={html} />
+    {
+      faqs.length > 0 && (
+        <section class="mt-12" aria-labelledby="faq-title">
+          <h2 id="faq-title" class="scroll-mt-24 text-h2 font-bold lg:text-h1">{t.article.faq}</h2>
+          <Faq items={faqs} class="mt-5" />
+        </section>
+      )
+    }
+    <SideCard
+      slot="aside"
+      title={t.article.side.title}
+      line={t.article.side.line}
+      links={[
+        { href: L('/services/flights'), label: t.article.side.flights },
+        { href: L('/services/hotels'), label: t.article.side.hotels },
+        { href: L('/services/esim'), label: t.article.side.esim },
+      ]}
+    />
+  </Article>
+
+  <section class="border-t border-grey-200 py-12 lg:py-16" aria-labelledby="more-title" data-row>
+    <RowHead id="more-title" title={t.blog.more} prev={t.article.prev} next={t.article.next} />
+    <ul class="row-track mt-5" data-track>
+      {
+        more.map((p) => (
+          <li class="row-item">
+            <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={t.blog.categories[postCategory(p)]} line={formatDate(p.created, locale)} imageLabel={t.article.image} />
+          </li>
+        ))
+      }
+    </ul>
+    <div class="container-x mt-6">
+      <a href={L('/blog')} class="btn btn-grey">{t.article.readAll}</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../../scripts/rows'
+  import '../../../scripts/reveal'
+</script>

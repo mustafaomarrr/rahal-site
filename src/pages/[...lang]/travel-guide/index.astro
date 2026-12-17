@@ -1,0 +1,85 @@
+---
+/**
+ * /travel-guide — Rahal Travel Guide (v4 design pass, Dec 17 2026). PageHero, visa-type chips (tiny script;
+ * without JS every country shows), grid of the one Card style per country (src/data/guides.json, by `sort`),
+ * then a grey block that leads to the entry-requirements pages. Images are placeholder frames.
+ */
+import Base from '../../../layouts/Base.astro'
+import PageHero from '../../../components/astro/PageHero.astro'
+import Card from '../../../components/astro/Card.astro'
+import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { guidesSorted, visaKind, type VisaKind } from '../../../lib/editorial'
+import { editorial } from '../../../i18n/pages/editorial'
+import { ui } from '../../../i18n/ui'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(editorial, locale, 'editorial')
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+
+const guides = guidesSorted()
+const order: VisaKind[] = ['free', 'voa', 'evisa', 'custom']
+const counts = new Map<VisaKind, number>()
+for (const g of guides) counts.set(visaKind(g), (counts.get(visaKind(g)) ?? 0) + 1)
+const chips = [{ value: 'all', label: t.guide.all, n: guides.length }, ...order.filter((k) => counts.has(k)).map((k) => ({ value: k, label: t.guide.visa[k], n: counts.get(k) ?? 0 }))]
+---
+
+<Base locale={locale} path="/travel-guide" pageId="travel-guide" title={t.guide.metaTitle} description={t.guide.description}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.guide }]} title={u.nav.guide} lead={t.guide.lead} mediaLabel={t.article.image}>
+    <a href={L('/visa')} class="btn btn-forest">{u.nav.visa}</a>
+    <a href={L('/services/flights')} class="btn btn-grey">{t.article.side.flights}</a>
+  </PageHero>
+
+  <section class="container-x py-8 lg:py-12" data-filter aria-label={u.nav.guide}>
+    <div role="group" aria-label={t.guide.filterLabel} class="chips -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+      {
+        chips.map((c, i) => (
+          <button type="button" class="chip min-h-12 shrink-0" data-value={c.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {c.label}
+            <span class="text-micro tabular-nums opacity-70">{c.n}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:mt-8 lg:grid-cols-4" data-reveal="stagger">
+      {
+        guides.map((g) => {
+          const kind = visaKind(g)
+          return (
+            <li data-cat={kind} class="min-w-0">
+              <Card href={L(`/travel-guide/${g.slug}`)} title={tr(g.country, locale)} tag={kind === 'custom' ? undefined : t.guide.visa[kind]} imageLabel={t.article.image} />
+            </li>
+          )
+        })
+      }
+    </ul>
+    <p class="mt-8 rounded-card bg-grey-50 p-6 text-center text-soft" data-filter-empty hidden>{t.guide.empty}</p>
+  </section>
+
+  <section class="container-x pb-12 lg:pb-16" aria-labelledby="visa-title">
+    <div class="flex flex-col items-start gap-5 rounded-block bg-grey-50 p-6 sm:flex-row sm:items-center sm:justify-between lg:p-10">
+      <div>
+        <h2 id="visa-title" class="text-h2 font-bold lg:text-h1">{t.guide.visaTitle}</h2>
+        <p class="mt-1 text-soft">{t.guide.visaLine}</p>
+      </div>
+      <a href={L('/visa')} class="btn btn-forest shrink-0">{t.guide.visaCta}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .chips { scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  :global(html:not(.js)) .chips { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.is-shown) { animation: shown 0.32s var(--ease-out-rahal) both; }
+    @keyframes shown { from { opacity: 0; transform: translateY(8px); } }
+  }
+</style>
+
+<script>
+  import '../blog/_filter'
+  import '../../../scripts/reveal'
+</script>

@@ -1,0 +1,111 @@
+---
+/**
+ * Renders the structured bodies of travel guides and entry-requirement pages (src/data/guides.json,
+ * src/data/visa.json): intro paragraphs, then one <section> per body section with an h2 (id `${prefix}-n`),
+ * paragraphs, h3, lists, key/value facts (grouped into one grey list), tips (grey note) and Q&A runs
+ * (the Faq accordion). Text is plain (escaped). A section with any href item is the old site's scraped
+ * "More articles" list and is skipped (see isRelatedList). The leading underscore keeps this file out of routing.
+ */
+import Faq from '../../../components/astro/Faq.astro'
+import { isRelatedList, type BodyItem, type BodySection } from '../../../lib/editorial'
+
+interface Props {
+  intro?: BodyItem[]
+  sections: BodySection[]
+  prefix?: string
+  /** Set on the text wrappers when the body fell back to Arabic on an English page. */
+  dir?: 'rtl'
+  lang?: string
+}
+const { intro = [], sections, prefix = 'g', dir, lang } = Astro.props
+
+type One = { kind: 'one'; item: BodyItem }
+type Group = { kind: 'kv' | 'qa'; items: BodyItem[] }
+type Run = Group | One
+function runs(items: BodyItem[]): Run[] {
+  const out: Run[] = []
+  for (const it of items) {
+    if (it.t === 'p' && it.href) continue
+    if (it.t === 'kv' || it.t === 'qa') {
+      const last = out[out.length - 1]
+      if (last && last.kind === it.t) last.items.push(it)
+      else out.push({ kind: it.t, items: [it] })
+    } else out.push({ kind: 'one', item: it })
+  }
+  return out
+}
+const txt = (s: string | null | undefined) => (s ?? '').replace(/\*\*/g, '').trim()
+type Segment = { kind: 'prose'; runs: Run[] } | { kind: 'qa'; items: BodyItem[] }
+const isOne = (r: Run): r is One => r.kind === 'one'
+function segments(items: BodyItem[]): Segment[] {
+  const out: Segment[] = []
+  for (const r of runs(items)) {
+    if (r.kind === 'qa') out.push({ kind: 'qa', items: r.items })
+    else {
+      const last = out[out.length - 1]
+      if (last && last.kind === 'prose') last.runs.push(r)
+      else out.push({ kind: 'prose', runs: [r] })
+    }
+  }
+  return out
+}
+const introRuns = runs(intro).filter(isOne).filter((r) => r.item.t === 'p')
+const body = sections
+  .map((s, i) => ({ id: `${prefix}-${i + 1}`, title: txt(s.title), faqLd: s.kind === 'faq', segs: isRelatedList(s) ? [] : segments(s.items) }))
+  .filter((s) => s.segs.length > 0)
+---
+
+{
+  introRuns.length > 0 && (
+    <div class="prose-rahal mt-8 break-words [overflow-wrap:anywhere]" dir={dir} lang={lang}>
+      {introRuns.map((r) => <p>{txt(r.item.text)}</p>)}
+    </div>
+  )
+}
+
+{
+  body.map((s) => (
+    <section class="mt-12" aria-labelledby={s.title ? s.id : undefined}>
+      {s.title && (
+        <h2 id={s.id} class="scroll-mt-24 text-h2 font-bold lg:text-h1" dir={dir} lang={lang}>
+          {s.title}
+        </h2>
+      )}
+      {s.segs.map((seg) =>
+        seg.kind === 'qa' ? (
+          <Faq items={seg.items.map((q) => ({ q: txt(q.q), a: txt(q.a) })).filter((q) => q.q && q.a)} jsonLd={s.faqLd} class="mt-5" />
+        ) : (
+          <div class="prose-rahal mt-5 break-words [overflow-wrap:anywhere]" dir={dir} lang={lang}>
+            {seg.runs.map((r) =>
+              !isOne(r) ? (
+                <dl class="divide-y divide-grey-200 rounded-block bg-grey-50 px-5 text-body">
+                  {r.items.map((kv) => (
+                    <div class="py-4">
+                      <dt class="font-bold">{txt(kv.label)}</dt>
+                      <dd class="mt-1">{txt(kv.text)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : r.item.t === 'h3' ? (
+                <h3>{txt(r.item.text)}</h3>
+              ) : r.item.t === 'list' ? (
+                <ul>
+                  {(r.item.items ?? []).filter((li): li is string => Boolean(li)).map((li) => (
+                    <li>{txt(li)}</li>
+                  ))}
+                </ul>
+              ) : r.item.t === 'tip' ? (
+                <div class="rounded-block border-s-4 border-forest bg-grey-50 p-5 text-body">
+                  {r.item.title && <p class="font-bold">{txt(r.item.title)}</p>}
+                  <p class="mt-1">{txt(r.item.text)}</p>
+                </div>
+              ) : (
+                <p>{txt(r.item.text)}</p>
+              ),
+            )}
+          </div>
+        ),
+      )}
+    </section>
+  ))
+}

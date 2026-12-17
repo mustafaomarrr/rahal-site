@@ -1,0 +1,79 @@
+---
+/**
+ * Shared article frame for blog posts, offers, travel guides and entry requirements (v4, Dec 17).
+ * Readable column (44rem) with a wide placeholder cover; on laptops a sticky side column with
+ * "in this article" links and the page's CTA card (slot "aside"). On phones the links fold into
+ * a <details> above the text. The leading underscore keeps this file out of routing.
+ */
+import Placeholder from '../../../components/astro/Placeholder.astro'
+import { Icon } from '../../../components/ui/Icon'
+import { pick, type Locale } from '../../../lib/i18n'
+import type { Heading } from '../../../lib/editorial'
+import { editorial } from '../../../i18n/pages/editorial'
+
+interface Props {
+  locale: Locale
+  headings?: Heading[]
+  /** Small soft line under the cover (author, date). */
+  meta?: string
+  coverLabel?: string
+}
+const { locale, headings = [], meta, coverLabel } = Astro.props
+const a = pick(editorial, locale, 'editorial').article
+const toc = headings.length >= 2
+---
+
+<div class="container-x grid gap-10 py-8 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:gap-16 lg:py-12">
+  <article class="min-w-0">
+    <Placeholder class="aspect-[16/9] w-full rounded-block" label={coverLabel ?? a.cover} />
+    {meta && <p class="mt-4 text-small text-soft">{meta}</p>}
+    {
+      toc && (
+        <details class="toc mt-6 rounded-card bg-grey-50 lg:hidden">
+          <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 font-bold">
+            {a.onPage}
+            <Icon name="chevronDown" className="chev size-5 transition-transform duration-200 motion-reduce:transition-none" />
+          </summary>
+          <ol class="px-2 pb-2">
+            {headings.map((h) => (
+              <li>
+                <a href={`#${h.id}`} class="flex min-h-12 items-center rounded-chip px-2 text-small hover:bg-grey-100">
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+    <slot />
+  </article>
+
+  <aside class="min-w-0">
+    <div class="flex flex-col gap-6 lg:sticky lg:top-24">
+      {
+        toc && (
+          <nav aria-label={a.onPage} class="hidden lg:block">
+            <p class="text-small font-bold">{a.onPage}</p>
+            <ol class="mt-2 border-s-2 border-grey-200">
+              {headings.map((h) => (
+                <li>
+                  <a href={`#${h.id}`} class="-ms-0.5 flex min-h-12 items-center border-s-2 border-transparent py-1.5 ps-4 text-small text-soft transition-colors hover:border-forest hover:text-forest">
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <slot name="aside" />
+    </div>
+  </aside>
+</div>
+
+<style>
+  .toc summary::-webkit-details-marker { display: none; }
+  .toc summary { list-style: none; }
+  .toc[open] .chev { transform: rotate(180deg); }
+</style>

@@ -1,0 +1,135 @@
+---
+/**
+ * /app (v4 look, Dec 17, design phase): PageHero with the open-in-app CTA (handoff sheet) and the two store
+ * buttons → three app features with tall phone-screen placeholders → three steps to start (handoff steps)
+ * → app FAQ (live faq.json) → closing CTA. Copy: src/i18n/pages/company.ts (live /app and /openapp/rahal).
+ */
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/astro/PageHero.astro'
+import Placeholder from '../../components/astro/Placeholder.astro'
+import Faq from '../../components/astro/Faq.astro'
+import { Icon, type IconName } from '../../components/ui/Icon'
+import { localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
+import { storeLink, superQiLink } from '../../lib/handoff'
+import { company } from '../../i18n/pages/company'
+import { ui } from '../../i18n/ui'
+import faq from '../../data/faq.json'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const c = pick(company, locale, 'company')
+const t = c.app
+const u = pick(ui, locale, 'ui')
+const page = 'app'
+
+const hero = { page, placement: 'app_hero', locale }
+const featureIcons: IconName[] = ['payments', 'ticket', 'chat']
+
+// Live FAQ items that are about using the app (what Rahal is, booking, paying, eSIM, support).
+const appFaqIds = [
+  'bbbbbbbb-0001-0001-0001-000000000001',
+  'bbbbbbbb-0001-0001-0001-000000000004',
+  'bbbbbbbb-0001-0001-0001-000000000007',
+  'what-is-rahal-esim-1',
+  'bbbbbbbb-0001-0001-0001-000000000010',
+]
+const faqItems = appFaqIds
+  .map((id) => faq.find((f) => f.id === id))
+  .filter((f): f is (typeof faq)[number] => Boolean(f))
+  .map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) }))
+---
+
+<Base locale={locale} path="/app" pageId={page} title={t.meta.title} description={t.meta.description}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.app }]} eyebrow={u.nav.app} title={t.title} lead={t.lead} mediaLabel={c.ph.screen}>
+    <a href={superQiLink(hero)} data-handoff data-handoff-page={page} data-handoff-placement="app_hero" class="btn btn-forest">{u.handoff.cta}</a>
+    <a href={storeLink('appstore', hero)} class="btn btn-outline" rel="noopener" target="_blank">
+      <span class="text-start leading-tight"><span class="block text-micro">{u.handoff.downloadOn}</span><bdi dir="ltr" class="block font-bold">App Store</bdi></span>
+    </a>
+    <a href={storeLink('playstore', hero)} class="btn btn-outline" rel="noopener" target="_blank">
+      <span class="text-start leading-tight"><span class="block text-micro">{u.handoff.getItOn}</span><bdi dir="ltr" class="block font-bold">Google Play</bdi></span>
+    </a>
+  </PageHero>
+
+  <!-- Features with phone screens -->
+  <section class="py-12 lg:py-16" aria-labelledby="features-title">
+    <div class="container-x">
+      <h2 id="features-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.features.title}</h2>
+      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3 lg:gap-6" data-reveal="stagger">
+        {
+          t.features.items.map((f, i) => (
+            <li class="flex flex-col overflow-hidden rounded-block bg-grey-50">
+              <div class="p-6">
+                <span class="grid size-12 place-items-center rounded-full bg-paper" aria-hidden="true">
+                  <Icon name={featureIcons[i] ?? 'check'} className="size-6" />
+                </span>
+                <h3 class="mt-4 text-h3 font-bold">{f.title}</h3>
+                <p class="mt-1 text-soft">
+                  <bdi>{f.body}</bdi>
+                </p>
+              </div>
+              <div class="mt-auto h-72 overflow-hidden px-10 pt-2 lg:h-80">
+                <Placeholder class="mx-auto aspect-[9/19] w-full max-w-[13rem] rounded-block" tone="grey" label={c.ph.screen} />
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Three steps -->
+  <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="steps-title">
+    <div class="container-x">
+      <h2 id="steps-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.steps.title}</h2>
+      <ol class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-3 lg:gap-4" data-reveal="stagger">
+        {
+          u.handoff.steps.map((s, i) => (
+            <li class="rounded-block border border-grey-200 bg-paper p-6">
+              <span class="grid size-9 place-items-center rounded-full bg-volt text-small font-bold tabular-nums">{i + 1}</span>
+              <h3 class="mt-4 text-h3 font-bold">
+                <bdi>{s}</bdi>
+              </h3>
+              <p class="mt-1 text-soft">{t.steps.lines[i]}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="mt-6 flex max-w-[62ch] items-start gap-2 text-small text-soft" data-reveal>
+        <Icon name="qr" className="mt-0.5 size-5 shrink-0" />
+        <span>{t.steps.note}</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- App FAQ -->
+  {
+    faqItems.length > 0 && (
+      <section class="py-12 lg:py-16" aria-labelledby="app-faq-title">
+        <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14">
+          <h2 id="app-faq-title" class="text-h2 font-bold lg:text-h1" data-reveal>
+            {t.faqTitle}
+          </h2>
+          <div data-reveal>
+            <Faq items={faqItems} />
+            <a href={localePath(locale, '/help')} class="btn btn-grey mt-6">
+              {u.nav.help}
+              <Icon name="arrowForward" className="size-5" />
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Closing CTA (thumb zone on phones) -->
+  <section class="pb-12 lg:pb-16" aria-labelledby="app-cta-title">
+    <div class="container-x">
+      <div class="flex flex-col gap-5 rounded-block bg-grey-50 p-6 sm:flex-row sm:items-center sm:justify-between lg:p-10" data-reveal>
+        <h2 id="app-cta-title" class="text-h2 font-bold">{t.ctaTitle}</h2>
+        <a href={superQiLink({ page, placement: 'app_cta', locale })} data-handoff data-handoff-page={page} data-handoff-placement="app_cta" class="btn btn-forest w-full sm:w-auto">
+          {u.handoff.cta}
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

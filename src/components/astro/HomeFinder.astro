@@ -19,8 +19,15 @@ import { homeFinder } from '../../i18n/pages/home-finder'
 
 interface Props {
   locale: Locale
+  /** Which service tab opens first (service pages open on their own one). */
+  service?: 'flights' | 'hotels' | 'esim'
+  /** Headline and line on the photo band; default is the homepage copy. */
+  title?: string
+  sub?: string
+  /** Shorter band for inner pages (service pages), with an optional breadcrumb slot above the headline. */
+  compact?: boolean
 }
-const { locale } = Astro.props
+const { locale, service: start = 'flights', title, sub, compact = false } = Astro.props
 const t = pick(homeLayout, locale, 'home-layout')
 const f = pick(homeFinder, locale, 'home-finder')
 const L = (p: string) => localePath(locale, p)
@@ -35,24 +42,25 @@ const services = [
 type Opt = { code: string; city: string; line: string }
 ---
 
-<section class="finder" aria-labelledby="home-title" data-finder data-service="flights" data-intl={intl}>
+<section class:list={['finder', compact && 'is-compact']} aria-labelledby="home-title" data-finder data-service={start} data-intl={intl}>
   <div class="hero surface-forest">
     <Photo src="live/misc/mountain-hero.webp" alt="" widths={[640, 1024, 1600]} sizes="100vw" priority class="hero-photo" imgClass="absolute inset-0 size-full object-cover" />
     <div class="hero-veil" aria-hidden="true"></div>
-    <div class="container-x relative pt-10 pb-0 lg:pt-24">
+    <div class:list={['container-x relative pb-0', compact ? 'pt-4 lg:pt-8' : 'pt-10 lg:pt-24']}>
+      {Astro.slots.has('crumbs') && <div class="crumbs mb-2"><slot name="crumbs" /></div>}
       <div class="hero-in max-w-[44rem]">
-        <h1 id="home-title" class="text-[2rem] leading-[1.25] font-bold text-paper sm:text-h1 lg:text-[3.75rem] lg:leading-[1.15]">
-          {t.heading.lead} {t.heading.accent}
+        <h1 id="home-title" class:list={['font-bold text-paper', compact ? 'text-[1.75rem] leading-[1.3] sm:text-h1 lg:text-[3rem] lg:leading-[1.2]' : 'text-[2rem] leading-[1.25] sm:text-h1 lg:text-[3.75rem] lg:leading-[1.15]']}>
+          {title ?? `${t.heading.lead} ${t.heading.accent}`}
         </h1>
-        <p class="mt-3 text-body text-paper sm:text-lead">{f.sub}</p>
+        <p class="mt-3 text-body text-paper sm:text-lead">{sub ?? f.sub}</p>
       </div>
 
       <div class="mt-7 flow-root lg:mt-9" data-tabs>
         <div role="tablist" aria-label={t.search.label} class="svc hero-in relative inline-flex rounded-pill bg-shade p-1" style="--d: 1">
           <span data-tab-pill aria-hidden="true"></span>
           {
-            services.map((s, i) => (
-              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-12 items-center gap-2 rounded-pill px-4 text-small font-bold sm:px-5">
+            services.map((s) => (
+              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-12 items-center gap-2 rounded-pill px-4 text-small font-bold sm:px-5">
                 <Icon name={s.icon} className="size-5" />
                 {s.label}
               </button>
@@ -61,7 +69,7 @@ type Opt = { code: string; city: string; line: string }
         </div>
 
         <!-- Flights -->
-        <form role="tabpanel" id="svc-flights" aria-labelledby="svc-tab-flights" action={L('/search/flights')} method="get" class="panel is-active mt-4" data-form>
+        <form role="tabpanel" id="svc-flights" aria-labelledby="svc-tab-flights" action={L('/search/flights')} method="get" class:list={['panel mt-4', start === 'flights' && 'is-active']} data-form>
           <div class="trip mb-3 flex gap-5 text-small" role="radiogroup" aria-label={f.trip.round}>
             <label class="trip-opt"><input type="radio" name="trip" value="round" checked class="sr-only" data-trip /><span>{f.trip.round}</span></label>
             <label class="trip-opt"><input type="radio" name="trip" value="oneway" class="sr-only" data-trip /><span>{f.trip.oneway}</span></label>
@@ -147,7 +155,7 @@ type Opt = { code: string; city: string; line: string }
         </form>
 
         <!-- Hotels -->
-        <form role="tabpanel" id="svc-hotels" aria-labelledby="svc-tab-hotels" action={L('/search/hotels')} method="get" class="panel mt-4" data-form>
+        <form role="tabpanel" id="svc-hotels" aria-labelledby="svc-tab-hotels" action={L('/search/hotels')} method="get" class:list={['panel mt-4', start === 'hotels' && 'is-active']} data-form>
           <div class="frame">
             <div class="cell cell-wide">
               <button type="button" class="field is-empty" data-field="place" data-next="dates" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-dest" id="fld-dest">
@@ -204,7 +212,7 @@ type Opt = { code: string; city: string; line: string }
         </form>
 
         <!-- eSIM -->
-        <form role="tabpanel" id="svc-esim" aria-labelledby="svc-tab-esim" action={L('/search/esim')} method="get" class="panel mt-4" data-form>
+        <form role="tabpanel" id="svc-esim" aria-labelledby="svc-tab-esim" action={L('/search/esim')} method="get" class:list={['panel mt-4', start === 'esim' && 'is-active']} data-form>
           <div class="frame">
             <div class="cell cell-wide">
               <button type="button" class="field is-empty" data-field="place" data-next="days" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-country" id="fld-country">
@@ -266,6 +274,8 @@ type Opt = { code: string; city: string; line: string }
   .hero :global(.hero-photo img) { object-position: center 60%; }
   .hero-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-forest) 52%, transparent); }
   .hero h1, .hero p { text-wrap: balance; }
+  .crumbs :global(a), .crumbs :global(span), .crumbs :global(svg) { color: color-mix(in srgb, var(--color-paper) 85%, transparent); }
+  .crumbs :global([aria-current]) { color: var(--color-paper); }
   .svc [data-tab-pill] { background: var(--color-paper); }
   .svc-tab { color: color-mix(in srgb, var(--color-mint) 85%, transparent); transition: color 0.2s; }
   .svc-tab:hover { color: var(--color-paper); }

@@ -1,0 +1,153 @@
+---
+/**
+ * /help (v4 look, Dec 17, design phase): PageHero → FAQ grouped by topic (topic chips jump to each group;
+ * on laptops the topic list stays beside the questions) → "Contact us" tiles (#contact-us, linked from the menu).
+ * FAQ: src/data/faq.json (live), one FAQPage JSON-LD for the whole page. Contact facts: src/lib/site.ts.
+ */
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/astro/PageHero.astro'
+import Faq from '../../components/astro/Faq.astro'
+import { Icon } from '../../components/ui/Icon'
+import { localeParams, pick, tr, type Locale } from '../../lib/i18n'
+import { CONTACT, whatsappLink } from '../../lib/site'
+import { company } from '../../i18n/pages/company'
+import { ui } from '../../i18n/ui'
+import faq from '../../data/faq.json'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const c = pick(company, locale, 'company')
+const t = c.help
+const u = pick(ui, locale, 'ui')
+
+const order = ['booking', 'payments', 'esim', 'account', 'travel'] as const
+const groups = order
+  .map((id) => ({ id, label: t.categories[id], items: faq.filter((f) => f.category === id).map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) })) }))
+  .filter((g) => g.items.length > 0)
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: groups.flatMap((g) => g.items).map((it) => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
+  },
+]
+
+const tiles = [
+  { icon: 'chat' as const, title: t.contact.whatsapp, line: t.contact.whatsappLine, href: whatsappLink(), external: true },
+  { icon: 'phone' as const, title: t.contact.phone, line: CONTACT.phone.label, href: CONTACT.phone.href, ltr: true },
+  { icon: 'mail' as const, title: t.contact.email, line: CONTACT.email.label, href: CONTACT.email.href, ltr: true },
+  { icon: 'place' as const, title: t.contact.office, line: `${u.footer.city}${locale === 'en' ? ', ' : '، '}${t.contact.officeLine}` },
+]
+---
+
+<Base locale={locale} path="/help" pageId="help" title={t.meta.title} description={t.meta.description} jsonLd={jsonLd}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.help }]} title={u.nav.help} lead={t.lead} mediaLabel={c.ph.image}>
+    <a href="#contact-us" class="btn btn-forest">{u.nav.contact}</a>
+  </PageHero>
+
+  <!-- FAQ by topic -->
+  <section class="py-12 lg:py-16" aria-labelledby="faq-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
+      <nav aria-labelledby="faq-title" class="lg:sticky lg:top-24 lg:self-start">
+        <h2 id="faq-title" class="text-h3 font-bold">{t.topics}</h2>
+        <ul class="mt-4 flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+          {
+            groups.map((g, i) => (
+              <li>
+                <a href={`#faq-${g.id}`} class:list={['chip topic min-h-12 lg:w-full lg:justify-between', i === 0 && 'is-active']} aria-current={i === 0 ? 'true' : undefined} data-topic={g.id}>
+                  <bdi>{g.label}</bdi>
+                  <span class="text-micro text-soft tabular-nums">{g.items.length}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="grid gap-10 lg:gap-12">
+        {
+          groups.map((g) => (
+            <section id={`faq-${g.id}`} class="scroll-mt-24" aria-labelledby={`faq-${g.id}-title`} data-faq-group={g.id} data-reveal>
+              <h3 id={`faq-${g.id}-title`} class="text-h2 font-bold">
+                <bdi>{g.label}</bdi>
+              </h3>
+              <Faq items={g.items} jsonLd={false} class="mt-4" />
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact us (#contact-us is linked from the header menu and the footer) -->
+  <section id="contact-us" class="scroll-mt-24 bg-grey-50 py-12 lg:py-16" aria-labelledby="contact-title">
+    <div class="container-x">
+      <div data-reveal>
+        <h2 id="contact-title" class="text-h2 font-bold lg:text-h1">{t.contact.title}</h2>
+        <p class="mt-2 text-soft">{t.contact.lead}</p>
+      </div>
+      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4" data-reveal="stagger">
+        {
+          tiles.map((tile) => {
+            const body = (
+              <>
+                <span class="grid size-12 shrink-0 place-items-center rounded-full bg-grey-100 transition-colors">
+                  <Icon name={tile.icon} className="size-6" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block font-bold">{tile.title}</span>
+                  <span class="mt-0.5 block text-small text-soft [overflow-wrap:anywhere]">{tile.ltr ? <bdi dir="ltr">{tile.line}</bdi> : <bdi>{tile.line}</bdi>}</span>
+                </span>
+              </>
+            )
+            return (
+              <li class="min-w-0">
+                {tile.href ? (
+                  <a href={tile.href} class="contact-tile flex min-h-24 items-center gap-4 rounded-block border border-grey-200 bg-paper p-5" {...(tile.external ? { rel: 'noopener', target: '_blank' } : {})}>
+                    {body}
+                    <Icon name="chevron" className="size-5 text-soft" />
+                  </a>
+                ) : (
+                  <div class="flex min-h-24 items-center gap-4 rounded-block border border-grey-200 bg-paper p-5">{body}</div>
+                )}
+              </li>
+            )
+          })
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact-tile { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .contact-tile:active { transform: scale(0.98); }
+  @media (hover: hover) {
+    .contact-tile:hover { border-color: var(--color-forest); }
+    .contact-tile:hover > span:first-child { background: var(--color-volt); }
+  }
+</style>
+
+<script>
+  // Marks the topic chip of the group on screen (the chips are plain anchor links and work without this).
+  const chips = [...document.querySelectorAll<HTMLAnchorElement>('a.topic')]
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-faq-group]')]
+  const setActive = (id: string) => {
+    for (const c of chips) {
+      const on = c.dataset.topic === id
+      c.classList.toggle('is-active', on)
+      if (on) c.setAttribute('aria-current', 'true')
+      else c.removeAttribute('aria-current')
+    }
+  }
+  if ('IntersectionObserver' in window && groups.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive((e.target as HTMLElement).dataset.faqGroup || '')
+      },
+      { rootMargin: '-30% 0px -60% 0px' },
+    )
+    groups.forEach((g) => io.observe(g))
+  }
+</script>

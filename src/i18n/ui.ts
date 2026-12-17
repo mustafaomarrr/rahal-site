@@ -20,6 +20,9 @@ const ar = {
     help: 'المساعدة', app: 'التطبيق', contact: 'تواصل معنا', careers: 'الوظائف', maktab: 'مكتب رحّال', privacy: 'سياسة الخصوصية',
     flights: 'حجز تذاكر الطيران', hotels: 'حجز فنادق', esim: 'رحّال eSIM', payments: 'الدفع والأقساط', visa: 'متطلبات الدخول',
     servicesBlurb: 'رحلتك لا تبدأ في المطار. تبدأ حين تقرر أن تذهب.',
+    // NEW MICROCOPY – review (services mega menu)
+    allServices: 'كل الخدمات',
+    servicesDesc: { flights: 'ابحث واحجز تذاكر الطيران', hotels: 'ابحث واحجز فندقك في وجهتك', esim: 'باقات بيانات eSIM للسفر', payments: 'ادفع بالبطاقة أو المحفظة، أو قسّط بدون فوائد (0%)' },
   },
   // LIVE footer
   footer: {
@@ -89,6 +92,8 @@ const en: Localized<UiCopy>['en'] = {
     help: 'Help', app: 'App', contact: 'Contact Us', careers: 'Careers', maktab: 'Maktab Rahal', privacy: 'Privacy Policy',
     flights: 'Flights', hotels: 'Hotels', esim: 'Rahal eSIM', payments: 'Payments & installments', visa: 'Entry requirements',
     servicesBlurb: "Your trip doesn't start at the airport. It starts when you decide to go.",
+    allServices: 'All services',
+    servicesDesc: { flights: 'Search and book flights', hotels: 'Search and book your hotel', esim: 'eSIM data plans for travel', payments: 'Pay by card or wallet, or in 0% installments' },
   },
   footer: {
     tagline: 'Rahal is your gateway to exceptional travel experiences from Iraq to the world.',
@@ -139,6 +144,8 @@ const ku: Localized<UiCopy>['ku'] = {
     home: 'سەرەتا', about: 'دەربارەمان', services: 'خزمەتگوزارییەکان', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', blog: 'بلۆگی رەحال',
     help: 'یارمەتی', app: 'ئەپ', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی رەحال', privacy: 'سیاسەتی تایبەتمەندی',
     flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'رەحال eSIM', payments: 'پارەدان و قیست', visa: 'مەرجەکانی چوونەژوورەوە',
+    allServices: 'هەموو خزمەتگوزارییەکان',
+    servicesDesc: { flights: 'بلیتی فڕۆکە بگەڕێ و حجز بکە', hotels: 'هوتێلەکەت لە شوێنی گەشتەکەت بگەڕێ و حجز بکە', esim: 'پاکێجی داتای eSIM بۆ گەشت', payments: 'بە کارت یان جزدان پارە بدە، یان بێ سوود قیستی بکە (0%)' },
   },
   footer: {
     tagline: 'رەحال دەروازەکەتە بۆ ئەزموونی گەشتی نایاب لە عێراقەوە بۆ جیهان',

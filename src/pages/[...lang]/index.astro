@@ -18,6 +18,7 @@ import { getImage } from 'astro:assets'
 import { Image } from 'astro:assets'
 import Base from '../../layouts/Base.astro'
 import Placeholder from '../../components/astro/Placeholder.astro'
+import Card from '../../components/astro/Card.astro'
 import Photo from '../../components/astro/Photo.astro'
 import RowHead from '../../components/astro/RowHead.astro'
 import HomeFinder from '../../components/astro/HomeFinder.astro'
@@ -93,11 +94,11 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
         </div>
       </div>
 
-      <div class="track promo-track no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto lg:gap-4" data-promo-track>
+      <div class="row-track promo-track" data-promo-track>
         {
           banners.map((b, i) => (
             <div class="slide relative shrink-0 snap-start" data-slide role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${banners.length}`}>
-              <a href={b.link} class="banner-link block overflow-hidden rounded-card lg:rounded-block">
+              <a href={b.link.startsWith("/") ? L(b.link) : b.link} class="banner-link block overflow-hidden rounded-card lg:rounded-block">
                 {b.src ? (
                   <picture>
                     <source media="(min-width: 64rem)" srcset={b.src.lg} width="1920" height="640" />
@@ -168,16 +169,11 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   <!-- 04 · Destinations (Tripadvisor square photo cards, row with arrows) -->
   <section class="pb-12 lg:pb-16" aria-labelledby="dest-title" data-row>
     <RowHead id="dest-title" title={t.destinations.title} lead={t.destinations.lead} prev={t.arrows.prev} next={t.arrows.next} />
-    <ul class="track no-scrollbar mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto lg:gap-4" data-track data-reveal="stagger">
+    <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
         destinations.map((d) => (
-          <li class="dest shrink-0 snap-start">
-            <a href="#" class="card-link group block">
-              <span class="block overflow-hidden rounded-card">
-                <Placeholder class="lift aspect-[4/3] w-full" label={t.ph.image} />
-              </span>
-              <span class="mt-3 block font-bold">{d.city}</span>
-            </a>
+          <li class="row-item">
+            <Card href={L('/travel-guide')} title={d.city} imageLabel={t.ph.image} />
           </li>
         ))
       }
@@ -187,21 +183,11 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   <!-- 05 · Hotels (Tripadvisor "Recently viewed" cards with save) — placeholders until content -->
   <section class="pb-12 lg:pb-20" aria-labelledby="hotels-title" data-row>
     <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} prev={t.arrows.prev} next={t.arrows.next} />
-    <ul class="track no-scrollbar mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto lg:gap-4" data-track data-reveal="stagger">
+    <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
         eight.map(() => (
-          <li class="dest relative shrink-0 snap-start">
-            <a href="#" class="card-link block">
-              <span class="block overflow-hidden rounded-card">
-                <Placeholder class="lift aspect-[4/3] w-full" label={t.ph.image} />
-              </span>
-              <span class="mt-3 block font-bold">{t.ph.title}</span>
-              <span class="mt-1 flex items-center gap-0.5" aria-hidden="true">
-                {[0, 1, 2, 3, 4].map((k) => <Icon name="star" className={`size-4 ${k < 4 ? 'text-forest' : 'text-grey-300'}`} />)}
-              </span>
-              <span class="mt-1 block text-small text-soft">{t.ph.line}</span>
-              <span class="mt-1 block text-small font-bold">{t.ph.price}</span>
-            </a>
+          <li class="row-item relative">
+            <Card href={L('/search/hotels')} title={t.ph.title} stars={4} line={t.ph.line} price={t.ph.price} imageLabel={t.ph.image} />
             <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}>
               <Icon name="heart" className="size-5" />
             </button>
@@ -343,10 +329,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 </Base>
 
 <style>
-  /* Rows line up with .container-x and bleed to the screen edge. */
-  .track { --gutter: 1.25rem; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); padding-block: 0.25rem; }
-  @media (min-width: 64rem) { .track { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); } }
-
   /* Nothing on the page may push it sideways (rows scroll inside themselves). */
   :global(main) { overflow-x: clip; }
   /* The visa photos carry brand shapes at their edges: crop them out a little. */
@@ -383,24 +365,12 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   }
 
-  /* Cards: 2.2 per view on phones, 3 on tablets, 4 on laptops (Tripadvisor rows). */
-  .dest { width: 44%; }
-  @media (min-width: 48rem) { .dest { width: calc((100% - 2 * var(--gutter) - 1.5rem) / 3); } }
-  @media (min-width: 64rem) { .dest { width: calc((100% - 2 * var(--gutter) - 3rem) / 4); } }
-  .card-link { border-radius: var(--radius-card); transition: transform 0.12s var(--ease-out-rahal); }
-  .card-link:active { transform: scale(0.98); }
-  .lift { transition: transform 0.5s var(--ease-out-rahal); }
-  @media (hover: hover) { .card-link:hover .lift { transform: scale(1.05); } }
 
   /* Promo strip: the photo sits slightly turned, and straightens on hover. */
   .tilt { transform: rotate(-4deg); transition: transform 0.32s var(--ease-out-rahal); }
   :global([dir='rtl']) .tilt { transform: rotate(4deg); }
   @media (hover: hover) { .strip:hover .tilt { transform: rotate(0deg); } }
 
-  /* Save (heart) toggle on hotel cards. */
-  .save { position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); transition: transform 0.12s var(--ease-out-rahal), background-color 0.2s, color 0.2s; }
-  .save:active { transform: scale(0.88); }
-  .save[aria-pressed='true'] { background: var(--color-forest); color: var(--color-volt); }
 
   /* eSIM country rows. */
   .plan { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }

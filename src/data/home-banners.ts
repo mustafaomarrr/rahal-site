@@ -8,7 +8,7 @@
  * Put the files in src/assets/live/banners/ and set `images` to their paths (e.g. 'live/banners/eid-lg.webp').
  * With `images: null` the slot shows a placeholder frame (design phase).
  * `link` is where the banner's button goes: the offer's page on this site or a deep link, set here per banner
- * (placeholder '#…' until the offers exist). The whole banner is the button.
+ * (the offers page until each offer has its own). The whole banner is the button.
  */
 export interface HomeBanner {
   id: string
@@ -20,8 +20,8 @@ export interface HomeBanner {
 }
 
 export const homeBanners: HomeBanner[] = [
-  { id: 'deal-1', link: '#deal-1', alt: { ar: 'عرض رحّال 1', en: 'Rahal deal 1', ku: 'ئۆفەری ڕەحال 1' }, images: null, tone: 'mint' },
-  { id: 'deal-2', link: '#deal-2', alt: { ar: 'عرض رحّال 2', en: 'Rahal deal 2', ku: 'ئۆفەری ڕەحال 2' }, images: null, tone: 'forest' },
-  { id: 'deal-3', link: '#deal-3', alt: { ar: 'عرض رحّال 3', en: 'Rahal deal 3', ku: 'ئۆفەری ڕەحال 3' }, images: null, tone: 'volt' },
-  { id: 'deal-4', link: '#deal-4', alt: { ar: 'عرض رحّال 4', en: 'Rahal deal 4', ku: 'ئۆفەری ڕەحال 4' }, images: null, tone: 'paper' },
+  { id: 'deal-1', link: '/blog/offers', alt: { ar: 'عرض رحّال 1', en: 'Rahal deal 1', ku: 'ئۆفەری ڕەحال 1' }, images: null, tone: 'mint' },
+  { id: 'deal-2', link: '/blog/offers', alt: { ar: 'عرض رحّال 2', en: 'Rahal deal 2', ku: 'ئۆفەری ڕەحال 2' }, images: null, tone: 'forest' },
+  { id: 'deal-3', link: '/blog/offers', alt: { ar: 'عرض رحّال 3', en: 'Rahal deal 3', ku: 'ئۆفەری ڕەحال 3' }, images: null, tone: 'volt' },
+  { id: 'deal-4', link: '/blog/offers', alt: { ar: 'عرض رحّال 4', en: 'Rahal deal 4', ku: 'ئۆفەری ڕەحال 4' }, images: null, tone: 'paper' },
 ]

@@ -1,0 +1,158 @@
+---
+/**
+ * /about (v4 look, Dec 17, design phase): PageHero → the story and the name (live) → what we do (service Cards)
+ * → mission and vision → four pillars + IATA → placeholder image band → work with us (careers, Maktab Rahal).
+ * Copy: src/i18n/pages/company.ts (live about page, shortened). Images are placeholder frames.
+ */
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/astro/PageHero.astro'
+import Card from '../../components/astro/Card.astro'
+import Placeholder from '../../components/astro/Placeholder.astro'
+import { Icon, type IconName } from '../../components/ui/Icon'
+import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
+import { company } from '../../i18n/pages/company'
+import { ui } from '../../i18n/ui'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const c = pick(company, locale, 'company')
+const t = c.about
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+
+const services = [
+  { href: '/services/flights', title: u.nav.flights },
+  { href: '/services/hotels', title: u.nav.hotels },
+  { href: '/services/esim', title: u.nav.esim },
+  { href: '/services/payments', title: u.nav.payments },
+]
+const pillarIcons: IconName[] = ['check', 'payments', 'shield', 'globe']
+const join = [
+  { href: '/careers', title: t.join.careersTitle, body: t.join.careersBody, cta: t.join.careersCta, icon: 'person' as const },
+  { href: '/maktab-rahal', title: t.join.maktabTitle, body: t.join.maktabBody, cta: t.join.maktabCta, icon: 'star' as const },
+]
+---
+
+<Base locale={locale} path="/about" pageId="about" title={t.meta.title} description={t.meta.description}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.about }]} eyebrow={u.nav.about} title={t.title} lead={t.lead} mediaLabel={c.ph.team}>
+    <a href={L('/services')} class="btn btn-forest">{u.nav.services}</a>
+    <a href="#join-title" class="btn btn-grey">{t.join.title}</a>
+  </PageHero>
+
+  <!-- The story + the name -->
+  <section class="py-12 lg:py-16" aria-labelledby="story-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-14">
+      <div data-reveal>
+        <p class="eyebrow text-soft">{t.story.eyebrow}</p>
+        <h2 id="story-title" class="mt-2 text-h2 font-bold lg:text-h1">{t.story.title}</h2>
+        {t.story.body.map((p) => <p class="mt-4 max-w-[62ch] text-lead text-soft">{p}</p>)}
+      </div>
+      <figure class="rounded-block bg-grey-50 p-6 lg:p-8" data-reveal>
+        <span class="grid size-12 place-items-center rounded-full bg-volt" aria-hidden="true"><Icon name="globe" className="size-6" /></span>
+        <h3 class="mt-5 text-h3 font-bold">{t.story.nameTitle}</h3>
+        <blockquote class="mt-2 text-soft">{t.story.name}</blockquote>
+      </figure>
+    </div>
+  </section>
+
+  <!-- What we do -->
+  <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="do-title">
+    <div class="container-x">
+      <div data-reveal>
+        <h2 id="do-title" class="text-h2 font-bold lg:text-h1">{t.services.title}</h2>
+        <p class="mt-2 text-soft">{t.services.lead}</p>
+      </div>
+      <ul class="mt-8 grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 lg:gap-x-6" data-reveal="stagger">
+        {
+          services.map((s) => (
+            <li class="min-w-0">
+              <Card href={L(s.href)} title={s.title} imageLabel={c.ph.image} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Mission and vision -->
+  <section class="py-12 lg:py-16" aria-labelledby="mission-title">
+    <div class="container-x">
+      <h2 id="mission-title" class="max-w-[30ch] text-h2 font-bold lg:text-h1" data-reveal>{t.mission.title}</h2>
+      <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 lg:gap-6" data-reveal="stagger">
+        <div class="rounded-block bg-grey-50 p-6 lg:p-8">
+          <p class="eyebrow text-soft">{t.mission.missionLabel}</p>
+          <p class="mt-3 text-lead">{t.mission.mission}</p>
+        </div>
+        <div class="rounded-block bg-grey-50 p-6 lg:p-8">
+          <p class="eyebrow text-soft">{t.mission.visionLabel}</p>
+          <p class="mt-3 text-lead">{t.mission.vision}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pillars (why us) -->
+  <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="pillars-title">
+    <div class="container-x">
+      <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+        <h2 id="pillars-title" class="text-h2 font-bold lg:text-h1">{t.pillars.title}</h2>
+        <span class="inline-flex min-h-10 items-center gap-2 rounded-pill border border-grey-200 bg-paper px-4 text-small font-bold">
+          <Icon name="shield" className="size-5" /><bdi>{t.pillars.iata}</bdi>
+        </span>
+      </div>
+      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4" data-reveal="stagger">
+        {
+          t.pillars.items.map((p, i) => (
+            <li class="rounded-block border border-grey-200 bg-paper p-6">
+              <span class="grid size-12 place-items-center rounded-full bg-grey-100" aria-hidden="true">
+                <Icon name={pillarIcons[i] ?? 'check'} className="size-6" />
+              </span>
+              <h3 class="mt-5 text-h3 font-bold">{p.title}</h3>
+              <p class="mt-1 text-soft">
+                <bdi>{p.body}</bdi>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Placeholder image band -->
+  <section class="py-12 lg:py-16" aria-label={c.ph.team}>
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[2fr_1fr] lg:gap-4" data-reveal>
+      <Placeholder class="aspect-[4/3] w-full rounded-block md:aspect-auto md:h-full" label={c.ph.team} />
+      <div class="grid gap-3 max-md:hidden lg:gap-4">
+        <Placeholder class="aspect-[4/3] w-full rounded-block" label={c.ph.office} />
+        <Placeholder class="aspect-[4/3] w-full rounded-block" label={c.ph.office} />
+      </div>
+    </div>
+    <p class="container-x mt-8 text-center text-h2 font-bold" data-reveal>{t.closing}</p>
+  </section>
+
+  <!-- Work with us -->
+  <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="join-title">
+    <div class="container-x">
+      <h2 id="join-title" class="scroll-mt-24 text-h2 font-bold lg:text-h1" data-reveal>{t.join.title}</h2>
+      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 lg:gap-4" data-reveal="stagger">
+        {
+          join.map((j) => (
+            <li class="flex flex-col gap-5 rounded-block border border-grey-200 bg-paper p-6 sm:flex-row sm:items-center lg:p-8">
+              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-volt" aria-hidden="true">
+                <Icon name={j.icon} className="size-6" />
+              </span>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-h3 font-bold">{j.title}</h3>
+                <p class="mt-1 text-soft">{j.body}</p>
+              </div>
+              <a href={L(j.href)} class="btn btn-outline shrink-0">
+                {j.cta}
+                <Icon name="arrowForward" className="size-5" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>

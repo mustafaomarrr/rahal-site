@@ -1,0 +1,35 @@
+---
+/**
+ * The one header band for inner pages (v4, Dec 17): neutral grey-50 band (grey/white depth, no mint),
+ * breadcrumb, optional eyebrow, headline, lead and actions (default slot), with a light-green placeholder
+ * image at the end on laptops (images are placeholders in the design phase; only the homepage hero is a photo).
+ */
+import Breadcrumbs from './Breadcrumbs.astro'
+import Placeholder from './Placeholder.astro'
+import type { Locale } from '../../lib/i18n'
+
+interface Props {
+  locale: Locale
+  crumbs: { label: string; href?: string }[]
+  title: string
+  lead?: string
+  eyebrow?: string
+  /** Show the placeholder image beside the text (default true). */
+  media?: boolean
+  mediaLabel?: string
+}
+const { locale, crumbs, title, lead, eyebrow, media = true, mediaLabel } = Astro.props
+---
+
+<section class="border-b border-grey-200 bg-grey-50">
+  <div class:list={['container-x grid gap-8 pb-10 pt-2 lg:pb-14', media && 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-14']}>
+    <div class="min-w-0">
+      <Breadcrumbs locale={locale} items={crumbs} />
+      {eyebrow && <p class="eyebrow mt-4 text-soft">{eyebrow}</p>}
+      <h1 class:list={['font-bold text-[1.75rem] leading-[1.3] sm:text-h1 lg:text-[3rem] lg:leading-[1.2]', eyebrow ? 'mt-2' : 'mt-4']}>{title}</h1>
+      {lead && <p class="mt-3 max-w-[48ch] text-lead text-soft">{lead}</p>}
+      {Astro.slots.has('default') && <div class="mt-6 flex flex-wrap gap-3"><slot /></div>}
+    </div>
+    {media && <Placeholder class="hidden aspect-[4/3] w-full rounded-block lg:grid" label={mediaLabel} />}
+  </div>
+</section>

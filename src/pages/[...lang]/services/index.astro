@@ -1,0 +1,103 @@
+---
+/**
+ * /services hub (v4, Dec 17 2026; design phase, placeholders only). The header's services menu links here.
+ * PageHero → four service tiles (flights, hotels, eSIM, payments) → how it works (3 steps, shared with the
+ * homepage copy) → help callout.
+ */
+import Base from '../../../layouts/Base.astro'
+import PageHero from '../../../components/astro/PageHero.astro'
+import Placeholder from '../../../components/astro/Placeholder.astro'
+import { Icon } from '../../../components/ui/Icon'
+import { localeParams, localePath, pick, type Locale } from '../../../lib/i18n'
+import { servicesPage } from '../../../i18n/pages/services'
+import { homeLayout } from '../../../i18n/pages/home-layout'
+import { ui } from '../../../i18n/ui'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(servicesPage, locale, 'services')
+const h = pick(homeLayout, locale, 'home-layout')
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+const page = 'services'
+
+const services = [
+  { id: 'flights', href: '/services/flights', icon: 'takeoff', label: u.nav.flights, line: t.list.lines.flights },
+  { id: 'hotels', href: '/services/hotels', icon: 'hotel', label: u.nav.hotels, line: t.list.lines.hotels },
+  { id: 'esim', href: '/services/esim', icon: 'sim', label: u.nav.esim, line: t.list.lines.esim },
+  { id: 'payments', href: '/services/payments', icon: 'payments', label: u.nav.payments, line: t.list.lines.payments },
+] as const
+---
+
+<Base locale={locale} path="/services" pageId={page} title={t.meta.title} description={t.meta.description}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.services }]} eyebrow={u.nav.services} title={t.hero.title} lead={u.nav.servicesBlurb} mediaLabel={t.image} />
+
+  <!-- The four services -->
+  <section class="py-12 lg:py-16" aria-labelledby="list-title">
+    <div class="container-x">
+      <h2 id="list-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.list.title}</h2>
+      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:gap-6" data-reveal="stagger">
+        {
+          services.map((s) => (
+            <li>
+              <a href={L(s.href)} class="card-link group block">
+                <span class="relative block overflow-hidden rounded-card">
+                  <Placeholder class="lift aspect-[16/9] w-full" label={t.image} />
+                  <span class="absolute start-3 top-3 grid size-12 place-items-center rounded-full bg-paper"><Icon name={s.icon} className="size-6" /></span>
+                </span>
+                <span class="mt-4 flex items-start justify-between gap-4">
+                  <span class="min-w-0">
+                    <span class="block text-h3 font-bold">{s.label}</span>
+                    <span class="mt-1 block text-soft">{s.line}</span>
+                  </span>
+                  <span class="go grid size-12 shrink-0 place-items-center rounded-full bg-grey-100" aria-hidden="true"><Icon name="arrowForward" className="size-5" /></span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="how-title">
+    <div class="container-x">
+      <h2 id="how-title" class="text-h2 font-bold lg:text-h1" data-reveal>{h.how.title}</h2>
+      <ol class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(3,minmax(0,1fr))] lg:gap-4" data-reveal="stagger">
+        {
+          h.how.steps.map((s, i) => (
+            <li class="rounded-card bg-paper p-5 lg:p-6">
+              <span class="grid size-9 place-items-center rounded-full bg-volt text-small font-bold tabular-nums">{i + 1}</span>
+              <h3 class="mt-4 text-h3 font-bold">{s}</h3>
+              <p class="mt-1 text-soft">{h.how.lines[i]}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Help -->
+  <section class="py-12 lg:py-16" aria-labelledby="help-title">
+    <div class="container-x">
+      <div class="flex flex-col gap-6 rounded-block bg-grey-100 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10" data-reveal>
+        <div class="min-w-0">
+          <h2 id="help-title" class="text-h2 font-bold">{t.help.title}</h2>
+          <p class="mt-2 text-soft">{t.help.lead}</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href={L('/help')} class="btn btn-forest">{t.help.faq}</a>
+          <a href={L('/help#contact-us')} class="btn btn-outline"><Icon name="chat" className="size-5" />{t.help.contact}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  :global(main) { overflow-x: clip; }
+  .go { transition: background-color 0.2s, transform 0.2s var(--ease-out-rahal); }
+  @media (hover: hover) { .card-link:hover .go { background: var(--color-volt); } }
+  @media (prefers-reduced-motion: reduce) { .go { transition: none; } }
+</style>

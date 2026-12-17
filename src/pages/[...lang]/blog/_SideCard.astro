@@ -1,0 +1,20 @@
+---
+/**
+ * Side CTA card for editorial pages: grey-50 block, title, one line and up to three links
+ * (the first is the forest button). The leading underscore keeps this file out of routing.
+ */
+interface Props {
+  title: string
+  line?: string
+  links: { href: string; label: string }[]
+}
+const { title, line, links } = Astro.props
+---
+
+<div class="rounded-block bg-grey-50 p-6">
+  <p class="text-h3 font-bold">{title}</p>
+  {line && <p class="mt-1 text-small text-soft">{line}</p>}
+  <div class="mt-5 flex flex-col gap-2">
+    {links.map((l, i) => <a href={l.href} class:list={['btn btn-block', i === 0 ? 'btn-forest' : 'btn-paper']}>{l.label}</a>)}
+  </div>
+</div>

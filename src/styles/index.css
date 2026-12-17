@@ -252,3 +252,26 @@ html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
   @keyframes enter-rise { from { opacity: 0; transform: translateY(0.75rem); } }
 }
 @media (prefers-reduced-motion: reduce) { .enter-rise { animation: none; } }
+
+/* ── Shared v4 pieces (Dec 17): one card style and one swipe row for every page ─────────────────
+   .row-track  a row that lines up with .container-x and bleeds to the screen edge (scrolls inside itself)
+   .row-item   2.2 cards per view on phones, 3 on tablets, 4 on laptops
+   .card-link  the one card: placeholder image (Placeholder.astro) + bold title + soft line, press feedback
+   .lift       image zoom on hover inside a card
+   .save       round heart toggle on a card's image */
+@layer components {
+  .row-track { --gutter: 1.25rem; display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); padding-block: 0.25rem; scrollbar-width: none; }
+  .row-track::-webkit-scrollbar { display: none; }
+  @media (min-width: 64rem) { .row-track { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); gap: 1rem; } }
+  .row-item { flex-shrink: 0; scroll-snap-align: start; width: 44%; }
+  @media (min-width: 48rem) { .row-item { width: calc((100% - 2 * var(--gutter) - 1.5rem) / 3); } }
+  @media (min-width: 64rem) { .row-item { width: calc((100% - 2 * var(--gutter) - 3rem) / 4); } }
+  .card-link { display: block; border-radius: var(--radius-card); transition: transform 0.12s var(--ease-out-rahal); }
+  .card-link:active { transform: scale(0.98); }
+  .lift { transition: transform 0.5s var(--ease-out-rahal); }
+  @media (hover: hover) { .card-link:hover .lift { transform: scale(1.05); } }
+  .save { position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); transition: transform 0.12s var(--ease-out-rahal), background-color 0.2s, color 0.2s; }
+  .save:active { transform: scale(0.88); }
+  .save[aria-pressed='true'] { background: var(--color-forest); color: var(--color-volt); }
+}
+@media (prefers-reduced-motion: reduce) { .card-link, .lift, .save { transition: none; } }
