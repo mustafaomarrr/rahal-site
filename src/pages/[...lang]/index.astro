@@ -9,7 +9,7 @@
  *
  * Content: real Rahal photos from the repo where clean ones exist (destinations, eSIM, app screens, airline
  * logos); hotel cards, prices, plans and banners stay placeholder frames until content is filled in.
- * Banners are the design team's images, swapped in src/data/home-banners.ts (sizes 1920×640, 1536×768, 1080×608).
+ * Banners are the design team's images, all set in src/data/home-banners.ts (one 3:1 size, 1920×640).
  * Brand: flat (no gradients, shadows or glow), volt only as a fill, white-led page with one mint band.
  * Then the sections the live rahal.net homepage has (Dec 17, facts only from the live site): app (SuperQi), why Rahal,
  * numbers, latest blog posts, talk to our team (WhatsApp), partners (B2B), FAQ (live faq.json, same answers as /help)
@@ -38,7 +38,7 @@ import { liveImage } from '../../lib/images'
 import { home } from '../../i18n/pages/home'
 import { homeLayout } from '../../i18n/pages/home-layout'
 import { editorial } from '../../i18n/pages/editorial'
-import { homeBanners } from '../../data/home-banners'
+import { homeBanners, BANNER_SIZE } from '../../data/home-banners'
 import site from '../../data/site.json'
 import faq from '../../data/faq.json'
 
@@ -50,16 +50,17 @@ const L = (p: string) => localePath(locale, p)
 const page = 'home'
 
 
-// Banners: real images when the design team adds them, otherwise placeholder frames.
+// Banners come from src/data/home-banners.ts: the ones switched on, in list order, in this language's image.
 const banners = await Promise.all(
-  homeBanners.map(async (b) => {
-    const alt = b.alt[locale] ?? b.alt.ar
-    if (!b.images) return { ...b, alt, src: null }
-    const [lg, md, sm] = [b.images.lg, b.images.md, b.images.sm].map((p) => liveImage(p))
-    if (!lg || !md || !sm) return { ...b, alt, src: null }
-    const [l, m, s] = await Promise.all([getImage({ src: lg, width: 1920, format: 'webp' }), getImage({ src: md, width: 1536, format: 'webp' }), getImage({ src: sm, width: 1080, format: 'webp' })])
-    return { ...b, alt, src: { lg: l.src, md: m.src, sm: s.src } }
-  }),
+  homeBanners
+    .filter((b) => b.on)
+    .map(async (b) => {
+      const alt = b.alt[locale] ?? b.alt.ar
+      const file = liveImage(b.byLocale?.[locale] ?? b.image)
+      if (!file) return { ...b, alt, src: null }
+      const [big, small] = await Promise.all([getImage({ src: file, width: Math.min(file.width, BANNER_SIZE.width), format: 'webp' }), getImage({ src: file, width: Math.min(file.width, 1080), format: 'webp' })])
+      return { ...b, alt, src: { big: big.src, small: small.src } }
+    }),
 )
 const bannerTone = { mint: 'bg-mint text-forest/60', forest: 'bg-forest text-mint/80', volt: 'bg-volt text-forest/70', paper: 'bg-grey-100 text-forest/60' }
 
@@ -128,12 +129,11 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
               <a href={b.link.startsWith("/") ? L(b.link) : b.link} class="banner-link block overflow-hidden rounded-card lg:rounded-block" draggable="false">
                 {b.src ? (
                   <picture>
-                    <source media="(min-width: 64rem)" srcset={b.src.lg} width="1920" height="640" />
-                    <source media="(min-width: 48rem)" srcset={b.src.md} width="1536" height="768" />
-                    <img src={b.src.sm} width="1080" height="608" alt={b.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" class="banner-img block w-full object-cover" />
+                    <source media="(min-width: 48rem)" srcset={b.src.big} width={BANNER_SIZE.width} height={BANNER_SIZE.height} />
+                    <img src={b.src.small} width={BANNER_SIZE.width} height={BANNER_SIZE.height} alt={b.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" class="banner-img block w-full object-cover" />
                   </picture>
                 ) : (
-                  <span class:list={['banner-img grid w-full place-items-center', bannerTone[b.tone]]}>
+                  <span class:list={['banner-img grid w-full place-items-center', bannerTone[b.tone ?? 'mint']]}>
                     <span class="sr-only">{b.alt}</span>
                     <span class="flex flex-col items-center gap-2 text-center" aria-hidden="true">
                       <svg viewBox="0 0 256 256" class="size-8" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z" /></svg>
@@ -141,9 +141,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
                         {t.banners.slot} <span class="tabular-nums">{i + 1}</span>
                       </span>
                       <span class="text-micro tabular-nums">
-                        <bdi class="md:hidden">1080 × 608</bdi>
-                        <bdi class="hidden md:inline lg:hidden">1536 × 768</bdi>
-                        <bdi class="hidden lg:inline">1920 × 640</bdi>
+                        <bdi>{BANNER_SIZE.width} × {BANNER_SIZE.height}</bdi>
                       </span>
                     </span>
                   </span>
@@ -467,9 +465,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   .slide { grid-area: 1 / 1; width: min(72rem, 100% - 2 * var(--gutter) - 2 * var(--peek)); will-change: transform, opacity; }
   :global(html.js) .slide { opacity: 0; }
   .slide:not(.is-active) { cursor: pointer; }
-  .banner-img { aspect-ratio: 1080 / 608; }
-  @media (min-width: 48rem) { .banner-img { aspect-ratio: 1536 / 768; } }
-  @media (min-width: 64rem) { .banner-img { aspect-ratio: 1920 / 640; } }
+  .banner-img { aspect-ratio: 3 / 1; }
   .banner-link { transition: transform 0.12s var(--ease-out-rahal); }
   .banner-link:active { transform: scale(0.99); }
   @media (hover: hover) { .promo-stage { cursor: grab; } }
