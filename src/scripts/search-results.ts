@@ -16,6 +16,8 @@ type Cfg = {
   oneway: string
   nights: string
   daysWord: string
+  dayWords: { one: string; few: string; other: string }
+  resultWords: { one: string; few: string; other: string }
   hotelsIn: string
   esimFor: string
   currency: string
@@ -54,7 +56,8 @@ export function initSearchResults() {
   const renderDates = () => {
     if (cfg.service === 'esim') {
       const n = Number(q.get('days')) || 7
-      set('[data-meta-dates]', `${nf.format(n)} ${cfg.daysWord}`)
+      const dr = new Intl.PluralRules(cfg.intl.split('-u-')[0]).select(n)
+      set('[data-meta-dates]', `${nf.format(n)} ${dr === 'one' ? cfg.dayWords.one : dr === 'few' ? cfg.dayWords.few : cfg.dayWords.other}`)
       return
     }
     // formatRange keeps one month name when both dates share it ("17–24 Dec"), so the line stays short.
@@ -210,6 +213,8 @@ export function initSearchResults() {
     const shown = verdicts.filter(([, ok]) => ok).length
     withTransition(() => verdicts.forEach(([el, ok]) => (el.hidden = !ok)))
     set('[data-count]', nf.format(shown))
+    const form = new Intl.PluralRules(cfg.intl.split('-u-')[0]).select(shown)
+    set('[data-count-word]', form === 'one' ? cfg.resultWords.one : form === 'few' ? cfg.resultWords.few : cfg.resultWords.other)
     empty.hidden = shown > 0
     const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)
     if (badge) {

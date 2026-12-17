@@ -14,6 +14,9 @@ const ar = {
   clear: 'امسح الكل',
   show: 'اعرض النتائج',
   results: 'نتيجة',
+  /** Arabic counts 3–10 take the plural. */
+  resultsFew: 'نتائج',
+  resultsOne: 'نتيجة',
   none: 'ما في نتائج بهالفلاتر. جرّب تمسح فلتر.',
   select: 'اختار',
   instalments: 'أو قسّطها',
@@ -61,6 +64,8 @@ const ar = {
     for: 'باقات eSIM إلى',
     sort: { fit: 'تناسب رحلتك', cheap: 'الأرخص', data: 'أكثر بيانات' },
     days: 'يوم',
+    daysFew: 'أيام',
+    daysOne: 'يوم',
     gb: 'GB',
     unlimited: 'بلا حدود',
     fits: 'تغطي رحلتك',
@@ -108,6 +113,8 @@ const en: Localized<SearchCopy>['en'] = {
   clear: 'Clear all',
   show: 'Show results',
   results: 'results',
+  resultsFew: 'results',
+  resultsOne: 'result',
   none: 'No results with these filters. Try clearing one.',
   select: 'Select',
   instalments: 'or pay in instalments',
@@ -132,7 +139,7 @@ const en: Localized<SearchCopy>['en'] = {
   esim: {
     title: 'eSIM plans', for: 'eSIM plans for',
     sort: { fit: 'Fits your trip', cheap: 'Cheapest', data: 'Most data' },
-    days: 'days', gb: 'GB', unlimited: 'Unlimited', fits: 'Covers your trip', data: 'Data', validity: 'Validity',
+    days: 'days', daysOne: 'day', daysFew: 'days', gb: 'GB', unlimited: 'Unlimited', fits: 'Covers your trip', data: 'Data', validity: 'Validity',
     speed: '4G/5G', hotspot: 'Hotspot allowed', buy: 'Buy',
   },
   /* NEW MICROCOPY – review */
