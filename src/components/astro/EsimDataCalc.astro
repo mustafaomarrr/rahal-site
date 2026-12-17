@@ -1,0 +1,220 @@
+---
+/**
+ * "How much data do I need?" helper (Dec 17 2026), like the calculators on Airalo, Holafly and Saily.
+ * Used on /services/esim/data (own page) and /services/esim (section).
+ * - Figures: src/data/esim-data-usage.ts (MB per hour, hour steps, presets, plan sizes, headroom). Maths: src/lib/esim-data.ts.
+ * - Copy: src/i18n/pages/esim-data.ts (Kurdish is a draft for team review).
+ * - Pick country + trip length + a quick profile (Light / Typical / Heavy), then fine-tune hours per activity.
+ *   The suggestion links to the eSIM results: /search/esim?country=XX&days=N&gb=G (gb 0 = unlimited).
+ * - Server-rendered on the start state (Typical, 7 days, given country), so the suggestion and its link work
+ *   before the script runs; the script makes the controls live and reads ?country= & ?days= on the own page.
+ */
+import { Icon } from '../ui/Icon'
+import { formatNumber, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
+import { esimData } from '../../i18n/pages/esim-data'
+import { esimDestinations } from '../../i18n/pages/esim-destinations'
+import { HEADROOM, HOURS, PLAN_SIZES, PRESETS, START_PRESET, TRIP_DAYS, USAGE, type PresetId } from '../../data/esim-data-usage'
+import { esimCountries, esimName, POPULAR, REGIONS, GLOBAL } from '../../data/esim-destinations'
+import { mbPerDay, roundGb, suggestPlan, tripGb } from '../../lib/esim-data'
+
+interface Props {
+  locale: Locale
+  /** Heading level of the helper title; null when the page header already says it. */
+  heading?: 'h1' | 'h2' | null
+  /** Country (or bundle) code the helper opens on. */
+  country?: string
+  /** Read ?country= and ?days= from the address (own page only). */
+  fromUrl?: boolean
+}
+const { locale, heading = 'h2', country = 'TR', fromUrl = false } = Astro.props
+const t = pick(esimData, locale, 'esim-data')
+const d = pick(esimDestinations, locale, 'esim-destinations')
+const num = (n: number) => formatNumber(n, locale)
+const presetIds = Object.keys(PRESETS) as PresetId[]
+const regions = [...REGIONS, GLOBAL]
+const countries = esimCountries(locale)
+const popular = POPULAR.map((c) => ({ code: c, name: esimName(c, locale) }))
+const names: Record<string, string> = Object.fromEntries([
+  ...countries.map((c) => [c.code, c.name]),
+  ...regions.map((r) => [r.code, esimName(r.code, locale)]),
+])
+const start = names[country] ? country : 'TR'
+
+/* Start state (also the no-JS state) */
+const hours = PRESETS[START_PRESET]
+const days = TRIP_DAYS.start
+const gb = tripGb(USAGE, hours, days, HEADROOM)
+const plan = suggestPlan(gb, PLAN_SIZES)
+const pluralTag: Record<Locale, string> = { ar: 'ar', en: 'en', ku: 'ckb' }
+const dayWord = (n: number) => {
+  const r = new Intl.PluralRules(pluralTag[locale]).select(n)
+  return r === 'one' ? t.days.one : r === 'few' ? t.days.few : t.days.other
+}
+const gbText = (n: number) => `\u2066${num(n)} GB\u2069`
+const sizeText = (n: number) => (n === 0 ? t.result.unlimited : gbText(n))
+const mbText = (mb: number) => (mb < 1024 ? `\u2066${num(Math.round(mb / 10) * 10)} MB\u2069` : gbText(roundGb(mb / 1024)))
+const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '')
+const href = (c: string, n: number, g: number) => localePath(locale, `/search/esim?country=${c}&days=${n}&gb=${g}`)
+const hourLabel = (h: number) => (h === 0 ? t.activities.none : h === 0.5 ? t.activities.half : num(h))
+const meter = plan === 0 ? 100 : Math.min(100, Math.round((gb / plan) * 100))
+
+const payload = {
+  usage: USAGE.map((a) => ({ id: a.id, mbPerHour: a.mbPerHour })),
+  presets: PRESETS,
+  sizes: PLAN_SIZES,
+  headroom: HEADROOM,
+  days: TRIP_DAYS,
+  names,
+  fromUrl,
+  numberLocale: numberLocale[locale],
+  plural: pluralTag[locale],
+  base: localePath(locale, '/search/esim'),
+  t: { result: t.result, days: { one: t.days.one, few: t.days.few, other: t.days.other } },
+}
+const H = heading ?? 'h2'
+---
+
+<div class="calc grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-6" data-esim-data>
+  <script type="application/json" data-esim-data-json set:html={JSON.stringify(payload)} />
+
+  <div class="min-w-0 rounded-block bg-grey-50 p-3 sm:p-6 lg:p-8">
+    {heading && <H id="esim-data-title" class="text-h2 font-bold lg:text-h1">{t.title}</H>}
+    {heading && <p class="mt-1 text-soft">{t.lead}</p>}
+
+    <!-- Country + trip length -->
+    <div class:list={['grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[minmax(0,1fr)_auto]', heading && 'mt-6']}>
+      <div class="min-w-0">
+        <label for={`ed-country-${locale}`} class="mb-2 block text-small font-bold">{t.country.label}</label>
+        <div class="relative">
+          <select id={`ed-country-${locale}`} class="ed-select h-14 w-full rounded-pill border-2 border-grey-500 bg-paper ps-5 pe-12 text-body outline-none transition-colors focus:border-forest" data-ed-country>
+            <optgroup label={d.popular}>
+              {popular.map((c) => <option value={c.code} selected={c.code === start}>{c.name}</option>)}
+            </optgroup>
+            <optgroup label={d.tabs.regions}>
+              {regions.map((r) => <option value={r.code} selected={r.code === start && !POPULAR.includes(start as never)}>{names[r.code]}</option>)}
+            </optgroup>
+            <optgroup label={d.all}>
+              {countries.map((c) => <option value={c.code} selected={c.code === start && !POPULAR.includes(start as never)}>{c.name}</option>)}
+            </optgroup>
+          </select>
+          <Icon name="chevronDown" className="pointer-events-none absolute end-4 top-1/2 size-5 -translate-y-1/2" />
+        </div>
+      </div>
+      <div>
+        <span id={`ed-days-l-${locale}`} class="mb-2 block text-small font-bold">{t.days.label}</span>
+        <div class="flex h-14 items-center justify-between gap-1 rounded-pill border-2 border-grey-500 bg-paper p-1 sm:w-48" role="group" aria-labelledby={`ed-days-l-${locale}`}>
+          <button type="button" class="ed-step" aria-label={t.days.less} data-ed-days="-1"><Icon name="minus" className="size-5" /></button>
+          <output class="min-w-0 flex-1 text-center font-bold tabular-nums" aria-live="off" data-ed-days-out>{num(days)} {dayWord(days)}</output>
+          <button type="button" class="ed-step" aria-label={t.days.more} data-ed-days="1"><Icon name="plus" className="size-5" /></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick profiles -->
+    <fieldset class="mt-6">
+      <legend class="mb-2 block text-small font-bold">{t.presets.label}</legend>
+      <div class="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2">
+        {
+          presetIds.map((p) => (
+            <button type="button" class="ed-preset" aria-pressed={p === START_PRESET ? 'true' : 'false'} data-ed-preset={p}>
+              <span class="block font-bold">{t.presets[p].name}</span>
+              <span class="ed-preset-hint block text-micro">{t.presets[p].hint}</span>
+            </button>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <!-- Hours per activity -->
+    <fieldset class="mt-6">
+      <legend class="mb-1 block text-small font-bold">{t.activities.label}</legend>
+      <ul class="divide-y divide-grey-200">
+        {
+          USAGE.map((a) => (
+            <li class="ed-row py-3">
+              <div class="flex min-w-0 items-center gap-3">
+                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-paper" aria-hidden="true">
+                  <Icon name={a.icon} className="size-5" />
+                </span>
+                <span class="min-w-0">
+                  <span class="block font-bold" id={`ed-${a.id}-${locale}`}>{t.activities[a.id].name}</span>
+                  <span class="block truncate text-small text-soft">{t.activities[a.id].apps}</span>
+                </span>
+              </div>
+              <div class="ed-hours" role="group" aria-labelledby={`ed-${a.id}-${locale}`}>
+                {HOURS.map((h) => (
+                  <button
+                    type="button"
+                    class="ed-hour"
+                    aria-pressed={hours[a.id] === h ? 'true' : 'false'}
+                    aria-label={h === 0 ? t.activities.none : fill(t.activities.hours, { n: num(h) })}
+                    data-ed-act={a.id}
+                    data-ed-h={h}
+                  >
+                    {hourLabel(h)}
+                  </button>
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </fieldset>
+  </div>
+
+  <!-- Suggestion -->
+  <div class="ed-result rounded-block bg-forest p-5 text-paper sm:p-6 lg:sticky lg:top-24 lg:p-8" data-ed-result>
+    <p class="sr-only" role="status" data-ed-status></p>
+    <p class="text-small text-mint">{t.result.title}</p>
+    <p class="mt-1 text-display-sm font-bold leading-tight" data-ed-plan>{sizeText(plan)}</p>
+    <p class="mt-2 font-medium" data-ed-need>{fill(t.result.need, { gb: gbText(roundGb(gb)), days: `${num(days)} ${dayWord(days)}` })}</p>
+    <p class="text-small text-mint" data-ed-day>{fill(t.result.perDay, { mb: mbText(mbPerDay(USAGE, hours)) })}</p>
+    <div class="ed-meter mt-4" aria-hidden="true" data-ed-meter-wrap hidden={plan === 0}>
+      <span class="ed-meter-fill" style={`inline-size:${meter}%`} data-ed-meter />
+    </div>
+    <p class="mt-3 text-small text-mint" data-ed-big hidden={plan !== 0}>{t.result.big}</p>
+    <a href={href(start, days, plan)} class="btn btn-primary mt-5 w-full py-2 text-center font-bold" data-ed-cta>
+      <span data-ed-cta-text>{fill(plan === 0 ? t.result.ctaUnlimited : t.result.cta, { gb: sizeText(plan), country: names[start] })}</span>
+      <Icon name="arrowForward" className="size-5" />
+    </a>
+    <p class="mt-4 flex gap-2 text-micro text-mint">
+      <Icon name="info" className="mt-0.5 size-4" />
+      <span>{t.result.note}</span>
+    </p>
+  </div>
+</div>
+
+<style is:global>
+  [data-esim-data] .text-display-sm { font-size: clamp(2rem, 1.6rem + 2vw, 2.75rem); }
+  [data-esim-data] .text-mint { color: color-mix(in srgb, var(--color-mint) 86%, transparent); }
+  [data-esim-data] .ed-select { appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
+  [data-esim-data] .ed-step { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex: none; border-radius: 999px; transition: background-color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-esim-data] .ed-step:hover { background: var(--color-grey-100); }
+  [data-esim-data] .ed-step:active { transform: scale(0.92); }
+  [data-esim-data] .ed-step:disabled { opacity: 0.35; pointer-events: none; }
+  [data-esim-data] .ed-preset { min-block-size: 4rem; min-inline-size: 0; padding: 0.625rem 0.5rem; border-radius: var(--radius-chip); border: 2px solid transparent; background: var(--color-paper); text-align: center; overflow-wrap: anywhere; transition: border-color 0.2s, background-color 0.2s, color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-esim-data] .ed-preset-hint { color: var(--color-ink-60); line-height: 1.35; margin-top: 0.125rem; }
+  [data-esim-data] .ed-preset:hover { border-color: var(--color-grey-300); }
+  [data-esim-data] .ed-preset[aria-pressed='true'] { border-color: var(--color-forest); background: var(--color-mint); }
+  [data-esim-data] .ed-preset:active { transform: scale(0.97); }
+  /* Activity row: name on top, hour steps under it on phones; side by side from 40rem */
+  [data-esim-data] .ed-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
+  @media (min-width: 40rem) { [data-esim-data] .ed-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; } }
+  [data-esim-data] .ed-hours { display: flex; gap: 0.125rem; padding: 0.25rem; border-radius: 999px; background: var(--color-grey-100); }
+  [data-esim-data] .ed-hour { flex: 1 1 0; min-inline-size: 0; min-block-size: 3rem; padding-inline: 0.25rem; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; transition: background-color 0.2s, color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+  @media (min-width: 40rem) { [data-esim-data] .ed-hour { flex: none; inline-size: 3rem; } }
+  [data-esim-data] .ed-hour:hover { background: var(--color-grey-200); }
+  [data-esim-data] .ed-hour[aria-pressed='true'] { background: var(--color-forest); color: var(--color-paper); }
+  [data-esim-data] .ed-hour:active { transform: scale(0.94); }
+  [data-esim-data] .ed-meter { block-size: 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--color-mint) 22%, transparent); overflow: hidden; }
+  [data-esim-data] .ed-meter-fill { display: block; block-size: 100%; border-radius: 999px; background: var(--color-volt); transition: inline-size 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-esim-data] [data-ed-plan].is-new { animation: ed-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes ed-pop { from { opacity: 0.4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    [data-esim-data] *, [data-esim-data] [data-ed-plan].is-new { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<script>
+  import '../../scripts/esim-data'
+</script>

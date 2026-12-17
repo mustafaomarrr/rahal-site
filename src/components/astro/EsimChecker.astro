@@ -1,0 +1,224 @@
+---
+/**
+ * "Does my phone support eSIM?" checker (Dec 17 2026). Used on /services/esim/check and /services/esim.
+ * - Data: src/data/esim-devices.ts (one line per device). Search: src/lib/esim-match.ts (typo tolerant, Arabic/Kurdish words).
+ * - Type a model, or pick a brand chip to list its models; pick one → yes / depends / no, the exception note,
+ *   the *#06# EID tip, the source, and "See eSIM plans" (yes/depends) or "Check another phone" (no).
+ * - Browser hints: an iPhone or iPad can be named but never its model; on Android, Chrome may share the model
+ *   (e.g. SM-S918B). Both are shown as what the browser says, and the person confirms.
+ * - Without JS: the brand chips and the "check on the phone itself" tips still show; the search stays hidden.
+ * - ?phone=<model> opens a result directly (shareable).
+ */
+import { Icon } from '../ui/Icon'
+import { formatNumber, localePath, pick, type Locale } from '../../lib/i18n'
+import { esimCheck } from '../../i18n/pages/esim-check'
+import { esimPage } from '../../i18n/pages/esim-page'
+import { ESIM_BRANDS, ESIM_DEVICES, ESIM_SOURCES } from '../../data/esim-devices'
+
+interface Props {
+  locale: Locale
+  /** Heading level of the checker title; null when the page header already says it. */
+  heading?: 'h1' | 'h2' | null
+  /** Where "See eSIM plans" goes. */
+  plansHref?: string
+  /** Show the "check on the phone itself" tips beside the checker (default true). */
+  tips?: boolean
+  /** Inside the pop-up (EsimCheckSheet): no ?phone= in the URL, and the answer's main button closes the pop-up. */
+  sheet?: boolean
+  /** Heading level for the tips, answer and not-found boxes (default: one below the checker title, h2 without one). */
+  subLevel?: 'h2' | 'h3'
+}
+const { locale, heading = 'h2', plansHref = '/search/esim', tips = true, sheet = false, subLevel } = Astro.props
+const t = pick(esimCheck, locale, 'esim-check')
+const p = pick(esimPage, locale, 'esim-page')
+const L = (path: string) => (path.startsWith('#') ? path : localePath(locale, path))
+const tipIcons = ['smartphone', 'smartphone', 'phone'] as const
+const brandList = Object.keys(ESIM_BRANDS)
+
+/** Headings under the checker (tips, answer, not found): one level below the checker title, or h2 when the page h1 is the title. */
+const Sub = subLevel ?? (heading === 'h2' ? 'h3' : 'h2')
+
+const payload = {
+  /** The phone list loads from here on first use (see pages/data/esim-devices.json.ts). */
+  devicesUrl: '/data/esim-devices.json',
+  brands: Object.fromEntries(Object.entries(ESIM_BRANDS).map(([b, v]) => [b, { fallback: v.fallback, note: v.note, names: v.names }])),
+  sources: Object.fromEntries(Object.entries(ESIM_SOURCES).map(([k, url]) => [k, { url, host: new URL(url).hostname.replace(/^www\./, '') }])),
+  notes: t.notes,
+  t: {
+    status: t.status, verdict: t.verdict, sure: t.sure, cta: t.cta, noAdvice: t.noAdvice, another: t.another, change: t.change,
+    source: t.source, notFound: t.notFound, more: t.more, detect: t.detect, empty: t.empty, done: t.sheet.done, live: t.live,
+  },
+  plansHref: L(plansHref),
+  sheet,
+  sub: Sub,
+}
+const H = heading ?? 'h2'
+const uid = sheet ? `${locale}-sheet` : locale
+---
+
+<div class:list={['grid grid-cols-[minmax(0,1fr)] gap-6 lg:gap-10', tips && 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start']} data-esim-check>
+  <script type="application/json" data-esim-data set:html={JSON.stringify(payload)} />
+
+  <div class="min-w-0 rounded-block bg-grey-50 p-4 sm:p-6 lg:p-8">
+    {heading && <H id="esim-check-title" class="text-h2 font-bold lg:text-h1">{t.title}</H>}
+    {heading && <p class="mt-1 text-soft">{t.lead}</p>}
+
+    <!-- Search (shown once the script runs) -->
+    <div class:list={['esim-js', heading && 'mt-5']} hidden data-esim-js>
+      <label for={`esim-q-${uid}`} class="mb-2 block text-small font-bold">{t.label}</label>
+      <div class="relative">
+        <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-soft" />
+        <input
+          id={`esim-q-${uid}`}
+          type="search"
+          inputmode="search"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls={`esim-list-${uid}`}
+          placeholder={t.placeholder}
+          dir="auto"
+          class="esim-input h-14 w-full rounded-pill border-2 border-grey-500 bg-paper px-14 text-body outline-none transition-colors focus:border-forest"
+          data-esim-q
+        />
+        <button type="button" class="absolute end-1 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full hover:bg-grey-100" aria-label={t.clear} hidden data-esim-clear>
+          <Icon name="close" className="size-5" />
+        </button>
+      </div>
+      <p class="mt-2 text-micro text-soft" data-esim-count>{t.count.replace('{n}', formatNumber(ESIM_DEVICES.length, locale))}</p>
+    <!-- Brand chips: filter by brand (links to the tips without JS) -->
+      <p class="mb-2 mt-5 text-small font-bold">{t.brands}</p>
+      <div class="esim-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={t.brands}>
+        {
+          brandList.map((b) => (
+            <button type="button" class="chip min-h-12 shrink-0 bg-paper" aria-pressed="false" aria-controls={`esim-list-${uid}`} data-esim-brand={b}>
+              {b.replace('Nokia/HMD', 'Nokia / HMD')}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <noscript><p class="mt-4 text-soft">{t.empty}</p></noscript>
+
+    <!-- What the browser says (hints only) -->
+    <div class="esim-pop mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-paper p-4 text-small" hidden data-esim-detect>
+      <Icon name="info" className="size-5 shrink-0" />
+      <span class="min-w-0 flex-1" data-esim-detect-text></span>
+      <button type="button" class="btn btn-sm btn-grey min-h-12" hidden data-esim-detect-go>{t.detect.confirm}</button>
+    </div>
+
+    <!-- Results list -->
+    <div class="mt-4" hidden data-esim-results>
+      <p class="sr-only" id={`esim-results-label-${uid}`}>{t.results}</p>
+      <ul id={`esim-list-${uid}`} role="listbox" aria-labelledby={`esim-results-label-${uid}`} class="divide-y divide-grey-200 overflow-hidden rounded-card bg-paper" data-esim-list></ul>
+      <button type="button" class="btn btn-sm btn-outline mt-3 min-h-12" hidden data-esim-more></button>
+    </div>
+
+    <!-- Answer -->
+    <p class="sr-only" role="status" aria-live="polite" data-esim-status></p>
+    <div data-esim-answer></div>
+  </div>
+
+  {
+    tips && (
+      <aside class="min-w-0" aria-labelledby={`esim-tips-${uid}`}>
+        <Sub id={`esim-tips-${uid}`} class="text-h3 font-bold" data-esim-tips>{t.tips.title}</Sub>
+        <ul class="mt-4 space-y-3">
+          {p.device.items.map((d, i) => (
+            <li class="flex gap-4 rounded-card border-2 border-grey-200 p-4 sm:p-5">
+              <span class="grid size-11 shrink-0 place-items-center rounded-full bg-grey-100"><Icon name={tipIcons[i]} className="size-5" /></span>
+              <span class="min-w-0">
+                <span class="block font-bold">{d.title}</span>
+                <span class="mt-1 block text-soft">{d.body}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-3 text-micro text-soft">{p.device.note}</p>
+        <p class="mt-5 flex items-start gap-3 rounded-card bg-grey-50 p-4 text-small font-bold">
+          <Icon name="sim" className="size-5 shrink-0" />
+          <span>{p.device.dual}</span>
+        </p>
+        <a href={L('/help')} class="btn btn-outline mt-5"><Icon name="chat" className="size-5" />{p.device.help}</a>
+      </aside>
+    )
+  }
+</div>
+
+<template data-esim-tpl-option>
+  <li role="option" aria-selected="false" tabindex="-1" class="esim-opt flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2.5 outline-none">
+    <span class="min-w-0 flex-1">
+      <bdi class="block truncate font-bold" data-model></bdi>
+      <span class="block text-micro text-soft" data-brand></span>
+    </span>
+    <span class="esim-pill inline-flex shrink-0 items-center gap-1.5 rounded-pill px-2.5 py-1 text-micro font-bold" data-pill>
+      <span class="size-2 rounded-full bg-current" aria-hidden="true"></span><span data-pill-text></span>
+    </span>
+  </li>
+</template>
+
+<template data-esim-tpl-answer>
+  <article class="esim-pop esim-answer mt-5 rounded-card border-2 bg-paper p-5 sm:p-6" data-answer>
+    <div class="flex items-start gap-4">
+      <span class="esim-badge grid size-12 shrink-0 place-items-center rounded-full" data-badge>
+        <span data-icon="yes"><Icon name="check" className="size-6" /></span>
+        <span data-icon="regional"><Icon name="warning" className="size-6" /></span>
+        <span data-icon="no"><Icon name="close" className="size-6" /></span>
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="esim-pill inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-micro font-bold" data-pill>
+          <span class="size-2 rounded-full bg-current" aria-hidden="true"></span><span data-pill-text></span>
+        </p>
+        <Sub class="mt-2 text-h3 font-bold outline-none lg:text-h2" tabindex="-1" data-verdict></Sub>
+        <p class="mt-2 text-soft" data-note></p>
+      </div>
+    </div>
+    <p class="mt-4 flex items-start gap-3 rounded-chip bg-grey-50 p-3.5 text-small" data-sure>
+      <Icon name="phone" className="mt-0.5 size-5 shrink-0" />
+      <span data-sure-text></span>
+    </p>
+    <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <a class="btn btn-primary" data-cta></a>
+      <button type="button" class="btn btn-grey" data-again></button>
+    </div>
+    <p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-soft">
+      <span data-source></span>
+      <button type="button" class="min-h-12 underline underline-offset-4" data-change></button>
+    </p>
+  </article>
+</template>
+
+<style is:global>
+  [data-esim-check] .esim-opt:hover { background: var(--color-grey-50); }
+  [data-esim-check] .esim-opt[aria-selected='true'],
+  [data-esim-check] .esim-opt:focus-visible { background: var(--color-mint); box-shadow: none; outline: 2px solid var(--color-forest); outline-offset: -2px; border-radius: var(--radius-chip); }
+  [data-esim-check] [data-status='yes'] .esim-pill,
+  [data-esim-check] .esim-pill[data-status='yes'] { background: var(--color-success); color: var(--color-success-fg); }
+  [data-esim-check] [data-status='regional'] .esim-pill,
+  [data-esim-check] .esim-pill[data-status='regional'] { background: var(--color-warning); color: var(--color-warning-fg); }
+  [data-esim-check] [data-status='no'] .esim-pill,
+  [data-esim-check] .esim-pill[data-status='no'] { background: var(--color-danger); color: var(--color-danger-fg); }
+  [data-esim-check] .esim-answer[data-status='yes'] { border-color: var(--color-success-line); }
+  [data-esim-check] .esim-answer[data-status='regional'] { border-color: var(--color-warning-line); }
+  [data-esim-check] .esim-answer[data-status='no'] { border-color: var(--color-danger-line); }
+  [data-esim-check] [data-status='yes'] .esim-badge { background: var(--color-volt); color: var(--color-forest); }
+  [data-esim-check] [data-status='regional'] .esim-badge { background: var(--color-warning); color: var(--color-warning-fg); }
+  [data-esim-check] [data-status='no'] .esim-badge { background: var(--color-danger); color: var(--color-danger-fg); }
+  [data-esim-check] .esim-chips { scrollbar-width: none; }
+  [data-esim-check] .esim-chips::-webkit-scrollbar { display: none; }
+  [data-esim-check] .esim-input::-webkit-search-cancel-button { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-esim-check] .esim-pop { animation: esim-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    [data-esim-check] .esim-badge { animation: esim-badge 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+  }
+  @keyframes esim-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes esim-badge { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+</style>
+
+<script>
+  import '../../scripts/esim-check'
+</script>

@@ -18,7 +18,7 @@ export function fold(s: string): string {
     .trim()
 }
 
-/** Scores a candidate: 3 = starts with the query, 2 = a word starts with it, 1 = contains it, 0 = no match. */
+/** Scores a candidate: 4 = exact match, 3 = starts with the query, 2 = a word starts with it, 1 = contains it, 0 = no match. */
 export function score(query: string, haystacks: string[]): number {
   const q = fold(query)
   if (!q) return 0
@@ -26,8 +26,9 @@ export function score(query: string, haystacks: string[]): number {
   for (const h of haystacks) {
     const f = fold(h)
     if (!f) continue
-    if (f.startsWith(q)) return 3
-    if (f.split(' ').some((w) => w.startsWith(q))) best = Math.max(best, 2)
+    if (f === q) return 4
+    if (f.startsWith(q)) best = Math.max(best, 3)
+    else if (f.split(' ').some((w) => w.startsWith(q))) best = Math.max(best, 2)
     else if (f.includes(q)) best = Math.max(best, 1)
   }
   return best

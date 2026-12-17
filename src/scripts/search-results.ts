@@ -622,6 +622,7 @@ export function initSearchResults() {
       q.set('days', String(need))
       q.set('gb', String(want))
       saveUrl()
+      root.querySelectorAll<HTMLAnchorElement>('[data-esim-calc-link]').forEach((a) => (a.search = `?country=${encodeURIComponent(country)}&days=${need}`))
       if (sortKey === 'fit') sortBy('fit')
     }
     dayBtns.forEach((b) =>
