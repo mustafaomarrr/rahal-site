@@ -164,6 +164,8 @@ const cfg = {
   unlimited: t.esim.unlimited,
   centres: service === 'hotels' ? hotelCityCentres : undefined,
   cmp: { ...t.compare, price: t.compare.rows.price, perNight: t.pricing.perNight, total: t.pricing.total, perPerson: t.flights.perPerson, select: t.select },
+  mapUi: { ...v.hotels.mapUi, title: v.hotels.map },
+  listSep,
 }
 const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', family: 'family', gym: 'person' } as const
 ---
@@ -635,7 +637,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                       </svg>
                       <p class="map-note"><Icon name="info" className="size-4" /><span class="note-flat">{v.hotels.mapNote}</span><span class="note-gl">{v.hotels.mapNoteLive}</span></p>
                       {hotels.map((x) => (
-                        <button type="button" class="pin" data-pin={x.i} data-at={JSON.stringify(x.at)} style={`inset-inline-start:${x.x}%;top:${x.y}%`} aria-label={`${t.hotels.name} ${num(x.i + 1)}`}>
+                        <button type="button" class="pin" data-pin={x.i} data-at={JSON.stringify(x.at)} style={`inset-inline-start:${x.x}%;top:${x.y}%`} data-name={`${t.hotels.name} ${num(x.i + 1)}`} aria-label={`${t.hotels.name} ${num(x.i + 1)}${listSep}${money(x.all)}`}>
                           <bdi data-pin-price={x.i}>{compact(x.all)}</bdi>
                         </button>
                       ))}
@@ -647,7 +649,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                               <p class="stars" aria-label={`${x.stars}`}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-3" />)}</p>
                               <p class="mini-name">{t.hotels.name} {num(x.i + 1)}</p>
                               <p class="text-micro text-soft"><span class="mini-score">{num(x.score)}</span> {x.word} · <bdi>{num(kmFromCentre(x.at))}</bdi> {v.hotels.km}</p>
-                              <p class="mini-foot"><span class="font-bold" data-mini-price={x.i}>{money(x.all)}</span> <span class="text-micro text-soft pm-n">/ {t.hotels.night}</span></p>
+                              <p class="mini-foot"><span class="font-bold" data-mini-price={x.i}>{money(x.all)}</span> <span class="text-micro text-soft pm-n">/ {t.hotels.night}</span><span class="text-micro text-soft pm-t">{t.hotels.total} · <span data-nights-label>…</span></span></p>
                             </div>
                             <a href={L('/checkout')} class="mini-link"><span class="sr-only">{t.select} {t.hotels.name} {num(x.i + 1)}</span></a>
                           </li>
@@ -965,8 +967,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .h-wrap { display: grid; gap: 1rem; }
   .map { display: none; position: relative; overflow: hidden; border-radius: var(--radius-card); border: 1px solid var(--color-grey-200); background: var(--color-grey-100); }
   .is-map .map { display: block; order: -1; }
-  .map-gl { position: absolute; inset: 0; }
-  .map-gl :global(.maplibregl-ctrl-attrib) { font-size: 0.6875rem; }
+  .map :global(.map-gl) { position: absolute; inset: 0; }
+  .map :global(.maplibregl-ctrl-attrib) { font-size: 0.6875rem; }
   .has-gl .map-art { display: none; }
   .note-gl, .has-gl .note-flat { display: none; }
   .has-gl .note-gl { display: inline; }
@@ -980,7 +982,10 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
     .map-round:active { scale: 0.94; }
     .map-round .badge { position: absolute; top: -0.2rem; inset-inline-end: -0.2rem; }
     .map-count { padding: 0.55rem 1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-200); font-size: var(--text-small); }
-    .map-note { top: auto; bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
+    /* The card row's height is set by the script (--minis-h), so the map credit (an OpenStreetMap licence
+       requirement) and the note always sit above it. */
+    .is-map .map :global(.maplibregl-ctrl-bottom-left), .is-map .map :global(.maplibregl-ctrl-bottom-right) { bottom: var(--minis-h, 9rem); }
+    .map-note { top: auto; bottom: calc(var(--minis-h, 9rem) + 2.5rem); }
     .minis { position: absolute; z-index: 3; inset-inline: 0; bottom: 0; display: flex; gap: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom)); scroll-padding-inline: 1rem; }
     .minis::-webkit-scrollbar { display: none; }
     .mini { position: relative; display: flex; flex: none; width: min(19rem, 82vw); gap: 0.75rem; padding: 0.6rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); scroll-snap-align: center; transition: border-color 0.2s; }
@@ -1039,13 +1044,13 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .cmp-top .link-btn { margin-inline-start: auto; }
   .cmp-chips { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; min-width: 0; }
   .cmp-chips:empty { display: none; }
-  .cmp-chip { display: inline-flex; flex: none; align-items: center; gap: 0.15rem; max-width: 12rem; min-height: 2.25rem; padding-inline-start: 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; }
+  .cmp-chip { display: inline-flex; flex: none; align-items: center; gap: 0.15rem; max-width: 12rem; min-height: 3rem; padding-inline-start: 0.85rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; }
   .cmp-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cmp-chip button { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 99px; }
+  .cmp-chip button { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 99px; }
   .cmp-chip button:hover { background: var(--color-grey-200); }
   .cmp-hint { grid-column: 1; color: var(--color-ink-60); font-size: var(--text-micro); }
   .cmp-hint[hidden] { display: none; }
-  .cmp-go { grid-column: 2; grid-row: 2 / span 2; }
+  .cmp-go { grid-column: 2; grid-row: 2 / span 2; min-height: 3rem; }
   .cmp-go:disabled { opacity: 0.45; cursor: not-allowed; }
   @media (max-width: 63.99rem) { :global(.is-esim) .cmp-tray { bottom: calc(5.25rem + env(safe-area-inset-bottom)); } }
   @media (max-width: 30rem) { .cmp-tray { grid-template-columns: minmax(0, 1fr); } .cmp-go { grid-column: 1; grid-row: auto; width: 100%; } }
@@ -1074,11 +1079,11 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .cmp-body :global(tbody th) { position: sticky; inset-inline-start: 0; background: var(--color-grey-50); color: var(--color-ink-60); font-weight: 500; min-width: 7rem; width: 7rem; }
   .cmp-body :global(.c-corner) { position: sticky; inset-inline-start: 0; z-index: 2; background: var(--color-paper); min-width: 7rem; }
   .cmp-body :global(.c-name) { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; font-weight: 700; }
-  .cmp-body :global(.c-rm) { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; margin-block: -0.4rem; border-radius: 99px; color: var(--color-ink-60); }
+  .cmp-body :global(.c-rm) { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; margin-block: -0.75rem; border-radius: 99px; color: var(--color-ink-60); }
   .cmp-body :global(.c-rm:hover) { background: var(--color-grey-100); }
   .cmp-body :global(.c-price) { font-size: var(--text-body); font-weight: 700; }
   .cmp-body :global(.c-best) { display: inline-block; margin-inline-start: 0.4rem; padding: 0.1rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-micro); font-weight: 700; }
-  .cmp-body :global(.c-go) { width: 100%; }
+  .cmp-body :global(.c-go) { width: 100%; min-height: 3rem; }
   @media (prefers-reduced-motion: reduce) { .cmp-tray, .cmp-scrim, .cmp-panel { animation: none; } }
   :global(html.cmp-lock) { overflow: hidden; }
   .has-cmp { padding-bottom: 14rem; }
