@@ -192,8 +192,9 @@
   .btn-paper { background: var(--color-paper); color: var(--color-forest); }
   .btn-sm { min-height: 2.75rem; padding-inline: 1rem; font-size: var(--text-small); }
   .btn-block { width: 100%; }
-  .chip { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; padding-inline: 1rem; border-radius: var(--radius-pill); border: 1.5px solid transparent; background: var(--color-grey-100); font-weight: 500; font-size: var(--text-small); white-space: nowrap; transition: background-color 0.2s; }
+  .chip { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; padding-inline: 1rem; border-radius: var(--radius-pill); border: 1.5px solid transparent; background: var(--color-grey-100); font-weight: 500; font-size: var(--text-small); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   button.chip:hover, a.chip:hover { background: var(--color-grey-200); }
+  button.chip:active, a.chip:active { transform: scale(0.96); }
   .surface-forest .chip { border-color: var(--color-line-dark); background: transparent; }
   .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip.is-active, button.chip[aria-pressed="true"]:hover, a.chip.is-active:hover { background: var(--color-volt); color: var(--color-forest); border-color: var(--color-volt); }
   .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--text-small); font-weight: 700; letter-spacing: 0; }
@@ -203,7 +204,7 @@
 
 @layer components {
   /* Static tabs (src/scripts/tabs.ts): without JS all panels show; with JS only the active one. */
-  [data-tab-pill] { position: absolute; top: 0.25rem; bottom: 0.25rem; inset-inline-start: 0.25rem; width: 0; opacity: 0; border-radius: var(--radius-pill); background: var(--color-volt); transition: inset-inline-start 0.32s var(--ease-out-rahal), width 0.32s var(--ease-out-rahal); }
+  [data-tab-pill] { position: absolute; top: 0.25rem; bottom: 0.25rem; inset-inline-start: 0.25rem; width: 0; opacity: 0; border-radius: var(--radius-pill); background: var(--color-volt); transition: inset-inline-start 0.26s var(--ease-out-rahal), width 0.26s var(--ease-out-rahal); }
   [role="tab"][aria-selected="true"] { color: var(--color-forest); }
   /* Copy-code micro-interaction */
   [data-copy] { transition: transform 0.16s var(--ease-out-rahal), background-color 0.2s; }
@@ -219,15 +220,16 @@
   }
   /* Reveal on scroll (src/scripts/reveal.ts). Without JS or with reduced motion everything is visible. */
   @media (prefers-reduced-motion: no-preference) {
-    html.js [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 0.5s var(--ease-out-rahal), transform 0.5s var(--ease-out-rahal); }
+    /* Gentle: 12px rise and fade in 0.3s; siblings follow 50ms apart (capped), all transform/opacity, no layout shift. */
+    html.js [data-reveal] { opacity: 0; transform: translateY(12px); transition: opacity 0.3s var(--ease-out-rahal), transform 0.3s var(--ease-out-rahal); }
     html.js [data-reveal].is-in { opacity: 1; transform: none; }
-    html.js [data-reveal="stagger"] > * { opacity: 0; transform: translateY(16px); transition: opacity 0.5s var(--ease-out-rahal), transform 0.5s var(--ease-out-rahal); }
+    html.js [data-reveal="stagger"] > * { opacity: 0; transform: translateY(12px); transition: opacity 0.3s var(--ease-out-rahal), transform 0.3s var(--ease-out-rahal); }
     html.js [data-reveal="stagger"] { opacity: 1; transform: none; }
     html.js [data-reveal="stagger"].is-in > * { opacity: 1; transform: none; }
-    html.js [data-reveal="stagger"].is-in > *:nth-child(2) { transition-delay: 0.07s; }
-    html.js [data-reveal="stagger"].is-in > *:nth-child(3) { transition-delay: 0.14s; }
-    html.js [data-reveal="stagger"].is-in > *:nth-child(4) { transition-delay: 0.21s; }
-    html.js [data-reveal="stagger"].is-in > *:nth-child(n + 5) { transition-delay: 0.28s; }
+    html.js [data-reveal="stagger"].is-in > *:nth-child(2) { transition-delay: 0.05s; }
+    html.js [data-reveal="stagger"].is-in > *:nth-child(3) { transition-delay: 0.1s; }
+    html.js [data-reveal="stagger"].is-in > *:nth-child(4) { transition-delay: 0.15s; }
+    html.js [data-reveal="stagger"].is-in > *:nth-child(n + 5) { transition-delay: 0.2s; }
   }
 }
 
@@ -298,9 +300,9 @@ html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
   .row-item { flex-shrink: 0; scroll-snap-align: start; width: 44%; }
   @media (min-width: 48rem) { .row-item { width: calc((100% - 2 * var(--gutter) - 1.5rem) / 3); } }
   @media (min-width: 64rem) { .row-item { width: calc((100% - 2 * var(--gutter) - 3rem) / 4); } }
-  .card-link { display: block; border-radius: var(--radius-card); transition: transform 0.12s var(--ease-out-rahal); }
-  .card-link:active { transform: scale(0.98); }
-  .lift { transition: transform 0.5s var(--ease-out-rahal); }
+  .card-link { display: block; border-radius: var(--radius-card); -webkit-tap-highlight-color: transparent; transition: transform 0.12s var(--ease-out-rahal); }
+  .card-link:active { transform: scale(0.98); transition-duration: 0.08s; }
+  .lift { transition: transform 0.3s var(--ease-out-rahal); }
   @media (hover: hover) { .card-link:hover .lift { transform: scale(1.05); } }
   .save { position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); transition: transform 0.12s var(--ease-out-rahal), background-color 0.2s, color 0.2s; }
   .save:active { transform: scale(0.88); }
@@ -308,7 +310,7 @@ html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
   .save .save-on, .save[aria-pressed='true'] .save-off { display: none; }
   .save[aria-pressed='true'] .save-on { display: block; }
 }
-@media (prefers-reduced-motion: reduce) { .card-link, .lift, .save { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .card-link, .lift, .save, .chip { transition: none; } .card-link:active, .chip:active { transform: none; } }
 
 /* Line icons (lib/line-icons): thin forest outline, one mint fill. */
 @layer components {

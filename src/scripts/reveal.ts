@@ -14,4 +14,7 @@ if ('IntersectionObserver' in window && els.length) {
   els.forEach((el) => io.observe(el))
 } else els.forEach((el) => el.classList.add('is-in'))
 
+// iOS Safari only shows :active press feedback (cards, chips, buttons) when the page listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 export {}

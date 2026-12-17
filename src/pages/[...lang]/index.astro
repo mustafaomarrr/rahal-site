@@ -468,7 +468,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   /* Story-style progress: one segment per banner; past ones full, the active one fills while it shows. */
   .segs { gap: 0; } /* each dot's button is 48px tall and at least 44px wide; the bar inside stays thin */
   .seg-btn { padding-inline: 0.3125rem; }
-  .seg { width: 1.5rem; height: 0.25rem; background: var(--color-grey-200); transition: width 0.32s var(--ease-out-rahal); }
+  .seg { width: 1.5rem; height: 0.25rem; background: var(--color-grey-200); transition: width 0.28s var(--ease-out-rahal); }
   [aria-current='true'] .seg { width: 3.5rem; }
   @media (min-width: 64rem) { .seg { width: 2.5rem; } [aria-current='true'] .seg { width: 5rem; } }
   .fill { background: var(--color-forest); transform: scaleX(0); transform-origin: left; }
@@ -484,7 +484,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   }
 
   /* Promo strip: the photo sits slightly turned, and straightens on hover. */
-  .tilt { transform: rotate(-4deg); transition: transform 0.32s var(--ease-out-rahal); }
+  .tilt { transform: rotate(-4deg); transition: transform 0.28s var(--ease-out-rahal); }
   :global([dir='rtl']) .tilt { transform: rotate(4deg); }
   @media (hover: hover) { .strip:hover .tilt { transform: rotate(0deg); } }
 
@@ -496,11 +496,11 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 
   @media (prefers-reduced-motion: no-preference) {
     /* One hero moment: headline, then the services rise in on load. */
-    .hero-in { animation: hero-in 0.5s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 70ms); }
+    .hero-in { animation: hero-in 0.3s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 60ms); }
     @keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
-    :global(html.js) .panel.is-active { animation: panel-in 0.32s var(--ease-out-rahal) both; }
+    :global(html.js) .panel.is-active { animation: panel-in 0.28s var(--ease-out-rahal) both; }
     @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } }
-    .panel.is-active [data-bars] li { animation: bar-in 0.32s var(--ease-out-rahal) both; animation-delay: calc(var(--i) * 40ms); }
+    .panel.is-active [data-bars] li { animation: bar-in 0.28s var(--ease-out-rahal) both; animation-delay: calc(var(--i) * 40ms); }
     @keyframes bar-in { from { opacity: 0; transform: scaleY(0.4); } }
   }
 </style>
