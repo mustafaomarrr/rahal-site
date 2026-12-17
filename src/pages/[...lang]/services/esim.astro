@@ -2,13 +2,14 @@
 /**
  * /services/esim (v4, Dec 17 2026; design phase, placeholders only).
  * Shared search (HomeFinder, eSIM tab) → popular countries (rows like the homepage eSIM plans, skeleton prices)
- * → how eSIM works (3 steps) → device compatibility (short static list + help link) → FAQ.
+ * → how eSIM works (3 steps) → device compatibility (phone checker, Dec 17) → FAQ.
  */
 import Base from '../../../layouts/Base.astro'
 import HomeFinder from '../../../components/astro/HomeFinder.astro'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import Faq from '../../../components/astro/Faq.astro'
+import EsimChecker from '../../../components/astro/EsimChecker.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { esimPage } from '../../../i18n/pages/esim-page'
@@ -26,7 +27,6 @@ const jsonLd = [serviceLd({ locale, path: '/services/esim', name: u.nav.esim, se
 const L = (p: string) => localePath(locale, p)
 const page = 'esim'
 
-const deviceIcons = ['smartphone', 'smartphone', 'phone'] as const
 const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) })), ...t.faq.edu]
 ---
 
@@ -111,34 +111,10 @@ const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: t
     </div>
   </section>
 
-  <!-- Device compatibility -->
-  <section class="py-12 lg:py-16" aria-labelledby="device-title">
-    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-14">
-      <div data-reveal>
-        <h2 id="device-title" class="text-h2 font-bold lg:text-h1">{t.device.title}</h2>
-        <p class="mt-1 text-soft">{t.device.lead}</p>
-        <p class="mt-5 flex items-start gap-3 rounded-card bg-grey-50 p-4 text-small font-bold">
-          <Icon name="sim" className="size-5 shrink-0" />
-          <span>{t.device.dual}</span>
-        </p>
-        <a href={L('/help')} class="btn btn-outline mt-6"><Icon name="chat" className="size-5" />{t.device.help}</a>
-      </div>
-      <div>
-        <ul class="space-y-3" data-reveal="stagger">
-          {
-            t.device.items.map((d, i) => (
-              <li class="flex gap-4 rounded-card border-2 border-grey-200 p-4 sm:p-5">
-                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-grey-100"><Icon name={deviceIcons[i]} className="size-5" /></span>
-                <span class="min-w-0">
-                  <span class="block font-bold">{d.title}</span>
-                  <span class="mt-1 block text-soft">{d.body}</span>
-                </span>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="mt-3 text-micro text-soft">{t.device.note}</p>
-      </div>
+  <!-- Device compatibility: the phone checker (data in src/data/esim-devices.ts); full page at /services/esim/check -->
+  <section id="check-phone" class="py-12 lg:py-16" aria-labelledby="esim-check-title">
+    <div class="container-x">
+      <EsimChecker locale={locale} plansHref="#countries-title" />
     </div>
   </section>
 
