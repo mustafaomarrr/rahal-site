@@ -61,9 +61,8 @@ function init(root: HTMLElement) {
   const card = root.querySelector<HTMLElement>('[data-gg-card]')
   const body = root.querySelector<HTMLElement>('[data-gg-body]')
   if (!stage || !earth || !routes || !card || !body) return
-  const gl = earth.getContext('webgl2', { premultipliedAlpha: true, antialias: false })
   const ctx = routes.getContext('2d')
-  if (!gl || !ctx) {
+  if (!ctx) {
     root.hidden = true
     return
   }
@@ -83,44 +82,134 @@ function init(root: HTMLElement) {
   let dpr = 1
   let active: (typeof pins)[number] | null = null
   let pinned = false
-
-  // ── WebGL setup ──────────────────────────────────────────────────────
-  const sh = (type: number, src: string) => {
-    const s = gl.createShader(type)!
-    gl.shaderSource(s, src)
-    gl.compileShader(s)
-    return s
-  }
-  const prog = gl.createProgram()!
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT))
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG))
-  gl.linkProgram(prog)
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    root.hidden = true
-    return
-  }
-  gl.useProgram(prog)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
-  const loc = gl.getAttribLocation(prog, 'p')
-  gl.enableVertexAttribArray(loc)
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-  const U = { res: gl.getUniformLocation(prog, 'res'), R: gl.getUniformLocation(prog, 'R'), rot: gl.getUniformLocation(prog, 'rot'), ocean: gl.getUniformLocation(prog, 'ocean') }
-  gl.uniform3f(U.ocean, 0.937, 0.984, 0.937)
-  const tex = gl.createTexture()
   let texReady = false
+  const OCEAN = [0.937, 0.984, 0.937]
+
+  // ── Earth renderer: WebGL2 when it works, a plain canvas otherwise ───
+  type Earth = { size: (px: number) => number; paint: (M: number[], R: number) => void; load: (img: HTMLImageElement) => void }
+  let canvas = earth
+  const renderer: Earth = webgl(canvas) ?? cpu((canvas = swapCanvas(canvas)))
+  function swapCanvas(c: HTMLCanvasElement) {
+    // A canvas that once held a WebGL context can't give a 2D one, so use a fresh copy.
+    const n = c.cloneNode(false) as HTMLCanvasElement
+    c.replaceWith(n)
+    return n
+  }
+
+  function webgl(c: HTMLCanvasElement): Earth | null {
+    const gl = c.getContext('webgl2', { premultipliedAlpha: true, antialias: false })
+    if (!gl) return null
+    const sh = (type: number, src: string) => {
+      const s = gl.createShader(type)!
+      gl.shaderSource(s, src)
+      gl.compileShader(s)
+      return s
+    }
+    const prog = gl.createProgram()!
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT))
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG))
+    gl.linkProgram(prog)
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null
+    gl.useProgram(prog)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+    const loc = gl.getAttribLocation(prog, 'p')
+    gl.enableVertexAttribArray(loc)
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+    const U = { res: gl.getUniformLocation(prog, 'res'), R: gl.getUniformLocation(prog, 'R'), rot: gl.getUniformLocation(prog, 'rot'), ocean: gl.getUniformLocation(prog, 'ocean') }
+    gl.uniform3f(U.ocean, OCEAN[0], OCEAN[1], OCEAN[2])
+    const tex = gl.createTexture()
+    return {
+      size: (px) => px,
+      load(img) {
+        gl.bindTexture(gl.TEXTURE_2D, tex)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+        gl.generateMipmap(gl.TEXTURE_2D)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        const af = gl.getExtension('EXT_texture_filter_anisotropic')
+        if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+      },
+      paint(M, R) {
+        gl.viewport(0, 0, c.width, c.height)
+        gl.clearColor(0, 0, 0, 0)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        if (!texReady) return
+        gl.uniform2f(U.res, c.width, c.height)
+        gl.uniform1f(U.R, R)
+        gl.uniformMatrix3fv(U.rot, false, M)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      },
+    }
+  }
+
+  // Fallback: the same maths per pixel in JS, at a capped size (browsers or devices without WebGL2).
+  function cpu(c: HTMLCanvasElement): Earth {
+    const g = c.getContext('2d')!
+    let src: Uint8ClampedArray | null = null
+    let tw = 0
+    let th = 0
+    let out: ImageData | null = null
+    return {
+      size: (px) => Math.min(px, 720),
+      load(img) {
+        tw = 1024
+        th = 512
+        const t = document.createElement('canvas')
+        t.width = tw
+        t.height = th
+        const tg = t.getContext('2d')!
+        tg.drawImage(img, 0, 0, tw, th)
+        src = tg.getImageData(0, 0, tw, th).data
+        for (let i = 0; i < src.length; i += 4) {
+          const m = Math.min(src[i], src[i + 1], src[i + 2]) / 255
+          const k = Math.min(1, Math.max(0, (m - 0.86) / 0.12))
+          const w = k * k * (3 - 2 * k)
+          for (let j = 0; j < 3; j++) src[i + j] = src[i + j] * (1 - w) + OCEAN[j] * 255 * w
+        }
+      },
+      paint(M, R) {
+        const S = c.width
+        if (!out || out.width !== S) out = g.createImageData(S, S)
+        const d = out.data
+        d.fill(0)
+        if (src) {
+          const h = S / 2
+          for (let py = 0; py < S; py++) {
+            const qy = -(py + 0.5 - h) / R
+            for (let px = 0; px < S; px++) {
+              const qx = (px + 0.5 - h) / R
+              const r2 = qx * qx + qy * qy
+              if (r2 >= 1) continue
+              const r = Math.sqrt(r2)
+              const edge = Math.min(1, (1 - r) * R / 1.5)
+              const z = Math.sqrt(1 - r2)
+              const wx = M[0] * qx + M[3] * qy + M[6] * z
+              const wy = M[1] * qx + M[4] * qy + M[7] * z
+              const wz = M[2] * qx + M[5] * qy + M[8] * z
+              const u = Math.atan2(wx, wz) / (2 * Math.PI) + 0.5
+              const v = 0.5 - Math.asin(Math.max(-1, Math.min(1, wy))) / Math.PI
+              const si = ((Math.min(th - 1, (v * th) | 0) * tw + (((u * tw) | 0) % tw)) * 4)
+              const shade = (0.9 + 0.1 * z) * edge
+              const o = (py * S + px) * 4
+              d[o] = src[si] * shade
+              d[o + 1] = src[si + 1] * shade
+              d[o + 2] = src[si + 2] * shade
+              d[o + 3] = 255 * edge
+            }
+          }
+        }
+        g.putImageData(out, 0, 0)
+      },
+    }
+  }
+
   const img = new Image()
   img.decoding = 'async'
   img.onload = () => {
-    gl.bindTexture(gl.TEXTURE_2D, tex)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
-    gl.generateMipmap(gl.TEXTURE_2D)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    const af = gl.getExtension('EXT_texture_filter_anisotropic')
-    if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+    renderer.load(img)
     texReady = true
     root.classList.add('is-ready')
     request()
@@ -150,15 +239,7 @@ function init(root: HTMLElement) {
   // ── Drawing ──────────────────────────────────────────────────────────
   function draw() {
     const M = matrix()
-    gl!.viewport(0, 0, earth!.width, earth!.height)
-    gl!.clearColor(0, 0, 0, 0)
-    gl!.clear(gl!.COLOR_BUFFER_BIT)
-    if (texReady) {
-      gl!.uniform2f(U.res, earth!.width, earth!.height)
-      gl!.uniform1f(U.R, radius() * dpr)
-      gl!.uniformMatrix3fv(U.rot, false, M)
-      gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4)
-    }
+    renderer.paint(M, radius() * (canvas.width / W || dpr))
 
     // Routes: a great-circle arc from Baghdad to each city, lifted off the surface, front side only.
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -283,10 +364,9 @@ function init(root: HTMLElement) {
   function resize() {
     W = stage!.getBoundingClientRect().width
     dpr = Math.min(2, window.devicePixelRatio || 1)
-    for (const c of [earth!, routes!]) {
-      c.width = Math.round(W * dpr)
-      c.height = Math.round(W * dpr)
-    }
+    const px = Math.round(W * dpr)
+    routes!.width = routes!.height = px
+    canvas.width = canvas.height = renderer.size(px)
     draw()
   }
   new ResizeObserver(resize).observe(stage)
