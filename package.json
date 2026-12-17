@@ -11,6 +11,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:arrival": "node --test arrival/tests/*.test.js",
+    "arrival": "node arrival/dev-server.js",
     "shot": "node scripts/shot.mjs",
     "qa": "node scripts/qa.mjs",
     "import:crawl": "node scripts/import-live.ts crawl",
