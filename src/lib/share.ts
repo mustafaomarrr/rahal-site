@@ -21,15 +21,15 @@ export type ShareFor =
 
 export type ShareImage = { src: string; width: number; height: number; alt: string }
 
-const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${SHARE.width}&h=${SHARE.height}&q=75&fm=jpg`
+const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${SHARE.width}&h=${SHARE.height}&q=${SHARE.quality}&fm=jpg`
 
-/** A local photo resized to the card width (JPEG, the format every platform reads). */
-async function local(path: string, alt: string): Promise<ShareImage | null> {
+/** A local photo cropped to the card size (JPEG, the format every platform reads). Null when it is too small. */
+async function local(path: string | null | undefined, alt: string): Promise<ShareImage | null> {
   const file = liveImage(path)
-  if (!file) return null
-  const width = Math.min(file.width, SHARE.width)
-  const img = await getImage({ src: file, width, format: 'jpg' })
-  return { src: img.src, width, height: Math.round((file.height * width) / file.width), alt }
+  if (!file || file.width < SHARE.width || file.height < SHARE.height) return null
+  const { width, height } = SHARE
+  const img = await getImage({ src: file, width, height, fit: 'cover', position: 'center', format: 'jpg', quality: SHARE.quality })
+  return { src: img.src, width, height, alt }
 }
 
 /** The destination's travel guide photo: the free Unsplash photo when the guide has one, else the guide's own photo. */
@@ -48,9 +48,9 @@ export async function shareImage(page: ShareFor | undefined, locale: Locale): Pr
     case 'home':
       return local(SHARE.home, t.home)
     case 'esim':
-      return local(SHARE.esim, t.esim)
+      return local(SHARE.esim[locale], t.esim)
     case 'esim-country':
-      return (await guidePhoto(page.guide, t.place.replace('{place}', page.place))) ?? local(SHARE.esim, t.esim)
+      return (await guidePhoto(page.guide, t.place.replace('{place}', page.place))) ?? local(SHARE.esim[locale], t.esim)
     default:
       return guidePhoto(page.guide, t.place.replace('{place}', page.place))
   }

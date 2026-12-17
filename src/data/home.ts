@@ -13,9 +13,6 @@ export const HOME_ESIM_CARDS = 6
 /** Airline logos in the partners row (from src/data/site.json, in that order). */
 export const HOME_AIRLINES = 12
 
-/** "Our journey in numbers", from the live rahal.net homepage. Labels per language are in home-layout numbers.labels. */
-export const HOME_STATS = [500000, 700, 190]
-
 /** "Why Rahal" icons, in the order of home-layout why.points. */
 export const HOME_WHY_ICONS = ['person', 'chat', 'shield', 'smartphone'] as const
 

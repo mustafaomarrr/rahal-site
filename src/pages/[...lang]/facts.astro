@@ -10,7 +10,8 @@ import PageHero from '../../components/astro/PageHero.astro'
 import { formatDate, formatNumber, localeParams, localePath, pick, type Locale } from '../../lib/i18n'
 import { ORG_ID, WEBSITE_ID, absUrl, inLang } from '../../lib/seo'
 import { CONTACT } from '../../lib/site'
-import { FACTS_PAGE, FACT_NUMBERS, type FactId } from '../../data/facts'
+import { FACTS_PAGE, type FactId } from '../../data/facts'
+import { SITE_NUMBERS } from '../../data/site-numbers'
 import { facts } from '../../i18n/pages/facts'
 import { company } from '../../i18n/pages/company'
 import { servicesPage } from '../../i18n/pages/services'
@@ -26,15 +27,18 @@ const t = pick(facts, locale, 'facts')
 const L = (p: string) => localePath(locale, p)
 
 const numbers = pick(homeLayout, locale, 'home-layout').numbers.labels
-const answers: Record<FactId, string> = {
+// An answer is text, plus pieces that must read left to right (phone, email) even on Arabic and Kurdish pages.
+type Part = string | { ltr: string }
+const ltrPart: Record<string, string> = { '{phone}': CONTACT.phone.label, '{email}': CONTACT.email.label }
+const answers: Record<FactId, Part[] | string> = {
   what: pick(company, locale, 'company').about.summary.body,
   book: pick(servicesPage, locale, 'services').meta.description,
   pay: pick(paymentsPage, locale, 'payments').meta.description,
   esim: pick(esimPage, locale, 'esim-page').meta.description,
-  numbers: FACT_NUMBERS.map((n, i) => `${formatNumber(n, locale)}+ ${numbers[i]}`).join(locale === 'ar' ? '، ' : locale === 'ku' ? '، ' : ', '),
-  contact: t.contactLine.replace('{phone}', CONTACT.phone.label).replace('{email}', CONTACT.email.label),
+  numbers: SITE_NUMBERS.map((n, i) => `${formatNumber(n, locale)}+ ${numbers[i]}`).join(locale === 'ar' ? '، ' : locale === 'ku' ? '، ' : ', '),
+  contact: t.contactLine.split(/(\{phone\}|\{email\})/).filter(Boolean).map((s) => (ltrPart[s] ? { ltr: ltrPart[s] } : s)),
 }
-const items = FACTS_PAGE.items.filter((f) => f.on).map((f) => ({ id: f.id, q: t.q[f.id], a: answers[f.id] }))
+const items = FACTS_PAGE.items.filter((f) => f.on).map((f) => ({ id: f.id, q: t.q[f.id], a: ([] as Part[]).concat(answers[f.id]) }))
 const checked = t.checked.replace('{date}', formatDate(FACTS_PAGE.checked, locale))
 
 const jsonLd = [
@@ -64,7 +68,7 @@ const jsonLd = [
           items.map((f) => (
             <div id={f.id} class="grid gap-2 py-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:gap-8">
               <dt class="text-lead font-bold">{f.q}</dt>
-              <dd class="text-soft"><bdi>{f.a}</bdi></dd>
+              <dd class="text-soft">{f.a.map((p) => (typeof p === 'string' ? p : <bdi dir="ltr">{p.ltr}</bdi>))}</dd>
             </div>
           ))
         }
