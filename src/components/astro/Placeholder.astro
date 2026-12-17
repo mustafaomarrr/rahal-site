@@ -1,0 +1,29 @@
+---
+/**
+ * Placeholder frame for the design phase: marks where an image, banner or logo goes.
+ * Flat brand only. On mint sections pass tone="paper" so the frame stays visible.
+ */
+interface Props {
+  label?: string
+  tone?: 'mint' | 'paper' | 'forest'
+  class?: string
+  icon?: boolean
+}
+const { label, tone = 'mint', class: cls, icon = true } = Astro.props
+const toneClass = tone === 'paper' ? 'bg-paper text-forest/55' : tone === 'forest' ? 'bg-forest-700 text-mint/70' : 'bg-mint text-forest/55'
+---
+
+<div class:list={['ph grid place-items-center overflow-hidden', toneClass, cls]} aria-hidden="true">
+  <span class="flex flex-col items-center gap-1 px-3 text-center">
+    {
+      icon && (
+        <svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <circle cx="9" cy="10" r="1.8" />
+          <path d="m4 18 5-5 4 4 3-3 4 4" />
+        </svg>
+      )
+    }
+    {label && <span class="text-micro font-medium">{label}</span>}
+  </span>
+</div>
