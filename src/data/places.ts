@@ -18,6 +18,8 @@ export interface Place {
   /** Photo for cards, from src/assets ('live/...'), and how to crop it. Cards show a placeholder until photos are approved. */
   image?: string
   imagePos?: 'object-left' | 'object-center' | 'object-right'
+  /** eSIM countries: the city code people usually fly to there (used to offer flights with an eSIM). */
+  hub?: string
 }
 
 export const places: Place[] = [
@@ -38,16 +40,16 @@ export const places: Place[] = [
   { code: 'AQJ', kind: 'city', name: { ar: 'البتراء', en: 'Petra', ku: 'پێترا' }, line: { ar: 'الأردن', en: 'Jordan', ku: 'ئوردن' }, image: 'live/visa/jordan-visa-from-iraq.webp', imagePos: 'object-center' },
   { code: 'DPS', kind: 'city', name: { ar: 'بالي', en: 'Bali', ku: 'بالی' }, line: { ar: 'إندونيسيا', en: 'Indonesia', ku: 'ئیندۆنیزیا' }, image: 'live/visa/bali-visa-iraq.webp', imagePos: 'object-center' },
   { code: 'LHR', kind: 'city', name: { ar: 'لندن', en: 'London', ku: 'لەندەن' }, line: { ar: 'المملكة المتحدة', en: 'United Kingdom', ku: 'بەریتانیا' }, image: 'live/visa/uk-visa-from-iraq.webp', imagePos: 'object-center' },
-  { code: 'TR', kind: 'esim', name: { ar: 'تركيا', en: 'Türkiye', ku: 'تورکیا' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' }, popular: true },
-  { code: 'AE', kind: 'esim', name: { ar: 'الإمارات', en: 'UAE', ku: 'ئیمارات' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' }, popular: true },
-  { code: 'EG', kind: 'esim', name: { ar: 'مصر', en: 'Egypt', ku: 'میسر' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' }, popular: true },
+  { code: 'TR', kind: 'esim', hub: 'IST', name: { ar: 'تركيا', en: 'Türkiye', ku: 'تورکیا' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' }, popular: true },
+  { code: 'AE', kind: 'esim', hub: 'DXB', name: { ar: 'الإمارات', en: 'UAE', ku: 'ئیمارات' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' }, popular: true },
+  { code: 'EG', kind: 'esim', hub: 'CAI', name: { ar: 'مصر', en: 'Egypt', ku: 'میسر' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' }, popular: true },
   { code: 'EU', kind: 'esim', name: { ar: 'أوروبا', en: 'Europe', ku: 'ئەورووپا' }, line: { ar: 'باقة لأكثر من دولة', en: 'One plan, many countries', ku: 'یەک پاکێج بۆ چەند وڵاتێک' }, popular: true },
-  { code: 'GE', kind: 'esim', name: { ar: 'جورجيا', en: 'Georgia', ku: 'جۆرجیا' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
+  { code: 'GE', kind: 'esim', hub: 'TBS', name: { ar: 'جورجيا', en: 'Georgia', ku: 'جۆرجیا' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
   { code: 'TH', kind: 'esim', name: { ar: 'تايلاند', en: 'Thailand', ku: 'تایلاند' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
-  { code: 'AZ', kind: 'esim', name: { ar: 'أذربيجان', en: 'Azerbaijan', ku: 'ئازەربایجان' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
-  { code: 'LB', kind: 'esim', name: { ar: 'لبنان', en: 'Lebanon', ku: 'لوبنان' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
-  { code: 'QA', kind: 'esim', name: { ar: 'قطر', en: 'Qatar', ku: 'قەتەر' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
-  { code: 'MY', kind: 'esim', name: { ar: 'ماليزيا', en: 'Malaysia', ku: 'مالیزیا' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
+  { code: 'AZ', kind: 'esim', hub: 'GYD', name: { ar: 'أذربيجان', en: 'Azerbaijan', ku: 'ئازەربایجان' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
+  { code: 'LB', kind: 'esim', hub: 'BEY', name: { ar: 'لبنان', en: 'Lebanon', ku: 'لوبنان' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
+  { code: 'QA', kind: 'esim', hub: 'DOH', name: { ar: 'قطر', en: 'Qatar', ku: 'قەتەر' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
+  { code: 'MY', kind: 'esim', hub: 'KUL', name: { ar: 'ماليزيا', en: 'Malaysia', ku: 'مالیزیا' }, line: { ar: 'باقات محلية', en: 'Local plans', ku: 'پاکێجی ناوخۆیی' } },
 ]
 
 export const say = (t: Text, locale: Locale) => t[locale] ?? t.ar

@@ -8,6 +8,7 @@
  */
 import Base from '../../../../layouts/Base.astro'
 import StepBar from '../../../../components/astro/StepBar.astro'
+import TripBundle from '../../../../components/astro/TripBundle.astro'
 import Faq from '../../../../components/astro/Faq.astro'
 import { Icon } from '../../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, pick, tr, type Locale } from '../../../../lib/i18n'
@@ -50,7 +51,7 @@ const included = [
 ] as const
 const others = samplePlans.map((p, n) => ({ ...p, n })).filter((p) => p.n !== i)
 const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) })), ...e.faq.edu]
-const cfg = { names, plan: i + 1 }
+const cfg = { names, plan: i + 1, price: plan.price }
 ---
 
 <Base locale={locale} path={`/esim/plan/${i + 1}`} pageId="esim-plan" title={`${t.title} · ${gbText(plan.gb)} · ${num(plan.days)} ${dayWord(plan.days)}`} noindex>
@@ -85,6 +86,9 @@ const cfg = { names, plan: i + 1 }
               ))}
             </ul>
           </section>
+
+          <!-- Complete your trip: flights to the country -->
+          <TripBundle locale={locale} page="esim" />
 
           <!-- Phone check: before money changes hands -->
           <section class="card check" aria-labelledby="chk-h">
@@ -228,4 +232,6 @@ const cfg = { names, plan: i + 1 }
 <script>
   import { initEsimPlan } from '../../../../scripts/esim-plan'
   initEsimPlan()
+  import { initTripBundle } from '../../../../scripts/trip-bundle'
+  initTripBundle()
 </script>

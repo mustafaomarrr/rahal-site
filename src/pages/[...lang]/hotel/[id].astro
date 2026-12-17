@@ -12,6 +12,7 @@
 import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import StepBar from '../../../components/astro/StepBar.astro'
+import TripBundle from '../../../components/astro/TripBundle.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { starsLabel } from '../../../lib/stars'
@@ -150,6 +151,9 @@ const cfg = {
               ))}
             </ul>
           </section>
+
+          <!-- Complete your trip: flights and an eSIM for the same dates -->
+          <TripBundle locale={locale} page="hotel" />
 
           <!-- Location -->
           <section id="location" class="card" aria-labelledby="location-h">
@@ -434,4 +438,6 @@ const cfg = {
 <script>
   import { initHotelDetail } from '../../../scripts/hotel-detail'
   initHotelDetail()
+  import { initTripBundle } from '../../../scripts/trip-bundle'
+  initTripBundle()
 </script>
