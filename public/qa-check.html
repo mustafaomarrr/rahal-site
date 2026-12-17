@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>QA</title>
+<style>
+body{font:13px/1.4 system-ui,sans-serif;margin:8px;background:#fff;color:#111}
+#frames{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.cell{border:1px solid #ccc}
+.cell b{display:block;padding:2px 4px;background:#eee}
+iframe{border:0;display:block}
+pre{white-space:pre-wrap;font-size:12px}
+</style></head><body>
+<pre id="report">running…</pre>
+<div id="frames" aria-hidden="true"></div>
+<script>
+const q=new URLSearchParams(location.search)
+const pages=(q.get('pages')||'/').split(',')
+const widths=(q.get('widths')||'320,360,375,390,414,430,768,820,1024,1180,1280,1366,1440,1536,1920').split(',').map(Number)
+const H=Number(q.get('h')||800)
+const show=q.get('show')  // 'full' keeps frames on screen at full height
+const scale=Number(q.get('scale')||1)
+const rep=document.getElementById('report'); const out=[]; let issues=0
+function sel(el){let s=el.tagName.toLowerCase();if(el.id)s+='#'+el.id;const c=(el.getAttribute('class')||'').trim().split(/\s+/).slice(0,3).join('.');if(c)s+='.'+c;const t=(el.textContent||'').trim().slice(0,30).replace(/\s+/g,' ');return s+(t?' "'+t+'"':'')}
+function clippedByAncestor(el,win){let p=el.parentElement;while(p&&p!==win.document.body){const cs=win.getComputedStyle(p);if(cs.overflowX!=='visible'||cs.clip!=='auto'||cs.clipPath!=='none')return true;if(cs.position==='fixed')break;p=p.parentElement}return false}
+function visible(el,win){const cs=win.getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden'||Number(cs.opacity)===0)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0}
+async function check(path,w){
+  return new Promise(res=>{
+    const cell=document.createElement('div');cell.className='cell'
+    const f=document.createElement('iframe');f.width=w;f.height=H
+    if(scale!==1){f.style.transform=`scale(${scale})`;f.style.transformOrigin='0 0';cell.style.width=w*scale+'px';cell.style.height=(H*scale+20)+'px';cell.style.overflow='hidden'}
+    cell.innerHTML='<b>'+path+' @'+w+'</b>';cell.appendChild(f);document.getElementById('frames').appendChild(cell)
+    const errs=[]
+    const hook=()=>{try{const cw=f.contentWindow;if(!cw||cw.__qa)return;cw.__qa=1;const oe=cw.console.error;cw.console.error=(...a)=>{errs.push(a.map(String).join(' ').slice(0,160));oe.apply(cw.console,a)};cw.addEventListener('error',e=>errs.push('err: '+(e.message||(e.target&&(e.target.src||e.target.href))||'?').slice(0,160)),true);cw.addEventListener('unhandledrejection',e=>errs.push('rej: '+String(e.reason).slice(0,160)))}catch(e){}}
+    const iv=setInterval(hook,5)
+    f.addEventListener('load',()=>{hook();try{const st=f.contentDocument.createElement('style');st.textContent='html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';f.contentDocument.head.appendChild(st)}catch(e){};setTimeout(()=>{clearInterval(iv);
+      const win=f.contentWindow,doc=win.document,lines=[]
+      const de=doc.documentElement
+      if(de.scrollWidth>de.clientWidth+1)lines.push(`OVERFLOW page scrollWidth ${de.scrollWidth} > ${de.clientWidth}`)
+      const offenders=[];const small=[];const clipped=[];const brokenImg=[]
+      for(const el of doc.body.querySelectorAll('*')){
+        if(!visible(el,win)||el.closest('.sr-only'))continue
+        {const b=el.getBoundingClientRect();if(b.width<=1&&b.height<=1)continue}
+        const r=el.getBoundingClientRect()
+        if((r.right>de.clientWidth+1||r.left<-1)&&!clippedByAncestor(el,win)&&win.getComputedStyle(el).position!=='fixed'){offenders.push(`${sel(el)} [${Math.round(r.left)},${Math.round(r.right)}]`)}
+        if(el.matches('a,button,input,select,textarea,[role=button],[role=tab],summary')&&!el.closest('[aria-hidden=true]')&&!el.matches('.sr-only,[class*=sr-only]')){if((r.width<44||r.height<44)&&!(el.tagName==='A'&&el.closest('p,li')&&win.getComputedStyle(el).display==='inline'))small.push(`${sel(el)} ${Math.round(r.width)}x${Math.round(r.height)}`)}
+        const cs=win.getComputedStyle(el)
+        if(el.childElementCount===0&&(el.textContent||'').trim()&&(cs.overflow==='hidden'||cs.overflowX==='hidden')&&cs.textOverflow!=='ellipsis'&&!cs.webkitLineClamp?.match?.(/\d/)&&(el.scrollWidth>el.clientWidth+2))clipped.push(`${sel(el)} ${el.scrollWidth}>${el.clientWidth}`)
+        if(el.tagName==='IMG'&&el.complete&&el.naturalWidth===0&&el.getAttribute('loading')!=='lazy')brokenImg.push(sel(el)+' '+el.getAttribute('src'))
+      }
+      if(offenders.length)lines.push('OUTSIDE VIEWPORT ('+offenders.length+'): '+offenders.slice(0,8).join(' | '))
+      if(clipped.length)lines.push('TEXT CLIPPED ('+clipped.length+'): '+clipped.slice(0,6).join(' | '))
+      if(brokenImg.length)lines.push('BROKEN IMG: '+brokenImg.slice(0,5).join(' | '))
+      if(errs.length)lines.push('CONSOLE: '+[...new Set(errs)].slice(0,5).join(' | '))
+      if(small.length&&q.get('taps')!=='0')lines.push('SMALL TAP ('+small.length+'): '+small.slice(0,6).join(' | '))
+      issues+=lines.length
+      out.push(`${path} @${w}: `+(lines.length?'\n  '+lines.join('\n  '):'ok'))
+      rep.textContent=out.join('\n')
+      if(show==='full'){f.height=Math.min(de.scrollHeight,30000)}else cell.remove()
+      res()},Number(q.get('wait')||1800))})
+    f.src=path
+  })
+}
+setTimeout(async()=>{for(const p of pages)for(const w of widths)await check(p,w);rep.textContent=out.join('\n')+`\nDONE issues=${issues}`},Number(q.get('start')||4000))
+</script></body></html>
