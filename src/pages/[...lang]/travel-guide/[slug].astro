@@ -403,8 +403,8 @@ const shareText = `${g.hero.title}: ${place}`
   .summ { display: flex; min-height: 3.5rem; cursor: pointer; list-style: none; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
   .rules .summ { padding: 0.75rem 1rem; }
   .summ::-webkit-details-marker { display: none; }
-  .more .chev { flex-shrink: 0; transition: transform 0.2s var(--ease-out-rahal); }
-  .more[open] > .summ .chev { transform: rotate(180deg); }
+  .more :global(.chev) { flex-shrink: 0; transition: transform 0.2s var(--ease-out-rahal); }
+  .more[open] > .summ :global(.chev) { transform: rotate(180deg); }
   .timeline .step { position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; }
   .timeline .step::before { content: ''; position: absolute; inset-inline-start: 1.2rem; top: 2.6rem; bottom: 0.25rem; width: 2px; background: var(--color-grey-200); }
   .timeline .step:last-child::before { display: none; }

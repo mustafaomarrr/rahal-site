@@ -117,7 +117,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       <div class="container-x mb-4 flex items-end justify-between gap-4">
         <h2 id="banners-title" class="text-h2 font-bold">{t.banners.label}</h2>
         <p class="promo-count text-small tabular-nums" aria-hidden="true">
-          <bdi><span data-promo-now class="font-bold">01</span><span class="text-grey-500"> / {String(banners.length).padStart(2, '0')}</span></bdi>
+          <bdi dir="ltr"><span data-promo-now class="font-bold">01</span><span class="text-grey-500"> / {String(banners.length).padStart(2, '0')}</span></bdi>
         </p>
       </div>
 
@@ -490,9 +490,9 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   .fill { background: var(--color-forest); transform: scaleX(0); transform-origin: left; }
   :global([dir='rtl']) .fill { transform-origin: right; }
   :global(.seg-btn.is-past) .fill, [aria-current='true'] .fill { transform: scaleX(1); }
-  .toggle .i-play { display: none; }
-  .toggle[aria-pressed='true'] .i-play { display: block; }
-  .toggle[aria-pressed='true'] .i-pause { display: none; }
+  .toggle :global(.i-play) { display: none; }
+  .toggle[aria-pressed='true'] :global(.i-play) { display: block; }
+  .toggle[aria-pressed='true'] :global(.i-pause) { display: none; }
   @media (prefers-reduced-motion: no-preference) {
     :global([data-promo].is-running) [aria-current='true'] .fill { animation: fill var(--promo-ms, 6s) linear both; }
     :global([data-promo].is-paused) [aria-current='true'] .fill { animation-play-state: paused; }
