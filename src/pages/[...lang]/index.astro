@@ -38,9 +38,9 @@ const L = (p: string) => localePath(locale, p)
 const page = 'home'
 
 const services = [
-  { id: 'esim', icon: 'sim', label: t.search.tabs.esim, placeholder: t.search.placeholders.esim },
   { id: 'flights', icon: 'plane', label: t.search.tabs.flights, placeholder: t.search.placeholders.flights },
   { id: 'hotels', icon: 'hotel', label: t.search.tabs.hotels, placeholder: t.search.placeholders.hotels },
+  { id: 'esim', icon: 'sim', label: t.search.tabs.esim, placeholder: t.search.placeholders.esim },
 ] as const
 
 // Banners: real images when the design team adds them, otherwise placeholder frames.
@@ -68,7 +68,8 @@ const destinations = [
   { src: 'live/visa/uk-visa-from-iraq.webp', pos: 'object-center' },
 ].map((d, i) => ({ ...d, city: t.destinations.cities[i] }))
 
-const steps = ['live/app/screen-flight-search.webp', 'live/app/screen-hotel-search.webp', 'live/app/screen-rahal-esim.webp']
+// Step 3's app screen shows an old promo with a code, so it stays a placeholder frame for now.
+const steps: (string | null)[] = ['live/app/screen-flight-search.webp', 'live/app/screen-hotel-search.webp', null]
 const airlines = site.partners.airlines.slice(0, 12).map((a) => ({ alt: a.alt, img: liveImage(a.image) }))
 const eight = Array.from({ length: 8 }, (_, i) => i)
 const six = eight.slice(0, 6)
@@ -191,7 +192,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   <section class="pb-12 lg:pb-16">
     <div class="container-x">
       <a href="#pay-title" class="strip card-link flex items-center gap-4 rounded-card bg-mint p-3 pe-4 sm:gap-6 sm:p-4 sm:pe-6" data-reveal>
-        <Photo src="live/posts/qimastercard-rahal-campaign-photo.webp" alt="" widths={[240]} sizes="7rem" class="tilt size-20 shrink-0 rounded-chip sm:size-28" imgClass="size-full object-cover object-left" />
+        <Photo src="live/posts/qimastercard-rahal-campaign-photo.webp" alt="" widths={[240]} sizes="7rem" class="tilt size-20 shrink-0 rounded-chip sm:size-28" imgClass="absolute inset-0 size-full object-cover object-left" />
         <span class="flex-1">
           <span class="block text-h3 font-bold">{t.strip.title}</span>
           <span class="mt-1 hidden text-small text-soft sm:block">{t.strip.line}</span>
@@ -211,7 +212,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
           <li class="dest shrink-0 snap-start">
             <a href="#" class="card-link group block">
               <span class="relative block aspect-square overflow-hidden rounded-card">
-                <Photo src={d.src} alt="" widths={[360, 720]} sizes="(min-width: 64rem) 18rem, 45vw" class="lift absolute inset-0" imgClass={`size-full object-cover ${d.pos}`} />
+                <Photo src={d.src} alt="" widths={[360, 720]} sizes="(min-width: 64rem) 18rem, 45vw" class="lift absolute inset-0" imgClass={`photo absolute inset-0 size-full object-cover ${d.pos}`} />
                 <span class="absolute bottom-3 start-3 rounded-pill bg-paper px-3 py-1 text-body font-bold">{d.city}</span>
               </span>
             </a>
@@ -260,7 +261,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       <div class="relative mx-auto w-full max-w-md lg:max-w-none" data-reveal>
         <span class="shape absolute -top-6 -start-6 size-32 rounded-full bg-volt lg:size-44" aria-hidden="true"></span>
         <span class="shape absolute -bottom-6 -end-4 size-24 rounded-full bg-forest lg:size-32" aria-hidden="true"></span>
-        <Photo src="live/posts/what-is-rahal-esim-photo.webp" alt="" widths={[480, 960]} sizes="(min-width: 64rem) 36rem, 90vw" class="relative aspect-[5/4] rounded-block" imgClass="size-full object-cover object-left" />
+        <Photo src="live/posts/what-is-rahal-esim-photo.webp" alt="" widths={[480, 960]} sizes="(min-width: 64rem) 36rem, 90vw" class="relative aspect-[5/4] rounded-block" imgClass="absolute inset-0 size-full object-cover object-left" />
       </div>
     </div>
 
@@ -346,7 +347,11 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
                 <p class="mt-1 text-soft">{t.how.lines[i]}</p>
               </div>
               <div class="mt-auto h-56 overflow-hidden bg-mint px-8 pt-6 lg:h-64">
-                <Photo src={steps[i]} alt="" widths={[360, 720]} sizes="(min-width: 48rem) 16rem, 70vw" class="mx-auto w-full max-w-[15rem] overflow-hidden rounded-t-card" imgClass="block w-full" />
+                {steps[i] ? (
+                  <Photo src={steps[i]} alt="" widths={[360, 720]} sizes="(min-width: 48rem) 16rem, 70vw" class="mx-auto w-full max-w-[15rem] overflow-hidden rounded-t-card" imgClass="block w-full" />
+                ) : (
+                  <Placeholder class="mx-auto h-full w-full max-w-[15rem] rounded-b-none" tone="paper" label={t.ph.image} />
+                )}
               </div>
             </li>
           ))
@@ -379,6 +384,11 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   /* Rows line up with .container-x and bleed to the screen edge. */
   .track { --gutter: 1.25rem; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); padding-block: 0.25rem; }
   @media (min-width: 64rem) { .track { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); } }
+
+  /* Nothing on the page may push it sideways (rows scroll inside themselves). */
+  :global(main) { overflow-x: clip; }
+  /* The visa photos carry brand shapes at their edges: crop them out a little. */
+  :global(.photo) { transform: scale(1.14); }
 
   /* Search tabs: Tripadvisor-style underline that slides to the active tab. */
   .u-tab { color: var(--color-ink-60); transition: color 0.2s; }
