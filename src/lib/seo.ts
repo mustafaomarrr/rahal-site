@@ -13,14 +13,14 @@ import type { Guide, Post, Visa } from './editorial'
 export const ORG_ID = `${SITE_URL}/#org`
 export const WEBSITE_ID = `${SITE_URL}/#website`
 export const LOGO_URL = `${SITE_URL}/favicon.svg`
-export const DEFAULT_OG = { path: '/og-default.png', width: 1200, height: 630 }
+export const DEFAULT_OG = { path: '/og-default.jpg', width: 1200, height: 630 }
 
 /** BCP 47 language for schema.org inLanguage (Kurdish Sorani = ckb). */
 export const inLang = (locale: Locale) => LOCALE_META[locale].hreflang
 
 export const absUrl = (locale: Locale, path: string) => SITE_URL + localePath(locale, path)
 
-/** Alt text for the default share image (public/og-default.png). */
+/** Alt text for the default share image (public/og-default.jpg). */
 export const defaultOgAlt: Record<Locale, string> = {
   ar: 'مدينة عراقية على ضفاف نهر عند الغروب وطائرة في السماء',
   en: 'An Iraqi city on a river at sunset, with a plane in the sky',

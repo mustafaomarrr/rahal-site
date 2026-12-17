@@ -8,6 +8,7 @@
 import { pick, type Locale } from '../../lib/i18n'
 import { ui } from '../../i18n/ui'
 import { Icon } from '../ui/Icon'
+import IconPaths from './IconPaths.astro'
 
 interface Props {
   locale: Locale
@@ -79,6 +80,7 @@ const h = t.handoff
     </div>
   </div>
 </dialog>
+<IconPaths names={['plane', 'hotel', 'sim', 'calendar', 'person', 'clock', 'smartphone', 'copy']} />
 
 <style is:global>
   .handoff-sheet { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 40rem; margin-inline: auto; background: transparent; border: 0; overflow: visible; }

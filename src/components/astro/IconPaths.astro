@@ -1,0 +1,12 @@
+---
+/** Prints the path data of a few icons for a vanilla script (read by src/lib/icon-client.ts). */
+import { ICONS, type IconName } from '../../lib/icons'
+
+interface Props {
+  names: readonly IconName[]
+}
+const { names } = Astro.props
+const data = Object.fromEntries(names.map((n) => [n, [ICONS[n].d, ICONS[n].dir]]))
+---
+
+<script is:inline type="application/json" data-icon-paths set:html={JSON.stringify(data)} />

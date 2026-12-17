@@ -22,7 +22,7 @@ import { Icon } from '../../ui/Icon'
 import { localePath, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
 import { homeLayout } from '../../../i18n/pages/home-layout'
-import { homeBanners, BANNER_SIZE, BANNER_SETTINGS, type BannerButtonPosition } from '../../../data/home-banners'
+import { homeBanners, BANNER_SIZE, BANNER_SETTINGS, BANNER_WIDTHS, type BannerButtonPosition } from '../../../data/home-banners'
 
 interface Props {
   locale: Locale
@@ -52,11 +52,12 @@ const banners = await Promise.all(
           }
         : null
       if (!file) return { ...b, alt, button, src: null }
-      const [big, small] = await Promise.all([
-        getImage({ src: file, width: Math.min(file.width, BANNER_SIZE.width), format: 'webp' }),
-        getImage({ src: file, width: Math.min(file.width, 1080), format: 'webp' }),
-      ])
-      return { ...b, alt, button, src: { big: big.src, small: small.src } }
+      // One srcset of several widths, so a banner in a ~600px slot downloads ~960px, not the full 1920px file.
+      const widths = [...new Set([...BANNER_WIDTHS.filter((w) => w < file.width), Math.min(file.width, BANNER_SIZE.width)])]
+      const imgs = await Promise.all(widths.map((w) => getImage({ src: file, width: w, format: 'webp' })))
+      const srcset = imgs.map((im, k) => `${im.src} ${widths[k]}w`).join(', ')
+      const fallback = imgs[Math.min(2, imgs.length - 1)].src
+      return { ...b, alt, button, src: { srcset, fallback } }
     }),
 )
 const n = banners.length
@@ -64,6 +65,9 @@ const tone = { mint: 'bg-mint text-forest/60', forest: 'bg-forest text-mint/80',
 const btnStyle = { volt: 'btn-primary', forest: 'btn-forest', paper: 'btn-paper' }
 // Banners on the first screen load at once; the rest wait until they are close (native lazy loading).
 const eagerCount = layout === 'row' ? pv.laptop : 1
+// How wide one banner is drawn at each screen size, so the browser picks the right file from the srcset.
+const rowSizes = `(min-width: 64rem) min(${Math.ceil(100 / pv.laptop)}vw, ${Math.ceil(80 / pv.laptop)}rem), (min-width: 48rem) ${Math.ceil(100 / pv.tablet)}vw, ${Math.ceil(100 / pv.phone)}vw`
+const stageSizes = '(min-width: 64rem) 70rem, 90vw'
 ---
 
 {
@@ -84,20 +88,18 @@ const eagerCount = layout === 'row' ? pv.laptop : 1
             <div class="offer-card relative overflow-hidden rounded-card lg:rounded-block">
               <a href={href(b.link)} class="banner-link block" draggable="false">
                 {b.src ? (
-                  <picture>
-                    <source media="(min-width: 48rem)" srcset={b.src.big} width={BANNER_SIZE.width} height={BANNER_SIZE.height} />
-                    <img
-                      src={b.src.small}
-                      width={BANNER_SIZE.width}
-                      height={BANNER_SIZE.height}
-                      alt={b.alt}
-                      loading={i < eagerCount ? 'eager' : 'lazy'}
-                      fetchpriority={i === 0 ? 'high' : undefined}
-                      decoding="async"
-                      draggable="false"
-                      class="banner-img block w-full object-cover"
-                    />
-                  </picture>
+                  <img
+                    src={b.src.fallback}
+                    srcset={b.src.srcset}
+                    sizes={rowSizes}
+                    width={BANNER_SIZE.width}
+                    height={BANNER_SIZE.height}
+                    alt={b.alt}
+                    loading={i < eagerCount ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable="false"
+                    class="banner-img block w-full object-cover"
+                  />
                 ) : (
                   <span class:list={['banner-img grid w-full place-items-center', tone[b.tone ?? 'mint']]}>
                     <span class="sr-only">{b.alt}</span>
@@ -158,10 +160,7 @@ const eagerCount = layout === 'row' ? pv.laptop : 1
               <div class="relative overflow-hidden rounded-card lg:rounded-block">
                 <a href={href(b.link)} class="banner-link block" draggable="false">
                   {b.src ? (
-                    <picture>
-                      <source media="(min-width: 48rem)" srcset={b.src.big} width={BANNER_SIZE.width} height={BANNER_SIZE.height} />
-                      <img src={b.src.small} width={BANNER_SIZE.width} height={BANNER_SIZE.height} alt={b.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" class="banner-img block w-full object-cover" />
-                    </picture>
+                    <img src={b.src.fallback} srcset={b.src.srcset} sizes={stageSizes} width={BANNER_SIZE.width} height={BANNER_SIZE.height} alt={b.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" class="banner-img block w-full object-cover" />
                   ) : (
                     <span class:list={['banner-img grid w-full place-items-center', tone[b.tone ?? 'mint']]}>
                       <span class="sr-only">{b.alt}</span>

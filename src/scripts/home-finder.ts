@@ -5,7 +5,7 @@
  * with the page dimmed behind. Picking a value fills the field and moves on to the next one.
  * Works without JS as a plain form (hidden inputs keep their defaults).
  */
-import { ICONS } from '../lib/icons'
+import { iconPath } from '../lib/icon-client'
 import { dateLocale } from '../lib/date-locale'
 const desktop = window.matchMedia('(min-width: 64rem)')
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -200,7 +200,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     }
     box.innerHTML = html + '</div>'
   }
-  const arrow = (dir: 'l' | 'r') => `<svg viewBox="0 0 256 256" class="size-5" fill="currentColor" aria-hidden="true"><path d="${ICONS[dir === 'l' ? 'chevronBack' : 'chevron'].d}"/></svg>`
+  const arrow = (dir: 'l' | 'r') => `<svg viewBox="0 0 256 256" class="size-5" fill="currentColor" aria-hidden="true"><path d="${iconPath(dir === 'l' ? 'chevronBack' : 'chevron')}"/></svg>`
 
   const pickDay = (pop: HTMLElement, value: string) => {
     const st = cal.get(pop)!

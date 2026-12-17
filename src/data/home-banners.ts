@@ -20,6 +20,8 @@
 import type { Locale } from '../lib/i18n'
 
 export const BANNER_SIZE = { width: 1920, height: 640 } as const
+/** Widths made for each banner picture; the browser downloads the one that fits the slot on that screen. */
+export const BANNER_WIDTHS = [480, 720, 960, 1440, 1920] as const
 
 /**
  * Settings for the whole banner row.
