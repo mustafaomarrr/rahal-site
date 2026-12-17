@@ -390,12 +390,19 @@ type Opt = { code: string; city: string; line: string }
   .cal :global(.cal-title) { font-weight: 700; text-align: center; margin-bottom: 0.5rem; }
   .cal :global(.cal-grid) { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
   .cal :global(.cal-wd) { font-size: 0.75rem; text-align: center; padding-block: 0.25rem; color: color-mix(in srgb, var(--color-forest) 60%, transparent); }
-  .cal :global(.cal-day) { height: 2.75rem; font-weight: 500; font-variant-numeric: tabular-nums; border-radius: 0.75rem; transition: background-color 0.15s; }
-  .cal :global(.cal-day:hover:not(:disabled)) { background: var(--color-grey-100); }
+  .cal :global(.cal-day) { position: relative; isolation: isolate; height: 2.75rem; font-weight: 500; font-variant-numeric: tabular-nums; border-radius: 0.75rem; transition: background-color 0.15s; }
+  .cal :global(.cal-day:hover:not(:disabled):not(.is-start):not(.is-end):not(.in-range)) { background: var(--color-grey-100); }
   .cal :global(.cal-day:disabled) { color: color-mix(in srgb, var(--color-forest) 28%, transparent); }
-  .cal :global(.cal-day.is-today) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-forest) 40%, transparent); }
+  .cal :global(.cal-day.is-today:not(.is-start):not(.is-end)) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-forest) 40%, transparent); }
+  /* Range: one continuous grey band from the start day to the end day, with the two ends as solid forest tiles on top.
+     The band halves on the start and end tiles use logical sides, so it joins the right way in Arabic and English. */
   .cal :global(.cal-day.in-range) { background: var(--color-grey-100); border-radius: 0; }
-  .cal :global(.cal-day.is-start), .cal :global(.cal-day.is-end) { background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
+  .cal :global(.cal-day.in-range:hover) { background: var(--color-grey-200); }
+  .cal :global(.cal-day.is-start), .cal :global(.cal-day.is-end) { background: transparent; color: var(--color-paper); font-weight: 700; }
+  .cal :global(.cal-day.is-start)::after, .cal :global(.cal-day.is-end)::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 0.75rem; background: var(--color-forest); }
+  .cal :global(.cal-day.is-start.has-range)::before, .cal :global(.cal-day.is-end.has-range)::before { content: ''; position: absolute; inset-block: 0; z-index: -2; background: var(--color-grey-100); }
+  .cal :global(.cal-day.is-start.has-range)::before { inset-inline: 50% 0; }
+  .cal :global(.cal-day.is-end.has-range)::before { inset-inline: 0 50%; }
 
   /* Quick picks under the frame */
   .quick-chip { min-height: 2.5rem; }

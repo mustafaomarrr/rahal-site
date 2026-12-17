@@ -151,7 +151,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
         const t = date.getTime()
         const s = st.start?.getTime()
         const e = st.end?.getTime()
-        const cls = ['cal-day', t === today.getTime() && 'is-today', t === s && 'is-start', t === e && 'is-end', s && e && t > s && t < e && 'in-range'].filter(Boolean).join(' ')
+        const cls = ['cal-day', t === today.getTime() && 'is-today', t === s && 'is-start', t === e && 'is-end', s && e && e > s && (t === s || t === e) && 'has-range', s && e && t > s && t < e && 'in-range'].filter(Boolean).join(' ')
         html += `<button type="button" class="${cls}" data-day="${iso(date)}" aria-label="${fmtFull.format(date)}" aria-pressed="${t === s || t === e}" ${t < today.getTime() ? 'disabled' : ''}>${d}</button>`
       }
       html += '</div></div>'
@@ -170,7 +170,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       st.end = null
       renderCal(pop)
       setField(field, fmtDay.format(date), value)
-      return next(field)
+      return
     }
     if (!st.start || st.end || date <= st.start) {
       st.start = date
@@ -181,7 +181,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     st.end = date
     renderCal(pop)
     setField(field, `${fmtDay.format(st.start)} – ${fmtDay.format(date)}`, `${iso(st.start)}_${value}`)
-    window.setTimeout(() => next(field), reduce.matches ? 0 : 220)
+    // Stay open so the dates can be checked or changed; Done moves on to travellers.
   }
 
   /* ── Steppers ────────────────────────────────────── */
@@ -356,6 +356,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
 
     if (!open) return
     const { pop, field } = open
+    if (t.closest('[data-done]') && pop.querySelector('[data-cal]')) {
+      const st = cal.get(pop)
+      return st && (oneWay(pop) ? st.start : st.end) ? next(field) : close(true)
+    }
     if (t.closest('[data-close]') || t.closest('[data-done]')) return close(true)
     const opt = t.closest<HTMLElement>('[data-option]')
     if (opt && pop.contains(opt)) {
