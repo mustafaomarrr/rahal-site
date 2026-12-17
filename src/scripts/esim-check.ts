@@ -24,10 +24,13 @@ type Payload = {
     source: string
     notFound: { title: string; body: string; brand: string }
     more: string
-    detect: { iphone: string; ipad: string; android: string; confirm: string }
+    detect: { iphone: string; ipad: string; android: string; confirm: string; iphoneList: string }
     empty: string
+    live: { found: string; one: string; none: string; picked: string }
   }
   plansHref: string
+  /** Heading level for the answer and not-found boxes. */
+  sub: 'h2' | 'h3'
 }
 
 const BRAND_LIMIT = 12
@@ -52,6 +55,7 @@ function init(root: HTMLElement) {
   const detect = $<HTMLElement>('[data-esim-detect]')
   const detectText = $<HTMLElement>('[data-esim-detect-text]')
   const detectGo = $<HTMLButtonElement>('[data-esim-detect-go]')
+  const status = $<HTMLElement>('[data-esim-status]')
   const tplOption = root.parentElement!.querySelector<HTMLTemplateElement>('[data-esim-tpl-option]')!
   const tplAnswer = root.parentElement!.querySelector<HTMLTemplateElement>('[data-esim-tpl-answer]')!
   $<HTMLElement>('[data-esim-js]').hidden = false
@@ -60,16 +64,34 @@ function init(root: HTMLElement) {
   let active = -1
   let brand: string | null = null
   let expanded = false
+  /** Where focus is in the options: 'input' (combobox, aria-activedescendant) or 'list' (brand list, real focus). */
+  let mode: 'input' | 'list' = 'input'
+  let lastSaid = ''
+  let sayTimer = 0
 
   const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '')
   const brandLabel = (b: string) => b.replace('Nokia/HMD', 'Nokia / HMD')
+
+  /** Short polite announcement; repeats of the same words are skipped, typing is debounced. */
+  function say(text: string, wait = 0) {
+    clearTimeout(sayTimer)
+    sayTimer = window.setTimeout(() => {
+      if (text === lastSaid) return
+      lastSaid = text
+      status.textContent = text
+    }, wait)
+  }
+  const countText = (n: number) => (n === 1 ? t.live.one : fill(t.live.found, { n: new Intl.NumberFormat(document.documentElement.lang || undefined).format(n) }))
 
   function setActive(i: number) {
     active = i
     const opts = [...list.children] as HTMLElement[]
     opts.forEach((o, n) => o.setAttribute('aria-selected', String(n === i)))
     if (i >= 0 && opts[i]) {
-      input.setAttribute('aria-activedescendant', opts[i].id)
+      if (mode === 'list') {
+        input.removeAttribute('aria-activedescendant')
+        opts[i].focus()
+      } else input.setAttribute('aria-activedescendant', opts[i].id)
       opts[i].scrollIntoView({ block: 'nearest' })
     } else input.removeAttribute('aria-activedescendant')
   }
@@ -85,8 +107,10 @@ function init(root: HTMLElement) {
       const pill = li.querySelector<HTMLElement>('[data-pill]')!
       pill.dataset.status = d.support
       pill.querySelector('[data-pill-text]')!.textContent = t.status[d.support]
-      li.addEventListener('mousedown', (e) => e.preventDefault())
-      li.addEventListener('click', () => choose(d))
+      li.addEventListener('mousedown', (e) => {
+        if (mode === 'input') e.preventDefault()
+      })
+      li.addEventListener('click', () => choose(d, { focus: mode === 'list' }))
       list.append(li)
     })
     results.hidden = items.length === 0
@@ -100,6 +124,7 @@ function init(root: HTMLElement) {
     results.hidden = true
     input.setAttribute('aria-expanded', 'false')
     setActive(-1)
+    mode = 'input'
   }
 
   function pressChip(b: string | null) {
@@ -124,16 +149,20 @@ function init(root: HTMLElement) {
       return
     }
     pressChip(null)
+    mode = 'input'
     const hits = search(index, q)
     renderList(hits)
-    if (!hits.length && q.trim().length >= 2) notFound(q)
+    if (!hits.length && q.trim().length >= 2) {
+      notFound(q)
+      say(t.live.none, 400)
+    } else if (hits.length) say(countText(hits.length), 400)
   }
 
   function notFound(q: string) {
     const b = brandFromQuery(q, names)
     const box = document.createElement('div')
     box.className = 'esim-pop mt-5 rounded-card border-2 border-grey-200 bg-paper p-5 sm:p-6'
-    const h = document.createElement('h3')
+    const h = document.createElement(data.sub)
     h.className = 'text-h3 font-bold'
     h.textContent = t.notFound.title
     const p = document.createElement('p')
@@ -161,7 +190,7 @@ function init(root: HTMLElement) {
     answer.replaceChildren(box)
   }
 
-  function choose(d: Device, opts: { scroll?: boolean; url?: boolean } = {}) {
+  function choose(d: Device, opts: { scroll?: boolean; url?: boolean; focus?: boolean } = {}) {
     input.value = d.model
     clear.hidden = false
     closeList()
@@ -213,6 +242,8 @@ function init(root: HTMLElement) {
       runSearch()
     })
     answer.replaceChildren(card)
+    if (opts.url !== false) say(fill(t.live.picked, { model: d.model, status: t.status[d.support] }))
+    if (opts.focus) verdict.focus({ preventScroll: true })
     if (opts.url !== false) {
       const url = new URL(location.href)
       url.searchParams.set('phone', d.model)
@@ -250,18 +281,50 @@ function init(root: HTMLElement) {
       e.preventDefault()
       const pick = shown[active >= 0 ? active : 0]
       if (pick && !results.hidden) choose(pick)
-    } else if (e.key === 'Escape') {
-      if (!results.hidden) closeList()
-      else if (input.value) reset()
+    } else if (e.key === 'Escape' && !results.hidden) {
+      // Close only the list; a second Escape reaches the page (or closes the pop-up around the checker).
+      e.preventDefault()
+      e.stopPropagation()
+      closeList()
     }
   })
   input.addEventListener('blur', () => {
-    if (!brand) setTimeout(closeList, 120)
+    if (!brand) setTimeout(() => mode === 'input' && closeList(), 120)
+  })
+  // Brand list: real focus moves through the options (Arrow keys, Home/End, Enter/Space picks, Esc back to the chip)
+  list.addEventListener('keydown', (e) => {
+    if (mode !== 'list') return
+    const n = shown.length
+    if (e.key === 'ArrowDown') setActive((active + 1) % n)
+    else if (e.key === 'ArrowUp') setActive(active <= 0 ? n - 1 : active - 1)
+    else if (e.key === 'Home') setActive(0)
+    else if (e.key === 'End') setActive(n - 1)
+    else if ((e.key === 'Enter' || e.key === ' ') && shown[active]) choose(shown[active], { focus: true })
+    else if (e.key === 'Escape') {
+      e.stopPropagation()
+      const chip = chips.find((c) => c.dataset.esimBrand === brand)
+      pressChip(null)
+      closeList()
+      chip?.focus()
+    } else return
+    e.preventDefault()
+  })
+  list.addEventListener('focusin', (e) => {
+    const i = [...list.children].indexOf(e.target as HTMLElement)
+    if (mode === 'list' && i >= 0 && i !== active) {
+      active = i
+      ;[...list.children].forEach((o, k) => o.setAttribute('aria-selected', String(k === i)))
+    }
   })
   clear.addEventListener('click', reset)
   more.addEventListener('click', () => {
     expanded = true
-    if (brand) showBrand(brand)
+    const from = shown.length
+    if (!brand) return
+    mode = 'list'
+    showBrand(brand)
+    // Move focus to the first new model before the button goes away
+    setActive(Math.min(from, shown.length - 1))
     more.hidden = true
   })
   for (const c of chips) {
@@ -273,7 +336,12 @@ function init(root: HTMLElement) {
       answer.replaceChildren()
       pressChip(off ? null : b)
       if (off) closeList()
-      else showBrand(b)
+      else {
+        mode = 'list'
+        showBrand(b)
+        say(countText(devices.filter((d) => d.brand === b).length))
+        setActive(0)
+      }
     })
   }
 
@@ -290,9 +358,14 @@ function init(root: HTMLElement) {
     if (/iPhone/.test(ua) || isIpad) {
       detectText.textContent = isIpad ? t.detect.ipad : t.detect.iphone
       detect.hidden = false
-      pressChip('Apple')
-      showBrand('Apple')
-      closeList()
+      // Offer the Apple list instead of pressing the Apple chip with no list showing
+      detectGo.textContent = t.detect.iphoneList
+      detectGo.hidden = false
+      detectGo.addEventListener('click', () => {
+        input.focus()
+        detect.hidden = true
+        chips.find((c) => c.dataset.esimBrand === 'Apple')?.click()
+      })
       return
     }
     if (!/Android/.test(ua)) return
@@ -312,13 +385,14 @@ function init(root: HTMLElement) {
     detect.hidden = false
     detectGo.hidden = false
     detectGo.addEventListener('click', () => {
-      detect.hidden = true
-      if (hit) choose(hit)
+      // Move focus on before the hint (and this button) goes away
+      if (hit) choose(hit, { focus: true })
       else {
         input.value = model
-        runSearch()
         input.focus()
+        runSearch()
       }
+      detect.hidden = true
     })
   }
 }
