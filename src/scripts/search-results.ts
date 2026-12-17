@@ -123,6 +123,22 @@ export function initSearchResults() {
   const loadingNote = root.querySelector<HTMLElement>('[data-loading-note]')
   const errorBox = root.querySelector<HTMLElement>('[data-error]')
   const errorLead = root.querySelector<HTMLElement>('[data-error-lead]')
+  const errorTitle = root.querySelector<HTMLElement>('[data-error-title]')
+  /** Always in the page, outside aria-busy, so filling it is announced (a revealed role=alert often isn't). */
+  const alertBox = root.querySelector<HTMLElement>('[data-alert]')
+  const offlineBar = root.querySelector<HTMLElement>('[data-offline-bar]')
+  /** True once cards (or the empty state) have been shown: going offline then keeps them, with a small notice. */
+  let loaded = false
+  /** Set by Try again and the nearby dates: their button goes away, so focus moves to what replaced it. */
+  let focusNext = false
+  const focusResults = () => {
+    if (!focusNext) return
+    focusNext = false
+    const state = [...root.querySelectorAll<HTMLElement>('[data-error], [data-empty]')].find((el) => !el.hidden)
+    const target = state ?? root.querySelector<HTMLElement>('[data-count-line]')
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+  }
   /** ?state=loading | empty | error shows that state for review (and is what a failed API call will use). */
   let forced = q.get('state')
   const setLoading = (on: boolean) => {
@@ -133,9 +149,15 @@ export function initSearchResults() {
   const showError = (offline: boolean) => {
     setLoading(false)
     results.classList.add('is-failed')
-    if (errorLead) errorLead.textContent = (offline ? errorLead.dataset.offlineText : errorLead.dataset.errorText) ?? ''
+    const lead = (offline ? errorLead?.dataset.offlineText : errorLead?.dataset.errorText) ?? ''
+    if (errorLead) errorLead.textContent = lead
     if (errorBox) errorBox.hidden = false
+    if (alertBox) alertBox.textContent = `${errorTitle?.textContent?.trim() ?? ''} ${lead}`
     root.querySelectorAll<HTMLElement>('[data-empty]').forEach((el) => (el.hidden = true))
+    focusResults()
+  }
+  const setOffline = (on: boolean) => {
+    if (offlineBar) offlineBar.hidden = !on
   }
   /** Show the skeleton for a moment, then the cards (or the state the page is in). */
   const finish = (after?: () => void) => {
@@ -145,6 +167,8 @@ export function initSearchResults() {
     if (!form) esimEmpty()
     after?.()
     stagger()
+    loaded = true
+    focusResults()
   }
   const reload = (after?: () => void) => {
     if (forced === 'loading') return
@@ -160,11 +184,22 @@ export function initSearchResults() {
     }
     results.classList.remove('is-failed')
     if (errorBox) errorBox.hidden = true
+    if (alertBox) alertBox.textContent = ''
     reload(() => (form ? apply() : esimEmpty()))
   }
-  root.querySelector('[data-retry]')?.addEventListener('click', retry)
-  addEventListener('online', () => errorBox && !errorBox.hidden && retry())
-  addEventListener('offline', () => showError(true))
+  root.querySelector('[data-retry]')?.addEventListener('click', () => {
+    focusNext = true
+    retry()
+  })
+  addEventListener('online', () => {
+    setOffline(false)
+    if (errorBox && !errorBox.hidden) retry()
+  })
+  /** Offline after the results are in: keep them and say they may be out of date. Before: the error state. */
+  addEventListener('offline', () => {
+    if (loaded && !results.classList.contains('is-failed')) setOffline(true)
+    else showError(true)
+  })
 
   const range = root.querySelector<HTMLInputElement>('[data-range]')
   const rangeOut = root.querySelector<HTMLElement>('[data-range-out]')
@@ -281,7 +316,12 @@ export function initSearchResults() {
   const wdFmt = new Intl.DateTimeFormat(dl, { weekday: 'short' })
   const renderNearby = () => {
     if (!nearbyRow) return
-    const days = [-2, -1, 1, 2].map((n) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + n)).filter((d) => d >= today)
+    /* The four closest days that aren't past (today counts), so a trip that starts today or tomorrow still gets four. */
+    const days = [-1, 1, -2, 2, 3, 4]
+      .map((n) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + n))
+      .filter((d) => d.getTime() >= today.getTime())
+      .slice(0, 4)
+      .sort((x, y) => x.getTime() - y.getTime())
     nearbyRow.replaceChildren(
       ...days.map((d) => {
         const b = document.createElement('button')
@@ -302,6 +342,7 @@ export function initSearchResults() {
   nearbyRow?.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('[data-nearby-day]')
     if (!b || !pickDay) return
+    focusNext = true
     if (forced === 'empty') {
       forced = null
       q.delete('state')

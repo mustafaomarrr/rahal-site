@@ -227,10 +227,11 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                     <button type="button" class="seg-btn" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>
                   ))}
                 </div>
-                <p class="count"><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
+                <p class="count" tabindex="-1" data-count-line><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
               </div>
               <p class="nofit" data-nofit hidden><Icon name="info" className="size-5 shrink-0" />{v.esim.noFit}</p>
 
+              <ResultStates locale={locale} service="esim" part="top" />
               <div class="results is-loading" data-results>
                 <ResultSkeleton service="esim" />
                 <ol class="plans" data-list>
@@ -408,8 +409,9 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                   <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden />
                 </button>
               </div>
-              <p class="count"><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
+              <p class="count" tabindex="-1" data-count-line><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
 
+              <ResultStates locale={locale} service={service} part="top" />
               <div class="h-wrap">
                 <div class="results is-loading min-w-0" data-results>
                   <ResultSkeleton service={service} />
@@ -702,6 +704,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .results.is-loading .list, .results.is-loading .plans { display: none; }
   .results:not(.is-loading) :global(.sk-list), .results.is-loading :global([data-empty]), .results.is-loading :global([data-error]) { display: none; }
   .results.is-failed .list, .results.is-failed .plans { display: none; }
+  .count:focus { outline: none; }
   .price { font-size: var(--text-h3); font-weight: 700; white-space: nowrap; }
   .inst { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.4rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
 
