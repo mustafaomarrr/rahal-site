@@ -4,7 +4,7 @@
  * Learned from Booking.com, Kayak, Airbnb, Skyscanner, Klook and Airalo on Mobbin:
  * - a forest band carries the headline and the service switch; the search frame sits on the band's
  *   bottom edge (half on forest, half on white), which gives depth with no shadow;
- * - a volt frame joins real fields per service (Flights: from ⇄ to, dates, travellers; Hotels: destination,
+ * - a white frame joins real fields per service (Flights: from ⇄ to, dates, travellers; Hotels: destination,
  *   dates, guests; eSIM: country, trip length), each a small label over a value;
  * - every field opens a panel (popover on laptops, bottom sheet on phones) with popular picks, a two-month
  *   range calendar or steppers, and the page dims behind it; picking a value moves on to the next field;
@@ -278,10 +278,13 @@ type Opt = { code: string; city: string; line: string }
   .trip-opt:has(input:checked) span::before { border: 5px solid var(--color-volt); }
   .trip-opt:has(input:focus-visible) { outline: 2px solid var(--color-volt); outline-offset: 2px; border-radius: 0.5rem; }
 
-  /* ── The frame: volt joins the fields (Booking.com), sits on the band's bottom edge ── */
-  .frame { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 1.5rem; background: var(--color-volt); margin-bottom: -2.75rem; }
+  /* ── The frame: one white bar with thin grey dividers, sits on the band edge ── */
+  .frame { position: relative; display: flex; flex-direction: column; gap: 0; padding: 6px; border-radius: 1.5rem; background: var(--color-paper); border: 1px solid var(--color-grey-200); margin-bottom: -2.75rem; }
   @media (min-width: 64rem) { .frame { flex-direction: row; align-items: stretch; margin-bottom: -2.25rem; } }
-  .pair { position: relative; display: flex; flex-direction: column; gap: 4px; }
+  .pair { position: relative; display: flex; flex-direction: column; gap: 0; }
+  /* Thin grey dividers between fields (no coloured frame) */
+  .frame > .cell:not(:first-child)::before, .pair > .cell:last-child::before { content: ''; position: absolute; z-index: 1; top: 0; inset-inline: 1rem; height: 1px; background: var(--color-grey-200); pointer-events: none; }
+  @media (min-width: 64rem) { .frame > .cell:not(:first-child)::before, .pair > .cell:last-child::before { top: 22%; bottom: 22%; inset-inline: auto; inset-inline-start: 0; width: 1px; height: auto; } }
   @media (min-width: 64rem) { .pair { flex-direction: row; flex: 2.1; } }
   .cell { position: relative; flex: 1; min-width: 0; }
   @media (min-width: 64rem) { .cell-wide { flex: 1.6; } .cell-dates { flex: 1.25; } }
@@ -298,14 +301,15 @@ type Opt = { code: string; city: string; line: string }
   .field.is-set .field-value { animation: value-in 0.32s var(--ease-out-rahal); }
 
   /* Swap: a round button on the seam between From and To (Skyscanner) */
-  .swap { position: absolute; z-index: 2; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); border: 4px solid var(--color-volt); transition: transform 0.32s var(--ease-out-rahal), background-color 0.2s; }
+  .swap { position: absolute; z-index: 2; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); border: 1px solid var(--color-grey-300); transition: transform 0.32s var(--ease-out-rahal), background-color 0.2s; }
   .swap :global(svg) { rotate: 90deg; }
   .swap:hover { background: var(--color-grey-100); }
   .swap.is-spun { transform: rotate(180deg); }
-  @media (min-width: 64rem) { .pair .cell:first-child .field { padding-inline-end: 2.25rem; } .pair .cell + .cell .field { padding-inline-start: 2.25rem; } .swap { inset-inline-end: auto; inset-inline-start: 50%; translate: 50% -50%; } .swap :global(svg) { rotate: 0deg; } :global([dir='ltr']) .swap { translate: -50% -50%; } }
+  @media (min-width: 64rem) { .pair > .cell:first-child .field { padding-inline-end: 2rem; } .pair > .cell:last-child .field { padding-inline-start: 2.25rem; } .swap { inset-inline-end: auto; inset-inline-start: 50%; translate: 50% -50%; } .swap :global(svg) { rotate: 0deg; } :global([dir='ltr']) .swap { translate: -50% -50%; } }
 
-  /* Search button: forest block inside the volt frame */
-  .go { display: inline-flex; min-height: 3.5rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: 1.25rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  /* Search button: forest block inside the white frame */
+  .go { margin-block-start: 6px; display: inline-flex; min-height: 3.5rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: 1.25rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  @media (min-width: 64rem) { .go { margin-block-start: 0; margin-inline-start: 6px; } }
   .go:hover { background: var(--color-forest-700); }
   .go:active { transform: scale(0.98); }
   .go:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
