@@ -29,6 +29,7 @@ import Faq from '../../components/astro/Faq.astro'
 import AppBlock from '../../components/astro/sections/AppBlock.astro'
 import TeamBlock from '../../components/astro/sections/TeamBlock.astro'
 import NewsletterBlock from '../../components/astro/sections/NewsletterBlock.astro'
+import TrustStrip from '../../components/astro/sections/TrustStrip.astro'
 import { Icon } from '../../components/ui/Icon'
 import { EsimMark } from '../../components/ui/EsimMark'
 import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
@@ -109,6 +110,9 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 <Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd}>
   <!-- 01 · Headline + services: forest band, service switch, a framed search per service (Booking/Airbnb/Skyscanner patterns) -->
   <HomeFinder locale={locale} />
+
+  <!-- 01b · Trust strip: four true facts right under the search (data: src/data/trust-strip.ts) -->
+  <TrustStrip locale={locale} />
 
   <!-- 02 · Banner stage right under the services: the active banner in the middle, its neighbours peeking
        at both sides, slide + settle motion, story-style progress segments, drag/swipe/keys, endless loop.

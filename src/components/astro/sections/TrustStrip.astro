@@ -1,0 +1,57 @@
+---
+/**
+ * Trust strip (see src/data/trust-strip.ts): four plain facts with an icon, under the homepage search.
+ * Phones: a 2×2 grid. Laptops: one row with thin dividers. Flat, no motion, nothing to tap.
+ */
+import { Image } from 'astro:assets'
+import { Icon, type IconName } from '../../ui/Icon'
+import { pick, type Locale } from '../../../lib/i18n'
+import { ui } from '../../../i18n/ui'
+import { homeLayout } from '../../../i18n/pages/home-layout'
+import { paymentsPage } from '../../../i18n/pages/payments'
+import { liveImage } from '../../../lib/images'
+import { TRUST_STRIP, type TrustItemId } from '../../../data/trust-strip'
+import site from '../../../data/site.json'
+
+const { locale } = Astro.props as { locale: Locale }
+const u = pick(ui, locale, 'ui')
+const h = pick(homeLayout, locale, 'home-layout')
+const p = pick(paymentsPage, locale, 'payments')
+const iata = liveImage(site.iata)
+
+const copy: Record<TrustItemId, { icon: IconName | 'iata'; text: string }> = {
+  iata: { icon: 'iata', text: u.footer.iata },
+  superqi: { icon: 'sealCheck', text: u.footer.partOf },
+  instalments: { icon: 'payments', text: p.fee },
+  dinar: { icon: 'wallet', text: h.app.features[0] },
+}
+const items = TRUST_STRIP.on ? TRUST_STRIP.items.filter((i) => i.on).map((i) => ({ id: i.id, ...copy[i.id] })) : []
+---
+
+{items.length > 0 && (
+  <div class="container-x pb-10 lg:pb-12">
+    <ul class="trust" role="list" style={`--n: ${items.length}`}>
+      {items.map((it) => (
+        <li class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            {it.icon === 'iata' ? (iata ? <Image src={iata} alt="" width={40} height={20} class="h-3.5 w-auto" /> : <Icon name="shield" className="size-5" />) : <Icon name={it.icon} className="size-5" />}
+          </span>
+          <span class="trust-text">{it.text}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style>
+  .trust { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; padding: 1rem; border-radius: 1.25rem; background: var(--color-grey-50); }
+  @media (min-width: 64rem) { .trust { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 0; padding: 1rem 0.5rem; } }
+  .trust-item { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
+  @media (min-width: 64rem) {
+    .trust-item { justify-content: center; padding-inline: 1rem; }
+    .trust-item + .trust-item { border-inline-start: 1px solid var(--color-grey-200); }
+  }
+  .trust-icon { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); }
+  .trust-text { font-size: 0.875rem; line-height: 1.4; font-weight: 500; color: var(--color-forest); }
+  @media (min-width: 48rem) { .trust-text { font-size: 0.9375rem; } }
+</style>
