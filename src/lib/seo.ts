@@ -162,6 +162,18 @@ export function clipDescription(s: string | undefined, max = 160): string | unde
   return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,،.;:؛\-–—]+$/, '')}…`
 }
 
+/** Page title for search results: kept whole up to `max` characters, otherwise cut at the last word before it (no ellipsis). */
+export function clipTitle(s: string, max = 60): string {
+  const t = s.replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max)
+  const at = cut.lastIndexOf(' ')
+  return (at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,،.;:؛|\-–—]+$/, '')
+}
+
+/** True when a title already names the brand in any of its spellings (Arabic, English, every Sorani spelling). */
+export const hasBrandName = (s: string): boolean => /رحّال|رحال|Rahal|[رڕ]ەحا[لڵ]/i.test(s)
+
 // ── Which locales a page really exists in ─────────────────────────────────
 /** A post exists in a locale when it has its own title and body there (Arabic always). */
 export const postLocales = (p: Pick<Post, 'title' | 'body'>): Locale[] => LOCALES.filter((l) => l === 'ar' || (hasLocale(p.title, l) && hasLocale(p.body, l)))

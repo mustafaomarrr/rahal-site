@@ -45,9 +45,11 @@ const catCrumb = cat === 'offers' ? [{ label: u.nav.offers, href: '/blog/offers'
 const crumbs = [{ label: u.nav.blog, href: '/blog' }, ...catCrumb, { label: title }]
 const path = `/blog/${post.slug}`
 const locales = postLocales(post)
+// JSON-LD uses the canonical URL: an Arabic-only post under /en or /ku points at the Arabic page.
+const ldLocale: Locale = locales.includes(locale) ? locale : 'ar'
 const jsonLd = [
   articleLd({
-    locale,
+    locale: ldLocale,
     path,
     type: 'BlogPosting',
     headline: title,

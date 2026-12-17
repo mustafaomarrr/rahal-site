@@ -9,7 +9,7 @@ import PageHero from '../../../components/astro/PageHero.astro'
 import Card from '../../../components/astro/Card.astro'
 import { formatDate, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { plain, postCategory, postsByDate } from '../../../lib/editorial'
-import { WEBSITE_ID, absUrl, inLang } from '../../../lib/seo'
+import { WEBSITE_ID, absUrl, inLang, postLocales } from '../../../lib/seo'
 import { editorial } from '../../../i18n/pages/editorial'
 import { ui } from '../../../i18n/ui'
 
@@ -38,7 +38,7 @@ const jsonLd = [
     isPartOf: { '@id': WEBSITE_ID },
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl(locale, `/blog/${p.slug}`), name: plain(tr(p.title, locale)) })),
+      itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl(postLocales(p).includes(locale) ? locale : 'ar', `/blog/${p.slug}`), name: plain(tr(p.title, locale)) })),
     },
   },
 ]

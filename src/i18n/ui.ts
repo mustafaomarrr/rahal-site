@@ -138,7 +138,7 @@ const en: Localized<UiCopy>['en'] = {
 
 /** Kurdish: LIVE strings where the live /ku site has them; the rest are drafts for review (Q20). */
 const ku: Localized<UiCopy>['ku'] = {
-  brand: 'رەحال',
+  brand: 'ڕەحاڵ', // Sorani brand spelling used in titles – Rahal team to confirm
   a11y: { skip: 'بازدان بۆ ناوەڕۆک', home: 'رحّال، لاپەڕەی سەرەکی', menuOpen: 'کردنەوەی لیست', close: 'داخستن', language: 'زمان', breadcrumb: 'ڕێڕەوی لاپەڕە' },
   nav: {
     home: 'سەرەتا', about: 'دەربارەمان', services: 'خزمەتگوزارییەکان', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', blog: 'بلۆگی رەحال',

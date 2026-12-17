@@ -6,7 +6,7 @@
  *   query-driven /search/* result pages, which are noindex, are left out).
  * - Posts, guides and entry requirements: only the locales with their own text (lib/seo: postLocales,
  *   bodyLocales); an Arabic-only post under /en or /ku has its canonical on the Arabic URL.
- * - Route pages (/flights/<from>-<to>): every locale (src/data/route-pages.ts).
+ * - Route pages (/flights/<from>-<to>): every locale, only the routes with `index: true` (src/data/route-pages.ts).
  * - Offers: /blog/offers/<slug> is canonical to the blog post /blog/<slug> when that post exists, so only
  *   offers without a post are listed.
  */
@@ -56,7 +56,7 @@ function entries(): Entry[] {
   }
   for (const g of guidesSorted()) list.push({ path: `/travel-guide/${g.slug}`, locales: bodyLocales(g) })
   for (const v of visa) list.push({ path: `/visa/${v.slug}`, locales: bodyLocales(v) })
-  for (const r of routePages()) list.push({ path: r.path, locales: LOCALES })
+  for (const r of routePages()) if (r.index) list.push({ path: r.path, locales: LOCALES })
   return list
 }
 

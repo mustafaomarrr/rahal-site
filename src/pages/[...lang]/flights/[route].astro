@@ -55,7 +55,7 @@ const ready = [
 const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'payments').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) }))
 ---
 
-<Base locale={locale} path={r.path} pageId="flights" title={title} description={description} jsonLd={jsonLd}>
+<Base locale={locale} path={r.path} pageId="flights" title={title} description={description} jsonLd={jsonLd} noindex={!r.index}>
   <HomeFinder locale={locale} service="flights" compact title={heading} sub={fill(c.hero.lead)} from={r.from} to={r.to}>
     <Breadcrumbs slot="crumbs" locale={locale} items={[{ label: u.nav.flights, href: '/services/flights' }, { label: heading }]} />
   </HomeFinder>

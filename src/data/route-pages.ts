@@ -12,16 +12,21 @@ export const ROUTE_PAGES = {
   on: true,
   priceAlert: true,
   from: ['BGW'],
+  /**
+   * Search engines: a route page is indexed and listed in the sitemap only when its place has `index: true`.
+   * All are off while fares are placeholders and the copy is the same on every route; switch a route on once it
+   * has real fares or its own text. Off pages still open and are linked, they just carry noindex.
+   */
   places: [
-    { to: 'IST', slug: 'istanbul', guide: 'turkiye', esim: 'TR' },
-    { to: 'DXB', slug: 'dubai', guide: 'united-arab-emirates', esim: 'AE' },
-    { to: 'CAI', slug: 'cairo', guide: 'egypt', esim: 'EG' },
-    { to: 'BEY', slug: 'beirut', guide: 'lebanon', esim: 'LB' },
-    { to: 'AMM', slug: 'amman', guide: 'jordan', esim: null },
-    { to: 'DOH', slug: 'doha', guide: 'qatar', esim: 'QA' },
-    { to: 'TBS', slug: 'tbilisi', guide: 'georgia', esim: 'GE' },
-    { to: 'GYD', slug: 'baku', guide: 'azerbaijan', esim: 'AZ' },
-    { to: 'KUL', slug: 'kuala-lumpur', guide: 'malaysia', esim: 'MY' },
+    { to: 'IST', slug: 'istanbul', guide: 'turkiye', esim: 'TR', index: false },
+    { to: 'DXB', slug: 'dubai', guide: 'united-arab-emirates', esim: 'AE', index: false },
+    { to: 'CAI', slug: 'cairo', guide: 'egypt', esim: 'EG', index: false },
+    { to: 'BEY', slug: 'beirut', guide: 'lebanon', esim: 'LB', index: false },
+    { to: 'AMM', slug: 'amman', guide: 'jordan', esim: null, index: false },
+    { to: 'DOH', slug: 'doha', guide: 'qatar', esim: 'QA', index: false },
+    { to: 'TBS', slug: 'tbilisi', guide: 'georgia', esim: 'GE', index: false },
+    { to: 'GYD', slug: 'baku', guide: 'azerbaijan', esim: 'AZ', index: false },
+    { to: 'KUL', slug: 'kuala-lumpur', guide: 'malaysia', esim: 'MY', index: false },
   ],
   /** URL word for each origin airport. */
   fromSlugs: { BGW: 'baghdad', EBL: 'erbil', BSR: 'basra', NJF: 'najaf', ISU: 'sulaymaniyah' } as Record<string, string>,
