@@ -136,6 +136,20 @@ const ar = {
     seeAll: 'كل الباقات',
     buy: 'اشتري الباقة',
   },
+
+  /** Checkout, filled from what was picked on a detail page. */
+  checkout: {
+    tripTo: 'رحلتك إلى {city}',
+    stayIn: 'إقامتك في {city}',
+    esimFor: 'eSIM إلى {country}',
+    flightRound: 'طيران ذهاب وعودة',
+    flightOne: 'طيران ذهاب فقط',
+    freeUntil: 'إلغاء مجاني لحد {date}',
+    leadGuest: 'الضيف الرئيسي (صاحب الحجز)',
+    hotelLead: 'نحتاج اسم الضيف الرئيسي بس، مثل ما مكتوب بالجواز.',
+    esimLead: 'نرسل لك رمز QR لتثبيت الباقة على هذا الرقم والإيميل.',
+    contactOnly: 'معلومات التواصل',
+  },
 }
 
 export type DetailCopy = typeof ar
@@ -266,6 +280,19 @@ const en: Localized<DetailCopy>['en'] = {
     other: 'Other plans for this country',
     seeAll: 'All plans',
     buy: 'Buy this plan',
+  },
+
+  checkout: {
+    tripTo: 'Your trip to {city}',
+    stayIn: 'Your stay in {city}',
+    esimFor: 'eSIM for {country}',
+    flightRound: 'Return flight',
+    flightOne: 'One-way flight',
+    freeUntil: 'Free cancellation until {date}',
+    leadGuest: 'Main guest (booking holder)',
+    hotelLead: 'We only need the main guest’s name, as it is on the passport.',
+    esimLead: 'We send the QR code to install your plan to this number and email.',
+    contactOnly: 'Contact details',
   },
 }
 
