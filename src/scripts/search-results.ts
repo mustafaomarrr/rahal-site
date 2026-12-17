@@ -421,7 +421,7 @@ export function initSearchResults() {
       if (best) {
         const gb = Number(best.dataset.gb)
         const days = Number(best.dataset.days)
-        set('[data-sum-gb]', gb === 0 ? cfg.unlimited : `${nf.format(gb)} GB`)
+        set('[data-sum-gb]', gb === 0 ? cfg.unlimited : `\u2066${nf.format(gb)} GB\u2069`)
         set('[data-sum-days]', `${nf.format(days)} ${plural(days, cfg.dayWords)}`)
         set('[data-sum-price]', money(Number(best.dataset.price)))
       }

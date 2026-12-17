@@ -243,7 +243,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                   {plans.map((x) => (
                     <li class="card-r plan" data-item data-i={x.i} data-price={x.price} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2" style={`view-transition-name: r${x.i}`}>
                       <span class="best-tag"><Icon name="sealCheck" className="size-4" />{v.esim.best}</span>
-                      <div class="flex items-start justify-between gap-3">
+                      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                         <p class="plan-gb">{x.gb === 0 ? t.esim.unlimited : <bdi>{num(x.gb)} GB</bdi>}</p>
                         <span class="fits" data-fits hidden><Icon name="check" className="size-4" />{t.esim.fits}</span>
                       </div>
@@ -918,7 +918,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .plan.is-best .best-tag { display: inline-flex; }
   .plan.is-best .plan-buy { background: var(--color-volt); }
   .plans { padding-top: 0.6rem; }
-  .plan-gb { font-size: var(--text-h1); font-weight: 700; line-height: 1.1; }
+  .plan-gb { font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem); font-weight: 700; line-height: 1.15; white-space: nowrap; }
   .plan-days { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; }
   .fits { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-mint); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
   .fits[hidden] { display: none !important; }
