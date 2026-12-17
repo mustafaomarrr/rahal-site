@@ -1,0 +1,61 @@
+/**
+ * Route landing page copy (/flights/<from>-<to>, Dec 17 2026; design phase). NEW MICROCOPY – review.
+ * {from}, {to} = city names, {country} = the destination's country (src/data/guides.json).
+ * The booking steps, instalments callout and FAQ on these pages reuse the live copy of /services/flights.
+ */
+import type { Localized } from '../../lib/i18n'
+
+const ar = {
+  meta: {
+    title: 'رحلات من {from} إلى {to} | رحّال',
+    description: 'احجز رحلتك من {from} إلى {to} مع رحّال: قارن الخيارات من شركات طيران متعددة، وادفع كاش أو بالأقساط.',
+  },
+  hero: { title: 'رحلات من {from} إلى {to}', lead: 'اختار تاريخك وقارن الرحلات المتاحة على هذا الخط، وادفع كاش أو بالأقساط.' },
+  facts: { title: 'عن هذا الخط', route: 'الخط', price: 'السعر يبدأ من', pay: 'الدفع', payValue: 'كاش أو أقساط', cta: 'شوف الرحلات' },
+  ready: {
+    title: 'جهّز رحلتك إلى {to}',
+    esim: 'eSIM لـ{country}',
+    esimLine: 'باقات إنترنت محلية من رحّال.',
+    guide: 'دليل السفر: {country}',
+    guideLine: 'شنو تعرف قبل ما تسافر.',
+  },
+  others: { title: 'رحلات ثانية من {from}' },
+}
+
+export type RoutePagesCopy = typeof ar
+
+const en: Localized<RoutePagesCopy>['en'] = {
+  meta: {
+    title: 'Flights from {from} to {to} | Rahal',
+    description: 'Book flights from {from} to {to} with Rahal: compare options from several airlines and pay in cash or in instalments.',
+  },
+  hero: { title: 'Flights from {from} to {to}', lead: 'Pick your dates, compare the flights on this route, and pay in cash or in instalments.' },
+  facts: { title: 'About this route', route: 'Route', price: 'Fares from', pay: 'Payment', payValue: 'Cash or instalments', cta: 'See flights' },
+  ready: {
+    title: 'Get ready for {to}',
+    esim: 'eSIM for {country}',
+    esimLine: 'Local data plans from Rahal.',
+    guide: 'Travel guide: {country}',
+    guideLine: 'What to know before you go.',
+  },
+  others: { title: 'More flights from {from}' },
+}
+
+const ku: Localized<RoutePagesCopy>['ku'] = {
+  meta: {
+    title: 'گەشتی {from} بۆ {to} | ڕەحال',
+    description: 'گەشتی {from} بۆ {to} لە ڕەحال حجز بکە: بژاردەکانی چەند کۆمپانیایەکی فڕۆکەوانی بەراورد بکە و بە کاش یان قیست پارە بدە.',
+  },
+  hero: { title: 'گەشتی {from} بۆ {to}', lead: 'بەروارەکەت هەڵبژێرە، گەشتەکانی ئەم هێڵە بەراورد بکە و بە کاش یان قیست پارە بدە.' },
+  facts: { title: 'دەربارەی ئەم هێڵە', route: 'هێڵ', price: 'نرخ لە', pay: 'پارەدان', payValue: 'کاش یان قیست', cta: 'گەشتەکان ببینە' },
+  ready: {
+    title: 'خۆت بۆ {to} ئامادە بکە',
+    esim: 'eSIM بۆ {country}',
+    esimLine: 'پاکێجی ئینتەرنێتی ناوخۆیی لە ڕەحال.',
+    guide: 'ڕێبەری گەشت: {country}',
+    guideLine: 'ئەوەی پێش گەشت پێویستە بیزانیت.',
+  },
+  others: { title: 'گەشتی تری {from}' },
+}
+
+export const routePagesCopy: Localized<RoutePagesCopy> = { ar, en, ku }
