@@ -51,7 +51,7 @@ export const samplePlans: SamplePlan[] = [
 ]
 
 /** Data sizes offered in the eSIM builder (0 = unlimited) and how far one day goes. */
-export const esimDataSteps = [1, 3, 5, 10, 20, 0] as const
+export { PLAN_SIZES as esimDataSteps } from './esim-data-usage'
 export const esimMaxDays = 30
 
 /**

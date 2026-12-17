@@ -23,6 +23,7 @@ import site from '../../../data/site.json'
 import EsimCheckSheet from '../../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../../components/astro/EsimPhoneCheck.astro'
 import { esimCheck } from '../../../i18n/pages/esim-check'
+import { esimData } from '../../../i18n/pages/esim-data'
 
 type Service = 'flights' | 'hotels' | 'esim'
 export function getStaticPaths() {
@@ -221,6 +222,9 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                 </div>
                 <div class="b-step">
                   <h2 class="b-q"><span class="b-n">2</span>{v.esim.howMuch}</h2>
+                  <a href={L('/services/esim/data')} class="calc-link" data-esim-calc-link>
+                    <Icon name="question" className="size-4" />{pick(esimData, locale, 'esim-data').link}
+                  </a>
                   <div class="es-gbs" role="group" aria-label={v.esim.howMuch}>
                     {esimDataSteps.map((g) => (
                       <button type="button" class="es-gb" data-esim-gb={g} aria-pressed="false">
@@ -900,6 +904,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .builder { display: grid; gap: 1.25rem; padding: clamp(1rem, 2.5vw, 1.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   .b-step { display: grid; gap: 0.75rem; min-width: 0; }
   .b-q { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: var(--text-body); }
+  .calc-link { justify-self: start; display: inline-flex; align-items: center; gap: 0.375rem; min-block-size: 2.75rem; margin-block-start: 0.125rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
+  .calc-link:hover { text-decoration-thickness: 2px; }
   .b-n { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 99px; background: var(--color-forest); color: var(--color-paper); font-size: var(--text-micro); }
   .es-days { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.1rem; }
   .es-days::-webkit-scrollbar { display: none; }
