@@ -9,7 +9,8 @@ type Support = 'yes' | 'regional' | 'no'
 type Row = [brand: string, model: string, support: Support, note: string, year: number, source: string, aliases: string[]]
 type Device = { brand: string; model: string; support: Support; note: string; year: number; source: string; aliases: string[] }
 type Payload = {
-  devices: Row[]
+  /** Static JSON with the phone list (Row[]); fetched on first use, not inlined in the page. */
+  devicesUrl: string
   brands: Record<string, { fallback: Support; note: string; names: string[] }>
   sources: Record<string, { url: string; host: string }>
   notes: Record<string, string>
@@ -35,13 +36,39 @@ type Payload = {
 
 const BRAND_LIMIT = 12
 
+/** One fetch per page, shared by every checker on it (inline one and pop-up). Retries after a failure. */
+let rowsLoad: Promise<Row[]> | null = null
+function loadRows(url: string) {
+  rowsLoad ??= fetch(url).then((r) => {
+    if (!r.ok) throw new Error(`esim devices ${r.status}`)
+    return r.json() as Promise<Row[]>
+  })
+  rowsLoad.catch(() => (rowsLoad = null))
+  return rowsLoad
+}
+
 for (const root of document.querySelectorAll<HTMLElement>('[data-esim-check]')) init(root)
 
 function init(root: HTMLElement) {
   const data = JSON.parse(root.querySelector('[data-esim-data]')?.textContent ?? '{}') as Payload
-  const devices: Device[] = data.devices.map(([brand, model, support, note, year, source, aliases]) => ({ brand, model, support, note, year, source, aliases }))
   const names = Object.fromEntries(Object.entries(data.brands).map(([b, v]) => [b, v.names]))
-  const index = prepare(devices, names)
+  let devices: Device[] = []
+  let index: ReturnType<typeof prepare<Device>> | null = null
+  /** Load the phone list once, when the checker is used or comes near the screen. */
+  let loading: Promise<void> | null = null
+  function ready(): Promise<void> {
+    if (index) return Promise.resolve()
+    loading ??= loadRows(data.devicesUrl)
+      .then((rows) => {
+        devices = rows.map(([brand, model, support, note, year, source, aliases]) => ({ brand, model, support, note, year, source, aliases }))
+        index = prepare(devices, names)
+      })
+      .catch(() => {
+        loading = null
+      })
+    return loading
+  }
+  const whenReady = (fn: () => void) => (index ? fn() : void ready().then(() => index && fn()))
   const t = data.t
 
   const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!
@@ -150,7 +177,7 @@ function init(root: HTMLElement) {
     }
     pressChip(null)
     mode = 'input'
-    const hits = search(index, q)
+    const hits = search(index!, q)
     renderList(hits)
     if (!hits.length && q.trim().length >= 2) {
       notFound(q)
@@ -264,10 +291,23 @@ function init(root: HTMLElement) {
     input.focus()
   }
 
-  input.addEventListener('input', runSearch)
+  input.addEventListener('input', () => whenReady(runSearch))
   input.addEventListener('focus', () => {
-    if (input.value.trim() && !answer.firstElementChild) runSearch()
+    void ready()
+    if (input.value.trim() && !answer.firstElementChild) whenReady(runSearch)
   })
+  // Start the download as soon as someone reaches for the checker, or it scrolls near the screen
+  root.addEventListener('pointerdown', () => void ready(), { passive: true, once: true })
+  root.addEventListener('focusin', () => void ready(), { once: true })
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect()
+        void ready()
+      }
+    }, { rootMargin: '200px' })
+    io.observe(root)
+  }
   input.addEventListener('keydown', (e) => {
     const n = shown.length
     if (e.key === 'ArrowDown' && n) {
@@ -328,7 +368,7 @@ function init(root: HTMLElement) {
     more.hidden = true
   })
   for (const c of chips) {
-    c.addEventListener('click', () => {
+    c.addEventListener('click', () => whenReady(() => {
       const b = c.dataset.esimBrand!
       const off = brand === b
       input.value = ''
@@ -342,14 +382,18 @@ function init(root: HTMLElement) {
         say(countText(devices.filter((d) => d.brand === b).length))
         setActive(0)
       }
-    })
+    }))
   }
 
   // Shared link: ?phone=<model>
   const fromUrl = new URL(location.href).searchParams.get('phone')
-  const linked = fromUrl ? devices.find((d) => d.model.toLowerCase() === fromUrl.toLowerCase()) : undefined
-  if (linked) choose(linked, { scroll: false, url: false })
-  else hint()
+  if (fromUrl)
+    whenReady(() => {
+      const linked = devices.find((d) => d.model.toLowerCase() === fromUrl.toLowerCase())
+      if (linked) choose(linked, { scroll: false, url: false })
+      else void hint()
+    })
+  else void hint()
 
   /** What the browser says about the device. Never a verdict by itself: the person confirms. */
   async function hint() {
@@ -378,7 +422,9 @@ function init(root: HTMLElement) {
     }
     if (!model) model = ua.match(/Android [^;)]+; ([^;)]+?)(?: Build\/|\))/)?.[1]?.trim() ?? ''
     if (!model || model === 'K' || /^wv$/i.test(model)) return
-    const hit = search(index, model, 1)[0]
+    // Android with a model name: matching needs the list, so wait until the checker is used or in view
+    await new Promise<void>((done) => whenReady(done))
+    const hit = search(index!, model, 1)[0]
     const name = document.createElement('bdi')
     name.textContent = hit ? `${hit.model} (${model})` : model
     detectText.replaceChildren(`${t.detect.android} `, name)

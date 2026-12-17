@@ -35,7 +35,8 @@ const brandList = Object.keys(ESIM_BRANDS)
 const Sub = heading === 'h2' ? 'h3' : 'h2'
 
 const payload = {
-  devices: ESIM_DEVICES.map((d) => [d.brand, d.model, d.support, d.note, d.year, d.source, d.aliases]),
+  /** The phone list loads from here on first use (see pages/data/esim-devices.json.ts). */
+  devicesUrl: '/data/esim-devices.json',
   brands: Object.fromEntries(Object.entries(ESIM_BRANDS).map(([b, v]) => [b, { fallback: v.fallback, note: v.note, names: v.names }])),
   sources: Object.fromEntries(Object.entries(ESIM_SOURCES).map(([k, url]) => [k, { url, host: new URL(url).hostname.replace(/^www\./, '') }])),
   notes: t.notes,
