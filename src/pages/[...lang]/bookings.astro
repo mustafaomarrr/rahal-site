@@ -8,7 +8,7 @@
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
-import { formatNumber, localeParams, localePath, pick, type Locale } from '../../lib/i18n'
+import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
 import type { LineIconName } from '../../lib/line-icons'
@@ -59,11 +59,13 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
 ---
 
 <Base locale={locale} path="/bookings" pageId="bookings" title={t.title} noindex>
-  <div class="bk bg-grey-50 pb-16 pt-8 lg:pb-24 lg:pt-14" data-bookings data-copied-live={t.copiedLive}>
+  <div class="bk bg-grey-50 pb-16 pt-8 lg:pb-24 lg:pt-14" data-bookings data-copied-live={t.copiedLive} data-kinds={JSON.stringify(t.kinds)} data-currency={t.currency} data-num-locale={numberLocale[locale]}>
     <div class="container-x">
       <div class="mx-auto max-w-[48rem]">
         <h1 class="text-h1 font-bold">{t.title}</h1>
         <p class="mt-2 text-ink-60">{t.lead}</p>
+
+        <p class="just-note mt-6" role="status" data-just-note hidden><Icon name="checkCircle" className="size-5" /><span>{t.justBooked}</span></p>
 
         <!-- Segmented tabs -->
         <div class="seg-track mt-6" role="tablist" aria-label={t.tabsLabel} data-tablist>
@@ -94,6 +96,45 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
               </div>
             ) : (
               <ul class="grid gap-4">
+                {id === 'current' && (
+                  /* The booking just made at checkout: filled from the link the confirmation screen opens (?just=). */
+                  <li data-just hidden>
+                    <article class="bcard is-new" aria-labelledby="bk-just">
+                      <div class="flex items-start gap-3">
+                        <span class="ico">
+                          {(['flight', 'hotel', 'esim'] as Kind[]).map((k) => <span class="inline-flex" data-just-ico={k} hidden><LineIcon name={KIND_ICON[k]} class="size-7" /></span>)}
+                        </span>
+                        <div class="min-w-0 flex-1">
+                          <p class="text-micro font-medium text-ink-60" data-just-kind></p>
+                          <h2 id="bk-just" class="mt-0.5 font-bold leading-snug" data-just-title></h2>
+                          <p class="mt-1 text-small font-bold"><bdi data-just-route></bdi></p>
+                        </div>
+                        {(['issued', 'confirmed'] as Status[]).map((st) => (
+                          <span class={`status ${STATUS[st].cls}`} data-just-status={st} hidden><Icon name={STATUS[st].icon} className="size-4" />{t.status[st]}</span>
+                        ))}
+                      </div>
+                      <ul class="meta"><li><span class="inline-flex" data-just-meta="dates"><Icon name="calendar" className="size-4" /></span><span class="inline-flex" data-just-meta="data" hidden><Icon name="signal" className="size-4" /></span><span data-just-dates></span></li></ul>
+                      <div class="foot">
+                        <div class="ref">
+                          <div class="min-w-0">
+                            <p class="text-micro text-ink-60">{t.ref}</p>
+                            <bdi dir="ltr" class="font-mono text-small font-bold" data-ref data-just-ref></bdi>
+                          </div>
+                          <button type="button" class="copy" data-copy-ref="" data-copied-text={t.copied} aria-label={t.copyLabel} data-just-copy>
+                            <span class="i-copy"><Icon name="copy" className="size-4" /></span>
+                            <span class="i-done"><Icon name="check" className="size-4" /></span>
+                            <span data-copy-text aria-hidden="true">{t.copy}</span>
+                          </button>
+                        </div>
+                        <div class="text-end">
+                          <p class="text-micro text-ink-60">{t.price}</p>
+                          <p class="font-bold tabular-nums" data-just-price></p>
+                        </div>
+                      </div>
+                      <a href="#" class="view"><span>{t.view}</span><Icon name="arrowForward" className="size-5" /></a>
+                    </article>
+                  </li>
+                )}
                 {DATA[id].map((b) => {
                   const s = t.samples[b.id]
                   const st = STATUS[b.status]
@@ -180,6 +221,9 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   /* Booking card */
+  .just-note { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.1rem; border-radius: var(--radius-chip); background: var(--color-mint); font-weight: 500; }
+  .just-note[hidden] { display: none; }
+  .bcard.is-new { border-color: var(--color-forest); }
   .bcard { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   @media (min-width: 40rem) { .bcard { padding: 1.5rem; } }
   .ico { display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 0.9rem; background: var(--color-grey-50); }
@@ -257,6 +301,36 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
     })
     const start = ids.indexOf(new URLSearchParams(location.search).get('tab') ?? '')
     if (start > 0) select(start, false, false)
+
+    // The booking just made at checkout (?just=flight|hotel|esim plus name, route, dates, amount and reference).
+    // Only what the confirmation screen showed travels in the link; every value goes in as plain text.
+    const q = new URLSearchParams(location.search)
+    const kind = q.get('just') ?? ''
+    const just = root.querySelector<HTMLElement>('[data-just]')
+    if (just && ['flight', 'hotel', 'esim'].includes(kind)) {
+      const txt = (k: string) => (q.get(k) ?? '').slice(0, 90)
+      const set = (sel: string, v: string) => { const el = just.querySelector<HTMLElement>(sel); if (el) el.textContent = v }
+      const kinds = JSON.parse(root.dataset.kinds ?? '{}') as Record<string, string>
+      const ref = /^RH-[A-Z0-9]{6}$/.test(txt('ref')) ? txt('ref') : 'RH-000000'
+      const amount = Number(txt('p'))
+      just.querySelectorAll<HTMLElement>('[data-just-ico]').forEach((el) => (el.hidden = el.dataset.justIco !== kind))
+      just.querySelectorAll<HTMLElement>('[data-just-status]').forEach((el) => (el.hidden = el.dataset.justStatus !== (kind === 'flight' ? 'issued' : 'confirmed')))
+      set('[data-just-kind]', kinds[kind] ?? '')
+      // An eSIM's name is just "eSIM", so its title is the country and the meta line is the data and days.
+      const esim = kind === 'esim'
+      set('[data-just-title]', esim ? txt('r') || txt('n') : txt('n'))
+      set('[data-just-route]', esim ? '' : txt('r'))
+      just.querySelectorAll<HTMLElement>('[data-just-meta]').forEach((el) => (el.hidden = (el.dataset.justMeta === 'data') !== esim))
+      set('[data-just-dates]', txt('d'))
+      set('[data-just-ref]', ref)
+      set('[data-just-price]', Number.isFinite(amount) && amount > 0 ? `${new Intl.NumberFormat(root.dataset.numLocale).format(amount)} ${root.dataset.currency ?? ''}` : '')
+      const copy = just.querySelector<HTMLButtonElement>('[data-just-copy]')
+      if (copy) { copy.dataset.copyRef = ref; copy.setAttribute('aria-label', `${copy.getAttribute('aria-label') ?? ''} ${ref}`) }
+      just.querySelector<HTMLElement>('[data-just-route]')!.parentElement!.hidden = esim || !txt('r')
+      just.hidden = false
+      root.querySelector<HTMLElement>('[data-just-note]')!.hidden = false
+      if (start > 0) select(0, false)
+    }
 
     // Copy a booking reference; the result is announced once through the live region.
     const live = root.querySelector<HTMLElement>('[data-live]')!
