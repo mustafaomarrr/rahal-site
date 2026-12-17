@@ -455,7 +455,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     <ul class="row-track mt-5" data-reveal="stagger">
       {
         latest.map((p) => (
-          <li class="row-item lg:w-[calc((100%_-_2*var(--gutter)_-_2rem)/3)]">
+          <li class="row-item lg:w-[calc((100%_-_2rem)/3)]">
             <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={ed.blog.categories[postCategory(p)]} line={formatDate(p.created, locale)} imageLabel={t.ph.image} />
           </li>
         ))
