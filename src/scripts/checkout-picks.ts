@@ -1,0 +1,265 @@
+/**
+ * Checkout fills itself from what was picked on a detail page. The detail pages send the trip query on
+ * (dates, people, from/to, dest, country) plus what was chosen:
+ *   kind=hotel&hotel=N&room=ID        (from /hotel/N)
+ *   kind=flight&flight=AIRLINE&fare=ID&bags=N   (from /flight/N)
+ *   kind=esim&plan=N                  (from /esim/plan/N)
+ * Prices use the same sample data and date curve as the results cards and detail pages, so the total at
+ * checkout is the total the person saw. No `kind` (or an unknown one) keeps the sample flight + hotel order.
+ */
+import { fmt, readTrip, round1000, setText, tripFactor } from './detail-common'
+import { hm, toMin } from '../lib/flight-time'
+
+type Leg = { dep: string; dur: number; stops: 0 | 1; via: string }
+type Pax = 'adult' | 'child' | 'infant'
+
+export type Picks = {
+  intl: string
+  currency: string
+  base: string
+  names: Record<string, string>
+  hotels: { name: string; stars: number; free: boolean; bf: boolean; rooms: Record<string, number> }[]
+  flights: { air: string; name: string; price: number; out: Leg; back: Leg }[]
+  fares: Record<string, { add: number; bags: [number, number] }>
+  plans: { gb: number; days: number; price: number }[]
+  pax: Record<Pax, number>
+  bag: { price: number; kg: number; max: number }
+  freeDays: number
+  w: {
+    roomNames: Record<string, string>
+    fareNames: Record<string, string>
+    nights: { one: string; other: string }
+    guests: { one: string; many: string; room: string; rooms: string }
+    pax: Record<Pax, string>
+    direct: string
+    stop: string
+    via: string
+    checked: string
+    bagsN: string
+    extraBag: string
+    breakfast: string
+    roomOnly: string
+    noRefund: string
+    gb: string
+    unlimited: string
+    days: { one: string; few: string; many: string }
+    tripTo: string
+    stayIn: string
+    esimFor: string
+    flightRound: string
+    flightOne: string
+    freeUntil: string
+    leadGuest: string
+    lead1: string
+    travellerN: string
+    hotelLead: string
+    esimLead: string
+    contactOnly: string
+    guestDetails: string
+    guestStep: string
+    hotelContact: string
+    doneSteps: { flight: string[]; hotel: string[]; esim: string[] }
+  }
+}
+
+/** What the checkout script needs back: prices per item, how many people extras are for, steps and extras to show. */
+export type Order = { flight: number; hotel: number; esim: number; pax: number; steps: string[]; extras: string[] }
+
+const DAY = 86_400_000
+const MAX_TRAVELLERS = 9
+const fill = (t: string, key: string, v: string) => t.replace(`{${key}}`, v)
+/** Keeps a Latin run like "5 GB" in one piece inside Arabic text (textContent can't use <bdi>). */
+const iso = (s: string) => `\u2068${s}\u2069`
+
+export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null {
+  const raw = root.dataset.picks
+  if (!raw) return null
+  const p = JSON.parse(raw) as Picks
+  const w = p.w
+  const q = new URLSearchParams(location.search)
+  const kind = q.get('kind')
+  const f = fmt(p.intl, p.currency)
+  const plural = (n: number, one: string, many: string) => `${f.num(n)} ${n === 1 ? one : many}`
+  const show = (id: string) =>
+    ['flight', 'hotel', 'esim'].forEach((k) =>
+      root.querySelectorAll<HTMLElement>(`[data-item="${k}"], [data-row="${k}"], [data-done-ico="${k}"]`).forEach((el) => (el.hidden = k !== id)),
+    )
+  const back = (path: string) => {
+    const a = root.querySelector<HTMLAnchorElement>('[data-back-link]')
+    if (a) a.href = `${p.base}${path}?${q}`
+  }
+  const done = (name: string, route: string, when: string) => {
+    setText(root, '[data-done-name]', name)
+    setText(root, '[data-done-route]', route)
+    setText(root, '[data-done-dates]', when)
+    // "What happens next" fits what was booked: tickets, a hotel stay or an eSIM to install.
+    const next = w.doneSteps[kind as keyof typeof w.doneSteps]
+    root.querySelectorAll<HTMLElement>('[data-done-steps] [data-step-text]').forEach((el, i) => { if (next?.[i]) el.textContent = next[i] })
+  }
+
+  /** Traveller forms: one per person (passport details), or one lead guest (hotel), or none (eSIM). */
+  const travellers = (list: Pax[] | 'lead' | 'none') => {
+    const sets = [...root.querySelectorAll<HTMLFieldSetElement>('[data-trav-set]')]
+    const types = list === 'lead' ? (['adult'] as Pax[]) : list === 'none' ? [] : list.slice(0, MAX_TRAVELLERS)
+    sets.forEach((fs, i) => {
+      const t = types[i]
+      fs.hidden = !t
+      fs.disabled = !t
+      if (!t) return
+      const label = fs.querySelector<HTMLElement>('[data-trav-name]')!
+      label.textContent =
+        i === 0 ? (list === 'lead' ? w.leadGuest : w.lead1) : t === 'adult' ? `${w.travellerN} ${f.num(i + 1)}` : `${w.travellerN} ${f.num(i + 1)} · ${w.pax[t]}`
+      // Children and infants: the title (Mr/Mrs) row isn't needed.
+      fs.querySelector<HTMLElement>('[data-title-row]')!.hidden = t !== 'adult'
+      // A hotel needs the lead guest's name only: no passport, birth date or nationality.
+      fs.querySelectorAll<HTMLElement>('[data-doc]').forEach((el) => (el.hidden = list === 'lead'))
+    })
+    if (list === 'lead') {
+      setText(root, '[data-trav-lead]', w.hotelLead)
+      setText(root, '#h-trav', w.guestDetails)
+      setText(root, '[data-step-go="travellers"] .lbl', w.guestStep)
+      setText(root, '[data-contact-lead]', w.hotelContact)
+    }
+    if (list === 'none') {
+      setText(root, '[data-trav-lead]', w.esimLead)
+      setText(root, '#h-trav', w.contactOnly)
+      setText(root, '[data-step-go="travellers"] .lbl', w.contactOnly)
+      // The page heading already says "contact details": drop the form's own title and ticket line.
+      root.querySelectorAll<HTMLElement>('[data-contact-head]').forEach((el) => (el.hidden = true))
+    }
+  }
+
+  const extrasOnly = (ids: string[]) =>
+    root.querySelectorAll<HTMLElement>('[data-extra]').forEach((b) => (b.closest('li')!.hidden = !ids.includes(b.dataset.extra!)))
+
+  /* ── Hotel ─────────────────────────────────────────── */
+  if (kind === 'hotel') {
+    const n = Number(q.get('hotel'))
+    const h = p.hotels[n - 1]
+    if (!h) return null
+    const roomId = q.get('room') && q.get('room')! in h.rooms ? q.get('room')! : 'standard'
+    const trip = readTrip(q, 'hotels')
+    const dest = q.get('dest') || 'IST'
+    const city = p.names[dest] ?? dest
+    const night = round1000(h.rooms[roomId] * tripFactor(trip, dest, 'hotels'))
+    const total = night * trip.nights * trip.rooms
+    const guests = trip.adults + trip.children
+    const free = h.free && roomId !== 'twin'
+    const bf = h.bf || roomId === 'family'
+    const nightsTxt = plural(trip.nights, w.nights.one, w.nights.other)
+    const dates = f.range(trip.start, trip.end)
+    const who = `${plural(guests, w.guests.one, w.guests.many)} · ${plural(trip.rooms, w.guests.room, w.guests.rooms)}`
+
+    show('hotel')
+    setText(root, '[data-trip-title]', fill(w.stayIn, 'city', city))
+    setText(root, '[data-h-name]', h.name)
+    setText(root, '[data-h-sub]', `${w.roomNames[roomId] ?? roomId} · ${nightsTxt} · ${bf ? w.breakfast : w.roomOnly}`)
+    setText(root, '[data-h-row]', `${h.name} · ${nightsTxt}`)
+    setText(root, '[data-h-price]', f.money(total))
+    root.querySelectorAll<HTMLElement>('[data-h-stars]').forEach((el) => {
+      el.setAttribute('aria-label', String(h.stars))
+      ;[...el.children].forEach((s, i) => ((s as HTMLElement).hidden = i >= h.stars))
+    })
+    const freeBy = new Date(trip.start.getTime() - p.freeDays * DAY)
+    setText(root, '[data-h-free-text]', free ? fill(w.freeUntil, 'date', f.day(freeBy)) : w.noRefund)
+    root.querySelectorAll<HTMLElement>('[data-h-free-ico]').forEach((el) => (el.hidden = !free))
+    setText(root, '[data-sum-dates]', dates)
+    setText(root, '[data-sum-who]', who)
+    done(h.name, city, dates)
+    back(`/hotel/${n}`)
+    travellers('lead')
+    const extras = dest === 'IST' ? ['esim', 'transfer', 'cover'] : ['cover']
+    extrasOnly(extras)
+    return { flight: 0, hotel: total, esim: 0, pax: guests, steps: allSteps, extras }
+  }
+
+  /* ── Flight ────────────────────────────────────────── */
+  if (kind === 'flight') {
+    const key = q.get('flight') ?? ''
+    const idx = p.flights.findIndex((x, i) => x.air === key || String(i + 1) === key)
+    const fl = p.flights[idx]
+    if (!fl) return null
+    const trip = readTrip(q, 'flights')
+    const from = q.get('from') || 'BGW'
+    const to = q.get('to') || 'IST'
+    const fareId = q.get('fare') && q.get('fare')! in p.fares ? q.get('fare')! : 'light'
+    const fare = p.fares[fareId]
+    const base = round1000(fl.price * tripFactor(trip, `${from}-${to}`, 'flights'))
+    const per = round1000(base * (1 + fare.add))
+    const groups = ([['adult', trip.adults], ['child', trip.children], ['infant', trip.infants]] as const).filter(([, n]) => n > 0)
+    const tickets = groups.reduce((sum, [k, n]) => sum + round1000(per * p.pax[k]) * n, 0)
+    const bags = Math.max(0, Math.min(p.bag.max, Number(q.get('bags')) || 0))
+    const total = tickets + bags * p.bag.price
+    const who = groups.map(([k, n]) => `${w.pax[k]} × ${f.num(n)}`).join(' · ')
+    const fareName = w.fareNames[fareId] ?? fareId
+    const dates = f.range(trip.start, trip.oneway ? null : trip.end)
+    // Same stop-over swap as the fare step: a stop can't be at either end of the trip.
+    const viaOf = (v: string) => (v === to || v === from ? (to === 'AMM' ? 'DOH' : 'AMM') : v)
+    const bagLine = `${w.checked} ${fill(fill(w.bagsN, 'n', f.num(fare.bags[0])), 'kg', f.num(fare.bags[1]))}${bags ? ` + ${f.num(bags)} ${w.extraBag}` : ''}`
+
+    show('flight')
+    setText(root, '[data-trip-title]', fill(w.tripTo, 'city', p.names[to] ?? to))
+    setText(root, '[data-f-title]', trip.oneway ? w.flightOne : w.flightRound)
+    setText(root, '[data-f-sub]', `${fl.name} · ${fareName} · ${who}`)
+    setText(root, '[data-f-row]', `${fl.name} · ${fareName}`)
+    setText(root, '[data-f-price]', f.money(total))
+    const legs = [
+      { key: 'out', leg: fl.out, a: from, b: to, day: trip.start },
+      { key: 'back', leg: fl.back, a: to, b: from, day: trip.end },
+    ]
+    for (const l of legs) {
+      root.querySelectorAll<HTMLElement>(`[data-leg="${l.key}"]`).forEach((el) => {
+        el.hidden = l.key === 'back' && (trip.oneway || !l.day)
+        if (el.hidden || !l.day) return
+        setText(el, '[data-l-date]', f.day(l.day))
+        setText(el, '[data-l-dep]', l.leg.dep)
+        setText(el, '[data-l-arr]', hm(toMin(l.leg.dep) + l.leg.dur))
+        setText(el, '[data-l-from]', l.a)
+        setText(el, '[data-l-to]', l.b)
+        setText(el, '[data-l-line]', `${l.leg.stops ? `${w.stop} · ${w.via} ${viaOf(l.leg.via)}` : w.direct} · ${bagLine}`)
+      })
+    }
+    setText(root, '[data-sum-dates]', dates)
+    setText(root, '[data-sum-who]', who)
+    done(fl.name, `${from} → ${to}`, dates)
+    back(`/flight/${idx + 1}`)
+    const list: Pax[] = groups.flatMap(([k, n]) => Array.from({ length: n }, () => k))
+    travellers(list)
+    // Bags were chosen on the fare step; Istanbul and Baghdad extras only where they apply.
+    const extras = ['seat', 'cover', ...(to === 'IST' ? ['esim', 'transfer'] : []), ...(from === 'BGW' ? ['lounge'] : [])]
+    extrasOnly(extras)
+    return { flight: total, hotel: 0, esim: 0, pax: trip.adults + trip.children, steps: allSteps, extras }
+  }
+
+  /* ── eSIM ──────────────────────────────────────────── */
+  if (kind === 'esim') {
+    const n = Number(q.get('plan'))
+    const plan = p.plans[n - 1]
+    if (!plan) return null
+    const country = q.get('country') || 'TR'
+    const cname = p.names[country] ?? country
+    const rules = new Intl.PluralRules(p.intl.startsWith('en') ? 'en' : 'ar')
+    const r = rules.select(plan.days)
+    const dayWord = r === 'one' ? w.days.one : r === 'few' ? w.days.few : w.days.many
+    const size = `${plan.gb === 0 ? w.unlimited : iso(`${f.num(plan.gb)} ${w.gb}`)} · ${f.num(plan.days)} ${dayWord}`
+
+    show('esim')
+    setText(root, '[data-trip-title]', fill(w.esimFor, 'country', cname))
+    setText(root, '[data-e-title]', size)
+    setText(root, '[data-e-sub]', cname)
+    setText(root, '[data-e-row]', `${iso('eSIM')} · ${size}`)
+    setText(root, '[data-e-price]', f.money(plan.price))
+    setText(root, '[data-sum-dates]', cname)
+    setText(root, '[data-sum-who]', size)
+    done('eSIM', cname, size)
+    back(`/esim/plan/${n}`)
+    travellers('none')
+    // An eSIM needs no extras step.
+    root.querySelector('[data-panel="extras"]')?.remove()
+    root.querySelector('[data-step-go="extras"]')?.closest('li')?.remove()
+    root.querySelectorAll<HTMLElement>('[data-step-go] .dot').forEach((el, i) => (el.textContent = f.num(i + 1)))
+    return { flight: 0, hotel: 0, esim: plan.price, pax: 1, steps: allSteps.filter((s) => s !== 'extras'), extras: [] }
+  }
+
+  return null
+}
