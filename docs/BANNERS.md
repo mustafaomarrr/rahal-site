@@ -1,6 +1,6 @@
 # Homepage banner slot
 
-The top of the homepage, right under the header, is a banner slot. It shows the design team's finished banners, the same idea as the weekly banners in Rahal inside SuperQi. The website does not draw banners itself. The whole banner is the link: it opens that deal's page on the site, `/deals/<deal>` (rahal.net does its own booking). The deal pages are placeholders for now (`src/pages/[...lang]/deals/[deal].astro`).
+The homepage has one banner slot, under the Flights, Hotels and eSIM services. It shows the design team's finished banners, the same idea as the weekly banners in Rahal inside SuperQi. The website does not draw banners itself. The whole banner is the link: it opens that deal's page on the site, `/deals/<deal>` (rahal.net does its own booking). The deal pages are placeholders for now (`src/pages/[...lang]/deals/[deal].astro`).
 
 - Component: `src/components/banners/PromoBanners.astro` (drop-in: `<PromoBanners locale={locale} page="home" />`)
 - Content: `src/data/banners.json` → `home` list. Order in the file = order on the page.
@@ -46,6 +46,7 @@ Every banner is landscape on every screen. Make **3 files per banner, per langua
 ```
 
 - `deal`: the deal page the banner opens, `/deals/<deal>`. Lowercase letters, digits and dashes.
+- `link` (optional): set this to send the banner's button somewhere else, such as an offer page or a deep link. It replaces `/deals/<deal>`.
 - `alt`: what the banner says, for screen readers. Copy the banner's own words.
 - `startsAt` / `endsAt` (optional): the banner shows only inside this window, and the browser hides it on time even before the next build.
 - To take a banner off, set `"active": false` or delete it. With no active banners the slot disappears.

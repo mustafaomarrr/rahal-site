@@ -7,7 +7,8 @@
  *   tablet   1536 × 768   2:1    iPad and large phones on their side (768–1023px)
  *   phone    1080 × 608   16:9   phones (up to 767px)
  *
- * Every banner links to its deal page on the site, /deals/<deal> (rahal.net does its own booking).
+ * Every banner links to its deal page on the site, /deals/<deal> (rahal.net does its own booking),
+ * or to the "link" set on its entry (an offer page or deep link).
  * An entry with no art shows an empty size frame (design phase). Spec for designers: docs/BANNERS.md.
  */
 import data from '../data/banners.json'
@@ -28,6 +29,8 @@ export type BannerEntry = {
   endsAt?: string
   /** The deal the banner opens on the site: /deals/<deal> (lowercase letters, digits, dashes). */
   deal: string
+  /** Optional: where the banner's button goes (an offer page or deep link). Overrides /deals/<deal>. */
+  link?: string
   /** What the banner says, for screen readers. Write the banner's own words. */
   alt: Loc
   /** Arabic art is required for a live banner; English is optional (falls back to Arabic). Kurdish uses Arabic. */
@@ -61,7 +64,7 @@ export function resolveSlides(entries: BannerEntry[], locale: Locale): Slide[] {
     deal: e.deal,
     alt: tr(e.alt, locale),
     art: (locale === 'en' && e.art?.en) || e.art?.ar,
-    href: dealPath(locale, e.deal),
+    href: e.link || dealPath(locale, e.deal),
   }))
 }
 

@@ -1,6 +1,6 @@
 ---
 /**
- * PromoBanners: the banner slot at the top of the homepage, right under the header.
+ * PromoBanners: the homepage banner slot, under the Flights, Hotels and eSIM services.
  * Drop-in:  <PromoBanners locale={locale} page="home" />
  *
  * - Shows the design team's finished banner images (src/data/banners.json, resolved by src/lib/banners.ts).
@@ -10,7 +10,7 @@
  *   dots and arrows. Native scroll-snap, works without JS.
  * - Auto-advance is off by default (rahal-ui: no autoplay). Turn it on with autoplay={6000}; it then
  *   shows a pause button and stops for good once someone swipes.
- * - Every banner links to its deal page on the site (/deals/<deal>); rahal.net does its own booking.
+ * - Every banner links to its deal page on the site (/deals/<deal>) or to its entry's "link".
  */
 import BannerSlide from './BannerSlide.astro'
 import { Icon } from '../ui/Icon'
