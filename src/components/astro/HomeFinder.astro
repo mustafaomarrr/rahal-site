@@ -63,6 +63,8 @@ const services = [
   { id: 'esim', icon: 'sim', label: t.search.tabs.esim },
 ] as const
 
+/** Before paint: un-hide the recent-searches row when this visitor has saved searches (no layout jump). */
+const SHOW_RECENT = `(function () { var b = document.currentScript && document.currentScript.previousElementSibling; if (!b) return; try { var v = JSON.parse(localStorage.getItem(b.getAttribute('data-key') + ':' + (document.documentElement.lang || 'ar')) || '[]'); if (Array.isArray(v) && v.length) b.hidden = false } catch (e) {} })()`
 ---
 
 <section class:list={['finder', compact && 'is-compact']} aria-labelledby="home-title" data-finder data-service={start} data-intl={intl}>
@@ -295,7 +297,7 @@ const services = [
     </div>
     <!-- Before paint: a returning visitor with saved searches gets the row (and its height) at once, so the page
          doesn't move down when the chips arrive. -->
-    <script is:inline>(function () { var b = document.currentScript && document.currentScript.previousElementSibling; if (!b) return; try { var v = JSON.parse(localStorage.getItem(b.getAttribute('data-key') + ':' + (document.documentElement.lang || 'ar')) || '[]'); if (Array.isArray(v) && v.length) b.hidden = false } catch (e) {} })()</script>
+    <script is:inline set:html={SHOW_RECENT} />
     </>
   )}
   {RECENT_SEARCHES.on && <p class="sr-only" role="status" data-recent-said={rs.cleared}></p>}

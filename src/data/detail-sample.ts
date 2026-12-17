@@ -3,7 +3,7 @@
  * the booking API replaces it later. Everything a detail page shows that isn't words lives here as data,
  * so a new room type, fare family or policy is one line in a list, not new markup.
  */
-import { sampleHotels, type SampleHotel } from './search-sample'
+import { kmFromCentre, sampleHotels, type SampleHotel } from './search-sample'
 
 /* ── Hotels ──────────────────────────────────────────── */
 
@@ -82,4 +82,7 @@ export const fareFor = (base: number, f: Fare) => Math.round((base * (1 + f.add)
 export const esimFacts = { speed: '4G/5G', hotspot: true, topUp: true }
 
 /** Distances near a sample hotel, in km: city centre (its own), airport and nearest metro. */
-export const nearbyKm = (h: SampleHotel) => ({ centre: h.km, airport: Math.round(9 + h.km * 4), metro: Math.round(Math.max(0.2, h.km * 0.35) * 10) / 10 })
+export const nearbyKm = (h: SampleHotel) => {
+  const km = kmFromCentre(h.at)
+  return { centre: km, airport: Math.round(9 + km * 4), metro: Math.round(Math.max(0.2, km * 0.35) * 10) / 10 }
+}
