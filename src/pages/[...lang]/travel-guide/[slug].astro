@@ -65,7 +65,7 @@ const sections = allSections.filter((s) => !faqSec.includes(s) && !rulesSec.incl
 
 const facts = [
   x && { icon: 'calendar', label: v.facts.best, value: bestLabel(x.best, locale) },
-  { icon: 'shield', label: v.facts.visa, value: kind === 'custom' ? g.visaGuide : g.visa[kind], href: kind === 'custom' ? L(visaSlug ? `/visa/${visaSlug}` : '/visa') : undefined },
+  { icon: 'shield', label: v.facts.visa, value: (kind === 'custom' ? tr(guide.visa.label, locale) : g.visa[kind]) || v.ease.needed, href: kind === 'custom' ? L(visaSlug ? `/visa/${visaSlug}` : '/visa') : undefined },
   x && { icon: 'wallet', label: v.facts.currency, value: currencyName(x.currency, locale) },
   lc?.flight
     ? { icon: 'plane', label: v.facts.flight, value: `${T(lc.flight)} · ${v.facts.direct}` }
@@ -472,6 +472,7 @@ const shareText = `${g.hero.title}: ${place}`
   .book-row:hover { background: var(--color-grey-50); }
   .book-ico { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 999px; background: var(--color-grey-100); }
   .bookbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid var(--color-grey-200); background: var(--color-paper); padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); }
+  @media (min-width: 64rem) { .bookbar, .fopen { display: none; } }
   .barbtn { display: grid; min-width: 3.5rem; min-height: 3rem; justify-items: center; gap: 0.1rem; font-size: 0.6875rem; font-weight: 500; }
   .rules :global(section), .ask :global(section) { margin-top: 0.75rem; }
   :global(.btn[data-save-trip][aria-pressed='true']) { background: var(--color-forest); color: var(--color-volt); }
