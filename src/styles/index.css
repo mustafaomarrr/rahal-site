@@ -65,7 +65,7 @@
 }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; scroll-padding-top: 5rem; }
+  html { -webkit-tap-highlight-color: transparent; scroll-padding-top: 5rem; overflow-x: clip; }
   body { @apply bg-paper text-forest font-sans text-body antialiased; text-rendering: optimizeLegibility; }
   :lang(ckb) body, :lang(ckb) { font-family: var(--font-ku); }
   /* Latin runs inside Arabic: <bdi> or .ltr */
