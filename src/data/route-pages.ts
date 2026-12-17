@@ -1,15 +1,16 @@
 /**
  * Route landing pages: /flights/<from>-<to> (e.g. /flights/baghdad-istanbul) in ar, en and ckb, one per origin
  * airport × destination below. Built at deploy time and listed in the sitemap; turn them all off with `on`.
- * - `from`: Iraqi airport codes to build pages from (names come from the shared search, home-finder.ts).
+ * - `from`: Iraqi airport codes to build pages from (names in all three languages come from src/data/places.ts).
  *   Add 'EBL', 'BSR', 'NJF' or 'ISU' to get pages from those airports too.
- * - `places`: destination code (must exist in home-finder.ts `places`), the URL word, the travel guide slug
+ * - `places`: destination code (must exist in src/data/places.ts as a city), the URL word, the travel guide slug
  *   (src/data/guides.json) and the eSIM country code (home-finder.ts `countries`, or null when there is none).
- * - `ku`: Sorani city names (home-finder.ts has no Sorani list yet). NEW – review.
+ * - `priceAlert`: show the price alert sign-up for the route at the bottom of each page (design only, sends nothing).
  * Prices on these pages are placeholders until the real fares arrive.
  */
 export const ROUTE_PAGES = {
   on: true,
+  priceAlert: true,
   from: ['BGW'],
   places: [
     { to: 'IST', slug: 'istanbul', guide: 'turkiye', esim: 'TR' },
@@ -24,8 +25,4 @@ export const ROUTE_PAGES = {
   ],
   /** URL word for each origin airport. */
   fromSlugs: { BGW: 'baghdad', EBL: 'erbil', BSR: 'basra', NJF: 'najaf', ISU: 'sulaymaniyah' } as Record<string, string>,
-  ku: {
-    BGW: 'بەغدا', EBL: 'هەولێر', BSR: 'بەسرە', NJF: 'نەجەف', ISU: 'سلێمانی',
-    IST: 'ئەستەنبوڵ', DXB: 'دوبەی', CAI: 'قاهیرە', BEY: 'بەیروت', AMM: 'عەممان', DOH: 'دەوحە', TBS: 'تبلیسی', GYD: 'باکۆ', KUL: 'کوالالەمپوور',
-  } as Record<string, string>,
 }
