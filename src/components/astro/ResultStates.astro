@@ -14,17 +14,31 @@ import { searchCopy } from '../../i18n/pages/search'
 interface Props {
   locale: Locale
   service: 'flights' | 'hotels' | 'esim'
+  /** 'top' goes just above the results (outside aria-busy): the loading note, the alert region and the offline bar. */
+  part?: 'states' | 'top'
 }
-const { locale, service } = Astro.props
+const { locale, service, part = 'states' } = Astro.props
 const t = pick(searchCopy, locale, 'search')
 const s = t.states
 const icon = service === 'flights' ? 'plane' : service === 'hotels' ? 'hotel' : 'sim'
 ---
 
-<div class="state" data-empty data-kind="filtered" hidden>
+{
+  part === 'top' ? (
+    <>
+      <p class="sr-only" aria-live="polite" data-loading-note data-text={s.loading} />
+      <p class="sr-only" role="alert" data-alert />
+      <p class="offline-bar" data-offline-bar role="status" hidden>
+        <Icon name="warning" className="size-5 shrink-0" />
+        {s.offlineKept}
+      </p>
+    </>
+  ) : (
+<>
+<div class="state" data-empty data-kind="filtered" tabindex="-1" hidden>
   <span class="state-i"><Icon name={icon} className="size-7" /></span>
   <p class="state-t" data-empty-title data-empty-text={s.empty[service]} data-filtered-text={s.filtered[service]}>{s.filtered[service]}</p>
-  <p class="state-l" data-empty-lead data-empty-text={s.emptyLead} data-filtered-text={s.filteredLead}>{s.filteredLead}</p>
+  <p class="state-l" data-empty-lead data-empty-text={service === 'esim' ? s.emptyLeadEsim : s.emptyLead} data-filtered-text={s.filteredLead}>{s.filteredLead}</p>
   {
     service !== 'esim' && (
       <div class="nearby" data-nearby-box>
@@ -39,20 +53,24 @@ const icon = service === 'flights' ? 'plane' : service === 'hotels' ? 'hotel' : 
   </div>
 </div>
 
-<div class="state" data-error hidden role="alert">
+<div class="state" data-error tabindex="-1" hidden>
   <span class="state-i is-warn"><Icon name="warning" className="size-7" /></span>
-  <p class="state-t">{s.errorTitle}</p>
+  <p class="state-t" data-error-title>{s.errorTitle}</p>
   <p class="state-l" data-error-lead data-error-text={s.errorLead} data-offline-text={s.offline}>{s.errorLead}</p>
   <div class="state-acts">
     <button type="button" class="btn btn-primary btn-sm" data-retry><Icon name="history" className="size-4" />{s.retry}</button>
   </div>
 </div>
-
-<p class="sr-only" aria-live="polite" data-loading-note data-text={s.loading}></p>
+</>
+  )
+}
 
 <style>
   .state { display: grid; justify-items: center; gap: 0.6rem; padding: clamp(2rem, 6cqi, 3.5rem) clamp(1rem, 5cqi, 2.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); text-align: center; }
   .state[hidden] { display: none; }
+  .state:focus { outline: none; }
+  .offline-bar { display: flex; align-items: center; gap: 0.6rem; margin-block-end: 0.75rem; padding: 0.7rem 1rem; border-radius: var(--radius-block, 1rem); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; }
+  .offline-bar[hidden] { display: none; }
   .state-i { display: grid; place-items: center; width: 4rem; height: 4rem; margin-bottom: 0.4rem; border-radius: 999px; background: var(--color-mint); color: var(--color-forest); }
   .state-i.is-warn { background: var(--color-grey-100); }
   .state-t { max-width: 32ch; font-size: var(--text-h3); font-weight: 700; line-height: 1.35; text-wrap: balance; }

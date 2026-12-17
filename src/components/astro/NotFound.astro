@@ -1,0 +1,71 @@
+---
+/**
+ * The 404 page body, in one locale: the search finder on a short band (a lost visitor gets the search straight
+ * away, like the best travel sites), a few places to go, and one row for each other language's homepage.
+ * Used by src/pages/404.astro (Arabic, served for every unknown URL) and src/pages/{en,ku}/404.astro
+ * (the root 404 sends /en/* and /ku/* misses there, then puts the visitor's URL back in the address bar).
+ * Copy: src/i18n/pages/company.ts → notFound.
+ */
+import Base from '../../layouts/Base.astro'
+import HomeFinder from './HomeFinder.astro'
+import { Icon } from '../ui/Icon'
+import { LOCALES, localePath, pick, type Locale } from '../../lib/i18n'
+import { company } from '../../i18n/pages/company'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = pick(company, locale, 'company').notFound
+const others = LOCALES.filter((l) => l !== locale).map((l) => ({
+  locale: l,
+  copy: pick(company, l, 'company').notFound,
+  lang: l === 'ku' ? 'ckb' : l,
+  dir: l === 'en' ? 'ltr' : 'rtl',
+}))
+const links = [
+  { href: localePath(locale, '/'), label: t.home, icon: 'arrowForward' },
+  { href: localePath(locale, '/services'), label: t.services, icon: 'package' },
+  { href: localePath(locale, '/help'), label: t.help, icon: 'question' },
+] as const
+/** Root 404: a miss under /en or /ku moves to that language's 404, keeping the visitor's URL for it. */
+const SEND = `(function(){var m=location.pathname.match(/^\\/(en|ku)(\\/|$)/);if(!m||/^\\/(en|ku)\\/404$/.test(location.pathname))return;try{sessionStorage.setItem('rahal-404',location.pathname+location.search+location.hash)}catch(e){}location.replace('/'+m[1]+'/404')})()`
+/** Locale 404: put the visitor's URL back in the address bar. */
+const RESTORE = `(function(){try{var p=sessionStorage.getItem('rahal-404');if(p){sessionStorage.removeItem('rahal-404');history.replaceState(null,'',p)}}catch(e){}})()`
+---
+
+<Base locale={locale} path="/" pageId="404" title={t.title} noindex>
+  <script is:inline set:html={locale === 'ar' ? SEND : RESTORE} />
+  <HomeFinder locale={locale} compact title={t.headline} sub={t.lead}>
+    <p slot="crumbs" class="text-small font-bold text-paper/80"><bdi dir="ltr" class="tabular-nums">404</bdi></p>
+  </HomeFinder>
+
+  <section class="pb-12 pt-4 lg:pb-16">
+    <div class="container-x grid gap-6">
+      <nav aria-label={t.elsewhere} class="grid gap-3">
+        <p class="text-small font-bold text-soft">{t.elsewhere}</p>
+        <ul class="flex flex-wrap gap-2">
+          {links.map((l) => (
+            <li><a href={l.href} class="chip min-h-12"><Icon name={l.icon} className="size-4" />{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <ul class="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
+        {others.map((o) => (
+          <li lang={o.lang} dir={o.dir} class="lang-row">
+            <a href={localePath(o.locale, '/')} class="flex min-h-16 items-center gap-3 rounded-block border border-grey-200 px-5 py-3 transition-colors hover:border-grey-300">
+              <span class="min-w-0 flex-1"><span class="block font-bold">{o.copy.headline}</span><span class="block text-small text-soft">{o.copy.home}</span></span>
+              <Icon name="chevron" className="size-5 shrink-0" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* The chevron follows the row's own direction, not the page's (an English row on an Arabic page points right). */
+  .lang-row[dir='ltr'] :global(svg) { scale: 1 1 !important; }
+  .lang-row[dir='rtl'] :global(svg) { scale: -1 1 !important; }
+</style>
