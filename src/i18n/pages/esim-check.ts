@@ -24,7 +24,7 @@ const ar = {
   more: 'عرض كل موديلات {brand}',
   status: { yes: 'يدعم', regional: 'حسب النسخة', no: 'ما يدعم' },
   verdict: { yes: '{model} يدعم eSIM', regional: '{model}: حسب نسخة الجهاز', no: '{model} ما يدعم eSIM' },
-  sure: 'حتى تتأكد: اطلب *#06# من تلفونك. إذا طلع رقم EID، تلفونك يدعم eSIM.',
+  sure: 'حتى تتأكد: اطلب ‎*#06#‎ من تلفونك. إذا طلع رقم EID، تلفونك يدعم eSIM.',
   cta: 'شوف باقات eSIM',
   noAdvice: 'باقات رحّال eSIM تحتاج تلفون يدعم eSIM. تگدر تفحص تلفون ثاني.',
   another: 'افحص تلفون ثاني',
