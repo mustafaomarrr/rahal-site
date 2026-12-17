@@ -26,7 +26,10 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-recent]')) {
   const render = () => {
     const items = read().slice(0, max)
     list.replaceChildren(...items.map((r) => {
+      const li = document.createElement('li')
+      li.className = 'max-w-full'
       const a = document.createElement('a')
+      li.append(a)
       a.className = 'chip recent-chip'
       a.href = r.href
       a.title = again
@@ -41,7 +44,7 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-recent]')) {
         d.textContent = r.detail
         a.append(d)
       }
-      return a
+      return li
     }))
     box.hidden = items.length === 0
   }
@@ -74,9 +77,12 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-recent]')) {
     })
   }
 
+  // Announced after Clear, from a status line outside the row (the row itself hides).
+  const said = finder.querySelector<HTMLElement>('[data-recent-said]')
   box.querySelector('[data-recent-clear]')?.addEventListener('click', () => {
     write([])
     render()
+    if (said) said.textContent = said.dataset.recentSaid ?? ''
     finder.querySelector<HTMLElement>('[data-service-tab][aria-selected="true"]')?.focus()
   })
 

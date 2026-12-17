@@ -8,6 +8,7 @@ const ar = {
   clear: 'امسح',
   clearLabel: 'امسح آخر عمليات البحث',
   again: 'دوّر مرة ثانية',
+  cleared: 'انمسحت آخر عمليات البحث',
 }
 
 export type RecentSearchesCopy = typeof ar
@@ -17,6 +18,7 @@ const en: Localized<RecentSearchesCopy>['en'] = {
   clear: 'Clear',
   clearLabel: 'Clear your recent searches',
   again: 'Search again',
+  cleared: 'Recent searches cleared',
 }
 
 const ku: Localized<RecentSearchesCopy>['ku'] = {
@@ -24,6 +26,7 @@ const ku: Localized<RecentSearchesCopy>['ku'] = {
   clear: 'سڕینەوە',
   clearLabel: 'دوایین گەڕانەکانت بسڕەوە',
   again: 'دووبارە بگەڕێ',
+  cleared: 'دوایین گەڕانەکان سڕانەوە',
 }
 
 export const recentSearches: Localized<RecentSearchesCopy> = { ar, en, ku }
