@@ -12,7 +12,7 @@ import Base from '../../layouts/Base.astro'
 import Section from '../../components/astro/Section.astro'
 import Photo from '../../components/astro/Photo.astro'
 import AppBand from '../../components/astro/AppBand.astro'
-import HomeBanners from '../../components/astro/HomeBanners.astro'
+import PromoBanners from '../../components/banners/PromoBanners.astro'
 import { Icon } from '../../components/ui/Icon'
 import { EsimMark } from '../../components/ui/EsimMark'
 import { localeParams, localePath, pick, tr, formatNumber, type Locale } from '../../lib/i18n'
@@ -71,14 +71,15 @@ const jsonLd = [
 
 <Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd}>
   <!-- 01 · Promo banners -->
-  <section class="surface-paper pb-12 pt-6 lg:pb-16 lg:pt-10" aria-labelledby="home-title">
-    <div class="container-x">
+  <section class="surface-paper pb-12 pt-4 lg:pb-16 lg:pt-8" aria-labelledby="home-title">
+    <!-- Banner slot, right under the header: the design team's banner images (src/data/banners.json,
+         spec in docs/BANNERS.md). Design phase: empty size frames until the art is added. -->
+    <PromoBanners locale={locale} page={page} />
+    <div class="container-x mt-6 lg:mt-8">
       <h1 id="home-title" class="text-h1 font-bold lg:text-display">
         {t.heading.lead} <span class="rounded-chip bg-volt box-decoration-clone px-2">{t.heading.accent}</span>
       </h1>
     </div>
-    <!-- Banner slot: swap HomeBanners for the new banner component when it lands. -->
-    <HomeBanners locale={locale} page={page} />
 
     <!-- 02 · Services -->
     <div class="container-x mt-10 lg:mt-14">

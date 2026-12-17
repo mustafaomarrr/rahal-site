@@ -1,0 +1,67 @@
+---
+/**
+ * One banner: the design team's finished image, the whole banner links to its deal page on the site.
+ * Art direction: a <picture> picks the desktop (3:1), tablet (2:1) or phone (16:9) file, each with an
+ * AVIF/WebP srcset. With no art yet (design phase) it shows an empty frame with the size to export
+ * and the safe zone, so the team can see the slot in the layout.
+ */
+import { getImage } from 'astro:assets'
+import { pick, tr, type Locale } from '../../lib/i18n'
+import { liveImage } from '../../lib/images'
+import { bannersCopy } from '../../i18n/banners'
+import { BANNER_SIZES, type Slide } from '../../lib/banners'
+
+interface Props {
+  slide: Slide
+  index: number
+  locale: Locale
+  priority?: boolean
+}
+const { slide: s, index, locale, priority = false } = Astro.props
+const c = pick(bannersCopy, locale, 'banners')
+
+/* Build one <source> per size and format. Widths: what that size is shown at on 1x–3x screens. */
+const WIDTHS = { desktop: [1280, 1920], tablet: [768, 1152, 1536], phone: [480, 720, 1080] } as const
+type Src = { media?: string; type: string; srcset: string }
+let sources: Src[] = []
+let fallback: { src: string; width: number; height: number } | undefined
+if (s.art) {
+  for (const sz of BANNER_SIZES) {
+    const img = liveImage(s.art[sz.size])
+    if (!img) continue
+    const widths = WIDTHS[sz.size].filter((w) => w <= img.width)
+    for (const format of ['avif', 'webp'] as const) {
+      const set = await Promise.all((widths.length ? widths : [img.width]).map((w) => getImage({ src: img, width: w, format })))
+      sources.push({ media: sz.media, type: `image/${format}`, srcset: set.map((r, i) => `${r.src} ${(widths[i] ?? img.width)}w`).join(', ') })
+    }
+    if (sz.size === 'phone') {
+      const f = await getImage({ src: img, width: Math.min(1080, img.width), format: 'webp' })
+      fallback = { src: f.src, width: sz.w, height: sz.h }
+    }
+  }
+  if (!fallback) sources = []
+}
+---
+
+{
+  fallback ? (
+    <a href={s.href} data-deal={s.deal} class="promo-card promo-art">
+      <picture>
+        {sources.map((x) => <source media={x.media} type={x.type} srcset={x.srcset} sizes="(min-width: 80rem) 75rem, calc(100vw - 2.5rem)" />)}
+        <img src={fallback.src} width={fallback.width} height={fallback.height} alt={s.alt} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} decoding="async" />
+      </picture>
+    </a>
+  ) : (
+    <a href={s.href} data-deal={s.deal} class="promo-card promo-frame" aria-label={s.alt}>
+      <span class="promo-safe" aria-hidden="true" />
+      <span class="promo-frame-text" aria-hidden="true">
+        <span class="promo-frame-title">{c.frame} {index + 1}</span>
+        {BANNER_SIZES.map((sz) => (
+          <span class={`promo-frame-size is-${sz.size}`}>
+            {tr(sz.label, locale)} · <bdi dir="ltr">{sz.w} × {sz.h}</bdi> · <bdi dir="ltr">{sz.ratio}</bdi>
+          </span>
+        ))}
+      </span>
+    </a>
+  )
+}
