@@ -1208,6 +1208,15 @@ const picks: Picks = {
     })
     $('[data-print]').addEventListener('click', () => window.print())
 
+    /** The trip's days for My bookings (Manage booking reads them for its rules, calendar and change form). */
+    function isoDays() {
+      const f = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+      const out: Record<string, string> = {}
+      if (days.start) out.s = f(days.start)
+      if (days.end) out.e = f(days.end)
+      return out
+    }
+
     function finish() {
       view('proc')
       window.setTimeout(() => {
@@ -1230,7 +1239,7 @@ const picks: Picks = {
         $('[data-add-cal]').hidden = !calendarFile(ref)
         const bk = $<HTMLAnchorElement>('[data-done-bookings]')
         const u = new URL(bk.href, location.href)
-        u.search = new URLSearchParams({ just: shown, n: plain('[data-done-name]'), r: plain('[data-done-route]'), d: plain('[data-done-dates]'), p: String(total()), ref }).toString()
+        u.search = new URLSearchParams({ just: shown, n: plain('[data-done-name]'), r: plain('[data-done-route]'), d: plain('[data-done-dates]'), p: String(total()), ref, ...isoDays() }).toString()
         bk.href = u.pathname + u.search
         $('[data-done]').hidden = false
         history.replaceState(null, '', '#done')

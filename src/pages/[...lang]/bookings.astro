@@ -4,14 +4,22 @@
  * (Current, Past, Requests, Drafts), one card per booking with a status badge and a copyable booking reference.
  * Design preview only: every booking, reference and price is a sample; nothing is loaded, saved or sent.
  * Without JS the Current tab shows; with JS the tabs switch in place and the open tab is kept in ?tab=.
+ * Manage booking (Booking/Expedia pattern): one dialog filled per booking with its change and cancel rules
+ * (src/data/booking-rules.ts), the receipt, an .ics calendar file, and date change or cancellation requests
+ * that only add a card to the Requests tab (demo: nothing is sent).
  */
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
+import PrintOnly from '../../components/astro/PrintOnly.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
 import type { LineIconName } from '../../lib/line-icons'
+import { dateLocale } from '../../lib/date-locale'
+import { manageData, type Fmt } from '../../lib/manage-view'
+import { methodName } from '../../data/glossary'
+import type { FareId } from '../../data/detail-sample'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -23,7 +31,11 @@ const money = (n: number) => `${num(n)} ${t.currency}`
 
 type Kind = 'flight' | 'hotel' | 'esim'
 type Status = 'issued' | 'confirmed' | 'pending' | 'cancelled' | 'draft'
-type Booking = { id: string; kind: Kind; status: Status; ref: string; price: number; route?: [string, string]; aqsati?: { paid: number; of: number } }
+/** start/end are ISO days (end: return flight or hotel check-out); fare, pax and nights feed the change and cancel rules. */
+type Booking = {
+  id: string; kind: Kind; status: Status; ref: string; price: number; route?: [string, string]; aqsati?: { paid: number; of: number }
+  fare?: FareId; pax?: number; nights?: number; start?: string; end?: string; method?: string; booked?: string
+}
 type TabId = 'current' | 'past' | 'requests' | 'drafts'
 
 const KIND_ICON: Record<Kind, LineIconName> = { flight: 'flight', hotel: 'hotel', esim: 'esim' }
@@ -38,15 +50,15 @@ const STATUS: Record<Status, { cls: string; icon: IconName }> = {
 
 const DATA: Record<TabId, Booking[]> = {
   current: [
-    { id: 'ist', kind: 'flight', status: 'issued', ref: 'RH-7Q4K2M', price: 596000, route: ['BGW', 'IST'], aqsati: { paid: 1, of: 3 } },
-    { id: 'istHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-3HT8VA', price: 448000 },
-    { id: 'trEsim', kind: 'esim', status: 'confirmed', ref: 'RH-E5M2TR', price: 13000 },
-    { id: 'dxb', kind: 'flight', status: 'pending', ref: 'RH-9DX4BW', price: 245000, route: ['BGW', 'DXB'] },
+    { id: 'ist', kind: 'flight', status: 'issued', ref: 'RH-7Q4K2M', price: 596000, route: ['BGW', 'IST'], aqsati: { paid: 1, of: 3 }, fare: 'standard', pax: 2, start: '2027-01-14', end: '2027-01-21', method: 'aqsati', booked: '2026-12-02' },
+    { id: 'istHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-3HT8VA', price: 448000, nights: 4, start: '2027-01-14', end: '2027-01-18', method: 'card', booked: '2026-12-02' },
+    { id: 'trEsim', kind: 'esim', status: 'confirmed', ref: 'RH-E5M2TR', price: 13000, method: 'superqi', booked: '2026-12-05' },
+    { id: 'dxb', kind: 'flight', status: 'pending', ref: 'RH-9DX4BW', price: 245000, route: ['BGW', 'DXB'], fare: 'light', pax: 1, start: '2027-02-07' },
   ],
   past: [
-    { id: 'bey', kind: 'flight', status: 'issued', ref: 'RH-2BY6LN', price: 1170000, route: ['BGW', 'BEY'], aqsati: { paid: 4, of: 6 } },
-    { id: 'dxbHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-8MR3DB', price: 690000 },
-    { id: 'aeEsim', kind: 'esim', status: 'cancelled', ref: 'RH-4AE7SM', price: 18000 },
+    { id: 'bey', kind: 'flight', status: 'issued', ref: 'RH-2BY6LN', price: 1170000, route: ['BGW', 'BEY'], aqsati: { paid: 4, of: 6 }, fare: 'flex', pax: 3, start: '2026-10-09', end: '2026-10-16', method: 'aqsati', booked: '2026-09-01' },
+    { id: 'dxbHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-8MR3DB', price: 690000, nights: 3, start: '2026-08-20', end: '2026-08-23', method: 'zaincash', booked: '2026-07-10' },
+    { id: 'aeEsim', kind: 'esim', status: 'cancelled', ref: 'RH-4AE7SM', price: 18000, method: 'fib', booked: '2026-08-01' },
   ],
   requests: [],
   drafts: [
@@ -56,10 +68,19 @@ const DATA: Record<TabId, Booking[]> = {
 }
 const TABS: TabId[] = ['current', 'past', 'requests', 'drafts']
 const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}', num(a.paid)).replace('{of}', num(a.of))
+const m = t.manage
+const longDate = new Intl.DateTimeFormat(dateLocale(numberLocale[locale]), { day: 'numeric', month: 'long', year: 'numeric' })
+const fmt: Fmt = { money, num, date: (iso) => { const [y, mo, d] = iso.split('-').map(Number); return longDate.format(new Date(y, mo - 1, d)) } }
+const manageJson = (tab: TabId, b: Booking) => {
+  const s = t.samples[b.id]
+  return JSON.stringify(manageData({ ...b, tab, title: s.title, sub: s.sub, method: b.method ? methodName(b.method, locale) : '', aqsati: b.aqsati ? aqsatiLine(b.aqsati) : '' }, m, fmt))
+}
+/** What the browser needs to build the same view for the booking just made at checkout. */
+const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocale: dateLocale(numberLocale[locale]), currency: t.currency, refLabel: t.ref }
 ---
 
 <Base locale={locale} path="/bookings" pageId="bookings" title={t.title} noindex>
-  <div class="bk bg-grey-50 pb-16 pt-8 lg:pb-24 lg:pt-14" data-bookings data-copied-live={t.copiedLive} data-kinds={JSON.stringify(t.kinds)} data-currency={t.currency} data-num-locale={numberLocale[locale]}>
+  <div class="bk bg-grey-50 pb-16 pt-8 lg:pb-24 lg:pt-14" data-bookings data-copied-live={t.copiedLive} data-kinds={JSON.stringify(t.kinds)} data-currency={t.currency} data-num-locale={numberLocale[locale]} data-manage-js={JSON.stringify(manageJs)}>
     <div class="container-x">
       <div class="mx-auto max-w-[48rem]">
         <h1 class="text-h1 font-bold">{t.title}</h1>
@@ -88,8 +109,9 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
 
         {TABS.map((id, i) => (
           <section id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} tabindex="0" class="panel mt-6" hidden={i !== 0} data-panel={id}>
+            {id === 'requests' && <ul class="grid gap-4" data-requests hidden></ul>}
             {DATA[id].length === 0 ? (
-              <div class="empty">
+              <div class="empty" data-req-empty={id === 'requests' ? '' : undefined}>
                 <span class="badge-icon mx-auto"><LineIcon name="ticket" class="size-9" /></span>
                 <p class="mt-5 font-medium">{t.empty}</p>
                 <a href={L('/search/flights')} class="btn btn-forest mt-6"><Icon name="search" className="size-5" />{t.emptyCta}</a>
@@ -131,7 +153,7 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
                           <p class="font-bold tabular-nums" data-just-price></p>
                         </div>
                       </div>
-                      <a href="#" class="view"><span>{t.view}</span><Icon name="arrowForward" className="size-5" /></a>
+                      <button type="button" class="view" data-manage-open data-just-manage aria-haspopup="dialog"><span>{m.open}</span><Icon name="arrowForward" className="size-5" /></button>
                     </article>
                   </li>
                 )}
@@ -184,10 +206,17 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
                           </div>
                         </div>
 
-                        <a href="#" class="view">
-                          <span>{b.status === 'draft' ? t.resume : t.view}<span class="sr-only"> <bdi dir="ltr">{b.ref}</bdi></span></span>
-                          <Icon name="arrowForward" className="size-5" />
-                        </a>
+                        {b.status === 'draft' ? (
+                          <a href={L(`/checkout?kind=${b.kind}`)} class="view">
+                            <span>{t.resume}<span class="sr-only"> <bdi dir="ltr">{b.ref}</bdi></span></span>
+                            <Icon name="arrowForward" className="size-5" />
+                          </a>
+                        ) : (
+                          <button type="button" class="view" data-manage-open data-manage={manageJson(id, b)} aria-haspopup="dialog">
+                            <span>{m.open}<span class="sr-only"> <bdi dir="ltr">{b.ref}</bdi></span></span>
+                            <Icon name="arrowForward" className="size-5" />
+                          </button>
+                        )}
                       </article>
                     </li>
                   )
@@ -202,6 +231,133 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
       </div>
     </div>
   </div>
+
+  <!-- Manage booking: one dialog, filled from the card's data-manage. Bottom sheet on phones, panel on wider screens. -->
+  <dialog class="manage" data-manage-dialog aria-labelledby="m-title">
+    <div class="m-head">
+      <div class="min-w-0">
+        <p class="text-micro font-medium text-ink-60" data-m-sub></p>
+        <p class="font-mono text-small font-bold"><bdi dir="ltr" data-m-ref></bdi></p>
+      </div>
+      <button type="button" class="m-x" data-m-close aria-label={m.close}><Icon name="close" className="size-5" /></button>
+    </div>
+
+    <div class="m-body">
+      <!-- Overview -->
+      <section data-m-view="main">
+        <h2 id="m-title" class="text-h2 font-bold" tabindex="-1" data-m-title></h2>
+        <p class="m-note mt-4" data-m-note hidden><Icon name="info" className="size-4" /><span data-m-note-text></span></p>
+        <div class="mt-5" data-m-rules-box>
+          <h3 class="text-small font-bold">{m.rules}</h3>
+          <ul class="m-rules mt-3" data-m-rules></ul>
+        </div>
+        <div class="m-acts mt-6" role="group" aria-label={m.actions}>
+          <button type="button" class="btn btn-grey" data-m-go="receipt"><Icon name="payments" className="size-5" />{m.receipt}</button>
+          <button type="button" class="btn btn-grey" data-m-cal><Icon name="calendar" className="size-5" />{m.calendar}</button>
+          <button type="button" class="btn btn-grey" data-m-go="change"><Icon name="calendarCheck" className="size-5" />{m.changeDates}</button>
+          <button type="button" class="btn btn-grey" data-m-go="cancel"><Icon name="xCircle" className="size-5" />{m.cancelBooking}</button>
+        </div>
+        <p class="note mt-6"><Icon name="info" className="size-4" />{m.sample}</p>
+      </section>
+
+      <!-- Receipt (the part that prints) -->
+      <section data-m-view="receipt" hidden>
+        <button type="button" class="m-back" data-m-go="main"><Icon name="arrowBack" className="size-5" />{m.back}</button>
+        <div class="m-receipt mt-4" data-m-receipt>
+          <h2 class="text-h2 font-bold" tabindex="-1">{m.rc.title}</h2>
+          <p class="mt-1 text-small text-ink-60" data-rc-trip></p>
+          <dl class="rc mt-5">
+            <div><dt>{t.ref}</dt><dd><bdi dir="ltr" class="font-mono font-bold" data-rc-ref></bdi></dd></div>
+            <div><dt>{m.rc.issued}</dt><dd data-rc-issued></dd></div>
+            <div><dt>{m.rc.method}</dt><dd data-rc-method></dd></div>
+          </dl>
+          <ul class="rc-rows mt-4" data-rc-rows></ul>
+          <p class="rc-total"><span>{m.rc.total}</span><span class="tabular-nums" data-rc-total></span></p>
+          <p class="mt-3 text-small text-ink-60" data-rc-extra hidden></p>
+          <p class="note mt-4">{demo}</p>
+        </div>
+        <button type="button" class="btn btn-forest mt-6 w-full" data-m-print><Icon name="payments" className="size-5" />{m.rc.print}</button>
+      </section>
+
+      <!-- Date change request -->
+      <section data-m-view="change" hidden>
+        <button type="button" class="m-back" data-m-go="main"><Icon name="arrowBack" className="size-5" />{m.back}</button>
+        <h2 class="mt-4 text-h2 font-bold" tabindex="-1">{m.changeForm.title}</h2>
+        <p class="mt-2 text-small text-ink-60">{m.changeForm.lead}</p>
+        <form class="mt-5 grid gap-4" data-m-form="change" novalidate>
+          <div class="m-dates">
+            <label class="field">
+              <span data-lbl-flight>{m.changeForm.out}</span><span data-lbl-hotel hidden>{m.changeForm.checkIn}</span>
+              <input type="date" name="d1" required aria-describedby="m-err-change" />
+            </label>
+            <label class="field" data-d2>
+              <span data-lbl-flight>{m.changeForm.back}</span><span data-lbl-hotel hidden>{m.changeForm.checkOut}</span>
+              <input type="date" name="d2" aria-describedby="m-err-change" />
+            </label>
+          </div>
+          <p class="m-fee"><span>{m.changeForm.fee}</span><span class="font-bold tabular-nums" data-m-fee data-free={m.changeForm.free}></span></p>
+          <label class="field">
+            <span>{m.changeForm.note}</span>
+            <textarea name="note" rows="3" maxlength="300" placeholder={m.changeForm.notePh}></textarea>
+          </label>
+          <p id="m-err-change" class="m-err" role="alert" data-m-err data-e-date={m.changeForm.errDate} data-e-order={m.changeForm.errOrder}></p>
+          <button type="submit" class="btn btn-primary w-full">{m.changeForm.send}</button>
+        </form>
+      </section>
+
+      <!-- Cancellation request -->
+      <section data-m-view="cancel" hidden>
+        <button type="button" class="m-back" data-m-go="main"><Icon name="arrowBack" className="size-5" />{m.back}</button>
+        <h2 class="mt-4 text-h2 font-bold" tabindex="-1">{m.cancelForm.title}</h2>
+        <p class="mt-2 text-small text-ink-60">{m.cancelForm.lead}</p>
+        <form class="mt-5 grid gap-4" data-m-form="cancel" novalidate>
+          <div class="m-refund">
+            <p class="text-small text-ink-60">{m.cancelForm.refund}</p>
+            <p class="text-h2 font-bold tabular-nums" data-m-refund></p>
+            <p class="mt-1 text-micro text-ink-60">{m.cancelForm.refundTo}</p>
+          </div>
+          <fieldset class="grid gap-2" aria-describedby="m-err-cancel">
+            <legend class="mb-2 text-small font-bold">{m.cancelForm.why}</legend>
+            {m.cancelForm.reasons.map((x, i) => (
+              <label class="radio"><input type="radio" name="why" value={String(i)} /><span>{x}</span></label>
+            ))}
+          </fieldset>
+          <p id="m-err-cancel" class="m-err" role="alert" data-m-err data-e-why={m.cancelForm.errWhy}></p>
+          <button type="submit" class="btn btn-primary w-full">{m.cancelForm.send}</button>
+          <button type="button" class="btn btn-grey w-full" data-m-go="main">{m.cancelForm.keep}</button>
+        </form>
+      </section>
+
+      <!-- Request received (demo) -->
+      <section class="text-center" data-m-view="sent" hidden>
+        <span class="badge-icon mx-auto"><LineIcon name="done" class="size-9" /></span>
+        <h2 class="mt-5 text-h2 font-bold" tabindex="-1" data-m-sent-title data-change={m.sent.change} data-cancel={m.sent.cancel}></h2>
+        <p class="mt-2 text-small text-ink-60">{m.sent.body}</p>
+        <div class="m-acts mt-6">
+          <button type="button" class="btn btn-forest" data-m-see>{m.sent.see}</button>
+          <button type="button" class="btn btn-grey" data-m-close>{m.sent.done}</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Demo request card, copied into the Requests tab when a request is sent. -->
+  <template data-req-tpl>
+    <li>
+      <article class="bcard">
+        <div class="flex items-start gap-3">
+          <span class="ico"><LineIcon name="ticket" class="size-7" /></span>
+          <div class="min-w-0 flex-1">
+            <p class="text-micro font-medium text-ink-60" data-req-kind data-change={m.request.change} data-cancel={m.request.cancel}></p>
+            <h2 class="mt-0.5 font-bold leading-snug" data-req-title></h2>
+            <p class="mt-1 text-small text-ink-60">{m.request.sentOn} · <bdi dir="ltr" class="font-mono" data-req-ref></bdi></p>
+          </div>
+          <span class="status bg-warning text-warning-fg"><Icon name="clock" className="size-4" />{m.request.status}</span>
+        </div>
+      </article>
+    </li>
+  </template>
+  <PrintOnly />
 </Base>
 
 <style>
@@ -257,6 +413,49 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
   .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
   .note :global(svg) { margin-top: 0.15rem; flex-shrink: 0; }
   @media (prefers-reduced-motion: reduce) { .panel:not([hidden]) { animation: none; } .copy:active { transform: none; } }
+
+  /* Manage booking dialog: a bottom sheet on phones, a centred panel from 40rem. */
+  .manage { width: 100%; max-width: 100%; max-height: min(92dvh, 52rem); margin: auto auto 0; padding: 0; border: 0; border-radius: 1.5rem 1.5rem 0 0; background: var(--color-paper); color: var(--color-forest); overflow: hidden; }
+  .manage[open] { display: flex; flex-direction: column; animation: sheet-in 0.32s var(--ease-out-rahal); }
+  .manage::backdrop { background: rgb(0 62 43 / 0.45); }
+  @media (min-width: 40rem) { .manage { max-width: 36rem; margin: auto; border-radius: var(--radius-card); } }
+  @keyframes sheet-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  .m-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--color-grey-200); }
+  .m-body { overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
+  @media (min-width: 40rem) { .m-head { padding-inline: 1.5rem; } .m-body { padding: 1.5rem; } }
+  .m-x, .m-back { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 3rem; min-height: 3rem; border-radius: var(--radius-pill); font-weight: 700; font-size: var(--text-small); }
+  .m-x { background: var(--color-grey-100); flex-shrink: 0; }
+  .m-back { padding-inline: 0.75rem; margin-inline-start: -0.75rem; }
+  .m-x:hover, .m-back:hover { background: var(--color-grey-200); }
+  .m-x:focus-visible, .m-back:focus-visible, .manage [tabindex='-1']:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .manage h2:focus { outline: none; }
+  .m-note { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); font-size: var(--text-small); }
+  .m-note[hidden], [data-m-view][hidden], .m-refund[hidden] { display: none; }
+  .m-rules { display: grid; gap: 0.6rem; }
+  .m-rules li { display: flex; align-items: flex-start; gap: 0.6rem; font-size: var(--text-small); line-height: 1.6; }
+  .m-rules li::before { content: ''; flex-shrink: 0; width: 0.45rem; height: 0.45rem; margin-top: 0.55rem; border-radius: 50%; background: var(--color-forest); }
+  .m-acts { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .m-acts .btn { justify-content: flex-start; }
+  .m-acts .btn[hidden] { display: none; }
+  button.view { width: 100%; text-align: start; }
+  .rc { display: grid; gap: 0.5rem; font-size: var(--text-small); }
+  .rc > div, .rc-rows li, .rc-total, .m-fee { display: flex; justify-content: space-between; gap: 1rem; }
+  .rc dt { color: var(--color-ink-60); }
+  .rc-rows { display: grid; gap: 0.5rem; padding-block: 1rem; border-block: 1px solid var(--color-grey-200); font-size: var(--text-small); }
+  .rc-total { margin-top: 1rem; font-weight: 700; font-size: var(--text-h3); }
+  .m-dates { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .field { display: grid; gap: 0.4rem; font-size: var(--text-small); font-weight: 500; }
+  .field input, .field textarea { width: 100%; min-height: 3rem; padding: 0.7rem 1rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-200); background: var(--color-paper); font-size: 1rem; font-weight: 400; color: inherit; }
+  .field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 1px; border-color: var(--color-forest); }
+  .field input[aria-invalid='true'] { border-color: var(--color-danger-fg, #b42318); }
+  .m-fee { padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); font-size: var(--text-small); }
+  .m-refund { padding: 1rem 1.25rem; border-radius: var(--radius-chip); background: var(--color-mint); }
+  .radio { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding-inline: 1rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-200); cursor: pointer; }
+  .radio:has(input:checked) { border-color: var(--color-forest); background: var(--color-grey-50); }
+  .radio input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-forest); }
+  .m-err { font-size: var(--text-small); font-weight: 500; color: var(--color-danger-fg, #b42318); }
+  .m-err:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { .manage[open] { animation: none; } }
 </style>
 
 <script>
@@ -366,5 +565,199 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(ref).then(done, selectRef)
       else selectRef()
     })
+  }
+</script>
+
+<script>
+  // Manage booking: fills the one dialog from the card's data-manage and switches between its views.
+  // Demo only: requests add a card to the Requests tab; nothing is sent or saved.
+  import { buildIcs, downloadIcs } from '../../lib/ics'
+  import { printOnly } from '../../lib/print-only'
+  import { manageData, type ManageData, type ManageCopy } from '../../lib/manage-view'
+  import type { FareId } from '../../data/detail-sample'
+
+  const root = document.querySelector<HTMLElement>('[data-bookings]')
+  const found = document.querySelector<HTMLDialogElement>('[data-manage-dialog]')
+  if (root && found) {
+    const dlg: HTMLDialogElement = found
+    type JS = { m: ManageCopy; numLocale: string; dateLocale: string; currency: string; refLabel: string }
+    const js = JSON.parse(root.dataset.manageJs ?? '{}') as JS
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => dlg.querySelector<T>(sel)!
+    const $$ = <T extends HTMLElement = HTMLElement>(sel: string) => [...dlg.querySelectorAll<T>(sel)]
+    const live = root.querySelector<HTMLElement>('[data-live]')!
+    const say = (t: string) => { live.textContent = ''; window.setTimeout(() => (live.textContent = t), 50) }
+    const views = $$('[data-m-view]')
+    let cur: ManageData | null = null
+    let opener: HTMLElement | null = null
+
+    const show = (name: string, focus = true) => {
+      views.forEach((v) => (v.hidden = v.dataset.mView !== name))
+      const v = views.find((x) => x.dataset.mView === name)
+      const body = dlg.querySelector<HTMLElement>('.m-body')
+      if (body) body.scrollTop = 0
+      if (focus) v?.querySelector<HTMLElement>('h2')?.focus()
+    }
+    const fillList = (ul: HTMLElement, items: string[]) => ul.replaceChildren(...items.map((x) => Object.assign(document.createElement('li'), { textContent: x })))
+    const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+    const day = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
+
+    // Arrow functions, not block-level function declarations: minified names must never shadow module helpers.
+    const openManage = (data: ManageData, btn: HTMLElement) => {
+      cur = data
+      opener = btn
+      $('[data-m-sub]').textContent = data.sub
+      $('[data-m-ref]').textContent = data.ref
+      $('[data-m-title]').textContent = data.title
+      $('[data-m-note]').hidden = !data.note
+      $('[data-m-note-text]').textContent = data.note
+      $('[data-m-rules-box]').hidden = !data.rules.length
+      fillList($('[data-m-rules]'), data.rules)
+      $('[data-m-go="receipt"]').hidden = !data.receipt
+      $('[data-m-cal]').hidden = !data.cal.length
+      $('[data-m-go="change"]').hidden = !data.canChange
+      $('[data-m-go="cancel"]').hidden = !data.canCancel
+
+      // Receipt
+      if (data.receipt) {
+        $('[data-rc-trip]').textContent = `${data.title} · ${data.sub}`
+        $('[data-rc-ref]').textContent = data.ref
+        $('[data-rc-issued]').textContent = data.receipt.issued
+        $('[data-rc-issued]').parentElement!.hidden = !data.receipt.issued
+        $('[data-rc-method]').textContent = data.receipt.method
+        $('[data-rc-method]').parentElement!.hidden = !data.receipt.method
+        $('[data-rc-rows]').replaceChildren(...data.receipt.rows.map(([k, v]) => {
+          const li = document.createElement('li')
+          li.append(Object.assign(document.createElement('span'), { textContent: k }), Object.assign(document.createElement('span'), { textContent: v, className: 'tabular-nums' }))
+          return li
+        }))
+        $('[data-rc-total]').textContent = data.receipt.total
+        $('[data-rc-extra]').textContent = data.receipt.extra
+        $('[data-rc-extra]').hidden = !data.receipt.extra
+      }
+
+      // Change form: one date for a one-way flight, two for a return or a hotel stay; none before tomorrow.
+      const form = $<HTMLFormElement>('[data-m-form="change"]')
+      form.reset()
+      const tomorrow = new Date()
+      tomorrow.setDate(tomorrow.getDate() + 1)
+      const d1 = form.elements.namedItem('d1') as HTMLInputElement
+      const d2 = form.elements.namedItem('d2') as HTMLInputElement
+      d1.min = d2.min = iso(tomorrow)
+      d1.value = data.start && day(data.start) >= tomorrow ? data.start : ''
+      d2.value = data.end && day(data.end) >= tomorrow ? data.end : ''
+      d2.required = data.twoDates
+      $('[data-d2]').hidden = !data.twoDates
+      $$('[data-lbl-flight]').forEach((el) => (el.hidden = data.kind === 'hotel'))
+      $$('[data-lbl-hotel]').forEach((el) => (el.hidden = data.kind !== 'hotel'))
+      const fee = $('[data-m-fee]')
+      fee.textContent = data.changeFee || (fee.dataset.free ?? '')
+      $$<HTMLInputElement>('input').forEach((i) => i.removeAttribute('aria-invalid'))
+      $$('[data-m-err]').forEach((e) => (e.textContent = ''))
+
+      // Cancel form: a hotel refunds in full until the free-cancellation day, less the first night after it.
+      $<HTMLFormElement>('[data-m-form="cancel"]').reset()
+      // Nothing paid yet (pending): no refund to show.
+      $('.m-refund').hidden = !data.refund
+      if (data.refund) {
+        const early = data.refund.deadline ? new Date() < day(data.refund.deadline) : true
+        $('[data-m-refund]').textContent = early ? data.refund.early : data.refund.late
+      }
+
+      show('main', false)
+      dlg.showModal()
+      $('[data-m-title]').focus()
+    }
+
+    root.addEventListener('click', (e) => {
+      const btn = (e.target as Element | null)?.closest<HTMLElement>('[data-manage-open]')
+      if (!btn) return
+      const data = btn.dataset.manage ? (JSON.parse(btn.dataset.manage) as ManageData) : justData()
+      if (data) openManage(data, btn)
+    })
+
+    // The booking just made at checkout: built here with the same rules, from what the link carries.
+    const justData = (): ManageData | null => {
+      const q = new URLSearchParams(location.search)
+      const kind = q.get('just') as ManageData['kind']
+      if (!['flight', 'hotel', 'esim'].includes(kind)) return null
+      const card = root!.querySelector<HTMLElement>('[data-just]')!
+      const text = (sel: string) => card.querySelector(sel)?.textContent?.trim() ?? ''
+      const okDay = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined)
+      const start = okDay(q.get('s'))
+      const end = okDay(q.get('e'))
+      const nights = kind === 'hotel' && start && end ? Math.max(1, Math.round((day(end).getTime() - day(start).getTime()) / 864e5)) : 1
+      const price = Math.max(0, Number(q.get('p')) || 0)
+      const nf = new Intl.NumberFormat(js.numLocale)
+      const df = new Intl.DateTimeFormat(js.dateLocale, { day: 'numeric', month: 'long', year: 'numeric' })
+      return manageData(
+        { kind, price, fare: 'standard' as FareId, pax: 1, nights, start, end: end ?? null, ref: text('[data-just-ref]'), title: text('[data-just-title]'), sub: text('[data-just-kind]'), tab: 'current', status: kind === 'flight' ? 'issued' : 'confirmed', booked: iso(new Date()) },
+        js.m,
+        { money: (n) => `${nf.format(n)} ${js.currency}`, num: (n) => nf.format(n), date: (s) => df.format(day(s)) },
+      )
+    }
+
+    dlg.addEventListener('click', (e) => {
+      const t = e.target as Element
+      if (t === dlg) return dlg.close() // a tap on the backdrop
+      const go = t.closest<HTMLElement>('[data-m-go]')
+      if (go) show(go.dataset.mGo!)
+      if (t.closest('[data-m-close]')) dlg.close()
+      if (t.closest('[data-m-print]')) window.print()
+      if (t.closest('[data-m-cal]') && cur) {
+        const c = cur
+        downloadIcs(`rahal-${c.ref}.ics`, buildIcs(c.cal.map((ev, i) => ({ uid: `${c.ref}-${i + 1}`, title: ev.title, from: day(ev.from), to: day(ev.to), info: `${js.refLabel} ${c.ref}` }))))
+        say(js.m.calendarDone)
+      }
+      if (t.closest('[data-m-see]')) {
+        dlg.close()
+        document.getElementById('tab-requests')?.click()
+        document.getElementById('tab-requests')?.focus()
+      }
+    })
+    dlg.addEventListener('close', () => {
+      if (opener?.isConnected) opener.focus()
+    })
+
+    // Only the receipt goes to paper or PDF while it is open.
+    printOnly(() => (dlg.open && !$('[data-m-view="receipt"]').hidden ? $('[data-m-receipt]') : null))
+
+    // Requests: check the form, then add a demo card to the Requests tab.
+    const addRequest = (type: 'change' | 'cancel') => {
+      const list = root.querySelector<HTMLElement>('[data-requests]')!
+      const tpl = document.querySelector<HTMLTemplateElement>('[data-req-tpl]')!
+      const node = tpl.content.cloneNode(true) as DocumentFragment
+      const kindEl = node.querySelector<HTMLElement>('[data-req-kind]')!
+      kindEl.textContent = kindEl.dataset[type] ?? ''
+      node.querySelector('[data-req-title]')!.textContent = cur?.title ?? ''
+      node.querySelector('[data-req-ref]')!.textContent = cur?.ref ?? ''
+      list.prepend(node)
+      list.hidden = false
+      const empty = root.querySelector<HTMLElement>('[data-req-empty]')
+      if (empty) empty.hidden = true
+      const title = $('[data-m-sent-title]')
+      title.textContent = title.dataset[type] ?? ''
+      show('sent')
+    }
+    $$<HTMLFormElement>('[data-m-form]').forEach((form) => form.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const err = form.querySelector<HTMLElement>('[data-m-err]')!
+      const fail = (msg: string, field?: HTMLElement) => {
+        err.textContent = msg
+        if (field) { field.setAttribute('aria-invalid', 'true'); field.focus() }
+      }
+      err.textContent = ''
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'))
+      if (form.dataset.mForm === 'change') {
+        const d1 = form.elements.namedItem('d1') as HTMLInputElement
+        const d2 = form.elements.namedItem('d2') as HTMLInputElement
+        if (!d1.value || d1.value < d1.min) return fail(err.dataset.eDate ?? '', d1)
+        if (d2.required && (!d2.value || d2.value < d2.min)) return fail(err.dataset.eDate ?? '', d2)
+        if (d2.required && d2.value <= d1.value) return fail(err.dataset.eOrder ?? '', d2)
+        return addRequest('change')
+      }
+      const why = form.querySelector<HTMLInputElement>('input[name="why"]:checked')
+      if (!why) return fail(err.dataset.eWhy ?? '', form.querySelector<HTMLInputElement>('input[name="why"]')!)
+      addRequest('cancel')
+    }))
   }
 </script>
