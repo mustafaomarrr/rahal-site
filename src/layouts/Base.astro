@@ -5,7 +5,7 @@
  * header, footer and the global handoff island.
  */
 import '../styles/index.css'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import Header from '../components/astro/Header.astro'
 import Footer from '../components/astro/Footer.astro'
 import HandoffSheet from '../components/astro/HandoffSheet.astro'
@@ -67,6 +67,13 @@ const pageUrl = SITE_URL + localePath(locale, path)
 const ld = [siteGraph(locale), ...jsonLd.filter((j): j is Record<string, unknown> => Boolean(j) && j?.['@type'] !== 'WebSite' && j?.['@type'] !== 'Organization')]
 const analytics = import.meta.env.PUBLIC_ANALYTICS === '1'
 const hasFont = existsSync('public/fonts/GraphikArabic-Regular.woff2')
+// Font rules go inline in <head> (no extra blocking stylesheet). "Graphik Arabic Fallback" is a local system font
+// stretched to Graphik's size and line metrics (from the font file: ascent 1675, descent 373, gap 410 of 2048;
+// letters ~5% wider than Arial), so text barely moves when Graphik arrives. Tune size-adjust after a preview check.
+const fontCss = hasFont
+  ? readFileSync('public/fonts/fonts.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim() +
+    '\n@font-face { font-family: "Graphik Arabic Fallback"; src: local("Segoe UI"), local("Tahoma"), local("Arial"); size-adjust: 105%; ascent-override: 77.9%; descent-override: 17.3%; line-gap-override: 19.1%; }'
+  : ''
 ---
 
 <!doctype html>
@@ -101,11 +108,12 @@ const hasFont = existsSync('public/fonts/GraphikArabic-Regular.woff2')
     <meta name="twitter:image:alt" content={ogAlt} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- Instant page changes (Speculation Rules): a page starts loading when a link is hovered or pressed,
-         so it opens at once. Only this site's own pages; never sign-in, checkout, bookings or search results. -->
+         so it opens at once. Only this site's own pages; never sign-in, checkout, bookings, search results or the
+         travel guide (its globe and map textures are heavy, so they load only when the guide is really opened). -->
     <script is:inline type="speculationrules" set:html={JSON.stringify({
-      prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/api/*', '/*sign-in*', '/*checkout*', '/*bookings*', '/*search/*'] } }, { not: { selector_matches: '[rel~=nofollow], [target=_blank], [download]' } }] }, eagerness: 'moderate' }],
+      prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/api/*', '/*sign-in*', '/*checkout*', '/*bookings*', '/*search/*', '/*travel-guide*'] } }, { not: { selector_matches: '[rel~=nofollow], [target=_blank], [download]' } }] }, eagerness: 'moderate' }],
     })} />
-    {hasFont && <link rel="stylesheet" href="/fonts/fonts.css" />}
+    {hasFont && <style is:inline set:html={fontCss} />}
     {hasFont && <link rel="preload" href="/fonts/GraphikArabic-Regular.woff2" as="font" type="font/woff2" crossorigin />}
     {hasFont && <link rel="preload" href="/fonts/GraphikArabic-Bold.woff2" as="font" type="font/woff2" crossorigin />}
     {ld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}

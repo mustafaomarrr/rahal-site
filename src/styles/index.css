@@ -61,8 +61,8 @@
   --color-status-wait: #E5FFE4;
   --color-status-alert: #FF8A8A;
 
-  --font-sans: "Graphik Arabic", "Segoe UI", "SF Arabic", Tahoma, "Geeza Pro", "Noto Sans Arabic", system-ui, sans-serif;
-  --font-ku: "Graphik Arabic", "Noto Sans Arabic UI", "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-sans: "Graphik Arabic", "Graphik Arabic Fallback", "Segoe UI", "SF Arabic", Tahoma, "Geeza Pro", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-ku: "Graphik Arabic", "Graphik Arabic Fallback", "Noto Sans Arabic UI", "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
   /* Booking references and PNRs, as in Rahal Corporate. */
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 
