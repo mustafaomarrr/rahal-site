@@ -2,6 +2,7 @@
 /**
  * Breadcrumb trail + BreadcrumbList JSON-LD. Items are [home, …, current]; the last one has no href.
  * The separator chevron follows the reading direction.
+ * Links get side padding (pulled back with a negative margin) so even a short "Home" is a full-size tap target.
  */
 import { Icon } from '../ui/Icon'
 import { localePath, pick, type Locale } from '../../lib/i18n'
@@ -32,7 +33,7 @@ const ld = {
         <li class="inline-flex items-center gap-1.5">
           {i > 0 && <Icon name="chevron" className={`size-4 ${tone === 'dark' ? 'text-mint/70' : 'text-soft'}`} />}
           {it.href ? (
-            <a href={localePath(locale, it.href)} class:list={['inline-flex min-h-12 items-center font-medium underline-offset-4 hover:underline', tone === 'dark' ? 'text-mint' : 'text-soft']}>
+            <a href={localePath(locale, it.href)} class:list={['-mx-1.5 inline-flex min-h-12 items-center px-1.5 font-medium underline-offset-4 hover:underline', tone === 'dark' ? 'text-mint' : 'text-soft']}>
               <bdi>{it.label}</bdi>
             </a>
           ) : (
