@@ -234,6 +234,106 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     }
   }
 
+  /* ── Swapping From and To ────────────────────────── */
+  // The round button swaps them; so does dragging one city onto the other
+  // (mouse: press and drag; touch: press and hold for a moment, then drag).
+  const swapPair = (pair: HTMLElement) => {
+    close()
+    const [a, b] = [...pair.querySelectorAll<HTMLButtonElement>('[data-field]')]
+    const read = (f: HTMLButtonElement) => ({ label: f.querySelector('[data-display]')!.textContent || '', value: f.parentElement!.querySelector<HTMLInputElement>('[data-input]')!.value })
+    const ra = read(a)
+    const rb = read(b)
+    if (rb.value) setField(a, rb.label, rb.value)
+    else clearField(a)
+    if (ra.value) setField(b, ra.label, ra.value)
+    else clearField(b)
+    pair.querySelector('[data-swap]')?.classList.toggle('is-spun')
+    pair.classList.remove('is-swapping')
+    void pair.offsetWidth
+    pair.classList.add('is-swapping')
+    window.setTimeout(() => pair.classList.remove('is-swapping'), 400)
+  }
+
+  for (const pair of root.querySelectorAll<HTMLElement>('.pair')) {
+    const cells = [...pair.querySelectorAll<HTMLElement>(':scope > .cell')]
+    if (cells.length !== 2) continue
+    type Drag = { id: number; x: number; y: number; cell: HTMLElement; live: boolean; timer: number; over: boolean }
+    let drag: Drag | null = null
+    let swallowClick = false
+    const other = (c: HTMLElement) => (c === cells[0] ? cells[1] : cells[0])
+    const isOver = (c: HTMLElement, x: number, y: number) => {
+      const r = c.getBoundingClientRect()
+      return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
+    }
+    const reset = () => {
+      if (!drag) return
+      window.clearTimeout(drag.timer)
+      drag.cell.style.removeProperty('translate')
+      for (const c of cells) c.classList.remove('is-lifted', 'is-target')
+      pair.classList.remove('is-dragging')
+      drag = null
+    }
+    const lift = () => {
+      if (!drag) return
+      drag.live = true
+      close()
+      pair.classList.add('is-dragging')
+      drag.cell.classList.add('is-lifted')
+      navigator.vibrate?.(8)
+    }
+    pair.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || drag) return
+      const field = (e.target as HTMLElement).closest<HTMLElement>('[data-field]')
+      if (!field) return
+      const cell = field.closest<HTMLElement>('.cell')!
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cell, live: false, timer: 0, over: false }
+      if (e.pointerType !== 'mouse') drag.timer = window.setTimeout(lift, 260)
+    })
+    pair.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return
+      const dx = e.clientX - drag.x
+      const dy = e.clientY - drag.y
+      if (!drag.live) {
+        if (Math.hypot(dx, dy) < 8) return
+        if (e.pointerType === 'mouse') {
+          lift()
+          pair.setPointerCapture?.(e.pointerId)
+        } else return reset() // a finger moving before the hold is a page scroll
+      }
+      drag.cell.style.translate = `${dx}px ${dy}px`
+      drag.over = isOver(other(drag.cell), e.clientX, e.clientY)
+      other(drag.cell).classList.toggle('is-target', drag.over)
+    })
+    const finish = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return
+      const { live, over } = drag
+      reset()
+      if (!live) return
+      swallowClick = true
+      window.setTimeout(() => (swallowClick = false), 0)
+      if (over) swapPair(pair)
+    }
+    pair.addEventListener('pointerup', finish)
+    pair.addEventListener('pointercancel', reset)
+    pair.addEventListener('lostpointercapture', (e) => {
+      if (drag?.live && drag.id === e.pointerId) finish(e)
+    })
+    // While a finger is dragging a city, the page must not scroll or open the long-press menu.
+    pair.addEventListener('touchmove', (e) => {
+      if (drag?.live) e.preventDefault()
+    }, { passive: false })
+    pair.addEventListener('contextmenu', (e) => {
+      if (drag) e.preventDefault()
+    })
+    // The click that ends a drag must not open the city list.
+    pair.addEventListener('click', (e) => {
+      if (!swallowClick) return
+      swallowClick = false
+      e.stopPropagation()
+      e.preventDefault()
+    }, true)
+  }
+
   /* ── Events ──────────────────────────────────────── */
   root.addEventListener('click', (e) => {
     const t = e.target as HTMLElement
@@ -241,18 +341,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     if (hit) return openField(hit)
 
     const swap = t.closest<HTMLButtonElement>('[data-swap]')
-    if (swap) {
-      const [a, b] = fieldsIn(formOf(swap)).slice(0, 2)
-      const read = (f: HTMLButtonElement) => ({ label: f.querySelector('[data-display]')!.textContent || '', value: f.parentElement!.querySelector<HTMLInputElement>('[data-input]')!.value })
-      const ra = read(a)
-      const rb = read(b)
-      if (rb.value) setField(a, rb.label, rb.value)
-      else clearField(a)
-      if (ra.value) setField(b, ra.label, ra.value)
-      else clearField(b)
-      swap.classList.toggle('is-spun')
-      return
-    }
+    if (swap) return swapPair(swap.closest<HTMLElement>('.pair')!)
 
     const quick = t.closest<HTMLElement>('[data-quick]')
     if (quick) {

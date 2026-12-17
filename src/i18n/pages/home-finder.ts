@@ -9,6 +9,7 @@ const ar = {
   sub: 'احجز طيرانك وفندقك وeSIM بمكان واحد، وادفع كاش أو بالأقساط.', // LIVE (old hero)
   trip: { round: 'ذهاب وعودة', oneway: 'ذهاب فقط' },
   swap: 'بدّل بين المدينتين',
+  swapTip: 'اسحب مدينة على الثانية حتى تبدّلهن',
   close: 'سكّر',
   done: 'تم',
   type: 'اكتب للبحث',
@@ -16,7 +17,7 @@ const ar = {
   quick: 'وجهات رائجة',
   noMatch: 'ما لكينا نتيجة، جرّب اسم ثاني.',
   flights: {
-    from: { label: 'من', value: 'بغداد (BGW)' },
+    from: { label: 'من', value: 'بغداد (BGW)', hint: 'من وين؟' },
     to: { label: 'إلى', hint: 'وين رايح؟' },
     dates: { label: 'المغادرة والعودة', hint: 'اختار التاريخ' },
     people: { label: 'المسافرين والدرجة', one: 'مسافر', many: 'مسافرين' },
@@ -83,6 +84,7 @@ export const homeFinder: Localized<typeof ar> = {
     sub: 'Book flights, hotels and eSIM in one place, and pay in cash or instalments.',
     trip: { round: 'Round trip', oneway: 'One way' },
     swap: 'Swap cities',
+    swapTip: 'Drag one city onto the other to swap them',
     close: 'Close',
     done: 'Done',
     type: 'Type to search',
@@ -90,7 +92,7 @@ export const homeFinder: Localized<typeof ar> = {
     quick: 'Trending',
     noMatch: 'No results. Try another name.',
     flights: {
-      from: { label: 'From', value: 'Baghdad (BGW)' },
+      from: { label: 'From', value: 'Baghdad (BGW)', hint: 'Where from?' },
       to: { label: 'To', hint: 'Where to?' },
       dates: { label: 'Depart and return', hint: 'Pick dates' },
       people: { label: 'Travellers and class', one: 'traveller', many: 'travellers' },
@@ -154,6 +156,7 @@ export const homeFinder: Localized<typeof ar> = {
     sub: 'فڕین، هوتێل و eSIM لە یەک شوێندا حجز بکە، و بە کاش یان قیست پارە بدە.',
     trip: { round: 'چوون و گەڕانەوە', oneway: 'تەنها چوون' },
     swap: 'شارەکان بگۆڕەوە',
+    swapTip: 'شارێک ڕابکێشە سەر ئەوی تر بۆ گۆڕینەوە',
     close: 'داخستن',
     done: 'تەواو',
     type: 'بنووسە بۆ گەڕان',
@@ -161,7 +164,7 @@ export const homeFinder: Localized<typeof ar> = {
     quick: 'شوێنە باوەکان',
     noMatch: 'هیچ ئەنجامێک نییە، ناوێکی تر تاقی بکەرەوە.',
     flights: {
-      from: { label: 'لە', value: 'بەغدا (BGW)' },
+      from: { label: 'لە', value: 'بەغدا (BGW)', hint: 'لە کوێوە؟' },
       to: { label: 'بۆ', hint: 'بۆ کوێ دەچیت؟' },
       dates: { label: 'چوون و گەڕانەوە', hint: 'ڕێکەوت هەڵبژێرە' },
       people: { label: 'گەشتیاران و پلە', one: 'گەشتیار', many: 'گەشتیار' },

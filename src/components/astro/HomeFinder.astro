@@ -79,11 +79,11 @@ type Opt = { code: string; city: string; line: string }
               <div class="cell">
                 <button type="button" class="field" data-field="place" data-next="to" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-from" id="fld-from">
                   <Icon name="takeoff" className="field-icon" />
-                  <span class="field-text"><span class="field-label">{f.flights.from.label}</span><span class="field-value" data-display>{f.flights.from.value}</span></span>
+                  <span class="field-text"><span class="field-label">{f.flights.from.label}</span><span class="field-value" data-display data-hint={f.flights.from.hint}>{f.flights.from.value}</span></span>
                 </button>
                 <input type="hidden" name="from" value="BGW" data-input />
               </div>
-              <button type="button" class="swap" aria-label={f.swap} data-swap><Icon name="swap" className="size-5" /></button>
+              <button type="button" class="swap" aria-label={f.swap} title={f.swapTip} data-swap><Icon name="swap" className="size-5" /></button>
               <div class="cell">
                 <button type="button" class="field is-empty" data-field="place" data-next="dates" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-to" id="fld-to">
                   <Icon name="landing" className="field-icon" />
@@ -311,11 +311,33 @@ type Opt = { code: string; city: string; line: string }
   .field.is-set .field-value { animation: value-in 0.32s var(--ease-out-rahal); }
 
   /* Swap: a round button on the seam between From and To (Skyscanner) */
-  .swap { position: absolute; z-index: 2; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); border: 1px solid var(--color-grey-300); transition: transform 0.32s var(--ease-out-rahal), background-color 0.2s; }
+  .swap { position: absolute; z-index: 2; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); border: 1px solid var(--color-grey-300); cursor: pointer; touch-action: manipulation; transition: transform 0.32s var(--ease-out-rahal), background-color 0.2s; }
+  .swap:active { background: var(--color-mint); }
   .swap :global(svg) { rotate: 90deg; }
   .swap:hover { background: var(--color-grey-100); }
   .swap.is-spun { transform: rotate(180deg); }
   @media (min-width: 64rem) { .pair > .cell:first-child .field { padding-inline-end: 2rem; } .pair > .cell:last-child .field { padding-inline-start: 2.25rem; } .swap { inset-inline-end: auto; inset-inline-start: 50%; translate: 50% -50%; } .swap :global(svg) { rotate: 0deg; } :global([dir='ltr']) .swap { translate: -50% -50%; } }
+
+  /* Drag one city onto the other to swap: the picked field lifts and follows the pointer, the other one lights up. */
+  .pair .field { -webkit-touch-callout: none; user-select: none; }
+  .pair > .cell { transition: translate 0.2s var(--ease-out-rahal); }
+  .pair.is-dragging > .cell { transition: none; }
+  .pair > .cell.is-lifted { z-index: 4; }
+  .pair > .cell.is-lifted .field { cursor: grabbing; background: var(--color-paper); box-shadow: inset 0 0 0 2px var(--color-forest); scale: 1.02; }
+  .pair > .cell.is-target .field { background: var(--color-mint); box-shadow: inset 0 0 0 2px var(--color-forest); }
+  .pair.is-dragging .swap { background: var(--color-mint); }
+  /* After a swap, each value slides in from the other field's side. */
+  .pair { --swap-x: 1; }
+  :global([dir='rtl']) .pair { --swap-x: -1; }
+  .pair.is-swapping > .cell:first-child .field-value { animation: swap-in-a 0.32s var(--ease-out-rahal); }
+  .pair.is-swapping > .cell:last-child .field-value { animation: swap-in-b 0.32s var(--ease-out-rahal); }
+  @keyframes swap-in-a { from { opacity: 0; translate: 0 1rem; } }
+  @keyframes swap-in-b { from { opacity: 0; translate: 0 -1rem; } }
+  @media (min-width: 64rem) {
+    @keyframes swap-in-a { from { opacity: 0; translate: calc(var(--swap-x) * 1.5rem) 0; } }
+    @keyframes swap-in-b { from { opacity: 0; translate: calc(var(--swap-x) * -1.5rem) 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) { .pair.is-swapping .field-value { animation: none !important; } .swap { transition: none; } }
 
   /* Search button: forest block inside the white frame */
   .go { margin-block-start: 6px; display: inline-flex; min-height: 3.5rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: 1.25rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
