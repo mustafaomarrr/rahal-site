@@ -51,14 +51,16 @@ async function run(w) {
   const win = f.contentWindow, d = win.document;
   log(`== ${w}px ${path}`);
   if (qs.get('t')) {
-    for (let i = 0; i < 52; i++) {
-      await wait(500);
+    const nextBtn = d.querySelector('[data-promo-next]');
+    for (let i = 0; i < 8; i++) {
+      if (i > 0 && nextBtn) nextBtn.click();
+      await wait(1200);
       const de = d.documentElement, act = [...d.querySelectorAll('[data-slide]')].findIndex((x) => x.classList.contains('is-active'));
       const over = de.scrollWidth - de.clientWidth;
       let sx = '';
       if (over > 0) { win.scrollTo({ left: -5000, behavior: 'instant' }); sx = ' forcedScrollX=' + Math.round(win.scrollX); win.scrollTo({ left: 0, behavior: 'instant' }); }
       const srs = [...d.querySelectorAll('[data-slide] .sr-only')].map((e) => Math.round(e.getBoundingClientRect().left)).join(',');
-      log(`  t=${(i + 1) / 2}s activeSlide=${act + 1} overflow=${over}${sx} srOnlyX=[${srs}]`);
+      log(`  step${i} activeSlide=${act + 1} overflow=${over}${sx} srOnlyX=[${srs}]`);
     }
     return;
   }
