@@ -112,7 +112,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     const k = norm(q)
     let shown = 0
     for (const li of pop.querySelectorAll<HTMLElement>('[data-list] li')) {
-      const hit = !k || norm(li.textContent || '').includes(k)
+      // Extra places (every eSIM country) only show for a search; data-hay adds other languages and nicknames.
+      const hit = k ? norm(`${li.textContent || ''} ${li.dataset.hay ?? ''}`).includes(k) : !li.hasAttribute('data-extra')
       li.hidden = !hit
       if (hit) shown++
     }

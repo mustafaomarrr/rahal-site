@@ -1,0 +1,39 @@
+---
+/**
+ * Design check page (not linked, not indexed): shows any page of the site side by side at many screen widths.
+ * /dev/frames?u=/en/checkout&w=320,375,430  (defaults: the homepage at phone, tablet and laptop widths).
+ */
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Frames</title>
+    <style>
+      body { margin: 0; padding: 12px; background: #e9ecea; font: 12px system-ui, sans-serif; }
+      .row { display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; }
+      figure { margin: 0; flex: none; }
+      figcaption { padding: 0 0 4px; color: #003e2b; font-weight: 700; }
+      iframe { display: block; border: 0; background: #fff; transform-origin: top left; }
+      .box { overflow: hidden; outline: 1px solid #bbb; }
+    </style>
+  </head>
+  <body>
+    <div class="row" id="row"></div>
+    <script>
+      const q = new URLSearchParams(location.search)
+      const u = q.get('u') || '/'
+      const h = Number(q.get('h') || 900)
+      const s = Number(q.get('s') || 1)
+      const widths = (q.get('w') || '320,360,375,390,414,430').split(',').map(Number)
+      const row = document.getElementById('row')!
+      for (const w of widths) {
+        const fig = document.createElement('figure')
+        fig.innerHTML = `<figcaption>${w}px</figcaption><div class="box" style="width:${w * s}px;height:${h * s}px"><iframe src="${u}" style="width:${w}px;height:${h}px;transform:scale(${s})" loading="eager"></iframe></div>`
+        row.appendChild(fig)
+      }
+    </script>
+  </body>
+</html>

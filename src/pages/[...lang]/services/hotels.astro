@@ -13,7 +13,7 @@ import Faq from '../../../components/astro/Faq.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { hotelsPage } from '../../../i18n/pages/hotels'
-import { homeFinder } from '../../../i18n/pages/home-finder'
+import { placesFor } from '../../../data/places'
 import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
@@ -21,7 +21,6 @@ import faq from '../../../data/faq.json'
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const t = pick(hotelsPage, locale, 'hotels')
-const f = pick(homeFinder, locale, 'home-finder')
 const u = pick(ui, locale, 'ui')
 const jsonLd = [serviceLd({ locale, path: '/services/hotels', name: u.nav.hotels, serviceType: 'Hotel booking', description: t.meta.description })]
 const L = (p: string) => localePath(locale, p)
@@ -42,7 +41,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
     <RowHead id="places-title" title={t.places.title} lead={t.places.lead} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
-        f.places.map((p) => (
+        placesFor('city', locale).map((p) => (
           <li class="row-item">
             <Card href={L(`/search/hotels?dest=${p.code}`)} title={p.city} line={p.line} ratio="square" imageLabel={t.ph.image} />
           </li>

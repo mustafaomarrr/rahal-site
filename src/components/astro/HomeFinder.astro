@@ -16,6 +16,8 @@ import { Icon } from '../ui/Icon'
 import { localePath, pick, type Locale } from '../../lib/i18n'
 import { homeLayout } from '../../i18n/pages/home-layout'
 import { homeFinder } from '../../i18n/pages/home-finder'
+import { placesFor, places, say } from '../../data/places'
+import { REGIONS, GLOBAL, esimCountries, esimSearchWords } from '../../data/esim-destinations'
 
 interface Props {
   locale: Locale
@@ -30,6 +32,18 @@ interface Props {
 const { locale, service: start = 'flights', title, sub, compact = false } = Astro.props
 const t = pick(homeLayout, locale, 'home-layout')
 const f = pick(homeFinder, locale, 'home-finder')
+// Airports, cities and eSIM countries come from one list: src/data/places.ts.
+const airports = placesFor('airport', locale)
+const cities = placesFor('city', locale)
+const countries = placesFor('esim', locale)
+// Every other eSIM country and bundle: hidden until the person types, so the list stays short but nothing is missing.
+const localLine = say(places.find((p) => p.code === 'TR')!.line, locale)
+const shown = new Set(countries.map((c) => c.code))
+const moreCountries = [
+  ...esimCountries(locale).map((c) => ({ code: c.code, city: c.name, line: c.regions[0] ?? localLine, globe: false })),
+  ...[...REGIONS, GLOBAL].map((r) => ({ code: r.code, city: say(r.name, locale), line: say(r.line, locale), globe: true })),
+].filter((c) => !shown.has(c.code))
+const hayOf = (code: string) => esimSearchWords(code).join(' ')
 const L = (p: string) => localePath(locale, p)
 const intl = locale === 'ar' ? 'ar-IQ-u-nu-latn' : locale === 'ku' ? 'ckb-IQ-u-nu-latn' : 'en-GB'
 
@@ -39,7 +53,6 @@ const services = [
   { id: 'esim', icon: 'sim', label: t.search.tabs.esim },
 ] as const
 
-type Opt = { code: string; city: string; line: string }
 ---
 
 <section class:list={['finder', compact && 'is-compact']} aria-labelledby="home-title" data-finder data-service={start} data-intl={intl}>
@@ -56,11 +69,11 @@ type Opt = { code: string; city: string; line: string }
       </div>
 
       <div class="mt-7 flow-root lg:mt-9" data-tabs>
-        <div role="tablist" aria-label={t.search.label} class="svc hero-in relative inline-flex rounded-pill bg-shade p-1" style="--d: 1">
+        <div role="tablist" aria-label={t.search.label} class="svc hero-in relative flex w-full rounded-pill bg-shade p-1 sm:inline-flex sm:w-auto" style="--d: 1">
           <span data-tab-pill aria-hidden="true"></span>
           {
             services.map((s) => (
-              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-12 items-center gap-2 rounded-pill px-4 text-small font-bold sm:px-5">
+              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill px-3 text-small font-bold sm:flex-none sm:px-5">
                 <Icon name={s.icon} className="size-5" />
                 {s.label}
               </button>
@@ -116,7 +129,7 @@ type Opt = { code: string; city: string; line: string }
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {(f.airports as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="plane" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
+              {airports.map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="plane" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
             </ul>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
@@ -125,7 +138,7 @@ type Opt = { code: string; city: string; line: string }
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {(f.places as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="place" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
+              {cities.map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="place" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
             </ul>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
@@ -186,7 +199,7 @@ type Opt = { code: string; city: string; line: string }
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {(f.places as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="hotel" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
+              {cities.map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="hotel" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
             </ul>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
@@ -236,8 +249,10 @@ type Opt = { code: string; city: string; line: string }
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {(f.countries as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="sim" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
+              {countries.map((o) => <li data-hay={hayOf(o.code)}><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="sim" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
+              {moreCountries.map((o) => <li hidden data-extra data-hay={hayOf(o.code)}><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name={o.globe ? 'globe' : 'sim'} className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
             </ul>
+            <a href={L('/services/esim/destinations')} class="pop-all">{f.esim.all}<Icon name="chevron" className="size-4" /></a>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
           <div class="pop pop-days" id="pop-days" role="dialog" aria-label={f.esim.days.label} data-pop hidden>
@@ -252,11 +267,11 @@ type Opt = { code: string; city: string; line: string }
   </div>
 
   <!-- Under the frame, on white: quick picks for the open service -->
-  <div class="container-x quick flex flex-wrap items-center gap-2 pt-16 pb-8 lg:pt-[4.5rem] lg:pb-10">
+  <div class="container-x quick flex items-center gap-2 overflow-x-auto pt-16 pb-8 sm:flex-wrap sm:overflow-visible lg:pt-[4.5rem] lg:pb-10">
     <span class="me-1 text-small font-bold text-soft">{f.quick}</span>
-    {(f.places as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="flights" data-quick="fld-to" data-value={o.code} data-label={`${o.city} (${o.code})`}>{o.city}</button>)}
-    {(f.places as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="hotels" data-quick="fld-dest" data-value={o.code} data-label={o.city}>{o.city}</button>)}
-    {(f.countries as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="esim" data-quick="fld-country" data-value={o.code} data-label={o.city}>{o.city}</button>)}
+    {cities.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="flights" data-quick="fld-to" data-value={o.code} data-label={`${o.city} (${o.code})`}>{o.city}</button>)}
+    {cities.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="hotels" data-quick="fld-dest" data-value={o.code} data-label={o.city}>{o.city}</button>)}
+    {countries.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="esim" data-quick="fld-country" data-value={o.code} data-label={o.city}>{o.city}</button>)}
   </div>
 
   <div class="scrim" data-scrim hidden></div>
@@ -371,6 +386,8 @@ type Opt = { code: string; city: string; line: string }
   .opt:hover .opt-tile { background: var(--color-grey-200); }
   .opt-code { font-size: 0.75rem; font-weight: 700; padding: 0.125rem 0.5rem; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--color-forest) 25%, transparent); }
   .pop-empty { padding: 1rem 0.5rem; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
+  .pop-all { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3rem; margin-top: 0.5rem; padding-inline: 0.5rem; border-top: 1px solid var(--color-grey-200); font-weight: 700; font-size: var(--text-small); }
+  .pop-all:hover { background: var(--color-grey-50); border-radius: 0.75rem; }
   .pop-foot { display: flex; justify-content: flex-end; margin-top: 1rem; padding-top: 1rem; border-top: 1.5px solid color-mix(in srgb, var(--color-forest) 14%, transparent); }
 
   /* Steppers */
@@ -405,7 +422,10 @@ type Opt = { code: string; city: string; line: string }
   .cal :global(.cal-day.is-end.has-range)::before { inset-inline: 0 50%; }
 
   /* Quick picks under the frame */
-  .quick-chip { min-height: 2.5rem; }
+  .quick-chip { min-height: 2.75rem; flex: none; }
+  .quick { scrollbar-width: none; }
+  .quick::-webkit-scrollbar { display: none; }
+  .quick > span { flex: none; }
   .finder[data-service='flights'] [data-for]:not([data-for='flights']),
   .finder[data-service='hotels'] [data-for]:not([data-for='hotels']),
   .finder[data-service='esim'] [data-for]:not([data-for='esim']) { display: none; }
