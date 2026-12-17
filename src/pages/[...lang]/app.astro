@@ -110,7 +110,7 @@ const faqItems = appFaqIds
             {t.faqTitle}
           </h2>
           <div data-reveal>
-            <Faq items={faqItems} />
+            <Faq items={faqItems} jsonLd={false} />
             <a href={localePath(locale, '/help')} class="btn btn-grey mt-6">
               {u.nav.help}
               <Icon name="arrowForward" className="size-5" />
