@@ -58,5 +58,5 @@ async function check(path,w){
     f.src=path
   })
 }
-(async()=>{for(const p of pages)for(const w of widths)await check(p,w);rep.textContent=out.join('\n')+`\nDONE issues=${issues}`})()
+setTimeout(async()=>{for(const p of pages)for(const w of widths)await check(p,w);rep.textContent=out.join('\n')+`\nDONE issues=${issues}`},Number(q.get('start')||4000))
 </script></body></html>
