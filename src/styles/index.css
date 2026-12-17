@@ -288,6 +288,12 @@ html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
 @layer components {
   .row-track { --gutter: 1.25rem; display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); padding-block: 0.25rem; scrollbar-width: none; }
   .row-track::-webkit-scrollbar { display: none; }
+  /* Grab-and-drag rows (src/scripts/drag-scroll.ts): a hand over rows a mouse can pull; while pulling,
+     snapping is off so the row follows the pointer, and nothing inside gets selected or opened. */
+  .can-drag { cursor: grab; }
+  .is-grabbing { cursor: grabbing; scroll-snap-type: none !important; scroll-behavior: auto !important; user-select: none; -webkit-user-select: none; }
+  .is-grabbing a, .is-grabbing button { pointer-events: none; }
+  .can-drag img, .can-drag a { -webkit-user-drag: none; }
   @media (min-width: 64rem) { .row-track { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); gap: 1rem; } }
   .row-item { flex-shrink: 0; scroll-snap-align: start; width: 44%; }
   @media (min-width: 48rem) { .row-item { width: calc((100% - 2 * var(--gutter) - 1.5rem) / 3); } }

@@ -57,7 +57,8 @@ export function initSearchResults() {
       set('[data-meta-dates]', `${nf.format(n)} ${cfg.daysWord}`)
       return
     }
-    set('[data-meta-dates]', end ? `${df.format(start)} – ${df.format(end)}` : df.format(start))
+    // formatRange keeps one month name when both dates share it ("17–24 Dec"), so the line stays short.
+    set('[data-meta-dates]', end ? df.formatRange(start, end) : df.format(start))
   }
 
   if (cfg.service === 'flights') {
@@ -103,10 +104,20 @@ export function initSearchResults() {
   const labelDays = () =>
     dayBtns.forEach((b) => {
       const d = new Date(base.getTime() + Number(b.dataset.day) * DAY)
-      b.querySelector('[data-day-label]')!.textContent = `${wf.format(d)} ${df.format(d)}`
+      b.querySelector('[data-day-wd]')!.textContent = wf.format(d)
+      b.querySelector('[data-day-label]')!.textContent = df.format(d)
       b.disabled = d < today
     })
   labelDays()
+  // Bring the chosen day into the middle of the strip (it can start off-screen on phones).
+  const centreDay = (b: HTMLElement, smooth: boolean) => {
+    const strip = b.parentElement!
+    const sr = strip.getBoundingClientRect()
+    const br = b.getBoundingClientRect()
+    strip.scrollBy({ left: br.left + br.width / 2 - (sr.left + sr.width / 2), behavior: smooth && !reduce ? 'smooth' : 'auto' })
+  }
+  const onDay = dayBtns.find((b) => b.classList.contains('is-on'))
+  if (onDay) centreDay(onDay, false)
   for (const b of dayBtns) {
     b.addEventListener('click', () => {
       const shift = Number(b.dataset.day) * DAY
@@ -117,6 +128,7 @@ export function initSearchResults() {
         x.classList.toggle('is-on', x === b)
         x.setAttribute('aria-pressed', String(x === b))
       })
+      centreDay(b, true)
       renderDates()
       q.set('dates', end ? `${iso(start)}_${iso(end)}` : iso(start))
       history.replaceState(null, '', `${location.pathname}?${q}`)

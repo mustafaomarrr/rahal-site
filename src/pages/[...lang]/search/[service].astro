@@ -118,33 +118,34 @@ const cfg = {
 
 <Base locale={locale} path={`/search/${service}`} pageId={`search-${service}`} title={titles[service]} noindex>
   <div class="results-page bg-grey-50 pb-24" data-search={JSON.stringify(cfg)}>
-    <!-- Summary of the search (filled from the URL) -->
+    <!-- Summary of the search (filled from the URL): one compact row on phones, chips on laptops -->
     <div class="border-b border-grey-200 bg-paper">
-      <div class="container-x flex flex-wrap items-center gap-x-6 gap-y-4 py-5 lg:py-6">
-        <a href={L('/')} class="grid size-12 shrink-0 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200" aria-label={t.back}>
-          <Icon name="chevronBack" className="size-6" />
+      <div class="container-x summary py-3 lg:py-6">
+        <a href={L('/')} class="sum-btn" aria-label={t.back}>
+          <Icon name="chevronBack" className="size-5 lg:size-6" />
         </a>
         <div class="min-w-0 flex-1">
-          <h1 class="flex flex-wrap items-center gap-x-2 text-h3 font-bold lg:text-h2" data-title>
+          <h1 class="sum-title font-bold" data-title>
             {service === 'flights' ? (
               <>
-                <span data-from-name>{names.BGW}</span>
-                <Icon name="arrowForward" className="size-5 text-ink-60" />
-                <span data-to-name>{names.IST}</span>
+                <span data-from-name class="truncate">{names.BGW}</span>
+                <Icon name="arrowForward" className="size-4 shrink-0 text-ink-60 lg:size-5" />
+                <span data-to-name class="truncate">{names.IST}</span>
               </>
             ) : service === 'hotels' ? (
-              <span data-head>{t.hotels.in} {names.IST}</span>
+              <span data-head class="truncate">{t.hotels.in} {names.IST}</span>
             ) : (
-              <span data-head>{t.esim.for} {names.TR}</span>
+              <span data-head class="truncate">{t.esim.for} {names.TR}</span>
             )}
           </h1>
-          <ul class="mt-2 flex flex-wrap gap-2 text-small" data-meta>
-            <li class="meta"><Icon name="calendar" className="size-4" /><span data-meta-dates>…</span></li>
-            {service !== 'esim' && <li class="meta"><Icon name="person" className="size-4" /><span data-meta-people>…</span></li>}
-            {service === 'flights' && <li class="meta"><Icon name="swap" className="size-4" /><span data-meta-trip>{t.flights.round}</span></li>}
+          <ul class="sum-meta" data-meta>
+            <li class="meta"><Icon name="calendar" className="meta-i size-4" /><span data-meta-dates>…</span></li>
+            {service !== 'esim' && <li class="meta"><Icon name="person" className="meta-i size-4" /><span data-meta-people>…</span></li>}
+            {service === 'flights' && <li class="meta"><Icon name="swap" className="meta-i size-4" /><span data-meta-trip>{t.flights.round}</span></li>}
           </ul>
         </div>
-        <a href={L('/')} class="btn btn-grey btn-sm"><Icon name="search" className="size-5" />{t.edit}</a>
+        <a href={L('/')} class="sum-btn lg:hidden" aria-label={t.edit}><Icon name="search" className="size-5" /></a>
+        <a href={L('/')} class="btn btn-grey btn-sm hidden shrink-0 lg:inline-flex"><Icon name="search" className="size-5" />{t.edit}</a>
       </div>
     </div>
 
@@ -156,7 +157,7 @@ const cfg = {
           <div class="days mt-5" role="group" aria-label={t.flights.days} data-days>
             {days.map((p, i) => (
               <button type="button" class:list={['day', i === 3 && 'is-on']} data-day={i - 3} aria-pressed={i === 3 ? 'true' : 'false'}>
-                <span class="day-date" data-day-label>…</span>
+                <span class="day-date"><span data-day-wd>…</span><span data-day-label>…</span></span>
                 <span class="day-price">{money(p)}</span>
                 {p === Math.min(...days) && <span class="day-dot" aria-hidden="true" />}
               </button>
@@ -483,18 +484,35 @@ const cfg = {
 </Base>
 
 <style>
-  .meta { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-weight: 500; }
+  /* Summary: back · route + one line of details · edit. Never wraps on a phone; the details line ends in "…" if long. */
+  .summary { display: flex; align-items: center; gap: 0.75rem; }
+  @media (min-width: 64rem) { .summary { gap: 1.5rem; } }
+  .sum-btn { display: grid; flex-shrink: 0; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 999px; background: var(--color-grey-100); transition: background-color 0.2s; }
+  .sum-btn:hover { background: var(--color-grey-200); }
+  @media (min-width: 64rem) { .sum-btn { width: 3rem; height: 3rem; } }
+  .sum-title { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: var(--text-body); line-height: 1.4; }
+  @media (min-width: 64rem) { .sum-title { gap: 0.5rem; font-size: var(--text-h2); line-height: 1.3; } }
+  .sum-meta { margin-top: 0.1rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-small); color: var(--color-ink-60); }
+  .sum-meta .meta { display: inline; }
+  .sum-meta .meta + .meta::before { content: " · "; }
+  .sum-meta :global(.meta-i) { display: none; }
+  @media (min-width: 64rem) {
+    .sum-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; overflow: visible; color: var(--color-forest); }
+    .sum-meta .meta { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-weight: 500; white-space: nowrap; }
+    .sum-meta .meta + .meta::before { content: none; }
+    .sum-meta :global(.meta-i) { display: block; }
+  }
   .sample { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; color: var(--color-grey-700); }
   .ltr-run { unicode-bidi: isolate; }
 
   /* Nearby days */
-  .days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(6.5rem, 1fr); gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding-inline: 1.25rem; scroll-snap-type: x mandatory; }
+  .days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(7.25rem, 1fr); gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding-inline: 1.25rem; scroll-snap-type: x mandatory; }
   .days::-webkit-scrollbar { display: none; }
   @media (min-width: 64rem) { .days { margin-inline: 0; padding-inline: 0; } }
   .day { position: relative; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.7rem 0.5rem; border-radius: var(--radius-chip); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); transition: border-color 0.2s, background-color 0.2s; }
   .day:hover { border-color: var(--color-grey-300); }
   .day.is-on { border-color: var(--color-forest); background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-forest); }
-  .day-date { font-size: var(--text-micro); color: var(--color-ink-60); font-weight: 500; }
+  .day-date { display: flex; flex-direction: column; align-items: center; font-size: var(--text-micro); line-height: 1.35; color: var(--color-ink-60); font-weight: 500; white-space: nowrap; }
   .day-price { font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
   .day-dot { position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--color-volt-600); }
 
