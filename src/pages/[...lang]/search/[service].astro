@@ -17,6 +17,7 @@ import { liveImage } from '../../../lib/images'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { places, say } from '../../../data/places'
+import { esimCodes, esimName } from '../../../data/esim-destinations'
 import { FARES, sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, type SampleLeg } from '../../../data/search-sample'
 import site from '../../../data/site.json'
 import EsimCheckSheet from '../../../components/astro/EsimCheckSheet.astro'
@@ -47,7 +48,11 @@ const toMin = (hm: string) => { const [h, m] = hm.split(':').map(Number); return
 const hm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
 // City and country names for the codes the finder sends.
-const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
+// On the eSIM page that is every country and bundle on the destinations page (?country=FR, ?country=EU).
+const names: Record<string, string> = {
+  ...Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)])),
+  ...(service === 'esim' ? Object.fromEntries(esimCodes().map((c) => [c, esimName(c, locale)])) : {}),
+}
 
 /* ── Flights ─────────────────────────────────────────── */
 const airlineName = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
@@ -164,7 +169,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
             )
           }
         </div>
-        <a href={L('/')} class="btn btn-grey btn-sm sum-edit"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
+        <a href={L(service === 'esim' ? '/services/esim/destinations' : '/')} class="btn btn-grey btn-sm sum-edit"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
       </div>
     </div>
 
