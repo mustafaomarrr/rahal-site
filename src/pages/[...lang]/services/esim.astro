@@ -12,7 +12,7 @@ import Faq from '../../../components/astro/Faq.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { esimPage } from '../../../i18n/pages/esim-page'
-import { homeFinder } from '../../../i18n/pages/home-finder'
+import { placesFor } from '../../../data/places'
 import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
@@ -20,7 +20,6 @@ import faq from '../../../data/faq.json'
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const t = pick(esimPage, locale, 'esim-page')
-const f = pick(homeFinder, locale, 'home-finder')
 const u = pick(ui, locale, 'ui')
 const jsonLd = [serviceLd({ locale, path: '/services/esim', name: u.nav.esim, serviceType: 'Travel eSIM data plan', description: t.answer.short })]
 const L = (p: string) => localePath(locale, p)
@@ -64,7 +63,7 @@ const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: t
       </div>
       <ul class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]" data-reveal="stagger">
         {
-          f.countries.map((c) => (
+          placesFor('esim', locale).map((c) => (
             <li>
               <a href={L(`/search/esim?country=${c.code}`)} class="plan flex min-h-16 items-center gap-3 rounded-chip border-2 border-transparent bg-grey-50 px-4 py-3">
                 <span class="h-6 w-8 shrink-0 rounded-[0.25rem] bg-mint" aria-hidden="true" />
