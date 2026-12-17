@@ -16,7 +16,6 @@ import { LOCALES, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { routePages, cityName, type RoutePage } from '../../../lib/route-pages'
 import { routePagesCopy } from '../../../i18n/pages/route-pages'
 import { flightsPage } from '../../../i18n/pages/flights'
-import { homeFinder } from '../../../i18n/pages/home-finder'
 import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
@@ -30,7 +29,6 @@ export function getStaticPaths() {
 const { locale, route: r } = Astro.props as { locale: Locale; route: RoutePage }
 const c = pick(routePagesCopy, locale, 'route-pages')
 const t = pick(flightsPage, locale, 'flights')
-const f = pick(homeFinder, locale, 'home-finder')
 const u = pick(ui, locale, 'ui')
 const L = (p: string) => localePath(locale, p)
 
@@ -38,6 +36,7 @@ const from = cityName(r.from, locale)
 const to = cityName(r.to, locale)
 const guide = guides.find((g) => g.slug === r.guide)
 const country = guide ? tr(guide.country, locale) : ''
+const countryOf = (slug: string) => tr(guides.find((g) => g.slug === slug)?.country, locale)
 const fill = (s: string) => s.replaceAll('{from}', from).replaceAll('{to}', to).replaceAll('{country}', country)
 
 const title = fill(c.meta.title)
@@ -150,7 +149,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
         <ul class="row-track mt-5" data-track data-reveal="stagger">
           {others.map((o) => (
             <li class="row-item">
-              <Card href={L(o.path)} title={cityName(o.to, locale)} line={f.places.find((p) => p.code === o.to)?.line} price={t.routes.price} tag={`${o.from} – ${o.to}`} imageLabel={t.image} />
+              <Card href={L(o.path)} title={cityName(o.to, locale)} line={countryOf(o.guide)} price={t.routes.price} tag={`${o.from} – ${o.to}`} imageLabel={t.image} />
             </li>
           ))}
         </ul>

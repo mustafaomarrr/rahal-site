@@ -11,7 +11,7 @@ const ar = {
     description: 'احجز رحلتك من {from} إلى {to} مع رحّال: قارن الخيارات من شركات طيران متعددة، وادفع كاش أو بالأقساط.',
   },
   hero: { title: 'رحلات من {from} إلى {to}', lead: 'اختار تاريخك وقارن الرحلات المتاحة على هذا الخط، وادفع كاش أو بالأقساط.' },
-  facts: { title: 'عن هذا الخط', route: 'الخط', price: 'السعر يبدأ من', pay: 'الدفع', payValue: 'كاش أو أقساط', cta: 'شوف الرحلات' },
+  facts: { title: 'عن هذا الخط', route: 'الخط', price: 'السعر', pay: 'الدفع', payValue: 'كاش أو أقساط', cta: 'شوف الرحلات' },
   ready: {
     title: 'جهّز رحلتك إلى {to}',
     esim: 'eSIM لـ{country}',
@@ -30,7 +30,7 @@ const en: Localized<RoutePagesCopy>['en'] = {
     description: 'Book flights from {from} to {to} with Rahal: compare options from several airlines and pay in cash or in instalments.',
   },
   hero: { title: 'Flights from {from} to {to}', lead: 'Pick your dates, compare the flights on this route, and pay in cash or in instalments.' },
-  facts: { title: 'About this route', route: 'Route', price: 'Fares from', pay: 'Payment', payValue: 'Cash or instalments', cta: 'See flights' },
+  facts: { title: 'About this route', route: 'Route', price: 'Fare', pay: 'Payment', payValue: 'Cash or instalments', cta: 'See flights' },
   ready: {
     title: 'Get ready for {to}',
     esim: 'eSIM for {country}',
@@ -47,7 +47,7 @@ const ku: Localized<RoutePagesCopy>['ku'] = {
     description: 'گەشتی {from} بۆ {to} لە ڕەحال حجز بکە: بژاردەکانی چەند کۆمپانیایەکی فڕۆکەوانی بەراورد بکە و بە کاش یان قیست پارە بدە.',
   },
   hero: { title: 'گەشتی {from} بۆ {to}', lead: 'بەروارەکەت هەڵبژێرە، گەشتەکانی ئەم هێڵە بەراورد بکە و بە کاش یان قیست پارە بدە.' },
-  facts: { title: 'دەربارەی ئەم هێڵە', route: 'هێڵ', price: 'نرخ لە', pay: 'پارەدان', payValue: 'کاش یان قیست', cta: 'گەشتەکان ببینە' },
+  facts: { title: 'دەربارەی ئەم هێڵە', route: 'هێڵ', price: 'نرخ', pay: 'پارەدان', payValue: 'کاش یان قیست', cta: 'گەشتەکان ببینە' },
   ready: {
     title: 'خۆت بۆ {to} ئامادە بکە',
     esim: 'eSIM بۆ {country}',
