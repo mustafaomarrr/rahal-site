@@ -145,6 +145,8 @@ const ku: Localized<UiCopy>['ku'] = {
     help: 'یارمەتی', app: 'ئەپ', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی رەحال', privacy: 'سیاسەتی تایبەتمەندی',
     flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'رەحال eSIM', payments: 'پارەدان و قیست', visa: 'مەرجەکانی چوونەژوورەوە',
     allServices: 'هەموو خزمەتگوزارییەکان',
+    // DRAFT SORANI – needs review by the Rahal team
+    servicesBlurb: 'گەشتەکەت لە فڕۆکەخانە دەست پێناکات. ئەو کاتە دەست پێدەکات کە بڕیار دەدەیت بڕۆیت.',
     servicesDesc: { flights: 'بلیتی فڕۆکە بگەڕێ و حجز بکە', hotels: 'هوتێلەکەت لە شوێنی گەشتەکەت بگەڕێ و حجز بکە', esim: 'پاکێجی داتای eSIM بۆ گەشت', payments: 'بە کارت یان جزدان پارە بدە، یان بێ سوود قیستی بکە (0%)' },
   },
   footer: {
