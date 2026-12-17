@@ -1,12 +1,12 @@
 ---
 /**
- * Search results (flights, hotels, eSIM), design pass Dec 17 2026.
- * The homepage finder sends its fields here as URL params; the summary bar reads them back client-side
- * (static site). Results are sample cards for the design: prices, times, ratings and plans are placeholders
- * until the booking API is connected. Patterns: Skyscanner/Google Flights (sort tabs that show the cheapest
- * price and the fastest time, a nearby-days strip), Booking/Airbnb (sidebar filters on laptop, a bottom
- * sheet on phones), Holafly/Airalo (plan cards that say whether they cover the trip).
- * Surfaces: neutral grey page, white cards, grey controls; volt only for the one primary action.
+ * Search results v2 (flights, hotels, eSIM), Dec 17 2026.
+ * The homepage finder sends its fields as URL params; the summary reads them back client-side (static site).
+ * Results are sample data from src/data/search-sample.ts until the booking API is connected.
+ * Patterns (Mobbin): Kiwi + Expedia date strip and price calendar, Kiwi/Booking outbound + return legs per card,
+ * Kayak/Navan price graph in the price filter, Tripadvisor/Kayak hotel list + map with price pins,
+ * Klook eSIM builder (pick days and data, the best plan is picked for you, sticky price card).
+ * Layout is fluid: container queries shape each card by the room it has, not by the screen size.
  */
 import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
@@ -17,7 +17,7 @@ import { liveImage } from '../../../lib/images'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { places, say } from '../../../data/places'
-import { FARES, sampleDayPrices, sampleEsimPlans, sampleFlights, sampleHotels } from '../../../data/samples'
+import { FARES, sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, type SampleLeg } from '../../../data/search-sample'
 import site from '../../../data/site.json'
 
 type Service = 'flights' | 'hotels' | 'esim'
@@ -28,48 +28,80 @@ export function getStaticPaths() {
 
 const { locale, service } = Astro.props as { locale: Locale; service: Service }
 const t = pick(searchCopy, locale, 'search')
+const v = t.v2
 const f = pick(homeFinder, locale, 'home-finder')
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
-// Kurdish search copy still falls back to the Arabic words, so count them with Arabic plural rules (else "8 نتيجة").
+// Kurdish search copy still falls back to the Arabic words, so count them with Arabic plural rules.
 const pluralTag = locale === 'ku' ? 'ar' : locale
-const dayRules = new Intl.PluralRules(pluralTag)
-const dayWord = (n: number) => { const r = dayRules.select(n); return r === 'one' ? (t.esim.daysOne ?? t.esim.days) : r === 'few' ? (t.esim.daysFew ?? t.esim.days) : t.esim.days }
-const resultWord = (n: number) => { const r = dayRules.select(n); return r === 'one' ? (t.resultsOne ?? t.results) : r === 'few' ? (t.resultsFew ?? t.results) : t.results }
+const rules = new Intl.PluralRules(pluralTag)
+const dayWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (t.esim.daysOne ?? t.esim.days) : r === 'few' ? (t.esim.daysFew ?? t.esim.days) : t.esim.days }
+const resultWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (t.resultsOne ?? t.results) : r === 'few' ? (t.resultsFew ?? t.results) : t.results }
 const money = (n: number) => `${num(n)} ${t.currency}`
 const monthly = (n: number) => Math.ceil(n / 3 / 250) * 250
 const dur = (min: number) => `${Math.floor(min / 60)}${t.flights.h} ${min % 60 ? `${min % 60}${t.flights.m}` : ''}`.trim()
+const toMin = (hm: string) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m }
+const hm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
 // City and country names for the codes the finder sends.
 const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
 
-/* ── Sample data (design only) ─────────────────────────────────── */
+/* ── Flights ─────────────────────────────────────────── */
 const airlineName = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
+/** One leg split into segments for the details panel (a stop = two flights and a wait). */
+const segments = (leg: SampleLeg) => {
+  const s = toMin(leg.dep)
+  if (!leg.stops) return { arr: s + leg.dur, segs: [{ a: s, b: s + leg.dur, from: 'A', to: 'B', len: leg.dur }], wait: 0 }
+  const f1 = Math.round((leg.dur * 0.4) / 5) * 5
+  const wait = Math.round((leg.dur * 0.22) / 5) * 5
+  return { arr: s + leg.dur, wait, segs: [{ a: s, b: s + f1, from: 'A', to: 'V', len: f1 }, { a: s + f1 + wait, b: s + leg.dur, from: 'V', to: 'B', len: leg.dur - f1 - wait }] }
+}
 const flights = sampleFlights.map((x, i) => {
-  const [h, m] = x.dep.split(':').map(Number)
-  const end = h * 60 + m + x.dur
-  const arr = `${String(Math.floor(end / 60) % 24).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`
+  const h = toMin(x.out.dep) / 60
   const slot = h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night'
-  return { ...x, i, arr, next: end >= 1440, slot, name: airlineName(x.air), logo: liveImage(`live/partners/airlines/${x.air}.webp`), best: Math.round(x.price * (1 + x.dur / 500)) }
+  const total = x.out.dur + x.back.dur
+  const out = segments(x.out)
+  const back = segments(x.back)
+  return { ...x, i, slot, total, out2: out, back2: back, name: airlineName(x.air), logo: liveImage(`live/partners/airlines/${x.air}.webp`), best: Math.round(x.price * (1 + total / 1000)) }
 })
-const cheapest = [...flights].sort((a, b) => a.price - b.price)[0]
-const fastest = [...flights].sort((a, b) => a.dur - b.dur)[0]
-const bestF = [...flights].sort((a, b) => a.best - b.best)[0]
+const by = <T,>(arr: T[], k: (x: T) => number) => [...arr].sort((a, b) => k(a) - k(b))[0]
+const cheapF = by(flights, (x) => x.price)
+const fastF = by(flights, (x) => x.total)
+const bestF = by(flights, (x) => x.best)
 const flightAirlines = [...new Map(flights.map((x) => [x.air, x.name])).entries()]
-const days = sampleDayPrices
 
-// Fare options drawer (borrowed from Rahal's corporate booking app). Sample rules; `add` = share added to the
-// flight's base price (Light = the price on the card). The drawer script fills prices from the picked card.
+// Fare options drawer (kept from v1). `add` = share added to the flight's price (Light = the card price).
 const fc = t.fares
 const fares = FARES.map((x) => ({ ...x, rules: x.rules.map(([ok, key]) => [ok, fc.rules[key]] as const) }))
 const fareCfg = { intl: numberLocale[locale], currency: t.currency, checkout: L('/checkout') }
 
+/* ── Hotels ──────────────────────────────────────────── */
 const hotels = sampleHotels.map((x, i) => ({ ...x, i, word: x.score >= 9 ? t.hotels.rating[0] : x.score >= 8 ? t.hotels.rating[1] : t.hotels.rating[2], rec: Math.round((x.price / 1000) * (11 - x.score)) }))
+const compact = (n: number) => new Intl.NumberFormat(numberLocale[locale], { notation: 'compact', maximumFractionDigits: 0 }).format(n)
 
-const plans = sampleEsimPlans.map((x, i) => ({ ...x, i, dataScore: x.gb === 0 ? 999 : x.gb }))
+/* ── eSIM ────────────────────────────────────────────── */
+const plans = samplePlans.map((x, i) => ({ ...x, i, dataScore: x.gb === 0 ? 999 : x.gb }))
+
+/* ── Price graph for the price filter (Navan / Kayak) ── */
+const prices = service === 'flights' ? flights.map((x) => x.price) : service === 'hotels' ? hotels.map((x) => x.price) : plans.map((x) => x.price)
+const pMin = Math.min(...prices)
+const pMax = Math.max(...prices)
+const BINS = 14
+const binW = (pMax - pMin) / BINS || 1
+const bins = Array.from({ length: BINS }, (_, b) => {
+  const from = pMin + b * binW
+  const n = prices.filter((p) => p >= from && (b === BINS - 1 ? p <= pMax : p < from + binW)).length
+  // A soft hill under the real counts so the graph reads as a price spread, not a few lone bars.
+  const hill = Math.sin(((b + 0.5) / BINS) * Math.PI) * 0.35
+  return { from: Math.round(from), h: Math.min(1, 0.12 + hill + n * 0.3) }
+})
 
 const titles: Record<Service, string> = { flights: t.flights.title, hotels: t.hotels.title, esim: t.esim.title }
 const count = service === 'flights' ? flights.length : service === 'hotels' ? hotels.length : plans.length
+const dates =
+  service === 'flights'
+    ? { title: v.dates.titleFlights, legend: v.dates.legendFlights, done: v.dates.done, close: v.dates.close, a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, low: v.dates.low }
+    : { title: v.dates.titleHotels, legend: v.dates.legendHotels, done: v.dates.done, close: v.dates.close, a: v.dates.checkin, b: v.dates.checkout, pickB: v.dates.pickCheckout, cheapest: v.dates.cheapest, low: v.dates.low }
 const cfg = {
   service,
   intl: numberLocale[locale],
@@ -82,27 +114,27 @@ const cfg = {
   round: t.flights.round,
   oneway: t.flights.oneway,
   nights: t.hotels.nights,
-  daysWord: t.esim.days,
   dayWords: { one: t.esim.daysOne ?? t.esim.days, few: t.esim.daysFew ?? t.esim.days, other: t.esim.days },
   plural: pluralTag,
   resultWords: { one: t.resultsOne ?? t.results, few: t.resultsFew ?? t.results, other: t.results },
   hotelsIn: t.hotels.in,
   esimFor: t.esim.for,
   currency: t.currency,
-  results: t.results,
+  base: service === 'flights' ? cheapF.price : Math.min(...hotels.map((x) => x.price)),
+  dates: service === 'esim' ? undefined : dates,
+  unlimited: t.esim.unlimited,
 }
+const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', family: 'family', gym: 'person' } as const
 ---
 
 <Base locale={locale} path={`/search/${service}`} pageId={`search-${service}`} title={titles[service]} noindex>
-  <div class="results-page bg-grey-50 pb-24" data-search={JSON.stringify(cfg)}>
-    <!-- Summary of the search (filled from the URL): one compact row on phones, chips on laptops -->
-    <div class="border-b border-grey-200 bg-paper">
-      <div class="container-x summary py-3 lg:py-6">
-        <a href={L('/')} class="sum-btn" aria-label={t.back}>
-          <Icon name="chevronBack" className="size-5 lg:size-6" />
-        </a>
+  <div class:list={['results-page bg-grey-50 pb-24', `is-${service}`]} data-search={JSON.stringify(cfg)}>
+    <!-- Summary of the search (filled from the URL). The dates open the price calendar. -->
+    <div class="sum-bar">
+      <div class="container-x summary">
+        <a href={L('/')} class="sum-btn" aria-label={t.back}><Icon name="chevronBack" className="size-5" /></a>
         <div class="min-w-0 flex-1">
-          <h1 class="sum-title font-bold" data-title>
+          <h1 class="sum-title font-bold">
             {service === 'flights' ? (
               <>
                 <span data-from-name class="sum-place">{names.BGW}</span>
@@ -115,283 +147,440 @@ const cfg = {
               <span data-head class="sum-place">{t.esim.for} {names.TR}</span>
             )}
           </h1>
-          <ul class="sum-meta" data-meta>
-            <li class="meta"><Icon name="calendar" className="meta-i size-4" /><span data-meta-dates>…</span></li>
-            {service !== 'esim' && <li class="meta"><Icon name="person" className="meta-i size-4" /><span data-meta-people>…</span></li>}
-            {service === 'flights' && <li class="meta"><Icon name="swap" className="meta-i size-4" /><span data-meta-trip>{t.flights.round}</span></li>}
-          </ul>
+          {
+            service !== 'esim' && (
+              <ul class="sum-meta">
+                <li>
+                  <button type="button" class="meta meta-btn" data-cal-open-outside aria-haspopup="dialog">
+                    <Icon name="calendar" className="meta-i size-4" /><span data-meta-dates>…</span>
+                  </button>
+                </li>
+                <li class="meta"><Icon name="person" className="meta-i size-4" /><span data-meta-people>…</span></li>
+                {service === 'flights' && <li class="meta"><Icon name="swap" className="meta-i size-4" /><span data-meta-trip>{t.flights.round}</span></li>}
+              </ul>
+            )
+          }
         </div>
-        <a href={L('/')} class="sum-btn lg:hidden" aria-label={t.edit}><Icon name="search" className="size-5" /></a>
-        <a href={L('/')} class="btn btn-grey btn-sm hidden shrink-0 lg:inline-flex"><Icon name="search" className="size-5" />{t.edit}</a>
+        <a href={L('/')} class="btn btn-grey btn-sm sum-edit"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
       </div>
     </div>
 
-    <div class="container-x pt-6 lg:pt-8">
+    <div class="container-x page-in">
       <p class="sample"><Icon name="info" className="size-4" />{t.sample}</p>
 
       {
-        service === 'flights' && (
-          <div class="days mt-5" role="group" aria-label={t.flights.days} data-days>
-            {days.map((p, i) => (
-              <button type="button" class:list={['day', i === 3 && 'is-on']} data-day={i - 3} aria-pressed={i === 3 ? 'true' : 'false'}>
-                <span class="day-date"><span data-day-wd>…</span><span data-day-label>…</span></span>
-                <span class="day-price">{money(p)}</span>
-                {p === Math.min(...days) && <span class="day-dot" aria-hidden="true" />}
+        service !== 'esim' && (
+          <section class="rail" data-rail aria-labelledby="rail-h">
+            <div class="rail-head">
+              <div class="min-w-0">
+                <h2 id="rail-h" class="rail-h">{service === 'flights' ? v.dates.pickOut : v.dates.pickIn}</h2>
+                <p class="rail-month" data-rail-month aria-live="polite">…</p>
+              </div>
+              <button type="button" class="rail-cheap" data-rail-cheap>
+                <span class="rail-dot" aria-hidden="true" />
+                <span class="rail-cheap-t">{v.dates.cheapest}</span>
+                <b data-cheap-day>…</b>
+                <span class="rail-cheap-p"><bdi data-cheap-price>…</bdi> {t.currency}</span>
               </button>
-            ))}
-          </div>
+              <div class="rail-tools">
+                <button type="button" class="round-btn" data-rail-step="-1" aria-label={v.dates.prev}><Icon name="chevronBack" className="size-5" /></button>
+                <button type="button" class="round-btn" data-rail-step="1" aria-label={v.dates.next}><Icon name="chevron" className="size-5" /></button>
+                <button type="button" class="btn btn-forest btn-sm" data-cal-open aria-haspopup="dialog"><Icon name="calendar" className="size-5" />{v.dates.all}</button>
+              </div>
+            </div>
+            <div class="rail-track" data-rail-track data-drag role="group" aria-label={service === 'flights' ? v.dates.pickOut : v.dates.pickIn} />
+          </section>
         )
       }
 
-      <div class="mt-6 grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <!-- Filters: sidebar on laptop, bottom sheet on phones -->
-        <div class="scrim" data-scrim hidden></div>
-        <aside class="filters" id="filters" aria-label={t.filters} data-filters>
-          <div class="filters-head">
-            <p class="text-h3 font-bold">{t.filters}</p>
-            <button type="button" class="link-btn" data-clear>{t.clear}</button>
-            <button type="button" class="sheet-x lg:hidden" aria-label={f.close} data-close-filters><Icon name="close" className="size-5" /></button>
-          </div>
-          <form class="filters-body" data-filter-form onsubmit="return false">
-            {
-              service === 'flights' && (
-                <>
-                  <fieldset class="group" data-group="stops">
-                    <legend>{t.flights.stops}</legend>
-                    <label class="check"><input type="checkbox" value="0" /><span>{t.flights.direct}</span></label>
-                    <label class="check"><input type="checkbox" value="1" /><span>{t.flights.stop}</span></label>
-                  </fieldset>
-                  <fieldset class="group" data-group="slot">
-                    <legend>{t.flights.time}</legend>
-                    <div class="grid grid-cols-2 gap-2">
-                      {(['morning', 'afternoon', 'evening', 'night'] as const).map((s) => (
-                        <label class="tog"><input type="checkbox" value={s} /><span>{t.flights.slots[s]}</span></label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <fieldset class="group" data-group="air">
-                    <legend>{t.flights.airlines}</legend>
-                    {flightAirlines.map(([id, name]) => (
-                      <label class="check"><input type="checkbox" value={id} /><span class="ltr-run">{name}</span></label>
+      {
+        service === 'esim' ? (
+          /* ── eSIM: builder + plans + price card ───────────── */
+          <div class="es-layout">
+            <div class="min-w-0">
+              <section class="builder" aria-label={t.esim.title}>
+                <div class="b-step">
+                  <h2 class="b-q"><span class="b-n">1</span>{v.esim.howLong}</h2>
+                  <div class="es-days" role="group" aria-label={v.esim.howLong} data-drag>
+                    {Array.from({ length: esimMaxDays }, (_, d) => (
+                      <button type="button" class="es-day" data-esim-day={d + 1} aria-pressed="false">
+                        <span class="es-day-n">{num(d + 1)}</span>
+                        <span class="es-day-w">{dayWord(d + 1)}</span>
+                      </button>
                     ))}
-                  </fieldset>
-                </>
-              )
-            }
-            {
-              service === 'hotels' && (
-                <>
-                  <fieldset class="group" data-group="stars">
-                    <legend>{t.hotels.stars}</legend>
-                    <div class="grid grid-cols-3 gap-2">
-                      {[3, 4, 5].map((s) => (
-                        <label class="tog"><input type="checkbox" value={s} /><span>{s} <Icon name="star" className="size-4" /></span></label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <fieldset class="group" data-group="opts" data-any>
-                    <legend>{t.hotels.options}</legend>
-                    <label class="check"><input type="checkbox" value="free" /><span>{t.hotels.free}</span></label>
-                    <label class="check"><input type="checkbox" value="bf" /><span>{t.hotels.breakfast}</span></label>
-                  </fieldset>
-                </>
-              )
-            }
-            {
-              service === 'esim' && (
-                <>
-                  <fieldset class="group" data-group="gb">
-                    <legend>{t.esim.data}</legend>
-                    <div class="grid grid-cols-3 gap-2">
-                      {[1, 3, 5, 10, 20, 0].map((g) => (
-                        <label class="tog"><input type="checkbox" value={g} /><span>{g === 0 ? t.esim.unlimited : <bdi>{g} GB</bdi>}</span></label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <fieldset class="group" data-group="days">
-                    <legend>{t.esim.validity}</legend>
-                    <div class="grid grid-cols-3 gap-2">
-                      {[7, 15, 30].map((d) => (
-                        <label class="tog"><input type="checkbox" value={d} /><span>{num(d)} {dayWord(d)}</span></label>
-                      ))}
-                    </div>
-                  </fieldset>
-                </>
-              )
-            }
-            {
-              (() => {
-                const prices = service === 'flights' ? flights.map((x) => x.price) : service === 'hotels' ? hotels.map((x) => x.price) : plans.map((x) => x.price)
-                const max = Math.max(...prices)
-                const min = Math.min(...prices)
-                return (
-                  <fieldset class="group">
-                    <legend>{t.priceTo}</legend>
-                    <p class="font-bold" data-range-out>{money(max)}</p>
-                    <input type="range" class="range mt-3" min={min} max={max} step={1000} value={max} data-range aria-label={t.priceTo} />
-                  </fieldset>
-                )
-              })()
-            }
-          </form>
-          <div class="filters-foot lg:hidden">
-            <button type="button" class="btn btn-forest btn-block" data-close-filters><span>{t.show} (<span data-count>{num(count)}</span>)</span></button>
-          </div>
-        </aside>
+                  </div>
+                </div>
+                <div class="b-step">
+                  <h2 class="b-q"><span class="b-n">2</span>{v.esim.howMuch}</h2>
+                  <div class="es-gbs" role="group" aria-label={v.esim.howMuch}>
+                    {esimDataSteps.map((g) => (
+                      <button type="button" class="es-gb" data-esim-gb={g} aria-pressed="false">
+                        <span class="es-gb-n">{g === 0 ? t.esim.unlimited : <bdi>{num(g)} GB</bdi>}</span>
+                        <span class="es-gb-h">{v.esim.hints[g]}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </section>
 
-        <section class="min-w-0" aria-live="polite">
-          <!-- Toolbar: sort + count + filters button on phones -->
-          {
-            service === 'flights' ? (
-              <div class="sorts" role="group" aria-label={t.flights.title} data-sorts>
-                {(
-                  [
-                    ['best', t.flights.sort.best, bestF],
-                    ['cheap', t.flights.sort.cheap, cheapest],
-                    ['fast', t.flights.sort.fast, fastest],
-                  ] as const
-                ).map(([k, label, x], i) => (
-                  <button type="button" class="sort" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
-                    <span class="font-bold">{label}</span>
-                    <span class="sort-price">{money(x.price)}</span>
-                    <span class="text-micro text-soft">{dur(x.dur)}</span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div class="seg" role="group" data-sorts>
-                {(service === 'hotels'
-                  ? ([['rec', t.hotels.sort.rec], ['cheap', t.hotels.sort.cheap], ['rating', t.hotels.sort.rating]] as const)
-                  : ([['fit', t.esim.sort.fit], ['cheap', t.esim.sort.cheap], ['data', t.esim.sort.data]] as const)
-                ).map(([k, label], i) => (
-                  <button type="button" class="seg-btn" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>
-                ))}
-              </div>
-            )
-          }
-          <div class="mt-4 flex items-center justify-between gap-3">
-            <p class="text-small text-soft"><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
-            <button type="button" class="btn btn-grey btn-sm lg:hidden" aria-controls="filters" aria-expanded="false" data-open-filters>
-              <Icon name="menu" className="size-5" />{t.filters}<span class="badge" data-active hidden></span>
-            </button>
-          </div>
-
-          <div class="results is-loading mt-4" data-results>
-            <div class="sk-list" aria-hidden="true">
-              {[0, 1, 2].map(() => <div class="sk-card"><div class="skeleton h-12 w-12 rounded-full" /><div class="flex-1 space-y-3"><div class="skeleton h-4 w-2/3" /><div class="skeleton h-4 w-1/3" /></div><div class="skeleton h-10 w-24 rounded-full" /></div>)}
-            </div>
-
-            {
-              service === 'flights' && (
-                <ol class="list" data-list>
-                  {flights.map((x) => (
-                    <li class="card-r flight" data-item data-name={x.name} data-dep={x.dep} data-arr={`${x.arr}${x.next ? ' +1' : ''}`} data-dur-label={dur(x.dur)} data-price={x.price} data-dur={x.dur} data-best={x.best} data-stops={x.stops} data-air={x.air} data-slot={x.slot} style={`view-transition-name: r${x.i}`}>
-                      <div class="flex items-center gap-3 lg:w-44">
-                        <span class="logo">{x.logo ? <Image src={x.logo} alt="" width={96} height={96} class="size-9 object-contain" loading="lazy" /> : <Placeholder tone="grey" class="size-9 rounded-full" icon={false} />}</span>
-                        <span class="text-small font-medium ltr-run">{x.name}</span>
-                      </div>
-                      <div class="route">
-                        <div class="text-start">
-                          <p class="time">{x.dep}</p>
-                          <p class="code" data-from-code>BGW</p>
-                        </div>
-                        <div class="line">
-                          <span class="text-micro text-soft">{dur(x.dur)}</span>
-                          <span class="track" aria-hidden="true"><span class="dot" />{x.stops > 0 && <span class="stop" />}<span class="dot" /></span>
-                          <span class:list={['text-micro', x.stops === 0 ? 'font-bold' : 'text-soft']}>
-                            {x.stops === 0 ? t.flights.direct : <>{t.flights.stop} · {t.flights.via} <bdi data-via={x.via}>{x.via}</bdi></>}
-                          </span>
-                        </div>
-                        <div class="text-end">
-                          <p class="time">{x.arr}{x.next && <sup class="ms-0.5 text-micro font-medium">+1</sup>}</p>
-                          <p class="code" data-to-code>IST</p>
-                        </div>
-                      </div>
-                      <div class="buy">
-                        <div>
-                          <p class="price">{money(x.price)}</p>
-                          <p class="text-micro text-soft">{t.flights.perPerson} · {t.flights.bag}</p>
-                          <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi>3 × {num(monthly(x.price))}</bdi> {t.perMonth}</p>
-                        </div>
-                        <a href={L('/checkout')} class="btn btn-primary btn-sm" aria-haspopup="dialog" aria-controls="fare-drawer" data-fare-open>{t.select}<Icon name="chevron" className="size-4" /></a>
-                      </div>
-                    </li>
+              <div class="toolbar">
+                <div class="seg" role="group" aria-label={t.esim.title}>
+                  {([['fit', t.esim.sort.fit], ['cheap', t.esim.sort.cheap], ['data', t.esim.sort.data]] as const).map(([k, label], i) => (
+                    <button type="button" class="seg-btn" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>
                   ))}
-                </ol>
-              )
-            }
+                </div>
+                <p class="count"><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
+              </div>
+              <p class="nofit" data-nofit hidden><Icon name="info" className="size-5 shrink-0" />{v.esim.noFit}</p>
 
-            {
-              service === 'hotels' && (
-                <ol class="list" data-list>
-                  {hotels.map((x) => (
-                    <li class="card-r hotel" data-item data-price={x.price} data-score={x.score} data-rec={x.rec} data-stars={x.stars} data-opts={[x.free && 'free', x.bf && 'bf'].filter(Boolean).join(' ')} style={`view-transition-name: r${x.i}`}>
-                      <div class="hotel-photo">
-                        <Placeholder tone="grey" class="size-full" label={t.hotels.name} />
-                        <button type="button" class="save" aria-pressed="false" aria-label={t.save}><Icon name="heartOutline" className="save-off size-5" /><Icon name="heart" className="save-on size-5" /></button>
-                      </div>
-                      <div class="flex min-w-0 flex-1 flex-col gap-3 p-4 lg:p-5">
-                        <div class="flex items-start justify-between gap-3">
-                          <div class="min-w-0">
-                            <p class="flex items-center gap-0.5 text-forest" aria-label={`${x.stars}`}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-4" />)}</p>
-                            <p class="mt-1 text-h3 font-bold">{t.hotels.name} {num(x.i + 1)}</p>
-                            <p class="text-small text-soft"><Icon name="place" className="me-1 inline size-4 align-[-3px]" />{t.hotels.area} · <span data-city>{names.IST}</span></p>
-                          </div>
-                          <div class="score-box">
-                            <span class="score">{num(x.score)}</span>
-                            <span class="text-micro font-medium">{x.word}</span>
-                          </div>
-                        </div>
-                        <ul class="flex flex-wrap gap-2">
-                          {x.free && <li class="tag"><Icon name="check" className="size-4" />{t.hotels.free}</li>}
-                          {x.bf && <li class="tag">{t.hotels.breakfast}</li>}
-                        </ul>
-                        <div class="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-grey-200 pt-3">
-                          <div>
-                            <p><span class="price">{money(x.price)}</span> <span class="text-small text-soft">/ {t.hotels.night}</span></p>
-                            <p class="text-micro text-soft">{t.hotels.total}: <span class="font-bold text-forest" data-total={x.price}>…</span> · <span data-nights-label>…</span></p>
-                            <p class="inst"><Icon name="payments" className="size-4" />{t.instalments}</p>
-                          </div>
-                          <a href={L('/checkout')} class="btn btn-primary btn-sm">{t.select}<Icon name="chevron" className="size-4" /></a>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              )
-            }
-
-            {
-              service === 'esim' && (
+              <div class="results is-loading" data-results>
+                <div class="sk-list sk-grid" aria-hidden="true">{[0, 1, 2].map(() => <div class="sk-card sk-tall"><div class="skeleton h-8 w-24" /><div class="skeleton h-4 w-2/3" /><div class="skeleton mt-auto h-10 w-full rounded-full" /></div>)}</div>
                 <ol class="plans" data-list>
                   {plans.map((x) => (
-                    <li class="card-r plan" data-item data-price={x.price} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} style={`view-transition-name: r${x.i}`}>
-                      <div class="flex items-start justify-between gap-3">
+                    <li class="card-r plan" data-item data-i={x.i} data-price={x.price} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2" style={`view-transition-name: r${x.i}`}>
+                      <span class="best-tag"><Icon name="sealCheck" className="size-4" />{v.esim.best}</span>
+                      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                         <p class="plan-gb">{x.gb === 0 ? t.esim.unlimited : <bdi>{num(x.gb)} GB</bdi>}</p>
                         <span class="fits" data-fits hidden><Icon name="check" className="size-4" />{t.esim.fits}</span>
                       </div>
-                      <dl class="plan-facts">
-                        <div><dt>{t.esim.validity}</dt><dd>{num(x.days)} {dayWord(x.days)}</dd></div>
-                        <div><dt><Icon name="signal" className="size-4" /></dt><dd class="ltr-run">{t.esim.speed}</dd></div>
-                        <div><dt><Icon name="smartphone" className="size-4" /></dt><dd>{t.esim.hotspot}</dd></div>
-                      </dl>
-                      <div class="mt-auto flex items-center justify-between gap-3 border-t border-grey-200 pt-4">
+                      <p class="plan-days"><Icon name="calendar" className="size-4" />{num(x.days)} {dayWord(x.days)}</p>
+                      <ul class="plan-facts">
+                        <li><Icon name="signal" className="size-4" /><span class="ltr-run">{t.esim.speed}</span></li>
+                        <li><Icon name="smartphone" className="size-4" />{t.esim.hotspot}</li>
+                        <li><Icon name="qr" className="size-4" />{v.esim.qr}</li>
+                      </ul>
+                      <div class="plan-foot">
                         <p class="price">{money(x.price)}</p>
-                        <a href={L('/checkout')} class="btn btn-primary btn-sm">{t.esim.buy}</a>
+                        <a href={L('/checkout')} class="btn btn-grey btn-sm plan-buy">{t.esim.buy}</a>
                       </div>
                     </li>
                   ))}
                 </ol>
-              )
-            }
-            <div class="empty" data-empty hidden>
-              <p>{t.none}</p>
-              <button type="button" class="btn btn-grey btn-sm mt-4" data-clear>{t.clear}</button>
+                <div class="empty" data-empty hidden><p>{t.none}</p></div>
+              </div>
+            </div>
+
+            <aside class="es-sum" data-summary aria-live="polite">
+              <p class="text-small text-soft">{v.esim.yourPlan}</p>
+              <p class="es-sum-c"><Icon name="globe" className="size-5" /><span data-country>{names.TR}</span></p>
+              <dl class="es-sum-dl">
+                <div><dt>{t.esim.data}</dt><dd data-sum-gb>…</dd></div>
+                <div><dt>{t.esim.validity}</dt><dd data-sum-days>…</dd></div>
+                <div><dt>{v.esim.covers}</dt><dd data-need>…</dd></div>
+              </dl>
+              <div class="es-sum-price">
+                <p class="text-small text-soft">{v.esim.price}</p>
+                <p class="price-xl" data-sum-price>…</p>
+              </div>
+              <a href={L('/checkout')} class="btn btn-primary btn-block">{t.esim.buy}<Icon name="chevron" className="size-4" /></a>
+              <ul class="es-sum-facts">
+                <li><Icon name="qr" className="size-4" />{v.esim.qr}</li>
+                <li><Icon name="clock" className="size-4" />{v.esim.instant}</li>
+              </ul>
+              <p class="es-sum-none">{v.esim.noFit}</p>
+            </aside>
+            <div class="es-bar" data-summary>
+              <div class="min-w-0">
+                <p class="text-micro text-soft truncate"><span data-sum-gb>…</span> · <span data-sum-days>…</span></p>
+                <p class="font-bold" data-sum-price>…</p>
+              </div>
+              <a href={L('/checkout')} class="btn btn-primary">{t.esim.buy}</a>
             </div>
           </div>
-          <noscript><style>.results.is-loading .list, .results.is-loading .plans { display: grid !important; } .sk-list { display: none !important; }</style></noscript>
-        </section>
-      </div>
+        ) : (
+          /* ── Flights and hotels: filters + results ─────────── */
+          <div class="layout">
+            <div class="scrim" data-scrim hidden />
+            <aside class="filters" id="filters" aria-label={t.filters} data-filters>
+              <div class="filters-head">
+                <p class="text-h3 font-bold">{t.filters}</p>
+                <button type="button" class="link-btn" data-clear>{t.clear}</button>
+                <button type="button" class="sheet-x" aria-label={f.close} data-close-filters><Icon name="close" className="size-5" /></button>
+              </div>
+              <form class="filters-body" data-filter-form onsubmit="return false">
+                <fieldset class="group">
+                  <legend>{t.priceTo}</legend>
+                  <p class="font-bold" data-range-out>{money(pMax)}</p>
+                  <div class="hist" data-hist aria-hidden="true">{bins.map((b) => <i data-from={b.from} style={`--h:${b.h.toFixed(2)}`} />)}</div>
+                  <input type="range" class="range" min={pMin} max={pMax} step={1000} value={pMax} data-range aria-label={t.priceTo} />
+                </fieldset>
+                {
+                  service === 'flights' ? (
+                    <>
+                      <fieldset class="group" data-group="stops">
+                        <legend>{t.flights.stops}</legend>
+                        <label class="check"><input type="checkbox" value="0" /><span>{t.flights.direct}</span></label>
+                        <label class="check"><input type="checkbox" value="1" /><span>{t.flights.stop}</span></label>
+                      </fieldset>
+                      <fieldset class="group" data-group="slot">
+                        <legend>{t.flights.time}</legend>
+                        <div class="tog-grid">
+                          {(['morning', 'afternoon', 'evening', 'night'] as const).map((s) => (
+                            <label class="tog"><input type="checkbox" value={s} /><span>{t.flights.slots[s]}</span></label>
+                          ))}
+                        </div>
+                      </fieldset>
+                      <fieldset class="group" data-group="bag">
+                        <legend>{v.flights.checked}</legend>
+                        <label class="check"><input type="checkbox" value="30" /><span>{v.flights.chips.bag30}</span></label>
+                      </fieldset>
+                      <fieldset class="group" data-group="air">
+                        <legend>{t.flights.airlines}</legend>
+                        {flightAirlines.map(([id, name]) => (
+                          <label class="check"><input type="checkbox" value={id} /><span class="ltr-run">{name}</span></label>
+                        ))}
+                      </fieldset>
+                    </>
+                  ) : (
+                    <>
+                      <fieldset class="group" data-group="stars">
+                        <legend>{t.hotels.stars}</legend>
+                        <div class="tog-grid tog-3">
+                          {[3, 4, 5].map((s) => (
+                            <label class="tog"><input type="checkbox" value={s} /><span>{num(s)} <Icon name="star" className="size-4" /></span></label>
+                          ))}
+                        </div>
+                      </fieldset>
+                      <fieldset class="group" data-group="top" data-min>
+                        <legend>{v.hotels.score}</legend>
+                        <div class="tog-grid tog-3">
+                          {[8, 9].map((s) => (
+                            <label class="tog"><input type="checkbox" value={s} /><span><bdi>{num(s)}+</bdi></span></label>
+                          ))}
+                        </div>
+                      </fieldset>
+                      <fieldset class="group" data-group="opts" data-any>
+                        <legend>{t.hotels.options}</legend>
+                        <label class="check"><input type="checkbox" value="free" /><span>{t.hotels.free}</span></label>
+                        <label class="check"><input type="checkbox" value="bf" /><span>{t.hotels.breakfast}</span></label>
+                      </fieldset>
+                      <fieldset class="group" data-group="amen" data-any>
+                        <legend>{v.hotels.amenities}</legend>
+                        {(['wifi', 'pool', 'parking', 'gym', 'family'] as const).map((a) => (
+                          <label class="check"><input type="checkbox" value={a} /><span>{v.hotels.amen[a]}</span></label>
+                        ))}
+                      </fieldset>
+                    </>
+                  )
+                }
+              </form>
+              <div class="filters-foot">
+                <button type="button" class="btn btn-forest btn-block" data-close-filters><span>{t.show} (<span data-count>{num(count)}</span>)</span></button>
+              </div>
+            </aside>
+
+            <section class="min-w-0" aria-live="polite">
+              {
+                service === 'flights' ? (
+                  <div class="sorts" role="group" aria-label={t.flights.title}>
+                    {([['best', t.flights.sort.best, bestF], ['cheap', t.flights.sort.cheap, cheapF], ['fast', t.flights.sort.fast, fastF]] as const).map(([k, label, x], i) => (
+                      <button type="button" class="sort" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
+                        <span class="font-bold">{label}</span>
+                        <span class="sort-price" data-sort-price={x.i}>{money(x.price)}</span>
+                        <span class="text-micro text-soft">{dur(x.out.dur)}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div class="toolbar toolbar-top">
+                    <div class="seg" role="group" aria-label={t.hotels.title}>
+                      {([['rec', t.hotels.sort.rec], ['cheap', t.hotels.sort.cheap], ['rating', t.hotels.sort.rating]] as const).map(([k, label], i) => (
+                        <button type="button" class="seg-btn" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>
+                      ))}
+                    </div>
+                    <div class="seg seg-view" role="group" aria-label={v.hotels.map}>
+                      <button type="button" class="seg-btn" data-view="list" aria-pressed="true"><Icon name="menu" className="size-4" />{v.hotels.list}</button>
+                      <button type="button" class="seg-btn" data-view="map" aria-pressed="false"><Icon name="place" className="size-4" />{v.hotels.map}</button>
+                    </div>
+                  </div>
+                )
+              }
+
+              <div class="chips-row">
+                <div class="qchips" role="group" aria-label={v.flights.quick} data-drag>
+                  {(service === 'flights'
+                    ? ([['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.chips.morning], ['slot:evening', v.flights.chips.evening], ['bag:30', v.flights.chips.bag30]] as const)
+                    : ([['opts:free', v.hotels.chips.free], ['opts:bf', v.hotels.chips.bf], ['stars:5', v.hotels.chips.five], ['top:9', v.hotels.chips.top]] as const)
+                  ).map(([k, label]) => (
+                    <button type="button" class="qchip" data-chip={k} aria-pressed="false"><Icon name="check" className="qchip-i size-4" />{label}</button>
+                  ))}
+                </div>
+                <button type="button" class="btn btn-grey btn-sm filters-open" aria-controls="filters" aria-expanded="false" data-open-filters>
+                  <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden />
+                </button>
+              </div>
+              <p class="count"><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
+
+              <div class="h-wrap">
+                <div class="results is-loading min-w-0" data-results>
+                  <div class="sk-list" aria-hidden="true">
+                    {[0, 1, 2].map(() => <div class="sk-card"><div class="skeleton h-12 w-12 rounded-full" /><div class="flex-1 space-y-3"><div class="skeleton h-4 w-2/3" /><div class="skeleton h-4 w-1/3" /></div><div class="skeleton h-10 w-24 rounded-full" /></div>)}
+                  </div>
+
+                  {
+                    service === 'flights' && (
+                      <ol class="list" data-list>
+                        {flights.map((x) => (
+                          <li class="card-r flight" data-item data-i={x.i} data-name={x.name} data-dep={x.out.dep} data-arr={`${hm(x.out2.arr)}${x.out2.arr >= 1440 ? ' +1' : ''}`} data-dur-label={dur(x.out.dur)} data-base={x.price} data-price={x.price} data-dur={x.total} data-best={x.best} data-stops={x.out.stops} data-air={x.air} data-slot={x.slot} data-bag={x.bag} style={`view-transition-name: r${x.i}`}>
+                            <div class="f-main">
+                              <div class="f-top">
+                                <span class="logo">{x.logo ? <Image src={x.logo} alt="" width={96} height={96} class="size-8 object-contain" loading="lazy" /> : <Placeholder tone="grey" class="size-8 rounded-full" icon={false} />}</span>
+                                <span class="text-small font-medium ltr-run">{x.name}</span>
+                                <span class="f-tags">
+                                  {x.i === bestF.i && <span class="ftag is-best">{v.flights.tags.best}</span>}
+                                  {x.i === cheapF.i && <span class="ftag">{v.flights.tags.cheap}</span>}
+                                  {x.i === fastF.i && <span class="ftag">{v.flights.tags.fast}</span>}
+                                </span>
+                              </div>
+                              {([['out', x.out, x.out2], ['back', x.back, x.back2]] as const).map(([key, leg, seg]) => (
+                                <div class="leg" data-leg={key}>
+                                  <span class="leg-k"><Icon name={key === 'out' ? 'takeoff' : 'landing'} className="size-4" />{key === 'out' ? v.flights.outbound : v.flights.inbound}</span>
+                                  <div class="route">
+                                    <div class="text-start">
+                                      <p class="time">{leg.dep}</p>
+                                      {key === 'out' ? <p class="code" data-from-code>BGW</p> : <p class="code" data-to-code>IST</p>}
+                                    </div>
+                                    <div class="line">
+                                      <span class="text-micro text-soft">{dur(leg.dur)}</span>
+                                      <span class="track" aria-hidden="true"><span class="dot" />{leg.stops > 0 && <span class="stop" />}<span class="dot" /></span>
+                                      <span class:list={['text-micro', leg.stops === 0 ? 'font-bold' : 'text-soft']}>
+                                        {leg.stops === 0 ? t.flights.direct : <>{t.flights.stop} · {t.flights.via} <bdi data-via={leg.via}>{leg.via}</bdi></>}
+                                      </span>
+                                    </div>
+                                    <div class="text-end">
+                                      <p class="time">{hm(seg.arr)}{seg.arr >= 1440 && <sup class="ms-0.5 text-micro font-medium">+1</sup>}</p>
+                                      {key === 'out' ? <p class="code" data-to-code>IST</p> : <p class="code" data-from-code>BGW</p>}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                              <div class="f-detail" id={`fd-${x.i}`}>
+                                <div class="f-detail-in">
+                                  {([['out', x.out, x.out2], ['back', x.back, x.back2]] as const).map(([key, leg, seg]) => (
+                                    <div class="tl" data-leg={key}>
+                                      <p class="tl-h">{key === 'out' ? v.flights.outbound : v.flights.inbound} · {dur(leg.dur)}</p>
+                                      <ol class="tl-list">
+                                        {seg.segs.map((s, n) => (
+                                          <>
+                                            {n === 1 && <li class="tl-wait"><Icon name="clock" className="size-4" />{v.flights.layover} <bdi data-via={leg.via}>{leg.via}</bdi> · {dur(seg.wait)}</li>}
+                                            <li class="tl-seg">
+                                              <p><bdi class="font-bold">{hm(s.a)}</bdi> {s.from === 'V' ? <bdi class="tl-code" data-via={leg.via}>{leg.via}</bdi> : key === 'out' ? <bdi class="tl-code" data-from-code>BGW</bdi> : <bdi class="tl-code" data-to-code>IST</bdi>}</p>
+                                              <p class="tl-fly"><Icon name="plane" className="size-4" /><span class="ltr-run">{x.name}</span> · {dur(s.len)}</p>
+                                              <p><bdi class="font-bold">{hm(s.b)}</bdi> {s.to === 'V' ? <bdi class="tl-code" data-via={leg.via}>{leg.via}</bdi> : key === 'out' ? <bdi class="tl-code" data-to-code>IST</bdi> : <bdi class="tl-code" data-from-code>BGW</bdi>}</p>
+                                            </li>
+                                          </>
+                                        ))}
+                                      </ol>
+                                    </div>
+                                  ))}
+                                  <ul class="bags">
+                                    <li><Icon name="bag" className="size-5" />{v.flights.cabinBag} <bdi>{num(x.cabin)} {v.flights.kg}</bdi></li>
+                                    <li><Icon name="suitcase" className="size-5" />{v.flights.checked} <bdi>{num(x.bag)} {v.flights.kg}</bdi></li>
+                                  </ul>
+                                </div>
+                              </div>
+                              <button type="button" class="more" data-more aria-expanded="false" aria-controls={`fd-${x.i}`} data-show={v.flights.details} data-hide={v.flights.hide}>
+                                <span data-more-label>{v.flights.details}</span><Icon name="chevronDown" className="more-i size-4" />
+                              </button>
+                            </div>
+                            <div class="buy">
+                              <div>
+                                <p class="price" data-money="one">{money(x.price)}</p>
+                                <p class="text-micro text-soft">{t.flights.perPerson}</p>
+                                <p class="text-micro text-soft buy-total">{v.flights.totalFor} <span class="font-bold text-forest" data-money="total">{money(x.price)}</span> · <span data-travellers>…</span></p>
+                                <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi data-money="inst">3 × {num(monthly(x.price))}</bdi> {t.perMonth}</p>
+                              </div>
+                              <a href={L('/checkout')} class="btn btn-primary btn-sm buy-btn" aria-haspopup="dialog" aria-controls="fare-drawer" data-fare-open>{t.select}<Icon name="chevron" className="size-4" /></a>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    )
+                  }
+
+                  {
+                    service === 'hotels' && (
+                      <ol class="list" data-list>
+                        {hotels.map((x) => (
+                          <li class="card-r hotel" data-item data-i={x.i} data-base={x.price} data-price={x.price} data-score={x.score} data-top={x.score} data-rec={x.rec} data-stars={x.stars} data-amen={x.amen.join(' ')} data-opts={[x.free && 'free', x.bf && 'bf'].filter(Boolean).join(' ')} style={`view-transition-name: r${x.i}`}>
+                            <div class="gal" data-gallery>
+                              <div class="slides" data-slides>
+                                {[0, 1, 2, 3].map((n) => <Placeholder tone={n % 2 ? 'paper' : 'grey'} class="slide" label={`${v.hotels.photo} ${num(n + 1)}`} />)}
+                              </div>
+                              <button type="button" class="gal-btn gal-prev" data-photo-step="-1" aria-label={v.hotels.prevPhoto}><Icon name="chevronBack" className="size-4" /></button>
+                              <button type="button" class="gal-btn gal-next" data-photo-step="1" aria-label={v.hotels.nextPhoto}><Icon name="chevron" className="size-4" /></button>
+                              <span class="dots" aria-hidden="true">{[0, 1, 2, 3].map((n) => <i data-dot class:list={[n === 0 && 'is-on']} />)}</span>
+                              <button type="button" class="save" aria-pressed="false" aria-label={t.save}><Icon name="heartOutline" className="save-off size-5" /><Icon name="heart" className="save-on size-5" /></button>
+                            </div>
+                            <div class="h-body">
+                              <div class="h-top">
+                                <div class="min-w-0">
+                                  <p class="stars" aria-label={`${x.stars}`}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-4" />)}</p>
+                                  <p class="h-name">{t.hotels.name} {num(x.i + 1)}</p>
+                                  <p class="text-small text-soft"><Icon name="place" className="me-1 inline size-4 align-[-3px]" />{t.hotels.area} · <span data-city>{names.IST}</span> · <bdi>{num(x.km)}</bdi> {v.hotels.km}</p>
+                                </div>
+                                <div class="score-box">
+                                  <span class="score">{num(x.score)}</span>
+                                  <span class="text-micro font-bold">{x.word}</span>
+                                  <span class="text-micro text-soft">{num(x.reviews)} {v.hotels.reviews}</span>
+                                </div>
+                              </div>
+                              <ul class="amen">
+                                {x.amen.map((a) => <li><Icon name={amenIcon[a]} className="size-4" />{v.hotels.amen[a]}</li>)}
+                              </ul>
+                              <ul class="flex flex-wrap gap-2">
+                                {x.free && <li class="tag is-good"><Icon name="check" className="size-4" />{t.hotels.free}</li>}
+                                {x.bf && <li class="tag"><Icon name="food" className="size-4" />{t.hotels.breakfast}</li>}
+                              </ul>
+                              <div class="h-foot">
+                                <div class="min-w-0">
+                                  <p><span class="price" data-money="one">{money(x.price)}</span> <span class="text-small text-soft">/ {t.hotels.night}</span></p>
+                                  <p class="text-micro text-soft">{t.hotels.total} <span class="font-bold text-forest" data-money="total">…</span> · <span data-nights-label>…</span></p>
+                                  <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi data-money="inst">…</bdi> {t.perMonth}</p>
+                                </div>
+                                <div class="h-acts">
+                                  <button type="button" class="link-btn" data-show-pin={x.i}><Icon name="place" className="size-4" />{v.hotels.showOnMap}</button>
+                                  <a href={L('/checkout')} class="btn btn-primary btn-sm">{t.select}<Icon name="chevron" className="size-4" /></a>
+                                </div>
+                              </div>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    )
+                  }
+                  <div class="empty" data-empty hidden>
+                    <p>{t.none}</p>
+                    <button type="button" class="btn btn-grey btn-sm mt-4" data-clear>{t.clear}</button>
+                  </div>
+                </div>
+
+                {
+                  service === 'hotels' && (
+                    <div class="map" data-map aria-label={v.hotels.mapNote}>
+                      <svg class="map-art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <rect width="400" height="300" class="m-land" />
+                        <path d="M0 214 C70 190 120 236 190 222 S320 168 400 188 V300 H0Z" class="m-water" />
+                        <rect x="38" y="36" width="70" height="46" rx="8" class="m-park" />
+                        <rect x="262" y="58" width="92" height="40" rx="8" class="m-park" />
+                        <path d="M0 120 H400 M0 64 H400 M130 0 V300 M260 0 V300 M40 0 L360 300 M330 0 L60 300" class="m-road" />
+                        <path d="M0 160 C120 150 210 96 400 110" class="m-main" />
+                      </svg>
+                      <p class="map-note"><Icon name="info" className="size-4" />{v.hotels.mapNote}</p>
+                      {hotels.map((x) => (
+                        <button type="button" class="pin" data-pin={x.i} style={`inset-inline-start:${x.x}%;top:${x.y}%`} aria-label={`${t.hotels.name} ${num(x.i + 1)}`}>
+                          <bdi data-pin-price={x.i}>{compact(x.price)}</bdi>
+                        </button>
+                      ))}
+                    </div>
+                  )
+                }
+              </div>
+              <noscript><style>.results.is-loading .list, .results.is-loading .plans {'{'} display: grid !important; {'}'} .sk-list {'{'} display: none !important; {'}'}</style></noscript>
+            </section>
+          </div>
+        )
+      }
     </div>
   </div>
 
@@ -461,145 +650,304 @@ const cfg = {
 </Base>
 
 <style>
-  /* Summary: back · route + one line of details · edit. Never wraps on a phone; the details line ends in "…" if long. */
-  .summary { display: flex; align-items: center; gap: 0.75rem; }
-  @media (min-width: 64rem) { .summary { gap: 1.5rem; } }
-  .sum-btn { display: grid; flex-shrink: 0; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 999px; background: var(--color-grey-100); transition: background-color 0.2s; }
-  .sum-btn:hover { background: var(--color-grey-200); }
-  @media (min-width: 64rem) { .sum-btn { width: 3rem; height: 3rem; } }
-  /* Wraps to a second line on small phones instead of cutting the city names. */
-  .sum-title { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.4rem; min-width: 0; font-size: var(--text-body); line-height: 1.4; }
+  /* Route title wraps to a second line on small phones instead of cutting the city names. */
+  .sum-title { flex-wrap: wrap; }
   .sum-place { min-width: 0; overflow-wrap: anywhere; }
-  @media (min-width: 64rem) { .sum-title { gap: 0.5rem; font-size: var(--text-h2); line-height: 1.3; } }
-  .sum-meta { margin-top: 0.1rem; font-size: var(--text-small); color: var(--color-ink-60); }
-  .sum-meta .meta { display: inline; white-space: nowrap; }
-  .sum-meta .meta + .meta::before { content: " · "; }
-  .sum-meta :global(.meta-i) { display: none; }
-  @media (min-width: 64rem) {
-    .sum-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; overflow: visible; color: var(--color-forest); }
-    .sum-meta .meta { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-weight: 500; white-space: nowrap; }
-    .sum-meta .meta + .meta::before { content: none; }
-    .sum-meta :global(.meta-i) { display: block; }
-  }
-  .sample { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; color: var(--color-grey-700); }
   .ltr-run { unicode-bidi: isolate; }
+  .page-in { padding-block-start: clamp(1rem, 2.5vw, 2rem); }
 
-  /* Nearby days */
-  .days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(7.25rem, 1fr); gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding-inline: 1.25rem; scroll-snap-type: x mandatory; }
-  .days::-webkit-scrollbar { display: none; }
-  @media (min-width: 64rem) { .days { margin-inline: 0; padding-inline: 0; } }
-  .day { position: relative; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.7rem 0.5rem; border-radius: var(--radius-chip); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); transition: border-color 0.2s, background-color 0.2s; }
-  .day:hover { border-color: var(--color-grey-300); }
-  .day.is-on { border-color: var(--color-forest); background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-forest); }
-  .day-date { display: flex; flex-direction: column; align-items: center; font-size: var(--text-micro); line-height: 1.35; color: var(--color-ink-60); font-weight: 500; white-space: nowrap; }
-  .day:disabled { opacity: 0.45; cursor: default; }
-  .day:disabled:hover { border-color: var(--color-grey-200); }
-  .day-price { font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
-  .day-dot { position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--color-volt-600); }
+  /* ── Summary bar ─────────────────────────────────────── */
+  .sum-bar { background: var(--color-paper); border-bottom: 1px solid var(--color-grey-200); }
+  .summary { display: flex; align-items: center; gap: clamp(0.6rem, 2vw, 1.5rem); padding-block: clamp(0.65rem, 1.6vw, 1.4rem); }
+  .sum-btn { display: grid; flex: none; width: 3rem; height: 3rem; place-items: center; border-radius: 99px; background: var(--color-grey-100); transition: background-color 0.2s; }
+  .sum-btn:hover { background: var(--color-grey-200); }
+  .sum-title { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: clamp(var(--text-body), 1rem + 0.9vw, var(--text-h2)); line-height: 1.3; }
+  .sum-meta { display: flex; gap: 0.35rem; margin-top: 0.35rem; overflow-x: auto; scrollbar-width: none; }
+  .sum-meta::-webkit-scrollbar { display: none; }
+  .meta { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; min-height: 2rem; padding-inline: 0.7rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; white-space: nowrap; }
+  .meta-btn { min-height: 2.25rem; background: var(--color-paper); border: 1.5px solid var(--color-forest); font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+  .meta-btn:hover { background: var(--color-grey-50); }
+  @media (min-width: 48rem) { .meta { font-size: var(--text-small); min-height: 2.25rem; padding-inline: 0.85rem; } .meta-btn { min-height: 2.5rem; } }
+  .sum-edit { flex: none; }
+  @media (max-width: 39.99rem) { .sum-edit { width: 3rem; padding: 0; } .sum-edit-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+  .sample { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; color: var(--color-grey-700); }
 
-  /* Filters */
+  /* ── Date strip (shell; the days come from date-rail.ts, styled globally below) ── */
+  .rail { margin-top: 1rem; padding: clamp(0.85rem, 2vw, 1.25rem) 0 0.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); overflow: hidden; }
+  .rail-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding-inline: clamp(0.85rem, 2vw, 1.25rem); }
+  .rail-head > .min-w-0 { flex: 1 1 10rem; }
+  .rail-h { font-weight: 700; font-size: var(--text-body); }
+  .rail-month { font-size: var(--text-small); color: var(--color-ink-60); }
+  .rail-cheap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.45rem; min-height: 3rem; padding: 0.35rem 0.9rem; border-radius: var(--radius-chip); background: var(--color-grey-50); border: 1px solid var(--color-grey-200); font-size: var(--text-small); text-align: start; transition: border-color 0.2s, background-color 0.2s; }
+  .rail-cheap:hover:not(:disabled) { border-color: var(--color-forest); background: var(--color-paper); }
+  .rail-cheap:disabled { cursor: default; }
+  .rail-cheap-t { color: var(--color-ink-60); }
+  .rail-cheap-p { font-weight: 700; }
+  .rail-dot { width: 0.6rem; height: 0.6rem; border-radius: 99px; background: var(--color-volt-600); }
+  .rail-tools { display: flex; align-items: center; gap: 0.5rem; }
+  .round-btn { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-grey-100); transition: background-color 0.2s; }
+  .round-btn:hover { background: var(--color-grey-200); }
+  @media (max-width: 47.99rem) { .rail-tools .round-btn { display: none; } .rail-tools { margin-inline-start: auto; } }
+
+  /* ── Layout: filters + results ───────────────────────── */
+  .layout { display: grid; gap: 2rem; margin-top: 1.5rem; }
+  @media (min-width: 64rem) { .layout { grid-template-columns: clamp(15rem, 22vw, 18rem) minmax(0, 1fr); } }
   .filters { align-self: start; }
   .filters-head { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1rem; }
   .filters-head > p { flex: 1; }
-  .link-btn { font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; color: var(--color-grey-700); min-height: 2.75rem; }
+  .link-btn { display: inline-flex; align-items: center; gap: 0.3rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; color: var(--color-grey-700); min-height: 3rem; }
   .filters-body { display: grid; gap: 0.75rem; }
   .group { border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); padding: 1rem 1.1rem 1.1rem; display: grid; gap: 0.25rem; }
   .group legend { float: inline-start; width: 100%; font-weight: 700; margin-bottom: 0.6rem; }
-  .check { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; cursor: pointer; border-radius: 0.6rem; padding-inline: 0.4rem; margin-inline: -0.4rem; transition: background-color 0.2s; }
+  .check { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; cursor: pointer; border-radius: 0.6rem; padding-inline: 0.4rem; margin-inline: -0.4rem; transition: background-color 0.2s; }
   .check:hover { background: var(--color-grey-50); }
   .check input { appearance: none; width: 1.35rem; height: 1.35rem; border-radius: 0.4rem; border: 2px solid var(--color-grey-300); background: var(--color-paper); display: grid; place-items: center; flex: none; transition: background-color 0.15s, border-color 0.15s; }
   .check input:checked { background: var(--color-forest); border-color: var(--color-forest); }
   .check input:checked::after { content: ""; width: 0.4rem; height: 0.7rem; border: solid var(--color-paper); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  .tog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .tog-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tog { position: relative; cursor: pointer; }
   .tog input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .tog span { display: flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: 0.75rem; background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; text-align: center; transition: background-color 0.2s, color 0.2s; }
+  .tog span { display: flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 3rem; padding-inline: 0.5rem; border-radius: var(--radius-chip); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; text-align: center; transition: background-color 0.2s, color 0.2s; }
   .tog:hover span { background: var(--color-grey-200); }
   .tog input:checked + span { background: var(--color-forest); color: var(--color-paper); }
   .tog input:focus-visible + span, .check input:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  .range { width: 100%; accent-color: var(--color-forest); height: 1.75rem; }
-  .sheet-x { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 99px; background: var(--color-grey-100); }
+  .hist { display: flex; align-items: flex-end; gap: 3px; height: 3.25rem; margin-top: 0.75rem; }
+  .hist i { flex: 1; height: calc(var(--h) * 100%); border-radius: 3px 3px 0 0; background: var(--color-forest); transition: background-color 0.25s; }
+  .hist i.is-out { background: var(--color-grey-200); }
+  .range { width: 100%; accent-color: var(--color-forest); height: 1.75rem; margin-top: -0.2rem; }
+  .sheet-x { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-grey-100); }
   .badge { min-width: 1.4rem; height: 1.4rem; padding-inline: 0.3rem; border-radius: 99px; background: var(--color-forest); color: var(--color-paper); font-size: var(--text-micro); display: inline-grid; place-items: center; }
   .scrim { display: none; }
+  .filters-foot { display: none; }
 
   @media (max-width: 63.99rem) {
-    .filters { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; max-height: 86dvh; display: flex; flex-direction: column; background: var(--color-grey-50); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; padding: 1.25rem 1.25rem 0; transform: translateY(105%); visibility: hidden; transition: transform 0.4s var(--ease-out-rahal), visibility 0s 0.4s; }
+    .filters { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; max-height: 88dvh; width: 100%; display: flex; flex-direction: column; margin-inline: auto; background: var(--color-grey-50); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; padding: 1.25rem 1.25rem 0; transform: translateY(105%); visibility: hidden; transition: transform 0.4s var(--ease-out-rahal), visibility 0s 0.4s; }
     .filters.is-open { transform: none; visibility: visible; transition: transform 0.45s var(--ease-out-rahal); }
     .filters-body { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 1rem; }
-    .filters-foot { padding: 0.75rem 0 max(1rem, env(safe-area-inset-bottom)); background: var(--color-grey-50); }
+    .filters-foot { display: block; padding: 0.75rem 0 max(1rem, env(safe-area-inset-bottom)); background: var(--color-grey-50); }
     .scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 55; background: var(--color-shade); }
   }
-  @media (min-width: 64rem) { .filters { position: sticky; top: 6rem; } }
+  /* Tablets: the sheet sits in the middle as a card, not edge to edge. */
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .filters { max-width: 36rem; } }
+  @media (min-width: 64rem) { .filters { position: sticky; top: 6rem; max-height: calc(100dvh - 7rem); overflow-y: auto; scrollbar-width: none; } .sheet-x, .filters-open { display: none !important; } }
 
-  /* Sort */
+  /* ── Sort, view, chips ───────────────────────────────── */
   .sorts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); overflow: hidden; }
-  .sort { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; padding: 0.85rem 1rem 1rem; text-align: start; transition: background-color 0.2s; }
+  .sort { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; min-width: 0; padding: 0.85rem clamp(0.6rem, 2vw, 1.1rem) 1rem; text-align: start; transition: background-color 0.2s; }
   .sort + .sort { border-inline-start: 1px solid var(--color-grey-200); }
   .sort:hover { background: var(--color-grey-50); }
   .sort::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: var(--color-forest); transform: scaleX(0); transition: transform 0.32s var(--ease-out-rahal); }
   .sort[aria-pressed="true"] { background: var(--color-grey-50); }
   .sort[aria-pressed="true"]::after { transform: scaleX(1); }
-  .sort-price { font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
-  @media (max-width: 30rem) { .sort { padding-inline: 0.7rem; } .sort-price { font-size: var(--text-micro); } }
+  .sort-price { font-size: clamp(var(--text-micro), 0.7rem + 0.5vw, var(--text-small)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
   .seg { display: inline-flex; gap: 0.25rem; padding: 0.3rem; border-radius: var(--radius-pill); background: var(--color-grey-200); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .seg-btn { min-height: 2.75rem; padding-inline: 1.1rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg-btn { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; padding-inline: 1rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
   .seg-btn:hover { background: var(--color-grey-100); }
   .seg-btn[aria-pressed="true"] { background: var(--color-paper); font-weight: 700; }
   @media (max-width: 30rem) { .seg { display: flex; width: 100%; } .seg-btn { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; white-space: normal; line-height: 1.2; } }
+  .chips-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+  .qchips { display: flex; flex: 1; min-width: 0; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.1rem; }
+  .qchips::-webkit-scrollbar { display: none; }
+  .qchip { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; min-height: 2.75rem; padding-inline: 1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-300); font-size: var(--text-small); font-weight: 500; white-space: nowrap; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+  .qchip:hover { border-color: var(--color-forest); }
+  .qchip :global(.qchip-i) { display: none; }
+  .qchip[aria-pressed="true"] { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
+  .qchip[aria-pressed="true"] :global(.qchip-i) { display: block; }
+  .filters-open { flex: none; }
+  .count { margin-top: 0.85rem; font-size: var(--text-small); color: var(--color-ink-60); }
 
-  /* Cards */
-  .list { display: grid; gap: 0.75rem; }
-  .plans { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
-  .card-r { background: var(--color-paper); border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); transition: border-color 0.2s; animation: rise 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--n, 0) * 45ms); }
+  /* ── Results + skeleton ──────────────────────────────── */
+  .results { margin-top: 0.85rem; container-type: inline-size; }
+  .list { display: grid; gap: 0.85rem; }
+  .card-r { position: relative; background: var(--color-paper); border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); transition: border-color 0.2s; animation: rise 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--n, 0) * 45ms); }
   .card-r:hover { border-color: var(--color-grey-300); }
   .card-r[hidden] { display: none; }
+  .card-r.is-flash { animation: flash 1.2s var(--ease-out-rahal); }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-  @media (prefers-reduced-motion: reduce) { .card-r { animation: none; } }
+  @keyframes flash { 0%, 40% { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); } }
+  @media (prefers-reduced-motion: reduce) { .card-r, .card-r.is-flash { animation: none; } }
   .results.is-loading .list, .results.is-loading .plans { display: none; }
   .results:not(.is-loading) .sk-list { display: none; }
-  .sk-list { display: grid; gap: 0.75rem; }
+  .sk-list { display: grid; gap: 0.85rem; }
+  .sk-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
   .sk-card { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .sk-tall { flex-direction: column; align-items: stretch; min-height: 15rem; }
   .price { font-size: var(--text-h3); font-weight: 700; white-space: nowrap; }
-  .inst { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.35rem; padding: 0.2rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
+  .inst { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.4rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
+  .empty { padding: 3rem 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px dashed var(--color-grey-300); text-align: center; }
 
-  .flight { display: grid; gap: 1rem; padding: 1rem 1.1rem; }
-  @media (min-width: 48rem) { .flight { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; padding: 1.25rem 1.5rem; } }
-  .logo { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-grey-50); border: 1px solid var(--color-grey-200); overflow: hidden; flex: none; }
-  .route { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; }
-  .time { font-size: var(--text-h3); font-weight: 700; line-height: 1.2; direction: ltr; unicode-bidi: isolate; }
+  /* ── Flight card ─────────────────────────────────────── */
+  .flight { display: grid; }
+  .f-main { display: grid; gap: 0.9rem; padding: 1rem clamp(0.9rem, 3cqi, 1.5rem); min-width: 0; }
+  .f-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .f-tags { display: flex; gap: 0.35rem; margin-inline-start: auto; }
+  .ftag { padding: 0.2rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+  .ftag.is-best { background: var(--color-volt); color: var(--color-forest); }
+  .logo { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 99px; background: var(--color-grey-50); border: 1px solid var(--color-grey-200); overflow: hidden; flex: none; }
+  .leg { display: grid; gap: 0.4rem; }
+  .leg + .leg { padding-top: 0.9rem; border-top: 1px dashed var(--color-grey-200); }
+  .leg[hidden] { display: none; }
+  .leg-k { display: inline-flex; align-items: center; gap: 0.3rem; font-size: var(--text-micro); font-weight: 500; color: var(--color-ink-60); }
+  .route { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(0.5rem, 3cqi, 1.25rem); }
+  .time { font-size: clamp(var(--text-body), 0.9rem + 1.2cqi, var(--text-h3)); font-weight: 700; line-height: 1.2; direction: ltr; unicode-bidi: isolate; }
   .code { font-size: var(--text-small); color: var(--color-ink-60); font-weight: 500; }
-  .line { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+  .line { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 0; text-align: center; }
   .track { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; height: 0.5rem; }
   .track::before { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 2px; background: var(--color-grey-300); }
   .track .dot { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--color-forest); }
   .track .stop { position: relative; width: 0.6rem; height: 0.6rem; border-radius: 99px; background: var(--color-paper); border: 2px solid var(--color-forest); }
-  .buy { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--color-grey-200); }
-  @media (min-width: 48rem) { .buy { flex-direction: column; align-items: flex-end; padding-top: 0; border-top: 0; padding-inline-start: 1.5rem; border-inline-start: 1px solid var(--color-grey-200); text-align: end; } }
+  .more { display: inline-flex; align-items: center; justify-self: start; gap: 0.35rem; min-height: 2.75rem; padding-inline: 0.85rem; margin-inline-start: -0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 700; transition: background-color 0.2s; }
+  .more:hover { background: var(--color-grey-100); }
+  .more :global(.more-i) { transition: transform 0.32s var(--ease-out-rahal); }
+  .more[aria-expanded="true"] :global(.more-i) { transform: rotate(180deg); }
+  .f-detail { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.36s var(--ease-out-rahal); }
+  .flight.is-open .f-detail { grid-template-rows: 1fr; }
+  .f-detail-in { overflow: hidden; min-height: 0; display: grid; gap: 1rem; }
+  .flight.is-open .f-detail-in { padding-top: 0.25rem; }
+  @media (prefers-reduced-motion: reduce) { .f-detail, .more :global(.more-i) { transition: none; } }
+  .tl { display: grid; gap: 0.5rem; padding: 0.9rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); }
+  .tl[hidden] { display: none; }
+  .tl-h { font-weight: 700; font-size: var(--text-small); }
+  .tl-list { display: grid; gap: 0.5rem; }
+  .tl-seg { display: grid; gap: 0.3rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--color-forest); font-size: var(--text-small); }
+  .tl-fly { display: flex; align-items: center; gap: 0.35rem; color: var(--color-ink-60); font-size: var(--text-micro); }
+  .tl-code { color: var(--color-ink-60); }
+  .tl-wait { display: flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px dashed var(--color-grey-300); font-size: var(--text-micro); font-weight: 500; justify-self: start; }
+  .bags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .bags li { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; }
+  .buy { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1rem; padding: 0.9rem clamp(0.9rem, 3cqi, 1.5rem) 1rem; border-top: 1px solid var(--color-grey-200); }
+  .buy-total { margin-top: 0.15rem; }
+  @container (min-width: 44rem) {
+    .flight { grid-template-columns: minmax(0, 1fr) clamp(12rem, 30cqi, 15rem); }
+    .buy { flex-direction: column; align-items: stretch; justify-content: space-between; border-top: 0; border-inline-start: 1px solid var(--color-grey-200); padding-block: 1.25rem; }
+    .buy-btn { width: 100%; }
+  }
 
+  /* ── Hotel card ──────────────────────────────────────── */
   .hotel { display: flex; flex-direction: column; overflow: hidden; }
-  @media (min-width: 40rem) { .hotel { flex-direction: row; } }
-  .hotel-photo { position: relative; aspect-ratio: 16 / 10; flex: none; }
-  @media (min-width: 40rem) { .hotel-photo { width: 15rem; aspect-ratio: auto; min-height: 12rem; } }
-  .save { position: absolute; top: 0.75rem; inset-inline-end: 0.75rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 99px; background: var(--color-paper); transition: transform 0.12s var(--ease-out-rahal); }
+  .gal { position: relative; flex: none; aspect-ratio: 16 / 10; background: var(--color-grey-100); }
+  .slides { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .slides::-webkit-scrollbar { display: none; }
+  .slides :global(.slide) { flex: none; width: 100%; height: 100%; scroll-snap-align: center; }
+  .gal-btn { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 99px; background: var(--color-paper); opacity: 0; transition: opacity 0.2s; }
+  .gal-btn::before { content: ""; position: absolute; inset: -0.4rem; }
+  .gal-prev { inset-inline-start: 0.6rem; }
+  .gal-next { inset-inline-end: 0.6rem; }
+  .gal:hover .gal-btn, .gal-btn:focus-visible { opacity: 1; }
+  @media (hover: none) { .gal-btn { display: none; } }
+  .dots { position: absolute; bottom: 0.7rem; inset-inline: 0; display: flex; justify-content: center; gap: 0.3rem; pointer-events: none; }
+  .dots i { width: 0.4rem; height: 0.4rem; border-radius: 99px; background: var(--color-paper); opacity: 0.55; transition: opacity 0.2s, width 0.25s var(--ease-out-rahal); }
+  .dots i.is-on { opacity: 1; width: 1rem; }
+  .save { position: absolute; top: 0.7rem; inset-inline-end: 0.7rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-paper); transition: transform 0.12s var(--ease-out-rahal); }
   .save:active { transform: scale(0.9); }
-  .score-box { display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; flex: none; }
+  .save :global(.save-on) { display: none; }
+  .save[aria-pressed="true"] :global(.save-on) { display: block; }
+  .save[aria-pressed="true"] :global(.save-off) { display: none; }
+  .h-body { display: flex; flex: 1; flex-direction: column; gap: 0.8rem; min-width: 0; padding: 1rem clamp(0.9rem, 3cqi, 1.4rem) 1.1rem; }
+  .h-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .stars { display: flex; gap: 0.1rem; color: var(--color-forest); }
+  .h-name { margin-top: 0.2rem; font-size: var(--text-h3); font-weight: 700; line-height: 1.3; }
+  .score-box { display: flex; flex-direction: column; align-items: flex-end; gap: 0.15rem; flex: none; text-align: end; }
   .score { display: grid; place-items: center; min-width: 2.75rem; height: 2.25rem; padding-inline: 0.4rem; border-radius: 0.6rem 0.6rem 0.6rem 0.15rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
+  .amen { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-size: var(--text-small); color: var(--color-grey-700); }
+  .amen li { display: inline-flex; align-items: center; gap: 0.3rem; }
   .tag { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 1.9rem; padding-inline: 0.65rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
+  .tag.is-good { background: var(--color-mint); font-weight: 700; }
+  .h-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; margin-top: auto; padding-top: 0.85rem; border-top: 1px solid var(--color-grey-200); }
+  .h-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+  @container (min-width: 38rem) {
+    .hotel { flex-direction: row; }
+    .gal { width: clamp(14rem, 36cqi, 19rem); aspect-ratio: auto; min-height: 14rem; }
+  }
 
-  .plan { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; min-height: 15rem; }
-  .plan-gb { font-size: var(--text-h1); font-weight: 700; line-height: 1.1; }
-  .fits { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+  /* ── Hotel map view ──────────────────────────────────── */
+  .h-wrap { display: grid; gap: 1rem; }
+  .map { display: none; position: relative; overflow: hidden; border-radius: var(--radius-card); border: 1px solid var(--color-grey-200); background: var(--color-grey-100); }
+  .is-map .map { display: block; order: -1; height: clamp(16rem, 48vw, 24rem); margin-top: 0.85rem; }
+  @media (min-width: 80rem) {
+    .is-map .h-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+    .is-map .map { order: 0; position: sticky; top: 6rem; height: calc(100dvh - 7.5rem); min-height: 28rem; }
+  }
+  .map-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .m-land { fill: var(--color-grey-100); }
+  .m-water { fill: var(--color-grey-200); }
+  .m-park { fill: var(--color-mint); }
+  .m-road { stroke: var(--color-paper); stroke-width: 5; fill: none; }
+  .m-main { stroke: var(--color-paper); stroke-width: 10; fill: none; }
+  .map-note { position: absolute; top: 0.75rem; inset-inline-start: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); font-size: var(--text-micro); font-weight: 500; }
+  .pin { position: absolute; translate: -50% -50%; min-height: 2.25rem; padding-inline: 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1.5px solid var(--color-forest); font-size: var(--text-small); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, color 0.2s, scale 0.2s var(--ease-out-rahal); }
+  :global([dir="rtl"]) .pin { translate: 50% -50%; }
+  .pin::before { content: ""; position: absolute; inset: -0.4rem; }
+  .pin[hidden] { display: none; }
+  .pin:hover, .pin.is-hot, .pin.is-on { background: var(--color-forest); color: var(--color-paper); z-index: 2; scale: 1.08; }
+
+  /* ── eSIM ────────────────────────────────────────────── */
+  .es-layout { display: grid; gap: 1.5rem 2rem; margin-top: 1rem; }
+  @media (min-width: 64rem) { .es-layout { grid-template-columns: minmax(0, 1fr) clamp(17rem, 26vw, 21rem); align-items: start; } }
+  .builder { display: grid; gap: 1.25rem; padding: clamp(1rem, 2.5vw, 1.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .b-step { display: grid; gap: 0.75rem; min-width: 0; }
+  .b-q { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: var(--text-body); }
+  .b-n { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 99px; background: var(--color-forest); color: var(--color-paper); font-size: var(--text-micro); }
+  .es-days { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.1rem; }
+  .es-days::-webkit-scrollbar { display: none; }
+  .es-day { display: grid; flex: none; place-items: center; gap: 0; width: 3.5rem; min-height: 3.6rem; border-radius: var(--radius-chip); background: var(--color-grey-100); transition: background-color 0.2s, color 0.2s; }
+  .es-day:hover { background: var(--color-grey-200); }
+  .es-day-n { font-weight: 700; line-height: 1.1; }
+  .es-day-w { font-size: var(--text-micro); color: var(--color-ink-60); }
+  .es-day[aria-pressed="true"] { background: var(--color-forest); color: var(--color-paper); }
+  .es-day[aria-pressed="true"] .es-day-w { color: var(--color-mint); }
+  .es-gbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 0.5rem; }
+  .es-gb { display: grid; gap: 0.1rem; min-height: 3.75rem; padding: 0.6rem 0.85rem; border-radius: var(--radius-chip); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); text-align: start; transition: border-color 0.2s, background-color 0.2s; }
+  .es-gb:hover { border-color: var(--color-grey-300); }
+  .es-gb-n { font-weight: 700; }
+  .es-gb-h { font-size: var(--text-micro); color: var(--color-ink-60); }
+  .es-gb[aria-pressed="true"] { border-color: var(--color-forest); background: var(--color-grey-50); box-shadow: inset 0 0 0 1px var(--color-forest); }
+  .es-layout .toolbar { margin-top: 1.5rem; }
+  .es-layout .count { margin-top: 0; }
+  .nofit { display: flex; gap: 0.5rem; margin-top: 1rem; padding: 0.85rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-200); font-size: var(--text-small); font-weight: 500; }
+  .nofit[hidden] { display: none; }
+  .plans { display: grid; gap: 0.85rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+  .plan { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; min-height: 15rem; }
+  .plan[data-fit="2"] { background: var(--color-grey-50); }
+  .plan[data-fit="2"] .plan-gb, .plan[data-fit="2"] .price { color: var(--color-ink-60); }
+  .plan.is-best { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); padding-top: 1.75rem; }
+  .best-tag { display: none; position: absolute; top: 0; inset-inline-start: 1rem; translate: 0 -50%; align-items: center; gap: 0.3rem; padding: 0.2rem 0.65rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+  .plan.is-best .best-tag { display: inline-flex; }
+  .plan.is-best .plan-buy { background: var(--color-volt); }
+  .plans { padding-top: 0.6rem; }
+  .plan-gb { font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem); font-weight: 700; line-height: 1.15; white-space: nowrap; }
+  .plan-days { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; }
+  .fits { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-mint); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
   .fits[hidden] { display: none !important; }
-  .plan-facts { display: grid; gap: 0.5rem; font-size: var(--text-small); }
-  .plan-facts > div { display: flex; align-items: center; gap: 0.5rem; }
-  .plan-facts dt { color: var(--color-ink-60); display: inline-flex; }
-  .plan-facts dt::after { content: ""; }
-  .plan-facts dd { font-weight: 500; }
-
-  .empty { padding: 3rem 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px dashed var(--color-grey-300); text-align: center; }
+  .plan-facts { display: grid; gap: 0.4rem; font-size: var(--text-small); color: var(--color-grey-700); }
+  .plan-facts li { display: flex; align-items: center; gap: 0.45rem; }
+  .plan-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: auto; padding-top: 0.9rem; border-top: 1px solid var(--color-grey-200); }
+  .es-sum { display: none; }
+  @media (min-width: 64rem) {
+    .es-sum { position: sticky; top: 6rem; display: grid; gap: 1rem; padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  }
+  .es-sum-c { display: flex; align-items: center; gap: 0.5rem; font-size: var(--text-h3); font-weight: 700; margin-top: -0.6rem; }
+  .es-sum-dl { display: grid; gap: 0.5rem; padding-block: 1rem; border-block: 1px solid var(--color-grey-200); font-size: var(--text-small); }
+  .es-sum-dl > div { display: flex; justify-content: space-between; gap: 1rem; }
+  .es-sum-dl dt { color: var(--color-ink-60); }
+  .es-sum-dl dd { font-weight: 700; text-align: end; }
+  .price-xl { font-size: var(--text-h2); font-weight: 700; line-height: 1.2; }
+  .es-sum-facts { display: grid; gap: 0.4rem; font-size: var(--text-small); color: var(--color-grey-700); }
+  .es-sum-facts li { display: flex; align-items: center; gap: 0.45rem; }
+  .es-sum-none { display: none; font-size: var(--text-small); font-weight: 500; }
+  .es-sum.is-empty > :not(.es-sum-none, .text-small:first-child, .es-sum-c) { display: none; }
+  .es-sum.is-empty .es-sum-none { display: block; }
+  .es-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem max(1.25rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-grey-200); transition: translate 0.32s var(--ease-out-rahal); }
+  .es-bar.is-empty { translate: 0 110%; }
+  @media (min-width: 64rem) { .es-bar { display: none; } }
+  .is-esim { padding-bottom: 7rem; }
 
   ::view-transition-group(*) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 
-  /* Fare options drawer: bottom sheet on phones, side panel from the inline-end edge on wider screens. Flat. */
+  /* ── Fare options drawer (kept from v1) ──────────────── */
   .fare-layer { --fare-ease: cubic-bezier(0.22, 1, 0.36, 1); --fare-t: 0.32s; }
   .fare-scrim { position: fixed; inset: 0; z-index: 70; background: var(--color-shade); opacity: 0; transition: opacity var(--fare-t) var(--fare-ease); }
   .fare-panel { position: fixed; z-index: 71; inset-inline: 0; inset-block-end: 0; max-height: 85vh; max-height: 85dvh; display: flex; flex-direction: column; background: var(--color-paper); color: var(--color-forest); border-start-start-radius: var(--radius-sheet); border-start-end-radius: var(--radius-sheet); transform: translateY(100%); transition: transform var(--fare-t) var(--fare-ease); outline: none; }
@@ -622,7 +970,6 @@ const cfg = {
   .rule.is-no { color: var(--color-ink-60); font-weight: 400; }
   .fare-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--color-grey-200); }
   .fare-foot .btn { min-width: 7.5rem; }
-
   @media (min-width: 48rem) {
     .fare-panel { --off: 100%; inset-inline: auto 0; inset-block: 0; width: min(30rem, 100%); max-height: none; border-radius: 0; border-start-start-radius: var(--radius-sheet); border-end-start-radius: var(--radius-sheet); transform: translateX(var(--off)); }
     :global([dir="rtl"]) .fare-panel { --off: -100%; }
@@ -630,9 +977,100 @@ const cfg = {
     .fare-handle { display: none; }
     .fare-body { padding: 1.25rem 1.5rem 1.5rem; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .fare-scrim, .fare-panel { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .fare-scrim, .fare-panel { transition: none; } }
+</style>
+
+<!-- Date strip days and the price calendar are made by date-rail.ts at runtime, so their styles are global. -->
+<style is:global>
+  html.pc-lock { overflow: hidden; }
+  .rail-track { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; padding: 0.85rem clamp(0.85rem, 2vw, 1.25rem) 1.1rem; scroll-padding-inline: 1.25rem; overscroll-behavior-x: contain; }
+  .rail-track::-webkit-scrollbar { display: none; }
+  .rd { position: relative; flex: none; display: grid; justify-items: center; align-content: start; gap: 0.1rem; width: clamp(3.4rem, 11vw, 4.4rem); padding: 1.15rem 0.2rem 0.55rem; border-radius: var(--radius-chip); background: var(--color-grey-50); color: var(--color-forest); transition: background-color 0.2s, color 0.2s; }
+  .rd:hover { background: var(--color-grey-150, var(--color-grey-100)); }
+  .rd.is-first { margin-inline-start: 0.6rem; }
+  .rd.is-first::before { content: ""; position: absolute; inset-block: 0.4rem; inset-inline-start: -0.5rem; width: 1px; background: var(--color-grey-200); }
+  .rd-m { position: absolute; top: 0.3rem; inset-inline: 0; text-align: center; font-size: 0.65rem; font-weight: 700; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-wd { font-size: var(--text-micro); color: var(--color-ink-60); line-height: 1.2; white-space: nowrap; }
+  .rd-n { font-size: var(--text-body); font-weight: 700; line-height: 1.2; }
+  .rd-bar { display: flex; align-items: flex-end; width: 0.55rem; height: 1.6rem; margin-block: 0.2rem; }
+  .rd-bar i { width: 100%; height: calc(var(--h) * 100%); border-radius: 2px; background: var(--color-grey-300); }
+  .rd.is-low .rd-bar i { background: var(--color-volt-600); }
+  .rd-p { font-size: var(--text-micro); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .rd.is-low .rd-p { color: var(--color-forest); }
+  .rd-tag { position: absolute; bottom: -0.6rem; inset-inline: 0.15rem; padding: 0.1rem 0.2rem; border-radius: var(--radius-pill); background: var(--color-forest); color: var(--color-paper); font-size: 0.625rem; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-tag:empty { display: none; }
+  .rd.in-range { background: var(--color-grey-150, var(--color-grey-200)); border-radius: 0.35rem; }
+  .rd.is-start, .rd.is-end { background: var(--color-forest); color: var(--color-paper); }
+  .rd.is-start .rd-wd, .rd.is-end .rd-wd, .rd.is-start .rd-p, .rd.is-end .rd-p { color: var(--color-mint); }
+  .rd.is-start .rd-bar i, .rd.is-end .rd-bar i { background: var(--color-volt); }
+  .rd.is-start .rd-tag, .rd.is-end .rd-tag { background: var(--color-volt); color: var(--color-forest); }
+  .rd:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+
+  .pc-layer { position: fixed; inset: 0; z-index: 90; color: var(--color-forest); }
+  .pc-layer[hidden] { display: none; }
+  .pc-scrim { position: absolute; inset: 0; background: var(--color-shade); opacity: 0; transition: opacity 0.28s var(--ease-out-rahal); }
+  .pc-panel { position: absolute; inset-inline: 0; bottom: 0; display: flex; flex-direction: column; max-height: 94dvh; background: var(--color-paper); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; transform: translateY(100%); transition: transform 0.4s var(--ease-out-rahal); outline: none; }
+  .pc-layer.is-open .pc-scrim { opacity: 1; }
+  .pc-layer.is-open .pc-panel { transform: none; }
+  .pc-handle { display: block; width: 2.75rem; height: 0.3rem; margin: 0.6rem auto 0; border-radius: 99px; background: var(--color-grey-300); }
+  .pc-head { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem 0; }
+  .pc-title { flex: 1; font-size: var(--text-h3); font-weight: 700; }
+  .pc-x { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border-radius: 99px; background: var(--color-grey-100); }
+  .pc-x:hover { background: var(--color-grey-200); }
+  .pc-trip { display: inline-flex; align-self: flex-start; gap: 0.25rem; margin: 0.85rem 1.25rem 0; padding: 0.3rem; border-radius: var(--radius-pill); background: var(--color-grey-200); }
+  .pc-trip button { min-height: 2.5rem; padding-inline: 1rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; }
+  .pc-trip button[aria-pressed="true"] { background: var(--color-paper); font-weight: 700; }
+  .pc-sel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--color-grey-200); }
+  .pc-box { display: grid; gap: 0.1rem; padding: 0.55rem 0.85rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-200); }
+  .pc-box[hidden] { display: none; }
+  .pc-box span { font-size: var(--text-micro); color: var(--color-ink-60); }
+  .pc-box b { font-weight: 700; }
+  .pc-box.is-active { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); }
+  .pc-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.25rem; }
+  .pc-months { display: grid; gap: 1.75rem; }
+  .pc-mt { margin-bottom: 0.6rem; font-weight: 700; text-align: center; }
+  .pc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 0.2rem; }
+  .pc-wd { padding-block: 0.3rem; font-size: var(--text-micro); color: var(--color-ink-60); text-align: center; }
+  .pc-d { position: relative; display: grid; place-content: center; gap: 0; min-height: 3.1rem; border-radius: var(--radius-chip); transition: background-color 0.15s; }
+  .pc-d:hover:not(:disabled):not(.is-start):not(.is-end) { background: var(--color-grey-100); }
+  .pc-d:disabled { opacity: 0.3; cursor: default; }
+  .pc-n { font-size: var(--text-small); font-weight: 500; line-height: 1.2; }
+  .pc-p { font-size: 0.65rem; color: var(--color-ink-60); line-height: 1.2; }
+  .pc-d.is-low .pc-p { color: var(--color-forest); font-weight: 700; }
+  .pc-d.is-low::after { content: ""; position: absolute; top: 0.3rem; inset-inline-end: 0.3rem; width: 0.35rem; height: 0.35rem; border-radius: 99px; background: var(--color-volt-600); }
+  .pc-d.is-today .pc-n { text-decoration: underline; text-underline-offset: 3px; }
+  .pc-d.in-range { background: var(--color-grey-100); border-radius: 0; }
+  .pc-d.is-start, .pc-d.is-end { background: var(--color-forest); color: var(--color-paper); }
+  .pc-d.is-start .pc-p, .pc-d.is-end .pc-p { color: var(--color-mint); }
+  .pc-d.is-start.has-range { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .pc-d.is-end.has-range { border-start-start-radius: 0; border-end-start-radius: 0; }
+  .pc-d:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 1px; z-index: 1; }
+  .pc-nav { position: absolute; top: 0.85rem; inset-inline: 1rem; display: flex; justify-content: space-between; pointer-events: none; }
+  .pc-arrow { pointer-events: auto; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-grey-100); }
+  .pc-arrow:hover:not(:disabled) { background: var(--color-grey-200); }
+  .pc-arrow:disabled { opacity: 0.35; cursor: default; }
+  .pc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.85rem 1.25rem max(0.85rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-grey-200); }
+  .pc-legend { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--text-micro); color: var(--color-ink-60); flex: 1 1 12rem; }
+  .pc-legend i { width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--color-volt-600); flex: none; }
+  .pc-hint { font-size: var(--text-small); font-weight: 700; }
+  .pc-hint:empty { display: none; }
+  .pc-done { min-width: 8rem; margin-inline-start: auto; }
+  .pc-done:disabled { opacity: 0.4; cursor: default; }
+  @media (max-width: 47.99rem) { .pc-done { flex: 1 1 100%; } }
+  @media (min-width: 48rem) {
+    .pc-panel { inset: auto; top: 50%; left: 50%; width: min(54rem, calc(100% - 3rem)); max-height: min(46rem, calc(100dvh - 3rem)); border-radius: var(--radius-sheet); transform: translate(-50%, -46%); opacity: 0; transition: transform 0.36s var(--ease-out-rahal), opacity 0.24s; }
+    .pc-layer.is-open .pc-panel { transform: translate(-50%, -50%); opacity: 1; }
+    .pc-handle { display: none; }
+    .pc-head { padding-top: 1.25rem; padding-inline: 1.5rem; }
+    .pc-trip { margin-inline: 1.5rem; }
+    .pc-sel { padding-inline: 1.5rem; max-width: 30rem; border-bottom: 0; }
+    .pc-body { padding: 0.5rem 1.5rem 1.25rem; overflow-y: auto; }
+    .pc-months { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
+    .pc-mt { min-height: 3rem; display: grid; place-items: center; margin-bottom: 0.25rem; }
+    .pc-nav { top: 0.5rem; inset-inline: 1.5rem; }
+    .pc-foot { padding-inline: 1.5rem; }
   }
+  @media (prefers-reduced-motion: reduce) { .pc-scrim, .pc-panel { transition: none !important; } }
 </style>
 
 <script>
