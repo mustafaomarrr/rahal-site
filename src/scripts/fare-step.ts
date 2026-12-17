@@ -55,12 +55,12 @@ export function initFareStep() {
   const pre = want && fareEls.find((el) => el.dataset.fare === want)
   if (pre) pre.querySelector<HTMLInputElement>('input')!.checked = true
   // Phones swipe the fares sideways: start with the chosen one in view (RTL-safe, measured not scrollLeft).
-  const row = fareEls[0]?.parentElement
+  const fareRow = fareEls[0]?.parentElement
   const on = fareEls.find((x) => x.querySelector<HTMLInputElement>('input')!.checked)
-  if (row && on && row.scrollWidth > row.clientWidth + 1) {
-    const rr = row.getBoundingClientRect()
+  if (fareRow && on && fareRow.scrollWidth > fareRow.clientWidth + 1) {
+    const rr = fareRow.getBoundingClientRect()
     const br = on.getBoundingClientRect()
-    row.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2) })
+    fareRow.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2) })
   }
 
   let bags = Math.max(0, Math.min(cfg.bag.max, Number(q.get('bags')) || 0))
