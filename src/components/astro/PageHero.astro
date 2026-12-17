@@ -17,8 +17,10 @@ interface Props {
   /** Show the placeholder image beside the text (default true). A `media` slot replaces it (shown on all sizes). */
   media?: boolean
   mediaLabel?: string
+  /** Extra classes on the `media` slot's box, e.g. 'hidden lg:block' for a picture shown on laptops only. */
+  mediaClass?: string
 }
-const { locale, crumbs, title, lead, eyebrow, media = true, mediaLabel } = Astro.props
+const { locale, crumbs, title, lead, eyebrow, media = true, mediaLabel, mediaClass } = Astro.props
 ---
 
 <section class="border-b border-grey-200 bg-grey-50">
@@ -30,6 +32,6 @@ const { locale, crumbs, title, lead, eyebrow, media = true, mediaLabel } = Astro
       {lead && <p class="mt-3 max-w-[48ch] text-lead text-soft">{lead}</p>}
       {Astro.slots.has('default') && <div class="mt-6 flex flex-wrap gap-3"><slot /></div>}
     </div>
-    {Astro.slots.has('media') ? <div class="min-w-0"><slot name="media" /></div> : media && <Placeholder class="hidden aspect-[16/10] w-full rounded-block lg:grid" label={mediaLabel} />}
+    {Astro.slots.has('media') ? <div class:list={['min-w-0', mediaClass]}><slot name="media" /></div> : media && <Placeholder class="hidden aspect-[16/10] w-full rounded-block lg:grid" label={mediaLabel} />}
   </div>
 </section>
