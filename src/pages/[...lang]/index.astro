@@ -106,15 +106,20 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
           banners.map((n) => (
             <li class="banner shrink-0 snap-start" aria-roledescription="slide" aria-label={`${n} / ${banners.length}`}>
               <a href="#" class="card-link block" aria-label={`${t.banners.label} ${n}`}>
-                <span class="frame block overflow-hidden rounded-block">
-                  <Placeholder class="lift aspect-[1600/840] w-full" label={`${t.banners.slot} · ${t.banners.size}`} />
+                <span class="frame relative block overflow-hidden rounded-block">
+                  <Placeholder class="lift aspect-[1080/608] w-full md:aspect-[1536/768] lg:aspect-[1920/640]" label={t.banners.slot} />
+                  <span class="absolute bottom-3 start-3 rounded-pill bg-paper px-3 py-1 text-micro font-bold" aria-hidden="true">
+                    <bdi class="md:hidden">1080 × 608</bdi>
+                    <bdi class="hidden md:inline lg:hidden">1536 × 768</bdi>
+                    <bdi class="hidden lg:inline">1920 × 640</bdi>
+                  </span>
                 </span>
               </a>
             </li>
           ))
         }
       </ul>
-      <div data-dots class="mt-3 flex justify-center gap-1 md:hidden">
+      <div data-dots class="mt-3 flex justify-center gap-1">
         {
           banners.map((n, i) => (
             <button type="button" class="grid size-6 place-items-center" aria-label={`${t.banners.goTo} ${n}`} aria-current={i === 0 ? 'true' : 'false'}>
@@ -326,13 +331,12 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   /* Rows and the banner rail line up with .container-x and bleed to the screen edge. */
   .track { --gutter: 1.25rem; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); padding-block: 0.25rem; }
   @media (min-width: 64rem) { .track { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); } }
-  .banner { width: calc(100% - 1.75rem); }
+  .banner { width: 100%; }
   .dest { width: 72%; position: relative; }
   .hotel { width: 80%; position: relative; }
   @media (min-width: 40rem) { .dest { width: 44%; } .hotel { width: 46%; } }
-  @media (min-width: 48rem) { .banner { width: 78%; } .dest { width: 31%; } .hotel { width: 38%; } }
+  @media (min-width: 48rem) { .dest { width: 31%; } .hotel { width: 38%; } }
   @media (min-width: 64rem) {
-    .banner { width: calc((100% - 1.25rem) / 2); }
     .dest { width: calc((100% - 4.5rem) / 4); }
     .hotel { width: calc((100% - 3rem) / 3); }
   }
