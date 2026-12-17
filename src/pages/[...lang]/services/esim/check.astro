@@ -1,0 +1,33 @@
+---
+/**
+ * /services/esim/check (Dec 17 2026): "Does my phone support eSIM?" on its own page, linkable from ads,
+ * the eSIM plans results and support chats. Header band → checker + "check on the phone itself" tips.
+ * Data: src/data/esim-devices.ts. Copy: src/i18n/pages/esim-check.ts.
+ */
+import Base from '../../../../layouts/Base.astro'
+import PageHero from '../../../../components/astro/PageHero.astro'
+import EsimChecker from '../../../../components/astro/EsimChecker.astro'
+import { localeParams, pick, type Locale } from '../../../../lib/i18n'
+import { esimCheck } from '../../../../i18n/pages/esim-check'
+import { ui } from '../../../../i18n/ui'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(esimCheck, locale, 'esim-check')
+const u = pick(ui, locale, 'ui')
+---
+
+<Base locale={locale} path="/services/esim/check" pageId="esim_check" title={t.meta.title} description={t.meta.description}>
+  <PageHero
+    locale={locale}
+    crumbs={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim, href: '/services/esim' }, { label: t.crumb }]}
+    title={t.title}
+    lead={t.lead}
+    media={false}
+  />
+  <section class="py-8 lg:py-14">
+    <div class="container-x">
+      <EsimChecker locale={locale} heading={null} />
+    </div>
+  </section>
+</Base>
