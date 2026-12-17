@@ -272,7 +272,7 @@ const field = 'fld'
         <div class="sum-in">
           <div class="flex items-center justify-between gap-3">
             <h2 id="h-sum" class="text-h3 font-bold">{k.summary}</h2>
-            <button type="button" class="grid size-11 place-items-center rounded-full bg-grey-100 lg:hidden" data-sum-close aria-label={(ui[locale] ?? ui.ar).a11y.close}><Icon name="close" className="size-5" /></button>
+            <button type="button" class="grid size-11 place-items-center rounded-full bg-grey-100 lg:hidden" data-sum-close aria-label={pick(ui, locale, 'ui').a11y.close}><Icon name="close" className="size-5" /></button>
           </div>
           <p class="mt-1 text-small text-ink-60">{k.trip.outDate} – {k.trip.retDate} · {k.trip.adults}</p>
           <dl class="rows mt-5">

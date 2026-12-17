@@ -1,445 +1,454 @@
 /**
- * Travel guide globe (Dec 17 2026): a flat dotted Earth on a canvas (orthographic projection, no library),
- * with one HTML button per guide on top so pins stay real, focusable links to a preview card.
+ * Travel guide globe v2 (Dec 17 2026): the user's earth map on a WebGL sphere, no library.
  *
- *  - Drag to turn (mouse: both ways; touch: sideways, so the page still scrolls), pinch or ctrl/⌘ + wheel
- *    (a trackpad pinch) to zoom, + / − / reset buttons, arrow keys when the globe has focus.
- *  - A pin opens the preview card, the globe turns to it and a route line draws from Baghdad.
- *  - Region chips turn the globe to a region and dim the pins outside it.
- *  - One hero moment on load: the globe turns from the west to Baghdad. Reduced motion: no turning, no drawing.
+ *  - The sphere is drawn per pixel in a fragment shader (orthographic view), so the map stays sharp at any size.
+ *    Ocean white is tinted mint; a light limb shade gives depth.
+ *  - Routes from Baghdad to each city are drawn on a 2D canvas on top; the active one is volt.
+ *  - Pins are real buttons placed over the canvas; pins on the back of the globe are hidden.
+ *  - Hover (fine pointer, laptops) opens a card beside the pin; a tap or Enter opens it (a bottom sheet on phones).
+ *  - Drag to spin (mouse: both ways; touch: sideways so the page still scrolls), arrow keys when focused.
+ *  - Idle: a slow sway around Baghdad. It pauses while the pointer is over the globe, a card is open, the globe
+ *    is off screen or the tab is hidden. Reduced motion: no sway, no inertia.
  *
- * Markup: [data-globe] holds canvas[data-globe-canvas], button.pin[data-slug][data-lat][data-lon][data-region],
- * [data-globe-home], buttons [data-globe-zoom="in|out"] and [data-globe-reset], chips [data-globe-region] with
- * data-lon/data-lat, the card [data-globe-card] with [data-globe-card-body], prev/next/close buttons, one
- * template[data-card="slug"] per guide, and script[data-globe-dots] (flat [lat, lon, …] land points).
+ * Markup (GuideGlobe.astro): [data-gg] with data-home-lat/lon and data-texture, canvas[data-gg-earth],
+ * canvas[data-gg-routes], [data-gg-home], button[data-gg-pin][data-lat][data-lon], [data-gg-card] with
+ * [data-gg-body] and [data-gg-close], one template[data-gg-tpl] per city.
  */
-const root = document.querySelector<HTMLElement>('[data-globe]')
-
+const root = document.querySelector<HTMLElement>('[data-gg]')
 if (root) init(root)
 
+const VERT = `#version 300 es
+in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`
+
+const FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D tex;
+uniform vec2 res;     // canvas size in device pixels
+uniform float R;      // sphere radius in device pixels
+uniform mat3 rot;     // view -> world
+uniform vec3 ocean;
+out vec4 o;
+const float PI = 3.141592653589793;
+void main() {
+  vec2 q = (gl_FragCoord.xy - res * 0.5) / R;
+  float r = length(q);
+  float edge = 1.0 - smoothstep(1.0 - 1.5 / R, 1.0, r);
+  if (edge <= 0.0) { o = vec4(0.0); return; }
+  float z = sqrt(max(0.0, 1.0 - r * r));
+  vec3 w = rot * vec3(q, z);
+  float lat = asin(clamp(w.y, -1.0, 1.0));
+  float lon = atan(w.x, w.z);
+  vec2 uv = vec2(lon / (2.0 * PI) + 0.5, 0.5 - lat / PI);
+  // Seam-free mip selection across the antimeridian (Tarini's trick).
+  float u2 = fract(uv.x + 0.5) - 0.5;
+  vec2 dx1 = dFdx(uv), dy1 = dFdy(uv);
+  vec2 dx2 = vec2(dFdx(u2), dx1.y), dy2 = vec2(dFdy(u2), dy1.y);
+  bool second = abs(dx2.x) + abs(dy2.x) < abs(dx1.x) + abs(dy1.x) - 1e-6;
+  vec3 c = textureGrad(tex, uv, second ? dx2 : dx1, second ? dy2 : dy1).rgb;
+  float white = smoothstep(0.86, 0.98, min(c.r, min(c.g, c.b)));
+  c = mix(c, ocean, white);
+  c *= 0.9 + 0.1 * z;
+  // Thin forest rim.
+  float rim = smoothstep(1.0 - 3.0 / R, 1.0 - 1.0 / R, r);
+  c = mix(c, vec3(0.0, 0.243, 0.169), rim * 0.25);
+  o = vec4(c * edge, edge);
+}`
+
 function init(root: HTMLElement) {
-  const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-globe-canvas]')
-  const ctx = canvas?.getContext('2d')
-  const stage = root.querySelector<HTMLElement>('[data-globe-stage]')
-  if (!canvas || !ctx || !stage) return
+  const stage = root.querySelector<HTMLElement>('[data-gg-stage]')
+  const earth = root.querySelector<HTMLCanvasElement>('[data-gg-earth]')
+  const routes = root.querySelector<HTMLCanvasElement>('[data-gg-routes]')
+  const card = root.querySelector<HTMLElement>('[data-gg-card]')
+  const body = root.querySelector<HTMLElement>('[data-gg-body]')
+  if (!stage || !earth || !routes || !card || !body) return
+  const gl = earth.getContext('webgl2', { premultipliedAlpha: true, antialias: false })
+  const ctx = routes.getContext('2d')
+  if (!gl || !ctx) {
+    root.hidden = true
+    return
+  }
 
   const rad = Math.PI / 180
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const dotsEl = root.querySelector<HTMLScriptElement>('script[data-globe-dots]')
-  const flat: number[] = dotsEl ? JSON.parse(dotsEl.textContent ?? '[]') : []
-  // Precompute each land point as a unit vector.
-  const n = flat.length / 2
-  const vx = new Float32Array(n)
-  const vy = new Float32Array(n)
-  const vz = new Float32Array(n)
-  for (let i = 0; i < n; i++) {
-    const la = flat[i * 2] * rad
-    const lo = flat[i * 2 + 1] * rad
-    vx[i] = Math.cos(la) * Math.sin(lo)
-    vy[i] = Math.sin(la)
-    vz[i] = Math.cos(la) * Math.cos(lo)
-  }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const fine = matchMedia('(hover: hover) and (pointer: fine)')
+  const wide = matchMedia('(min-width: 64rem)')
+  const home = { lat: Number(root.dataset.homeLat), lon: Number(root.dataset.homeLon) }
+  const homeView = { lon: home.lon + 10, lat: 26 }
+  const homeEl = root.querySelector<HTMLElement>('[data-gg-home]')
+  const pins = [...root.querySelectorAll<HTMLButtonElement>('[data-gg-pin]')].map((el) => ({ el, slug: el.dataset.ggPin ?? '', lat: Number(el.dataset.lat), lon: Number(el.dataset.lon), x: 0, y: 0, front: false }))
 
-  const home = { lat: Number(root.dataset.homeLat ?? 33.3), lon: Number(root.dataset.homeLon ?? 44.4) }
-  const homeView = { lon: home.lon, lat: 26 }
-  const pins = [...root.querySelectorAll<HTMLButtonElement>('button.pin')].map((el) => ({ el, slug: el.dataset.slug ?? '', lat: Number(el.dataset.lat), lon: Number(el.dataset.lon), region: el.dataset.region ?? '' }))
-  const homeEl = root.querySelector<HTMLElement>('[data-globe-home]')
-  const card = root.querySelector<HTMLElement>('[data-globe-card]')
-  const cardBody = root.querySelector<HTMLElement>('[data-globe-card-body]')
-  const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-globe-region]')]
-
-  // View state.
-  let lon0 = reduce ? homeView.lon : homeView.lon - 70
+  let lon0 = reduce ? homeView.lon : homeView.lon - 50
   let lat0 = homeView.lat
-  let zoom = 1
   let W = 0
-  let H = 0
   let dpr = 1
-  let selected: (typeof pins)[number] | null = null
-  let arcT = 0
-  let region = 'all'
+  let active: (typeof pins)[number] | null = null
+  let pinned = false
 
-  // ── Projection ────────────────────────────────────────────────────────
-  const radius = () => Math.min(W, H) * 0.46 * zoom
-  function project(lat: number, lon: number): [number, number, number] {
-    const p = lat * rad
-    const l = (lon - lon0) * rad
-    const p0 = lat0 * rad
-    const cosc = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l)
-    const x = Math.cos(p) * Math.sin(l)
-    const y = Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l)
+  // ── WebGL setup ──────────────────────────────────────────────────────
+  const sh = (type: number, src: string) => {
+    const s = gl.createShader(type)!
+    gl.shaderSource(s, src)
+    gl.compileShader(s)
+    return s
+  }
+  const prog = gl.createProgram()!
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT))
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG))
+  gl.linkProgram(prog)
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    root.hidden = true
+    return
+  }
+  gl.useProgram(prog)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+  const loc = gl.getAttribLocation(prog, 'p')
+  gl.enableVertexAttribArray(loc)
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+  const U = { res: gl.getUniformLocation(prog, 'res'), R: gl.getUniformLocation(prog, 'R'), rot: gl.getUniformLocation(prog, 'rot'), ocean: gl.getUniformLocation(prog, 'ocean') }
+  gl.uniform3f(U.ocean, 0.937, 0.984, 0.937)
+  const tex = gl.createTexture()
+  let texReady = false
+  const img = new Image()
+  img.decoding = 'async'
+  img.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    const af = gl.getExtension('EXT_texture_filter_anisotropic')
+    if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+    texReady = true
+    root.classList.add('is-ready')
+    request()
+  }
+  img.src = root.dataset.texture ?? '/globe/earth.webp'
+
+  // ── Projection ───────────────────────────────────────────────────────
+  const radius = () => W * 0.47
+  // world = Ry(lon0) · Rx(-lat0) · view, column-major for WebGL.
+  function matrix(): number[] {
+    const cb = Math.cos(lon0 * rad)
+    const sb = Math.sin(lon0 * rad)
+    const ca = Math.cos(-lat0 * rad)
+    const sa = Math.sin(-lat0 * rad)
+    return [cb, 0, -sb, sb * sa, ca, cb * sa, sb * ca, -sa, cb * ca]
+  }
+  const toVec = (lat: number, lon: number) => [Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad), Math.cos(lat * rad) * Math.cos(lon * rad)]
+  // view = Mᵀ · world → CSS pixels in the stage, plus depth (z > 0 is the front).
+  function project(w: number[], M: number[]): [number, number, number] {
+    const x = M[0] * w[0] + M[1] * w[1] + M[2] * w[2]
+    const y = M[3] * w[0] + M[4] * w[1] + M[5] * w[2]
+    const z = M[6] * w[0] + M[7] * w[1] + M[8] * w[2]
     const R = radius()
-    return [W / 2 + R * x, H / 2 - R * y, cosc]
+    return [W / 2 + R * x, W / 2 - R * y, z]
   }
 
-  // ── Drawing ───────────────────────────────────────────────────────────
-  const css = getComputedStyle(root)
-  const col = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
-  const C = { sphere: col('--globe-sphere', '#0f4a37'), rim: col('--globe-rim', '#296150'), dot: col('--globe-dot', '#E5FFE4'), arc: col('--globe-arc', '#00FF99') }
-
+  // ── Drawing ──────────────────────────────────────────────────────────
   function draw() {
-    const R = radius()
+    const M = matrix()
+    gl!.viewport(0, 0, earth!.width, earth!.height)
+    gl!.clearColor(0, 0, 0, 0)
+    gl!.clear(gl!.COLOR_BUFFER_BIT)
+    if (texReady) {
+      gl!.uniform2f(U.res, earth!.width, earth!.height)
+      gl!.uniform1f(U.R, radius() * dpr)
+      gl!.uniformMatrix3fv(U.rot, false, M)
+      gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4)
+    }
+
+    // Routes: a great-circle arc from Baghdad to each city, lifted off the surface, front side only.
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx!.clearRect(0, 0, W, H)
-    // Sphere: one flat fill and a thin rim.
-    ctx!.beginPath()
-    ctx!.arc(W / 2, H / 2, R, 0, Math.PI * 2)
-    ctx!.fillStyle = C.sphere
-    ctx!.fill()
-    ctx!.lineWidth = 1
-    ctx!.strokeStyle = C.rim
-    ctx!.stroke()
-
-    // Land dots, front half only; dots near the edge are fainter (four flat steps, no gradient).
-    const p0 = lat0 * rad
-    const l0 = lon0 * rad
-    const sp = Math.sin(p0)
-    const cp = Math.cos(p0)
-    const sl = Math.sin(l0)
-    const cl = Math.cos(l0)
-    const r = Math.max(0.8, R * 0.0072)
-    const buckets: number[][] = [[], [], [], []]
-    for (let i = 0; i < n; i++) {
-      // Rotate by -lon0 around Y, then by lat0 around X.
-      const x1 = vx[i] * cl - vz[i] * sl
-      const z1 = vx[i] * sl + vz[i] * cl
-      const y2 = vy[i] * cp - z1 * sp
-      const z2 = vy[i] * sp + z1 * cp
-      if (z2 <= 0.02) continue
-      const sx = W / 2 + R * x1
-      const sy = H / 2 - R * y2
-      if (sx < -4 || sx > W + 4 || sy < -4 || sy > H + 4) continue
-      buckets[z2 > 0.6 ? 3 : z2 > 0.35 ? 2 : z2 > 0.15 ? 1 : 0].push(sx, sy)
-    }
-    ctx!.fillStyle = C.dot
-    const alphas = [0.16, 0.28, 0.42, 0.58]
-    buckets.forEach((b, k) => {
-      ctx!.globalAlpha = alphas[k]
-      ctx!.beginPath()
-      for (let i = 0; i < b.length; i += 2) {
-        ctx!.moveTo(b[i] + r, b[i + 1])
-        ctx!.arc(b[i], b[i + 1], r, 0, Math.PI * 2)
-      }
-      ctx!.fill()
-    })
-    ctx!.globalAlpha = 1
-
-    // Route from Baghdad to the selected guide (great circle), drawn in as arcT goes 0 → 1.
-    if (selected && arcT > 0) {
+    ctx!.clearRect(0, 0, W, W)
+    if (texReady) {
       const a = toVec(home.lat, home.lon)
-      const b = toVec(selected.lat, selected.lon)
-      const omega = Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])))
-      const steps = 64
-      ctx!.lineWidth = 2.5
-      ctx!.lineCap = 'round'
-      ctx!.strokeStyle = C.arc
-      ctx!.beginPath()
-      let pen = false
-      for (let s = 0; s <= steps * arcT; s++) {
-        const t = s / steps
-        const v = slerp(a, b, omega, t)
-        // Lift the middle of the route a little off the surface so it reads as a flight.
-        const lift = 1 + 0.12 * Math.sin(Math.PI * t) * Math.min(1, omega / 1.2)
-        const [lat, lon] = toLatLon(v)
-        const [x, y, c] = project(lat, lon)
-        const X = W / 2 + (x - W / 2) * lift
-        const Y = H / 2 + (y - H / 2) * lift
-        if (c > -0.05) {
-          if (pen) ctx!.lineTo(X, Y)
-          else ctx!.moveTo(X, Y)
-          pen = true
-        } else pen = false
+      const order = active ? [...pins.filter((p) => p !== active), active] : pins
+      for (const p of order) {
+        const b = toVec(p.lat, p.lon)
+        const omega = Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])))
+        const on = p === active
+        ctx!.lineWidth = on ? 3.5 : 1.5
+        ctx!.lineCap = 'round'
+        ctx!.strokeStyle = on ? '#00FF99' : 'rgba(0, 62, 43, 0.75)'
+        ctx!.beginPath()
+        let pen = false
+        const steps = 48
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps
+          const k1 = Math.sin((1 - t) * omega) / Math.sin(omega)
+          const k2 = Math.sin(t * omega) / Math.sin(omega)
+          const [x, y, z] = project([a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2], M)
+          const lift = 1 + 0.12 * Math.sin(Math.PI * t) * Math.min(1, omega / 0.9)
+          const X = W / 2 + (x - W / 2) * lift
+          const Y = W / 2 + (y - W / 2) * lift
+          if (z > 0.05) {
+            if (pen) ctx!.lineTo(X, Y)
+            else ctx!.moveTo(X, Y)
+            pen = true
+          } else pen = false
+        }
+        ctx!.stroke()
       }
-      ctx!.stroke()
     }
 
-    placePins()
-  }
-
-  function toVec(lat: number, lon: number): [number, number, number] {
-    return [Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad), Math.cos(lat * rad) * Math.cos(lon * rad)]
-  }
-  function toLatLon(v: [number, number, number]): [number, number] {
-    return [Math.asin(Math.max(-1, Math.min(1, v[1]))) / rad, Math.atan2(v[0], v[2]) / rad]
-  }
-  function slerp(a: number[], b: number[], omega: number, t: number): [number, number, number] {
-    if (omega < 1e-4) return [a[0], a[1], a[2]]
-    const s = Math.sin(omega)
-    const k1 = Math.sin((1 - t) * omega) / s
-    const k2 = Math.sin(t * omega) / s
-    return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2]
-  }
-
-  // Pins are real buttons laid over the canvas. Canvas coordinates are physical pixels, so the buttons are placed
-  // with a transform from the stage's top-left corner (left: 0 in CSS), the same in RTL and LTR.
-  function placePins() {
     for (const p of pins) {
-      const [x, y, c] = project(p.lat, p.lon)
-      const show = c > 0.08 && x > -10 && x < W + 10 && y > -10 && y < H + 10
+      const [x, y, z] = project(toVec(p.lat, p.lon), M)
+      p.x = x
+      p.y = y
+      p.front = texReady && z > 0.15
       p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
-      p.el.classList.toggle('is-back', !show)
-      p.el.tabIndex = show ? 0 : -1
-      p.el.style.setProperty('--depth', c.toFixed(2))
+      p.el.classList.toggle('is-back', !p.front)
+      p.el.tabIndex = p.front ? 0 : -1
     }
     if (homeEl) {
-      const [x, y, c] = project(home.lat, home.lon)
+      const [x, y, z] = project(toVec(home.lat, home.lon), M)
       homeEl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
-      homeEl.classList.toggle('is-back', c < 0.05)
+      homeEl.classList.toggle('is-back', !texReady || z < 0.1)
     }
-    root.classList.toggle('is-zoomed', zoom >= 1.7)
+    if (active && !active.front) close()
+    else if (active) place()
   }
 
-  // ── Frame loop (only while something moves) ──────────────────────────
-  type Tween = { from: number[]; to: number[]; start: number; ms: number; set: (v: number[]) => void; ease: (t: number) => number; done?: () => void }
+  // ── Frame loop ───────────────────────────────────────────────────────
+  type Tween = { from: number[]; to: number[]; start: number; ms: number; set: (v: number[]) => void }
   let tweens: Tween[] = []
   let frame = 0
-  let vel = { lon: 0, lat: 0 }
+  let vel = 0
+  let velLat = 0
   let dragging = false
-  const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
-  const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+  let hovering = false
+  let visible = true
+  let lastInput = performance.now()
+  let swayT0 = 0
+  let wake = 0
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+  const swaying = () => !reduce && texReady && !dragging && !hovering && !active && visible && !document.hidden && !tweens.length && performance.now() - lastInput > 5000
 
   function tick(now: number) {
     frame = 0
     tweens = tweens.filter((tw) => {
-      const t = Math.min(1, (now - tw.start) / tw.ms)
-      const e = tw.ease(t)
-      tw.set(tw.from.map((f, i) => f + (tw.to[i] - f) * e))
-      if (t >= 1) tw.done?.()
+      const t = Math.min(1, Math.max(0, (now - tw.start) / tw.ms))
+      tw.set(tw.from.map((f, i) => f + (tw.to[i] - f) * ease(t)))
       return t < 1
     })
-    if (!dragging && (Math.abs(vel.lon) > 0.01 || Math.abs(vel.lat) > 0.01)) {
-      lon0 += vel.lon
-      lat0 = clampLat(lat0 + vel.lat)
-      vel = { lon: vel.lon * 0.92, lat: vel.lat * 0.92 }
+    const coasting = !dragging && (Math.abs(vel) > 0.005 || Math.abs(velLat) > 0.005)
+    if (coasting) {
+      lon0 += vel
+      lat0 = clampLat(lat0 + velLat)
+      vel *= 0.93
+      velLat *= 0.93
+      lastInput = now
     }
+    let more = tweens.length > 0 || coasting
+    if (swaying()) {
+      // Back to Baghdad first, then sway ±10° around it, once every 24 s.
+      const d = ((((homeView.lon - lon0) % 360) + 540) % 360) - 180
+      if (!swayT0 && (Math.abs(d) > 0.5 || Math.abs(lat0 - homeView.lat) > 0.5)) flyTo(homeView.lon, homeView.lat, 1400)
+      else {
+        if (!swayT0) swayT0 = now
+        lon0 = homeView.lon + 10 * Math.sin(((now - swayT0) / 24000) * Math.PI * 2)
+      }
+      more = true
+    } else if (swayT0 && (dragging || active || hovering)) swayT0 = 0
     draw()
-    if (tweens.length || (!dragging && (Math.abs(vel.lon) > 0.01 || Math.abs(vel.lat) > 0.01))) request()
+    if (more) request()
+    else {
+      clearTimeout(wake)
+      wake = window.setTimeout(() => swaying() && request(), 5200)
+    }
   }
   function request() {
     if (!frame) frame = requestAnimationFrame(tick)
   }
-  const clampLat = (v: number) => Math.max(-70, Math.min(70, v))
-  const clampZoom = (v: number) => Math.max(0.8, Math.min(4, v))
-
-  function flyTo(lon: number, lat: number, z = zoom, ms = 800) {
-    vel = { lon: 0, lat: 0 }
-    // Shortest way round.
+  const clampLat = (v: number) => Math.max(-60, Math.min(70, v))
+  function flyTo(lon: number, lat: number, ms = 800) {
+    vel = 0
+    velLat = 0
     const d = ((((lon - lon0) % 360) + 540) % 360) - 180
-    if (reduce) ms = 0
-    const to = [lon0 + d, clampLat(lat), clampZoom(z)]
-    if (!ms) {
-      ;[lon0, lat0, zoom] = to
+    const to = [lon0 + d, clampLat(lat)]
+    tweens = []
+    if (reduce || !ms) {
+      ;[lon0, lat0] = to
       draw()
       return
     }
-    tweens = tweens.filter((t) => t.set !== setView)
-    tweens.push({ from: [lon0, lat0, zoom], to, start: performance.now(), ms, ease: easeInOut, set: setView })
-    request()
-  }
-  function setView(v: number[]) {
-    ;[lon0, lat0, zoom] = v
-  }
-  function zoomTo(z: number) {
-    if (reduce) {
-      zoom = clampZoom(z)
-      draw()
-      return
-    }
-    tweens.push({ from: [zoom], to: [clampZoom(z)], start: performance.now(), ms: 320, ease: easeOut, set: (v) => (zoom = v[0]) })
+    tweens.push({ from: [lon0, lat0], to, start: performance.now(), ms, set: (v) => ([lon0, lat0] = v) })
     request()
   }
 
-  // ── Size ──────────────────────────────────────────────────────────────
+  // ── Size ─────────────────────────────────────────────────────────────
   function resize() {
-    const r = stage!.getBoundingClientRect()
-    W = r.width
-    H = r.height
+    W = stage!.getBoundingClientRect().width
     dpr = Math.min(2, window.devicePixelRatio || 1)
-    canvas!.width = Math.round(W * dpr)
-    canvas!.height = Math.round(H * dpr)
+    for (const c of [earth!, routes!]) {
+      c.width = Math.round(W * dpr)
+      c.height = Math.round(W * dpr)
+    }
     draw()
   }
   new ResizeObserver(resize).observe(stage)
+  new IntersectionObserver((en) => {
+    visible = en.some((e) => e.isIntersecting)
+    if (visible) request()
+  }).observe(stage)
+  document.addEventListener('visibilitychange', () => !document.hidden && request())
 
-  // ── Pointer: drag to turn, pinch to zoom ──────────────────────────────
-  const pointers = new Map<number, { x: number; y: number }>()
-  let pinch0 = 0
-  let zoom0 = 1
+  // ── Drag ─────────────────────────────────────────────────────────────
   let last = { x: 0, y: 0, t: 0 }
   stage.addEventListener('pointerdown', (e) => {
     if ((e.target as HTMLElement).closest('button')) return
     stage!.setPointerCapture(e.pointerId)
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     dragging = true
-    vel = { lon: 0, lat: 0 }
-    tweens = tweens.filter((t) => t.set !== setView)
+    vel = velLat = 0
+    tweens = []
     last = { x: e.clientX, y: e.clientY, t: performance.now() }
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()]
-      pinch0 = Math.hypot(a.x - b.x, a.y - b.y)
-      zoom0 = zoom
-    }
     root.classList.add('is-dragging')
   })
   stage.addEventListener('pointermove', (e) => {
-    if (!pointers.has(e.pointerId)) return
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()]
-      zoom = clampZoom((zoom0 * Math.hypot(a.x - b.x, a.y - b.y)) / Math.max(1, pinch0))
-      request()
-      return
-    }
-    const R = radius()
+    if (!dragging) return
+    const k = 1 / (radius() * rad)
     const dx = e.clientX - last.x
     const dy = e.clientY - last.y
-    const k = 1 / (R * rad)
     lon0 -= dx * k
     if (e.pointerType === 'mouse') lat0 = clampLat(lat0 + dy * k)
     const now = performance.now()
     const dt = Math.max(1, now - last.t)
-    vel = { lon: (-dx * k * 16) / dt, lat: e.pointerType === 'mouse' ? (dy * k * 16) / dt : 0 }
+    vel = reduce ? 0 : (-dx * k * 16) / dt
+    velLat = reduce || e.pointerType !== 'mouse' ? 0 : (dy * k * 16) / dt
     last = { x: e.clientX, y: e.clientY, t: now }
+    lastInput = now
     request()
   })
-  const end = (e: PointerEvent) => {
-    pointers.delete(e.pointerId)
-    if (pointers.size) return
+  const end = () => {
+    if (!dragging) return
     dragging = false
     root.classList.remove('is-dragging')
-    if (reduce || performance.now() - last.t > 80) vel = { lon: 0, lat: 0 }
+    if (performance.now() - last.t > 80) vel = velLat = 0
+    lastInput = performance.now()
     request()
   }
   stage.addEventListener('pointerup', end)
   stage.addEventListener('pointercancel', end)
-  stage.addEventListener(
-    'wheel',
-    (e) => {
-      if (!e.ctrlKey && !e.metaKey) return
-      e.preventDefault()
-      zoom = clampZoom(zoom * Math.exp(-e.deltaY * 0.01))
-      request()
-    },
-    { passive: false },
-  )
+  stage.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') hovering = true
+  })
+  stage.addEventListener('pointerleave', () => {
+    hovering = false
+    lastInput = performance.now()
+    request()
+  })
   stage.addEventListener('keydown', (e) => {
     if (e.target !== stage) return
-    const step = 12 / zoom
-    const map: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }
-    const m = map[e.key]
-    if (m) {
-      e.preventDefault()
-      flyTo(lon0 + m[0], lat0 + m[1], zoom, 240)
-    } else if (e.key === '+' || e.key === '=') zoomTo(zoom * 1.4)
-    else if (e.key === '-') zoomTo(zoom / 1.4)
+    const m: Record<string, [number, number]> = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }
+    const d = m[e.key]
+    if (!d) return
+    e.preventDefault()
+    lastInput = performance.now()
+    flyTo(lon0 + d[0], lat0 + d[1], 260)
   })
 
-  // ── Controls ──────────────────────────────────────────────────────────
-  for (const b of root.querySelectorAll<HTMLButtonElement>('[data-globe-zoom]')) b.addEventListener('click', () => zoomTo(b.dataset.globeZoom === 'in' ? zoom * 1.4 : zoom / 1.4))
-  root.querySelector('[data-globe-reset]')?.addEventListener('click', () => {
-    setRegion('all')
-    close()
-    flyTo(homeView.lon, homeView.lat, 1)
-  })
-
-  function setRegion(r: string) {
-    region = r
-    for (const c of chips) c.setAttribute('aria-pressed', String((c.dataset.globeRegion ?? 'all') === r))
-    for (const p of pins) p.el.classList.toggle('is-dim', r !== 'all' && p.region !== r)
+  // ── Card ─────────────────────────────────────────────────────────────
+  const asSheet = () => !(fine.matches && wide.matches)
+  let hideTimer = 0
+  function open(p: (typeof pins)[number], how: 'hover' | 'pin') {
+    clearTimeout(hideTimer)
+    if (how === 'pin') pinned = true
+    if (active === p) return
+    active = p
+    for (const q of pins) q.el.setAttribute('aria-expanded', String(q === p))
+    const tpl = root.querySelector<HTMLTemplateElement>(`template[data-gg-tpl="${p.slug}"]`)
+    if (tpl) body!.replaceChildren(tpl.content.cloneNode(true))
+    card!.hidden = false
+    card!.classList.remove('is-in')
+    void card!.offsetWidth
+    card!.classList.add('is-in')
+    draw()
   }
-  for (const c of chips) {
-    c.addEventListener('click', () => {
-      const r = c.dataset.globeRegion ?? 'all'
-      setRegion(r)
-      if (selected && r !== 'all' && selected.region !== r) close()
-      if (r === 'all') flyTo(homeView.lon, homeView.lat, 1)
-      else flyTo(Number(c.dataset.lon), Number(c.dataset.lat), Math.max(zoom, r === 'mideast' || r === 'europe' ? 1.6 : 1.25))
-      document.dispatchEvent(new CustomEvent('guide:region', { detail: r }))
+  function close() {
+    clearTimeout(hideTimer)
+    if (!active) return
+    active = null
+    pinned = false
+    for (const q of pins) q.el.setAttribute('aria-expanded', 'false')
+    card!.hidden = true
+    lastInput = performance.now()
+    draw()
+    request()
+  }
+  // Laptops: the card sits above the pin (below it when the pin is high), inside the globe's box.
+  function place() {
+    if (!active || card!.hidden) return
+    if (asSheet()) {
+      card!.style.left = ''
+      card!.style.top = ''
+      return
+    }
+    const box = root.getBoundingClientRect()
+    const st = stage!.getBoundingClientRect()
+    const cw = card!.offsetWidth
+    const ch = card!.offsetHeight
+    const px = st.left - box.left + active.x
+    const py = st.top - box.top + active.y
+    const left = Math.max(0, Math.min(box.width - cw, px - cw / 2))
+    const top = py - 44 - ch > -60 ? py - 44 - ch : py + 30
+    card!.style.left = `${left}px`
+    card!.style.top = `${top}px`
+  }
+
+  for (const p of pins) {
+    p.el.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse' && !asSheet() && !pinned) open(p, 'hover')
+    })
+    p.el.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse' && !pinned) hideTimer = window.setTimeout(close, 280)
+    })
+    p.el.addEventListener('focus', () => {
+      if (!asSheet() && !pinned && p.el.matches(':focus-visible')) open(p, 'hover')
+    })
+    p.el.addEventListener('click', () => {
+      if (active === p && pinned) return close()
+      if (active !== p) close()
+      open(p, 'pin')
+      if (asSheet()) card!.querySelector<HTMLElement>('a')?.focus({ preventScroll: true })
     })
   }
-
-  // The page's filters (travel guide v6) turn the globe to a region and dim pins that no longer match.
-  document.addEventListener('guide:turn', (e) => {
-    const d = (e as CustomEvent<{ region: string; lon?: number; lat?: number }>).detail
-    setRegion(d.region)
-    if (selected && d.region !== 'all' && selected.region !== d.region) close()
-    if (d.region === 'all' || d.lon === undefined || d.lat === undefined) flyTo(homeView.lon, homeView.lat, 1)
-    else flyTo(d.lon, d.lat, Math.max(zoom, d.region === 'mideast' || d.region === 'europe' ? 1.6 : 1.25))
+  card.addEventListener('pointerenter', () => clearTimeout(hideTimer))
+  card.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse' && !pinned) hideTimer = window.setTimeout(close, 280)
   })
+  root.querySelector('[data-gg-close]')?.addEventListener('click', () => {
+    const was = active
+    close()
+    was?.el.focus({ preventScroll: true })
+  })
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target as HTMLElement
+    if (active && !card.contains(t) && !t.closest?.('[data-gg-pin]')) close()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !active) return
+    const was = active
+    close()
+    was.el.focus({ preventScroll: true })
+  })
+  root.addEventListener('focusout', (e) => {
+    const to = e.relatedTarget as Node | null
+    if (active && !pinned && (!to || !root.contains(to))) close()
+  })
+
+  // The page's filters dim pins that no longer match.
   document.addEventListener('guide:match', (e) => {
     const shown = (e as CustomEvent<string[]>).detail
     for (const p of pins) p.el.classList.toggle('is-off', !shown.includes(p.slug))
   })
 
-  // ── Preview card ──────────────────────────────────────────────────────
-  function open(p: (typeof pins)[number], focusCard = false) {
-    selected = p
-    for (const q of pins) q.el.setAttribute('aria-pressed', String(q === p))
-    const tpl = root.querySelector<HTMLTemplateElement>(`template[data-card="${p.slug}"]`)
-    if (card && cardBody && tpl) {
-      cardBody.replaceChildren(tpl.content.cloneNode(true))
-      card.hidden = false
-      card.classList.remove('is-in')
-      void card.offsetWidth
-      card.classList.add('is-in')
-      document.dispatchEvent(new Event('trips:sync'))
-      if (focusCard) cardBody.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })
-    }
-    // Turn so the destination sits a little off-centre, away from the card (the card covers a lower corner
-    // of the globe on laptops; on phones it sits below the globe, so the destination is centred).
-    const wide = matchMedia('(min-width: 1024px)').matches
-    const rtl = getComputedStyle(root).direction === 'rtl'
-    const dx = wide ? (rtl ? 1 : -1) * (22 / zoom) : 0
-    const dy = wide ? 14 / zoom : 0
-    flyTo(p.lon - dx, Math.max(-45, Math.min(55, p.lat - dy)), zoom)
-    arcT = 0
-    if (reduce) arcT = 1
-    else {
-      tweens = tweens.filter((t) => t.set !== setArc)
-      tweens.push({ from: [0], to: [1], start: performance.now() + 250, ms: 800, ease: easeInOut, set: setArc })
-      request()
-    }
-  }
-  function setArc(v: number[]) {
-    arcT = Math.max(0, v[0])
-  }
-  function close() {
-    selected = null
-    arcT = 0
-    for (const q of pins) q.el.setAttribute('aria-pressed', 'false')
-    if (card) card.hidden = true
-    draw()
-  }
-  for (const p of pins) p.el.addEventListener('click', () => open(p))
-  root.querySelector('[data-globe-close]')?.addEventListener('click', () => {
-    const was = selected
-    close()
-    was?.el.focus({ preventScroll: true })
-  })
-  const step = (dir: 1 | -1) => {
-    const list = pins.filter((p) => region === 'all' || p.region === region)
-    if (!list.length) return
-    const i = selected ? list.indexOf(selected) : -1
-    open(list[(i + dir + list.length) % list.length], true)
-  }
-  root.querySelector('[data-globe-prev]')?.addEventListener('click', () => step(-1))
-  root.querySelector('[data-globe-next]')?.addEventListener('click', () => step(1))
-  root.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && selected) close()
-  })
-
-  // ── Start: one turn from the west to Baghdad ───────────────────────────
-  root.classList.add('is-ready')
+  // ── Start: one turn from the west to Baghdad ─────────────────────────
   resize()
-  if (!reduce) {
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((en) => en.isIntersecting)) return
-      io.disconnect()
-      tweens.push({ from: [lon0], to: [homeView.lon], start: performance.now(), ms: 800, ease: easeOut, set: (v) => (lon0 = v[0]) })
-      request()
-    })
-    io.observe(stage)
-  }
+  if (!reduce) tweens.push({ from: [lon0], to: [homeView.lon], start: performance.now() + 300, ms: 1600, set: (v) => (lon0 = v[0]) })
+  request()
 }
 
 export {}

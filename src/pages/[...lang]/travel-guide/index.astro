@@ -16,15 +16,17 @@ import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import RowHead from '../../../components/astro/RowHead.astro'
 import WebPhoto from '../../../components/astro/WebPhoto.astro'
+import GuideGlobe, { type GlobeCity } from '../../../components/astro/GuideGlobe.astro'
 import { Icon } from '../../../components/ui/Icon'
 import type { IconName } from '../../../lib/icons'
 import { formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { guidesSorted, plain, visaKind } from '../../../lib/editorial'
-import { BAGHDAD, REGIONS, REGION_VIEW, guideRegion, kmFromBaghdad, landDots } from '../../../lib/guide-geo'
+import { BAGHDAD, REGIONS, REGION_VIEW, guideRegion, kmFromBaghdad } from '../../../lib/guide-geo'
 import { CURATED, EXTRAS, LOCAL, SEASONS, STYLES, bestLabel, easeOf, seasonsOf, type Ease, type Style } from '../../../data/guide-local'
 import { absUrl, inLang } from '../../../lib/seo'
 import { editorial } from '../../../i18n/pages/editorial'
 import { guideV6 } from '../../../i18n/pages/guide-v6'
+import { guideGlobe } from '../../../i18n/pages/guide-globe'
 import { homeLayout } from '../../../i18n/pages/home-layout'
 import { ui } from '../../../i18n/ui'
 
@@ -75,8 +77,50 @@ const guides = guidesSorted()
 
 const regions = REGIONS.filter((r) => guides.some((x) => x.region === r))
 const eases: Ease[] = ['free', 'easy', 'needed']
-const dots = JSON.stringify(landDots())
 const tripsData = JSON.stringify(Object.fromEntries(guides.map((x) => [x.slug, { name: x.name, href: x.href, line: `${x.city} · ${x.kmLabel}` }]))).replace(/</g, '\\u003c')
+
+// The globe's eight cities (the user's design). Codes feed the search pages; flight time is an estimate from the
+// distance, and the price is the design's sample until real "from" fares exist.
+const gg = pick(guideGlobe, locale, 'guide-globe')
+const GLOBE: { slug: string; code: string; country: string; side: GlobeCity['side'] }[] = [
+  { slug: 'turkiye', code: 'IST', country: 'TR', side: 'left' },
+  { slug: 'georgia', code: 'TBS', country: 'GE', side: 'top' },
+  { slug: 'azerbaijan', code: 'GYD', country: 'AZ', side: 'right' },
+  { slug: 'lebanon', code: 'BEY', country: 'LB', side: 'left' },
+  { slug: 'egypt', code: 'CAI', country: 'EG', side: 'bottom' },
+  { slug: 'qatar', code: 'DOH', country: 'QA', side: 'left' },
+  { slug: 'united-arab-emirates', code: 'DXB', country: 'AE', side: 'right' },
+  { slug: 'malaysia', code: 'KUL', country: 'MY', side: 'bottom' },
+]
+const hoursText = (km: number) => {
+  const n = Math.max(1, Math.round(km / 750 + 0.7))
+  const h = gg.hours
+  return (n === 1 ? h.one : n === 2 ? h.two : n <= 10 ? h.few : h.many).replace('{n}', num(n))
+}
+const globeCities: GlobeCity[] = GLOBE.flatMap((c) => {
+  const x = guides.find((y) => y.slug === c.slug)
+  if (!x) return []
+  return [{
+    slug: x.slug,
+    code: c.code,
+    country: c.country,
+    city: x.city,
+    lat: x.lat,
+    lon: x.lon,
+    photo: x.photo,
+    hours: hoursText(x.km),
+    visa: x.visaLine,
+    price: gg.priceSample.replace('{n}', num(250000)),
+    side: c.side,
+    href: {
+      flights: L(`/search/flights?from=BGW&to=${c.code}`),
+      hotels: L(`/search/hotels?dest=${c.code}`),
+      esim: L(`/search/esim?country=${c.country}`),
+      book: L(`/search/flights?from=BGW&to=${c.code}`),
+    },
+    book: gg.book.replace('{city}', x.city),
+  }]
+})
 
 type GuideRow = (typeof guides)[number]
 const curated = CURATED.flatMap((c) => {
@@ -119,61 +163,9 @@ const jsonLd = [
         </form>
       </div>
 
-      <!-- The globe (JS only). Pins are buttons; the card shows one destination at a time. -->
-      <div class="globe js-only relative min-w-0" data-globe data-home-lat={BAGHDAD.lat} data-home-lon={BAGHDAD.lon}>
-        <div class="relative">
-          <div class="stage relative mx-auto aspect-square w-full max-w-[22rem] touch-pan-y select-none lg:max-w-[34rem]" data-globe-stage tabindex="0" role="application" aria-label={g.globe.label}>
-            <canvas data-globe-canvas class="absolute inset-0 size-full" aria-hidden="true"></canvas>
-            <span class="home-pin" data-globe-home aria-hidden="true"><span class="home-dot"></span><span class="home-label">{g.globe.home}</span></span>
-            {
-              guides.map((x) => (
-                <button type="button" class="pin" data-slug={x.slug} data-lat={x.lat} data-lon={x.lon} data-region={x.region} aria-pressed="false" aria-label={`${x.name}, ${x.city}`}>
-                  <svg viewBox="0 0 24 24" class="pin-mark" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" /><circle cx="12" cy="9" r="2.6" /></svg>
-                  <span class="pin-label" aria-hidden="true">{x.city}</span>
-                </button>
-              ))
-            }
-          </div>
-
-          <div class="absolute bottom-3 start-0 z-[2] flex flex-col gap-2 lg:bottom-6">
-            <button type="button" class="ctrl" data-globe-reset aria-label={g.globe.reset}><Icon name="place" className="size-5" /></button>
-          </div>
-
-          <div class="globe-card mt-4 rounded-card border border-grey-200 bg-paper p-3 relative z-10 lg:absolute lg:bottom-4 lg:end-0 lg:mt-0 lg:w-[20rem]" data-globe-card hidden aria-live="polite">
-            <div data-globe-card-body></div>
-            <div class="mt-3 flex items-center justify-between gap-2 border-t border-grey-200 pt-3">
-              <div class="flex gap-2">
-                <button type="button" class="ctrl-light" data-globe-prev aria-label={g.globe.prev}><Icon name="chevronBack" className="size-5" /></button>
-                <button type="button" class="ctrl-light" data-globe-next aria-label={g.globe.next}><Icon name="chevron" className="size-5" /></button>
-              </div>
-              <button type="button" class="ctrl-light" data-globe-close aria-label={g.globe.close}><Icon name="close" className="size-5" /></button>
-            </div>
-          </div>
-        </div>
-
-        {
-          guides.map((x) => (
-            <template data-card={x.slug}>
-              <div class="flex gap-3">
-                <WebPhoto id={x.photo} alt="" sizes="96px" widths={[200, 400]} class="size-24 shrink-0 rounded-chip" />
-                <div class="min-w-0">
-                  <p class="text-micro font-bold text-soft">{x.regionLabel}</p>
-                  <h3 class="text-h3 font-bold leading-tight">{x.name}</h3>
-                  <p class="text-small text-soft">{x.city}</p>
-                  <p class="mt-1 flex items-center gap-1.5 text-micro"><Icon name="plane" className="size-3.5" /><span><b class="tabular-nums">{num(x.km)}</b> {g.km}</span></p>
-                </div>
-              </div>
-              <div class="mt-3 flex items-center gap-2">
-                <a href={x.href} class="btn btn-forest btn-sm flex-1">{g.read}</a>
-                <button type="button" class="heart" data-save-trip={x.slug} aria-pressed="false" aria-label={`${g.save}: ${x.name}`}>
-                  <Icon name="heartOutline" className="h-off size-5" />
-                  <Icon name="heart" className="h-on size-5" />
-                </button>
-              </div>
-            </template>
-          ))
-        }
-        <script type="application/json" data-globe-dots set:html={dots} />
+      <!-- The globe (WebGL, JS only): the user's earth map, eight cities, a card on hover or tap. -->
+      <div class="min-w-0">
+        <GuideGlobe cities={globeCities} home={{ ...BAGHDAD, label: g.globe.home }} copy={{ label: g.globe.label, close: gg.close, flights: gg.flights, hotels: gg.hotels, esim: gg.esim, hint: gg.hint }} />
       </div>
 
       <!-- Phones: the search sits under the globe -->
@@ -382,38 +374,6 @@ const jsonLd = [
   @media (min-width: 64rem) { .search { min-height: 4.25rem; } }
   .search input::-webkit-search-cancel-button { display: none; }
 
-  /* Light globe: pale mint sphere, forest land dots, forest pins with white labels. */
-  .globe { --globe-sphere: color-mix(in srgb, #003E2B 12%, #E5FFE4); --globe-rim: color-mix(in srgb, #003E2B 20%, #E5FFE4); --globe-dot: #003E2B; --globe-arc: #003E2B; }
-  .stage { cursor: grab; outline: none; border-radius: 50%; overflow: hidden; }
-  .stage:focus-visible { box-shadow: 0 0 0 3px var(--color-forest); }
-  :global(.globe.is-dragging) .stage { cursor: grabbing; }
-  .ctrl, .ctrl-light { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 999px; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .ctrl { background: var(--color-paper); color: var(--color-forest); border: 1px solid var(--color-grey-300); }
-  .ctrl:hover, .ctrl-light:hover { background: var(--color-grey-100); }
-  .ctrl:active, .ctrl-light:active { transform: scale(0.92); }
-  .ctrl-light { background: var(--color-grey-100); }
-
-  .pin, .home-pin { position: absolute; left: 0; top: 0; }
-  .pin { display: grid; width: 2.25rem; height: 2.25rem; margin: -2rem 0 0 -1.125rem; place-items: center; transition: opacity 0.2s; }
-  .pin-mark { width: 1.6rem; height: 1.6rem; fill: var(--color-forest); transform-origin: 50% 100%; transition: transform 0.2s var(--ease-out-rahal); }
-  .pin-mark circle { fill: var(--color-paper); }
-  .pin:hover .pin-mark, .pin:focus-visible .pin-mark { transform: scale(1.18); }
-  .pin[aria-pressed='true'] .pin-mark { transform: scale(1.3); }
-  .pin[aria-pressed='true'] .pin-mark circle { fill: var(--color-volt); }
-  .pin:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 0; border-radius: 999px; }
-  .pin.is-dim, .pin.is-off { opacity: 0.25; }
-  .pin.is-off { pointer-events: none; }
-  .pin.is-back, .home-pin.is-back { opacity: 0; pointer-events: none; }
-  .pin-label, .home-label { position: absolute; top: 50%; inset-inline-start: calc(100% - 0.25rem); transform: translateY(-60%); white-space: nowrap; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.8125rem; font-weight: 700; line-height: 1.5; pointer-events: none; }
-  .pin-label { background: var(--color-paper); color: var(--color-forest); opacity: 0; transition: opacity 0.2s; }
-  .pin.is-featured:not(.is-dim):not(.is-off) .pin-label, .pin:hover .pin-label, .pin:focus-visible .pin-label { opacity: 1; }
-  .pin[aria-pressed='true'] .pin-label { opacity: 1; background: var(--color-forest); color: var(--color-paper); z-index: 2; }
-  :global(.globe.is-zoomed) .pin:not(.is-dim):not(.is-off) .pin-label { opacity: 1; }
-  .pin[aria-pressed='true'] { z-index: 3; }
-  .home-pin { width: 0; height: 0; z-index: 1; }
-  .home-dot { position: absolute; width: 0.9rem; height: 0.9rem; margin: -0.45rem 0 0 -0.45rem; border-radius: 0.2rem; background: var(--color-volt); border: 2px solid var(--color-forest); transform: rotate(45deg); }
-  .home-label { top: 0.6rem; inset-inline-start: auto; left: 50%; transform: translateX(-50%); background: var(--color-forest); color: var(--color-volt); }
-
   /* Filters: four select pills and the trip-style chips (pressed = mint with a forest outline). */
   .chips { scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
@@ -467,8 +427,6 @@ const jsonLd = [
   @media (prefers-reduced-motion: no-preference) {
     :global(.is-shown) { animation: shown 0.32s var(--ease-out-rahal) both; animation-delay: calc(var(--i, 0) * 25ms); }
     @keyframes shown { from { opacity: 0; transform: translateY(8px); } }
-    :global(.globe-card.is-in) { animation: card-in 0.32s var(--ease-out-rahal) both; }
-    @keyframes card-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
     :global(.is-popped) { animation: pop 0.32s var(--ease-out-rahal); }
     @keyframes pop { 40% { transform: scale(1.18); } }
     .fsheet[open] { animation: up 0.5s var(--ease-out-rahal) both; }

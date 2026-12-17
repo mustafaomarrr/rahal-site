@@ -1,0 +1,148 @@
+---
+/**
+ * Travel guide globe (Dec 17 2026, v2): the user's own earth map wrapped on a 3D globe (WebGL, no library),
+ * Baghdad in front, eight cities with flat forest pins and white name pills, and a thin route from Baghdad to
+ * each. The route of the city under the pointer turns volt. Hover (laptops) shows a card next to the pin; a tap
+ * (phones) opens the same card as a bottom sheet. Drag to spin; a slow sway while idle.
+ *
+ * The earth map is the user's ChatGPT render, warped to a true equirectangular map so pins land on the right
+ * spots (public/globe/earth.webp, 2048 × 1024). Without WebGL or JS the globe is hidden and the cards below it
+ * still list every destination.
+ */
+import WebPhoto from './WebPhoto.astro'
+import LineIcon from './LineIcon.astro'
+import { Icon } from '../ui/Icon'
+
+export interface GlobeCity {
+  slug: string
+  code: string
+  country: string
+  city: string
+  lat: number
+  lon: number
+  photo: string
+  hours: string
+  visa: string
+  price: string
+  side: 'top' | 'bottom' | 'left' | 'right'
+  href: { flights: string; hotels: string; esim: string; book: string }
+  book: string
+}
+interface Props {
+  cities: GlobeCity[]
+  home: { lat: number; lon: number; label: string }
+  copy: { label: string; close: string; flights: string; hotels: string; esim: string; hint: string }
+}
+const { cities, home, copy } = Astro.props
+---
+
+<div class="gg js-only" data-gg data-home-lat={home.lat} data-home-lon={home.lon} data-texture="/globe/earth.webp">
+  <div class="gg-stage" data-gg-stage tabindex="0" role="application" aria-label={copy.label}>
+    <canvas class="gg-earth" data-gg-earth aria-hidden="true"></canvas>
+    <canvas class="gg-routes" data-gg-routes aria-hidden="true"></canvas>
+    <span class="gg-home" data-gg-home aria-hidden="true">
+      <svg viewBox="0 0 24 24" class="gg-mark"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" /><circle cx="12" cy="9" r="2.6" /></svg>
+      <span class="gg-pill gg-pill-home">{home.label}</span>
+    </span>
+    {
+      cities.map((c) => (
+        <button type="button" class:list={['gg-pin', `side-${c.side}`]} data-gg-pin={c.slug} data-lat={c.lat} data-lon={c.lon} aria-expanded="false" aria-controls="gg-card" aria-label={c.city}>
+          <svg viewBox="0 0 24 24" class="gg-mark" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" /><circle cx="12" cy="9" r="2.6" /></svg>
+          <span class="gg-pill" aria-hidden="true">{c.city}</span>
+        </button>
+      ))
+    }
+  </div>
+  <p class="gg-hint">{copy.hint}</p>
+
+  <div class="gg-card" id="gg-card" data-gg-card hidden aria-live="polite">
+    <span class="gg-grab" aria-hidden="true"></span>
+    <button type="button" class="gg-x" data-gg-close aria-label={copy.close}><Icon name="close" className="size-5" /></button>
+    <div data-gg-body></div>
+  </div>
+
+  {
+    cities.map((c) => (
+      <template data-gg-tpl={c.slug}>
+        <div class="flex gap-3">
+          <div class="min-w-0 flex-1">
+            <h3 class="text-h3 font-bold leading-tight">{c.city}</h3>
+            <p class="gg-line"><LineIcon name="flight" class="size-5" /><span>{c.hours}</span></p>
+            <p class="gg-line"><LineIcon name="visa" class="size-5" /><span>{c.visa}</span></p>
+            <p class="gg-line"><LineIcon name="wallet" class="size-5" /><span class="tabular-nums">{c.price}</span></p>
+          </div>
+          <WebPhoto id={c.photo} alt="" sizes="128px" widths={[200, 400]} class="gg-photo" />
+        </div>
+        <div class="mt-3 grid grid-cols-3 gap-2">
+          <a href={c.href.flights} class="gg-chip"><LineIcon name="flight" class="size-5" />{copy.flights}</a>
+          <a href={c.href.hotels} class="gg-chip"><LineIcon name="hotel" class="size-5" />{copy.hotels}</a>
+          <a href={c.href.esim} class="gg-chip"><LineIcon name="esim" class="size-5" /><bdi>{copy.esim}</bdi></a>
+        </div>
+        <a href={c.href.book} class="btn btn-forest mt-3 w-full">{c.book}<Icon name="arrowForward" className="size-5 rtl:-scale-x-100" /></a>
+      </template>
+    ))
+  }
+</div>
+
+<style>
+  .gg { position: relative; }
+  .gg-stage { position: relative; margin-inline: auto; aspect-ratio: 1; width: 100%; max-width: 24rem; touch-action: pan-y; user-select: none; cursor: grab; outline: none; border-radius: 50%; }
+  @media (min-width: 64rem) { .gg-stage { max-width: 38rem; } }
+  .gg-stage:focus-visible { box-shadow: 0 0 0 3px var(--color-forest); }
+  :global(.gg.is-dragging) .gg-stage { cursor: grabbing; }
+  .gg-earth, .gg-routes { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gg-routes { pointer-events: none; }
+  .gg-hint { margin-top: 0.75rem; text-align: center; font-size: var(--text-small); color: var(--color-grey-600, #5b6b64); }
+
+  /* Pins: a flat forest drop, the name in a white pill on the side set per city so close cities don't overlap. */
+  .gg-pin, .gg-home { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity 0.2s; }
+  .gg-pin { z-index: 2; }
+  .gg-pin::before { content: ''; position: absolute; left: -1.5rem; top: -2.75rem; width: 3rem; height: 3.25rem; }
+  .gg-mark { position: absolute; left: -0.8rem; top: -1.6rem; width: 1.6rem; height: 1.6rem; fill: var(--color-forest); transform-origin: 50% 100%; transition: transform 0.2s var(--ease-out-rahal); }
+  .gg-mark circle { fill: var(--color-paper); }
+  .gg-pill { position: absolute; white-space: nowrap; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); padding: 0.15rem 0.7rem; font-size: 0.875rem; font-weight: 700; line-height: 1.5; border: 1px solid var(--color-grey-200); transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+  .side-bottom .gg-pill { left: 50%; top: 0.35rem; transform: translateX(-50%); }
+  .side-top .gg-pill { left: 50%; top: -1.95rem; transform: translate(-50%, -100%); }
+  .side-right .gg-pill { left: 0.9rem; top: -1.1rem; transform: translateY(-50%); }
+  .side-left .gg-pill { right: 0.9rem; top: -1.1rem; transform: translateY(-50%); }
+  .gg-pin:hover .gg-mark, .gg-pin:focus-visible .gg-mark, .gg-pin[aria-expanded='true'] .gg-mark { transform: scale(1.2); }
+  .gg-pin[aria-expanded='true'] .gg-mark circle { fill: var(--color-volt); }
+  .gg-pin:hover .gg-pill, .gg-pin:focus-visible .gg-pill, .gg-pin[aria-expanded='true'] .gg-pill { background: var(--color-volt); border-color: var(--color-volt); }
+  .gg-pin[aria-expanded='true'] { z-index: 3; }
+  .gg-pin:focus-visible { outline: none; }
+  .gg-pin:focus-visible .gg-pill { outline: 2px solid var(--color-forest); outline-offset: 1px; }
+  .gg-pin.is-back, .gg-home.is-back { opacity: 0; pointer-events: none; }
+  .gg-pin.is-off { opacity: 0.3; }
+  .gg-home { z-index: 1; }
+  .gg-home .gg-mark { left: -1rem; top: -2rem; width: 2rem; height: 2rem; }
+  .gg-pill-home { left: 50%; top: 0.35rem; transform: translateX(-50%); background: var(--color-forest); color: var(--color-paper); border-color: var(--color-forest); font-size: 0.9375rem; padding-inline: 0.9rem; }
+  @media (max-width: 39.99rem) {
+    .gg-pill { font-size: 0.75rem; padding: 0.05rem 0.5rem; }
+    .gg-mark { left: -0.65rem; top: -1.3rem; width: 1.3rem; height: 1.3rem; }
+    .side-top .gg-pill { top: -1.6rem; }
+    .side-right .gg-pill { left: 0.7rem; top: -0.9rem; }
+    .side-left .gg-pill { right: 0.7rem; top: -0.9rem; }
+  }
+
+  /* The card: next to the pin on laptops, a bottom sheet on phones. */
+  .gg-card { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; border-radius: 1.25rem 1.25rem 0 0; border: 1px solid var(--color-grey-200); background: var(--color-paper); padding: 0.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+  .gg-grab { display: block; width: 2.5rem; height: 0.3rem; margin: 0 auto 0.75rem; border-radius: 999px; background: var(--color-grey-300); }
+  .gg-x { position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 999px; }
+  .gg-x:hover { background: var(--color-grey-100); }
+  .gg-card :global(h3) { padding-inline-end: 2.5rem; }
+  @media (min-width: 64rem) and (hover: hover) {
+    .gg-card { position: absolute; inset-inline: auto; bottom: auto; left: 0; top: 0; width: 22rem; border-radius: var(--radius-card); padding: 1rem; }
+    .gg-grab, .gg-x { display: none; }
+    .gg-card :global(h3) { padding-inline-end: 0; }
+  }
+  .gg-card :global(.gg-line) { margin-top: 0.4rem; display: flex; align-items: center; gap: 0.5rem; font-size: var(--text-small); }
+  .gg-card :global(.gg-line .line-icon) { color: var(--color-forest); }
+  .gg-card :global(.gg-photo) { width: 8rem; height: 6.5rem; flex-shrink: 0; border-radius: 0.875rem; }
+  .gg-card :global(.gg-chip) { display: flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.35rem; border-radius: 999px; background: var(--color-grey-100); font-size: var(--text-small); font-weight: 700; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .gg-card :global(.gg-chip:hover) { background: var(--color-grey-200); }
+  .gg-card :global(.gg-chip:active) { transform: scale(0.96); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.gg-card.is-in) { animation: gg-in 0.32s var(--ease-out-rahal) both; }
+    @keyframes gg-in { from { opacity: 0; transform: translateY(12px); } }
+  }
+</style>

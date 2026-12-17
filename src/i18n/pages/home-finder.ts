@@ -47,6 +47,9 @@ const ar = {
     { code: 'BEY', city: 'بيروت', line: 'لبنان' },
     { code: 'AMM', city: 'عمّان', line: 'الأردن' },
     { code: 'DOH', city: 'الدوحة', line: 'قطر' },
+    { code: 'TBS', city: 'تبليسي', line: 'جورجيا' },
+    { code: 'GYD', city: 'باكو', line: 'أذربيجان' },
+    { code: 'KUL', city: 'كوالالمبور', line: 'ماليزيا' },
   ],
   countries: [
     { code: 'TR', city: 'تركيا', line: 'باقات محلية' },
@@ -55,6 +58,10 @@ const ar = {
     { code: 'EU', city: 'أوروبا', line: 'باقة لأكثر من دولة' },
     { code: 'GE', city: 'جورجيا', line: 'باقات محلية' },
     { code: 'TH', city: 'تايلاند', line: 'باقات محلية' },
+    { code: 'AZ', city: 'أذربيجان', line: 'باقات محلية' },
+    { code: 'LB', city: 'لبنان', line: 'باقات محلية' },
+    { code: 'QA', city: 'قطر', line: 'باقات محلية' },
+    { code: 'MY', city: 'ماليزيا', line: 'باقات محلية' },
   ],
   people: {
     adults: { label: 'بالغين', line: '12 سنة وأكثر' },
@@ -114,6 +121,9 @@ export const homeFinder: Localized<typeof ar> = {
       { code: 'BEY', city: 'Beirut', line: 'Lebanon' },
       { code: 'AMM', city: 'Amman', line: 'Jordan' },
       { code: 'DOH', city: 'Doha', line: 'Qatar' },
+      { code: 'TBS', city: 'Tbilisi', line: 'Georgia' },
+      { code: 'GYD', city: 'Baku', line: 'Azerbaijan' },
+      { code: 'KUL', city: 'Kuala Lumpur', line: 'Malaysia' },
     ],
     countries: [
       { code: 'TR', city: 'Türkiye', line: 'Local plans' },
@@ -122,6 +132,10 @@ export const homeFinder: Localized<typeof ar> = {
       { code: 'EU', city: 'Europe', line: 'One plan, many countries' },
       { code: 'GE', city: 'Georgia', line: 'Local plans' },
       { code: 'TH', city: 'Thailand', line: 'Local plans' },
+      { code: 'AZ', city: 'Azerbaijan', line: 'Local plans' },
+      { code: 'LB', city: 'Lebanon', line: 'Local plans' },
+      { code: 'QA', city: 'Qatar', line: 'Local plans' },
+      { code: 'MY', city: 'Malaysia', line: 'Local plans' },
     ],
     people: {
       adults: { label: 'Adults', line: '12 and over' },
