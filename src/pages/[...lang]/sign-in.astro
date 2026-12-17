@@ -1,0 +1,311 @@
+---
+/**
+ * Phone sign-in with a one-time code (design pass Dec 17 2026). Three screens on one page: number → code → done.
+ * Mocked on purpose: no SMS or WhatsApp message is sent, no account is made, and nothing leaves the page.
+ * Any 6 digits pass; 000000 shows the error state. The signed-in number is kept in sessionStorage only so the
+ * checkout preview can show it.
+ * Look: Rahal Corporate's centred card and thin line icons, kept flat (no shadow, no gradient).
+ */
+import Base from '../../layouts/Base.astro'
+import LineIcon from '../../components/astro/LineIcon.astro'
+import { Icon } from '../../components/ui/Icon'
+import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
+import { account } from '../../i18n/pages/account'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const c = pick(account, locale, 'account')
+const t = c.signIn
+const L = (p: string) => localePath(locale, p)
+const countries = [
+  { code: 'IQ', dial: '+964' },
+  { code: 'TR', dial: '+90' },
+  { code: 'AE', dial: '+971' },
+  { code: 'JO', dial: '+962' },
+  { code: 'SA', dial: '+966' },
+  { code: 'GB', dial: '+44' },
+]
+const sideIcons = ['flight', 'hotel', 'esim', 'instalments'] as const
+const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/checkout'), home: L('/') }
+---
+
+<Base locale={locale} path="/sign-in" pageId="sign-in" title={t.title} noindex>
+  <div class="auth bg-grey-50 py-10 lg:py-16" data-auth={JSON.stringify(cfg)}>
+    <div class="container-x">
+      <div class="auth-grid mx-auto max-w-[60rem]">
+        <!-- Side panel (laptop): what an account gives you, with the corporate-style icons -->
+        <aside class="side hidden lg:flex">
+          <p class="text-h1 font-bold leading-snug">{t.side}</p>
+          <p class="mt-3 text-lead text-ink-60">{t.sideLine}</p>
+          <ul class="mt-auto grid grid-cols-2 gap-3">
+            {sideIcons.map((n, i) => (
+              <li class="side-item"><LineIcon name={n} class="size-9" /><span class="font-medium">{t.services[i]}</span></li>
+            ))}
+          </ul>
+        </aside>
+
+        <div class="panel">
+          <!-- 1 · Phone number -->
+          <form class="screen" data-screen="phone" novalidate>
+            <span class="badge-icon"><LineIcon name="phone" class="size-9" /></span>
+            <h1 class="mt-6 text-h1 font-bold">{t.title}</h1>
+            <p class="mt-2 text-ink-60">{t.lead}</p>
+
+            <label class="mt-8 block text-small font-medium" for="phone">{t.phone}</label>
+            <div class="phone-field mt-2" data-field>
+              <label class="sr-only" for="dial">{t.country}</label>
+              <span class="dial">
+                <select id="dial" data-dial dir="ltr">
+                  {countries.map((x) => <option value={x.dial}>{x.code} {x.dial}</option>)}
+                </select>
+                <Icon name="chevronDown" className="size-4" />
+              </span>
+              <input id="phone" data-phone type="tel" inputmode="numeric" autocomplete="tel-national" dir="ltr" placeholder={t.phoneHint} maxlength="13" aria-describedby="phone-err" />
+            </div>
+            <p id="phone-err" class="err" data-phone-err hidden role="alert"></p>
+
+            <fieldset class="mt-6">
+              <legend class="text-small font-medium">{t.via}</legend>
+              <div class="seg mt-2">
+                <label><input type="radio" name="via" value="sms" checked /><span><Icon name="chat" className="size-4" />{t.sms}</span></label>
+                <label><input type="radio" name="via" value="wa" /><span><Icon name="phone" className="size-4" />{t.whatsapp}</span></label>
+              </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-forest btn-block mt-8">{t.send}</button>
+            <p class="mt-4 text-center text-micro text-ink-60">{t.terms} <a href={L('/privacy')} class="underline">{t.privacy}</a></p>
+          </form>
+
+          <!-- 2 · Code -->
+          <form class="screen" data-screen="otp" hidden novalidate>
+            <button type="button" class="back" data-go="phone"><Icon name="chevronBack" className="size-5" />{t.back}</button>
+            <span class="badge-icon mt-4"><LineIcon name="message" class="size-9" /></span>
+            <h1 class="mt-6 text-h1 font-bold" tabindex="-1" data-otp-title>{t.otpTitle}</h1>
+            <p class="mt-2 text-ink-60">{t.otpLead} <bdi class="font-bold text-forest" data-show-phone></bdi> · <button type="button" class="link" data-go="phone">{t.edit}</button></p>
+
+            <fieldset class="mt-8">
+              <legend class="sr-only">{t.otpLabel}</legend>
+              <div class="otp" dir="ltr" data-otp>
+                {Array.from({ length: 6 }, (_, i) => (
+                  <input type="text" inputmode="numeric" maxlength="1" autocomplete={i === 0 ? 'one-time-code' : 'off'} aria-label={`${t.digit} ${i + 1}`} />
+                ))}
+              </div>
+            </fieldset>
+            <p class="err" data-otp-err hidden role="alert"></p>
+            <p class="ok" data-otp-ok hidden role="status"></p>
+
+            <button type="submit" class="btn btn-forest btn-block mt-8" data-verify disabled>{t.verify}</button>
+            <p class="mt-5 text-center text-small" data-resend-wrap>
+              <span data-timer-line>{t.resendIn} <bdi class="tabular-nums font-bold" data-timer>0:60</bdi></span>
+              <button type="button" class="link font-medium" data-resend hidden>{t.resend}</button>
+            </p>
+            <p class="demo mt-6"><Icon name="info" className="size-4" />{t.demoCode}</p>
+          </form>
+
+          <!-- 3 · Done -->
+          <div class="screen text-center" data-screen="done" hidden>
+            <span class="badge-icon mx-auto"><LineIcon name="done" class="size-10" /></span>
+            <h1 class="mt-6 text-h1 font-bold" tabindex="-1" data-done-title>{t.doneTitle}</h1>
+            <p class="mt-2 text-ink-60">{t.doneLead} <bdi class="font-bold text-forest" data-show-phone></bdi></p>
+            <div class="mt-8 grid gap-3">
+              <a href={L('/checkout')} class="btn btn-primary btn-block" data-done-next>{t.doneNext}</a>
+              <a href={L('/')} class="btn btn-grey btn-block">{t.doneHome}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="demo mx-auto mt-6 max-w-[60rem] justify-center"><Icon name="info" className="size-4" />{c.demo}</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .auth-grid { display: grid; gap: 1.5rem; }
+  @media (min-width: 64rem) { .auth-grid { grid-template-columns: 1fr 1fr; align-items: stretch; } }
+  .side { flex-direction: column; gap: 0; padding: 2.5rem; border-radius: var(--radius-block); background: var(--color-mint); --li-accent: var(--color-paper); min-height: 34rem; }
+  .side-item { display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border-radius: var(--radius-card); background: var(--color-paper); --li-accent: var(--color-mint); }
+  .panel { padding: 2rem 1.5rem; border-radius: var(--radius-block); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  @media (min-width: 40rem) { .panel { padding: 2.5rem; } }
+  .screen[hidden] { display: none; }
+  .screen:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-mint); --li-accent: var(--color-paper); }
+
+  .phone-field { display: flex; direction: ltr; min-height: 3.5rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-chip); background: var(--color-paper); transition: border-color 0.2s; }
+  .phone-field:focus-within { border-color: var(--color-forest); }
+  .phone-field.is-bad { border-color: var(--color-status-alert); }
+  .dial { position: relative; display: flex; align-items: center; border-inline-end: 1.5px solid var(--color-grey-200); }
+  .dial select { appearance: none; height: 100%; padding-inline: 1rem 2rem; background: transparent; font-weight: 700; font-size: 1rem; cursor: pointer; }
+  .dial :global(svg) { position: absolute; right: 0.6rem; pointer-events: none; }
+  .phone-field input { flex: 1; min-width: 0; padding-inline: 1rem; font-size: 1.125rem; letter-spacing: 0.04em; background: transparent; outline: none; font-variant-numeric: tabular-nums; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; }
+  .seg span { display: flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-200); font-weight: 500; font-size: var(--text-small); cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+  .seg input:checked + span { border-color: var(--color-forest); background: var(--color-mint); font-weight: 700; }
+  .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+
+  .otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; }
+  .otp input { width: 100%; aspect-ratio: 1 / 1.15; max-height: 4rem; text-align: center; font-size: 1.5rem; font-weight: 700; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-chip); background: var(--color-paper); outline: none; font-variant-numeric: tabular-nums; transition: border-color 0.2s, background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .otp input:focus { border-color: var(--color-forest); }
+  .otp input.filled { background: var(--color-mint); border-color: var(--color-forest); }
+  .otp.is-bad input { border-color: var(--color-status-alert); background: var(--color-paper); animation: shake 0.32s var(--ease-in-out-rahal); }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  .err { margin-top: 0.5rem; font-size: var(--text-small); font-weight: 500; color: #B42318; }
+  .ok { margin-top: 0.5rem; font-size: var(--text-small); font-weight: 500; }
+  .err[hidden], .ok[hidden] { display: none; }
+  .back { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-weight: 500; }
+  .back:hover { background: var(--color-grey-100); }
+  .link { text-decoration: underline; text-underline-offset: 3px; }
+  .demo { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
+  .demo :global(svg) { margin-top: 0.15rem; }
+  .btn[disabled] { opacity: 0.4; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .screen:not([hidden]), .otp.is-bad input { animation: none; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-auth]')
+  if (root) {
+    const cfg = JSON.parse(root.dataset.auth!) as { badPhone: string; wrong: string; resent: string; next: string; home: string }
+    const screens = [...root.querySelectorAll<HTMLElement>('[data-screen]')]
+    const show = (id: string) => {
+      screens.forEach((s) => (s.hidden = s.dataset.screen !== id))
+      const target = root.querySelector<HTMLElement>(id === 'phone' ? '[data-phone]' : id === 'otp' ? '[data-otp] input' : '[data-done-title]')
+      target?.focus()
+    }
+    const phone = root.querySelector<HTMLInputElement>('[data-phone]')!
+    const dial = root.querySelector<HTMLSelectElement>('[data-dial]')!
+    const phoneErr = root.querySelector<HTMLElement>('[data-phone-err]')!
+    const field = root.querySelector<HTMLElement>('[data-field]')!
+    let full = ''
+
+    // Group the number as 3-3-4 while typing.
+    phone.addEventListener('input', () => {
+      const d = phone.value.replace(/\D/g, '').replace(/^0/, '').slice(0, 10)
+      phone.value = [d.slice(0, 3), d.slice(3, 6), d.slice(6)].filter(Boolean).join(' ')
+      field.classList.remove('is-bad')
+      phoneErr.hidden = true
+    })
+
+    root.querySelector<HTMLFormElement>('[data-screen="phone"]')!.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const d = phone.value.replace(/\D/g, '')
+      const ok = dial.value === '+964' ? /^7\d{9}$/.test(d) : d.length >= 7
+      if (!ok) {
+        field.classList.add('is-bad')
+        phoneErr.textContent = cfg.badPhone
+        phoneErr.hidden = false
+        phone.focus()
+        return
+      }
+      full = `${dial.value} ${phone.value}`
+      root.querySelectorAll<HTMLElement>('[data-show-phone]').forEach((el) => (el.textContent = full))
+      resetOtp()
+      startTimer()
+      show('otp')
+    })
+
+    // Code boxes: one digit each, auto-advance, backspace goes back, paste fills all.
+    const otpWrap = root.querySelector<HTMLElement>('[data-otp]')!
+    const boxes = [...otpWrap.querySelectorAll<HTMLInputElement>('input')]
+    const verify = root.querySelector<HTMLButtonElement>('[data-verify]')!
+    const otpErr = root.querySelector<HTMLElement>('[data-otp-err]')!
+    const otpOk = root.querySelector<HTMLElement>('[data-otp-ok]')!
+    const code = () => boxes.map((b) => b.value).join('')
+    const sync = () => {
+      boxes.forEach((b) => b.classList.toggle('filled', b.value !== ''))
+      verify.disabled = code().length !== 6
+    }
+    function resetOtp() {
+      boxes.forEach((b) => (b.value = ''))
+      otpWrap.classList.remove('is-bad')
+      otpErr.hidden = true
+      otpOk.hidden = true
+      sync()
+    }
+    boxes.forEach((b, i) => {
+      b.addEventListener('input', () => {
+        const d = b.value.replace(/\D/g, '')
+        if (d.length > 1) {
+          fill(d, i)
+          return
+        }
+        b.value = d
+        otpWrap.classList.remove('is-bad')
+        otpErr.hidden = true
+        if (d && i < 5) boxes[i + 1].focus()
+        sync()
+        if (code().length === 6) verify.focus()
+      })
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !b.value && i > 0) boxes[i - 1].focus()
+        if (e.key === 'ArrowLeft' && i > 0) boxes[i - 1].focus()
+        if (e.key === 'ArrowRight' && i < 5) boxes[i + 1].focus()
+      })
+      b.addEventListener('paste', (e) => {
+        e.preventDefault()
+        fill((e.clipboardData?.getData('text') ?? '').replace(/\D/g, ''), 0)
+      })
+      b.addEventListener('focus', () => b.select())
+    })
+    function fill(d: string, from: number) {
+      d.slice(0, 6 - from).split('').forEach((ch, k) => (boxes[from + k].value = ch))
+      boxes[Math.min(from + d.length, 5)].focus()
+      sync()
+    }
+
+    root.querySelector<HTMLFormElement>('[data-screen="otp"]')!.addEventListener('submit', (e) => {
+      e.preventDefault()
+      if (code().length !== 6) return
+      if (code() === '000000') {
+        otpWrap.classList.add('is-bad')
+        otpErr.textContent = cfg.wrong
+        otpErr.hidden = false
+        otpOk.hidden = true
+        return
+      }
+      stopTimer()
+      try { sessionStorage.setItem('rahal-demo-phone', full) } catch { /* private mode */ }
+      const next = new URLSearchParams(location.search).get('next')
+      const nextLink = root.querySelector<HTMLAnchorElement>('[data-done-next]')!
+      if (next !== 'checkout') nextLink.hidden = true
+      show('done')
+    })
+
+    // Resend timer.
+    const timer = root.querySelector<HTMLElement>('[data-timer]')!
+    const timerLine = root.querySelector<HTMLElement>('[data-timer-line]')!
+    const resend = root.querySelector<HTMLButtonElement>('[data-resend]')!
+    let left = 60
+    let tick: number | undefined
+    function render() { timer.textContent = `0:${String(left).padStart(2, '0')}` }
+    function startTimer() {
+      stopTimer()
+      left = 60
+      render()
+      timerLine.hidden = false
+      resend.hidden = true
+      tick = window.setInterval(() => {
+        left -= 1
+        render()
+        if (left <= 0) {
+          stopTimer()
+          timerLine.hidden = true
+          resend.hidden = false
+        }
+      }, 1000)
+    }
+    function stopTimer() { if (tick) window.clearInterval(tick) }
+    resend.addEventListener('click', () => {
+      resetOtp()
+      otpOk.textContent = cfg.resent
+      otpOk.hidden = false
+      startTimer()
+      boxes[0].focus()
+    })
+
+    root.querySelectorAll<HTMLElement>('[data-go="phone"]').forEach((b) => b.addEventListener('click', () => { stopTimer(); show('phone') }))
+  }
+</script>

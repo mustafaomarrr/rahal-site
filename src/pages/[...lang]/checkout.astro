@@ -1,0 +1,821 @@
+---
+/**
+ * Checkout, design pass Dec 17 2026: trip → travellers → extras → payment method → secure payment page → confirmed.
+ * Mocked from end to end: sample prices, no payment provider, no charge, and no card or passport data is saved or
+ * sent (inputs carry no name, nothing is submitted, the page keeps state in memory only).
+ * Patterns: Booking/Skyscanner (stepper, sticky summary on laptop, total bar on phones), Klook (extras as tiles),
+ * Rahal Corporate (thin line icons with mint, calm white space). Aqsati instalments sit with the other methods.
+ */
+import Base from '../../layouts/Base.astro'
+import LineIcon from '../../components/astro/LineIcon.astro'
+import Placeholder from '../../components/astro/Placeholder.astro'
+import { Icon } from '../../components/ui/Icon'
+import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
+import { account } from '../../i18n/pages/account'
+import type { LineIconName } from '../../lib/line-icons'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const c = pick(account, locale, 'account')
+const k = c.checkout
+const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
+const money = (n: number) => `${num(n)} ${c.currency}`
+
+const PAX = 2
+const FLIGHT = 298000 * PAX
+const HOTEL = 112000 * 4
+const extras = k.extras.items.map((x) => ({ ...x, icon: x.icon as LineIconName, total: x.per ? x.price * PAX : x.price }))
+const methods = k.pay.methods.map((m) => ({ ...m, icon: m.icon as LineIconName }))
+const PLANS = [3, 6, 10]
+const sampleTotal = FLIGHT + HOTEL
+const cfg = {
+  locale: numberLocale[locale],
+  currency: c.currency,
+  flight: FLIGHT,
+  hotel: HOTEL,
+  extras: Object.fromEntries(extras.map((x) => [x.id, x.total])),
+  steps: ['trip', 'travellers', 'extras', 'pay'],
+  pay: k.pay.payBtn,
+  next: k.next,
+  promoOk: k.trip.promoOk,
+  promoBad: k.trip.promoBad,
+  required: k.travellers.required,
+  check: k.travellers.check,
+  months: k.pay.months,
+  perMonth: k.perMonth,
+}
+const field = 'fld'
+---
+
+<Base locale={locale} path="/checkout" pageId="checkout" title={k.title} noindex>
+  <div class="co bg-grey-50 pb-32 lg:pb-20" data-co={JSON.stringify(cfg)}>
+    <!-- Stepper -->
+    <div class="border-b border-grey-200 bg-paper" data-chrome>
+      <div class="container-x flex items-center gap-4 py-4 lg:py-5">
+        <a href={L('/search/flights')} class="grid size-11 shrink-0 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200" aria-label={k.back}><Icon name="chevronBack" className="size-5" /></a>
+        <h1 class="text-h3 font-bold lg:text-h2">{k.title}</h1>
+        <ol class="stepper ms-auto hidden md:flex" data-stepper>
+          {k.steps.map((s, i) => (
+            <li>
+              <button type="button" class="step" data-step-go={cfg.steps[i]} disabled={i > 0}>
+                <span class="dot tabular-nums">{num(i + 1)}</span>
+                <span class="lbl">{s}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p class="ms-auto text-small text-ink-60 md:hidden"><span data-step-num data-of={`${k.stepOf} {n} ${k.of} ${num(4)}`}>{k.stepOf} {num(1)} {k.of} {num(4)}</span></p>
+      </div>
+      <div class="bar md:hidden" aria-hidden="true"><span data-progress></span></div>
+    </div>
+
+    <div class="container-x co-grid mt-6 lg:mt-10">
+      <div class="min-w-0">
+        <!-- 1 · Trip -->
+        <section class="step-panel" data-panel="trip" aria-labelledby="h-trip">
+          <h2 id="h-trip" class="text-h1 font-bold" tabindex="-1">{k.trip.title}</h2>
+          <p class="mt-2 text-ink-60">{k.trip.lead}</p>
+
+          <div class="signin mt-6" data-signin>
+            <LineIcon name="person" class="size-8" />
+            <p class="flex-1 text-small" data-signin-text data-signed={k.trip.signedIn}>{k.trip.signIn}</p>
+            <a href={L('/sign-in') + '?next=checkout'} class="btn btn-forest btn-sm" data-signin-cta>{k.trip.signInCta}</a>
+          </div>
+
+          <ul class="mt-6 grid gap-4">
+            <li class="item" data-item="flight">
+              <div class="item-head">
+                <span class="ico"><LineIcon name="flight" class="size-7" /></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-bold">{k.trip.flight}</p>
+                  <p class="text-small text-ink-60">{k.trip.airline} · {k.trip.adults}</p>
+                </div>
+                <p class="price">{money(FLIGHT)}</p>
+              </div>
+              <div class="legs">
+                {[
+                  { lbl: k.trip.out, date: k.trip.outDate, a: '07:40', b: '10:45', from: 'BGW', to: 'IST' },
+                  { lbl: k.trip.ret, date: k.trip.retDate, a: '12:30', b: '15:20', from: 'IST', to: 'BGW' },
+                ].map((l) => (
+                  <div class="leg">
+                    <p class="text-micro font-bold text-ink-60">{l.lbl} · {l.date}</p>
+                    <div class="mt-2 flex items-center gap-3" dir="ltr">
+                      <p class="t"><span>{l.a}</span><bdi class="code">{l.from}</bdi></p>
+                      <span class="track" aria-hidden="true"><span class="dot2"></span><span class="dot2"></span></span>
+                      <p class="t"><span>{l.b}</span><bdi class="code">{l.to}</bdi></p>
+                    </div>
+                    <p class="mt-1 text-micro text-ink-60">{k.trip.direct} · {k.trip.bag}</p>
+                  </div>
+                ))}
+              </div>
+              <button type="button" class="rm" data-remove="flight"><Icon name="close" className="size-4" />{k.remove}</button>
+            </li>
+            <li class="item" data-item="hotel">
+              <div class="item-head">
+                <span class="ico"><LineIcon name="hotel" class="size-7" /></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-bold">{k.trip.hotelName}</p>
+                  <p class="text-small text-ink-60">{k.trip.nights}</p>
+                </div>
+                <p class="price">{money(HOTEL)}</p>
+              </div>
+              <div class="mt-4 flex items-center gap-4">
+                <Placeholder tone="grey" class="h-20 w-28 shrink-0 rounded-chip" />
+                <div class="text-small">
+                  <p class="flex items-center gap-0.5 text-forest" aria-label="4">{Array.from({ length: 4 }, () => <Icon name="star" className="size-4" />)}</p>
+                  <p class="mt-1 flex items-center gap-1.5 font-medium"><Icon name="check" className="size-4" />{k.trip.free}</p>
+                </div>
+              </div>
+              <button type="button" class="rm" data-remove="hotel"><Icon name="close" className="size-4" />{k.remove}</button>
+            </li>
+          </ul>
+          <template data-removed-tpl>
+            <div class="removed"><span>{k.removed}</span><button type="button" class="link font-bold" data-undo>{k.undo}</button></div>
+          </template>
+
+          <details class="promo mt-6">
+            <summary>{k.trip.promo}<Icon name="chevronDown" className="chev size-5" /></summary>
+            <form class="mt-3 flex gap-2" data-promo novalidate>
+              <label class="sr-only" for="promo">{k.trip.promoLabel}</label>
+              <input id="promo" class={field} dir="ltr" placeholder="RAHAL" autocomplete="off" />
+              <button type="submit" class="btn btn-grey">{k.trip.apply}</button>
+            </form>
+            <p class="msg" data-promo-msg hidden role="status"></p>
+          </details>
+        </section>
+
+        <!-- 2 · Travellers -->
+        <section class="step-panel" data-panel="travellers" aria-labelledby="h-trav" hidden>
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="h-trav" class="text-h1 font-bold" tabindex="-1">{k.travellers.title}</h2>
+              <p class="mt-2 text-ink-60">{k.travellers.lead}</p>
+            </div>
+            <button type="button" class="btn btn-grey btn-sm" data-sample>{k.travellers.fill}</button>
+          </div>
+          <div class="mt-6 grid gap-4" data-trav>
+            {Array.from({ length: PAX }, (_, i) => (
+              <fieldset class="card-box">
+                <legend class="flex items-center gap-3 font-bold"><LineIcon name="person" class="size-7" />{i === 0 ? k.travellers.lead1 : `${k.travellers.adult} ${num(i + 1)}`}</legend>
+                <div class="seg mt-4" role="radiogroup" aria-label={k.travellers.title1}>
+                  <label><input type="radio" name={`t${i}`} value="mr" checked /><span>{k.travellers.mr}</span></label>
+                  <label><input type="radio" name={`t${i}`} value="mrs" /><span>{k.travellers.mrs}</span></label>
+                </div>
+                <div class="form-grid mt-4">
+                  {[
+                    { id: 'first', label: k.travellers.first, type: 'text' as const, ltr: true },
+                    { id: 'last', label: k.travellers.last, type: 'text' as const, ltr: true },
+                    { id: 'dob', label: k.travellers.dob, type: 'date' as const, ltr: true },
+                    { id: 'passport', label: k.travellers.passport, type: 'text' as const, ltr: true },
+                    { id: 'expiry', label: k.travellers.expiry, type: 'date' as const, ltr: true },
+                  ].map((f) => (
+                    <div class="f" data-req>
+                      <label for={`${f.id}${i}`}>{f.label}</label>
+                      <input id={`${f.id}${i}`} class={field} type={f.type} dir={f.ltr ? 'ltr' : undefined} autocomplete="off" data-k={f.id} />
+                      <p class="ferr" hidden>{k.travellers.required}</p>
+                    </div>
+                  ))}
+                  <div class="f">
+                    <label for={`nat${i}`}>{k.travellers.nationality}</label>
+                    <select id={`nat${i}`} class={field}><option>{k.travellers.iraqi}</option></select>
+                  </div>
+                </div>
+              </fieldset>
+            ))}
+            <fieldset class="card-box">
+              <legend class="flex items-center gap-3 font-bold"><LineIcon name="message" class="size-7" />{k.travellers.contact}</legend>
+              <p class="mt-2 text-small text-ink-60">{k.travellers.contactLead}</p>
+              <div class="form-grid mt-4">
+                <div class="f" data-req>
+                  <label for="cphone">{k.travellers.phone}</label>
+                  <input id="cphone" class={field} type="tel" dir="ltr" placeholder="+964 7XX XXX XXXX" autocomplete="off" data-contact-phone data-k="phone" />
+                  <p class="ferr" hidden>{k.travellers.required}</p>
+                </div>
+                <div class="f" data-req>
+                  <label for="cemail">{k.travellers.email}</label>
+                  <input id="cemail" class={field} type="email" dir="ltr" autocomplete="off" data-k="email" />
+                  <p class="ferr" hidden>{k.travellers.required}</p>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <p class="msg bad" data-trav-msg hidden role="alert"></p>
+        </section>
+
+        <!-- 3 · Extras -->
+        <section class="step-panel" data-panel="extras" aria-labelledby="h-ext" hidden>
+          <h2 id="h-ext" class="text-h1 font-bold" tabindex="-1">{k.extras.title}</h2>
+          <p class="mt-2 text-ink-60">{k.extras.lead}</p>
+          <ul class="extras mt-6">
+            {extras.map((x) => (
+              <li>
+                <button type="button" class="extra" aria-pressed="false" data-extra={x.id}>
+                  <LineIcon name={x.icon} class="size-10" />
+                  <span class="mt-4 block font-bold">{x.name}</span>
+                  <span class="mt-1 block text-small text-ink-60">{x.line}</span>
+                  <span class="mt-auto flex w-full items-center justify-between gap-2 pt-4">
+                    <span class="text-small"><b class="text-body">{money(x.price)}</b>{x.per && <span class="text-ink-60"> {k.extras.perPerson}</span>}</span>
+                    <span class="tog"><span class="off"><Icon name="plus" className="size-4" />{k.extras.add}</span><span class="on"><Icon name="check" className="size-4" />{k.extras.added}</span></span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <!-- 4 · Payment method -->
+        <section class="step-panel" data-panel="pay" aria-labelledby="h-pay" hidden>
+          <h2 id="h-pay" class="text-h1 font-bold" tabindex="-1">{k.pay.title}</h2>
+          <p class="mt-2 text-ink-60">{k.pay.lead}</p>
+          <div class="methods mt-6" role="radiogroup" aria-labelledby="h-pay">
+            {methods.map((m, i) => (
+              <label class="method" data-method-row={m.id}>
+                <input type="radio" name="method" value={m.id} checked={i === 0} />
+                <span class="ico"><LineIcon name={m.icon} class="size-7" /></span>
+                <span class="min-w-0 flex-1">
+                  <span class="block font-bold">{m.name}</span>
+                  <span class="block text-small text-ink-60">{m.line}</span>
+                </span>
+                <span class="radio" aria-hidden="true"></span>
+              </label>
+            ))}
+          </div>
+          <div class="plans mt-4" data-plans hidden>
+            <p class="font-bold">{k.pay.plans}</p>
+            <div class="mt-3 grid grid-cols-3 gap-2">
+              {PLANS.map((n, i) => (
+                <label class="plan">
+                  <input type="radio" name="plan" value={n} checked={i === 0} />
+                  <span>
+                    <b class="text-h3 tabular-nums">{num(n)}</b> <span class="text-small">{k.pay.months}</span>
+                    <span class="mt-1 block text-micro" data-plan-amt={n}>…</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p class="mt-3 flex items-center gap-2 text-small"><Icon name="check" className="size-4" />{k.pay.noInterest} · {k.pay.firstToday}</p>
+          </div>
+          <p class="mt-6 text-micro text-ink-60">{k.pay.agree}</p>
+        </section>
+
+        <!-- Desktop step buttons -->
+        <div class="step-nav mt-8 hidden items-center justify-between gap-4 lg:flex" data-nav>
+          <button type="button" class="btn btn-grey" data-back><Icon name="chevronBack" className="size-5" />{k.back}</button>
+          <button type="button" class="btn btn-forest min-w-[14rem]" data-next>{k.next}</button>
+        </div>
+      </div>
+
+      <!-- Summary: sticky on laptop, a sheet on phones -->
+      <aside class="sum" data-sum aria-labelledby="h-sum">
+        <div class="sum-in">
+          <div class="flex items-center justify-between gap-3">
+            <h2 id="h-sum" class="text-h3 font-bold">{k.summary}</h2>
+            <button type="button" class="grid size-11 place-items-center rounded-full bg-grey-100 lg:hidden" data-sum-close aria-label={k.back}><Icon name="close" className="size-5" /></button>
+          </div>
+          <p class="mt-1 text-small text-ink-60">{k.trip.outDate} – {k.trip.retDate} · {k.trip.adults}</p>
+          <dl class="rows mt-5">
+            <div data-row="flight"><dt>{k.trip.flight}</dt><dd>{money(FLIGHT)}</dd></div>
+            <div data-row="hotel"><dt>{k.trip.hotel} · {k.trip.nights.split('·')[0]}</dt><dd>{money(HOTEL)}</dd></div>
+            {extras.map((x) => <div data-row={`x-${x.id}`} hidden><dt>{x.name}</dt><dd>{money(x.total)}</dd></div>)}
+            <div data-row="promo" hidden><dt>RAHAL</dt><dd>− {money(25000)}</dd></div>
+          </dl>
+          <div class="total mt-4">
+            <p class="font-bold">{k.total}</p>
+            <p class="text-h2 font-bold tabular-nums" data-total>{money(sampleTotal)}</p>
+          </div>
+          <p class="text-micro text-ink-60">{k.taxes}</p>
+          <p class="aq mt-4"><LineIcon name="instalments" class="size-6" /><span>{k.orMonthly} <b data-monthly>…</b> {k.perMonth}</span></p>
+          <p class="mt-4 flex items-center gap-2 text-micro text-ink-60"><Icon name="lock" className="size-4" />{k.gateway.secure}</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Phone: total bar -->
+    <div class="mbar lg:hidden" data-mbar>
+      <button type="button" class="min-w-0 text-start" data-sum-open aria-haspopup="dialog">
+        <span class="block text-micro text-ink-60">{k.total} <Icon name="chevronDown" className="inline size-4 rotate-180" /></span>
+        <span class="block text-h3 font-bold tabular-nums" data-total>{money(sampleTotal)}</span>
+      </button>
+      <button type="button" class="btn btn-forest flex-1" data-next>{k.next}</button>
+    </div>
+    <button type="button" class="scrim" data-scrim hidden aria-label={k.back}></button>
+
+    <!-- 5 · Secure payment page (mocked gateway) -->
+    <div class="gw" data-gw hidden>
+      <div class="container-x py-8 lg:py-14">
+        <div class="gw-card mx-auto max-w-[30rem]">
+          <div class="gw-head">
+            <p class="flex items-center gap-2 text-small font-bold"><Icon name="lock" className="size-4" />{k.gateway.title}</p>
+            <p class="text-micro text-ink-60">{k.gateway.expires} <bdi class="tabular-nums font-bold" data-gw-timer>9:59</bdi></p>
+          </div>
+          <div class="gw-amt">
+            <div>
+              <p class="text-micro text-ink-60">{k.gateway.merchant}</p>
+              <p class="mt-1 text-small font-medium" data-gw-method>…</p>
+            </div>
+            <div class="text-end">
+              <p class="text-micro text-ink-60">{k.gateway.amount}</p>
+              <p class="text-h2 font-bold tabular-nums" data-gw-amt>…</p>
+            </div>
+          </div>
+
+          <!-- Card -->
+          <form class="gw-view" data-gw-view="card" novalidate>
+            <div class="f">
+              <label for="cc">{k.gateway.cardNo}</label>
+              <div class="relative">
+                <input id="cc" class={field} dir="ltr" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" data-cc />
+                <span class="cc-ico"><LineIcon name="card" class="size-6" /></span>
+              </div>
+            </div>
+            <div class="f mt-4">
+              <label for="ccname">{k.gateway.cardName}</label>
+              <input id="ccname" class={field} dir="ltr" autocomplete="off" placeholder="ALI HASSAN" />
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              <div class="f">
+                <label for="ccexp">{k.gateway.cardExp}</label>
+                <input id="ccexp" class={field} dir="ltr" inputmode="numeric" autocomplete="off" placeholder="MM/YY" data-exp />
+              </div>
+              <div class="f">
+                <label for="cvv">{k.gateway.cvv}</label>
+                <input id="cvv" class={field} dir="ltr" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4" data-cvv />
+              </div>
+            </div>
+            <p class="note mt-4"><Icon name="info" className="size-4" />{k.gateway.noReal}</p>
+            <button type="submit" class="btn btn-primary btn-block mt-6" data-cc-pay disabled>{k.gateway.payNow}</button>
+            <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
+          </form>
+
+          <!-- Bank code (3-D Secure style) -->
+          <form class="gw-view text-center" data-gw-view="otp" hidden novalidate>
+            <span class="badge-icon mx-auto"><LineIcon name="shield" class="size-9" /></span>
+            <p class="mt-4 text-h3 font-bold">{k.gateway.otpTitle}</p>
+            <p class="mt-1 text-small text-ink-60">{k.gateway.otpLead}</p>
+            <input class={`${field} code mt-6`} dir="ltr" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" aria-label={k.gateway.otpTitle} data-gw-otp />
+            <button type="submit" class="btn btn-primary btn-block mt-6" data-gw-confirm disabled>{k.gateway.confirm}</button>
+            <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
+          </form>
+
+          <!-- App approval (SuperQi, ZainCash, FIB) -->
+          <div class="gw-view text-center" data-gw-view="app" hidden>
+            <span class="badge-icon mx-auto"><LineIcon name="phone" class="size-9" /></span>
+            <p class="mt-4 text-h3 font-bold">{k.gateway.appTitle}</p>
+            <p class="mt-1 text-small text-ink-60">{k.gateway.appLead}</p>
+            <div class="qr mx-auto mt-6" aria-hidden="true"><Icon name="qr" className="size-24" /></div>
+            <p class="mt-2 text-micro text-ink-60">{k.gateway.qrLead}</p>
+            <p class="wait mt-5"><span class="spin" aria-hidden="true"></span>{k.gateway.waiting}</p>
+            <button type="button" class="btn btn-primary btn-block mt-6" data-gw-approve>{k.gateway.approved}</button>
+            <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
+          </div>
+
+          <!-- Processing -->
+          <div class="gw-view py-10 text-center" data-gw-view="proc" hidden role="status">
+            <span class="spin big mx-auto" aria-hidden="true"></span>
+            <p class="mt-5 font-medium">{k.gateway.processing}</p>
+          </div>
+        </div>
+        <p class="note mx-auto mt-4 max-w-[30rem] justify-center"><Icon name="info" className="size-4" />{c.demo}</p>
+      </div>
+    </div>
+
+    <!-- 6 · Confirmed -->
+    <div class="done" data-done hidden>
+      <div class="container-x py-10 lg:py-16">
+        <div class="mx-auto max-w-[36rem] text-center">
+          <span class="badge-icon big mx-auto"><LineIcon name="done" class="size-12" /></span>
+          <h2 class="mt-6 text-display font-bold" tabindex="-1" data-done-title>{k.done.title}</h2>
+          <p class="mt-2 text-lead text-ink-60">{k.done.lead} <bdi class="font-bold text-forest" data-done-phone>+964 770 123 4567</bdi></p>
+        </div>
+        <div class="done-card mx-auto mt-8 max-w-[36rem]">
+          <div class="grid grid-cols-2 gap-4">
+            <div><p class="text-micro text-ink-60">{k.done.ref}</p><p class="mt-1 text-h3 font-bold" dir="ltr">RH-7Q4K2M</p></div>
+            <div class="text-end"><p class="text-micro text-ink-60" data-done-paid-lbl data-plan={k.done.plan}>{k.done.paid}</p><p class="mt-1 text-h3 font-bold tabular-nums" data-done-paid>…</p></div>
+          </div>
+          <div class="mt-5 flex items-center gap-3 border-t border-grey-200 pt-5">
+            <LineIcon name="flight" class="size-8" />
+            <p class="text-small"><b>{k.trip.airline}</b> · <bdi>BGW → IST</bdi><br /><span class="text-ink-60">{k.trip.outDate} – {k.trip.retDate}</span></p>
+          </div>
+          <p class="mt-6 font-bold">{k.done.next}</p>
+          <ol class="next mt-3">
+            {k.done.steps.map((s, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span>{s}</span></li>)}
+          </ol>
+        </div>
+        <div class="mx-auto mt-6 grid max-w-[36rem] gap-3 sm:grid-cols-2">
+          <button type="button" class="btn btn-primary" disabled title={c.demo}>{k.done.tickets}</button>
+          <a href={L('/')} class="btn btn-grey">{k.done.home}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .co-grid { display: grid; gap: 2rem; }
+  @media (min-width: 64rem) { .co-grid { grid-template-columns: minmax(0, 1fr) 22rem; gap: 3rem; align-items: start; } }
+  .step-panel[hidden] { display: none; }
+  .step-panel:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Stepper */
+  .stepper { gap: 0.25rem; }
+  .stepper li { display: flex; align-items: center; }
+  .stepper li + li::before { content: ''; width: 2rem; height: 1.5px; margin-inline: 0.25rem; background: var(--color-grey-300); }
+  .step { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); color: var(--color-grey-500); }
+  .step:not([disabled]):hover { background: var(--color-grey-100); }
+  .step .dot { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; border: 1.5px solid var(--color-grey-300); font-weight: 700; font-size: var(--text-micro); }
+  .step.is-now { color: var(--color-forest); font-weight: 700; }
+  .step.is-now .dot { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
+  .step.is-done { color: var(--color-forest); }
+  .step.is-done .dot { background: var(--color-mint); border-color: var(--color-forest); }
+  .bar { height: 3px; background: var(--color-grey-200); }
+  .bar span { display: block; height: 100%; width: 25%; background: var(--color-forest); transition: width 0.32s var(--ease-out-rahal); }
+
+  /* Trip */
+  .signin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-mint); --li-accent: var(--color-paper); }
+  .item { position: relative; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  @media (min-width: 40rem) { .item { padding: 1.5rem; } }
+  .item-head { display: flex; align-items: center; gap: 1rem; }
+  .ico { display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 0.9rem; background: var(--color-grey-50); }
+  .price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .legs { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
+  @media (min-width: 40rem) { .legs { grid-template-columns: 1fr 1fr; } }
+  .leg { padding: 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); }
+  .t { display: flex; flex-direction: column; font-weight: 700; font-size: var(--text-h3); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .code { font-size: var(--text-micro); font-weight: 500; color: var(--color-ink-60); }
+  .track { position: relative; flex: 1; height: 1.5px; background: var(--color-grey-300); display: flex; justify-content: space-between; align-items: center; }
+  .dot2 { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--color-forest); }
+  .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
+  .rm:hover { background: var(--color-grey-100); }
+  .item.is-removed > :not(.removed) { display: none; }
+  .removed { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: var(--text-small); color: var(--color-grey-700); }
+  .promo summary { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; font-weight: 500; cursor: pointer; list-style: none; }
+  .promo summary::-webkit-details-marker { display: none; }
+  .promo[open] .chev { transform: rotate(180deg); }
+  .promo .fld { max-width: 16rem; }
+  .msg { margin-top: 0.5rem; font-size: var(--text-small); font-weight: 500; }
+  .msg[hidden] { display: none; }
+  .msg.bad, .ferr { color: #B42318; }
+  .link { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Fields */
+  .fld { width: 100%; min-height: 3.25rem; padding-inline: 1rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-chip); background: var(--color-paper); font-size: 1rem; outline: none; transition: border-color 0.2s; }
+  .fld:focus { border-color: var(--color-forest); }
+  .fld.is-bad { border-color: var(--color-status-alert); }
+  .f label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
+  .ferr { margin-top: 0.35rem; font-size: var(--text-micro); font-weight: 500; }
+  .ferr[hidden] { display: none; }
+  .card-box { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  @media (min-width: 40rem) { .card-box { padding: 1.5rem; } }
+  .card-box legend { float: left; width: 100%; }
+  .card-box legend + * { clear: both; }
+  .form-grid { display: grid; gap: 1rem; }
+  @media (min-width: 40rem) { .form-grid { grid-template-columns: 1fr 1fr; } }
+  .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; }
+  .seg span { display: flex; min-height: 2.75rem; align-items: center; padding-inline: 1.25rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-grey-200); font-size: var(--text-small); font-weight: 500; cursor: pointer; }
+  .seg input:checked + span { border-color: var(--color-forest); background: var(--color-mint); font-weight: 700; }
+  .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+
+  /* Extras */
+  .extras { display: grid; gap: 1rem; }
+  @media (min-width: 40rem) { .extras { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 80rem) { .extras { grid-template-columns: repeat(3, 1fr); } }
+  .extra { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); text-align: start; transition: border-color 0.2s, background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .extra:hover { border-color: var(--color-forest); }
+  .extra:active { transform: scale(0.98); }
+  .extra[aria-pressed='true'] { border-color: var(--color-forest); background: var(--color-mint); --li-accent: var(--color-paper); }
+  .tog { display: inline-flex; align-items: center; min-height: 2.25rem; padding-inline: 0.85rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 700; }
+  .tog > span { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .tog .on { display: none; }
+  .extra[aria-pressed='true'] .tog { background: var(--color-forest); color: var(--color-paper); }
+  .extra[aria-pressed='true'] .tog .on { display: inline-flex; }
+  .extra[aria-pressed='true'] .tog .off { display: none; }
+
+  /* Methods */
+  .methods { display: grid; gap: 0.75rem; }
+  .method { position: relative; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+  .method:hover { border-color: var(--color-forest); }
+  .method input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .method:has(input:checked) { border-color: var(--color-forest); background: var(--color-mint); --li-accent: var(--color-paper); }
+  .method:has(input:checked) .ico { background: var(--color-paper); }
+  .method:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .radio { width: 1.375rem; height: 1.375rem; flex-shrink: 0; border-radius: 999px; border: 1.5px solid var(--color-grey-300); background: var(--color-paper); }
+  .method:has(input:checked) .radio { border: 6px solid var(--color-forest); }
+  .plans { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .plans[hidden] { display: none; }
+  .plan { position: relative; }
+  .plan input { position: absolute; opacity: 0; inset: 0; }
+  .plan > span { display: block; padding: 0.85rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-200); text-align: center; cursor: pointer; }
+  .plan input:checked + span { border-color: var(--color-forest); background: var(--color-mint); }
+  .plan input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+
+  /* Summary */
+  .sum-in { padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  @media (min-width: 64rem) { .sum { position: sticky; top: 6rem; } }
+  .rows { display: grid; gap: 0.6rem; font-size: var(--text-small); }
+  .rows > div { display: flex; justify-content: space-between; gap: 1rem; }
+  .rows > div[hidden] { display: none; }
+  .rows dt { color: var(--color-grey-700); }
+  .rows dd { font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .total { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
+  .aq { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-mint); font-size: var(--text-small); --li-accent: var(--color-paper); }
+
+  /* Phone: bottom bar + summary sheet */
+  .mbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-grey-200); }
+  .mbar[hidden] { display: none; }
+  @media (max-width: 63.99rem) {
+    .sum { position: fixed; inset-inline: 0; bottom: 0; z-index: 50; max-height: 80dvh; overflow-y: auto; transform: translateY(100%); transition: transform 0.32s var(--ease-out-rahal); visibility: hidden; }
+    .sum.open { transform: none; visibility: visible; }
+    .sum-in { border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; border: 0; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+  }
+  .scrim { position: fixed; inset: 0; z-index: 40; background: var(--color-shade); }
+  .scrim[hidden] { display: none; }
+
+  /* Gateway */
+  .gw[hidden], .done[hidden], .gw-view[hidden] { display: none; }
+  .gw-card { padding: 1.5rem; border-radius: var(--radius-block); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  @media (min-width: 40rem) { .gw-card { padding: 2rem; } }
+  .gw-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-grey-200); }
+  .gw-amt { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block: 1.25rem 1.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-grey-50); }
+  .gw-view:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
+  .cc-ico { position: absolute; inset-block: 0; right: 0.9rem; display: grid; place-items: center; pointer-events: none; }
+  .code { text-align: center; font-size: 1.5rem; letter-spacing: 0.5em; font-weight: 700; }
+  .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
+  .note :global(svg) { margin-top: 0.15rem; flex-shrink: 0; }
+  .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-mint); --li-accent: var(--color-paper); }
+  .badge-icon.big { width: 6rem; height: 6rem; border-radius: 1.75rem; }
+  .qr { display: grid; place-items: center; width: 10rem; height: 10rem; border-radius: var(--radius-card); border: 1.5px dashed var(--color-grey-300); color: var(--color-forest); }
+  .wait { display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--text-small); font-weight: 500; }
+  .spin { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 999px; border: 2px solid var(--color-grey-200); border-top-color: var(--color-forest); animation: spin 0.8s linear infinite; }
+  .spin.big { display: block; width: 3rem; height: 3rem; border-width: 3px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn[disabled] { opacity: 0.4; pointer-events: none; }
+
+  /* Done */
+  .done-card { padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .next { display: grid; gap: 0.75rem; font-size: var(--text-small); }
+  .next li { display: flex; gap: 0.75rem; }
+  .next .n { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex-shrink: 0; border-radius: 999px; background: var(--color-mint); font-weight: 700; font-size: var(--text-micro); }
+
+  @media (prefers-reduced-motion: reduce) { .step-panel:not([hidden]), .gw-view:not([hidden]) { animation: none; } .sum { transition: none; } }
+</style>
+
+<script>
+  type Cfg = { locale: string; currency: string; flight: number; hotel: number; extras: Record<string, number>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
+  const root = document.querySelector<HTMLElement>('[data-co]')
+  if (root) {
+    const cfg = JSON.parse(root.dataset.co!) as Cfg
+    const nf = new Intl.NumberFormat(cfg.locale)
+    const money = (n: number) => `${nf.format(n)} ${cfg.currency}`
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!
+    const $$ = <T extends Element = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)]
+
+    const state = { flight: true, hotel: true, extras: new Set<string>(), promo: 0, step: 0, reached: 0, method: 'card', plan: 3 }
+    const total = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + [...state.extras].reduce((s, id) => s + cfg.extras[id], 0) - state.promo
+    const roundUp = (n: number) => Math.ceil(n / 250) * 250
+
+    function render() {
+      const t = total()
+      $$('[data-total]').forEach((el) => (el.textContent = money(t)))
+      $('[data-monthly]').textContent = money(roundUp(t / 10))
+      $$('[data-plan-amt]').forEach((el) => (el.textContent = `${money(roundUp(t / Number(el.dataset.planAmt)))} / ${cfg.perMonth}`))
+      $<HTMLElement>('[data-row="flight"]').hidden = !state.flight
+      $<HTMLElement>('[data-row="hotel"]').hidden = !state.hotel
+      Object.keys(cfg.extras).forEach((id) => ($<HTMLElement>(`[data-row="x-${id}"]`).hidden = !state.extras.has(id)))
+      $<HTMLElement>('[data-row="promo"]').hidden = state.promo === 0
+      const last = state.step === cfg.steps.length - 1
+      const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? roundUp(t / state.plan) : t)}` : cfg.next
+      $$<HTMLButtonElement>('[data-next]').forEach((b) => {
+        b.textContent = label
+        b.disabled = !state.flight && !state.hotel
+      })
+    }
+
+    // Steps
+    const panels = $$('[data-panel]')
+    const stepBtns = $$<HTMLButtonElement>('[data-step-go]')
+    function go(i: number, focus = true) {
+      state.step = i
+      state.reached = Math.max(state.reached, i)
+      panels.forEach((p, k) => (p.hidden = k !== i))
+      stepBtns.forEach((b, k) => {
+        b.disabled = k > state.reached
+        b.classList.toggle('is-now', k === i)
+        b.classList.toggle('is-done', k < i || (k <= state.reached && k !== i))
+        if (k === i) b.setAttribute('aria-current', 'step')
+        else b.removeAttribute('aria-current')
+      })
+      const sn = $('[data-step-num]')
+      sn.textContent = `${sn.dataset.of?.replace('{n}', nf.format(i + 1))} · ${stepBtns[i]?.querySelector('.lbl')?.textContent ?? ''}`
+      $('[data-progress]').style.width = `${((i + 1) / cfg.steps.length) * 100}%`
+      $<HTMLButtonElement>('[data-back]').style.visibility = i === 0 ? 'hidden' : 'visible'
+      if (location.hash.slice(1) !== cfg.steps[i]) history.pushState(null, '', `#${cfg.steps[i]}`)
+      render()
+      if (focus) {
+        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+        panels[i].querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
+      }
+    }
+    stepBtns.forEach((b, k) => b.addEventListener('click', () => go(k)))
+    $('[data-back]').addEventListener('click', () => go(Math.max(0, state.step - 1)))
+    window.addEventListener('popstate', () => {
+      const i = cfg.steps.indexOf(location.hash.slice(1))
+      if (i >= 0 && i <= state.reached) go(i, false)
+    })
+
+    // Trip: remove with undo
+    const tpl = $<HTMLTemplateElement>('[data-removed-tpl]')
+    $$<HTMLButtonElement>('[data-remove]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.remove as 'flight' | 'hotel'
+      const item = $(`[data-item="${id}"]`)
+      state[id] = false
+      item.classList.add('is-removed')
+      const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement
+      item.append(node)
+      node.querySelector<HTMLButtonElement>('[data-undo]')!.addEventListener('click', () => {
+        state[id] = true
+        item.classList.remove('is-removed')
+        node.remove()
+        render()
+        b.focus()
+      })
+      node.querySelector<HTMLButtonElement>('[data-undo]')!.focus()
+      render()
+    }))
+
+    // Promo (design: RAHAL takes 25,000 off)
+    $<HTMLFormElement>('[data-promo]').addEventListener('submit', (e) => {
+      e.preventDefault()
+      const v = $<HTMLInputElement>('#promo').value.trim().toUpperCase()
+      const msg = $('[data-promo-msg]')
+      const ok = v === 'RAHAL'
+      state.promo = ok ? 25000 : 0
+      msg.textContent = ok ? cfg.promoOk : cfg.promoBad
+      msg.classList.toggle('bad', !ok)
+      msg.hidden = false
+      render()
+    })
+
+    // Signed-in number from the sign-in preview (sessionStorage only)
+    let phone = ''
+    try { phone = sessionStorage.getItem('rahal-demo-phone') ?? '' } catch { /* private mode */ }
+    if (phone) {
+      const txt = $('[data-signin-text]')
+      txt.textContent = `${txt.dataset.signed} `
+      txt.append(Object.assign(document.createElement('bdi'), { textContent: phone, className: 'font-bold' }))
+      $('[data-signin-cta]').hidden = true
+      $<HTMLInputElement>('[data-contact-phone]').value = phone
+      $('[data-done-phone]').textContent = phone
+    }
+
+    // Travellers: required fields
+    function checkTravellers() {
+      let first: HTMLInputElement | null = null
+      $$('[data-panel="travellers"] [data-req]').forEach((f) => {
+        const input = f.querySelector<HTMLInputElement>('input')!
+        const bad = input.value.trim() === ''
+        input.classList.toggle('is-bad', bad)
+        input.setAttribute('aria-invalid', String(bad))
+        f.querySelector<HTMLElement>('.ferr')!.hidden = !bad
+        if (bad && !first) first = input
+      })
+      const msg = $('[data-trav-msg]')
+      msg.textContent = cfg.check
+      msg.hidden = !first
+      if (first) (first as HTMLInputElement).focus()
+      return !first
+    }
+    $$<HTMLInputElement>('[data-panel="travellers"] [data-req] input').forEach((i) => i.addEventListener('input', () => {
+      if (i.value.trim()) { i.classList.remove('is-bad'); i.removeAttribute('aria-invalid'); i.closest('[data-req]')!.querySelector<HTMLElement>('.ferr')!.hidden = true }
+    }))
+    const sample = [
+      { first: 'ALI', last: 'HASSAN', dob: '1990-04-12', passport: 'A12345678', expiry: '2031-06-30' },
+      { first: 'ZAINAB', last: 'HASSAN', dob: '1993-09-02', passport: 'A87654321', expiry: '2030-11-15' },
+    ]
+    $('[data-sample]').addEventListener('click', () => {
+      $$('[data-trav] fieldset').forEach((fs, i) => {
+        const s = sample[i]
+        if (!s) return
+        fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach((inp) => (inp.value = s[inp.dataset.k as keyof typeof s] ?? inp.value))
+        if (i === 1) fs.querySelector<HTMLInputElement>('input[value="mrs"]')!.checked = true
+      })
+      const p = $<HTMLInputElement>('[data-contact-phone]')
+      if (!p.value) p.value = '+964 770 123 4567'
+      $<HTMLInputElement>('#cemail').value = 'ali@example.com'
+      $$<HTMLInputElement>('[data-panel="travellers"] [data-req] input').forEach((i) => i.dispatchEvent(new Event('input')))
+      $('[data-trav-msg]').hidden = true
+    })
+
+    // Extras
+    $$<HTMLButtonElement>('[data-extra]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.extra!
+      const on = b.getAttribute('aria-pressed') !== 'true'
+      b.setAttribute('aria-pressed', String(on))
+      if (on) state.extras.add(id)
+      else state.extras.delete(id)
+      render()
+    }))
+
+    // Payment method + Aqsati plans
+    $$<HTMLInputElement>('input[name="method"]').forEach((r) => r.addEventListener('change', () => {
+      state.method = r.value
+      $('[data-plans]').hidden = r.value !== 'aqsati'
+      render()
+    }))
+    $$<HTMLInputElement>('input[name="plan"]').forEach((r) => r.addEventListener('change', () => { state.plan = Number(r.value); render() }))
+
+    // Next
+    $$<HTMLButtonElement>('[data-next]').forEach((b) => b.addEventListener('click', () => {
+      if (state.step === 1 && !checkTravellers()) return
+      if (state.step < cfg.steps.length - 1) go(state.step + 1)
+      else openGateway()
+    }))
+
+    // Phone summary sheet
+    const sum = $('[data-sum]')
+    const scrim = $<HTMLButtonElement>('[data-scrim]')
+    const openSum = (on: boolean) => { sum.classList.toggle('open', on); scrim.hidden = !on }
+    $('[data-sum-open]').addEventListener('click', () => openSum(true))
+    $('[data-sum-close]').addEventListener('click', () => openSum(false))
+    scrim.addEventListener('click', () => openSum(false))
+
+    // Gateway (mocked)
+    const gw = $('[data-gw]')
+    const chrome = [$('[data-chrome]'), $('.co-grid'), $('[data-mbar]')]
+    const views = $$('[data-gw-view]')
+    const view = (id: string) => {
+      views.forEach((v) => (v.hidden = v.dataset.gwView !== id))
+      views.find((v) => !v.hidden)?.querySelector<HTMLElement>('input, button')?.focus()
+    }
+    let gwTick: number | undefined
+    function openGateway() {
+      openSum(false)
+      chrome.forEach((el) => (el.hidden = true))
+      gw.hidden = false
+      const row = $(`[data-method-row="${state.method}"]`)
+      const name = row.querySelector('.font-bold')!.textContent
+      const amt = state.method === 'aqsati' ? roundUp(total() / state.plan) : total()
+      $('[data-gw-method]').textContent = state.method === 'aqsati' ? `${name} · ${nf.format(state.plan)} ${cfg.months}` : name
+      $('[data-gw-amt]').textContent = money(amt)
+      view(state.method === 'card' || state.method === 'aqsati' ? 'card' : 'app')
+      let left = 599
+      if (gwTick) clearInterval(gwTick)
+      gwTick = window.setInterval(() => {
+        left = Math.max(0, left - 1)
+        $('[data-gw-timer]').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
+      }, 1000)
+      window.scrollTo({ top: 0 })
+    }
+    function closeGateway() {
+      if (gwTick) clearInterval(gwTick)
+      gw.hidden = true
+      chrome.forEach((el) => (el.hidden = false))
+      clearCard()
+      go(cfg.steps.length - 1)
+    }
+    $$('[data-gw-cancel]').forEach((b) => b.addEventListener('click', closeGateway))
+
+    const cc = $<HTMLInputElement>('[data-cc]')
+    const exp = $<HTMLInputElement>('[data-exp]')
+    const cvv = $<HTMLInputElement>('[data-cvv]')
+    const ccPay = $<HTMLButtonElement>('[data-cc-pay]')
+    const cardOk = () => cc.value.replace(/\D/g, '').length === 16 && /^\d{2}\/\d{2}$/.test(exp.value) && cvv.value.replace(/\D/g, '').length >= 3
+    cc.addEventListener('input', () => { cc.value = cc.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '); ccPay.disabled = !cardOk() })
+    exp.addEventListener('input', () => { const d = exp.value.replace(/\D/g, '').slice(0, 4); exp.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; ccPay.disabled = !cardOk() })
+    cvv.addEventListener('input', () => { cvv.value = cvv.value.replace(/\D/g, '').slice(0, 4); ccPay.disabled = !cardOk() })
+    function clearCard() { [cc, exp, cvv, $<HTMLInputElement>('#ccname'), $<HTMLInputElement>('[data-gw-otp]')].forEach((i) => (i.value = '')); ccPay.disabled = true }
+    $<HTMLFormElement>('[data-gw-view="card"]').addEventListener('submit', (e) => {
+      e.preventDefault()
+      if (!cardOk()) return
+      clearCard() // the preview never keeps what was typed
+      view('otp')
+    })
+    const gwOtp = $<HTMLInputElement>('[data-gw-otp]')
+    const gwConfirm = $<HTMLButtonElement>('[data-gw-confirm]')
+    gwOtp.addEventListener('input', () => { gwOtp.value = gwOtp.value.replace(/\D/g, '').slice(0, 6); gwConfirm.disabled = gwOtp.value.length !== 6 })
+    $<HTMLFormElement>('[data-gw-view="otp"]').addEventListener('submit', (e) => { e.preventDefault(); gwOtp.value = ''; finish() })
+    $('[data-gw-approve]').addEventListener('click', finish)
+
+    function finish() {
+      view('proc')
+      window.setTimeout(() => {
+        if (gwTick) clearInterval(gwTick)
+        gw.hidden = true
+        const aq = state.method === 'aqsati'
+        $('[data-done-paid]').textContent = aq ? `${money(roundUp(total() / state.plan))} × ${nf.format(state.plan)}` : money(total())
+        const lbl = $('[data-done-paid-lbl]')
+        if (aq) lbl.textContent = lbl.dataset.plan ?? lbl.textContent
+        $('[data-done]').hidden = false
+        history.replaceState(null, '', '#done')
+        window.scrollTo({ top: 0 })
+        $('[data-done-title]').focus({ preventScroll: true })
+      }, 1800)
+    }
+
+    go(0, false)
+    history.replaceState(null, '', location.pathname + location.search + '#trip')
+  }
+</script>

@@ -98,6 +98,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
           ))}
         </ul>
       </details>
+      <a href={L('/sign-in')} class="btn btn-grey btn-sm hidden sm:inline-flex"><Icon name="person" className="size-5" />{t.common.signIn}</a>
       <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="header" class="btn btn-primary btn-sm hidden sm:inline-flex">
         {t.common.downloadApp}
       </a>
@@ -149,7 +150,8 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
         ))}
       </ul>
     </nav>
-    <div class="container-x shrink-0 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+    <div class="container-x grid shrink-0 gap-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+      <a href={L('/sign-in')} class="btn btn-outline btn-block text-lead font-bold">{t.common.signIn}</a>
       <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="menu" class="btn btn-primary btn-block text-lead font-bold">{t.common.downloadApp}</a>
     </div>
   </div>

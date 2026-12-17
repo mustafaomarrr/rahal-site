@@ -275,3 +275,8 @@ html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
   .save[aria-pressed='true'] { background: var(--color-forest); color: var(--color-volt); }
 }
 @media (prefers-reduced-motion: reduce) { .card-link, .lift, .save { transition: none; } }
+
+/* Line icons (lib/line-icons): thin forest outline, one mint fill. */
+@layer components {
+  .line-icon .a { fill: var(--li-accent, var(--color-mint)); stroke: none; }
+}

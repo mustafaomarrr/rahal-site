@@ -1,0 +1,7 @@
+---
+/** Rahal line icon (see lib/line-icons). The mint part follows --li-accent (default mint). */
+import { LINE_ICONS, type LineIconName } from '../../lib/line-icons'
+interface Props { name: LineIconName; class?: string }
+const { name, class: cls = 'size-8' } = Astro.props
+---
+<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class:list={['line-icon shrink-0', cls]} set:html={LINE_ICONS[name]} />

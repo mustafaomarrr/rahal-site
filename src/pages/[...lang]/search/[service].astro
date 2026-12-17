@@ -325,7 +325,7 @@ const cfg = {
                           <p class="text-micro text-soft">{t.flights.perPerson} · {t.flights.bag}</p>
                           <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi>3 × {num(monthly(x.price))}</bdi> {t.perMonth}</p>
                         </div>
-                        <button type="button" class="btn btn-primary btn-sm">{t.select}<Icon name="chevron" className="size-4" /></button>
+                        <a href={L('/checkout')} class="btn btn-primary btn-sm">{t.select}<Icon name="chevron" className="size-4" /></a>
                       </div>
                     </li>
                   ))}
@@ -364,7 +364,7 @@ const cfg = {
                             <p class="text-micro text-soft">{t.hotels.total}: <span class="font-bold text-forest" data-total={x.price}>…</span> · <span data-nights-label>…</span></p>
                             <p class="inst"><Icon name="payments" className="size-4" />{t.instalments}</p>
                           </div>
-                          <button type="button" class="btn btn-primary btn-sm">{t.select}<Icon name="chevron" className="size-4" /></button>
+                          <a href={L('/checkout')} class="btn btn-primary btn-sm">{t.select}<Icon name="chevron" className="size-4" /></a>
                         </div>
                       </div>
                     </li>
@@ -389,7 +389,7 @@ const cfg = {
                       </dl>
                       <div class="mt-auto flex items-center justify-between gap-3 border-t border-grey-200 pt-4">
                         <p class="price">{money(x.price)}</p>
-                        <button type="button" class="btn btn-primary btn-sm">{t.esim.buy}</button>
+                        <a href={L('/checkout')} class="btn btn-primary btn-sm">{t.esim.buy}</a>
                       </div>
                     </li>
                   ))}

@@ -74,7 +74,7 @@ const ar = {
   },
   // NEW MICROCOPY (shared controls) + BRIEF (learn more, start in app, use in app, available in app)
   common: {
-    learnMore: 'اعرف أكثر', startInApp: 'ابدأ بالتطبيق', availableInApp: 'متوفر داخل التطبيق', downloadApp: 'حمل التطبيق',
+    learnMore: 'اعرف أكثر', startInApp: 'ابدأ بالتطبيق', availableInApp: 'متوفر داخل التطبيق', downloadApp: 'حمل التطبيق', signIn: 'تسجيل الدخول',
     copy: 'انسخ الكود', copied: 'تم النسخ ✓', copiedLong: 'تم نسخ الكود ✓', useInApp: 'استخدمه بالتطبيق',
     search: 'ابحث', showAll: 'شوف الكل', showLess: 'أقل', listView: 'قائمة', mapView: 'خريطة', readGuide: 'اقرأ الدليل', planTrip: 'خطّط رحلة',
     readMore: 'اقرأ المقال', backToTop: 'للأعلى', loading: 'جارٍ التحميل…', retry: 'جرّب مرة ثانية',
@@ -127,7 +127,7 @@ const en: Localized<UiCopy>['en'] = {
     pricesInApp: 'Up-to-date prices are in the app', originNote: 'Subject to flights available in the app', minus: 'Decrease', plus: 'Increase',
   },
   common: {
-    learnMore: 'Learn more', startInApp: 'Start in the app', availableInApp: 'Available in the app', downloadApp: 'Get the app',
+    learnMore: 'Learn more', startInApp: 'Start in the app', availableInApp: 'Available in the app', downloadApp: 'Get the app', signIn: 'Sign in',
     copy: 'Copy code', copied: 'Copied ✓', copiedLong: 'Code copied ✓', useInApp: 'Use it in the app',
     search: 'Search', showAll: 'See all', showLess: 'Less', listView: 'List', mapView: 'Map', readGuide: 'Read the guide', planTrip: 'Plan a trip',
     readMore: 'Read the article', backToTop: 'Back to top', loading: 'Loading…', retry: 'Try again',
@@ -178,7 +178,7 @@ const ku: Localized<UiCopy>['ku'] = {
     pricesInApp: 'نرخە نوێکان لە ناو ئەپەکەدان', originNote: 'بەپێی فڕینە بەردەستەکان لە ئەپەکە', minus: 'کەمکردنەوە', plus: 'زیادکردن',
   },
   common: {
-    learnMore: 'زیاتر بزانە', startInApp: 'لە ئەپەکە دەست پێبکە', availableInApp: 'لە ناو ئەپەکە بەردەستە', downloadApp: 'ئەپەکە دابەزێنە',
+    learnMore: 'زیاتر بزانە', startInApp: 'لە ئەپەکە دەست پێبکە', availableInApp: 'لە ناو ئەپەکە بەردەستە', downloadApp: 'ئەپەکە دابەزێنە', signIn: 'چوونەژوورەوە',
     copy: 'کۆدەکە کۆپی بکە', copied: 'کۆپی کرا ✓', copiedLong: 'کۆدەکە کۆپی کرا ✓', useInApp: 'لە ئەپەکە بەکاری بهێنە',
     search: 'گەڕان', showAll: 'هەمووی ببینە', showLess: 'کەمتر', listView: 'لیست', mapView: 'نەخشە', readGuide: 'ڕێبەرەکە بخوێنەوە', planTrip: 'گەشتێک پلان بکە',
     readMore: 'بابەتەکە بخوێنەوە', backToTop: 'بۆ سەرەوە', loading: 'بارکردن…', retry: 'دووبارە هەوڵ بدەرەوە',
