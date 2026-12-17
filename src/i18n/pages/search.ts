@@ -273,6 +273,8 @@ const en: Localized<SearchCopy>['en'] = {
 
 /* NEW MICROCOPY – review: Sorani for the fare options drawer only; the rest of this page falls back to Arabic. */
 const ku: Localized<SearchCopy>['ku'] = {
+  // DRAFT ku – team review
+  hotels: { total: 'کۆی گشتی' },
   fares: {
     title: 'جۆری بلیت هەڵبژێرە',
     sub: 'هەمان گەشت، جیاوازییەکە لە بار، گۆڕین و گەڕاندنەوەی پارەدایە.',

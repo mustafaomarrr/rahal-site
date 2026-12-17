@@ -64,7 +64,8 @@ export type Picks = {
 }
 
 /** What the checkout script needs back: prices per item, how many people extras are for, steps and extras to show. */
-export type Order = { flight: number; hotel: number; esim: number; pax: number; steps: string[]; extras: string[] }
+/** start/end are the trip's days (for the confirmation's calendar file); an eSIM has none. */
+export type Order = { flight: number; hotel: number; esim: number; pax: number; steps: string[]; extras: string[]; start: Date | null; end: Date | null }
 
 const DAY = 86_400_000
 const MAX_TRAVELLERS = 9
@@ -171,7 +172,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     travellers('lead')
     const extras = dest === 'IST' ? ['esim', 'transfer', 'cover'] : ['cover']
     extrasOnly(extras)
-    return { flight: 0, hotel: total, esim: 0, pax: guests, steps: allSteps, extras }
+    return { flight: 0, hotel: total, esim: 0, pax: guests, steps: allSteps, extras, start: trip.start, end: trip.end }
   }
 
   /* ── Flight ────────────────────────────────────────── */
@@ -229,7 +230,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     // Bags were chosen on the fare step; Istanbul and Baghdad extras only where they apply.
     const extras = ['seat', 'cover', ...(to === 'IST' ? ['esim', 'transfer'] : []), ...(from === 'BGW' ? ['lounge'] : [])]
     extrasOnly(extras)
-    return { flight: total, hotel: 0, esim: 0, pax: trip.adults + trip.children, steps: allSteps, extras }
+    return { flight: total, hotel: 0, esim: 0, pax: trip.adults + trip.children, steps: allSteps, extras, start: trip.start, end: trip.oneway ? null : trip.end }
   }
 
   /* ── eSIM ──────────────────────────────────────────── */
@@ -259,7 +260,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     root.querySelector('[data-panel="extras"]')?.remove()
     root.querySelector('[data-step-go="extras"]')?.closest('li')?.remove()
     root.querySelectorAll<HTMLElement>('[data-step-go] .dot').forEach((el, i) => (el.textContent = f.num(i + 1)))
-    return { flight: 0, hotel: 0, esim: plan.price, pax: 1, steps: allSteps.filter((s) => s !== 'extras'), extras: [] }
+    return { flight: 0, hotel: 0, esim: plan.price, pax: 1, steps: allSteps.filter((s) => s !== 'extras'), extras: [], start: null, end: null }
   }
 
   return null
