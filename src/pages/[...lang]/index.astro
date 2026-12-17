@@ -162,7 +162,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
         <div data-promo-dots class="segs flex items-center">
           {
             banners.map((_, i) => (
-              <button type="button" class="seg-btn grid h-8 place-items-center" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
+              <button type="button" class="seg-btn grid h-12 min-w-11 place-items-center" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
                 <span class="seg relative block overflow-hidden rounded-pill">
                   <span data-fill class="fill absolute inset-0 block rounded-pill" />
                 </span>
@@ -170,7 +170,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
             ))
           }
         </div>
-        <button type="button" data-promo-toggle data-pause={t.banners.pause} data-play={t.banners.play} aria-label={t.banners.pause} aria-pressed="false" class="toggle grid size-8 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200 motion-reduce:hidden">
+        <button type="button" data-promo-toggle data-pause={t.banners.pause} data-play={t.banners.play} aria-label={t.banners.pause} aria-pressed="false" class="toggle grid size-11 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200 motion-reduce:hidden">
           <Icon name="pause" className="i-pause size-4" />
           <Icon name="play" className="i-play size-4" />
         </button>
@@ -479,8 +479,8 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   .stage-next { inset-inline-end: calc(var(--gutter) + 0.5rem); }
   @media (min-width: 64rem) and (hover: hover) { .stage-btn { display: grid; } }
   /* Story-style progress: one segment per banner; past ones full, the active one fills while it shows. */
-  .segs { gap: 0.375rem; }
-  .seg-btn { padding-inline: 0.125rem; }
+  .segs { gap: 0; } /* each dot's button is 48px tall and at least 44px wide; the bar inside stays thin */
+  .seg-btn { padding-inline: 0.3125rem; }
   .seg { width: 1.5rem; height: 0.25rem; background: var(--color-grey-200); transition: width 0.32s var(--ease-out-rahal); }
   [aria-current='true'] .seg { width: 3.5rem; }
   @media (min-width: 64rem) { .seg { width: 2.5rem; } [aria-current='true'] .seg { width: 5rem; } }

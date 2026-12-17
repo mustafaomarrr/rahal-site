@@ -372,6 +372,11 @@ type Opt = { code: string; city: string; line: string }
   .opt-code { font-size: 0.75rem; font-weight: 700; padding: 0.125rem 0.5rem; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--color-forest) 25%, transparent); }
   .pop-empty { padding: 1rem 0.5rem; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
   .pop-foot { display: flex; justify-content: flex-end; margin-top: 1rem; padding-top: 1rem; border-top: 1.5px solid color-mix(in srgb, var(--color-forest) 14%, transparent); }
+  /* Phones: the sheet scrolls, so Done stays pinned to its bottom edge and nobody has to scroll to finish. */
+  @media (max-width: 63.99rem) {
+    .pop-foot { position: sticky; z-index: 2; bottom: calc(-1.25rem - env(safe-area-inset-bottom)); margin-inline: -1.25rem; margin-bottom: calc(-1.25rem - env(safe-area-inset-bottom)); padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--color-paper); }
+    .pop-foot :global(.btn) { min-height: 3rem; flex: 1; }
+  }
 
   /* Steppers */
   .step-row { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.75rem; border-bottom: 1.5px solid color-mix(in srgb, var(--color-forest) 10%, transparent); }
@@ -405,7 +410,7 @@ type Opt = { code: string; city: string; line: string }
   .cal :global(.cal-day.is-end.has-range)::before { inset-inline: 0 50%; }
 
   /* Quick picks under the frame */
-  .quick-chip { min-height: 2.5rem; }
+  .quick-chip { min-height: 3rem; } /* 48px tap target */
   .finder[data-service='flights'] [data-for]:not([data-for='flights']),
   .finder[data-service='hotels'] [data-for]:not([data-for='hotels']),
   .finder[data-service='esim'] [data-for]:not([data-for='esim']) { display: none; }
