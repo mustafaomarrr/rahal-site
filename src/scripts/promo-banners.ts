@@ -1,52 +1,11 @@
 /**
  * PromoBanners behaviour. Markup: src/components/banners/PromoBanners.astro.
  * Native scroll-snap does the swiping; this adds the position indicator, arrows, keyboard,
- * live countdowns, removal of expired banners and the optional auto-advance.
+ * removal of expired banners and the optional auto-advance.
  * RTL: position is tracked with IntersectionObserver (scrollLeft is negative in Chromium RTL)
  * and scrolling uses relative scrollBy deltas, so the same code works in ar, ku and en.
  */
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-const pad = (n: number) => String(n).padStart(2, '0')
-
-function initCountdown(el: HTMLElement) {
-  const end = Date.parse(el.dataset.countdown || '')
-  if (Number.isNaN(end)) return
-  const time = el.querySelector<HTMLElement>('[data-cd-time]')
-  const label = el.querySelector<HTMLElement>('[data-cd-label]')
-  const units = el.querySelector<HTMLElement>('[data-cd-units]')?.dataset ?? {}
-  let last = ''
-  const tick = () => {
-    const left = end - Date.now()
-    if (left <= 0) {
-      el.classList.add('is-ended')
-      if (label) label.textContent = el.dataset.endedLabel || ''
-      if (time) time.textContent = ''
-      return false
-    }
-    const s = Math.floor(left / 1000)
-    const d = Math.floor(s / 86400)
-    const h = Math.floor((s % 86400) / 3600)
-    const m = Math.floor((s % 3600) / 60)
-    const sec = s % 60
-    const text = d > 0 ? `${d}${units.d ? ' ' + units.d : 'd'} ${pad(h)}:${pad(m)}:${pad(sec)}` : `${pad(h)}:${pad(m)}:${pad(sec)}`
-    if (time && text !== last) {
-      time.textContent = text
-      if (!reduced()) {
-        time.classList.remove('is-tick')
-        void time.offsetWidth
-        time.classList.add('is-tick')
-      }
-      last = text
-    }
-    el.classList.toggle('is-urgent', left < 24 * 3600 * 1000)
-    return true
-  }
-  if (tick()) {
-    const id = window.setInterval(() => {
-      if (!tick()) window.clearInterval(id)
-    }, 1000)
-  }
-}
 
 function initPromo(root: HTMLElement) {
   const track = root.querySelector<HTMLElement>('[data-promo-track]')
@@ -73,8 +32,6 @@ function initPromo(root: HTMLElement) {
   if (slides.length < 2) bar?.remove()
   const total = slides.length
   slides.forEach((s, i) => s.setAttribute('aria-label', (s.getAttribute('aria-label') || '').replace(/\d+(\D+)\d+$/, `${i + 1}$1${total}`)))
-
-  root.querySelectorAll<HTMLElement>('[data-countdown]').forEach(initCountdown)
 
   const prev = root.querySelector<HTMLButtonElement>('[data-promo-prev]')
   const next = root.querySelector<HTMLButtonElement>('[data-promo-next]')

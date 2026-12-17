@@ -1,69 +1,53 @@
 ---
 /**
- * /lab/banners — internal review page (noindex, not linked from the nav) that shows the three
- * promo-banner directions side by side so the team can pick one. The headings here are pitch notes
- * for the team, not public site copy. Entries marked sample:true show a ✎ label.
+ * /lab/banners — internal page for the design team (noindex, not in the nav): the three banner
+ * sizes drawn to scale with their safe zones, plus the live slot as it sits on the homepage.
+ * Headings here are notes for the team, not public site copy. Full spec: docs/BANNERS.md.
  */
 import Base from '../../../layouts/Base.astro'
 import PromoBanners from '../../../components/banners/PromoBanners.astro'
-import { localeParams, type Locale } from '../../../lib/i18n'
-import type { BannerEntry } from '../../../lib/banners'
+import { localeParams, tr, type Locale } from '../../../lib/i18n'
+import { BANNER_SIZES } from '../../../lib/banners'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const ar = locale !== 'en'
-
-// A countdown needs an end date; no live offer has one, so the demo uses build time + 2 days 5 hours.
-const demoEnd = new Date(Date.now() + (2 * 24 + 5) * 3600 * 1000).toISOString()
-const unit = { ar: 'ألف د.ع', en: 'IQD', ku: 'هەزار دینار' }
-
-const artRail: BannerEntry[] = [
-  { id: 'a-ahlan31', kind: 'art', active: true, offer: 'rahal-welcome-promo-code', art: 'live/posts/rahal-welcome-promo-code.webp', artLocales: ['ar'], value: { ar: '31', en: '31K', ku: '31' }, unit },
-  { id: 'a-esim', kind: 'art', active: true, sample: true, offer: 'rahal-get-free-esim', art: 'live/posts/rahal-get-free-esim.webp' },
-  { id: 'a-hotel', kind: 'art', active: true, sample: true, offer: 'rahal-flash-hotel-deal-40-off', art: 'live/posts/rahal-flash-hotel-deal-40-off.webp' },
-  { id: 'a-eid', kind: 'art', active: true, sample: true, offer: 'rahal-eid-travel-discount', art: 'live/posts/rahal-eid-travel-discount.webp' },
-]
-const ticketRail: BannerEntry[] = [
-  { id: 't-ahlan31', kind: 'ticket', active: true, offer: 'rahal-welcome-promo-code', value: { ar: '31', en: '31K', ku: '31' }, unit },
-  { id: 't-countdown', kind: 'ticket', active: true, sample: true, endsAt: demoEnd, offer: 'rahal-payday40-promo-code', value: { ar: '40', en: '40K', ku: '40' }, unit },
-  { id: 't-esim', kind: 'esim', active: true },
-  { id: 't-guide', kind: 'guide', active: true, post: 'new-year-travel-destinations-iraqis', places: ['dubai', 'baku', 'istanbul', 'beirut'] },
-]
-const bento: BannerEntry[] = [
-  { id: 'b-ahlan31', kind: 'art', active: true, offer: 'rahal-welcome-promo-code', art: 'live/posts/rahal-welcome-promo-code.webp', artLocales: ['ar'], value: { ar: '31', en: '31K', ku: '31' }, unit },
-  { id: 'b-esim', kind: 'esim', active: true },
-  { id: 'b-guide', kind: 'guide', active: true, post: 'new-year-travel-destinations-iraqis', places: ['dubai', 'baku', 'istanbul', 'beirut'] },
-]
-
-const directions = ar
-  ? [
-      { n: 'A', title: 'شريط تصاميم الفريق', body: 'نفس بانر التطبيق الأسبوعي (1600×840) بدون أي تعديل. تقليب تلقائي اختياري مع زر إيقاف، ويوقف نهائياً أول ما المستخدم يسحب.', entries: artRail, layout: 'rail' as const, autoplay: 6000 },
-      { n: 'B', title: 'بانرات بطاقة الصعود (بالكود)', body: 'تنبني من بيانات العرض: تترجم نفسها للإنگليزي والكردي، كود قابل للنسخ، عدّاد تنازلي حي، وبانر eSIM ودليل وجهات.', entries: ticketRail, layout: 'rail' as const },
-      { n: 'C', title: 'بنتو: بانر كبير + اثنين صغار', body: 'على الكمبيوتر تشوف 3 عروض مرة وحدة بدون سحب. على التلفون يرجع شريط سحب.', entries: bento, layout: 'bento' as const },
-    ]
-  : [
-      { n: 'A', title: "Team art rail", body: "The weekly app banner (1600×840) as is. Optional auto-advance with a pause button that stops for good once someone swipes.", entries: artRail, layout: 'rail' as const, autoplay: 6000 },
-      { n: 'B', title: 'Coded boarding-pass banners', body: 'Built from offer data: translate themselves, copyable code, live countdown, plus eSIM and destination banners.', entries: ticketRail, layout: 'rail' as const },
-      { n: 'C', title: 'Bento: one big + two small', body: 'Desktop shows three offers at once with no swiping. Phones get the swipe rail.', entries: bento, layout: 'bento' as const },
-    ]
+const safe = { desktop: [120, 60], tablet: [80, 60], phone: [60, 40] } as const
+const shownAt = { desktop: ar ? 'يظهر بعرض 1200 تقريباً' : 'shown about 1200 wide', tablet: ar ? 'يظهر بعرض 720 إلى 980' : 'shown 720 to 980 wide', phone: ar ? 'يظهر بعرض 330 إلى 400' : 'shown 330 to 400 wide' }
 ---
 
-<Base locale={locale} path="/lab/banners" pageId="lab_banners" title="Promo banners · lab" noindex>
-  <div class="container-x pb-4 pt-8">
+<Base locale={locale} path="/lab/banners" pageId="lab_banners" title="Banner sizes · lab" noindex>
+  <div class="container-x pb-6 pt-8">
     <p class="eyebrow text-soft">rahal.net · lab</p>
-    <h1 class="mt-2 text-h1 font-bold">{ar ? 'بانرات العروض: 3 اتجاهات' : 'Promo banners: 3 directions'}</h1>
+    <h1 class="mt-2 text-h1 font-bold">{ar ? 'مقاسات بانرات الموقع' : 'Website banner sizes'}</h1>
+    <p class="mt-2 max-w-[60ch] text-body text-soft">
+      {ar
+        ? 'كل بانر يحتاج 3 ملفات بالعرض (landscape). خلّي الكلام والرقم والكود والشعار داخل الخط المتقطع.'
+        : 'Each banner needs 3 landscape files. Keep the words, the number, the code and the logo inside the dashed line.'}
+    </p>
   </div>
-  {
-    directions.map((d, i) => (
-      <section class:list={['py-8', i % 2 ? 'surface-mint' : 'surface-paper']} aria-labelledby={`dir-${d.n}`}>
-        <div class="container-x mb-4">
-          <h2 id={`dir-${d.n}`} class="text-h2 font-bold">
-            <bdi>{d.n}</bdi> · {d.title}
-          </h2>
-          <p class="mt-1 max-w-[60ch] text-small text-soft">{d.body}</p>
+
+  <section class="container-x grid gap-8 pb-12" aria-label={ar ? 'المقاسات' : 'Sizes'}>
+    {BANNER_SIZES.map((sz) => (
+      <figure class="grid gap-3">
+        <div class="relative w-full overflow-hidden rounded-card bg-mint" style={`aspect-ratio: ${sz.w} / ${sz.h}; max-width: ${sz.size === 'phone' ? '28rem' : sz.size === 'tablet' ? '44rem' : '100%'}`}>
+          <span class="absolute rounded-xl border-2 border-dashed border-forest/40" style={`inset: ${(safe[sz.size][1] / sz.h) * 100}% ${(safe[sz.size][0] / sz.w) * 100}%`} />
+          <span class="absolute inset-0 grid place-items-center text-center font-bold text-forest">
+            <bdi dir="ltr" class="text-h2">{sz.w} × {sz.h}</bdi>
+          </span>
         </div>
-        <PromoBanners locale={locale} page="lab_banners" entries={d.entries} layout={d.layout} autoplay={d.autoplay} label={d.title} />
-      </section>
-    ))
-  }
+        <figcaption class="text-small">
+          <b>{tr(sz.label, locale)}</b> · <bdi dir="ltr">{sz.ratio}</bdi> · {shownAt[sz.size]} ·{' '}
+          {ar ? 'المنطقة الآمنة' : 'safe zone'} <bdi dir="ltr">{safe[sz.size][0]}px / {safe[sz.size][1]}px</bdi>
+        </figcaption>
+      </figure>
+    ))}
+  </section>
+
+  <section class="surface-mint py-8" aria-labelledby="slot-title">
+    <div class="container-x mb-4">
+      <h2 id="slot-title" class="text-h2 font-bold">{ar ? 'نفس المكان اللي بالصفحة الرئيسية' : 'The slot as it sits on the homepage'}</h2>
+    </div>
+    <PromoBanners locale={locale} page="lab_banners" />
+  </section>
 </Base>

@@ -1,28 +1,27 @@
 ---
 /**
- * PromoBanners: the swipeable deal banners at the top of the homepage (replaces the search hero).
+ * PromoBanners: the banner slot at the top of the homepage, right under the header.
  * Drop-in:  <PromoBanners locale={locale} page="home" />
  *
- * - Content: src/data/banners.json (weekly), resolved by src/lib/banners.ts. Docs: docs/BANNERS.md.
- * - Layout "rail": one big banner with a peek of the next (all widths).
- *   Layout "bento": same rail on phones; from 1024px one big banner + two small ones, no swiping.
- * - Native scroll-snap, works without JS. The script adds dots, arrows, keyboard, countdowns,
- *   and optional auto-advance (off by default: the rahal-ui rule is no autoplay; when the team turns
- *   it on there is always a visible pause button and it stops for good once someone swipes).
+ * - Shows the design team's finished banner images (src/data/banners.json, resolved by src/lib/banners.ts).
+ *   The site draws nothing itself. Docs and the size spec for designers: docs/BANNERS.md.
+ * - Landscape on every screen: 16:9 on phones, 2:1 on iPad, 3:1 on laptops, always the full content width.
+ * - Phones and iPad: swipe, with a small peek of the next banner. Laptops: one banner at a time with
+ *   dots and arrows. Native scroll-snap, works without JS.
+ * - Auto-advance is off by default (rahal-ui: no autoplay). Turn it on with autoplay={6000}; it then
+ *   shows a pause button and stops for good once someone swipes.
  * - Every banner opens the handoff sheet, then Rahal in SuperQi (placement "promo_banner").
  */
 import BannerSlide from './BannerSlide.astro'
 import { Icon } from '../ui/Icon'
 import { pick, type Locale } from '../../lib/i18n'
 import { bannersCopy } from '../../i18n/banners'
-import { home } from '../../i18n/pages/home'
 import { homeBanners, resolveSlides, type BannerEntry } from '../../lib/banners'
 
 interface Props {
   locale: Locale
   page?: string
   entries?: BannerEntry[]
-  layout?: 'rail' | 'bento'
   /** Auto-advance interval in ms. Leave unset for no auto-advance (default). */
   autoplay?: number
   /** Extra classes for the outer section (spacing, surface). */
@@ -30,10 +29,9 @@ interface Props {
   /** Accessible name; defaults to "Rahal offers". */
   label?: string
 }
-const { locale, page = 'home', entries = homeBanners, layout = 'rail', autoplay, class: cls, label } = Astro.props
+const { locale, page = 'home', entries = homeBanners, autoplay, class: cls, label } = Astro.props
 const c = pick(bannersCopy, locale, 'banners')
-const esimFacts = pick(home, locale, 'home').services.facts.esim
-const slides = resolveSlides(entries, locale, page, esimFacts)
+const slides = resolveSlides(entries, locale, page)
 const n = slides.length
 ---
 
@@ -42,7 +40,6 @@ const n = slides.length
     <section
       class:list={['promo', cls]}
       data-promo
-      data-layout={layout}
       data-autoplay={autoplay}
       aria-roledescription="carousel"
       aria-label={label ?? c.region}
@@ -59,7 +56,7 @@ const n = slides.length
             data-ends={s.endsAt}
             data-starts={s.startsAt}
           >
-            <BannerSlide slide={s} locale={locale} page={page} priority={i === 0} />
+            <BannerSlide slide={s} index={i} locale={locale} page={page} priority={i === 0} />
           </div>
         ))}
       </div>
@@ -99,12 +96,11 @@ const n = slides.length
 
 <script>
   import '../../scripts/promo-banners'
-  import '../../scripts/copy'
 </script>
 
 <style is:global>
-  /* ── Shell ─────────────────────────────────────────────── */
-  .promo { --gutter: 1.25rem; --peek: 1.75rem; --gap: 0.75rem; position: relative; }
+  /* ── Shell: lined up with the page's 80rem container ───── */
+  .promo { --gutter: 1.25rem; --peek: 1rem; --gap: 0.625rem; position: relative; }
   .promo-track {
     display: grid; grid-auto-flow: column; gap: var(--gap);
     grid-auto-columns: calc(100% - 2 * var(--gutter) - var(--peek));
@@ -114,132 +110,47 @@ const n = slides.length
   }
   .promo-track:focus-visible { outline-offset: -2px; }
   .promo-slide { position: relative; scroll-snap-align: start; scroll-snap-stop: always; container-type: inline-size; min-width: 0; }
-  @media (min-width: 48rem) { .promo { --peek: 5rem; --gap: 1rem; } }
-  /* Desktop: two whole banners side by side, lined up with the page's 80rem container. */
+  @media (min-width: 48rem) { .promo { --gutter: 1.5rem; --peek: 2rem; --gap: 1rem; } }
+  /* Laptops: one whole banner at the full container width, dots and arrows to move. */
   @media (min-width: 64rem) {
-    .promo { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); --gap: 1.25rem; }
-    .promo-track { grid-auto-columns: calc((100% - 2 * var(--gutter) - var(--gap)) / 2); }
+    .promo { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); --peek: 0px; --gap: 1.5rem; }
   }
 
-  /* Bento (1024px+): one big banner + two small, no swiping. Phones keep the rail. */
-  @media (min-width: 64rem) {
-    .promo[data-layout="bento"] .promo-track {
-      grid-auto-flow: row; grid-template-columns: 2fr 1fr; grid-auto-columns: auto;
-      overflow: visible; scroll-snap-type: none;
-      padding-inline: 0; margin-inline: auto; max-width: 80rem; padding-inline: 2.5rem;
-    }
-    .promo[data-layout="bento"] .promo-slide:first-child { grid-row: span 2; }
-    .promo[data-layout="bento"] .promo-slide:nth-child(n + 4) { display: none; }
-    .promo[data-layout="bento"] .promo-slide:not(:first-child) .promo-card { aspect-ratio: auto; height: 100%; }
-    .promo[data-layout="bento"] .promo-bar { display: none; }
-  }
-
-  /* ── Card box: the app-banner size, 1600×840 ────────────── */
+  /* ── Banner box: landscape everywhere ─────────────────── */
   .promo-card {
-    position: relative; display: flex; overflow: hidden; width: 100%;
-    aspect-ratio: 1600 / 840; border-radius: var(--radius-card);
-    text-decoration: none; color: inherit;
+    position: relative; display: block; overflow: hidden; width: 100%;
+    aspect-ratio: 1080 / 608; border-radius: var(--radius-card);
+    text-decoration: none; color: inherit; background: var(--color-mint);
     transition: transform 0.12s var(--ease-out-rahal);
     -webkit-tap-highlight-color: transparent;
   }
-  a.promo-card:active, .promo-ticket-stub:active { transform: scale(0.98); }
-  .promo-art { background: var(--color-mint); }
-  .promo-art figure { position: absolute; inset: 0; }
+  @media (min-width: 48rem) { .promo-card { aspect-ratio: 1536 / 768; } }
+  @media (min-width: 64rem) { .promo-card { aspect-ratio: 1920 / 640; } }
+  a.promo-card:active { transform: scale(0.98); }
+  .promo-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-  /* Type scales with the banner, not the screen (container units). */
-  .promo-title { font-weight: 700; font-size: clamp(1.0625rem, 6.4cqi, 2.6rem); line-height: 1.28; text-wrap: balance; }
-  .promo-tag {
-    display: inline-flex; align-items: center; gap: 0.35em; width: fit-content;
-    border-radius: var(--radius-pill); padding: 0.3em 0.75em;
-    font-size: clamp(0.6875rem, 2.9cqi, 0.95rem); font-weight: 700; line-height: 1.3;
-    background: color-mix(in srgb, var(--color-mint) 14%, transparent); color: var(--color-mint);
-  }
-  .promo-tag-volt { background: var(--color-volt); color: var(--color-forest); }
-  .promo-tag-paper { background: var(--color-paper); color: var(--color-forest); }
-  .promo-cta {
-    display: inline-flex; align-items: center; gap: 0.4em; width: fit-content;
-    min-height: max(2.25rem, 9.5cqi); padding-inline: 1em; border-radius: var(--radius-pill);
-    font-size: clamp(0.8125rem, 3.4cqi, 1.125rem); font-weight: 700;
-  }
-  .promo-cta-volt { background: var(--color-volt); color: var(--color-forest); }
-  .promo-cta-forest { background: var(--color-forest); color: var(--color-paper); }
-  .promo-logo { display: inline-flex; height: clamp(0.9rem, 4cqi, 1.6rem); }
-
-  /* ── Ticket (boarding pass, like the team's AHLAN31 art) ── */
-  .promo-ticket { --notch: clamp(0.55rem, 2.4cqi, 1rem); overflow: visible; }
-  .promo-ticket-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 0.5em; padding: clamp(0.875rem, 4.5cqi, 2.25rem); }
-  .promo-ticket .promo-title { font-size: clamp(1rem, 5.6cqi, 2.3rem); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .promo-code { display: flex; align-items: center; gap: 0.5em; width: fit-content; max-width: 100%; border-radius: var(--radius-chip); background: var(--color-paper); color: var(--color-forest); padding-block: 0.15em; padding-inline: 0.75em 0.15em; }
-  .promo-code-label { font-size: clamp(0.625rem, 2.6cqi, 0.875rem); font-weight: 500; color: var(--color-ink-60); }
-  .promo-code-value { font-weight: 700; font-size: clamp(1rem, 5cqi, 2rem); letter-spacing: 0.02em; line-height: 1.2; }
-  .promo-copy { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--radius-chip); background: var(--color-mint); color: var(--color-forest); }
-  /* Mint boarding pass: forest text, forest stub with volt figures. */
-  .promo-ticket.is-mint { color: var(--color-forest); }
-  .promo-ticket.is-mint .promo-tag { background: var(--color-paper); color: var(--color-forest); }
-  .promo-ticket.is-mint .promo-code { background: var(--color-forest); color: var(--color-paper); }
-  .promo-ticket.is-mint .promo-code-label { color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
-  .promo-ticket.is-mint .promo-copy { background: var(--color-volt); color: var(--color-forest); }
-  .promo-ticket.is-mint .promo-ticket-stub { background: var(--color-forest); color: var(--color-paper); border-inline-start-color: var(--color-mint); }
-  .promo-ticket.is-mint .promo-stub-value { color: var(--color-volt); }
-  .promo-ticket.is-mint .promo-stub-cta { background: var(--color-volt); color: var(--color-forest); }
-  .promo-route-line { display: flex; align-items: center; gap: 0.5em; width: fit-content; font-weight: 700; font-size: clamp(0.75rem, 3.2cqi, 1.2rem); letter-spacing: 0.04em; }
-  .promo-route-dash { display: inline-flex; align-items: center; gap: 0.35em; opacity: 0.85; }
-  .promo-route-dash::before, .promo-route-dash::after { content: ""; width: 1.4em; border-top: 2px dotted currentColor; }
-  .promo-ticket-stub {
-    position: relative; width: var(--stub); flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 0.1em; text-align: center; text-decoration: none;
-    background: var(--color-volt); color: var(--color-forest);
-    border-start-end-radius: var(--radius-card); border-end-end-radius: var(--radius-card);
-    border-inline-start: 2px dashed var(--color-forest);
-    padding: 0.75em 0.5em; transition: transform 0.12s var(--ease-out-rahal);
-  }
-  .promo-stub-upto, .promo-stub-unit { font-size: clamp(0.6875rem, 3cqi, 1.05rem); font-weight: 700; line-height: 1.2; }
-  .promo-stub-value { font-size: clamp(2.25rem, 15cqi, 6.25rem); font-weight: 700; line-height: 1; }
-  .promo-stub-cta { margin-top: 0.4em; display: inline-flex; align-items: center; gap: 0.25em; min-height: 2rem; padding-inline: 0.75em; border-radius: var(--radius-pill); background: var(--color-forest); color: var(--color-volt); font-size: clamp(0.6875rem, 2.8cqi, 1rem); font-weight: 700; }
-  /* Narrow tiles: the stub CTA stays as the whole stub (big target), its label hides. */
-  @container (max-width: 21rem) { .promo-stub-cta { display: none; } }
-
-  /* ── eSIM ─────────────────────────────────────────────── */
-  .promo-esim { justify-content: space-between; gap: 0.75em; padding: clamp(0.875rem, 4.5cqi, 2.25rem); }
-  .promo-esim-text { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 0.5em; min-width: 0; flex: 1.35; }
-  .promo-esim-art { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 0.2em; text-align: end; }
-  .promo-esim-count { color: var(--color-volt); font-weight: 700; font-size: clamp(2.5rem, 17cqi, 7rem); line-height: 0.95; }
-  .promo-esim-fact { font-size: clamp(0.6875rem, 2.8cqi, 1rem); font-weight: 500; color: var(--color-mint); max-width: 14ch; }
-  .promo-bars { display: flex; align-items: flex-end; gap: 4cqi; height: 16cqi; margin-bottom: auto; }
-  .promo-bars i { display: block; width: 3.2cqi; border-radius: var(--radius-pill); background: var(--color-mint); transform-origin: bottom; }
-  .promo-bars i:nth-child(1) { height: 30%; } .promo-bars i:nth-child(2) { height: 55%; } .promo-bars i:nth-child(3) { height: 80%; }
-  .promo-bars i:nth-child(4) { height: 100%; background: var(--color-volt); }
-
-  /* ── Guide / destinations ─────────────────────────────── */
-  .promo-guide { color: var(--color-forest); gap: 0.75em; padding: clamp(0.875rem, 4.5cqi, 2.25rem); padding-block-end: 0; }
-  .promo-guide-text { flex: 1.2; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 0.45em; padding-block-end: clamp(0.875rem, 4.5cqi, 2.25rem); }
-  .promo-route { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2em 0.5em; font-size: clamp(0.6875rem, 2.8cqi, 1rem); font-weight: 700; color: var(--color-ink-60); }
-  .promo-route li + li::before { content: ""; display: inline-block; width: 0.35em; height: 0.35em; margin-inline-end: 0.5em; border-radius: 999px; background: var(--color-forest); vertical-align: middle; }
-  .promo-arches { flex: 1; display: flex; align-items: flex-end; gap: 1.6cqi; min-width: 0; }
-  .promo-arch { flex: 1; border-start-start-radius: 999px; border-start-end-radius: 999px; background: var(--color-paper); overflow: hidden; }
-  /* Guide photos carry a baked caption and bar at the bottom: crop it off. */
-  .promo-arch img { height: 118% !important; object-position: 50% 0; }
-  .promo-arch:nth-child(1) { height: 92%; } .promo-arch:nth-child(2) { height: 74%; }
-  .promo-arch:nth-child(3) { height: 100%; } .promo-arch:nth-child(4) { height: 82%; }
-  @container (max-width: 21rem) { .promo-arch:nth-child(n + 3) { display: none; } }
-
-  /* ── Countdown + sample label ─────────────────────────── */
-  .promo-cd, .promo-sample {
-    position: absolute; z-index: 3; top: clamp(0.5rem, 2.5cqi, 1rem); inset-inline-end: clamp(0.5rem, 2.5cqi, 1rem);
-    display: inline-flex; align-items: center; gap: 0.35em; border-radius: var(--radius-pill);
-    padding: 0.3em 0.75em; font-size: clamp(0.6875rem, 2.8cqi, 0.95rem); font-weight: 700;
-    background: var(--color-paper); color: var(--color-forest); pointer-events: none;
-  }
-  .promo-slide:has(.promo-ticket) .promo-cd { inset-inline-end: calc(34% + 0.75rem); }
-  .promo-sample { top: auto; bottom: clamp(0.5rem, 2.5cqi, 1rem); background: var(--color-forest); color: var(--color-volt); }
-  .promo-cd [data-cd-time] { min-width: 6.5ch; text-align: center; }
-  .promo-cd.is-urgent { background: var(--color-volt); }
-  .promo-cd.is-ended { background: var(--color-forest); color: var(--color-mint); }
+  /* ── Empty frame (design phase): size + safe zone, flat ── */
+  .promo-frame { display: grid; place-items: center; color: var(--color-forest); }
+  /* Safe zone per size, same numbers as docs/BANNERS.md: phone 60/40px, tablet 80/60px, desktop 120/60px of the export. */
+  .promo-safe { position: absolute; inset: 6.58% 5.56%; border: 2px dashed color-mix(in srgb, var(--color-forest) 35%, transparent); border-radius: 0.75rem; }
+  @media (min-width: 48rem) { .promo-safe { inset: 7.81% 5.21%; } }
+  @media (min-width: 64rem) { .promo-safe { inset: 9.38% 6.25%; } }
+  .promo-frame-text { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.35em; text-align: center; padding: 1rem; }
+  .promo-frame-title { font-weight: 700; font-size: clamp(1.0625rem, 5cqi, 2rem); line-height: 1.3; }
+  .promo-frame-size { font-weight: 500; font-size: clamp(0.8125rem, 2.6cqi, 1.125rem); color: var(--color-ink-60); }
+  .promo-frame-size.is-tablet, .promo-frame-size.is-desktop { display: none; }
+  @media (min-width: 48rem) { .promo-frame-size.is-phone { display: none; } .promo-frame-size.is-tablet { display: inline; } }
+  @media (min-width: 64rem) { .promo-frame-size.is-tablet { display: none; } .promo-frame-size.is-desktop { display: inline; } }
+  .promo-slide:nth-child(even) .promo-frame { background: color-mix(in srgb, var(--color-forest) 6%, white); }
 
   /* ── Bar: dots + arrows ───────────────────────────────── */
-  .promo-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.5rem; margin-inline: auto; max-width: 80rem; padding-inline: 1.25rem; }
+  .promo-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.25rem; margin-inline: auto; max-width: 80rem; padding-inline: 1.25rem; }
+  @media (min-width: 48rem) { .promo-bar { padding-inline: 1.5rem; } }
   @media (min-width: 64rem) { .promo-bar { padding-inline: 2.5rem; } }
-  .promo-dots { display: flex; align-items: center; }
+  /* Phones and iPad swipe, so the arrows only show on laptops. */
+  .promo-bar > div:last-child { display: none; }
+  @media (min-width: 64rem) { .promo-bar > div:last-child { display: flex; } }
+  .promo-dots { display: flex; align-items: center; margin-inline-start: -0.5rem; }
   .promo-dots button { display: grid; place-items: center; width: 2.25rem; height: 3rem; }
   .promo-dot { position: relative; display: block; width: 1.75rem; height: 0.5rem; border-radius: 999px; overflow: hidden; background: var(--color-line); transform: scaleX(0.29); transition: transform 0.32s var(--ease-out-rahal), background-color 0.2s; }
   .promo-dots button[aria-current="true"] .promo-dot { transform: none; background: color-mix(in srgb, var(--color-forest) 28%, white); }
@@ -254,39 +165,21 @@ const n = slides.length
   .promo-btn:hover { background: var(--color-mint); }
   .promo-btn:active { transform: scale(0.92); }
   .promo-btn:disabled { opacity: 0.4; }
-  .surface-forest .promo-btn { background: transparent; color: var(--color-paper); border-color: var(--color-line-dark); }
-  .surface-forest .promo-dot { background: var(--color-line-dark); }
-  .surface-forest .promo-dot-fill { background: var(--color-volt); }
 
-  /* ── Motion (transform/opacity only; all off with reduced motion) ── */
+  /* ── Motion (transform/opacity only; off with reduced motion) ── */
   @media (prefers-reduced-motion: no-preference) {
-    /* One hero moment: the rail arrives once. */
     html.js .promo-track { animation: promo-in 0.5s var(--ease-out-rahal) both; }
     @keyframes promo-in { from { opacity: 0; transform: translateY(16px); } }
-    /* Orientation: the active banner's words settle in each time it becomes active. */
-    html.js .promo-slide.is-active [data-pop] { animation: promo-pop 0.32s var(--ease-out-rahal) both; }
-    html.js .promo-slide.is-active [data-pop]:nth-child(2) { animation-delay: 0.04s; }
-    html.js .promo-slide.is-active [data-pop]:nth-child(3) { animation-delay: 0.08s; }
-    html.js .promo-slide.is-active [data-pop]:nth-child(4) { animation-delay: 0.12s; }
-    @keyframes promo-pop { from { opacity: 0; transform: translateY(8px); } }
-    /* eSIM signal bars rise once when the banner becomes active. */
-    html.js .promo-slide.is-active .promo-bars i { animation: promo-bar 0.5s var(--ease-out-rahal) both; }
-    html.js .promo-slide.is-active .promo-bars i:nth-child(2) { animation-delay: 0.07s; }
-    html.js .promo-slide.is-active .promo-bars i:nth-child(3) { animation-delay: 0.14s; }
-    html.js .promo-slide.is-active .promo-bars i:nth-child(4) { animation-delay: 0.21s; }
-    @keyframes promo-bar { from { transform: scaleY(0.15); } }
-    /* Countdown digits tick. */
-    .promo-cd .is-tick { animation: promo-tick 0.2s var(--ease-out-rahal); }
-    @keyframes promo-tick { from { opacity: 0.4; transform: translateY(-3px); } }
-    /* Continuity: banners shrink a little as they slide out of focus (scroll-driven, no JS). */
+    /* Phones and iPad: the next banner sits back a little until it slides in (scroll-driven, no JS). */
     @supports (animation-timeline: view()) {
-      .promo-slide { animation: promo-peek linear both; animation-timeline: view(inline); }
-      @keyframes promo-peek {
-        0% { transform: scale(0.94); opacity: 0.55; }
-        38%, 64% { transform: none; opacity: 1; }
-        100% { transform: scale(0.94); opacity: 0.55; }
+      @media (max-width: 63.99rem) {
+        .promo-slide { animation: promo-peek linear both; animation-timeline: view(inline); }
+        @keyframes promo-peek {
+          0% { transform: scale(0.95); opacity: 0.6; }
+          35%, 65% { transform: none; opacity: 1; }
+          100% { transform: scale(0.95); opacity: 0.6; }
+        }
       }
-      @media (min-width: 64rem) { .promo[data-layout="bento"] .promo-slide { animation: none; } }
     }
   }
 </style>
