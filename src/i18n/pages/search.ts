@@ -58,7 +58,7 @@ const ar = {
   },
   esim: {
     title: 'باقات eSIM',
-    for: 'باقات eSIM لـ',
+    for: 'باقات eSIM إلى',
     sort: { fit: 'تناسب رحلتك', cheap: 'الأرخص', data: 'أكثر بيانات' },
     days: 'يوم',
     gb: 'GB',
