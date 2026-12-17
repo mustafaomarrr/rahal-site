@@ -7,6 +7,7 @@
  */
 import { iconPath } from '../lib/icon-client'
 import { dateLocale } from '../lib/date-locale'
+import { leadCells, monthDays, pageWeekStart, weekdayNames } from '../lib/calendar'
 const desktop = window.matchMedia('(min-width: 64rem)')
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
 const norm = (s: string) => s.toLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').trim()
@@ -176,7 +177,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   const fmtFull = new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long' })
   const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   const oneWay = (pop: HTMLElement) => formOf(pop).querySelector<HTMLInputElement>('[data-trip][value="oneway"]')?.checked ?? false
-  const WEEK_START = 6 // Saturday, as in Iraq
+  const WEEK_START = pageWeekStart()
 
   const renderCal = (pop: HTMLElement) => {
     const box = pop.querySelector<HTMLElement>('[data-cal]')!
@@ -188,10 +189,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     for (let m = 0; m < months; m++) {
       const first = new Date(today.getFullYear(), today.getMonth() + st.offset + m, 1)
       html += `<div><p class="cal-title">${fmtMonth.format(first)}</p><div class="cal-grid" role="group" aria-label="${fmtMonth.format(first)}">`
-      for (let i = 0; i < 7; i++) html += `<span class="cal-wd" aria-hidden="true">${fmtWd.format(new Date(2024, 0, 7 + ((WEEK_START + i) % 7)))}</span>`
-      const lead = (first.getDay() - WEEK_START + 7) % 7
+      for (const w of weekdayNames(fmtWd, WEEK_START)) html += `<span class="cal-wd" aria-hidden="true">${w}</span>`
+      const lead = leadCells(first, WEEK_START)
       for (let i = 0; i < lead; i++) html += '<span></span>'
-      const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+      const days = monthDays(first)
       for (let d = 1; d <= days; d++) {
         const date = new Date(first.getFullYear(), first.getMonth(), d)
         const t = date.getTime()

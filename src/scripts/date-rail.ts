@@ -11,6 +11,7 @@
 import { ICONS } from '../lib/icons'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
+import { leadCells, pageWeekStart, weekColumn, weekdayNames } from '../lib/calendar'
 
 export type DatesLabels = {
   title: string
@@ -61,7 +62,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   const fFull = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long' })
   const nf = new Intl.NumberFormat(o.intl)
   const compact = new Intl.NumberFormat(o.intl, { notation: 'compact', maximumFractionDigits: 0 })
-  const weekStart = document.documentElement.lang.startsWith('en') ? 1 : 6
+  const weekStart = pageWeekStart()
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 
@@ -342,8 +343,8 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     }
     const cut = ps.length ? [...ps].sort((a, b) => a - b)[Math.floor(ps.length / 5)] : 0
     let h = `<div class="pc-month"><p class="pc-mt">${fMonth.format(first)}</p><div class="pc-grid" role="group" aria-label="${fMonth.format(first)}">`
-    for (let i = 0; i < 7; i++) h += `<span class="pc-wd" aria-hidden="true">${fWdN.format(new Date(2024, 0, 7 + ((weekStart + i) % 7)))}</span>`
-    const lead = (first.getDay() - weekStart + 7) % 7
+    for (const w of weekdayNames(fWdN, weekStart)) h += `<span class="pc-wd" aria-hidden="true">${w}</span>`
+    const lead = leadCells(first, weekStart)
     for (let i = 0; i < lead; i++) h += '<span></span>'
     const s = dS?.getTime()
     const e = dRanged() ? dE?.getTime() : undefined
@@ -472,7 +473,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     if (!b) return
     const r = getComputedStyle(panel).direction === 'rtl'
     const from = parseDay(b.dataset.iso)!
-    const col = (from.getDay() - weekStart + 7) % 7
+    const col = weekColumn(from, weekStart)
     const steps: Record<string, number> = { ArrowRight: r ? -1 : 1, ArrowLeft: r ? 1 : -1, ArrowDown: 7, ArrowUp: -7, Home: -col, End: 6 - col }
     let d: Date
     if (e.key in steps) d = addDays(from, steps[e.key])
