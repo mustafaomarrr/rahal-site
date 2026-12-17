@@ -16,7 +16,7 @@ import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } fr
 import { liveImage } from '../../../lib/images'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
-import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, type SampleLeg } from '../../../data/search-sample'
+import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, hotelCityCentres, kmFromCentre, type SampleLeg } from '../../../data/search-sample'
 import site from '../../../data/site.json'
 
 type Service = 'flights' | 'hotels' | 'esim'
@@ -127,6 +127,7 @@ const cfg = {
   base: service === 'flights' ? cheapF.price : Math.min(...hotels.map((x) => x.price)),
   dates: service === 'esim' ? undefined : dates,
   unlimited: t.esim.unlimited,
+  centres: service === 'hotels' ? hotelCityCentres : undefined,
 }
 const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', family: 'family', gym: 'person' } as const
 ---
@@ -522,7 +523,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                 <div class="min-w-0">
                                   <p class="stars" aria-label={`${x.stars}`}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-4" />)}</p>
                                   <p class="h-name">{t.hotels.name} {num(x.i + 1)}</p>
-                                  <p class="text-small text-soft"><Icon name="place" className="me-1 inline size-4 align-[-3px]" />{t.hotels.area} · <span data-city>{names.IST}</span> · <bdi>{num(x.km)}</bdi> {v.hotels.km}</p>
+                                  <p class="text-small text-soft"><Icon name="place" className="me-1 inline size-4 align-[-3px]" />{t.hotels.area} · <span data-city>{names.IST}</span> · <bdi>{num(kmFromCentre(x.at))}</bdi> {v.hotels.km}</p>
                                 </div>
                                 <div class="score-box">
                                   <span class="score">{num(x.score)}</span>
@@ -562,7 +563,14 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
 
                 {
                   service === 'hotels' && (
-                    <div class="map" data-map aria-label={v.hotels.mapNote}>
+                    <div class="map" data-map role="region" aria-label={v.hotels.map}>
+                      <div class="map-bar">
+                        <button type="button" class="map-round" data-map-back aria-label={v.hotels.backToList}><Icon name="arrowBack" className="size-5" /></button>
+                        <p class="map-count"><span data-count class="font-bold">{num(hotels.length)}</span> <span data-count-word>{resultWord(hotels.length)}</span></p>
+                        <button type="button" class="map-round map-filters" aria-controls="filters" aria-expanded="false" data-open-filters aria-label={t.filters}>
+                          <Icon name="tune" className="size-5" /><span class="badge" data-active hidden />
+                        </button>
+                      </div>
                       <svg class="map-art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                         <rect width="400" height="300" class="m-land" />
                         <path d="M0 214 C70 190 120 236 190 222 S320 168 400 188 V300 H0Z" class="m-water" />
@@ -571,12 +579,26 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                         <path d="M0 120 H400 M0 64 H400 M130 0 V300 M260 0 V300 M40 0 L360 300 M330 0 L60 300" class="m-road" />
                         <path d="M0 160 C120 150 210 96 400 110" class="m-main" />
                       </svg>
-                      <p class="map-note"><Icon name="info" className="size-4" />{v.hotels.mapNote}</p>
+                      <p class="map-note"><Icon name="info" className="size-4" /><span class="note-flat">{v.hotels.mapNote}</span><span class="note-gl">{v.hotels.mapNoteLive}</span></p>
                       {hotels.map((x) => (
-                        <button type="button" class="pin" data-pin={x.i} style={`inset-inline-start:${x.x}%;top:${x.y}%`} aria-label={`${t.hotels.name} ${num(x.i + 1)}`}>
+                        <button type="button" class="pin" data-pin={x.i} data-at={JSON.stringify(x.at)} style={`inset-inline-start:${x.x}%;top:${x.y}%`} aria-label={`${t.hotels.name} ${num(x.i + 1)}`}>
                           <bdi data-pin-price={x.i}>{compact(x.price)}</bdi>
                         </button>
                       ))}
+                      <ul class="minis" data-minis aria-label={v.hotels.mapCards}>
+                        {hotels.map((x) => (
+                          <li class="mini" data-mini={x.i}>
+                            <Placeholder tone="grey" class="mini-ph" label={v.hotels.photo} />
+                            <div class="mini-body">
+                              <p class="stars" aria-label={`${x.stars}`}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-3" />)}</p>
+                              <p class="mini-name">{t.hotels.name} {num(x.i + 1)}</p>
+                              <p class="text-micro text-soft"><span class="mini-score">{num(x.score)}</span> {x.word} · <bdi>{num(kmFromCentre(x.at))}</bdi> {v.hotels.km}</p>
+                              <p class="mini-foot"><span class="font-bold" data-mini-price={x.i}>{money(x.price)}</span> <span class="text-micro text-soft">/ {t.hotels.night}</span></p>
+                            </div>
+                            <a href={L('/checkout')} class="mini-link"><span class="sr-only">{t.select} {t.hotels.name} {num(x.i + 1)}</span></a>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )
                 }
@@ -865,9 +887,43 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   }
 
   /* ── Hotel map view ──────────────────────────────────── */
+  /* Phones: the map opens full screen with a top bar and a card row at the bottom.
+     Tablets: map above the list, tall. Laptops (80rem+): list and map side by side, map sticky. */
   .h-wrap { display: grid; gap: 1rem; }
   .map { display: none; position: relative; overflow: hidden; border-radius: var(--radius-card); border: 1px solid var(--color-grey-200); background: var(--color-grey-100); }
-  .is-map .map { display: block; order: -1; height: clamp(16rem, 48vw, 24rem); margin-top: 0.85rem; }
+  .is-map .map { display: block; order: -1; }
+  .map-gl { position: absolute; inset: 0; }
+  .map-gl :global(.maplibregl-ctrl-attrib) { font-size: 0.6875rem; }
+  .has-gl .map-art { display: none; }
+  .note-gl, .has-gl .note-flat { display: none; }
+  .has-gl .note-gl { display: inline; }
+  .map-bar, .minis { display: none; }
+  @media (max-width: 47.99rem) {
+    .is-map .map { position: fixed; inset: 0; z-index: 50; height: 100dvh; border: 0; border-radius: 0; }
+    :global(html.map-lock) { overflow: hidden; }
+    .map-bar { position: absolute; z-index: 3; inset-inline: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem 0.75rem; pointer-events: none; }
+    .map-bar > * { pointer-events: auto; }
+    .map-round { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-paper); border: 1px solid var(--color-grey-200); transition: scale 0.12s; }
+    .map-round:active { scale: 0.94; }
+    .map-round .badge { position: absolute; top: -0.2rem; inset-inline-end: -0.2rem; }
+    .map-count { padding: 0.55rem 1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-200); font-size: var(--text-small); }
+    .map-note { top: auto; bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
+    .minis { position: absolute; z-index: 3; inset-inline: 0; bottom: 0; display: flex; gap: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom)); scroll-padding-inline: 1rem; }
+    .minis::-webkit-scrollbar { display: none; }
+    .mini { position: relative; display: flex; flex: none; width: min(19rem, 82vw); gap: 0.75rem; padding: 0.6rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); scroll-snap-align: center; transition: border-color 0.2s; }
+    .mini[hidden] { display: none; }
+    .mini.is-on { border-color: var(--color-forest); }
+    .mini :global(.mini-ph) { width: 5.5rem; flex: none; border-radius: calc(var(--radius-card) - 0.4rem); min-height: 6rem; }
+    .mini-body { display: grid; align-content: start; gap: 0.15rem; min-width: 0; }
+    .mini-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-score { display: inline-grid; place-items: center; min-width: 1.6rem; padding-inline: 0.25rem; border-radius: 0.4rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
+    .mini-foot { margin-top: 0.3rem; }
+    .mini-link { position: absolute; inset: 0; border-radius: inherit; }
+    .mini-link:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  }
+  @media (min-width: 48rem) {
+    .is-map .map { height: clamp(22rem, 58vh, 34rem); margin-top: 0.85rem; }
+  }
   @media (min-width: 80rem) {
     .is-map .h-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
     .is-map .map { order: 0; position: sticky; top: 6rem; height: calc(100dvh - 7.5rem); min-height: 28rem; }
@@ -878,12 +934,13 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .m-park { fill: var(--color-mint); }
   .m-road { stroke: var(--color-paper); stroke-width: 5; fill: none; }
   .m-main { stroke: var(--color-paper); stroke-width: 10; fill: none; }
-  .map-note { position: absolute; top: 0.75rem; inset-inline-start: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); font-size: var(--text-micro); font-weight: 500; }
+  .map-note { position: absolute; z-index: 2; top: 0.75rem; inset-inline-start: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); font-size: var(--text-micro); font-weight: 500; }
   .pin { position: absolute; translate: -50% -50%; min-height: 2.25rem; padding-inline: 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1.5px solid var(--color-forest); font-size: var(--text-small); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, color 0.2s, scale 0.2s var(--ease-out-rahal); }
   :global([dir="rtl"]) .pin { translate: 50% -50%; }
   .pin::before { content: ""; position: absolute; inset: -0.4rem; }
   .pin[hidden] { display: none; }
   .pin:hover, .pin.is-hot, .pin.is-on { background: var(--color-forest); color: var(--color-paper); z-index: 2; scale: 1.08; }
+  .has-gl .pin { translate: none; }
 
   /* ── eSIM ────────────────────────────────────────────── */
   .es-layout { display: grid; gap: 1.5rem 2rem; margin-top: 1rem; }

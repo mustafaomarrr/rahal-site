@@ -8,6 +8,7 @@
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
 import { initDates, type DatesLabels } from './date-rail'
+import type { HotelMap } from './hotel-map'
 
 type Cfg = {
   service: 'flights' | 'hotels' | 'esim'
@@ -30,6 +31,8 @@ type Cfg = {
   base: number
   dates?: DatesLabels
   unlimited: string
+  /** Hotels: demo map centre per destination code, [lng, lat]. */
+  centres?: Record<string, [number, number]>
 }
 
 const DAY = 86_400_000
@@ -184,6 +187,10 @@ export function initSearchResults() {
       const card = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.pinPrice}"]`)
       if (card) el.textContent = new Intl.NumberFormat(cfg.intl, { notation: 'compact', maximumFractionDigits: 0 }).format(Number(card.dataset.price))
     })
+    root.querySelectorAll<HTMLElement>('[data-mini-price]').forEach((el) => {
+      const card = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.miniPrice}"]`)
+      if (card) el.textContent = money(Number(card.dataset.price))
+    })
     set('[data-nights-label]', `${nf.format(nights())} ${cfg.nights}`)
     set('[data-from-price]', money(min))
     if (range) {
@@ -222,10 +229,12 @@ export function initSearchResults() {
     })
   }
 
+  /** Set by the hotel map so it can follow the filters. */
+  const onFiltered: ((ids: string[]) => void)[] = []
   /* ── Filters (sidebar + quick chips + price graph) ── */
   const form = root.querySelector<HTMLFormElement>('[data-filter-form]')
   const empty = root.querySelector<HTMLElement>('[data-empty]')!
-  const badge = root.querySelector<HTMLElement>('[data-active]')
+  const badges = [...root.querySelectorAll<HTMLElement>('[data-active]')]
   const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-chip]')]
   const bars = [...root.querySelectorAll<HTMLElement>('[data-hist] i')]
   let applied = false
@@ -253,14 +262,17 @@ export function initSearchResults() {
     const shown = visible.length
     showWinners()
     withTransition(() => verdicts.forEach(([el, ok]) => (el.hidden = !ok)))
-    root.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => (p.hidden = !verdicts.find(([el]) => el.dataset.i === p.dataset.pin)?.[1]))
+    const okIds = new Set(visible.map((el) => el.dataset.i!))
+    root.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => (p.hidden = !okIds.has(p.dataset.pin!)))
+    root.querySelectorAll<HTMLElement>('[data-mini]').forEach((m) => (m.hidden = !okIds.has(m.dataset.mini!)))
+    onFiltered.forEach((f) => f([...okIds]))
     set('[data-count]', nf.format(shown))
     set('[data-count-word]', plural(shown, cfg.resultWords))
     if (applied) say(countText(shown))
     applied = true
     empty.hidden = shown > 0
     const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)
-    if (badge) {
+    for (const badge of badges) {
       badge.hidden = active === 0
       badge.textContent = nf.format(active)
     }
@@ -419,18 +431,88 @@ export function initSearchResults() {
   }
 
   /* ── Hotels: list / map view ──────────────────────── */
+  // The real map (MapLibre + OpenStreetMap tiles) loads only when someone opens the map view.
+  // Phones get it full screen with a back button, the count, filters and a swipeable card row;
+  // tablets get it above the list; laptops side by side. If it can't load, the flat sample map stays.
   const viewBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')]
+  const mapBox = root.querySelector<HTMLElement>('[data-map]')
+  const minis = root.querySelector<HTMLElement>('[data-minis]')
+  const phone = matchMedia('(max-width: 47.99rem)')
+  const isMap = () => root.classList.contains('is-map')
+  const isFull = () => isMap() && phone.matches
+  let gl: HotelMap | null = null
+  let glStart: Promise<HotelMap | null> | null = null
+  const shownIds = () => (visible ?? items()).map((el) => el.dataset.i!)
+  const startMap = () => {
+    if (glStart || !mapBox || !cfg.centres) return glStart
+    const pins = [...mapBox.querySelectorAll<HTMLElement>('[data-pin]')]
+    glStart = import('./hotel-map')
+      .then(({ mountHotelMap }) =>
+        mountHotelMap({
+          box: mapBox,
+          centre: cfg.centres![dest] ?? cfg.centres!.IST,
+          pins,
+          lang: document.documentElement.lang || 'ar',
+          reduce,
+          pad: () =>
+            isFull()
+              ? { top: mapBox.querySelector<HTMLElement>('.map-bar')?.offsetHeight ?? 0, bottom: minis?.offsetHeight ?? 0 }
+              : { top: 0, bottom: 0 },
+        }),
+      )
+      .catch(() => null)
+      .then((m) => {
+        gl = m
+        gl?.fit(shownIds(), false)
+        return m
+      })
+    return glStart
+  }
+  onFiltered.push((ids) => gl?.fit(ids))
+  const lock = () => document.documentElement.classList.toggle('map-lock', isFull())
+  let openedAt = 0
   const setView = (v: string, save = true) => {
+    const was = isMap()
     viewBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.view === v)))
     withTransition(() => root.classList.toggle('is-map', v === 'map'))
+    lock()
+    if (v === 'map') {
+      if (!was) openedAt = performance.now()
+      void startMap()
+      requestAnimationFrame(() => {
+        gl?.resize()
+        gl?.fit(shownIds(), false)
+      })
+      if (!was && phone.matches) mapBox?.querySelector<HTMLElement>('[data-map-back]')?.focus({ preventScroll: true })
+    } else if (was && phone.matches) {
+      viewBtns.find((b) => b.dataset.view === 'map')?.focus({ preventScroll: true })
+    }
     if (save) {
       q.set('view', v)
       saveUrl()
     }
   }
   viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view!)))
+  mapBox?.querySelector('[data-map-back]')?.addEventListener('click', () => setView('list'))
+  // Escape leaves the full-screen map (capture, so an open filters sheet closes first on its own).
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape' && isFull() && !root.querySelector('[data-filters].is-open')) setView('list')
+    },
+    true,
+  )
+  phone.addEventListener('change', () => {
+    lock()
+    requestAnimationFrame(() => gl?.resize())
+  })
   if (q.get('view') === 'map' && viewBtns.length) setView('map', false)
   const pinOf = (i: string) => root.querySelector<HTMLElement>(`[data-pin="${i}"]`)
+  const miniOf = (i: string) => minis?.querySelector<HTMLElement>(`[data-mini="${i}"]`)
+  const markOn = (i: string) => {
+    root.querySelectorAll<HTMLElement>('[data-pin]').forEach((x) => x.classList.toggle('is-on', x.dataset.pin === i))
+    minis?.querySelectorAll<HTMLElement>('[data-mini]').forEach((x) => x.classList.toggle('is-on', x.dataset.mini === i))
+  }
   for (const el of items()) {
     el.addEventListener('pointerenter', () => pinOf(el.dataset.i!)?.classList.add('is-hot'))
     el.addEventListener('pointerleave', () => pinOf(el.dataset.i!)?.classList.remove('is-hot'))
@@ -440,21 +522,47 @@ export function initSearchResults() {
     void card.offsetWidth
     card.classList.add('is-flash')
   }
+  // Swiping the phone card row lights up that hotel's pin and brings it into view.
+  let fromPin = false
+  if (minis && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver(
+      (entries) => {
+        if (!isFull()) return
+        const hit = entries.find((e) => e.isIntersecting)
+        if (!hit) return
+        const i = (hit.target as HTMLElement).dataset.mini!
+        markOn(i)
+        // The row shows up when the map opens; only a real swipe moves the map.
+        if (!fromPin && performance.now() - openedAt > 600) gl?.focus(i)
+        fromPin = false
+      },
+      { root: minis, threshold: 0.75 },
+    )
+    minis.querySelectorAll('[data-mini]').forEach((m) => seen.observe(m))
+  }
+  const showMini = (i: string) => {
+    fromPin = true
+    miniOf(i)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+  }
   for (const p of root.querySelectorAll<HTMLButtonElement>('[data-pin]')) {
     p.addEventListener('click', () => {
-      const card = list.querySelector<HTMLElement>(`[data-item][data-i="${p.dataset.pin}"]`)
+      const i = p.dataset.pin!
+      markOn(i)
+      if (isFull()) return showMini(i)
+      const card = list.querySelector<HTMLElement>(`[data-item][data-i="${i}"]`)
       if (!card) return
-      root.querySelectorAll('[data-pin]').forEach((x) => x.classList.toggle('is-on', x === p))
       card.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
       flash(card)
     })
   }
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-show-pin]')) {
     b.addEventListener('click', () => {
-      if (!root.classList.contains('is-map')) setView('map')
-      const p = pinOf(b.dataset.showPin!)
-      root.querySelectorAll('[data-pin]').forEach((x) => x.classList.toggle('is-on', x === p))
-      root.querySelector('[data-map]')?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+      const i = b.dataset.showPin!
+      if (!isMap()) setView('map')
+      markOn(i)
+      if (isFull()) showMini(i)
+      else mapBox?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+      void startMap()?.then((m) => m?.focus(i))
     })
   }
 

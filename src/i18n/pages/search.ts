@@ -120,6 +120,9 @@ const ar = {
       list: 'قائمة',
       map: 'خريطة',
       mapNote: 'خريطة تجريبية',
+      mapNoteLive: 'مواقع الفنادق تجريبية',
+      backToList: 'رجوع للقائمة',
+      mapCards: 'الفنادق على الخريطة',
       km: 'كم من المركز',
       reviews: 'تقييم',
       amen: { wifi: 'واي فاي', pool: 'مسبح', parking: 'موقف', food: 'مطعم', family: 'غرف عائلية', gym: 'نادي رياضي' },
@@ -233,7 +236,7 @@ const en: Localized<SearchCopy>['en'] = {
       price: 'Price',
     },
     hotels: {
-      list: 'List', map: 'Map', mapNote: 'Sample map', km: 'km from centre', reviews: 'reviews',
+      list: 'List', map: 'Map', mapNote: 'Sample map', mapNoteLive: 'Hotel spots are samples', backToList: 'Back to list', mapCards: 'Hotels on the map', km: 'km from centre', reviews: 'reviews',
       amen: { wifi: 'Wi-Fi', pool: 'Pool', parking: 'Parking', food: 'Restaurant', family: 'Family rooms', gym: 'Gym' },
       chips: { free: 'Free cancellation', bf: 'Breakfast included', five: '5 stars', top: 'Rated 9+' },
       photo: 'Photo', prevPhoto: 'Previous photo', nextPhoto: 'Next photo', showOnMap: 'Show on map', score: 'Guest rating', amenities: 'Amenities',
