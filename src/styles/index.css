@@ -238,6 +238,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* Soft page-to-page change (cross-document View Transitions, no JavaScript): the old page fades into the
+   new one in 0.2s instead of a white flash. Browsers without it just load the page; off with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: 0.16s var(--ease-out-rahal, ease-out) both vt-out; }
+  ::view-transition-new(root) { animation: 0.24s var(--ease-out-rahal, ease-out) both vt-in; }
+  @keyframes vt-out { to { opacity: 0; } }
+  @keyframes vt-in { from { opacity: 0; } }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
