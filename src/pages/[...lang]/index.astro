@@ -29,6 +29,7 @@ import Faq from '../../components/astro/Faq.astro'
 import AppBlock from '../../components/astro/sections/AppBlock.astro'
 import TeamBlock from '../../components/astro/sections/TeamBlock.astro'
 import NewsletterBlock from '../../components/astro/sections/NewsletterBlock.astro'
+import PopularRoutes from '../../components/astro/sections/PopularRoutes.astro'
 import { Icon } from '../../components/ui/Icon'
 import { EsimMark } from '../../components/ui/EsimMark'
 import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
@@ -431,6 +432,9 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       </div>
     </div>
   </section>
+
+  <!-- Popular flights from Baghdad: links to the route pages (src/data/popular-routes.ts) -->
+  <PopularRoutes locale={locale} />
 
   <!-- 16 · FAQ (questions and answers from the help page data, unchanged) -->
   <section class="py-14 lg:py-20" aria-labelledby="faq-title">
