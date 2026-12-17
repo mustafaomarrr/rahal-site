@@ -23,7 +23,7 @@ const img = liveImage(src)
 
 {
   img ? (
-    <figure class:list={['relative overflow-hidden', duotone && 'duotone', duotone === 'soft' && 'duotone-soft', cls]}>
+    <figure class:list={[!/\b(absolute|fixed)\b/.test(cls ?? '') && 'relative', 'overflow-hidden', duotone && 'duotone', duotone === 'soft' && 'duotone-soft', cls]}>
       <Picture src={img} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={widths.filter((w) => w <= img.width)} sizes={sizes} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} decoding="async" class={imgClass} />
       {caption && (
         <figcaption class="absolute bottom-3 start-3 z-[2] inline-flex items-center gap-1.5 rounded-pill bg-paper px-3 py-1 text-micro font-bold text-forest">

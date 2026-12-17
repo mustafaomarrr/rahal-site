@@ -173,10 +173,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
         destinations.map((d) => (
           <li class="dest shrink-0 snap-start">
             <a href="#" class="card-link group block">
-              <span class="relative block aspect-square overflow-hidden rounded-card">
-                <Photo src={d.src} alt="" widths={[360, 720]} sizes="(min-width: 64rem) 18rem, 45vw" class="lift absolute inset-0" imgClass={`photo absolute inset-0 size-full object-cover ${d.pos}`} />
-                <span class="absolute bottom-3 start-3 rounded-pill bg-paper px-3 py-1 text-body font-bold">{d.city}</span>
+              <span class="block overflow-hidden rounded-card">
+                <Placeholder class="lift aspect-[4/3] w-full" label={t.ph.image} />
               </span>
+              <span class="mt-3 block font-bold">{d.city}</span>
             </a>
           </li>
         ))
