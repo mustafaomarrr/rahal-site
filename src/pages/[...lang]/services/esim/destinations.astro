@@ -245,17 +245,22 @@ const itemList = {
 </script>
 
 <style>
+  /* Phones: the three tabs share the full row (each grows from its own width), so none falls off a 320px screen. */
   .dst-tabs {
-    position: relative; display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--color-grey-100); max-inline-size: 100%;
+    position: relative; display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--color-grey-100); inline-size: 100%;
   }
+  @media (min-width: 40rem) { .dst-tabs { display: inline-flex; inline-size: auto; } }
   .dst-pill {
     position: absolute; inset-block: 0.25rem; inset-inline-start: 0; inline-size: 0; opacity: 0; border-radius: 999px; background: var(--color-forest);
     transition: inset-inline-start 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .dst-tab {
-    position: relative; z-index: 1; min-block-size: 3rem; padding-inline: 1.25rem; border-radius: 999px; font-weight: 700; color: var(--color-forest);
+    position: relative; z-index: 1; flex: 1 1 auto; min-inline-size: 0; min-block-size: 3rem; padding-inline: 0.5rem; border-radius: 999px;
+    font-weight: 700; color: var(--color-forest); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     transition: color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  @media (max-width: 22.5rem) { .dst-tab { font-size: 0.9375rem; } }
+  @media (min-width: 40rem) { .dst-tab { flex: none; padding-inline: 1.25rem; } }
   .dst-tab[aria-selected='true'] { color: var(--color-paper); }
   :global(html:not(.js)) .dst-tab[aria-selected='true'] { background: var(--color-forest); }
 
