@@ -6,6 +6,7 @@
  */
 import Base from '../../../layouts/Base.astro'
 import HomeFinder from '../../../components/astro/HomeFinder.astro'
+import StickyFind from '../../../components/astro/StickyFind.astro'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import Faq from '../../../components/astro/Faq.astro'
@@ -152,6 +153,7 @@ const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: t
       <Faq items={faqItems} />
     </div>
   </section>
+  <StickyFind locale={locale} service="esim" />
 </Base>
 
 <style>
