@@ -1,0 +1,30 @@
+---
+/**
+ * /deals/<deal> — on-site deal page that each homepage banner opens (rahal.net does its own booking).
+ * DESIGN PHASE: placeholder only. One page per banner in src/data/banners.json. The booking flow
+ * (destination, flight, hotel, eSIM, payment) gets designed separately and plugs in here.
+ */
+import Base from '../../../layouts/Base.astro'
+import { LOCALES, DEFAULT_LOCALE, localePath, tr, type Locale } from '../../../lib/i18n'
+import { homeBanners } from '../../../lib/banners'
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((l) =>
+    homeBanners.map((b) => ({ params: { lang: l === DEFAULT_LOCALE ? undefined : l, deal: b.deal }, props: { locale: l, entry: b } })),
+  )
+}
+const { locale, entry } = Astro.props as { locale: Locale; entry: (typeof homeBanners)[number] }
+const ar = locale !== 'en'
+const name = tr(entry.alt, locale)
+---
+
+<Base locale={locale} path={`/deals/${entry.deal}`} pageId="deal" title={name} noindex>
+  <section class="container-x py-10 lg:py-16">
+    <p class="eyebrow text-soft">{ar ? '✎ صفحة العرض' : '✎ Deal page'}</p>
+    <h1 class="mt-2 text-h1 font-bold lg:text-display">{name}</h1>
+    <div class="mt-6 grid aspect-[16/9] max-w-3xl place-items-center rounded-card bg-mint text-center text-ink-60 lg:aspect-[3/1]">
+      <p class="p-6 text-body font-medium">{ar ? '✎ هنا تفاصيل العرض والحجز، نصممها بعدين' : '✎ Deal details and booking go here, designed next'}</p>
+    </div>
+    <a href={localePath(locale, '/')} class="mt-6 inline-flex min-h-12 items-center rounded-pill bg-volt px-6 font-bold text-forest">{ar ? 'رجوع للرئيسية' : 'Back to home'}</a>
+  </section>
+</Base>

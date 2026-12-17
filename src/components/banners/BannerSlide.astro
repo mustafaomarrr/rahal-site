@@ -1,6 +1,6 @@
 ---
 /**
- * One banner: the design team's finished image, the whole banner is the link.
+ * One banner: the design team's finished image, the whole banner links to its deal page on the site.
  * Art direction: a <picture> picks the desktop (3:1), tablet (2:1) or phone (16:9) file, each with an
  * AVIF/WebP srcset. With no art yet (design phase) it shows an empty frame with the size to export
  * and the safe zone, so the team can see the slot in the layout.
@@ -15,18 +15,10 @@ interface Props {
   slide: Slide
   index: number
   locale: Locale
-  page: string
   priority?: boolean
 }
-const { slide: s, index, locale, page, priority = false } = Astro.props
+const { slide: s, index, locale, priority = false } = Astro.props
 const c = pick(bannersCopy, locale, 'banners')
-const handoff = {
-  'data-handoff': true,
-  'data-handoff-page': page,
-  'data-handoff-placement': 'promo_banner',
-  'data-handoff-detail': s.deal,
-  'data-handoff-title': s.alt,
-}
 
 /* Build one <source> per size and format. Widths: what that size is shown at on 1x–3x screens. */
 const WIDTHS = { desktop: [1280, 1920], tablet: [768, 1152, 1536], phone: [480, 720, 1080] } as const
@@ -53,14 +45,14 @@ if (s.art) {
 
 {
   fallback ? (
-    <a href={s.href} {...handoff} class="promo-card promo-art">
+    <a href={s.href} data-deal={s.deal} class="promo-card promo-art">
       <picture>
         {sources.map((x) => <source media={x.media} type={x.type} srcset={x.srcset} sizes="(min-width: 80rem) 75rem, calc(100vw - 2.5rem)" />)}
         <img src={fallback.src} width={fallback.width} height={fallback.height} alt={s.alt} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} decoding="async" />
       </picture>
     </a>
   ) : (
-    <a href={s.href} {...handoff} class="promo-card promo-frame" aria-label={s.alt}>
+    <a href={s.href} data-deal={s.deal} class="promo-card promo-frame" aria-label={s.alt}>
       <span class="promo-safe" aria-hidden="true" />
       <span class="promo-frame-text" aria-hidden="true">
         <span class="promo-frame-title">{c.frame} {index + 1}</span>

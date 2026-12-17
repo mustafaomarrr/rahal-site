@@ -7,11 +7,11 @@
  *   tablet   1536 × 768   2:1    iPad and large phones on their side (768–1023px)
  *   phone    1080 × 608   16:9   phones (up to 767px)
  *
+ * Every banner links to its deal page on the site, /deals/<deal> (rahal.net does its own booking).
  * An entry with no art shows an empty size frame (design phase). Spec for designers: docs/BANNERS.md.
  */
 import data from '../data/banners.json'
-import { tr, type Locale } from './i18n'
-import { superQiLink } from './handoff'
+import { localePath, tr, type Locale } from './i18n'
 
 type Loc = { ar?: string | null; en?: string | null; ku?: string | null }
 
@@ -26,7 +26,7 @@ export type BannerEntry = {
   startsAt?: string
   /** ISO date-time. Hidden after this moment (also re-checked in the browser). */
   endsAt?: string
-  /** What the banner opens in Rahal (offer code or slug), sent with the SuperQi link. */
+  /** The deal the banner opens on the site: /deals/<deal> (lowercase letters, digits, dashes). */
   deal: string
   /** What the banner says, for screen readers. Write the banner's own words. */
   alt: Loc
@@ -50,7 +50,10 @@ export function isLive(e: Pick<BannerEntry, 'active' | 'startsAt' | 'endsAt'>, n
   return true
 }
 
-export function resolveSlides(entries: BannerEntry[], locale: Locale, page: string): Slide[] {
+/** On-site deal page (rahal.net does its own booking). */
+export const dealPath = (locale: Locale, deal: string) => localePath(locale, `/deals/${deal}`)
+
+export function resolveSlides(entries: BannerEntry[], locale: Locale): Slide[] {
   return entries.filter((e) => isLive(e)).map((e) => ({
     id: e.id,
     startsAt: e.startsAt,
@@ -58,7 +61,7 @@ export function resolveSlides(entries: BannerEntry[], locale: Locale, page: stri
     deal: e.deal,
     alt: tr(e.alt, locale),
     art: (locale === 'en' && e.art?.en) || e.art?.ar,
-    href: superQiLink({ page, placement: 'promo_banner', detail: e.deal, locale }),
+    href: dealPath(locale, e.deal),
   }))
 }
 

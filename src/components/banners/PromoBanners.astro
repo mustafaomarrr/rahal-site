@@ -10,7 +10,7 @@
  *   dots and arrows. Native scroll-snap, works without JS.
  * - Auto-advance is off by default (rahal-ui: no autoplay). Turn it on with autoplay={6000}; it then
  *   shows a pause button and stops for good once someone swipes.
- * - Every banner opens the handoff sheet, then Rahal in SuperQi (placement "promo_banner").
+ * - Every banner links to its deal page on the site (/deals/<deal>); rahal.net does its own booking.
  */
 import BannerSlide from './BannerSlide.astro'
 import { Icon } from '../ui/Icon'
@@ -31,7 +31,7 @@ interface Props {
 }
 const { locale, page = 'home', entries = homeBanners, autoplay, class: cls, label } = Astro.props
 const c = pick(bannersCopy, locale, 'banners')
-const slides = resolveSlides(entries, locale, page)
+const slides = resolveSlides(entries, locale)
 const n = slides.length
 ---
 
@@ -40,6 +40,7 @@ const n = slides.length
     <section
       class:list={['promo', cls]}
       data-promo
+      data-page={page}
       data-autoplay={autoplay}
       aria-roledescription="carousel"
       aria-label={label ?? c.region}
@@ -56,7 +57,7 @@ const n = slides.length
             data-ends={s.endsAt}
             data-starts={s.startsAt}
           >
-            <BannerSlide slide={s} index={i} locale={locale} page={page} priority={i === 0} />
+            <BannerSlide slide={s} index={i} locale={locale} priority={i === 0} />
           </div>
         ))}
       </div>

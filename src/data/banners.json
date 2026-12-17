@@ -1,8 +1,8 @@
 {
-  "$comment": "Homepage banner slot. Each entry is one banner made by the design team (the same art as the weekly SuperQi app banners). Order here = order on the page. DESIGN PHASE: the entries below have no art yet, so the site shows empty size frames. To add a banner: drop its 3 files in src/assets/banners/ and fill \"art\" (see docs/BANNERS.md). Kurdish uses the Arabic art; English falls back to Arabic when there is no English art.",
+  "$comment": "Homepage banner slot. Each entry is one banner made by the design team (the same art as the weekly SuperQi app banners). Order here = order on the page. Each banner links to its deal page on the site, /deals/<deal>. DESIGN PHASE: the entries below have no art yet, so the site shows empty size frames. To add a banner: drop its 3 files in src/assets/banners/ and fill \"art\" (see docs/BANNERS.md). Kurdish uses the Arabic art; English falls back to Arabic when there is no English art.",
   "home": [
-    { "id": "slot-1", "active": true, "deal": "slot_1", "alt": { "ar": "✎ بانر 1", "en": "✎ Banner 1", "ku": "✎ بانەر 1" } },
-    { "id": "slot-2", "active": true, "deal": "slot_2", "alt": { "ar": "✎ بانر 2", "en": "✎ Banner 2", "ku": "✎ بانەر 2" } },
-    { "id": "slot-3", "active": true, "deal": "slot_3", "alt": { "ar": "✎ بانر 3", "en": "✎ Banner 3", "ku": "✎ بانەر 3" } }
+    { "id": "slot-1", "active": true, "deal": "slot-1", "alt": { "ar": "✎ بانر 1", "en": "✎ Banner 1", "ku": "✎ بانەر 1" } },
+    { "id": "slot-2", "active": true, "deal": "slot-2", "alt": { "ar": "✎ بانر 2", "en": "✎ Banner 2", "ku": "✎ بانەر 2" } },
+    { "id": "slot-3", "active": true, "deal": "slot-3", "alt": { "ar": "✎ بانر 3", "en": "✎ Banner 3", "ku": "✎ بانەر 3" } }
   ]
 }
