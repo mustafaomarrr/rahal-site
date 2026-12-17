@@ -64,7 +64,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     form.classList.remove('has-open')
     root.classList.remove('is-open')
     scrim.hidden = true
-    document.documentElement.classList.remove('finder-lock')
+    document.documentElement.classList.remove('finder-lock', 'finder-open')
     open = null
     if (returnFocus) field.focus()
   }
@@ -82,6 +82,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     root.classList.add('is-open')
     scrim.hidden = false
     pop.hidden = false
+    document.documentElement.classList.add('finder-open')
     if (!desktop.matches) document.documentElement.classList.add('finder-lock')
     if (field.dataset.field === 'dates') renderCal(pop)
     if (field.dataset.field === 'place') {
@@ -139,7 +140,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     for (let m = 0; m < months; m++) {
       const first = new Date(today.getFullYear(), today.getMonth() + st.offset + m, 1)
       html += `<div><p class="cal-title">${fmtMonth.format(first)}</p><div class="cal-grid" role="grid">`
-      for (let i = 0; i < 7; i++) html += `<span class="cal-wd" aria-hidden="true">${fmtWd.format(new Date(2024, 0, 6 + ((WEEK_START + i) % 7)))}</span>`
+      for (let i = 0; i < 7; i++) html += `<span class="cal-wd" aria-hidden="true">${fmtWd.format(new Date(2024, 0, 7 + ((WEEK_START + i) % 7)))}</span>`
       const lead = (first.getDay() - WEEK_START + 7) % 7
       for (let i = 0; i < lead; i++) html += '<span></span>'
       const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()

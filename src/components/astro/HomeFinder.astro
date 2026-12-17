@@ -56,7 +56,7 @@ type Opt = { code: string; city: string; line: string }
         </div>
       </div>
 
-      <div class="mt-7 lg:mt-9" data-tabs>
+      <div class="mt-7 flow-root lg:mt-9" data-tabs>
         <div role="tablist" aria-label={t.search.label} class="svc hero-in relative inline-flex rounded-pill bg-forest-700 p-1" style="--d: 1">
           <span data-tab-pill aria-hidden="true"></span>
           {
@@ -372,6 +372,8 @@ type Opt = { code: string; city: string; line: string }
   .panel { position: relative; }
   .panel.has-open { z-index: 55; }
   :global(html.finder-lock) { overflow: hidden; }
+  :global(html.finder-open) { overflow-x: hidden; }
+  .pop :global(.text-soft) { color: color-mix(in srgb, var(--color-forest) 66%, transparent); }
 
   /* Empty required field on search: forest ring + a small nudge */
   .field.is-missing { background: var(--color-mint); box-shadow: inset 0 0 0 2px var(--color-forest); }
