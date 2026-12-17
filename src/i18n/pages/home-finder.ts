@@ -35,6 +35,7 @@ const ar = {
     country: { label: 'الدولة', hint: 'وين مسافر؟' },
     days: { label: 'مدة السفر', value: '7 أيام' },
     button: 'شوف الباقات',
+    all: 'كل الدول والمناطق',
   },
   people: {
     adults: { label: 'بالغين', line: '12 سنة وأكثر' },
@@ -82,6 +83,7 @@ export const homeFinder: Localized<typeof ar> = {
       country: { label: 'Country', hint: 'Where are you going?' },
       days: { label: 'Trip length', value: '7 days' },
       button: 'See plans',
+      all: 'All countries and regions',
     },
     people: {
       adults: { label: 'Adults', line: '12 and over' },
@@ -126,6 +128,7 @@ export const homeFinder: Localized<typeof ar> = {
       country: { label: 'وڵات', hint: 'بۆ کوێ دەچیت؟' },
       days: { label: 'ماوەی گەشت', value: '7 ڕۆژ' },
       button: 'پاکێجەکان ببینە',
+      all: 'هەموو وڵات و ناوچەکان',
     },
     people: {
       adults: { label: 'گەورە', line: '12 ساڵ و زیاتر' },

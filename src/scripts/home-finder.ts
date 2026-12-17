@@ -154,12 +154,16 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     const k = norm(q)
     let shown = 0
     for (const li of pop.querySelectorAll<HTMLElement>('[data-list] li')) {
-      const hit = !k || norm(li.textContent || '').includes(k)
+      // Extra places (every eSIM country) only show for a search; data-hay adds other languages and nicknames.
+      const hit = k ? norm(`${li.textContent || ''} ${li.dataset.hay ?? ''}`).includes(k) : !li.hasAttribute('data-extra')
       li.hidden = !hit
       if (hit) shown++
     }
     const empty = pop.querySelector<HTMLElement>('[data-empty]')
     if (empty) empty.hidden = shown > 0
+    // "Popular now" only labels the starting list, not search results.
+    const sub = pop.querySelector<HTMLElement>('.pop-sub')
+    if (sub) sub.hidden = !!k
   }
 
   /* ── Calendar ────────────────────────────────────── */

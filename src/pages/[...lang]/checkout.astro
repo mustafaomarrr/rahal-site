@@ -8,6 +8,9 @@
  */
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
+import EsimCheckSheet from '../../components/astro/EsimCheckSheet.astro'
+import EsimPhoneCheck from '../../components/astro/EsimPhoneCheck.astro'
+import { esimCheck } from '../../i18n/pages/esim-check'
 import Placeholder from '../../components/astro/Placeholder.astro'
 import { Icon } from '../../components/ui/Icon'
 import { starsLabel } from '../../lib/stars'
@@ -112,6 +115,8 @@ const picks: Picks = {
     travellerN: k.travellers.adult,
   },
 }
+const esimNote = pick(esimCheck, locale, 'esim-check').sheet.checkout
+const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 ---
 
 <Base locale={locale} path="/checkout" pageId="checkout" title={k.title} noindex>
@@ -308,12 +313,14 @@ const picks: Picks = {
               </li>
             ))}
           </ul>
+          <EsimPhoneCheck locale={locale} text={esimNote} tone="line" class="esim-need mt-4" />
         </section>
 
         <!-- 4 · Payment method -->
         <section class="step-panel" data-panel="pay" aria-labelledby="h-pay" hidden>
           <h2 id="h-pay" class="text-h1 font-bold" tabindex="-1">{k.pay.title}</h2>
           <p class="mt-2 text-ink-60">{k.pay.lead}</p>
+          <EsimPhoneCheck locale={locale} text={esimNote} tone="line" class="esim-need mt-6" />
           <div class="methods mt-6" role="radiogroup" aria-labelledby="h-pay">
             {methods.map((m, i) => (
               <label class="method" data-method-row={m.id}>
@@ -514,6 +521,7 @@ const picks: Picks = {
                 <p class="min-w-0 flex-1 text-small font-medium">{cf.esim.check}</p>
                 <a href={L('/services/esim/check')} class="btn btn-forest btn-sm">{cf.esim.checkCta}<Icon name="chevron" className="size-4" /></a>
               </div>
+              <a href={L('/services/esim/install')} class="mt-3 inline-flex min-h-12 items-center gap-2 text-small font-bold underline underline-offset-4"><Icon name="qr" className="size-4" />{esimGuide}</a>
             </section>
 
             <section class="done-card" aria-labelledby="h-done-next">
@@ -556,7 +564,14 @@ const picks: Picks = {
       </div>
     </div>
   </div>
+  <EsimCheckSheet locale={locale} />
 </Base>
+
+<style is:global>
+  /* The eSIM phone check shows only while the eSIM extra is in the trip. */
+  .co .esim-need { display: none; }
+  .co:has([data-extra='esim'][aria-pressed='true']) .esim-need { display: flex; }
+</style>
 
 <style>
   .co-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
