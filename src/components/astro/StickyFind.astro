@@ -1,0 +1,75 @@
+---
+/**
+ * Bottom bar with the page's search button, phones and tablets only. Settings: src/data/sticky-cta.ts.
+ * Tapping it scrolls back to the search ([data-finder]) and puts focus on its first field.
+ */
+import { Icon } from '../ui/Icon'
+import { pick, type Locale } from '../../lib/i18n'
+import { homeFinder } from '../../i18n/pages/home-finder'
+import { STICKY_CTA, type StickyPage } from '../../data/sticky-cta'
+
+interface Props { locale: Locale; service: StickyPage }
+const { locale, service } = Astro.props
+const f = pick(homeFinder, locale, 'home-finder')
+const label = f[service].button
+const show = STICKY_CTA.on && STICKY_CTA.pages.includes(service)
+---
+
+{
+  show && (
+    <div class="sticky-find" data-sticky-find aria-hidden="true">
+      <button type="button" class="btn btn-primary btn-block" tabindex="-1" data-sticky-go>
+        <Icon name="search" className="size-5" />
+        {label}
+      </button>
+    </div>
+  )
+}
+
+<style>
+  .sticky-find {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 40;
+    padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--color-paper);
+    border-block-start: 1px solid var(--color-grey-200);
+    translate: 0 100%;
+    visibility: hidden;
+  }
+  .sticky-find.is-on { translate: 0 0; visibility: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sticky-find { transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.32s; }
+    .sticky-find.is-on { transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  }
+  .sticky-find .btn { max-width: 40rem; margin-inline: auto; }
+  @media (min-width: 64rem) { .sticky-find { display: none; } }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-sticky-find]')
+  const finder = document.querySelector<HTMLElement>('[data-finder]')
+  const footer = document.querySelector<HTMLElement>('footer')
+  const go = bar?.querySelector<HTMLButtonElement>('[data-sticky-go]')
+  if (bar && finder && go) {
+    let finderVisible = true
+    let footerVisible = false
+    const sync = () => {
+      const on = !finderVisible && !footerVisible
+      bar.classList.toggle('is-on', on)
+      bar.setAttribute('aria-hidden', String(!on))
+      go.tabIndex = on ? 0 : -1
+    }
+    new IntersectionObserver(([e]) => { finderVisible = e.isIntersecting; sync() }).observe(finder)
+    if (footer) new IntersectionObserver(([e]) => { footerVisible = e.isIntersecting; sync() }).observe(footer)
+    go.addEventListener('click', () => {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+      finder.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      // Panels switch with .is-active; move focus to the open panel's first field (never leave it on the hidden bar).
+      const first = finder.querySelector<HTMLElement>('[role="tabpanel"].is-active .field')
+      if (first) first.focus({ preventScroll: true })
+      else go.blur()
+    })
+  }
+</script>
