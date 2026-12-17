@@ -15,6 +15,13 @@ import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
 import { ui } from '../../i18n/ui'
 import type { LineIconName } from '../../lib/line-icons'
+import { searchCopy } from '../../i18n/pages/search'
+import { detailCopy } from '../../i18n/pages/detail'
+import { homeFinder } from '../../i18n/pages/home-finder'
+import { sampleFlights, sampleHotels, samplePlans } from '../../data/search-sample'
+import { extraBag, fares, hotelPolicy, paxShare, roomPrice, sampleRooms } from '../../data/detail-sample'
+import site from '../../data/site.json'
+import type { Picks } from '../../scripts/checkout-picks'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -29,6 +36,8 @@ const PAX = 2
 const FLIGHT = 298000 * PAX
 const HOTEL = 112000 * 4
 const extras = k.extras.items.map((x) => ({ ...x, icon: x.icon as LineIconName, total: x.per ? x.price * PAX : x.price }))
+/** Most travellers one booking takes (same as the search's people picker). */
+const MAX_TRAVELLERS = 9
 const methods = k.pay.methods.map((m) => ({ ...m, icon: m.icon as LineIconName }))
 const PLANS = [3, 6, 10]
 const sampleTotal = FLIGHT + HOTEL
@@ -37,7 +46,9 @@ const cfg = {
   currency: c.currency,
   flight: FLIGHT,
   hotel: HOTEL,
+  esim: 0,
   extras: Object.fromEntries(extras.map((x) => [x.id, x.total])),
+  extraBase: Object.fromEntries(extras.map((x) => [x.id, { price: x.price, per: x.per }])),
   steps: ['trip', 'travellers', 'extras', 'pay'],
   pay: k.pay.payBtn,
   next: k.next,
@@ -49,14 +60,58 @@ const cfg = {
   perMonth: k.perMonth,
 }
 const field = 'fld'
+
+/* What a detail page picked (hotel + room, flight + fare + bags, or an eSIM plan) arrives in the URL; the
+   script prices it with the same sample data as the detail pages (src/scripts/checkout-picks.ts). */
+const s = pick(searchCopy, locale, 'search')
+const d = pick(detailCopy, locale, 'detail')
+const hf = pick(homeFinder, locale, 'home-finder')
+type Opt = { code: string; city: string }
+const names: Record<string, string> = {}
+for (const o of [...(hf.airports as Opt[]), ...(hf.places as Opt[]), ...(hf.countries as Opt[])]) names[o.code] = o.city
+const picks: Picks = {
+  intl: numberLocale[locale],
+  currency: c.currency,
+  base: L('/').replace(/\/$/, ''),
+  names,
+  hotels: sampleHotels.map((h, i) => ({ name: `${s.hotels.name} ${num(i + 1)}`, stars: h.stars, free: h.free, bf: h.bf, rooms: Object.fromEntries(sampleRooms.map((r) => [r.id, roomPrice(h, r)])) })),
+  flights: sampleFlights.map((x) => ({ air: x.air, name: site.partners.airlines.find((a) => a.id === x.air)?.alt ?? x.air, price: x.price, out: x.out, back: x.back })),
+  fares: Object.fromEntries(fares.map((x) => [x.id, { add: x.add, bags: [x.bags[0], x.bags[1]] as [number, number] }])),
+  plans: samplePlans,
+  pax: paxShare,
+  bag: extraBag,
+  freeDays: hotelPolicy.freeCancelDays,
+  w: {
+    roomNames: d.hotel.roomNames,
+    fareNames: s.fares.names,
+    nights: { one: d.hotel.night, other: d.hotel.nights },
+    guests: { one: hf.hotels.people.one, many: hf.hotels.people.many, room: hf.hotels.people.room, rooms: hf.hotels.people.rooms },
+    pax: d.flight.pax,
+    direct: s.flights.direct,
+    stop: s.flights.stop,
+    via: s.flights.via,
+    checked: d.flight.rows.checked,
+    bagsN: d.flight.bagsN,
+    extraBag: d.flight.extra,
+    breakfast: d.hotel.breakfast,
+    roomOnly: d.hotel.roomOnly,
+    noRefund: d.hotel.noRefund,
+    gb: s.esim.gb,
+    unlimited: s.esim.unlimited,
+    days: { one: s.esim.daysOne ?? s.esim.days, few: s.esim.daysFew ?? s.esim.days, many: s.esim.days },
+    ...d.checkout,
+    lead1: k.travellers.lead1,
+    travellerN: k.travellers.adult,
+  },
+}
 ---
 
 <Base locale={locale} path="/checkout" pageId="checkout" title={k.title} noindex>
-  <div class="co bg-grey-50 pb-32 lg:pb-20" data-co={JSON.stringify(cfg)}>
+  <div class="co bg-grey-50 pb-32 lg:pb-20" data-co={JSON.stringify(cfg)} data-picks={JSON.stringify(picks)}>
     <!-- Stepper -->
     <div class="border-b border-grey-200 bg-paper" data-chrome>
       <div class="container-x flex items-center gap-4 py-4 lg:py-5">
-        <a href={L('/search/flights')} class="grid size-11 shrink-0 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200" aria-label={k.back}><Icon name="chevronBack" className="size-5" /></a>
+        <a href={L('/search/flights')} data-back-link class="grid size-11 shrink-0 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200" aria-label={k.back}><Icon name="chevronBack" className="size-5" /></a>
         <h1 class="text-h3 font-bold lg:text-h2">{k.title}</h1>
         <ol class="stepper ms-auto hidden md:flex" data-stepper>
           {k.steps.map((s, i) => (
@@ -68,7 +123,7 @@ const field = 'fld'
             </li>
           ))}
         </ol>
-        <p class="ms-auto text-small text-ink-60 md:hidden"><span data-step-num data-of={`${k.stepOf} {n} ${k.of} ${num(4)}`}>{k.stepOf} {num(1)} {k.of} {num(4)}</span></p>
+        <p class="ms-auto text-small text-ink-60 md:hidden"><span data-step-num data-of={`${k.stepOf} {n} ${k.of} {t}`}>{k.stepOf} {num(1)} {k.of} {num(4)}</span></p>
       </div>
       <div class="bar md:hidden" aria-hidden="true"><span data-progress></span></div>
     </div>
@@ -77,7 +132,7 @@ const field = 'fld'
       <div class="min-w-0">
         <!-- 1 · Trip -->
         <section class="step-panel" data-panel="trip" aria-labelledby="h-trip">
-          <h2 id="h-trip" class="text-h1 font-bold" tabindex="-1">{k.trip.title}</h2>
+          <h2 id="h-trip" class="text-h1 font-bold" tabindex="-1" data-trip-title>{k.trip.title}</h2>
           <p class="mt-2 text-ink-60">{k.trip.lead}</p>
 
           <div class="signin mt-6" data-signin>
@@ -91,24 +146,24 @@ const field = 'fld'
               <div class="item-head">
                 <span class="ico"><LineIcon name="flight" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="font-bold">{k.trip.flight}</p>
-                  <p class="text-small text-ink-60">{k.trip.airline} · {k.trip.adults}</p>
+                  <p class="font-bold" data-f-title>{k.trip.flight}</p>
+                  <p class="text-small text-ink-60" data-f-sub>{k.trip.airline} · {k.trip.adults}</p>
                 </div>
-                <p class="price">{money(FLIGHT)}</p>
+                <p class="price" data-f-price>{money(FLIGHT)}</p>
               </div>
               <div class="legs">
                 {[
-                  { lbl: k.trip.out, date: k.trip.outDate, a: '07:40', b: '10:45', from: 'BGW', to: 'IST' },
-                  { lbl: k.trip.ret, date: k.trip.retDate, a: '12:30', b: '15:20', from: 'IST', to: 'BGW' },
+                  { key: 'out', lbl: k.trip.out, date: k.trip.outDate, a: '07:40', b: '10:45', from: 'BGW', to: 'IST' },
+                  { key: 'back', lbl: k.trip.ret, date: k.trip.retDate, a: '12:30', b: '15:20', from: 'IST', to: 'BGW' },
                 ].map((l) => (
-                  <div class="leg">
-                    <p class="text-micro font-bold text-ink-60">{l.lbl} · {l.date}</p>
+                  <div class="leg" data-leg={l.key}>
+                    <p class="text-micro font-bold text-ink-60">{l.lbl} · <span data-l-date>{l.date}</span></p>
                     <div class="mt-2 flex items-center gap-3">
-                      <p class="t"><span>{l.a}</span><bdi class="code">{l.from}</bdi></p>
+                      <p class="t"><span data-l-dep>{l.a}</span><bdi class="code" data-l-from>{l.from}</bdi></p>
                       <span class="track" aria-hidden="true"><span class="dot2"></span><span class="dot2"></span></span>
-                      <p class="t"><span>{l.b}</span><bdi class="code">{l.to}</bdi></p>
+                      <p class="t"><span data-l-arr>{l.b}</span><bdi class="code" data-l-to>{l.to}</bdi></p>
                     </div>
-                    <p class="mt-1 text-micro text-ink-60">{k.trip.direct} · {k.trip.bag}</p>
+                    <p class="mt-1 text-micro text-ink-60" data-l-line>{k.trip.direct} · {k.trip.bag}</p>
                   </div>
                 ))}
               </div>
@@ -118,19 +173,30 @@ const field = 'fld'
               <div class="item-head">
                 <span class="ico"><LineIcon name="hotel" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="font-bold">{k.trip.hotelName}</p>
-                  <p class="text-small text-ink-60">{k.trip.nights}</p>
+                  <p class="font-bold" data-h-name>{k.trip.hotelName}</p>
+                  <p class="text-small text-ink-60" data-h-sub>{k.trip.nights}</p>
                 </div>
-                <p class="price">{money(HOTEL)}</p>
+                <p class="price" data-h-price>{money(HOTEL)}</p>
               </div>
               <div class="mt-4 flex items-center gap-4">
                 <Placeholder tone="grey" class="h-20 w-28 shrink-0 rounded-chip" />
                 <div class="text-small">
-                  <p class="flex items-center gap-0.5 text-forest" aria-label="4">{Array.from({ length: 4 }, () => <Icon name="star" className="size-4" />)}</p>
-                  <p class="mt-1 flex items-center gap-1.5 font-medium"><Icon name="check" className="size-4" />{k.trip.free}</p>
+                  <p class="flex items-center gap-0.5 text-forest" aria-label="4" data-h-stars>{Array.from({ length: 5 }, (_, n) => <span class="inline-flex" hidden={n >= 4}><Icon name="star" className="size-4" /></span>)}</p>
+                  <p class="mt-1 flex items-center gap-1.5 font-medium"><span class="inline-flex" data-h-free-ico><Icon name="check" className="size-4" /></span><span data-h-free-text>{k.trip.free}</span></p>
                 </div>
               </div>
               <button type="button" class="rm" data-remove="hotel"><Icon name="close" className="size-4" />{k.remove}</button>
+            </li>
+            <li class="item" data-item="esim" hidden>
+              <div class="item-head">
+                <span class="ico"><LineIcon name="esim" class="size-7" /></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-bold" data-e-title>eSIM</p>
+                  <p class="text-small text-ink-60" data-e-sub></p>
+                </div>
+                <p class="price" data-e-price></p>
+              </div>
+              <button type="button" class="rm" data-remove="esim"><Icon name="close" className="size-4" />{k.remove}</button>
             </li>
           </ul>
           <template data-removed-tpl>
@@ -153,15 +219,15 @@ const field = 'fld'
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="h-trav" class="text-h1 font-bold" tabindex="-1">{k.travellers.title}</h2>
-              <p class="mt-2 text-ink-60">{k.travellers.lead}</p>
+              <p class="mt-2 text-ink-60" data-trav-lead>{k.travellers.lead}</p>
             </div>
             <button type="button" class="btn btn-grey btn-sm" data-sample>{k.travellers.fill}</button>
           </div>
           <div class="mt-6 grid gap-4" data-trav>
-            {Array.from({ length: PAX }, (_, i) => (
-              <fieldset class="card-box">
-                <legend class="flex items-center gap-3 font-bold"><LineIcon name="person" class="size-7" />{i === 0 ? k.travellers.lead1 : `${k.travellers.adult} ${num(i + 1)}`}</legend>
-                <div class="seg mt-4" role="radiogroup" aria-label={k.travellers.title1}>
+            {Array.from({ length: MAX_TRAVELLERS }, (_, i) => (
+              <fieldset class="card-box" data-trav-set hidden={i >= PAX} disabled={i >= PAX}>
+                <legend class="flex items-center gap-3 font-bold"><LineIcon name="person" class="size-7" /><span data-trav-name>{i === 0 ? k.travellers.lead1 : `${k.travellers.adult} ${num(i + 1)}`}</span></legend>
+                <div class="seg mt-4" role="radiogroup" aria-label={k.travellers.title1} data-title-row>
                   <label><input type="radio" name={`t${i}`} value="mr" checked /><span>{k.travellers.mr}</span></label>
                   <label><input type="radio" name={`t${i}`} value="mrs" /><span>{k.travellers.mrs}</span></label>
                 </div>
@@ -173,7 +239,7 @@ const field = 'fld'
                     { id: 'passport', label: k.travellers.passport, type: 'text' as const, ltr: true },
                     { id: 'expiry', label: k.travellers.expiry, type: 'date' as const, ltr: true },
                   ].map((f) => f.type === 'date' ? (
-                    <div class="f" data-req data-date-field data-range={f.id === 'dob' ? 'past' : 'future'}>
+                    <div class="f" data-req data-doc data-date-field data-range={f.id === 'dob' ? 'past' : 'future'}>
                       <label for={`${f.id}${i}`}>{f.label}</label>
                       <div class="dp-wrap">
                         <input id={`${f.id}${i}`} class={`${field} dp-input`} type="text" autocomplete="off" data-k={f.id} data-date-input />
@@ -182,13 +248,13 @@ const field = 'fld'
                       <p class="ferr" hidden>{k.travellers.required}</p>
                     </div>
                   ) : (
-                    <div class="f" data-req>
+                    <div class="f" data-req data-doc={f.id === 'passport' ? '' : undefined}>
                       <label for={`${f.id}${i}`}>{f.label}</label>
                       <input id={`${f.id}${i}`} class={field} type={f.type} dir={f.ltr ? 'ltr' : undefined} autocomplete="off" data-k={f.id} />
                       <p class="ferr" hidden>{k.travellers.required}</p>
                     </div>
                   ))}
-                  <div class="f">
+                  <div class="f" data-doc>
                     <label for={`nat${i}`}>{k.travellers.nationality}</label>
                     <select id={`nat${i}`} class={field}><option>{k.travellers.iraqi}</option></select>
                   </div>
@@ -196,8 +262,8 @@ const field = 'fld'
               </fieldset>
             ))}
             <fieldset class="card-box">
-              <legend class="flex items-center gap-3 font-bold"><LineIcon name="message" class="size-7" />{k.travellers.contact}</legend>
-              <p class="mt-2 text-small text-ink-60">{k.travellers.contactLead}</p>
+              <legend class="flex items-center gap-3 font-bold" data-contact-head><LineIcon name="message" class="size-7" />{k.travellers.contact}</legend>
+              <p class="mt-2 text-small text-ink-60" data-contact-head data-contact-lead>{k.travellers.contactLead}</p>
               <div class="form-grid mt-4">
                 <div class="f" data-req>
                   <label for="cphone">{k.travellers.phone}</label>
@@ -285,11 +351,12 @@ const field = 'fld'
             <h2 id="h-sum" class="text-h3 font-bold">{k.summary}</h2>
             <button type="button" class="grid size-11 place-items-center rounded-full bg-grey-100 lg:hidden" data-sum-close aria-label={pick(ui, locale, 'ui').a11y.close}><Icon name="close" className="size-5" /></button>
           </div>
-          <p class="mt-1 text-small text-ink-60">{k.trip.outDate} – {k.trip.retDate}<span class="block">{k.trip.adults}</span></p>
+          <p class="mt-1 text-small text-ink-60"><span data-sum-dates>{k.trip.outDate} – {k.trip.retDate}</span><span class="block" data-sum-who>{k.trip.adults}</span></p>
           <dl class="rows mt-5">
-            <div data-row="flight"><dt>{k.trip.flight}</dt><dd>{money(FLIGHT)}</dd></div>
-            <div data-row="hotel"><dt>{k.trip.hotel} · {k.trip.nights.split('·')[0]}</dt><dd>{money(HOTEL)}</dd></div>
-            {extras.map((x) => <div data-row={`x-${x.id}`} hidden><dt>{x.name}</dt><dd>{money(x.total)}</dd></div>)}
+            <div data-row="flight"><dt data-f-row>{k.trip.flight}</dt><dd data-f-price>{money(FLIGHT)}</dd></div>
+            <div data-row="hotel"><dt data-h-row>{k.trip.hotel} · {k.trip.nights.split('·')[0]}</dt><dd data-h-price>{money(HOTEL)}</dd></div>
+            <div data-row="esim" hidden><dt data-e-row>eSIM</dt><dd data-e-price></dd></div>
+            {extras.map((x) => <div data-row={`x-${x.id}`} hidden><dt>{x.name}</dt><dd data-x-total={x.id}>{money(x.total)}</dd></div>)}
             <div data-row="promo" hidden><dt>RAHAL</dt><dd>− {money(25000)}</dd></div>
           </dl>
           <div class="total mt-4">
@@ -406,12 +473,14 @@ const field = 'fld'
             <div class="text-end"><p class="text-micro text-ink-60" data-done-paid-lbl data-plan={k.done.plan}>{k.done.paid}</p><p class="mt-1 text-h3 font-bold tabular-nums" data-done-paid>…</p></div>
           </div>
           <div class="mt-5 flex items-center gap-3 border-t border-grey-200 pt-5">
-            <LineIcon name="flight" class="size-8" />
-            <p class="text-small"><b>{k.trip.airline}</b> · <bdi>BGW → IST</bdi><br /><span class="text-ink-60">{k.trip.outDate} – {k.trip.retDate}</span></p>
+            <span class="inline-flex" data-done-ico="flight"><LineIcon name="flight" class="size-8" /></span>
+            <span class="inline-flex" data-done-ico="hotel" hidden><LineIcon name="hotel" class="size-8" /></span>
+            <span class="inline-flex" data-done-ico="esim" hidden><LineIcon name="esim" class="size-8" /></span>
+            <p class="text-small"><b data-done-name>{k.trip.airline}</b> · <bdi data-done-route>BGW → IST</bdi><br /><span class="text-ink-60" data-done-dates>{k.trip.outDate} – {k.trip.retDate}</span></p>
           </div>
           <p class="mt-6 font-bold">{k.done.next}</p>
-          <ol class="next mt-3">
-            {k.done.steps.map((s, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span>{s}</span></li>)}
+          <ol class="next mt-3" data-done-steps>
+            {k.done.steps.map((s, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span data-step-text>{s}</span></li>)}
           </ol>
         </div>
         <div class="mx-auto mt-6 grid max-w-[24rem] gap-3">
@@ -585,7 +654,8 @@ const field = 'fld'
 
 <script>
   import '../../scripts/date-field'
-  type Cfg = { locale: string; currency: string; flight: number; hotel: number; extras: Record<string, number>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
+  import { applyPicks } from '../../scripts/checkout-picks'
+  type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
   if (root) {
     const cfg = JSON.parse(root.dataset.co!) as Cfg
@@ -594,8 +664,19 @@ const field = 'fld'
     const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!
     const $$ = <T extends Element = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)]
 
-    const state = { flight: true, hotel: true, extras: new Set<string>(), promo: 0, step: 0, reached: 0, method: 'card', plan: 3 }
-    const total = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + [...state.extras].reduce((s, id) => s + cfg.extras[id], 0) - state.promo
+    // What was picked on a detail page (hotel, flight or eSIM). Without it, the sample order stays.
+    const order = applyPicks(root, cfg.steps)
+    if (order) {
+      cfg.flight = order.flight
+      cfg.hotel = order.hotel
+      cfg.esim = order.esim
+      cfg.steps = order.steps
+      cfg.extras = Object.fromEntries(Object.entries(cfg.extraBase).map(([id, x]) => [id, x.per ? x.price * order.pax : x.price]))
+      $$('[data-x-total]').forEach((el) => (el.textContent = money(cfg.extras[el.dataset.xTotal!])))
+    }
+
+    const state = { flight: cfg.flight > 0, hotel: cfg.hotel > 0, esim: cfg.esim > 0, extras: new Set<string>(), promo: 0, step: 0, reached: 0, method: 'card', plan: 3 }
+    const total = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + (state.esim ? cfg.esim : 0) + [...state.extras].reduce((s, id) => s + cfg.extras[id], 0) - state.promo
     const roundUp = (n: number) => Math.ceil(n / 250) * 250
 
     function render() {
@@ -605,13 +686,14 @@ const field = 'fld'
       $$('[data-plan-amt]').forEach((el) => (el.textContent = `${money(roundUp(t / Number(el.dataset.planAmt)))} / ${cfg.perMonth}`))
       $<HTMLElement>('[data-row="flight"]').hidden = !state.flight
       $<HTMLElement>('[data-row="hotel"]').hidden = !state.hotel
+      $<HTMLElement>('[data-row="esim"]').hidden = !state.esim
       Object.keys(cfg.extras).forEach((id) => ($<HTMLElement>(`[data-row="x-${id}"]`).hidden = !state.extras.has(id)))
       $<HTMLElement>('[data-row="promo"]').hidden = state.promo === 0
       const last = state.step === cfg.steps.length - 1
       const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? roundUp(t / state.plan) : t)}` : cfg.next
       $$<HTMLButtonElement>('[data-next]').forEach((b) => {
         b.textContent = label
-        b.disabled = !state.flight && !state.hotel
+        b.disabled = !state.flight && !state.hotel && !state.esim
       })
     }
 
@@ -630,7 +712,7 @@ const field = 'fld'
         else b.removeAttribute('aria-current')
       })
       const sn = $('[data-step-num]')
-      sn.textContent = `${sn.dataset.of?.replace('{n}', nf.format(i + 1))} · ${stepBtns[i]?.querySelector('.lbl')?.textContent ?? ''}`
+      sn.textContent = `${sn.dataset.of?.replace('{n}', nf.format(i + 1)).replace('{t}', nf.format(cfg.steps.length))} · ${stepBtns[i]?.querySelector('.lbl')?.textContent ?? ''}`
       $('[data-progress]').style.width = `${((i + 1) / cfg.steps.length) * 100}%`
       $<HTMLButtonElement>('[data-back]').style.visibility = i === 0 ? 'hidden' : 'visible'
       if (location.hash.slice(1) !== cfg.steps[i]) history.pushState(null, '', `#${cfg.steps[i]}`)
@@ -650,7 +732,7 @@ const field = 'fld'
     // Trip: remove with undo
     const tpl = $<HTMLTemplateElement>('[data-removed-tpl]')
     $$<HTMLButtonElement>('[data-remove]').forEach((b) => b.addEventListener('click', () => {
-      const id = b.dataset.remove as 'flight' | 'hotel'
+      const id = b.dataset.remove as 'flight' | 'hotel' | 'esim'
       const item = $(`[data-item="${id}"]`)
       state[id] = false
       item.classList.add('is-removed')
@@ -695,7 +777,7 @@ const field = 'fld'
     // Travellers: required fields
     function checkTravellers() {
       let first: HTMLInputElement | null = null
-      $$('[data-panel="travellers"] [data-req]').forEach((f) => {
+      $$('[data-panel="travellers"] [data-req]').filter((f) => !f.closest('[hidden]')).forEach((f) => {
         const input = f.querySelector<HTMLInputElement>('input')!
         const bad = input.value.trim() === ''
         input.classList.toggle('is-bad', bad)
@@ -715,9 +797,12 @@ const field = 'fld'
     const sample = [
       { first: 'ALI', last: 'HASSAN', dob: '1990-04-12', passport: 'A12345678', expiry: '2031-06-30' },
       { first: 'ZAINAB', last: 'HASSAN', dob: '1993-09-02', passport: 'A87654321', expiry: '2030-11-15' },
+      { first: 'YOUSIF', last: 'HASSAN', dob: '2016-03-21', passport: 'A23456789', expiry: '2029-02-10' },
+      { first: 'MARYAM', last: 'HASSAN', dob: '2019-07-08', passport: 'A34567891', expiry: '2029-08-01' },
+      { first: 'NOOR', last: 'HASSAN', dob: '2025-05-01', passport: 'A45678912', expiry: '2030-05-01' },
     ]
     $('[data-sample]').addEventListener('click', () => {
-      $$('[data-trav] fieldset').forEach((fs, i) => {
+      $$('[data-trav-set]').forEach((fs, i) => {
         const s = sample[i]
         if (!s) return
         fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach((inp) => {
