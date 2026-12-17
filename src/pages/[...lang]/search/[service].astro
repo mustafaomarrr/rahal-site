@@ -70,15 +70,6 @@ const fastF = by(flights, (x) => x.total)
 const bestF = by(flights, (x) => x.best)
 const flightAirlines = [...new Map(flights.map((x) => [x.air, x.name])).entries()]
 
-// Fare options drawer (kept from v1). `add` = share added to the flight's price (Light = the card price).
-const fc = t.fares
-const fares = [
-  { id: 'light', add: 0, pop: false, rules: [[true, fc.rules.cabin7], [true, fc.rules.bag23], [false, fc.rules.noChange], [false, fc.rules.noRefund]] },
-  { id: 'standard', add: 0.18, pop: true, rules: [[true, fc.rules.cabin7], [true, fc.rules.bag30], [true, fc.rules.changeFee], [false, fc.rules.noRefund]] },
-  { id: 'flex', add: 0.42, pop: false, rules: [[true, fc.rules.cabin10], [true, fc.rules.bag2x], [true, fc.rules.changeFree], [true, fc.rules.refundFull]] },
-] as const satisfies readonly { id: keyof typeof fc.names; add: number; pop: boolean; rules: readonly (readonly [boolean, string])[] }[]
-const fareCfg = { intl: numberLocale[locale], currency: t.currency, checkout: L('/checkout') }
-
 /* ── Hotels ──────────────────────────────────────────── */
 const hotels = sampleHotels.map((x, i) => ({ ...x, i, word: x.score >= 9 ? t.hotels.rating[0] : x.score >= 8 ? t.hotels.rating[1] : t.hotels.rating[2], rec: Math.round((x.price / 1000) * (11 - x.score)) }))
 const compact = (n: number) => new Intl.NumberFormat(numberLocale[locale], { notation: 'compact', maximumFractionDigits: 0 }).format(n)
@@ -255,7 +246,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                       </ul>
                       <div class="plan-foot">
                         <p class="price">{money(x.price)}</p>
-                        <a href={L('/checkout')} class="btn btn-grey btn-sm plan-buy">{t.esim.buy}</a>
+                        <a href={L(`/esim/plan/${x.i + 1}`)} class="btn btn-grey btn-sm plan-buy" data-detail>{t.esim.buy}</a>
                       </div>
                     </li>
                   ))}
@@ -276,7 +267,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                 <p class="text-small text-soft">{v.esim.price}</p>
                 <p class="price-xl" data-sum-price>…</p>
               </div>
-              <a href={L('/checkout')} class="btn btn-primary btn-block">{t.esim.buy}<Icon name="chevron" className="size-4" /></a>
+              <a href={L('/esim/plan/1')} class="btn btn-primary btn-block" data-detail data-best-plan>{t.esim.buy}<Icon name="chevron" className="size-4" /></a>
               <ul class="es-sum-facts">
                 <li><Icon name="qr" className="size-4" />{v.esim.qr}</li>
                 <li><Icon name="clock" className="size-4" />{v.esim.instant}</li>
@@ -288,7 +279,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                 <p class="text-micro text-soft truncate"><span data-sum-gb>…</span> · <span data-sum-days>…</span></p>
                 <p class="font-bold" data-sum-price>…</p>
               </div>
-              <a href={L('/checkout')} class="btn btn-primary">{t.esim.buy}</a>
+              <a href={L('/esim/plan/1')} class="btn btn-primary" data-detail data-best-plan>{t.esim.buy}</a>
             </div>
           </div>
         ) : (
@@ -494,7 +485,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                 <p class="text-micro text-soft buy-total">{v.flights.totalFor} <span class="font-bold text-forest" data-money="total">{money(x.price)}</span> · <span data-travellers>…</span></p>
                                 <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi data-money="inst">3 × {num(monthly(x.price))}</bdi> {t.perMonth}</p>
                               </div>
-                              <a href={L('/checkout')} class="btn btn-primary btn-sm buy-btn" aria-haspopup="dialog" aria-controls="fare-drawer" data-fare-open>{t.select}<Icon name="chevron" className="size-4" /></a>
+                              <a href={L(`/flight/${x.i + 1}`)} class="btn btn-primary btn-sm buy-btn" data-detail>{t.select}<Icon name="chevron" className="size-4" /></a>
                             </div>
                           </li>
                         ))}
@@ -520,7 +511,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                               <div class="h-top">
                                 <div class="min-w-0">
                                   <p class="stars" aria-label={`${x.stars}`}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-4" />)}</p>
-                                  <p class="h-name">{t.hotels.name} {num(x.i + 1)}</p>
+                                  <p class="h-name"><a href={L(`/hotel/${x.i + 1}`)} class="h-link" data-detail>{t.hotels.name} {num(x.i + 1)}</a></p>
                                   <p class="text-small text-soft"><Icon name="place" className="me-1 inline size-4 align-[-3px]" />{t.hotels.area} · <span data-city>{names.IST}</span> · <bdi>{num(x.km)}</bdi> {v.hotels.km}</p>
                                 </div>
                                 <div class="score-box">
@@ -544,7 +535,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                 </div>
                                 <div class="h-acts">
                                   <button type="button" class="link-btn" data-show-pin={x.i}><Icon name="place" className="size-4" />{v.hotels.showOnMap}</button>
-                                  <a href={L('/checkout')} class="btn btn-primary btn-sm">{t.select}<Icon name="chevron" className="size-4" /></a>
+                                  <a href={L(`/hotel/${x.i + 1}`)} class="btn btn-primary btn-sm" data-detail>{t.select}<Icon name="chevron" className="size-4" /></a>
                                 </div>
                               </div>
                             </div>
@@ -587,70 +578,6 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
       }
     </div>
   </div>
-
-  {
-    service === 'flights' && (
-      <div class="fare-layer" data-fare-layer data-fare-cfg={JSON.stringify(fareCfg)} hidden>
-        <div class="fare-scrim" data-fare-close aria-hidden="true" />
-        <div class="fare-panel" id="fare-drawer" role="dialog" aria-modal="true" aria-labelledby="fare-title" aria-describedby="fare-sub" tabindex="-1" data-fare-panel>
-          <div class="fare-grip" data-fare-grip>
-            <span class="fare-handle" aria-hidden="true" />
-            <div class="fare-head">
-              <div class="min-w-0 flex-1">
-                <h2 id="fare-title" class="text-h3 font-bold">{fc.title}</h2>
-                <p id="fare-sub" class="mt-1 text-small text-soft">{fc.sub}</p>
-              </div>
-              <button type="button" class="fare-x" aria-label={fc.close} data-fare-close><Icon name="close" className="size-5" /></button>
-            </div>
-          </div>
-          <div class="fare-body">
-            <div class="fare-flight">
-              <span class="logo" data-fd-logo />
-              <div class="min-w-0">
-                <p class="font-bold ltr-run" data-fd-name />
-                <p class="fare-route text-small text-soft">
-                  <span><bdi class="font-medium text-forest" data-fd-dep /> <bdi data-fd-from>BGW</bdi></span>
-                  <Icon name="arrowForward" className="size-4" />
-                  <span><bdi class="font-medium text-forest" data-fd-arr /> <bdi data-fd-to>IST</bdi></span>
-                  <span aria-hidden="true">·</span>
-                  <span data-fd-dur />
-                  <span aria-hidden="true">·</span>
-                  <span data-fd-stops />
-                </p>
-              </div>
-            </div>
-            <ul class="fares">
-              {fares.map((x) => (
-                <li class:list={['fare', x.pop && 'is-pop']} data-fare={x.id} data-add={x.add}>
-                  {x.pop && <span class="fare-tag">{fc.popular}</span>}
-                  <p class="text-h3 font-bold" id={`fare-${x.id}`}>{fc.names[x.id]}</p>
-                  <ul class="fare-rules">
-                    {x.rules.map(([ok, text]) => (
-                      <li class:list={['rule', !ok && 'is-no']}>
-                        <Icon name={ok ? 'checkCircle' : 'xCircle'} className="size-5" />
-                        <span><span class="sr-only">{ok ? fc.yes : fc.no} </span>{text}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div class="fare-foot">
-                    <div>
-                      <p class="price" data-fare-price>…</p>
-                      <p class="text-micro text-soft">{fc.perPerson}</p>
-                    </div>
-                    <a href={L('/checkout')} class:list={['btn', x.pop ? 'btn-primary' : 'btn-grey']} aria-describedby={`fare-${x.id}`} data-fare-select>
-                      {fc.select}
-                      <Icon name="chevron" className="size-4" />
-                    </a>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p class="sample mt-4"><Icon name="info" className="size-4" />{fc.note}</p>
-          </div>
-        </div>
-      </div>
-    )
-  }
 </Base>
 
 <style>
@@ -850,6 +777,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .h-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
   .stars { display: flex; gap: 0.1rem; color: var(--color-forest); }
   .h-name { margin-top: 0.2rem; font-size: var(--text-h3); font-weight: 700; line-height: 1.3; }
+  .h-link { text-decoration: none; }
+  .h-link:hover { text-decoration: underline; text-underline-offset: 4px; }
   .score-box { display: flex; flex-direction: column; align-items: flex-end; gap: 0.15rem; flex: none; text-align: end; }
   .score { display: grid; place-items: center; min-width: 2.75rem; height: 2.25rem; padding-inline: 0.4rem; border-radius: 0.6rem 0.6rem 0.6rem 0.15rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
   .amen { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-size: var(--text-small); color: var(--color-grey-700); }
@@ -946,38 +875,6 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .is-esim { padding-bottom: 7rem; }
 
   ::view-transition-group(*) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-
-  /* ── Fare options drawer (kept from v1) ──────────────── */
-  .fare-layer { --fare-ease: cubic-bezier(0.22, 1, 0.36, 1); --fare-t: 0.32s; }
-  .fare-scrim { position: fixed; inset: 0; z-index: 70; background: var(--color-shade); opacity: 0; transition: opacity var(--fare-t) var(--fare-ease); }
-  .fare-panel { position: fixed; z-index: 71; inset-inline: 0; inset-block-end: 0; max-height: 85vh; max-height: 85dvh; display: flex; flex-direction: column; background: var(--color-paper); color: var(--color-forest); border-start-start-radius: var(--radius-sheet); border-start-end-radius: var(--radius-sheet); transform: translateY(100%); transition: transform var(--fare-t) var(--fare-ease); outline: none; }
-  .fare-layer.is-open .fare-scrim { opacity: 1; }
-  .fare-layer.is-open .fare-panel { transform: none; }
-  .fare-grip { flex: none; padding: 0.6rem 1.25rem 0; touch-action: none; }
-  .fare-handle { display: block; width: 2.75rem; height: 0.3rem; margin: 0 auto 0.75rem; border-radius: 99px; background: var(--color-grey-300); }
-  .fare-head { display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-grey-200); }
-  .fare-x { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border-radius: 99px; background: var(--color-grey-100); transition: background-color 0.2s; }
-  .fare-x:hover { background: var(--color-grey-200); }
-  .fare-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); }
-  .fare-flight { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); border: 1px solid var(--color-grey-200); }
-  .fare-route { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.4rem; margin-top: 0.15rem; }
-  .fares { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
-  .fare { position: relative; display: grid; gap: 0.9rem; padding: 1.1rem 1.1rem 1rem; border-radius: var(--radius-card); background: var(--color-paper); border: 2px solid var(--color-grey-200); }
-  .fare.is-pop { border-color: var(--color-forest); }
-  .fare-tag { position: absolute; top: 0; inset-inline-start: 1rem; transform: translateY(-50%); padding: 0.2rem 0.65rem; border-radius: var(--radius-pill); background: var(--color-volt); color: var(--color-forest); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
-  .fare-rules { display: grid; gap: 0.5rem; font-size: var(--text-small); }
-  .rule { display: flex; align-items: center; gap: 0.6rem; font-weight: 500; }
-  .rule.is-no { color: var(--color-ink-60); font-weight: 400; }
-  .fare-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--color-grey-200); }
-  .fare-foot .btn { min-width: 7.5rem; }
-  @media (min-width: 48rem) {
-    .fare-panel { --off: 100%; inset-inline: auto 0; inset-block: 0; width: min(30rem, 100%); max-height: none; border-radius: 0; border-start-start-radius: var(--radius-sheet); border-end-start-radius: var(--radius-sheet); transform: translateX(var(--off)); }
-    :global([dir="rtl"]) .fare-panel { --off: -100%; }
-    .fare-grip { padding: 1.5rem 1.5rem 0; touch-action: auto; }
-    .fare-handle { display: none; }
-    .fare-body { padding: 1.25rem 1.5rem 1.5rem; }
-  }
-  @media (prefers-reduced-motion: reduce) { .fare-scrim, .fare-panel { transition: none; } }
 </style>
 
 <!-- Date strip days and the price calendar are made by date-rail.ts at runtime, so their styles are global. -->
@@ -1075,7 +972,5 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
 
 <script>
   import { initSearchResults } from '../../../scripts/search-results'
-  import { initFareDrawer } from '../../../scripts/fare-drawer'
   initSearchResults()
-  initFareDrawer()
 </script>

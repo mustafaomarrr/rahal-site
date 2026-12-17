@@ -1,0 +1,112 @@
+/**
+ * Flight fare step (/flight/[id]). Reads route, dates and travellers from the URL, prices each fare for those
+ * dates like the results card, adds extra bags, and builds the price breakdown by traveller type. The total
+ * and the checkout link update as you pick; checkout gets the trip plus `flight`, `fare` and `bags`.
+ */
+import { carryQuery, fmt, readTrip, round1000, setText, tripFactor } from './detail-common'
+
+type Cfg = {
+  intl: string
+  currency: string
+  names: Record<string, string>
+  base: number
+  air: string
+  flight: number
+  taxShare: number
+  pax: { adult: number; child: number; infant: number }
+  bag: { price: number; kg: number; max: number }
+  fareNames: Record<string, string>
+  paxWords: { adult: string; child: string; infant: string }
+}
+
+export function initFareStep() {
+  const root = document.querySelector<HTMLElement>('[data-fare-step]')
+  if (!root) return
+  const cfg = JSON.parse(root.dataset.fareStep!) as Cfg
+  const q = new URLSearchParams(location.search)
+  const f = fmt(cfg.intl, cfg.currency)
+  const trip = readTrip(q, 'flights')
+  const from = q.get('from') || 'BGW'
+  const to = q.get('to') || 'IST'
+  const base = round1000(cfg.base * tripFactor(trip, `${from}-${to}`, 'flights'))
+  const name = (c: string) => cfg.names[c] ?? c
+
+  /* ── The flight: codes, dates, one way ──────────────── */
+  root.querySelectorAll<HTMLElement>('[data-code]').forEach((el) => (el.textContent = el.dataset.code === 'from' ? from : to))
+  root.querySelectorAll<HTMLElement>('[data-code]').forEach((el) => (el.title = name(el.textContent ?? '')))
+  root.querySelectorAll<HTMLElement>('[data-via]').forEach((el) => {
+    if (el.dataset.via === to || el.dataset.via === from) el.textContent = to === 'AMM' ? 'DOH' : 'AMM'
+  })
+  setText(root, '[data-leg-date="out"]', f.day(trip.start))
+  if (trip.end) setText(root, '[data-leg-date="back"]', f.day(trip.end))
+  root.querySelectorAll<HTMLElement>('[data-leg="back"]').forEach((el) => (el.hidden = trip.oneway))
+  setText(root, '[data-sum-trip]', `${from} – ${to}`)
+
+  /* ── Fares, bags and the breakdown ──────────────────── */
+  const fareEls = [...root.querySelectorAll<HTMLElement>('[data-fare]')]
+  const fareOf = (el: HTMLElement) => round1000(base * (1 + Number(el.dataset.add)))
+  const light = fareOf(fareEls[0])
+  for (const el of fareEls) {
+    setText(el, '[data-fare-price]', f.money(fareOf(el)))
+    const diff = fareOf(el) - light
+    setText(el, '[data-fare-diff]', diff > 0 ? `+ ${f.money(diff)}` : '')
+  }
+  const want = q.get('fare')
+  const pre = want && fareEls.find((el) => el.dataset.fare === want)
+  if (pre) pre.querySelector<HTMLInputElement>('input')!.checked = true
+
+  let bags = Math.max(0, Math.min(cfg.bag.max, Number(q.get('bags')) || 0))
+  const bagOut = root.querySelector<HTMLOutputElement>('[data-bags]')!
+  const bagBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-bag-step]')]
+  const rows = root.querySelector<HTMLElement>('[data-sum-rows]')!
+  const goLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-go]')]
+
+  const row = (label: string, value: string, sub = false) => {
+    const div = document.createElement('div')
+    if (sub) div.className = 'is-sub'
+    const dt = document.createElement('dt')
+    dt.textContent = label
+    const dd = document.createElement('dd')
+    dd.textContent = value
+    div.append(dt, dd)
+    return div
+  }
+
+  const render = () => {
+    const el = fareEls.find((x) => x.querySelector<HTMLInputElement>('input')!.checked) ?? fareEls[0]
+    const id = el.dataset.fare!
+    const per = fareOf(el)
+    const groups = ([['adult', trip.adults], ['child', trip.children], ['infant', trip.infants]] as const).filter(([, n]) => n > 0)
+    const tickets = groups.reduce((sum, [k, n]) => sum + round1000(per * cfg.pax[k]) * n, 0)
+    const taxes = round1000(tickets * cfg.taxShare)
+    const bagSum = bags * cfg.bag.price
+    const total = tickets + bagSum
+
+    const list = groups.map(([k, n]) => row(`${cfg.paxWords[k]} × ${f.num(n)}`, f.money(round1000(per * cfg.pax[k]) * n)))
+    list.push(row(rows.dataset.taxLabel ?? '', f.money(taxes), true))
+    if (bagSum) list.push(row(`${rows.dataset.bagLabel} × ${f.num(bags)}`, f.money(bagSum)))
+    rows.replaceChildren(...list)
+
+    setText(root, '[data-sum-fare]', cfg.fareNames[id] ?? id)
+    setText(root, '[data-total]', f.money(total))
+    setText(root, '[data-inst]', `3 × ${f.monthly(total)}`)
+    bagOut.textContent = f.num(bags)
+    bagBtns[0].disabled = bags <= 0
+    bagBtns[1].disabled = bags >= cfg.bag.max
+
+    q.set('fare', id)
+    q.set('bags', String(bags))
+    history.replaceState(null, '', `${location.pathname}?${q}`)
+    goLinks.forEach((a) => (a.dataset.carry = `kind=flight&flight=${cfg.air}`))
+    carryQuery(root)
+  }
+
+  fareEls.forEach((el) => el.querySelector('input')!.addEventListener('change', render))
+  bagBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      bags = Math.max(0, Math.min(cfg.bag.max, bags + Number(b.dataset.bagStep)))
+      render()
+    }),
+  )
+  render()
+}

@@ -1,0 +1,108 @@
+/**
+ * Hotel detail page (/hotel/[id]). Reads the trip from the URL, re-prices the rooms for those dates the same
+ * way the results cards do, lets you pick a room (booking card on laptops, price bar on phones), and carries
+ * everything on to checkout. Gallery: swipe counter on phones, "All photos" dialog from tablets up.
+ */
+import { carryQuery, fmt, followTabs, readTrip, round1000, saveShare, setText, tripFactor } from './detail-common'
+
+type Cfg = {
+  intl: string
+  currency: string
+  names: Record<string, string>
+  nights: { one: string; other: string }
+  guests: { one: string; many: string; room: string; rooms: string }
+  photoOf: string
+  hotel: number
+}
+
+export function initHotelDetail() {
+  const root = document.querySelector<HTMLElement>('[data-hotel]')
+  if (!root) return
+  const cfg = JSON.parse(root.dataset.hotel!) as Cfg
+  const q = new URLSearchParams(location.search)
+  const f = fmt(cfg.intl, cfg.currency)
+  const trip = readTrip(q, 'hotels')
+  const dest = q.get('dest') || 'IST'
+  const factor = tripFactor(trip, dest, 'hotels')
+  const nightsWord = trip.nights === 1 ? cfg.nights.one : cfg.nights.other
+  const guests = trip.adults + trip.children
+
+  setText(root, '[data-city]', cfg.names[dest] ?? dest)
+  setText(root, '[data-dates]', f.range(trip.start, trip.end))
+  setText(root, '[data-guests]', `${f.num(guests)} ${guests === 1 ? cfg.guests.one : cfg.guests.many} · ${f.num(trip.rooms)} ${trip.rooms === 1 ? cfg.guests.room : cfg.guests.rooms}`)
+  setText(root, '[data-nights-label]', `${f.num(trip.nights)} ${nightsWord}`)
+
+  /* ── Rooms: prices for these dates ──────────────────── */
+  const rooms = [...root.querySelectorAll<HTMLElement>('[data-room]')]
+  const night = (el: HTMLElement) => round1000(Number(el.dataset.base) * factor)
+  const stay = (el: HTMLElement) => night(el) * trip.nights * trip.rooms
+  for (const el of rooms) {
+    setText(el, '[data-money="night"]', f.money(night(el)))
+    setText(el, '[data-money="stay"]', f.money(stay(el)))
+  }
+  const cheapest = Math.min(...rooms.map(night))
+  setText(root, '[data-from-price]', f.money(cheapest))
+  setText(root, '[data-bar-price]', f.money(cheapest))
+  setText(root, '[data-total]', f.money(cheapest * trip.nights * trip.rooms))
+  setText(root, '[data-inst]', `3 × ${f.monthly(cheapest * trip.nights * trip.rooms)}`)
+
+  /* ── Pick a room ────────────────────────────────────── */
+  const goLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-book-go]')]
+  let picked: HTMLElement | null = null
+  const pick = (el: HTMLElement) => {
+    picked = el
+    rooms.forEach((r) => {
+      r.classList.toggle('is-on', r === el)
+      r.querySelector('[data-pick]')?.setAttribute('aria-pressed', String(r === el))
+    })
+    const total = stay(el)
+    setText(root, '[data-room-name]', el.dataset.name ?? '')
+    setText(root, '[data-room-name-bar]', `${el.dataset.name} · ${f.num(trip.nights)} ${nightsWord}`)
+    setText(root, '[data-bar-price]', f.money(total))
+    setText(root, '[data-total]', f.money(total))
+    setText(root, '[data-inst]', `3 × ${f.monthly(total)}`)
+    goLinks.forEach((a) => {
+      const label = a.querySelector<HTMLElement>('[data-go-label]')
+      if (label) label.textContent = label.dataset.book ?? ''
+      a.dataset.carry = `kind=hotel&hotel=${cfg.hotel}&room=${el.dataset.room}`
+    })
+    carryQuery(root)
+  }
+  rooms.forEach((el) => el.querySelector('[data-pick]')?.addEventListener('click', () => pick(el)))
+  // Until a room is picked, the book buttons take you to the rooms instead of checkout.
+  goLinks.forEach((a) =>
+    a.addEventListener('click', (e) => {
+      if (picked) return
+      e.preventDefault()
+      const sec = document.getElementById('rooms')
+      sec?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      sec?.querySelector<HTMLElement>('[data-pick]')?.focus({ preventScroll: true })
+    }),
+  )
+  const want = q.get('room')
+  const pre = want && rooms.find((r) => r.dataset.room === want)
+  if (pre) pick(pre)
+  carryQuery(root)
+
+  /* ── Gallery counter (phones) + all photos dialog ───── */
+  const track = root.querySelector<HTMLElement>('[data-g-track]')
+  const items = [...root.querySelectorAll<HTMLElement>('[data-g-item]')]
+  const count = root.querySelector<HTMLElement>('[data-g-n]')
+  if (track && count) {
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && (count.textContent = `${f.num(items.indexOf(e.target as HTMLElement) + 1)} ${cfg.photoOf} ${f.num(items.length)}`)),
+      { root: track, threshold: 0.6 },
+    )
+    items.forEach((el) => io.observe(el))
+  }
+  const dlg = root.querySelector<HTMLDialogElement>('[data-photos]')
+  const openPhotos = () => dlg?.showModal()
+  root.querySelector('[data-photos-open]')?.addEventListener('click', openPhotos)
+  // Tablet/laptop grid: any photo opens the full set.
+  items.forEach((el) => el.addEventListener('click', () => matchMedia('(min-width: 48rem)').matches && openPhotos()))
+  root.querySelector('[data-photos-close]')?.addEventListener('click', () => dlg?.close())
+  dlg?.addEventListener('click', (e) => e.target === dlg && dlg.close())
+
+  followTabs(root.querySelector('[data-tabs]'))
+  saveShare(root)
+}
