@@ -268,6 +268,8 @@ function init(root: HTMLElement) {
       const order = active ? [...pins.filter((p) => p !== active), active] : pins
       for (const p of order) {
         const b = toVec(p.lat, p.lon)
+        // A route whose city has rolled behind the globe would end in mid-air, so skip it.
+        if (project(b, M)[2] <= 0.06) continue
         const omega = Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])))
         const on = p === active
         ctx!.lineWidth = on ? 3.5 : 1.5
