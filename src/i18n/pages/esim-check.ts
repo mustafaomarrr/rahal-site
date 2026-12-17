@@ -21,6 +21,7 @@ const ar = {
   brands: 'أو اختار الشركة',
   count: '{n} جهاز بالقائمة',
   results: 'التلفونات المطابقة',
+  live: { found: '{n} نتيجة', one: 'نتيجة وحدة', none: 'ما لگينا هذا الموديل', picked: '{model}: {status}' },
   more: 'عرض كل موديلات {brand}',
   status: { yes: 'يدعم', regional: 'حسب النسخة', no: 'ما يدعم' },
   verdict: { yes: '{model} يدعم eSIM', regional: '{model}: حسب نسخة الجهاز', no: '{model} ما يدعم eSIM' },
@@ -41,6 +42,7 @@ const ar = {
     ipad: 'متصفحك يگول إنك تستخدم آيباد. نسخ الـ Cellular بس تدعم eSIM.',
     android: 'متصفحك يگول إن تلفونك:',
     confirm: 'إي، هذا تلفوني',
+    iphoneList: 'اعرض موديلات الآيفون',
   },
   tips: { title: 'تأكد من التلفون نفسه' },
   /** Pop-up checker on eSIM results and checkout (Dec 17 2026). */
@@ -93,6 +95,7 @@ const en: Localized<EsimCheckCopy>['en'] = {
   brands: 'Or pick the brand',
   count: '{n} devices listed',
   results: 'Matching phones',
+  live: { found: '{n} matches', one: '1 match', none: 'No match for that model', picked: '{model}: {status}' },
   more: 'Show every {brand} model',
   status: { yes: 'Supported', regional: 'Depends', no: 'Not supported' },
   verdict: { yes: '{model} supports eSIM', regional: '{model}: depends on the version', no: '{model} doesn’t support eSIM' },
@@ -113,6 +116,7 @@ const en: Localized<EsimCheckCopy>['en'] = {
     ipad: 'Your browser says you’re on an iPad. Only Cellular models support eSIM.',
     android: 'Your browser says your phone is:',
     confirm: 'Yes, that’s my phone',
+    iphoneList: 'Show iPhone models',
   },
   tips: { title: 'Check on the phone itself' },
   sheet: {
@@ -162,6 +166,7 @@ const ku: Localized<EsimCheckCopy>['ku'] = {
   brands: 'یان کۆمپانیاکە هەڵبژێرە',
   count: '{n} ئامێر لە لیستەکەدا',
   results: 'مۆبایلە گونجاوەکان',
+  live: { found: '{n} ئەنجام', one: 'یەک ئەنجام', none: 'ئەم مۆدێلەمان نەدۆزییەوە', picked: '{model}: {status}' },
   more: 'هەموو مۆدێلەکانی {brand} پیشان بدە',
   status: { yes: 'پشتگیری دەکات', regional: 'بەپێی وەشان', no: 'پشتگیری ناکات' },
   verdict: { yes: '{model} پشتگیری eSIM دەکات', regional: '{model}: بەپێی وەشانی ئامێرەکە', no: '{model} پشتگیری eSIM ناکات' },
@@ -182,6 +187,7 @@ const ku: Localized<EsimCheckCopy>['ku'] = {
     ipad: 'وێبگەڕەکەت دەڵێت ئایپاد بەکاردەهێنیت. تەنها وەشانەکانی Cellular پشتگیری eSIM دەکەن.',
     android: 'وێبگەڕەکەت دەڵێت مۆبایلەکەت ئەمەیە:',
     confirm: 'بەڵێ، ئەمە مۆبایلەکەمە',
+    iphoneList: 'مۆدێلەکانی ئایفۆن پیشان بدە',
   },
   tips: { title: 'لە خودی مۆبایلەکە دڵنیابە' },
   sheet: {

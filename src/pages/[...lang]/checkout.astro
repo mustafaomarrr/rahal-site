@@ -420,7 +420,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
           <ol class="next mt-3">
             {k.done.steps.map((s, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span>{s}</span></li>)}
           </ol>
-          <a href={L('/services/esim/install')} class="esim-need mt-4 w-fit items-center gap-2 text-small font-bold underline underline-offset-4"><Icon name="qr" className="size-4" />{esimGuide}</a>
+          <a href={L('/services/esim/install')} class="esim-need mt-2 min-h-12 w-fit items-center gap-2 text-small font-bold underline underline-offset-4"><Icon name="qr" className="size-4" />{esimGuide}</a>
         </div>
         <div class="mx-auto mt-6 grid max-w-[24rem] gap-3">
           <a href={L('/bookings')} class="btn btn-primary"><Icon name="ticket" className="size-5" />{myBookings}</a>

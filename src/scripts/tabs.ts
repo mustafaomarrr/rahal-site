@@ -35,7 +35,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
     const next = { [rtl ? 'ArrowLeft' : 'ArrowRight']: (i + 1) % tabs.length, [rtl ? 'ArrowRight' : 'ArrowLeft']: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key]
     if (next === undefined) return
     e.preventDefault()
-    select(next, true)
+    // A click, so pages that keep two tab sets on the same choice (the install guide) follow the keyboard too
+    tabs[next].click()
+    tabs[next].focus()
   })
   const start = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'))
   select(start)
