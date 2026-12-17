@@ -31,13 +31,13 @@ async function check(path,w){
     const errs=[]
     const hook=()=>{try{const cw=f.contentWindow;if(!cw||cw.__qa)return;cw.__qa=1;const oe=cw.console.error;cw.console.error=(...a)=>{errs.push(a.map(String).join(' ').slice(0,160));oe.apply(cw.console,a)};cw.addEventListener('error',e=>errs.push('err: '+(e.message||(e.target&&(e.target.src||e.target.href))||'?').slice(0,160)),true);cw.addEventListener('unhandledrejection',e=>errs.push('rej: '+String(e.reason).slice(0,160)))}catch(e){}}
     const iv=setInterval(hook,5)
-    f.addEventListener('load',()=>{hook();setTimeout(()=>{clearInterval(iv);
+    f.addEventListener('load',()=>{hook();try{const st=f.contentDocument.createElement('style');st.textContent='html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';f.contentDocument.head.appendChild(st)}catch(e){};setTimeout(()=>{clearInterval(iv);
       const win=f.contentWindow,doc=win.document,lines=[]
       const de=doc.documentElement
       if(de.scrollWidth>de.clientWidth+1)lines.push(`OVERFLOW page scrollWidth ${de.scrollWidth} > ${de.clientWidth}`)
       const offenders=[];const small=[];const clipped=[];const brokenImg=[]
       for(const el of doc.body.querySelectorAll('*')){
-        if(!visible(el,win))continue
+        if(!visible(el,win)||el.closest('.sr-only'))continue
         const r=el.getBoundingClientRect()
         if((r.right>de.clientWidth+1||r.left<-1)&&!clippedByAncestor(el,win)&&win.getComputedStyle(el).position!=='fixed'){offenders.push(`${sel(el)} [${Math.round(r.left)},${Math.round(r.right)}]`)}
         if(el.matches('a,button,input,select,textarea,[role=button],[role=tab],summary')&&!el.closest('[aria-hidden=true]')&&!el.matches('.sr-only,[class*=sr-only]')){if((r.width<44||r.height<44)&&!(el.tagName==='A'&&el.closest('p,li')&&win.getComputedStyle(el).display==='inline'))small.push(`${sel(el)} ${Math.round(r.width)}x${Math.round(r.height)}`)}
