@@ -169,7 +169,7 @@
   .chip { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; padding-inline: 1rem; border-radius: var(--radius-pill); border: 1.5px solid transparent; background: var(--color-grey-100); font-weight: 500; font-size: var(--text-small); white-space: nowrap; transition: background-color 0.2s; }
   button.chip:hover, a.chip:hover { background: var(--color-grey-200); }
   .surface-forest .chip { border-color: var(--color-line-dark); background: transparent; }
-  .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip.is-active { background: var(--color-volt); color: var(--color-forest); border-color: var(--color-volt); }
+  .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip.is-active, button.chip[aria-pressed="true"]:hover, a.chip.is-active:hover { background: var(--color-volt); color: var(--color-forest); border-color: var(--color-volt); }
   .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--text-small); font-weight: 700; letter-spacing: 0; }
   .card { border-radius: var(--radius-card); }
   .link-u { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }

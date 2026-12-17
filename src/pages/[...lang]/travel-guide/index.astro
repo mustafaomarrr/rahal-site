@@ -138,14 +138,14 @@ const jsonLd = [
             }
           </div>
 
-          <div class="absolute bottom-2 end-0 flex flex-col gap-2">
+          <div class="absolute bottom-2 start-0 z-[2] flex flex-col gap-2">
             <button type="button" class="ctrl" data-globe-zoom="in" aria-label={g.globe.zoomIn}><Icon name="plus" className="size-5" /></button>
             <button type="button" class="ctrl" data-globe-zoom="out" aria-label={g.globe.zoomOut}><Icon name="minus" className="size-5" /></button>
             <button type="button" class="ctrl" data-globe-reset aria-label={g.globe.reset}><Icon name="place" className="size-5" /></button>
           </div>
 
           <!-- Preview card: below the globe on phones, over its corner on laptops -->
-          <div class="globe-card on-light mt-4 rounded-block bg-paper p-5 lg:absolute lg:bottom-2 lg:start-0 lg:mt-0 lg:w-[21rem]" data-globe-card hidden aria-live="polite">
+          <div class="globe-card on-light mt-4 rounded-block bg-paper p-5 relative z-10 lg:absolute lg:bottom-2 lg:end-0 lg:mt-0 lg:w-[21rem]" data-globe-card hidden aria-live="polite">
             <div data-globe-card-body></div>
             <div class="mt-4 flex items-center justify-between gap-2 border-t border-grey-200 pt-3">
               <div class="flex gap-2">
@@ -361,7 +361,7 @@ const jsonLd = [
 
   /* Globe colours (flat mixes of the brand four). */
   .globe { --globe-sphere: color-mix(in srgb, #E5FFE4 9%, #003E2B); --globe-rim: color-mix(in srgb, #E5FFE4 22%, #003E2B); --globe-dot: #E5FFE4; --globe-arc: #00FF99; }
-  .stage { cursor: grab; outline: none; border-radius: 50%; }
+  .stage { cursor: grab; outline: none; border-radius: 50%; overflow: hidden; }
   .stage:focus-visible { box-shadow: 0 0 0 3px var(--color-volt); }
   :global(.globe.is-dragging) .stage { cursor: grabbing; }
   .ctrl { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 999px; background: var(--color-forest-900); color: var(--color-mint); border: 1px solid var(--color-line-dark); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }

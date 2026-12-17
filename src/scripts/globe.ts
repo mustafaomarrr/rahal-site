@@ -372,8 +372,13 @@ function init(root: HTMLElement) {
       document.dispatchEvent(new Event('trips:sync'))
       if (focusCard) cardBody.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })
     }
-    // Turn so the destination sits a little off-centre (the card covers part of the globe on laptops).
-    flyTo(p.lon, Math.max(-45, Math.min(55, p.lat)), Math.max(zoom, 1.15))
+    // Turn so the destination sits a little off-centre, away from the card (the card covers a lower corner
+    // of the globe on laptops; on phones it sits below the globe, so the destination is centred).
+    const wide = matchMedia('(min-width: 1024px)').matches
+    const rtl = getComputedStyle(root).direction === 'rtl'
+    const dx = wide ? (rtl ? 1 : -1) * (22 / zoom) : 0
+    const dy = wide ? 14 / zoom : 0
+    flyTo(p.lon - dx, Math.max(-45, Math.min(55, p.lat - dy)), zoom)
     arcT = 0
     if (reduce) arcT = 1
     else {
