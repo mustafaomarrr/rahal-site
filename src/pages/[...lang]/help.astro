@@ -2,7 +2,7 @@
 /**
  * /help (v4 look, Dec 17, design phase): PageHero → FAQ grouped by topic (topic chips jump to each group;
  * on laptops the topic list stays beside the questions) → "Contact us" tiles (#contact-us, linked from the menu).
- * FAQ: src/data/faq.json (live), one FAQPage JSON-LD for the whole page. Contact facts: src/lib/site.ts.
+ * FAQ: src/data/faq.json (live), one FAQPage JSON-LD for the whole page (without the homepage's six). Contact facts: src/lib/site.ts.
  */
 import Base from '../../layouts/Base.astro'
 import PageHero from '../../components/astro/PageHero.astro'
@@ -14,6 +14,7 @@ import { company } from '../../i18n/pages/company'
 import { ui } from '../../i18n/ui'
 import faq from '../../data/faq.json'
 import { faqLd } from '../../lib/seo'
+import { HOME_FAQ_IDS } from '../../data/home-faq'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -26,7 +27,9 @@ const groups = order
   .map((id) => ({ id, label: t.categories[id], items: faq.filter((f) => f.category === id).map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) })) }))
   .filter((g) => g.items.length > 0)
 
-const jsonLd = [faqLd(groups.flatMap((g) => g.items))]
+// One FAQPage for the page, minus the homepage's six (the homepage marks those up; one instance per site).
+const homeIds: readonly string[] = HOME_FAQ_IDS
+const jsonLd = [faqLd(faq.filter((f) => order.includes(f.category as (typeof order)[number]) && !homeIds.includes(f.id)).map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) })))]
 
 const tiles = [
   { icon: 'chat' as const, title: t.contact.whatsapp, line: t.contact.whatsappLine, href: whatsappLink(), external: true },
