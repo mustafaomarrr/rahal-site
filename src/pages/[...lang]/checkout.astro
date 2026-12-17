@@ -17,6 +17,8 @@ import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale
 import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
 import { ui } from '../../i18n/ui'
+import { sampleTrip } from '../../data/search-sample'
+import { INSTALMENT_MONTHS, paymentMethods } from '../../data/payments'
 import type { LineIconName } from '../../lib/line-icons'
 
 export const getStaticPaths = localeParams
@@ -28,12 +30,13 @@ const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
 const money = (n: number) => `${num(n)} ${c.currency}`
 
-const PAX = 2
-const FLIGHT = 298000 * PAX
-const HOTEL = 112000 * 4
+// Sample trip and payment set-up: src/data/search-sample.ts and src/data/payments.ts.
+const PAX = sampleTrip.pax
+const FLIGHT = sampleTrip.flightEach * PAX
+const HOTEL = sampleTrip.hotelNight * sampleTrip.nights
 const extras = k.extras.items.map((x) => ({ ...x, icon: x.icon as LineIconName, total: x.per ? x.price * PAX : x.price }))
-const methods = k.pay.methods.map((m) => ({ ...m, icon: m.icon as LineIconName }))
-const PLANS = [3, 6, 10]
+const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName }))
+const PLANS = INSTALMENT_MONTHS
 const sampleTotal = FLIGHT + HOTEL
 const cfg = {
   locale: numberLocale[locale],
@@ -62,18 +65,18 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     <div class="border-b border-grey-200 bg-paper" data-chrome>
       <div class="container-x flex items-center gap-4 py-4 lg:py-5">
         <a href={L('/search/flights')} class="grid size-11 shrink-0 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200" aria-label={k.back}><Icon name="chevronBack" className="size-5" /></a>
-        <h1 class="text-h3 font-bold lg:text-h2">{k.title}</h1>
+        <h1 class="shrink-0 whitespace-nowrap text-h3 font-bold lg:text-h2">{k.title}</h1>
         <ol class="stepper ms-auto hidden md:flex" data-stepper>
           {k.steps.map((s, i) => (
             <li>
-              <button type="button" class="step" data-step-go={cfg.steps[i]} disabled={i > 0}>
+              <button type="button" class:list={['step', i === 0 && 'is-now']} data-step-go={cfg.steps[i]} disabled={i > 0}>
                 <span class="dot tabular-nums">{num(i + 1)}</span>
                 <span class="lbl">{s}</span>
               </button>
             </li>
           ))}
         </ol>
-        <p class="ms-auto text-small text-ink-60 md:hidden"><span data-step-num data-of={`${k.stepOf} {n} ${k.of} ${num(4)}`}>{k.stepOf} {num(1)} {k.of} {num(4)}</span></p>
+        <p class="ms-auto min-w-0 text-end text-small text-ink-60 md:hidden"><span data-step-num data-of={`${k.stepOf} {n} ${k.of} ${num(4)}`}>{k.stepOf} {num(1)} {k.of} {num(4)}</span></p>
       </div>
       <div class="bar md:hidden" aria-hidden="true"><span data-progress></span></div>
     </div>
@@ -87,7 +90,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
           <div class="signin mt-6" data-signin>
             <LineIcon name="person" class="size-8" />
-            <p class="flex-1 text-small" data-signin-text data-signed={k.trip.signedIn}>{k.trip.signIn}</p>
+            <p class="signin-text text-small" data-signin-text data-signed={k.trip.signedIn}>{k.trip.signIn}</p>
             <a href={L('/sign-in') + '?next=checkout'} class="btn btn-forest btn-sm" data-signin-cta>{k.trip.signInCta}</a>
           </div>
 
@@ -447,9 +450,14 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   /* Stepper */
-  .stepper { gap: 0.25rem; }
-  .stepper li { display: flex; align-items: center; }
-  .stepper li + li::before { content: ''; width: 2rem; height: 1.5px; margin-inline: 0.25rem; background: var(--color-grey-300); }
+  .stepper { gap: 0.25rem; min-width: 0; }
+  .stepper li { display: flex; align-items: center; min-width: 0; }
+  .step .lbl { white-space: nowrap; }
+  /* Tablets: only the current step shows its name, so long Kurdish or Arabic labels never push the bar off screen. */
+  @media (max-width: 79.99rem) {
+    .step:not(.is-now) .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  .stepper li + li::before { content: ''; width: clamp(0.75rem, 2.5vw, 2rem); height: 1.5px; margin-inline: 0.25rem; background: var(--color-grey-300); }
   .step { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); color: var(--color-grey-500); }
   .step:not([disabled]):hover { background: var(--color-grey-100); }
   .step .dot { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; border: 1.5px solid var(--color-grey-300); font-weight: 700; font-size: var(--text-micro); }
@@ -464,7 +472,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .signin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-mint); --li-accent: var(--color-paper); }
   .item { position: relative; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   @media (min-width: 40rem) { .item { padding: 1.5rem; } }
-  .item-head { display: flex; align-items: center; gap: 1rem; }
+  .item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .item-head > .min-w-0 { flex: 1 1 10rem; }
+  .item-head > .price { margin-inline-start: auto; }
+  .signin-text { flex: 1 1 12rem; min-width: 0; }
   .ico { display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 0.9rem; background: var(--color-grey-50); }
   .price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .legs { display: grid; gap: 0.75rem; margin-top: 1.25rem; }

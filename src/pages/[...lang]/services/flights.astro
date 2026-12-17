@@ -15,7 +15,7 @@ import Faq from '../../../components/astro/Faq.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { flightsPage } from '../../../i18n/pages/flights'
-import { homeFinder } from '../../../i18n/pages/home-finder'
+import { placesFor } from '../../../data/places'
 import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
@@ -23,7 +23,6 @@ import faq from '../../../data/faq.json'
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const t = pick(flightsPage, locale, 'flights')
-const f = pick(homeFinder, locale, 'home-finder')
 const u = pick(ui, locale, 'ui')
 const jsonLd = [serviceLd({ locale, path: '/services/flights', name: u.nav.flights, serviceType: 'Flight booking', description: t.meta.description })]
 const L = (p: string) => localePath(locale, p)
@@ -44,7 +43,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
     <RowHead id="routes-title" title={t.routes.title} lead={t.routes.lead} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
-        f.places.map((p) => (
+        placesFor('city', locale).map((p) => (
           <li class="row-item">
             <Card href={L(`/search/flights?from=BGW&to=${p.code}`)} title={p.city} line={p.line} price={t.routes.price} tag={`BGW – ${p.code}`} imageLabel={t.image} />
           </li>
@@ -62,7 +61,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
       </div>
       <ul class="mt-6 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] lg:grid-cols-[repeat(5,minmax(0,1fr))]" data-reveal="stagger">
         {
-          f.airports.map((a) => (
+          placesFor('airport', locale).map((a) => (
             <li>
               <a href={L(`/search/flights?from=${a.code}`)} class="tile flex h-full min-h-32 flex-col justify-between gap-4 rounded-card border-2 border-transparent bg-paper p-4">
                 <bdi class="text-h1 font-bold tabular-nums" dir="ltr">{a.code}</bdi>

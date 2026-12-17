@@ -38,6 +38,9 @@ import { liveImage } from '../../lib/images'
 import { home } from '../../i18n/pages/home'
 import { homeLayout } from '../../i18n/pages/home-layout'
 import { editorial } from '../../i18n/pages/editorial'
+import { placesByCode } from '../../data/places'
+import { INSTALMENT_MONTHS } from '../../data/payments'
+import { HOME_AIRLINES, HOME_DESTINATIONS, HOME_ESIM_CARDS, HOME_FAQ, HOME_HOTEL_CARDS, HOME_STATS, HOME_WHY_ICONS } from '../../data/home'
 import { homeBanners, BANNER_SIZE } from '../../data/home-banners'
 import site from '../../data/site.json'
 import faq from '../../data/faq.json'
@@ -64,40 +67,24 @@ const banners = await Promise.all(
 )
 const bannerTone = { mint: 'bg-mint text-forest/60', forest: 'bg-forest text-mint/80', volt: 'bg-volt text-forest/70', paper: 'bg-grey-100 text-forest/60' }
 
-// Clean, text-free photos already in the repo (see docs/assets.md).
-const destinations = [
-  { src: 'live/posts/istanbul-tourist-places-photo.webp', pos: 'object-left' },
-  { src: 'live/visa/uae-visa-from-iraq.webp', pos: 'object-center' },
-  { src: 'live/posts/cairo-tourist-places-photo.webp', pos: 'object-left' },
-  { src: 'live/visa/qatar-visa-from-iraq.webp', pos: 'object-center' },
-  { src: 'live/visa/lebanon-visa-from-iraq.webp', pos: 'object-right' },
-  { src: 'live/visa/jordan-visa-from-iraq.webp', pos: 'object-center' },
-  { src: 'live/visa/bali-visa-iraq.webp', pos: 'object-center' },
-  { src: 'live/visa/uk-visa-from-iraq.webp', pos: 'object-center' },
-].map((d, i) => ({ ...d, city: t.destinations.cities[i] }))
+// Destination cards: codes in src/data/home.ts, names and photos in src/data/places.ts.
+const destinations = placesByCode(HOME_DESTINATIONS, locale)
 
 // Step 3's app screen shows an old promo with a code, so it stays a placeholder frame for now.
 const steps: (string | null)[] = ['live/app/screen-flight-search.webp', 'live/app/screen-hotel-search.webp', null]
-const airlines = site.partners.airlines.slice(0, 12).map((a) => ({ alt: a.alt, img: liveImage(a.image) }))
-const eight = Array.from({ length: 8 }, (_, i) => i)
-const six = eight.slice(0, 6)
-const months = [3, 5, 10]
+const airlines = site.partners.airlines.slice(0, HOME_AIRLINES).map((a) => ({ alt: a.alt, img: liveImage(a.image) }))
+const eight = Array.from({ length: HOME_HOTEL_CARDS }, (_, i) => i)
+const six = Array.from({ length: HOME_ESIM_CARDS }, (_, i) => i)
+const months = INSTALMENT_MONTHS
 
 // ── Sections from the live homepage ──
-const why = (['person', 'chat', 'shield', 'smartphone'] as const).map((icon, i) => ({ icon, label: t.why.points[i] }))
+const why = HOME_WHY_ICONS.map((icon, i) => ({ icon, label: t.why.points[i] }))
 // Live numbers (rahal.net homepage): 500,000+ hotels, 700+ airlines, 190+ eSIM countries.
-const stats = [500000, 700, 190].map((n, i) => ({ value: `${formatNumber(n, locale)}+`, label: t.numbers.labels[i] }))
+const stats = HOME_STATS.map((n, i) => ({ value: `${formatNumber(n, locale)}+`, label: t.numbers.labels[i] }))
 const ed = pick(editorial, locale, 'editorial')
 const latest = postsByDate().slice(0, 3)
 // FAQ: questions and answers exactly as on /help (src/data/faq.json). FAQPage JSON-LD stays on /help only (one instance per site).
-const faqIds = [
-  'bbbbbbbb-0001-0001-0001-000000000001', // What is Rahal?
-  'bbbbbbbb-0001-0001-0001-000000000004', // How do I book a ticket?
-  'bbbbbbbb-0001-0001-0001-000000000007', // Payment methods
-  'what-is-rahal-esim-1', // How do I buy a Rahal eSIM?
-  'what-is-rahal-esim-2', // When can I activate the eSIM?
-  'bbbbbbbb-0001-0001-0001-000000000010', // How can I contact support?
-]
+const faqIds = HOME_FAQ
 const faqItems = faqIds
   .map((id) => faq.find((f) => f.id === id))
   .filter((f): f is (typeof faq)[number] => Boolean(f))
