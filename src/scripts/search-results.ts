@@ -18,6 +18,7 @@ type Cfg = {
   nights: string
   daysWord: string
   dayWords: { one: string; few: string; other: string }
+  plural: string
   resultWords: { one: string; few: string; other: string }
   hotelsIn: string
   esimFor: string
@@ -57,7 +58,7 @@ export function initSearchResults() {
   const renderDates = () => {
     if (cfg.service === 'esim') {
       const n = Number(q.get('days')) || 7
-      const dr = new Intl.PluralRules(cfg.intl.split('-u-')[0]).select(n)
+      const dr = new Intl.PluralRules(cfg.plural).select(n)
       set('[data-meta-dates]', `${nf.format(n)} ${dr === 'one' ? cfg.dayWords.one : dr === 'few' ? cfg.dayWords.few : cfg.dayWords.other}`)
       return
     }
@@ -223,7 +224,7 @@ export function initSearchResults() {
     const shown = verdicts.filter(([, ok]) => ok).length
     withTransition(() => verdicts.forEach(([el, ok]) => (el.hidden = !ok)))
     set('[data-count]', nf.format(shown))
-    const plural = new Intl.PluralRules(cfg.intl.split('-u-')[0]).select(shown)
+    const plural = new Intl.PluralRules(cfg.plural).select(shown)
     set('[data-count-word]', plural === 'one' ? cfg.resultWords.one : plural === 'few' ? cfg.resultWords.few : cfg.resultWords.other)
     empty.hidden = shown > 0
     const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)

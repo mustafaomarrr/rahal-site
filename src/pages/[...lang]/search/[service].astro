@@ -29,7 +29,9 @@ const t = pick(searchCopy, locale, 'search')
 const f = pick(homeFinder, locale, 'home-finder')
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
-const dayRules = new Intl.PluralRules(locale === 'ku' ? 'ckb' : locale)
+// Kurdish search copy still falls back to the Arabic words, so count them with Arabic plural rules (else "8 نتيجة").
+const pluralTag = locale === 'ku' ? 'ar' : locale
+const dayRules = new Intl.PluralRules(pluralTag)
 const dayWord = (n: number) => { const r = dayRules.select(n); return r === 'one' ? (t.esim.daysOne ?? t.esim.days) : r === 'few' ? (t.esim.daysFew ?? t.esim.days) : t.esim.days }
 const resultWord = (n: number) => { const r = dayRules.select(n); return r === 'one' ? (t.resultsOne ?? t.results) : r === 'few' ? (t.resultsFew ?? t.results) : t.results }
 const money = (n: number) => `${num(n)} ${t.currency}`
@@ -113,6 +115,7 @@ const cfg = {
   nights: t.hotels.nights,
   daysWord: t.esim.days,
   dayWords: { one: t.esim.daysOne ?? t.esim.days, few: t.esim.daysFew ?? t.esim.days, other: t.esim.days },
+  plural: pluralTag,
   resultWords: { one: t.resultsOne ?? t.results, few: t.resultsFew ?? t.results, other: t.results },
   hotelsIn: t.hotels.in,
   esimFor: t.esim.for,
