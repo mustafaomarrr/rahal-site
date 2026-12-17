@@ -11,9 +11,11 @@ import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Card from '../../../components/astro/Card.astro'
 import RowHead from '../../../components/astro/RowHead.astro'
 import Faq from '../../../components/astro/Faq.astro'
+import DealAlert from '../../../components/astro/sections/DealAlert.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { routePages, cityName, type RoutePage } from '../../../lib/route-pages'
+import { ROUTE_PAGES } from '../../../data/route-pages'
 import { routePagesCopy } from '../../../i18n/pages/route-pages'
 import { flightsPage } from '../../../i18n/pages/flights'
 import { ui } from '../../../i18n/ui'
@@ -170,6 +172,9 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
       <Faq items={faqItems} jsonLd={false} />
     </div>
   </section>
+
+  <!-- Price alert for this route (design only; on/off: priceAlert in src/data/route-pages.ts) -->
+  {ROUTE_PAGES.priceAlert && <DealAlert locale={locale} route={{ from: r.from, to: r.to, fromName: from, toName: to }} />}
 </Base>
 
 <style>

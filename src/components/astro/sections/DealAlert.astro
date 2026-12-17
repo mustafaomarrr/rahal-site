@@ -7,9 +7,9 @@
  */
 import { pick, type Locale } from '../../../lib/i18n'
 import { homeLayout } from '../../../i18n/pages/home-layout'
-import { homeFinder } from '../../../i18n/pages/home-finder'
 import { dealAlertCopy } from '../../../i18n/pages/deal-alert'
 import { DEAL_ALERT } from '../../../data/deal-alert'
+import { placesFor } from '../../../data/places'
 import { Icon } from '../../ui/Icon'
 
 interface Props {
@@ -21,7 +21,7 @@ interface Props {
 const { locale, route, class: cls = 'bg-grey-50' } = Astro.props
 const c = pick(dealAlertCopy, locale, 'deal-alert')
 const tabs = pick(homeLayout, locale, 'home-layout').search.tabs
-const f = pick(homeFinder, locale, 'home-finder')
+const cities = placesFor('city', locale)
 const icons = { flights: 'plane', hotels: 'hotel', esim: 'sim' } as const
 const fill = (s: string) => (route ? s.replace('{from}', route.fromName).replace('{to}', route.toName) : s)
 const id = route ? `alert-${route.from}-${route.to}`.toLowerCase() : 'deal-alert'
@@ -58,7 +58,7 @@ const id = route ? `alert-${route.from}-${route.to}`.toLowerCase() : 'deal-alert
             <label for={`${id}-where`} class="font-bold">{c.where}</label>
             <select id={`${id}-where`} class="alert-field min-h-12 w-full rounded-pill border-2 border-grey-500 bg-paper px-5 text-body" data-where>
               <option value="">{c.anywhere}</option>
-              {f.places.map((p) => <option value={p.code}>{p.city}</option>)}
+              {cities.map((p) => <option value={p.code}>{p.city}</option>)}
             </select>
           </div>
         )
