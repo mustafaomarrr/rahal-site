@@ -60,7 +60,10 @@ const show = STICKY_CTA.on && STICKY_CTA.pages.includes(service)
       bar.classList.toggle('is-on', on)
       bar.setAttribute('aria-hidden', String(!on))
       go.tabIndex = on ? 0 : -1
+      // While the bar shows, keep focused fields from landing behind it: scroll padding = the bar's height.
+      document.documentElement.style.scrollPaddingBlockEnd = on ? `${bar.offsetHeight}px` : ''
     }
+    addEventListener('resize', sync, { passive: true })
     new IntersectionObserver(([e]) => { finderVisible = e.isIntersecting; sync() }).observe(finder)
     if (footer) new IntersectionObserver(([e]) => { footerVisible = e.isIntersecting; sync() }).observe(footer)
     go.addEventListener('click', () => {
