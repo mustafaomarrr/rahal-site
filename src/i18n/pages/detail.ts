@@ -137,6 +137,30 @@ const ar = {
     buy: 'اشتري الباقة',
   },
 
+  /** "Complete your trip": a hotel, flights or an eSIM for the same dates, offered after a pick. */
+  trip: {
+    title: 'كمّل رحلتك',
+    lead: 'ضيف اللي تحتاجه لنفس التواريخ. ما ينضاف شي إلا إذا اخترته.',
+    stayIn: 'فندق في',
+    flyTo: 'طيران إلى',
+    esimFor: 'eSIM لـ',
+    topRated: 'الأعلى تقييماً',
+    lower: 'سعر أقل',
+    cheapest: 'الأرخص',
+    fastest: 'الأسرع',
+    add: 'أضف',
+    added: 'مضاف',
+    remove: 'شيل',
+    light: 'تذكرة لايت',
+    onePhone: 'لجهاز واحد',
+    yours: 'حجزك',
+    extras: 'الإضافات',
+    total: 'مجموع الرحلة',
+    addedSay: 'انضاف للرحلة:',
+    removedSay: 'انشال من الرحلة:',
+    sample: 'أسعار تجريبية للتصميم',
+  },
+
   /** Checkout, filled from what was picked on a detail page. */
   checkout: {
     tripTo: 'رحلتك إلى {city}',
@@ -328,6 +352,29 @@ const en: Localized<DetailCopy>['en'] = {
     other: 'Other plans for this country',
     seeAll: 'All plans',
     buy: 'Buy this plan',
+  },
+
+  trip: {
+    title: 'Complete your trip',
+    lead: 'Add what you still need for the same dates. Nothing is added unless you pick it.',
+    stayIn: 'Stay in',
+    flyTo: 'Flights to',
+    esimFor: 'eSIM for',
+    topRated: 'Top rated',
+    lower: 'Lower price',
+    cheapest: 'Cheapest',
+    fastest: 'Fastest',
+    add: 'Add',
+    added: 'Added',
+    remove: 'Remove',
+    light: 'Light fare',
+    onePhone: 'for one phone',
+    yours: 'Your booking',
+    extras: 'Added to your trip',
+    total: 'Trip total',
+    addedSay: 'Added to your trip:',
+    removedSay: 'Removed from your trip:',
+    sample: 'Sample prices for design',
   },
 
   checkout: {
@@ -522,6 +569,30 @@ const ku: Localized<DetailCopy>['ku'] = {
     seeAll: 'هەموو پاکێجەکان',
     buy: 'پاکێجەکە بکڕە',
   },
+  /** "Complete your trip". DRAFT SORANI – needs review. */
+  trip: {
+    title: 'گەشتەکەت تەواو بکە',
+    lead: 'ئەوەی پێویستتە بۆ هەمان ڕێکەوت زیادی بکە. هیچ شتێک زیاد ناکرێت تا هەڵینەبژێریت.',
+    stayIn: 'هوتێل لە',
+    flyTo: 'فڕین بۆ',
+    esimFor: 'eSIM بۆ',
+    topRated: 'باشترین هەڵسەنگاندن',
+    lower: 'نرخی کەمتر',
+    cheapest: 'هەرزانترین',
+    fastest: 'خێراترین',
+    add: 'زیادکردن',
+    added: 'زیادکرا',
+    remove: 'لابردن',
+    light: 'بلیتی لایت',
+    onePhone: 'بۆ یەک مۆبایل',
+    yours: 'حجزەکەت',
+    extras: 'زیادکراو بۆ گەشتەکەت',
+    total: 'کۆی گەشت',
+    addedSay: 'زیادکرا بۆ گەشتەکەت:',
+    removedSay: 'لابرا لە گەشتەکەت:',
+    sample: 'نرخی نموونە بۆ دیزاین',
+  },
+
   /** Checkout, filled from what was picked on a detail page. DRAFT SORANI – needs review. */
   checkout: {
     tripTo: 'گەشتەکەت بۆ {city}',

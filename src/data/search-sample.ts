@@ -82,3 +82,10 @@ export const esimMaxDays = 30
 
 /** The sample trip on the checkout: travellers, flight price per person, hotel price per night and nights. */
 export const sampleTrip = { pax: 2, flightEach: 298000, hotelNight: 112000, nights: 4 }
+
+/**
+ * "Complete your trip" (detail pages): what is offered beside a pick. Sample rules until the booking API:
+ * the eSIM is the cheapest plan that lasts the trip with at least `esimMinGb` (or unlimited), and a one-way
+ * flight gets a hotel for `onewayNights` nights.
+ */
+export const tripBundle = { esimMinGb: 3, onewayNights: 7, guestsPerRoom: 2 }

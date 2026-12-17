@@ -129,3 +129,9 @@ export function announcer(root: ParentNode) {
     }, 350)
   }
 }
+
+/** The page's own total, for "Complete your trip" (trip-bundle.ts), which adds what was picked to it. */
+export function tripBase(total: number) {
+  document.documentElement.dataset.tripBase = String(total)
+  document.dispatchEvent(new CustomEvent('trip:base', { detail: total }))
+}

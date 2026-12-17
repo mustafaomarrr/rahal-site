@@ -11,6 +11,7 @@ import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import StepBar from '../../../components/astro/StepBar.astro'
+import TripBundle from '../../../components/astro/TripBundle.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
@@ -163,6 +164,9 @@ const cfg = {
               <button type="button" class="st-btn" data-bag-step="1" aria-label={t.add}><Icon name="plus" className="size-5" /></button>
             </div>
           </section>
+
+          <!-- Complete your trip: a hotel and an eSIM for the same dates -->
+          <TripBundle locale={locale} page="flight" />
         </div>
 
         <!-- Price breakdown: sticky on laptops; on phones it sits after the fares -->
@@ -279,5 +283,7 @@ const cfg = {
 
 <script>
   import { initFareStep } from '../../../scripts/fare-step'
+  import { initTripBundle } from '../../../scripts/trip-bundle'
+  initTripBundle()
   initFareStep()
 </script>
