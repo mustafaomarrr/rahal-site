@@ -1,0 +1,51 @@
+---
+/**
+ * Newsletter (design only, Dec 17): the form sends nothing; the browser checks the email, then a short thanks
+ * shows. Used on the homepage and the travel guide. Any form with [data-newsletter] on the page gets the same
+ * behaviour (the travel guide's "My trips" panel has one too).
+ */
+import { pick, type Locale } from '../../../lib/i18n'
+import { homeLayout } from '../../../i18n/pages/home-layout'
+
+interface Props {
+  locale: Locale
+  class?: string
+}
+const { locale, class: cls = 'bg-grey-50' } = Astro.props
+const t = pick(homeLayout, locale, 'home-layout')
+---
+
+<section class:list={['py-14 lg:py-20', cls]} aria-labelledby="news-title">
+  <div class="container-x grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-16">
+    <div data-reveal>
+      <h2 id="news-title" class="text-h2 font-bold lg:text-h1">{t.newsletter.title}</h2>
+      <p class="mt-2 text-soft">{t.newsletter.line}</p>
+    </div>
+    <form class="grid gap-2" data-newsletter data-thanks={t.newsletter.thanks} aria-labelledby="news-title" data-reveal>
+      <label for="news-email" class="font-bold">{t.newsletter.label}</label>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <input id="news-email" type="email" required autocomplete="email" inputmode="email" dir="ltr" placeholder={t.newsletter.placeholder} class="news-field min-h-12 w-full min-w-0 flex-1 rounded-pill border-2 border-grey-200 bg-paper px-5 text-body" />
+        <button type="submit" class="btn btn-primary shrink-0">{t.newsletter.cta}</button>
+      </div>
+      <p class="min-h-6 text-small font-bold" role="status" data-newsletter-done></p>
+    </form>
+  </div>
+</section>
+
+<style>
+  /* Newsletter field: forest border on focus (flat, no glow). */
+  .news-field { transition: border-color 0.2s; }
+  .news-field:focus { border-color: var(--color-forest); outline: none; }
+  .news-field:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
+</style>
+
+<script>
+  for (const f of document.querySelectorAll<HTMLFormElement>('[data-newsletter]')) {
+    f.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const done = f.querySelector<HTMLElement>('[data-newsletter-done]')
+      if (done) done.textContent = f.dataset.thanks ?? ''
+      f.reset()
+    })
+  }
+</script>

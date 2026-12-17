@@ -1,0 +1,47 @@
+---
+/**
+ * "Talk to our team" from the live rahal.net (Dec 17): two support contacts on WhatsApp with round placeholder
+ * avatars. Used on the homepage and the travel guide.
+ */
+import Placeholder from '../Placeholder.astro'
+import { Icon } from '../../ui/Icon'
+import { pick, type Locale } from '../../../lib/i18n'
+import { whatsappLink } from '../../../lib/site'
+import { homeLayout } from '../../../i18n/pages/home-layout'
+
+interface Props {
+  locale: Locale
+  class?: string
+}
+const { locale, class: cls } = Astro.props
+const t = pick(homeLayout, locale, 'home-layout')
+const wa = whatsappLink()
+---
+
+<section class:list={['py-14 lg:py-20', cls]} aria-labelledby="team-title">
+  <div class="container-x">
+    <div data-reveal>
+      <h2 id="team-title" class="text-h2 font-bold lg:text-h1">{t.team.title}</h2>
+      <p class="mt-2 text-soft">{t.team.lead}</p>
+    </div>
+    <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 lg:gap-4" data-reveal="stagger">
+      {
+        t.team.members.map((m) => (
+          <li class="flex min-w-0 flex-col rounded-block border border-grey-200 bg-paper p-5 lg:p-6">
+            <div class="flex items-center gap-4">
+              <Placeholder class="size-16 shrink-0 rounded-full" />
+              <div class="min-w-0">
+                <h3 class="text-h3 font-bold">{m.name}</h3>
+                <p class="mt-0.5 text-soft">{m.line}</p>
+              </div>
+            </div>
+            <a href={wa} class="btn btn-primary mt-5 w-full sm:w-auto sm:self-start" target="_blank" rel="noopener">
+              <Icon name="chat" className="size-5" />
+              {m.cta}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -26,12 +26,14 @@ import Photo from '../../components/astro/Photo.astro'
 import RowHead from '../../components/astro/RowHead.astro'
 import HomeFinder from '../../components/astro/HomeFinder.astro'
 import Faq from '../../components/astro/Faq.astro'
+import AppBlock from '../../components/astro/sections/AppBlock.astro'
+import TeamBlock from '../../components/astro/sections/TeamBlock.astro'
+import NewsletterBlock from '../../components/astro/sections/NewsletterBlock.astro'
 import { Icon } from '../../components/ui/Icon'
 import { EsimMark } from '../../components/ui/EsimMark'
 import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
 import { postCategory, postsByDate } from '../../lib/editorial'
-import { superQiLink } from '../../lib/handoff'
-import { CONTACT, SITE_URL, whatsappLink } from '../../lib/site'
+import { CONTACT, SITE_URL } from '../../lib/site'
 import { liveImage } from '../../lib/images'
 import { home } from '../../i18n/pages/home'
 import { homeLayout } from '../../i18n/pages/home-layout'
@@ -81,18 +83,11 @@ const six = eight.slice(0, 6)
 const months = [3, 5, 10]
 
 // ── Sections from the live homepage ──
-const appFeatures = (['payments', 'ticket', 'chat'] as const).map((icon, i) => ({ icon, label: t.app.features[i] }))
-// Both store buttons open Rahal in SuperQi (same link as the header's "Get the app"; it falls back to the store).
-const stores = [
-  { id: 'appstore', label: 'App Store' },
-  { id: 'googleplay', label: 'Google Play' },
-].map((s) => ({ ...s, href: superQiLink({ page, placement: 'app_section', locale, detail: s.id }) }))
 const why = (['person', 'chat', 'shield', 'smartphone'] as const).map((icon, i) => ({ icon, label: t.why.points[i] }))
 // Live numbers (rahal.net homepage): 500,000+ hotels, 700+ airlines, 190+ eSIM countries.
 const stats = [500000, 700, 190].map((n, i) => ({ value: `${formatNumber(n, locale)}+`, label: t.numbers.labels[i] }))
 const ed = pick(editorial, locale, 'editorial')
 const latest = postsByDate().slice(0, 3)
-const wa = whatsappLink()
 // FAQ: questions and answers exactly as on /help (src/data/faq.json). FAQPage JSON-LD stays on /help only (one instance per site).
 const faqIds = [
   'bbbbbbbb-0001-0001-0001-000000000001', // What is Rahal?
@@ -343,48 +338,8 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </div>
   </section>
 
-  <!-- 09 · App (live "رحلتك بجيبك دائما"): book in Rahal inside SuperQi, three features, store buttons, QR (laptops) -->
-  <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="app-title">
-    <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-      <div data-reveal>
-        <h2 id="app-title" class="text-h1 font-bold lg:text-display">{t.app.title}</h2>
-        <p class="mt-3 max-w-[40ch] text-lead text-soft">{t.app.lead}</p>
-        <ul class="mt-7 grid gap-3">
-          {
-            appFeatures.map((f) => (
-              <li class="flex min-h-16 items-center gap-4 rounded-chip bg-paper px-4 py-3">
-                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-grey-100">
-                  <Icon name={f.icon} className="size-5" />
-                </span>
-                <h3 class="font-bold">{f.label}</h3>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="mt-7 text-small font-bold" id="app-stores">{t.app.download}</p>
-        <div class="mt-3 flex flex-wrap gap-3" role="group" aria-labelledby="app-stores">
-          {
-            stores.map((s) => (
-              <a href={s.href} class="btn btn-forest min-w-40" rel="noopener">
-                <bdi dir="ltr">{s.label}</bdi>
-              </a>
-            ))
-          }
-        </div>
-      </div>
-
-      <div class="flex items-end justify-center gap-8" data-reveal>
-        <Placeholder class="aspect-[9/16] w-full max-w-[15rem] rounded-block" label={t.ph.image} />
-        <div class="hidden flex-col items-center gap-3 text-center lg:flex">
-          <div class="grid size-40 place-items-center rounded-card border-2 border-grey-200 bg-paper text-forest/40" aria-hidden="true">
-            <Icon name="qr" className="size-16" />
-          </div>
-          <p class="font-bold">{t.app.qr}</p>
-          <p class="-mt-2 text-small text-soft">{t.app.qrLine}</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <!-- 09 · App (live "رحلتك بجيبك دائما"), shared with the travel guide -->
+  <AppBlock locale={locale} page={page} />
 
   <!-- 10 · Why Rahal (live four points) -->
   <section id="why-rahal" class="scroll-mt-24 py-14 lg:py-20" aria-labelledby="why-rahal-title">
@@ -463,34 +418,8 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </ul>
   </section>
 
-  <!-- 14 · Talk to our team (live: two support contacts on WhatsApp; round placeholder avatars) -->
-  <section class="py-14 lg:py-20" aria-labelledby="team-title">
-    <div class="container-x">
-      <div data-reveal>
-        <h2 id="team-title" class="text-h2 font-bold lg:text-h1">{t.team.title}</h2>
-        <p class="mt-2 text-soft">{t.team.lead}</p>
-      </div>
-      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 lg:gap-4" data-reveal="stagger">
-        {
-          t.team.members.map((m) => (
-            <li class="flex min-w-0 flex-col rounded-block border border-grey-200 bg-paper p-5 lg:p-6">
-              <div class="flex items-center gap-4">
-                <Placeholder class="size-16 shrink-0 rounded-full" />
-                <div class="min-w-0">
-                  <h3 class="text-h3 font-bold">{m.name}</h3>
-                  <p class="mt-0.5 text-soft">{m.line}</p>
-                </div>
-              </div>
-              <a href={wa} class="btn btn-primary mt-5 w-full sm:w-auto sm:self-start" target="_blank" rel="noopener">
-                <Icon name="chat" className="size-5" />
-                {m.cta}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  <!-- 14 · Talk to our team (live: two support contacts on WhatsApp), shared with the travel guide -->
+  <TeamBlock locale={locale} />
 
   <!-- 15 · Partners, B2B (live copy; opens an email to hello@rahal.net) -->
   <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="partner-title">
@@ -518,23 +447,8 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </div>
   </section>
 
-  <!-- 17 · Newsletter (design only: the form sends nothing, it shows a short thanks) -->
-  <section class="bg-grey-50 py-14 lg:py-20" aria-labelledby="news-title">
-    <div class="container-x grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-16">
-      <div data-reveal>
-        <h2 id="news-title" class="text-h2 font-bold lg:text-h1">{t.newsletter.title}</h2>
-        <p class="mt-2 text-soft">{t.newsletter.line}</p>
-      </div>
-      <form class="grid gap-2" data-newsletter data-thanks={t.newsletter.thanks} aria-labelledby="news-title" data-reveal>
-        <label for="news-email" class="font-bold">{t.newsletter.label}</label>
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <input id="news-email" type="email" required autocomplete="email" inputmode="email" dir="ltr" placeholder={t.newsletter.placeholder} class="field min-h-12 w-full min-w-0 flex-1 rounded-pill border-2 border-grey-200 bg-paper px-5 text-body" />
-          <button type="submit" class="btn btn-primary shrink-0">{t.newsletter.cta}</button>
-        </div>
-        <p class="min-h-6 text-small font-bold" role="status" data-newsletter-done></p>
-      </form>
-    </div>
-  </section>
+  <!-- 17 · Newsletter (design only), shared with the travel guide -->
+  <NewsletterBlock locale={locale} />
 </Base>
 
 <style>
@@ -581,11 +495,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   @media (hover: hover) { .strip:hover .tilt { transform: rotate(0deg); } }
 
 
-  /* Newsletter field: forest border on focus (flat, no glow). */
-  .field { transition: border-color 0.2s; }
-  .field:focus { border-color: var(--color-forest); outline: none; }
-  .field:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
-
   /* eSIM country rows. */
   .plan { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   .plan:hover { border-color: var(--color-forest); }
@@ -607,16 +516,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   import '../../scripts/rows'
   import '../../scripts/promo-carousel'
   import '../../scripts/reveal'
-
-  // Newsletter (design only): nothing is sent; the browser checks the email, then a short thanks shows.
-  for (const f of document.querySelectorAll<HTMLFormElement>('[data-newsletter]')) {
-    f.addEventListener('submit', (e) => {
-      e.preventDefault()
-      const done = f.querySelector<HTMLElement>('[data-newsletter-done]')
-      if (done) done.textContent = f.dataset.thanks ?? ''
-      f.reset()
-    })
-  }
 
   // Save toggles (design only).
   for (const b of document.querySelectorAll<HTMLButtonElement>('.save')) {

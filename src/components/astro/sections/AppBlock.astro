@@ -1,0 +1,68 @@
+---
+/**
+ * App section from the live rahal.net (Dec 17): book in Rahal inside SuperQi, three features, two store
+ * buttons (both open Rahal in SuperQi and fall back to the store), a phone placeholder and a QR frame on
+ * laptops. Used on the homepage and the travel guide.
+ */
+import Placeholder from '../Placeholder.astro'
+import { Icon } from '../../ui/Icon'
+import { pick, type Locale } from '../../../lib/i18n'
+import { superQiLink } from '../../../lib/handoff'
+import { homeLayout } from '../../../i18n/pages/home-layout'
+
+interface Props {
+  locale: Locale
+  /** Page id for the UTM tags on the store links. */
+  page: string
+  class?: string
+}
+const { locale, page, class: cls = 'bg-grey-50' } = Astro.props
+const t = pick(homeLayout, locale, 'home-layout')
+const features = (['payments', 'ticket', 'chat'] as const).map((icon, i) => ({ icon, label: t.app.features[i] }))
+const stores = [
+  { id: 'appstore', label: 'App Store' },
+  { id: 'googleplay', label: 'Google Play' },
+].map((s) => ({ ...s, href: superQiLink({ page, placement: 'app_section', locale, detail: s.id }) }))
+---
+
+<section class:list={['py-14 lg:py-20', cls]} aria-labelledby="app-title">
+  <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+    <div data-reveal>
+      <h2 id="app-title" class="text-h1 font-bold lg:text-display">{t.app.title}</h2>
+      <p class="mt-3 max-w-[40ch] text-lead text-soft">{t.app.lead}</p>
+      <ul class="mt-7 grid gap-3">
+        {
+          features.map((f) => (
+            <li class="flex min-h-16 items-center gap-4 rounded-chip bg-paper px-4 py-3">
+              <span class="grid size-10 shrink-0 place-items-center rounded-full bg-grey-100">
+                <Icon name={f.icon} className="size-5" />
+              </span>
+              <h3 class="font-bold">{f.label}</h3>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-7 text-small font-bold" id="app-stores">{t.app.download}</p>
+      <div class="mt-3 flex flex-wrap gap-3" role="group" aria-labelledby="app-stores">
+        {
+          stores.map((s) => (
+            <a href={s.href} class="btn btn-forest min-w-40" rel="noopener">
+              <bdi dir="ltr">{s.label}</bdi>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="flex items-end justify-center gap-8" data-reveal>
+      <Placeholder class="aspect-[9/16] w-full max-w-[15rem] rounded-block" label={t.ph.image} />
+      <div class="hidden flex-col items-center gap-3 text-center lg:flex">
+        <div class="grid size-40 place-items-center rounded-card border-2 border-grey-200 bg-paper text-forest/40" aria-hidden="true">
+          <Icon name="qr" className="size-16" />
+        </div>
+        <p class="font-bold">{t.app.qr}</p>
+        <p class="-mt-2 text-small text-soft">{t.app.qrLine}</p>
+      </div>
+    </div>
+  </div>
+</section>

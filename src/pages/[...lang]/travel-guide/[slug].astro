@@ -1,9 +1,10 @@
 ---
 /**
- * /travel-guide/[slug] — one country guide (v4 design pass, Dec 17 2026). PageHero without media (visa type as
- * eyebrow, the guide's own title and tagline), then the shared article frame with the structured body from
- * src/data/guides.json (_Blocks.astro), sources, side cards (services; entry requirements for the same country
- * where that page exists) and a row of more guides. Images are placeholder frames.
+ * /travel-guide/[slug] — one country guide (v5, Dec 17 2026). Keeps everything the live rahal.net guide has
+ * (title, tagline, save to my trips, share with a friend, visa guide link, the full body, the "before you travel"
+ * call with its live copy, sources, back to the map) and adds: a route map from Baghdad (dotted world, arc drawn in),
+ * an at-a-glance strip (visa, region, straight-line distance, reading time) and nearby destinations by distance.
+ * Images are placeholder frames.
  */
 import Base from '../../../layouts/Base.astro'
 import PageHero from '../../../components/astro/PageHero.astro'
@@ -13,8 +14,9 @@ import Article from '../blog/_Article.astro'
 import SideCard from '../blog/_SideCard.astro'
 import { Icon } from '../../../components/ui/Icon'
 import Blocks from './_Blocks.astro'
-import { LOCALES, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { LOCALES, formatNumber, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { guideVisa, guidesSorted, plain, sectionHeadings, visaKind, type BodyItem, type BodySection, type Guide } from '../../../lib/editorial'
+import { BAGHDAD, distanceKm, guideRegion, kmFromBaghdad, mapX, mapY, readingMinutes, routePath, routeView } from '../../../lib/guide-geo'
 import { editorial } from '../../../i18n/pages/editorial'
 import { articleLd, bodyLocales, inLang } from '../../../lib/seo'
 import { ui } from '../../../i18n/ui'
@@ -43,17 +45,93 @@ const meta = body.updated ? `${t.guide.updated}: ${body.updated}` : undefined
 const sources = plain(body.sources)
 const dir = fallback && locale === 'en' ? 'rtl' : undefined
 
+const g = t.guide
+const num = (n: number) => formatNumber(n, locale)
+const km = kmFromBaghdad(guide)
+const region = g.regions[guideRegion(guide)]
+const minutes = readingMinutes(intro, sections)
+const view = routeView(guide)
+const arc = routePath(guide)
+const pins = [
+  { x: mapX(BAGHDAD.lon), y: mapY(BAGHDAD.lat), home: true },
+  { x: mapX(guide.lon), y: mapY(guide.lat), home: false },
+]
+const vbW = Number(view.split(' ')[2])
+const pinR = vbW / 90
+
 const all = guidesSorted()
-const at = all.findIndex((g) => g.slug === guide.slug)
-const more = [...all.slice(at + 1), ...all.slice(0, at)].slice(0, 8)
+const more = all
+  .filter((x) => x.slug !== guide.slug)
+  .map((x) => ({ x, d: distanceKm(guide, x) }))
+  .sort((a, b) => a.d - b.d)
+  .slice(0, 8)
+  .map((o) => o.x)
 const visaSlug = guideVisa[guide.slug]
 const path = `/travel-guide/${guide.slug}`
 const description = plain(body.description) || plain(tr(guide.excerpt, locale))
-const jsonLd = [articleLd({ locale, path, headline: title, description, lang: fallback ? 'ar' : inLang(locale), section: u.nav.guide })]
+const jsonLd = [
+  {
+    ...articleLd({ locale, path, headline: title, description, lang: fallback ? 'ar' : inLang(locale), section: u.nav.guide }),
+    about: { '@type': 'Country', name: guide.country.en, alternateName: [guide.country.ar, guide.country.ku].filter(Boolean) },
+    contentLocation: { '@type': 'Place', name: guide.country.en, geo: { '@type': 'GeoCoordinates', latitude: guide.lat, longitude: guide.lon } },
+    timeRequired: `PT${minutes}M`,
+  },
+]
+const shareText = `${g.hero.title}: ${country}`
 ---
 
 <Base locale={locale} path={path} pageId={`guide_${guide.slug}`} title={plain(body.metaTitle) || title} description={description} locales={bodyLocales(guide)} jsonLd={jsonLd} ogType="article">
-  <PageHero locale={locale} crumbs={[{ label: u.nav.guide, href: '/travel-guide' }, { label: country }]} eyebrow={kind === 'custom' ? country : `${country} · ${t.guide.visa[kind]}`} title={title} lead={lead} media={false} />
+  <PageHero locale={locale} crumbs={[{ label: u.nav.guide, href: '/travel-guide' }, { label: country }]} eyebrow={kind === 'custom' ? country : `${country} · ${g.visa[kind]}`} title={title} lead={lead}>
+    <button type="button" class="btn btn-forest js-only" data-save-trip={guide.slug} aria-pressed="false">
+      <Icon name="heartOutline" className="h-off size-5" />
+      <Icon name="heart" className="h-on size-5" />
+      <span data-save-label data-on={g.saved} data-off={g.save}>{g.save}</span>
+    </button>
+    <button type="button" class="btn btn-paper" data-share data-title={shareText} data-copied={g.copied}>
+      <Icon name="external" className="size-5" />
+      <span data-share-label>{g.share}</span>
+    </button>
+    {visaSlug && <a href={L(`/visa/${visaSlug}`)} class="btn btn-grey">{g.visaGuide}</a>}
+
+    <figure slot="media" class="route surface-forest overflow-hidden rounded-block" data-route>
+      <svg viewBox={view} class="block aspect-[16/10] w-full" role="img" aria-label={`${g.route} ${country}`}>
+        <image href="/maps/world.svg" x="0" y="0" width="360" height="142" />
+        <path d={arc} class="arc-shadow" fill="none" vector-effect="non-scaling-stroke" />
+        <path d={arc} class="arc" pathLength="1" fill="none" vector-effect="non-scaling-stroke" />
+        {
+          pins.map((p) => (
+            <g class:list={['route-pin', p.home && 'is-home']}>
+              <circle cx={p.x} cy={p.y} r={pinR * 2.2} class="halo" />
+              <circle cx={p.x} cy={p.y} r={pinR} class="dot" />
+            </g>
+          ))
+        }
+      </svg>
+      <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-line-dark px-5 py-3 text-small">
+        <span class="flex items-center gap-2"><Icon name="takeoff" className="size-4" />{g.route} <b>{country}</b></span>
+        <span class="tabular-nums text-soft"><b class="text-mint">{num(km)}</b> {g.km}</span>
+      </figcaption>
+    </figure>
+  </PageHero>
+
+  <!-- At a glance -->
+  <section class="container-x pt-8" aria-labelledby="facts-title">
+    <h2 id="facts-title" class="sr-only">{g.facts.title}</h2>
+    <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-block border border-grey-200 bg-grey-200 lg:grid-cols-4">
+      <div class="fact">
+        <dt>{g.facts.visa}</dt>
+        <dd>
+          {kind === 'custom' ? <a href={L(visaSlug ? `/visa/${visaSlug}` : '/visa')} class="underline decoration-forest/30 underline-offset-4 hover:decoration-forest">{g.visaGuide}</a> : g.visa[kind]}
+        </dd>
+      </div>
+      <div class="fact"><dt>{g.facts.region}</dt><dd>{region}</dd></div>
+      <div class="fact">
+        <dt>{g.facts.distance}</dt>
+        <dd><span class="tabular-nums">{num(km)}</span> {g.kmUnit} <span class="text-small font-normal text-soft">({g.facts.distanceNote})</span></dd>
+      </div>
+      <div class="fact"><dt>{g.facts.reading}</dt><dd><span class="tabular-nums">{num(minutes)}</span> {g.facts.minutes}</dd></div>
+    </dl>
+  </section>
 
   <Article locale={locale} headings={headings} meta={meta} coverLabel={country}>
     {fallback && <p class="mt-6 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
@@ -89,27 +167,109 @@ const jsonLd = [articleLd({ locale, path, headline: title, description, lang: fa
     </Fragment>
   </Article>
 
+  <!-- Before you travel (live copy), then the services -->
+  <section class="container-x pb-12 lg:pb-16" aria-labelledby="before-title">
+    <div class="surface-forest grid gap-6 rounded-block p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:p-10" data-reveal>
+      <div>
+        <h2 id="before-title" class="text-h2 font-bold lg:text-h1">{g.before.title} {country}</h2>
+        <p class="mt-2 max-w-[56ch] text-soft">{g.before.line}</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href={L('/services/flights')} class="btn btn-primary"><Icon name="plane" className="size-5" />{t.article.side.flights}</a>
+        <a href={L('/services/hotels')} class="btn btn-paper"><Icon name="hotel" className="size-5" />{t.article.side.hotels}</a>
+        <a href={L('/services/esim')} class="btn btn-paper"><Icon name="sim" className="size-5" />{t.article.side.esim}</a>
+      </div>
+    </div>
+  </section>
+
   <section class="border-t border-grey-200 py-12 lg:py-16" aria-labelledby="more-title" data-row>
-    <RowHead id="more-title" title={t.guide.more} prev={t.article.prev} next={t.article.next} />
+    <RowHead id="more-title" title={g.nearby} prev={t.article.prev} next={t.article.next} />
     <ul class="row-track mt-5" data-track>
       {
-        more.map((g) => {
-          const k = visaKind(g)
+        more.map((x) => {
+          const k = visaKind(x)
           return (
             <li class="row-item">
-              <Card href={L(`/travel-guide/${g.slug}`)} title={tr(g.country, locale)} tag={k === 'custom' ? undefined : t.guide.visa[k]} imageLabel={t.article.image} />
+              <Card href={L(`/travel-guide/${x.slug}`)} title={tr(x.country, locale)} tag={k === 'custom' ? undefined : g.visa[k]} imageLabel={`${num(kmFromBaghdad(x))} ${g.km}`} />
             </li>
           )
         })
       }
     </ul>
     <div class="container-x mt-6">
-      <a href={L('/travel-guide')} class="btn btn-grey">{t.article.readAll}</a>
+      <a href={L('/travel-guide')} class="btn btn-grey"><Icon name="globe" className="size-5" />{g.backToMap}</a>
     </div>
   </section>
 </Base>
 
+<style>
+  :global(html:not(.js)) .js-only { display: none !important; }
+  .route { --arc: #00FF99; }
+  .route image { opacity: 1; }
+  .arc { stroke: var(--arc); stroke-width: 2.5; stroke-linecap: round; }
+  .arc-shadow { stroke: color-mix(in srgb, #00FF99 25%, transparent); stroke-width: 8; stroke-linecap: round; }
+  .route-pin .dot { fill: #E5FFE4; stroke: #003E2B; stroke-width: 0.4; }
+  .route-pin .halo { fill: color-mix(in srgb, #E5FFE4 18%, transparent); }
+  .route-pin.is-home .dot { fill: #00FF99; }
+  .fact { display: grid; gap: 0.25rem; background: var(--color-paper); padding: 1rem 1.25rem; }
+  .fact dt { font-size: var(--text-small); color: color-mix(in srgb, currentColor 65%, transparent); }
+  .fact dd { font-weight: 700; }
+  :global([data-save-trip][aria-pressed='true']) { background: var(--color-forest); color: var(--color-volt); }
+  :global(.btn .h-on) { display: none; }
+  :global([aria-pressed='true'] .h-on) { display: block; }
+  :global([aria-pressed='true'] .h-off) { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .arc { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    :global(html.js) .route.is-drawn .arc { animation: draw 0.8s var(--ease-in-out-rahal) 0.2s forwards; }
+    :global(html.js) .route-pin:not(.is-home) { opacity: 0; transform-box: fill-box; transform-origin: center; }
+    :global(html.js) .route.is-drawn .route-pin:not(.is-home) { animation: land 0.32s var(--ease-out-rahal) 0.95s forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes land { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+    :global(.is-popped) { animation: pop 0.32s var(--ease-out-rahal); }
+    @keyframes pop { 40% { transform: scale(1.06); } }
+  }
+</style>
+
 <script>
   import '../../../scripts/rows'
   import '../../../scripts/reveal'
+  import '../../../scripts/trips'
+
+  // Draw the route when the map is on screen.
+  const route = document.querySelector<HTMLElement>('[data-route]')
+  if (route) {
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) {
+        route.classList.add('is-drawn')
+        io.disconnect()
+      }
+    }, { threshold: 0.3 })
+    io.observe(route)
+  }
+
+  // Share: the phone's share sheet where there is one, otherwise copy the link.
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const url = location.href.split('#')[0]
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: b.dataset.title, url })
+        } catch {
+          /* closed */
+        }
+        return
+      }
+      try {
+        await navigator.clipboard.writeText(url)
+        const label = b.querySelector<HTMLElement>('[data-share-label]')
+        if (label && b.dataset.copied) {
+          const was = label.textContent
+          label.textContent = b.dataset.copied
+          setTimeout(() => (label.textContent = was), 2500)
+        }
+      } catch {
+        /* no clipboard */
+      }
+    })
+  })
 </script>

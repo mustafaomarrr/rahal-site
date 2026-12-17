@@ -1,85 +1,437 @@
 ---
 /**
- * /travel-guide — Rahal Travel Guide (v4 design pass, Dec 17 2026). PageHero, visa-type chips (tiny script;
- * without JS every country shows), grid of the one Card style per country (src/data/guides.json, by `sort`),
- * then a grey block that leads to the entry-requirements pages. Images are placeholder frames.
+ * /travel-guide — "Travel like a local" (سافر مثل أهلها), v5 (Dec 17 2026), rebuilt from the live rahal.net page
+ * the CEO likes, in the v4 design.
+ *
+ * Kept from the live page: the title and line, the interactive globe of destinations with its hint, the
+ * globe/list switch, "My trips" (قائمة سفري) with its count and side panel (empty-state and newsletter copy are
+ * live), the app section, the support team and the newsletter.
+ * Better than the live page: the globe is a flat dotted Earth that loads with the page (no map service), each pin
+ * opens a preview card and draws the route from Baghdad; region chips turn the globe; the list below has search,
+ * region, visa type and sort, as cards or a compact list; every guide shows its distance from Baghdad.
+ *
+ * Images stay light-green placeholder frames (design phase). Without JS: no globe, every guide shows as a card.
+ * Distances are straight-line km from Baghdad from each guide's own coordinates (src/lib/guide-geo.ts).
  */
 import Base from '../../../layouts/Base.astro'
-import PageHero from '../../../components/astro/PageHero.astro'
-import Card from '../../../components/astro/Card.astro'
-import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
-import { guidesSorted, visaKind, type VisaKind } from '../../../lib/editorial'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import Placeholder from '../../../components/astro/Placeholder.astro'
+import AppBlock from '../../../components/astro/sections/AppBlock.astro'
+import TeamBlock from '../../../components/astro/sections/TeamBlock.astro'
+import NewsletterBlock from '../../../components/astro/sections/NewsletterBlock.astro'
+import { Icon } from '../../../components/ui/Icon'
+import { formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { guidesSorted, plain, visaKind, type VisaKind } from '../../../lib/editorial'
+import { BAGHDAD, REGIONS, REGION_VIEW, guideRegion, kmFromBaghdad, landDots } from '../../../lib/guide-geo'
+import { absUrl, inLang } from '../../../lib/seo'
 import { editorial } from '../../../i18n/pages/editorial'
+import { homeLayout } from '../../../i18n/pages/home-layout'
 import { ui } from '../../../i18n/ui'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const t = pick(editorial, locale, 'editorial')
+const g = t.guide
 const u = pick(ui, locale, 'ui')
+const hl = pick(homeLayout, locale, 'home-layout')
 const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
 
-const guides = guidesSorted()
+const guides = guidesSorted().map((x) => {
+  const kind = visaKind(x)
+  const region = guideRegion(x)
+  const km = kmFromBaghdad(x)
+  const name = tr(x.country, locale)
+  return {
+    slug: x.slug,
+    sort: x.sort,
+    lat: x.lat,
+    lon: x.lon,
+    name,
+    names: [x.country.ar, x.country.en, x.country.ku].filter(Boolean).join(' '),
+    href: L(`/travel-guide/${x.slug}`),
+    kind,
+    tag: kind === 'custom' ? undefined : g.visa[kind],
+    region,
+    regionLabel: g.regions[region],
+    km,
+    kmLabel: `${num(km)} ${g.kmUnit}`,
+    tagline: plain(tr(x.tagline, locale)),
+  }
+})
+
 const order: VisaKind[] = ['free', 'voa', 'evisa', 'custom']
-const counts = new Map<VisaKind, number>()
-for (const g of guides) counts.set(visaKind(g), (counts.get(visaKind(g)) ?? 0) + 1)
-const chips = [{ value: 'all', label: t.guide.all, n: guides.length }, ...order.filter((k) => counts.has(k)).map((k) => ({ value: k, label: t.guide.visa[k], n: counts.get(k) ?? 0 }))]
+const visaKinds = order.filter((k) => guides.some((x) => x.kind === k))
+const regions = REGIONS.filter((r) => guides.some((x) => x.region === r))
+const dots = JSON.stringify(landDots())
+const tripsData = JSON.stringify(Object.fromEntries(guides.map((x) => [x.slug, { name: x.name, href: x.href, line: `${x.regionLabel} · ${x.kmLabel}` }]))).replace(/</g, '\\u003c')
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${absUrl(locale, '/travel-guide')}#page`,
+    name: g.metaTitle,
+    description: g.description,
+    inLanguage: inLang(locale),
+    url: absUrl(locale, '/travel-guide'),
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: guides.length,
+      itemListElement: guides.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: absUrl(locale, `/travel-guide/${x.slug}`) })),
+    },
+  },
+]
 ---
 
-<Base locale={locale} path="/travel-guide" pageId="travel-guide" title={t.guide.metaTitle} description={t.guide.description}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.guide }]} title={u.nav.guide} lead={t.guide.lead} mediaLabel={t.article.image}>
-    <a href={L('/visa')} class="btn btn-forest">{u.nav.visa}</a>
-    <a href={L('/services/flights')} class="btn btn-grey">{t.article.side.flights}</a>
-  </PageHero>
+<Base locale={locale} path="/travel-guide" pageId="travel-guide" title={g.metaTitle} description={g.description} jsonLd={jsonLd}>
+  <!-- 01 · Hero: "Travel like a local" with the globe (one hero moment: the globe turns to Baghdad) -->
+  <section class="guide-hero surface-forest overflow-hidden" aria-labelledby="guide-title">
+    <div class="container-x grid gap-8 pb-10 pt-2 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-10 lg:pb-14 lg:pt-6">
+      <div class="min-w-0">
+        <Breadcrumbs locale={locale} items={[{ label: u.nav.guide }]} tone="dark" />
+        <p class="eyebrow mt-4 text-volt">{u.nav.guide}</p>
+        <h1 id="guide-title" class="mt-2 text-[2.25rem] font-bold leading-[1.2] lg:text-mega">{g.hero.title}</h1>
+        <p class="mt-3 max-w-[40ch] text-lead text-soft">{g.hero.line}</p>
 
-  <section class="container-x py-8 lg:py-12" data-filter aria-label={u.nav.guide}>
-    <div role="group" aria-label={t.guide.filterLabel} class="chips -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
-      {
-        chips.map((c, i) => (
-          <button type="button" class="chip min-h-12 shrink-0" data-value={c.value} aria-pressed={i === 0 ? 'true' : 'false'}>
-            {c.label}
-            <span class="text-micro tabular-nums opacity-70">{c.n}</span>
+        <ul class="mt-6 flex flex-wrap gap-2 text-small">
+          <li class="rounded-pill bg-forest-900 px-4 py-2"><b class="tabular-nums">{num(guides.length)}</b> {g.hero.guides}</li>
+          <li class="rounded-pill bg-forest-900 px-4 py-2"><b class="tabular-nums">{num(regions.length)}</b> {g.hero.regions}</li>
+        </ul>
+
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#browse" class="btn btn-primary">{g.browse.title}</a>
+          <button type="button" class="btn btn-paper js-only" data-trips-open data-trips-has aria-haspopup="dialog">
+            <Icon name="heart" className="size-5" />
+            {g.trips.title}
+            <span class="trip-count grid min-w-7 place-items-center rounded-pill bg-grey-100 px-2 text-small tabular-nums" data-trips-count>0</span>
           </button>
-        ))
-      }
-    </div>
-
-    <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:mt-8 lg:grid-cols-4" data-reveal="stagger">
-      {
-        guides.map((g) => {
-          const kind = visaKind(g)
-          return (
-            <li data-cat={kind} class="min-w-0">
-              <Card href={L(`/travel-guide/${g.slug}`)} title={tr(g.country, locale)} tag={kind === 'custom' ? undefined : t.guide.visa[kind]} imageLabel={t.article.image} />
-            </li>
-          )
-        })
-      }
-    </ul>
-    <p class="mt-8 rounded-card bg-grey-50 p-6 text-center text-soft" data-filter-empty hidden>{t.guide.empty}</p>
-  </section>
-
-  <section class="container-x pb-12 lg:pb-16" aria-labelledby="visa-title">
-    <div class="flex flex-col items-start gap-5 rounded-block bg-grey-50 p-6 sm:flex-row sm:items-center sm:justify-between lg:p-10">
-      <div>
-        <h2 id="visa-title" class="text-h2 font-bold lg:text-h1">{t.guide.visaTitle}</h2>
-        <p class="mt-1 text-soft">{t.guide.visaLine}</p>
+        </div>
       </div>
-      <a href={L('/visa')} class="btn btn-forest shrink-0">{t.guide.visaCta}</a>
+
+      <!-- The globe (JS only). Pins are buttons; the card shows one destination at a time. -->
+      <div class="globe js-only relative min-w-0" data-globe data-home-lat={BAGHDAD.lat} data-home-lon={BAGHDAD.lon}>
+        <div class="chips -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label={g.globe.turnTo}>
+          <button type="button" class="chip shrink-0" data-globe-region="all" aria-pressed="true">{g.regions.all}</button>
+          {
+            regions.map((r) => (
+              <button type="button" class="chip shrink-0" data-globe-region={r} data-lon={REGION_VIEW[r].lon} data-lat={REGION_VIEW[r].lat} aria-pressed="false">
+                {g.regions[r]}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="relative mt-4">
+          <div class="stage relative mx-auto aspect-square w-full max-w-[38rem] touch-pan-y select-none" data-globe-stage tabindex="0" role="application" aria-label={g.globe.label}>
+            <canvas data-globe-canvas class="absolute inset-0 size-full" aria-hidden="true"></canvas>
+            <span class="home-pin" data-globe-home aria-hidden="true"><span class="home-dot"></span><span class="home-label">{g.globe.home}</span></span>
+            {
+              guides.map((x) => (
+                <button type="button" class="pin" data-slug={x.slug} data-lat={x.lat} data-lon={x.lon} data-region={x.region} aria-pressed="false" aria-label={x.name}>
+                  <span class="pin-dot" />
+                  <span class="pin-label" aria-hidden="true">
+                    {x.name}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="absolute bottom-2 end-0 flex flex-col gap-2">
+            <button type="button" class="ctrl" data-globe-zoom="in" aria-label={g.globe.zoomIn}><Icon name="plus" className="size-5" /></button>
+            <button type="button" class="ctrl" data-globe-zoom="out" aria-label={g.globe.zoomOut}><Icon name="minus" className="size-5" /></button>
+            <button type="button" class="ctrl" data-globe-reset aria-label={g.globe.reset}><Icon name="place" className="size-5" /></button>
+          </div>
+
+          <!-- Preview card: below the globe on phones, over its corner on laptops -->
+          <div class="globe-card on-light mt-4 rounded-block bg-paper p-5 lg:absolute lg:bottom-2 lg:start-0 lg:mt-0 lg:w-[21rem]" data-globe-card hidden aria-live="polite">
+            <div data-globe-card-body></div>
+            <div class="mt-4 flex items-center justify-between gap-2 border-t border-grey-200 pt-3">
+              <div class="flex gap-2">
+                <button type="button" class="ctrl-light" data-globe-prev aria-label={g.globe.prev}><Icon name="chevronBack" className="size-5" /></button>
+                <button type="button" class="ctrl-light" data-globe-next aria-label={g.globe.next}><Icon name="chevron" className="size-5" /></button>
+              </div>
+              <button type="button" class="ctrl-light" data-globe-close aria-label={g.globe.close}><Icon name="close" className="size-5" /></button>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-4 text-center text-small text-soft lg:text-start">{g.globe.hint}</p>
+
+        {
+          guides.map((x) => (
+            <template data-card={x.slug}>
+              <p class="text-micro font-bold text-soft">
+                {x.regionLabel}
+                {x.tag && ` · ${x.tag}`}
+              </p>
+              <h3 class="mt-1 text-h2 font-bold">{x.name}</h3>
+              {x.tagline && <p class="mt-1 line-clamp-2 text-small text-soft">{x.tagline}</p>}
+              <p class="mt-3 flex items-center gap-2 text-small">
+                <Icon name="plane" className="size-4" />
+                <span>
+                  <b class="tabular-nums">{num(x.km)}</b> {g.km}
+                </span>
+              </p>
+              <div class="mt-4 flex items-center gap-2">
+                <a href={x.href} class="btn btn-forest flex-1">
+                  {g.read}
+                </a>
+                <button type="button" class="heart" data-save-trip={x.slug} aria-pressed="false" aria-label={`${g.save}: ${x.name}`}>
+                  <Icon name="heartOutline" className="h-off size-5" />
+                  <Icon name="heart" className="h-on size-5" />
+                </button>
+              </div>
+            </template>
+          ))
+        }
+        <script type="application/json" data-globe-dots set:html={dots} />
+      </div>
     </div>
   </section>
+
+  <!-- 02 · Browse: search, regions, visa type, sort; cards or a compact list -->
+  <section id="browse" class="scroll-mt-20 py-12 lg:py-16" data-browse aria-labelledby="browse-title">
+    <div class="container-x">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <h2 id="browse-title" class="text-h1 font-bold lg:text-display">{g.browse.title}</h2>
+        <p class="text-soft" aria-live="polite"><b class="tabular-nums" data-browse-count>{num(guides.length)}</b> {g.browse.shown}</p>
+      </div>
+
+      <div class="tools mt-6 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:items-center">
+        <label class="search relative block">
+          <span class="sr-only">{g.browse.search}</span>
+          <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-forest/60" />
+          <input type="search" data-browse-q placeholder={g.browse.search} autocomplete="off" class="min-h-12 w-full rounded-pill border-2 border-grey-200 bg-paper pe-12 ps-12 text-body" />
+          <button type="button" data-browse-clear hidden class="absolute end-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full hover:bg-grey-100" aria-label={g.browse.clear}><Icon name="close" className="size-4" /></button>
+        </label>
+        <div class="grid grid-cols-2 gap-3 lg:contents">
+          <label class="select">
+            <span class="sr-only">{g.filterLabel}</span>
+            <select data-browse-visa class="min-h-12 w-full rounded-pill border-2 border-grey-200 bg-paper px-4 text-small font-medium">
+              <option value="all">{g.browse.visaAny}</option>
+              {visaKinds.map((k) => <option value={k}>{g.visa[k]}</option>)}
+            </select>
+          </label>
+          <label class="select">
+            <span class="sr-only">{g.browse.sort}</span>
+            <select data-browse-sort class="min-h-12 w-full rounded-pill border-2 border-grey-200 bg-paper px-4 text-small font-medium">
+              <option value="featured">{g.browse.sorts.featured}</option>
+              <option value="near">{g.browse.sorts.near}</option>
+              <option value="az">{g.browse.sorts.az}</option>
+            </select>
+          </label>
+        </div>
+        <div class="flex rounded-pill bg-grey-100 p-1" role="group" aria-label={g.browse.view}>
+          <button type="button" class="seg flex-1 justify-center" data-browse-view="cards" aria-pressed="true"><Icon name="globe" className="size-4" />{g.browse.cards}</button>
+          <button type="button" class="seg flex-1 justify-center" data-browse-view="list" aria-pressed="false"><Icon name="menu" className="size-4" />{g.browse.list}</button>
+        </div>
+      </div>
+
+      <div class="tools chips -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label={g.facts.region}>
+        <button type="button" class="chip min-h-12 shrink-0" data-browse-region="all" aria-pressed="true">{g.regions.all}</button>
+        {
+          regions.map((r) => (
+            <button type="button" class="chip min-h-12 shrink-0" data-browse-region={r} aria-pressed="false">
+              {g.regions[r]}
+              <span class="text-micro tabular-nums opacity-70">{num(guides.filter((x) => x.region === r).length)}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- Cards -->
+      <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4" data-view="cards">
+        {
+          guides.map((x) => (
+            <li class="relative min-w-0" data-item data-name={x.names} data-region={x.region} data-visa={x.kind} data-km={x.km} data-sort={x.sort} data-az={x.name}>
+              <a href={x.href} class="card-link group">
+                <span class="relative block overflow-hidden rounded-card">
+                  <Placeholder class="lift aspect-[4/3] w-full" label={t.article.image} />
+                  {x.tag && <span class="absolute start-3 top-3 rounded-pill bg-paper px-3 py-1 text-micro font-bold">{x.tag}</span>}
+                </span>
+                <span class="mt-3 flex items-baseline justify-between gap-2">
+                  <span class="min-w-0 truncate font-bold">{x.name}</span>
+                  <span class="shrink-0 text-micro text-soft tabular-nums">{x.kmLabel}</span>
+                </span>
+                <span class="mt-0.5 block text-small text-soft">{x.regionLabel}</span>
+                {x.tagline && <span class="mt-1 line-clamp-2 text-small">{x.tagline}</span>}
+              </a>
+              <button type="button" class="save js-only" data-save-trip={x.slug} aria-pressed="false" aria-label={`${g.save}: ${x.name}`}>
+                <Icon name="heartOutline" className="h-off size-5" />
+                <Icon name="heart" className="h-on size-5" />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+
+      <!-- Compact list -->
+      <ul class="mt-6 divide-y divide-grey-200 border-y border-grey-200" data-view="list" hidden>
+        {
+          guides.map((x) => (
+            <li class="flex items-center gap-2" data-item data-name={x.names} data-region={x.region} data-visa={x.kind} data-km={x.km} data-sort={x.sort} data-az={x.name}>
+              <a href={x.href} class="row flex min-h-18 min-w-0 flex-1 items-center gap-4 rounded-chip px-2 py-3">
+                <Placeholder class="size-14 shrink-0 rounded-chip" icon={false} />
+                <span class="min-w-0 flex-1">
+                  <span class="block font-bold">{x.name}</span>
+                  <span class="block truncate text-small text-soft">
+                    {x.regionLabel}
+                    {x.tag && ` · ${x.tag}`}
+                  </span>
+                </span>
+                <span class="hidden shrink-0 text-small text-soft tabular-nums sm:block">{x.kmLabel}</span>
+                <Icon name="chevron" className="size-5 shrink-0 text-forest/50" />
+              </a>
+              <button type="button" class="heart js-only" data-save-trip={x.slug} aria-pressed="false" aria-label={`${g.save}: ${x.name}`}>
+                <Icon name="heartOutline" className="h-off size-5" />
+                <Icon name="heart" className="h-on size-5" />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="mt-8 rounded-card bg-grey-50 p-6 text-center text-soft" data-browse-empty hidden>{g.empty}</p>
+    </div>
+  </section>
+
+  <!-- 03 · Entry requirements -->
+  <section class="container-x pb-14 lg:pb-20" aria-labelledby="visa-title">
+    <div class="flex flex-col items-start gap-5 rounded-block bg-grey-50 p-6 sm:flex-row sm:items-center sm:justify-between lg:p-10" data-reveal>
+      <div>
+        <h2 id="visa-title" class="text-h2 font-bold lg:text-h1">{g.visaTitle}</h2>
+        <p class="mt-1 text-soft">{g.visaLine}</p>
+      </div>
+      <a href={L('/visa')} class="btn btn-forest shrink-0">{g.visaCta}</a>
+    </div>
+  </section>
+
+  <!-- 04–06 · From the live page: app, support team, newsletter -->
+  <AppBlock locale={locale} page="travel-guide" />
+  <TeamBlock locale={locale} />
+  <NewsletterBlock locale={locale} />
+
+  <!-- My trips (قائمة سفري): side panel, design only (saved in this browser) -->
+  <dialog class="trips on-light" data-trips aria-labelledby="trips-title">
+    <div class="flex h-full flex-col">
+      <div class="flex items-start justify-between gap-4 border-b border-grey-200 p-5">
+        <div>
+          <h2 id="trips-title" class="text-h2 font-bold">{g.trips.title}</h2>
+          <p class="mt-0.5 text-small text-soft"><b class="tabular-nums" data-trips-count>0</b> {g.trips.count}</p>
+        </div>
+        <button type="button" class="grid size-12 shrink-0 place-items-center rounded-full bg-grey-100 hover:bg-grey-200" data-trips-close aria-label={g.globe.close}><Icon name="close" className="size-5" /></button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5">
+        <div class="grid justify-items-center gap-3 py-6 text-center" data-trips-empty>
+          <span class="grid size-16 place-items-center rounded-full bg-mint"><Icon name="heartOutline" className="size-7" /></span>
+          <p class="max-w-[28ch] text-soft">{g.trips.empty}</p>
+          <a href="#browse" class="btn btn-grey" data-trips-close>{g.browse.title}</a>
+        </div>
+        <ul class="grid gap-1" data-trips-list></ul>
+        <template data-trips-item>
+          <li class="flex items-center gap-2">
+            <a class="row flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-chip px-2 py-2">
+              <Placeholder class="size-12 shrink-0 rounded-chip" icon={false} />
+              <span class="min-w-0"><span class="block truncate font-bold" data-name></span><span class="block truncate text-small text-soft" data-line></span></span>
+            </a>
+            <button type="button" class="grid size-12 shrink-0 place-items-center rounded-full hover:bg-grey-100" data-remove data-label={g.trips.remove}><Icon name="close" className="size-4" /></button>
+          </li>
+        </template>
+      </div>
+      <form class="grid gap-2 border-t border-grey-200 bg-grey-50 p-5" data-newsletter data-thanks={hl.newsletter.thanks} aria-labelledby="trips-news-title">
+        <p id="trips-news-title" class="font-bold">{g.trips.newsTitle}</p>
+        <p class="-mt-1 text-small text-soft">{g.trips.newsLine}</p>
+        <label for="trips-email" class="sr-only">{hl.newsletter.label}</label>
+        <div class="mt-1 flex gap-2">
+          <input id="trips-email" type="email" required autocomplete="email" inputmode="email" dir="ltr" placeholder={hl.newsletter.placeholder} class="min-h-12 w-full min-w-0 flex-1 rounded-pill border-2 border-grey-200 bg-paper px-4 text-body focus:border-forest focus:outline-none" />
+          <button type="submit" class="btn btn-primary shrink-0 px-4">{g.trips.newsCta}</button>
+        </div>
+        <p class="min-h-5 text-small font-bold" role="status" data-newsletter-done></p>
+      </form>
+    </div>
+  </dialog>
+  <script type="application/json" data-trips-data set:html={tripsData} />
 </Base>
 
 <style>
+  :global(main) { overflow-x: clip; }
+  :global(html:not(.js)) .js-only, :global(html:not(.js)) .tools { display: none !important; }
+
+  /* Globe colours (flat mixes of the brand four). */
+  .globe { --globe-sphere: color-mix(in srgb, #E5FFE4 9%, #003E2B); --globe-rim: color-mix(in srgb, #E5FFE4 22%, #003E2B); --globe-dot: #E5FFE4; --globe-arc: #00FF99; }
+  .stage { cursor: grab; outline: none; border-radius: 50%; }
+  .stage:focus-visible { box-shadow: 0 0 0 3px var(--color-volt); }
+  :global(.globe.is-dragging) .stage { cursor: grabbing; }
+  .ctrl { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 999px; background: var(--color-forest-900); color: var(--color-mint); border: 1px solid var(--color-line-dark); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .ctrl:hover { background: var(--color-forest-700); }
+  .ctrl:active, .ctrl-light:active { transform: scale(0.92); }
+  .ctrl-light { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 999px; background: var(--color-grey-100); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .ctrl-light:hover { background: var(--color-grey-200); }
+
+  /* Pins and the Baghdad marker sit on the canvas's own (physical) coordinates: left/top 0 plus a transform. */
+  .pin, .home-pin { position: absolute; left: 0; top: 0; }
+  .pin { display: grid; width: 2.25rem; height: 2.25rem; margin: -1.125rem 0 0 -1.125rem; place-items: center; border-radius: 999px; transition: opacity 0.2s; }
+  .pin-dot { width: 0.8rem; height: 0.8rem; border-radius: 999px; background: var(--color-mint); border: 2px solid var(--color-forest); transition: transform 0.2s var(--ease-out-rahal), background-color 0.2s; }
+  .pin:hover .pin-dot, .pin:focus-visible .pin-dot { transform: scale(1.35); }
+  .pin[aria-pressed='true'] .pin-dot { background: var(--color-volt); transform: scale(1.5); }
+  .pin:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 0; }
+  .pin.is-dim { opacity: 0.3; }
+  .pin.is-back, .home-pin.is-back { opacity: 0; pointer-events: none; }
+  .pin-label, .home-label { position: absolute; top: calc(100% - 0.25rem); left: 50%; transform: translateX(-50%); white-space: nowrap; border-radius: 999px; padding: 0.125rem 0.6rem; font-size: 0.75rem; font-weight: 700; line-height: 1.5; pointer-events: none; }
+  .pin-label { background: var(--color-paper); color: var(--color-forest); opacity: 0; transition: opacity 0.2s; }
+  .pin:hover .pin-label, .pin:focus-visible .pin-label, .pin[aria-pressed='true'] .pin-label { opacity: 1; z-index: 2; }
+  :global(.globe.is-zoomed) .pin:not(.is-dim) .pin-label { opacity: 1; }
+  .pin[aria-pressed='true'] { z-index: 3; }
+  .home-pin { width: 0; height: 0; z-index: 1; }
+  .home-dot { position: absolute; width: 0.9rem; height: 0.9rem; margin: -0.45rem 0 0 -0.45rem; border-radius: 0.2rem; background: var(--color-volt); transform: rotate(45deg); }
+  .home-label { top: 0.6rem; background: var(--color-volt); color: var(--color-forest); }
+
+  /* Save hearts: outline when off, filled when on, a small pop on press. */
+  .heart { display: grid; width: 3rem; height: 3rem; flex-shrink: 0; place-items: center; border-radius: 999px; background: var(--color-grey-100); color: var(--color-forest); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .heart:hover { background: var(--color-grey-200); }
+  :global(.heart[aria-pressed='true']), .save[aria-pressed='true'] { background: var(--color-forest); color: var(--color-volt); }
+  :global(.heart .h-on), :global(.save .h-on) { display: none; }
+  :global(.heart[aria-pressed='true'] .h-on), :global(.save[aria-pressed='true'] .h-on) { display: block; }
+  :global(.heart[aria-pressed='true'] .h-off), :global(.save[aria-pressed='true'] .h-off) { display: none; }
+  .trip-count { transition: background-color 0.2s; }
+  :global(.has-trips) .trip-count { background: var(--color-volt); }
+
+  /* Browse tools. */
   .chips { scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
-  :global(html:not(.js)) .chips { display: none; }
+  .search input, .select select { transition: border-color 0.2s; }
+  .search input:focus, .select select:focus { border-color: var(--color-forest); outline: none; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .seg { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; padding-inline: 1rem; border-radius: 999px; font-size: var(--text-small); font-weight: 500; transition: background-color 0.2s; }
+  .seg[aria-pressed='true'] { background: var(--color-paper); }
+  :global(.row) { transition: background-color 0.2s; }
+  :global(.row:hover) { background: var(--color-grey-50); }
+  .min-h-18 { min-height: 4.5rem; }
+
+  /* My trips: a sheet from the end side (left in Arabic and Kurdish, right in English). */
+  .trips { margin: 0; margin-inline-start: auto; height: 100dvh; max-height: 100dvh; width: min(26rem, 100vw); max-width: 100vw; padding: 0; border: 0; background: var(--color-paper); }
+  .trips::backdrop { background: var(--color-shade); }
+
   @media (prefers-reduced-motion: no-preference) {
-    :global(.is-shown) { animation: shown 0.32s var(--ease-out-rahal) both; }
+    :global(.is-shown) { animation: shown 0.32s var(--ease-out-rahal) both; animation-delay: calc(var(--i, 0) * 25ms); }
     @keyframes shown { from { opacity: 0; transform: translateY(8px); } }
+    :global(.globe-card.is-in) { animation: card-in 0.32s var(--ease-out-rahal) both; }
+    @keyframes card-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+    :global(.is-popped) { animation: pop 0.32s var(--ease-out-rahal); }
+    @keyframes pop { 40% { transform: scale(1.18); } }
+    .trips[open] { animation: sheet-in 0.5s var(--ease-out-rahal) both; }
+    .trips[open]::backdrop { animation: fade 0.32s both; }
+    @keyframes sheet-in { from { transform: translateX(var(--sheet-from, 100%)); } }
+    @keyframes fade { from { opacity: 0; } }
+    :global([dir='rtl']) .trips { --sheet-from: -100%; }
   }
 </style>
 
 <script>
-  import '../blog/_filter'
+  import '../../../scripts/globe'
+  import '../../../scripts/guide-browse'
+  import '../../../scripts/trips'
   import '../../../scripts/reveal'
 </script>
