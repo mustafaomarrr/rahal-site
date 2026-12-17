@@ -479,8 +479,8 @@ const picks: Picks = {
             <p class="text-small"><b data-done-name>{k.trip.airline}</b> · <bdi data-done-route>BGW → IST</bdi><br /><span class="text-ink-60" data-done-dates>{k.trip.outDate} – {k.trip.retDate}</span></p>
           </div>
           <p class="mt-6 font-bold">{k.done.next}</p>
-          <ol class="next mt-3">
-            {k.done.steps.map((s, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span>{s}</span></li>)}
+          <ol class="next mt-3" data-done-steps>
+            {k.done.steps.map((s, i) => <li><span class="n tabular-nums">{num(i + 1)}</span><span data-step-text>{s}</span></li>)}
           </ol>
         </div>
         <div class="mx-auto mt-6 grid max-w-[24rem] gap-3">

@@ -55,6 +55,7 @@ export type Picks = {
     hotelLead: string
     esimLead: string
     contactOnly: string
+    doneSteps: { flight: string[]; hotel: string[]; esim: string[] }
   }
 }
 
@@ -88,6 +89,9 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     setText(root, '[data-done-name]', name)
     setText(root, '[data-done-route]', route)
     setText(root, '[data-done-dates]', when)
+    // "What happens next" fits what was booked: tickets, a hotel stay or an eSIM to install.
+    const next = w.doneSteps[kind as keyof typeof w.doneSteps]
+    root.querySelectorAll<HTMLElement>('[data-done-steps] [data-step-text]').forEach((el, i) => { if (next?.[i]) el.textContent = next[i] })
   }
 
   /** Traveller forms: one per person (passport details), or one lead guest (hotel), or none (eSIM). */

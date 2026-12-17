@@ -149,6 +149,11 @@ const ar = {
     hotelLead: 'نحتاج اسم الضيف الرئيسي بس، مثل ما مكتوب بالجواز.',
     esimLead: 'نرسل لك رمز QR لتثبيت الباقة على هذا الرقم والإيميل.',
     contactOnly: 'معلومات التواصل',
+    doneSteps: {
+      flight: ['التذاكر توصلك برسالة وبالإيميل خلال دقائق.', 'خلي جوازك وياك ووصل للمطار بوقت كافي قبل الإقلاع.', 'تقدر تعدّل أو تلغي من حجوزاتي حسب شروط التذكرة.'],
+      hotel: ['تأكيد الحجز يوصلك برسالة وبالإيميل خلال دقائق.', 'بالوصول، اعرض رقم الحجز وجوازك بالاستقبال.', 'تقدر تعدّل أو تلغي من حجوزاتي حسب سياسة الإلغاء.'],
+      esim: ['رمز QR يوصلك برسالة وبالإيميل خلال دقائق.', 'ثبّت الباقة قبل السفر وانت متصل بالواي فاي.', 'شغّلها أول ما توصل، وتابع رصيدك من حجوزاتي.'],
+    },
   },
 }
 
@@ -293,6 +298,11 @@ const en: Localized<DetailCopy>['en'] = {
     hotelLead: 'We only need the main guest’s name, as it is on the passport.',
     esimLead: 'We send the QR code to install your plan to this number and email.',
     contactOnly: 'Contact details',
+    doneSteps: {
+      flight: ['Your tickets arrive by text and email within minutes.', 'Bring your passport and get to the airport in good time.', 'Change or cancel from My bookings, under the ticket rules.'],
+      hotel: ['Your confirmation arrives by text and email within minutes.', 'At check-in, show your booking number and passport.', 'Change or cancel from My bookings, under the cancellation policy.'],
+      esim: ['Your QR code arrives by text and email within minutes.', 'Install the plan before you fly, while on Wi-Fi.', 'Turn it on when you land, and track your data in My bookings.'],
+    },
   },
 }
 
