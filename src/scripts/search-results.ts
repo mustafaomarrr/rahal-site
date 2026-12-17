@@ -183,21 +183,20 @@ export function initSearchResults() {
       on: [...g.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value),
     }))
     const max = range ? Number(range.value) : Infinity
-    let shown = 0
-    withTransition(() => {
-      for (const el of items()) {
-        const ok =
-          Number(el.dataset.price) <= max &&
-          groups.every((g) => {
-            if (!g.on.length) return true
-            const v = el.dataset[g.attr] ?? ''
-            // "any" groups (hotel options) need every ticked option on the card.
-            return g.any ? g.on.every((o) => v.split(' ').includes(o)) : g.on.includes(v)
-          })
-        el.hidden = !ok
-        if (ok) shown++
-      }
+    // Decide first, then paint inside the transition (its callback runs later).
+    const verdicts = items().map((el) => {
+      const ok =
+        Number(el.dataset.price) <= max &&
+        groups.every((g) => {
+          if (!g.on.length) return true
+          const v = el.dataset[g.attr] ?? ''
+          // "any" groups (hotel options) need every ticked option on the card.
+          return g.any ? g.on.every((o) => v.split(' ').includes(o)) : g.on.includes(v)
+        })
+      return [el, ok] as const
     })
+    const shown = verdicts.filter(([, ok]) => ok).length
+    withTransition(() => verdicts.forEach(([el, ok]) => (el.hidden = !ok)))
     set('[data-count]', nf.format(shown))
     empty.hidden = shown > 0
     const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)

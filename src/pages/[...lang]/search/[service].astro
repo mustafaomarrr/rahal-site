@@ -43,11 +43,11 @@ const airlineName = (id: string) => site.partners.airlines.find((a) => a.id === 
 const flights = [
   { air: 'iraqi-airways', dep: '07:40', dur: 185, stops: 0, via: '', price: 298000 },
   { air: 'turkish-airlines', dep: '03:15', dur: 190, stops: 0, via: '', price: 365000 },
-  { air: 'flydubai', dep: '10:05', dur: 395, stops: 1, via: 'DXB', price: 259000 },
+  { air: 'flydubai', dep: '10:05', dur: 395, stops: 1, via: 'DXB', price: 229000 },
   { air: 'pegasus', dep: '13:30', dur: 200, stops: 0, via: '', price: 274000 },
   { air: 'qatar-airways', dep: '16:50', dur: 430, stops: 1, via: 'DOH', price: 412000 },
   { air: 'royal-jordanian', dep: '19:20', dur: 350, stops: 1, via: 'AMM', price: 287000 },
-  { air: 'fly-baghdad', dep: '21:45', dur: 195, stops: 0, via: '', price: 249000 },
+  { air: 'fly-baghdad', dep: '21:45', dur: 195, stops: 0, via: '', price: 262000 },
   { air: 'emirates', dep: '00:40', dur: 520, stops: 1, via: 'DXB', price: 455000 },
 ].map((x, i) => {
   const [h, m] = x.dep.split(':').map(Number)
@@ -60,7 +60,7 @@ const cheapest = [...flights].sort((a, b) => a.price - b.price)[0]
 const fastest = [...flights].sort((a, b) => a.dur - b.dur)[0]
 const bestF = [...flights].sort((a, b) => a.best - b.best)[0]
 const flightAirlines = [...new Map(flights.map((x) => [x.air, x.name])).entries()]
-const days = [312000, 289000, 276000, 249000, 298000, 265000, 341000]
+const days = [312000, 289000, 276000, 229000, 298000, 265000, 341000]
 
 const hotels = [
   { stars: 5, score: 9.2, price: 185000, free: true, bf: true },
