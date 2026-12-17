@@ -39,7 +39,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
   })
   const start = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'))
   select(start)
-  window.addEventListener('resize', () => place(tabs[tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true')]), { passive: true })
+  // Tabs can change width (screen size, rotation, the font loading), so the pill follows the list's size.
+  new ResizeObserver(() => place(tabs[tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true')])).observe(list)
 }
 
 export {}

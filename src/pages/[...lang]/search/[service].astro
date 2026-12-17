@@ -105,9 +105,9 @@ const cfg = {
           <h1 class="sum-title font-bold" data-title>
             {service === 'flights' ? (
               <>
-                <span data-from-name class="truncate">{names.BGW}</span>
+                <span data-from-name class="sum-place">{names.BGW}</span>
                 <Icon name="arrowForward" className="size-4 shrink-0 text-ink-60 lg:size-5" />
-                <span data-to-name class="truncate">{names.IST}</span>
+                <span data-to-name class="sum-place">{names.IST}</span>
               </>
             ) : service === 'hotels' ? (
               <span data-head class="truncate">{t.hotels.in} {names.IST}</span>
@@ -467,7 +467,9 @@ const cfg = {
   .sum-btn { display: grid; flex-shrink: 0; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 999px; background: var(--color-grey-100); transition: background-color 0.2s; }
   .sum-btn:hover { background: var(--color-grey-200); }
   @media (min-width: 64rem) { .sum-btn { width: 3rem; height: 3rem; } }
-  .sum-title { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: var(--text-body); line-height: 1.4; }
+  /* Wraps to a second line on small phones instead of cutting the city names. */
+  .sum-title { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.4rem; min-width: 0; font-size: var(--text-body); line-height: 1.4; }
+  .sum-place { min-width: 0; overflow-wrap: anywhere; }
   @media (min-width: 64rem) { .sum-title { gap: 0.5rem; font-size: var(--text-h2); line-height: 1.3; } }
   .sum-meta { margin-top: 0.1rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-small); color: var(--color-ink-60); }
   .sum-meta .meta { display: inline; }

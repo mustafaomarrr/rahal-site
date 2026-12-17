@@ -60,11 +60,11 @@ const services = [
       </div>
 
       <div class="mt-7 flow-root lg:mt-9" data-tabs>
-        <div role="tablist" aria-label={t.search.label} class="svc hero-in relative inline-flex rounded-pill bg-shade p-1" style="--d: 1">
+        <div role="tablist" aria-label={t.search.label} class="svc hero-in relative flex w-full rounded-pill bg-shade p-1 sm:inline-flex sm:w-auto" style="--d: 1">
           <span data-tab-pill aria-hidden="true"></span>
           {
             services.map((s) => (
-              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-12 items-center gap-2 rounded-pill px-4 text-small font-bold sm:px-5">
+              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill px-3 text-small font-bold sm:flex-none sm:px-5">
                 <Icon name={s.icon} className="size-5" />
                 {s.label}
               </button>
@@ -256,7 +256,7 @@ const services = [
   </div>
 
   <!-- Under the frame, on white: quick picks for the open service -->
-  <div class="container-x quick flex flex-wrap items-center gap-2 pt-16 pb-8 lg:pt-[4.5rem] lg:pb-10">
+  <div class="container-x quick flex items-center gap-2 overflow-x-auto pt-16 pb-8 sm:flex-wrap sm:overflow-visible lg:pt-[4.5rem] lg:pb-10">
     <span class="me-1 text-small font-bold text-soft">{f.quick}</span>
     {cities.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="flights" data-quick="fld-to" data-value={o.code} data-label={`${o.city} (${o.code})`}>{o.city}</button>)}
     {cities.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="hotels" data-quick="fld-dest" data-value={o.code} data-label={o.city}>{o.city}</button>)}
@@ -409,7 +409,10 @@ const services = [
   .cal :global(.cal-day.is-end.has-range)::before { inset-inline: 0 50%; }
 
   /* Quick picks under the frame */
-  .quick-chip { min-height: 2.5rem; }
+  .quick-chip { min-height: 2.75rem; flex: none; }
+  .quick { scrollbar-width: none; }
+  .quick::-webkit-scrollbar { display: none; }
+  .quick > span { flex: none; }
   .finder[data-service='flights'] [data-for]:not([data-for='flights']),
   .finder[data-service='hotels'] [data-for]:not([data-for='hotels']),
   .finder[data-service='esim'] [data-for]:not([data-for='esim']) { display: none; }
