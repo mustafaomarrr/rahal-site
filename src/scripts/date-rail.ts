@@ -79,36 +79,81 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   const dayPrice = (d: Date) => round1000(o.base * dayFactor(d, o.seed))
 
   /* ── Strip ────────────────────────────────────────── */
+  // Prices are worked out for the whole year (cheap maths), but only about a month either side of the
+  // chosen day is drawn. More days are added as the strip scrolls towards either end.
   const days = Array.from({ length: SPAN + 1 }, (_, i) => addDays(today, i))
+  const WIN = 30
+  let prices: number[] = []
+  let cut = new Map<string, number>()
+  let min = 0
+  let max = 0
+  let from = 0
+  let to = -1
   let buttons: HTMLButtonElement[] = []
+  const idx = (d: Date) => diffDays(today, d)
+  const btnAt = (i: number) => (i >= from && i <= to ? buttons[i - from] : undefined)
 
+  const dayHtml = (i: number) => {
+    const d = days[i]
+    const low = prices[i] <= cut.get(`${d.getFullYear()}-${d.getMonth()}`)!
+    const h = 0.25 + (0.75 * (prices[i] - min)) / (max - min || 1)
+    const first = d.getDate() === 1 && i > 0
+    return `<button type="button" class="rd${low ? ' is-low' : ''}${first ? ' is-first' : ''}" data-iso="${isoDay(d)}" aria-pressed="false" aria-label="${fFull.format(d)}، ${nf.format(prices[i])}">${first ? `<span class="rd-m">${fMonthOnly.format(d)}</span>` : ''}<span class="rd-wd">${fWd.format(d)}</span><span class="rd-n">${nf.format(d.getDate())}</span><span class="rd-bar" aria-hidden="true"><i style="--h:${h.toFixed(3)}"></i></span><span class="rd-p">${compact.format(prices[i])}</span><span class="rd-tag" aria-hidden="true"></span></button>`
+  }
+  const range = (a: number, b: number) => {
+    let html = ''
+    for (let i = a; i <= b; i++) html += dayHtml(i)
+    return html
+  }
+
+  /** Draw the strip again, around the start day. */
   const build = () => {
-    const prices = days.map(tripPrice)
+    prices = days.map(tripPrice)
     // "Lower price" = cheapest fifth of its month, so the green bars stand out month by month.
     const byMonth = new Map<string, number[]>()
     days.forEach((d, i) => {
       const k = `${d.getFullYear()}-${d.getMonth()}`
-      byMonth.set(k, [...(byMonth.get(k) ?? []), prices[i]])
+      const list = byMonth.get(k)
+      if (list) list.push(prices[i])
+      else byMonth.set(k, [prices[i]])
     })
-    const cut = new Map([...byMonth].map(([k, v]) => [k, [...v].sort((a, b) => a - b)[Math.floor(v.length / 5)]]))
-    const min = Math.min(...prices)
-    const max = Math.max(...prices)
-    let html = ''
-    days.forEach((d, i) => {
-      const low = prices[i] <= cut.get(`${d.getFullYear()}-${d.getMonth()}`)!
-      const h = 0.25 + (0.75 * (prices[i] - min)) / (max - min || 1)
-      const first = d.getDate() === 1 && i > 0
-      html += `<button type="button" class="rd${low ? ' is-low' : ''}${first ? ' is-first' : ''}" data-iso="${isoDay(d)}" aria-pressed="false" aria-label="${fFull.format(d)}، ${nf.format(prices[i])}">${first ? `<span class="rd-m">${fMonthOnly.format(d)}</span>` : ''}<span class="rd-wd">${fWd.format(d)}</span><span class="rd-n">${nf.format(d.getDate())}</span><span class="rd-bar" aria-hidden="true"><i style="--h:${h.toFixed(3)}"></i></span><span class="rd-p">${compact.format(prices[i])}</span><span class="rd-tag" aria-hidden="true"></span></button>`
-    })
-    track.innerHTML = html
+    cut = new Map([...byMonth].map(([k, v]) => [k, [...v].sort((x, y) => x - y)[Math.floor(v.length / 5)]]))
+    min = Math.min(...prices)
+    max = Math.max(...prices)
+    const c = Math.max(0, Math.min(SPAN, idx(start)))
+    from = Math.max(0, c - WIN)
+    to = Math.min(SPAN, c + WIN)
+    track.innerHTML = range(from, to)
     buttons = [...track.querySelectorAll<HTMLButtonElement>('.rd')]
+    watch()
+  }
+
+  /** Add days so the strip covers a..b. Days added before the first one keep the view still. */
+  const grow = (a: number, b: number) => {
+    a = Math.max(0, a)
+    b = Math.min(SPAN, b)
+    if (a >= from && b <= to) return
+    if (b > to) {
+      track.insertAdjacentHTML('beforeend', range(to + 1, b))
+      to = b
+    }
+    if (a < from) {
+      const ref = buttons[0]
+      const x0 = ref.getBoundingClientRect().left
+      track.insertAdjacentHTML('afterbegin', range(a, from - 1))
+      from = a
+      track.scrollBy({ left: ref.getBoundingClientRect().left - x0, behavior: 'auto' })
+    }
+    buttons = [...track.querySelectorAll<HTMLButtonElement>('.rd')]
+    paint()
+    watch()
   }
 
   const paint = () => {
     const s = start.getTime()
     const e = ranged() && end ? end.getTime() : s
-    buttons.forEach((b, i) => {
-      const t = days[i].getTime()
+    buttons.forEach((b, n) => {
+      const t = days[from + n].getTime()
       const isS = t === s
       const isE = ranged() && !!end && t === e
       b.classList.toggle('is-start', isS)
@@ -124,7 +169,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       let bp = Infinity
       for (let n = -14; n <= 14; n++) {
         const d = addDays(start, n)
-        if (d < today || diffDays(today, d) > SPAN) continue
+        if (d < today || idx(d) > SPAN) continue
         const p = tripPrice(d)
         if (p < bp) [best, bp] = [d, p]
       }
@@ -138,31 +183,77 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   }
 
   const centre = (smooth: boolean) => {
-    const b = buttons[diffDays(today, start)]
+    const b = btnAt(idx(start))
     if (!b) return
     const tr = track.getBoundingClientRect()
     const br = b.getBoundingClientRect()
     track.scrollBy({ left: br.left + br.width / 2 - (tr.left + tr.width / 2), behavior: smooth && !reduce.matches ? 'smooth' : 'auto' })
   }
 
-  // Month name for the first day in view (the start edge is the right side in RTL).
+  // Month name for the first day in view. No layout reads while scrolling: an observer watches a thin
+  // line just inside the start edge (the right side in RTL) and the earliest day on it names the month.
   const rtl = () => getComputedStyle(track).direction === 'rtl'
-  let raf = 0
+  const onLine = new Set<HTMLElement>()
   const showMonth = () => {
-    raf = 0
     if (!monthOut) return
-    const tr = track.getBoundingClientRect()
-    const isRtl = rtl()
-    // First day (in reading order) whose box reaches past the start edge.
-    let el: HTMLElement | undefined
-    for (const b of track.querySelectorAll<HTMLElement>('.rd')) {
-      const br = b.getBoundingClientRect()
-      if (isRtl ? br.left < tr.right - 16 : br.right > tr.left + 16) { el = b; break }
-    }
-    const iso = el?.dataset.iso ?? (start ? isoDay(start) : undefined)
-    if (iso) monthOut.textContent = fMonth.format(parseDay(iso)!)
+    let iso: string | undefined
+    for (const b of onLine) if (!iso || b.dataset.iso! < iso) iso = b.dataset.iso
+    iso ??= isoDay(start)
+    monthOut.textContent = fMonth.format(parseDay(iso)!)
   }
-  track.addEventListener('scroll', () => (raf ||= requestAnimationFrame(showMonth)), { passive: true })
+  let lineIo: IntersectionObserver | null = null
+  let edgeIo: IntersectionObserver | null = null
+  const makeObservers = () => {
+    lineIo?.disconnect()
+    edgeIo?.disconnect()
+    onLine.clear()
+    const w = track.clientWidth
+    if (monthOut && w > 0) {
+      const cutEnd = `-${Math.max(0, w - 28)}px`
+      const margin = rtl() ? `0px -16px 0px ${cutEnd}` : `0px ${cutEnd} 0px -16px`
+      lineIo = new IntersectionObserver(
+        (es) => {
+          for (const en of es) {
+            if (en.isIntersecting) onLine.add(en.target as HTMLElement)
+            else onLine.delete(en.target as HTMLElement)
+          }
+          showMonth()
+        },
+        { root: track, rootMargin: margin },
+      )
+    }
+    // When the first or last drawn day comes near the view, draw another month on that side.
+    edgeIo = new IntersectionObserver(
+      (es) => {
+        for (const en of es) {
+          if (!en.isIntersecting) continue
+          const i = from + buttons.indexOf(en.target as HTMLButtonElement)
+          if (i === from && from > 0) grow(from - WIN, to)
+          else if (i === to && to < SPAN) grow(from, to + WIN)
+        }
+      },
+      { root: track, rootMargin: '0px 100% 0px 100%' },
+    )
+  }
+  const watch = () => {
+    if (!lineIo && !edgeIo) makeObservers()
+    lineIo?.disconnect()
+    onLine.clear()
+    for (const b of buttons) lineIo?.observe(b)
+    edgeIo?.disconnect()
+    if (buttons.length) {
+      edgeIo?.observe(buttons[0])
+      edgeIo?.observe(buttons[buttons.length - 1])
+    }
+  }
+  // The line's place depends on the strip's width, so rebuild the observers when it changes.
+  let lastW = 0
+  new ResizeObserver(() => {
+    if (track.clientWidth === lastW) return
+    lastW = track.clientWidth
+    makeObservers()
+    watch()
+  }).observe(track)
 
   const moveTo = (d: Date) => {
     const keep = ranged() && end ? len() : 0
@@ -170,6 +261,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     if (keep) end = addDays(d, keep)
     // A stay or return can't run past the strip's last day.
     if (end && diffDays(today, end) > SPAN + 30) end = addDays(today, SPAN + 30)
+    grow(idx(start) - WIN, idx(start) + WIN)
     paint()
     centre(true)
     o.onChange(start, ranged() ? end : null, oneway)
