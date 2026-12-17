@@ -1,4 +1,20 @@
+# rahal.net: every page is open to search engines and AI search and answer engines.
+# (Pages that should stay out of results, such as sign-in, checkout and search results, carry noindex.)
 User-Agent: *
+Allow: /
+
+# AI search and answer crawlers, named so they are welcome explicitly.
+User-Agent: OAI-SearchBot
+User-Agent: ChatGPT-User
+User-Agent: GPTBot
+User-Agent: Claude-SearchBot
+User-Agent: Claude-User
+User-Agent: ClaudeBot
+User-Agent: PerplexityBot
+User-Agent: Perplexity-User
+User-Agent: Google-Extended
+User-Agent: Applebot-Extended
+User-Agent: Bingbot
 Allow: /
 
 Sitemap: https://rahal.net/sitemap.xml
