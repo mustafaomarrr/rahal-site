@@ -1,9 +1,14 @@
 /**
- * Search results page: reads the finder's URL params into the summary bar, then sorts and filters the
- * sample cards. Static site, so everything here is client-side. Motion: a short flat skeleton on load,
- * cards rise in, and re-sorting uses a view transition when the browser has one (off with reduced motion).
+ * Search results pages v2 (flights, hotels, eSIM). Static site, so everything here is client-side:
+ * reads the finder's URL into the summary, runs the flexible dates (date-rail.ts), re-prices the sample cards
+ * for the picked dates, sorts, filters (sidebar, quick chips, price graph), flight details, hotel photos and
+ * map view, and the eSIM plan builder. Motion: a short flat skeleton when results change, cards rise in,
+ * re-sorting uses a view transition when the browser has one; all off with reduced motion.
  */
 import { dateLocale } from '../lib/date-locale'
+import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
+import { initDates, type DatesLabels } from './date-rail'
+
 type Cfg = {
   service: 'flights' | 'hotels' | 'esim'
   intl: string
@@ -16,22 +21,18 @@ type Cfg = {
   round: string
   oneway: string
   nights: string
-  daysWord: string
   dayWords: { one: string; few: string; other: string }
   plural: string
   resultWords: { one: string; few: string; other: string }
   hotelsIn: string
   esimFor: string
   currency: string
+  base: number
+  dates?: DatesLabels
+  unlimited: string
 }
 
 const DAY = 86_400_000
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-const parse = (s: string | undefined) => {
-  if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null
-  const [y, m, d] = s.split('-').map(Number)
-  return new Date(y, m - 1, d)
-}
 
 export function initSearchResults() {
   const root = document.querySelector<HTMLElement>('[data-search]')
@@ -42,106 +43,67 @@ export function initSearchResults() {
   const nf = new Intl.NumberFormat(cfg.intl)
   const dl = dateLocale(cfg.intl)
   const df = new Intl.DateTimeFormat(dl, { day: 'numeric', month: 'short' })
-  const wf = new Intl.DateTimeFormat(dl, { weekday: 'short' })
   const name = (code: string | null) => (code ? cfg.names[code] ?? code : '')
   const set = (sel: string, text: string) => root.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text))
+  const plural = (n: number, w: { one: string; few: string; other: string }) => {
+    const r = new Intl.PluralRules(cfg.plural).select(n)
+    return r === 'one' ? w.one : r === 'few' ? w.few : w.other
+  }
+  const money = (n: number) => `${nf.format(n)} ${cfg.currency}`
+  const monthly = (n: number) => Math.ceil(n / 3 / 250) * 250
+  const saveUrl = () => history.replaceState(null, '', `${location.pathname}?${q}`)
 
-  /* ── Summary from the URL ─────────────────────────── */
+  /* ── State from the URL ───────────────────────────── */
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const [d1, d2] = (q.get('dates') ?? '').split('_')
-  let start = parse(d1) ?? new Date(today.getTime() + 7 * DAY)
-  let end = parse(d2)
-  const oneway = cfg.service === 'flights' && (q.get('trip') === 'oneway' || (!!d1 && !d2))
+  let start = parseDay(d1) ?? new Date(today.getTime() + 7 * DAY)
+  if (start < today) start = new Date(today)
+  let end = parseDay(d2)
+  let oneway = cfg.service === 'flights' && (q.get('trip') === 'oneway' || (!!d1 && !d2))
   if (!end && !oneway) end = new Date(start.getTime() + 7 * DAY)
+  if (end && end <= start) end = new Date(start.getTime() + DAY)
+  const from = q.get('from') || 'BGW'
+  const to = q.get('to') || 'IST'
+  const dest = q.get('dest') || 'IST'
+  const country = q.get('country') || 'TR'
+  const seed = cfg.service === 'flights' ? `${from}-${to}` : dest
+  let travellers = 1
+  let rooms = 1
 
   const renderDates = () => {
-    if (cfg.service === 'esim') {
-      const n = Number(q.get('days')) || 7
-      const dr = new Intl.PluralRules(cfg.plural).select(n)
-      set('[data-meta-dates]', `${nf.format(n)} ${dr === 'one' ? cfg.dayWords.one : dr === 'few' ? cfg.dayWords.few : cfg.dayWords.other}`)
-      return
-    }
-    // formatRange keeps one month name when both dates share it ("17–24 Dec"), so the line stays short.
     set('[data-meta-dates]', end ? df.formatRange(start, end) : df.format(start))
+    set('[data-meta-trip]', oneway ? cfg.oneway : cfg.round)
+    root.querySelectorAll<HTMLElement>('[data-leg="back"]').forEach((el) => (el.hidden = oneway))
   }
 
   if (cfg.service === 'flights') {
-    const from = q.get('from') || 'BGW'
-    const to = q.get('to') || 'IST'
     set('[data-from-name]', `${name(from)} (${from})`)
     set('[data-to-name]', `${name(to)} (${to})`)
     set('[data-from-code]', from)
     set('[data-to-code]', to)
-    // A stop can't be the place you're flying to.
+    // A stop can't be the place you're flying to or from.
     root.querySelectorAll<HTMLElement>('[data-via]').forEach((el) => {
       if (el.dataset.via === to || el.dataset.via === from) el.textContent = to === 'AMM' ? 'DOH' : 'AMM'
     })
     const [a = 1, c = 0, i = 0] = (q.get('people') ?? '1').split('-').map(Number)
-    const total = a + c + i
-    set('[data-meta-people]', `${nf.format(total)} ${total === 1 ? cfg.one : cfg.many} · ${cfg.classes[Number(q.get('cabin')) || 0] ?? cfg.classes[0]}`)
-    set('[data-meta-trip]', oneway ? cfg.oneway : cfg.round)
+    travellers = a + c + i
+    set('[data-meta-people]', `${nf.format(travellers)} ${travellers === 1 ? cfg.one : cfg.many} · ${cfg.classes[Number(q.get('cabin')) || 0] ?? cfg.classes[0]}`)
+    set('[data-travellers]', `${nf.format(travellers)} ${travellers === 1 ? cfg.one : cfg.many}`)
   } else if (cfg.service === 'hotels') {
-    const dest = q.get('dest') || 'IST'
     set('[data-head]', `${cfg.hotelsIn} ${name(dest)}`)
     set('[data-city]', name(dest))
     const [a = 2, c = 0, r = 1] = (q.get('people') ?? '2').split('-').map(Number)
+    rooms = r
     const g = a + c
     set('[data-meta-people]', `${nf.format(g)} ${g === 1 ? cfg.one : cfg.many} · ${nf.format(r)} ${r === 1 ? cfg.room : cfg.rooms}`)
-    const nights = Math.max(1, Math.round(((end ?? start).getTime() - start.getTime()) / DAY))
-    set('[data-nights-label]', `${nf.format(nights)} ${cfg.nights}`)
-    root.querySelectorAll<HTMLElement>('[data-total]').forEach((el) => (el.textContent = `${nf.format(Number(el.dataset.total) * nights * r)} ${cfg.currency}`))
   } else {
-    const country = q.get('country') || 'TR'
     set('[data-head]', `${cfg.esimFor} ${name(country)}`)
-    const need = Number(q.get('days')) || 7
-    root.querySelectorAll<HTMLElement>('[data-item]').forEach((el) => {
-      const fits = Number(el.dataset.days) >= need
-      el.dataset.fit = String(fits ? 0 : 1)
-      el.querySelector<HTMLElement>('[data-fits]')!.hidden = !fits
-    })
+    set('[data-country]', name(country))
   }
-  renderDates()
+  if (cfg.service !== 'esim') renderDates()
 
-  /* ── Nearby days (flights) ────────────────────────── */
-  const dayBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-day]')]
-  const base = new Date(start)
-  const labelDays = () =>
-    dayBtns.forEach((b) => {
-      const d = new Date(base.getTime() + Number(b.dataset.day) * DAY)
-      b.querySelector('[data-day-wd]')!.textContent = wf.format(d)
-      b.querySelector('[data-day-label]')!.textContent = df.format(d)
-      b.disabled = d < today
-    })
-  labelDays()
-  // Bring the chosen day into the middle of the strip (it can start off-screen on phones).
-  const centreDay = (b: HTMLElement, smooth: boolean) => {
-    const strip = b.parentElement!
-    const sr = strip.getBoundingClientRect()
-    const br = b.getBoundingClientRect()
-    strip.scrollBy({ left: br.left + br.width / 2 - (sr.left + sr.width / 2), behavior: smooth && !reduce ? 'smooth' : 'auto' })
-  }
-  const onDay = dayBtns.find((b) => b.classList.contains('is-on'))
-  if (onDay) centreDay(onDay, false)
-  for (const b of dayBtns) {
-    b.addEventListener('click', () => {
-      const shift = Number(b.dataset.day) * DAY
-      const len = end ? end.getTime() - start.getTime() : 0
-      start = new Date(base.getTime() + shift)
-      if (end) end = new Date(start.getTime() + len)
-      dayBtns.forEach((x) => {
-        x.classList.toggle('is-on', x === b)
-        x.setAttribute('aria-pressed', String(x === b))
-      })
-      centreDay(b, true)
-      renderDates()
-      q.set('dates', end ? `${iso(start)}_${iso(end)}` : iso(start))
-      history.replaceState(null, '', `${location.pathname}?${q}`)
-      reload()
-    })
-  }
-
-  /* ── Loading skeleton ─────────────────────────────── */
+  /* ── Results, skeleton and prices ─────────────────── */
   const results = root.querySelector<HTMLElement>('[data-results]')!
   const list = root.querySelector<HTMLElement>('[data-list]')!
   const items = () => [...list.querySelectorAll<HTMLElement>('[data-item]')]
@@ -152,10 +114,53 @@ export function initSearchResults() {
     setTimeout(() => {
       results.classList.remove('is-loading')
       stagger()
-    }, 450)
+    }, 420)
   }
   if (reduce) results.classList.remove('is-loading')
-  else setTimeout(() => results.classList.remove('is-loading'), 550)
+  else setTimeout(() => results.classList.remove('is-loading'), 500)
+
+  const range = root.querySelector<HTMLInputElement>('[data-range]')
+  const rangeOut = root.querySelector<HTMLElement>('[data-range-out]')
+  const nights = () => (end ? Math.max(1, Math.round((end.getTime() - start.getTime()) / DAY)) : 1)
+  let priceScale = 1
+
+  /** Move every card's price with the demo price curve for the picked dates. */
+  const reprice = () => {
+    if (cfg.service === 'esim') return
+    const f = cfg.service === 'flights' && end && !oneway ? (dayFactor(start, seed) + dayFactor(end, seed)) / 2 : dayFactor(start, seed)
+    priceScale = f
+    let max = 0
+    let min = Infinity
+    for (const el of items()) {
+      const p = round1000(Number(el.dataset.base) * f)
+      el.dataset.price = String(p)
+      max = Math.max(max, p)
+      min = Math.min(min, p)
+      const total = cfg.service === 'hotels' ? p * nights() * rooms : p * travellers
+      el.querySelectorAll<HTMLElement>('[data-money="one"]').forEach((m) => (m.textContent = money(p)))
+      el.querySelectorAll<HTMLElement>('[data-money="inst"]').forEach((m) => (m.textContent = `3 × ${nf.format(monthly(total))}`))
+      el.querySelectorAll<HTMLElement>('[data-money="total"]').forEach((m) => (m.textContent = money(total)))
+    }
+    // Sort tabs show the price of their winner.
+    root.querySelectorAll<HTMLElement>('[data-sort-price]').forEach((el) => {
+      const winner = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.sortPrice}"]`)
+      if (winner) el.textContent = money(Number(winner.dataset.price))
+    })
+    root.querySelectorAll<HTMLElement>('[data-pin-price]').forEach((el) => {
+      const card = list.querySelector<HTMLElement>(`[data-item][data-i="${el.dataset.pinPrice}"]`)
+      if (card) el.textContent = new Intl.NumberFormat(cfg.intl, { notation: 'compact', maximumFractionDigits: 0 }).format(Number(card.dataset.price))
+    })
+    set('[data-nights-label]', `${nf.format(nights())} ${cfg.nights}`)
+    set('[data-from-price]', money(min))
+    if (range) {
+      const atMax = Number(range.value) >= Number(range.max)
+      range.min = String(min)
+      range.max = String(max)
+      if (atMax || Number(range.value) > max) range.value = String(max)
+      if (rangeOut) rangeOut.textContent = money(Number(range.value))
+    }
+  }
+  reprice()
 
   /* ── Sort ─────────────────────────────────────────── */
   const keys: Record<string, (el: HTMLElement) => number> = {
@@ -164,7 +169,7 @@ export function initSearchResults() {
     fast: (el) => Number(el.dataset.dur),
     rec: (el) => Number(el.dataset.rec),
     rating: (el) => -Number(el.dataset.score),
-    fit: (el) => Number(el.dataset.fit) * 1e9 + Number(el.dataset.price),
+    fit: (el) => (el.classList.contains('is-best') ? -1e12 : 0) + Number(el.dataset.fit) * 1e9 + Number(el.dataset.price),
     data: (el) => -Number(el.dataset.data) * 1e6 + Number(el.dataset.price),
   }
   const withTransition = (fn: () => void) => {
@@ -172,11 +177,15 @@ export function initSearchResults() {
     if (!reduce && doc.startViewTransition) doc.startViewTransition(fn)
     else fn()
   }
-  const sortBy = (k: string) => {
+  let sortKey = ''
+  const sortBy = (k: string, animate = true) => {
     const key = keys[k]
     if (!key) return
+    sortKey = k
     const sorted = items().sort((a, b) => key(a) - key(b))
-    withTransition(() => sorted.forEach((el) => list.append(el)))
+    const run = () => sorted.forEach((el) => list.append(el))
+    if (animate) withTransition(run)
+    else run()
   }
   const sortBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-sort]')]
   for (const b of sortBtns) {
@@ -185,9 +194,143 @@ export function initSearchResults() {
       sortBy(b.dataset.sort!)
     })
   }
-  sortBy(sortBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.sort ?? '')
 
-  /* ── Save (heart) on hotel cards ──────────────────── */
+  /* ── Filters (sidebar + quick chips + price graph) ── */
+  const form = root.querySelector<HTMLFormElement>('[data-filter-form]')
+  const empty = root.querySelector<HTMLElement>('[data-empty]')!
+  const badge = root.querySelector<HTMLElement>('[data-active]')
+  const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-chip]')]
+  const bars = [...root.querySelectorAll<HTMLElement>('[data-hist] i')]
+  const apply = () => {
+    if (!form) return
+    const groups = [...form.querySelectorAll<HTMLFieldSetElement>('[data-group]')].map((g) => ({
+      attr: g.dataset.group!,
+      any: g.hasAttribute('data-any'),
+      min: g.hasAttribute('data-min'),
+      on: [...g.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value),
+    }))
+    const max = range ? Number(range.value) : Infinity
+    const verdicts = items().map((el) => {
+      const ok =
+        Number(el.dataset.price) <= max &&
+        groups.every((g) => {
+          if (!g.on.length) return true
+          const v = el.dataset[g.attr] ?? ''
+          if (g.min) return Number(v) >= Math.min(...g.on.map(Number))
+          return g.any ? g.on.every((o) => v.split(' ').includes(o)) : g.on.some((o) => v.split(' ').includes(o))
+        })
+      return [el, ok] as const
+    })
+    const shown = verdicts.filter(([, ok]) => ok).length
+    withTransition(() => verdicts.forEach(([el, ok]) => (el.hidden = !ok)))
+    root.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => (p.hidden = !verdicts.find(([el]) => el.dataset.i === p.dataset.pin)?.[1]))
+    set('[data-count]', nf.format(shown))
+    set('[data-count-word]', plural(shown, cfg.resultWords))
+    empty.hidden = shown > 0
+    const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)
+    if (badge) {
+      badge.hidden = active === 0
+      badge.textContent = nf.format(active)
+    }
+    // Chips mirror the sidebar boxes.
+    for (const c of chips) {
+      const [g, v] = c.dataset.chip!.split(':')
+      const box = form.querySelector<HTMLInputElement>(`[data-group="${g}"] input[value="${v}"]`)
+      c.setAttribute('aria-pressed', String(!!box?.checked))
+    }
+    // Price graph: bars above the price limit fade out.
+    bars.forEach((b) => b.classList.toggle('is-out', Number(b.dataset.from) * priceScale > max))
+  }
+  if (form) {
+    form.addEventListener('change', apply)
+    range?.addEventListener('input', () => {
+      if (rangeOut) rangeOut.textContent = money(Number(range.value))
+      apply()
+    })
+    root.querySelectorAll('[data-clear]').forEach((b) =>
+      b.addEventListener('click', () => {
+        form.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((i) => (i.checked = false))
+        if (range) {
+          range.value = range.max
+          if (rangeOut) rangeOut.textContent = money(Number(range.max))
+        }
+        apply()
+      }),
+    )
+    for (const c of chips) {
+      c.addEventListener('click', () => {
+        const [g, v] = c.dataset.chip!.split(':')
+        const box = form.querySelector<HTMLInputElement>(`[data-group="${g}"] input[value="${v}"]`)
+        if (!box) return
+        box.checked = !box.checked
+        apply()
+      })
+    }
+    apply()
+  }
+
+  /* ── Flexible dates ───────────────────────────────── */
+  const rail = root.querySelector<HTMLElement>('[data-rail]')
+  if (rail && cfg.dates) {
+    initDates(rail, {
+      kind: cfg.service as 'flights' | 'hotels',
+      intl: cfg.intl,
+      seed,
+      base: cfg.base,
+      start,
+      end,
+      oneway,
+      labels: cfg.dates,
+      onChange: (s, e, one) => {
+        start = s
+        end = e
+        oneway = one
+        q.set('dates', end ? `${isoDay(start)}_${isoDay(end)}` : isoDay(start))
+        if (cfg.service === 'flights') q.set('trip', oneway ? 'oneway' : 'round')
+        saveUrl()
+        renderDates()
+        reprice()
+        apply()
+        if (sortKey) sortBy(sortKey, false)
+        reload()
+      },
+    })
+  }
+
+  /* ── Filters sheet on phones and tablets ──────────── */
+  const sheet = root.querySelector<HTMLElement>('[data-filters]')
+  const scrim = root.querySelector<HTMLElement>('[data-scrim]')
+  const opener = root.querySelector<HTMLButtonElement>('[data-open-filters]')
+  if (sheet && scrim) {
+    const openSheet = (open: boolean) => {
+      sheet.classList.toggle('is-open', open)
+      scrim.hidden = !open
+      opener?.setAttribute('aria-expanded', String(open))
+      document.documentElement.style.overflow = open ? 'hidden' : ''
+      if (open) sheet.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
+      else opener?.focus({ preventScroll: true })
+    }
+    opener?.addEventListener('click', () => openSheet(true))
+    scrim.addEventListener('click', () => openSheet(false))
+    root.querySelectorAll('[data-close-filters]').forEach((b) => b.addEventListener('click', () => openSheet(false)))
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sheet.classList.contains('is-open')) openSheet(false)
+    })
+    matchMedia('(min-width: 64rem)').addEventListener('change', (e) => e.matches && sheet.classList.contains('is-open') && openSheet(false))
+  }
+
+  /* ── Flight details (accordion) ───────────────────── */
+  for (const b of root.querySelectorAll<HTMLButtonElement>('[data-more]')) {
+    b.addEventListener('click', () => {
+      const card = b.closest<HTMLElement>('[data-item]')!
+      const open = b.getAttribute('aria-expanded') !== 'true'
+      b.setAttribute('aria-expanded', String(open))
+      card.classList.toggle('is-open', open)
+      b.querySelector<HTMLElement>('[data-more-label]')!.textContent = open ? b.dataset.hide! : b.dataset.show!
+    })
+  }
+
+  /* ── Hotel photos and save ────────────────────────── */
   for (const b of root.querySelectorAll<HTMLButtonElement>('.save')) {
     b.addEventListener('click', (e) => {
       e.preventDefault()
@@ -195,79 +338,121 @@ export function initSearchResults() {
       b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))
     })
   }
+  for (const g of root.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const strip = g.querySelector<HTMLElement>('[data-slides]')!
+    const dots = [...g.querySelectorAll<HTMLElement>('[data-dot]')]
+    const slides = [...strip.children] as HTMLElement[]
+    const io = new IntersectionObserver((es) => es.forEach((en) => en.isIntersecting && dots.forEach((d, i) => d.classList.toggle('is-on', slides[i] === en.target))), { root: strip, threshold: 0.6 })
+    slides.forEach((s) => io.observe(s))
+    g.querySelectorAll<HTMLButtonElement>('[data-photo-step]').forEach((b) =>
+      b.addEventListener('click', (e) => {
+        e.stopPropagation()
+        const rtl = getComputedStyle(strip).direction === 'rtl'
+        strip.scrollBy({ left: Number(b.dataset.photoStep) * strip.clientWidth * (rtl ? -1 : 1), behavior: reduce ? 'auto' : 'smooth' })
+      }),
+    )
+  }
 
-  /* ── Filters ──────────────────────────────────────── */
-  const form = root.querySelector<HTMLFormElement>('[data-filter-form]')!
-  const range = form.querySelector<HTMLInputElement>('[data-range]')
-  const rangeOut = form.querySelector<HTMLElement>('[data-range-out]')
-  const empty = root.querySelector<HTMLElement>('[data-empty]')!
-  const badge = root.querySelector<HTMLElement>('[data-active]')
-  const apply = () => {
-    const groups = [...form.querySelectorAll<HTMLFieldSetElement>('[data-group]')].map((g) => ({
-      attr: g.dataset.group!,
-      any: g.hasAttribute('data-any'),
-      on: [...g.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value),
-    }))
-    const max = range ? Number(range.value) : Infinity
-    // Decide first, then paint inside the transition (its callback runs later).
-    const verdicts = items().map((el) => {
-      const ok =
-        Number(el.dataset.price) <= max &&
-        groups.every((g) => {
-          if (!g.on.length) return true
-          const v = el.dataset[g.attr] ?? ''
-          // "any" groups (hotel options) need every ticked option on the card.
-          return g.any ? g.on.every((o) => v.split(' ').includes(o)) : g.on.includes(v)
-        })
-      return [el, ok] as const
-    })
-    const shown = verdicts.filter(([, ok]) => ok).length
-    withTransition(() => verdicts.forEach(([el, ok]) => (el.hidden = !ok)))
-    set('[data-count]', nf.format(shown))
-    const plural = new Intl.PluralRules(cfg.plural).select(shown)
-    set('[data-count-word]', plural === 'one' ? cfg.resultWords.one : plural === 'few' ? cfg.resultWords.few : cfg.resultWords.other)
-    empty.hidden = shown > 0
-    const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)
-    if (badge) {
-      badge.hidden = active === 0
-      badge.textContent = nf.format(active)
+  /* ── Hotels: list / map view ──────────────────────── */
+  const viewBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')]
+  const setView = (v: string, save = true) => {
+    viewBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.view === v)))
+    withTransition(() => root.classList.toggle('is-map', v === 'map'))
+    if (save) {
+      q.set('view', v)
+      saveUrl()
     }
   }
-  form.addEventListener('change', apply)
-  range?.addEventListener('input', () => {
-    if (rangeOut) rangeOut.textContent = `${nf.format(Number(range.value))} ${cfg.currency}`
-    apply()
-  })
-  root.querySelectorAll('[data-clear]').forEach((b) =>
-    b.addEventListener('click', () => {
-      form.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((i) => (i.checked = false))
-      if (range) {
-        range.value = range.max
-        if (rangeOut) rangeOut.textContent = `${nf.format(Number(range.max))} ${cfg.currency}`
-      }
-      apply()
-    }),
-  )
-
-  /* ── Filters sheet on phones ──────────────────────── */
-  const sheet = root.querySelector<HTMLElement>('[data-filters]')!
-  const scrim = root.querySelector<HTMLElement>('[data-scrim]')!
-  const opener = root.querySelector<HTMLButtonElement>('[data-open-filters]')
-  const openSheet = (open: boolean) => {
-    sheet.classList.toggle('is-open', open)
-    scrim.hidden = !open
-    opener?.setAttribute('aria-expanded', String(open))
-    document.documentElement.style.overflow = open ? 'hidden' : ''
-    if (open) sheet.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
-    else opener?.focus({ preventScroll: true })
+  viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view!)))
+  if (q.get('view') === 'map' && viewBtns.length) setView('map', false)
+  const pinOf = (i: string) => root.querySelector<HTMLElement>(`[data-pin="${i}"]`)
+  for (const el of items()) {
+    el.addEventListener('pointerenter', () => pinOf(el.dataset.i!)?.classList.add('is-hot'))
+    el.addEventListener('pointerleave', () => pinOf(el.dataset.i!)?.classList.remove('is-hot'))
   }
-  opener?.addEventListener('click', () => openSheet(true))
-  scrim.addEventListener('click', () => openSheet(false))
-  root.querySelectorAll('[data-close-filters]').forEach((b) => b.addEventListener('click', () => openSheet(false)))
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && sheet.classList.contains('is-open')) openSheet(false)
-  })
-  matchMedia('(min-width: 64rem)').addEventListener('change', (e) => e.matches && sheet.classList.contains('is-open') && openSheet(false))
+  const flash = (card: HTMLElement) => {
+    card.classList.remove('is-flash')
+    void card.offsetWidth
+    card.classList.add('is-flash')
+  }
+  for (const p of root.querySelectorAll<HTMLButtonElement>('[data-pin]')) {
+    p.addEventListener('click', () => {
+      const card = list.querySelector<HTMLElement>(`[data-item][data-i="${p.dataset.pin}"]`)
+      if (!card) return
+      root.querySelectorAll('[data-pin]').forEach((x) => x.classList.toggle('is-on', x === p))
+      card.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+      flash(card)
+    })
+  }
+  for (const b of root.querySelectorAll<HTMLButtonElement>('[data-show-pin]')) {
+    b.addEventListener('click', () => {
+      if (!root.classList.contains('is-map')) setView('map')
+      const p = pinOf(b.dataset.showPin!)
+      root.querySelectorAll('[data-pin]').forEach((x) => x.classList.toggle('is-on', x === p))
+      root.querySelector('[data-map]')?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+    })
+  }
 
+  /* ── eSIM plan builder ────────────────────────────── */
+  if (cfg.service === 'esim') {
+    let need = Math.min(30, Math.max(1, Number(q.get('days')) || 7))
+    let want = q.has('gb') ? Number(q.get('gb')) : 3
+    const dayBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-esim-day]')]
+    const gbBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-esim-gb]')]
+    const noFit = root.querySelector<HTMLElement>('[data-nofit]')
+    const pick = () => {
+      dayBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.esimDay) === need)))
+      gbBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.esimGb) === want)))
+      set('[data-need]', `${nf.format(need)} ${plural(need, cfg.dayWords)}`)
+      let best: HTMLElement | undefined
+      for (const el of items()) {
+        const days = Number(el.dataset.days)
+        const gb = Number(el.dataset.gb)
+        const covers = days >= need
+        const enough = want === 0 ? gb === 0 : gb === 0 || gb >= want
+        el.dataset.fit = String(covers && enough ? 0 : covers ? 1 : 2)
+        el.querySelector<HTMLElement>('[data-fits]')!.hidden = !covers
+        el.classList.remove('is-best')
+        if (covers && enough && (!best || Number(el.dataset.price) < Number(best.dataset.price))) best = el
+      }
+      best?.classList.add('is-best')
+      if (noFit) noFit.hidden = !!best
+      root.querySelectorAll<HTMLElement>('[data-summary]').forEach((s) => s.classList.toggle('is-empty', !best))
+      if (best) {
+        const gb = Number(best.dataset.gb)
+        const days = Number(best.dataset.days)
+        set('[data-sum-gb]', gb === 0 ? cfg.unlimited : `${nf.format(gb)} GB`)
+        set('[data-sum-days]', `${nf.format(days)} ${plural(days, cfg.dayWords)}`)
+        set('[data-sum-price]', money(Number(best.dataset.price)))
+      }
+      q.set('days', String(need))
+      q.set('gb', String(want))
+      saveUrl()
+      if (sortKey === 'fit') sortBy('fit')
+    }
+    dayBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        need = Number(b.dataset.esimDay)
+        pick()
+      }),
+    )
+    gbBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        want = Number(b.dataset.esimGb)
+        pick()
+      }),
+    )
+    sortKey = 'fit'
+    pick()
+    const on = dayBtns.find((b) => b.getAttribute('aria-pressed') === 'true')
+    if (on) {
+      const row = on.parentElement!
+      const rr = row.getBoundingClientRect()
+      const br = on.getBoundingClientRect()
+      row.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2) })
+    }
+  }
+
+  sortBy(sortBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.sort ?? '', false)
   stagger()
 }
