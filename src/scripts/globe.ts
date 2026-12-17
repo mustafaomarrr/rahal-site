@@ -37,7 +37,7 @@ void main() {
   if (edge <= 0.0) { o = vec4(0.0); return; }
   // Ray from a camera at (0, 0, D) through this pixel, hitting the unit sphere.
   vec3 dir = normalize(vec3(q * inversesqrt(D * D - 1.0), -1.0));
-  float b = -D * dir.z;
+  float b = D * dir.z;
   float t = -b - sqrt(max(0.0, b * b - (D * D - 1.0)));
   vec3 p = vec3(0.0, 0.0, D) + t * dir;
   float z = clamp((p.z - 1.0 / D) / (1.0 - 1.0 / D), 0.0, 1.0);
@@ -199,7 +199,7 @@ function init(root: HTMLElement) {
               const dx = qx / LENS / dl
               const dy = qy / LENS / dl
               const dz = -1 / dl
-              const bb = -CAM * dz
+              const bb = CAM * dz
               const t = -bb - Math.sqrt(Math.max(0, bb * bb - (CAM * CAM - 1)))
               const vx = t * dx
               const vy = t * dy
