@@ -32,7 +32,7 @@ const deviceIcons = ['smartphone', 'smartphone', 'phone'] as const
 const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) })), ...t.faq.edu]
 ---
 
-<Base locale={locale} path="/services/esim" pageId={page} title={t.meta.title} description={t.meta.description} jsonLd={jsonLd}>
+<Base locale={locale} path="/services/esim" pageId={page} title={t.meta.title} description={t.meta.description} jsonLd={jsonLd} share={{ kind: 'esim' }}>
   <HomeFinder locale={locale} service="esim" compact title={t.hero.title} sub={t.hero.lead}>
     <Breadcrumbs slot="crumbs" locale={locale} items={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim }]} />
   </HomeFinder>
