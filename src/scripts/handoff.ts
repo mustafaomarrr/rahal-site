@@ -8,7 +8,7 @@
  */
 import { isAppLink, storeLink, superQiLink, type HandoffTarget, type Locale } from '../lib/handoff'
 import type { HandoffDetail, TripSummary } from '../lib/handoff-events'
-import { iconSvg } from '../lib/icons'
+import { iconSvg } from '../lib/icon-client'
 
 const dlg = document.getElementById('handoff') as HTMLDialogElement | null
 

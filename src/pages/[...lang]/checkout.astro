@@ -8,6 +8,7 @@
  */
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
+import IconPaths from '../../components/astro/IconPaths.astro'
 import Placeholder from '../../components/astro/Placeholder.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
@@ -421,6 +422,7 @@ const field = 'fld'
       </div>
     </div>
   </div>
+  <IconPaths names={['chevronBack', 'chevronDown']} />
 </Base>
 
 <style>

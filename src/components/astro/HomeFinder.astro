@@ -12,6 +12,7 @@
  * Behaviour: src/scripts/home-finder.ts. Tabs: src/scripts/tabs.ts.
  */
 import Photo from './Photo.astro'
+import IconPaths from './IconPaths.astro'
 import { Icon } from '../ui/Icon'
 import { recentSearches } from '../../i18n/pages/recent-searches'
 import { RECENT_SEARCHES } from '../../data/recent-searches'
@@ -271,17 +272,23 @@ type Opt = { code: string; city: string; line: string }
 
   <!-- Your recent searches (saved in this browser only): src/scripts/recent-searches.ts, settings in src/data/recent-searches.ts -->
   {RECENT_SEARCHES.on && (
+    <>
     <div class="container-x recent flex flex-wrap items-center gap-2 -mt-4 pb-8 lg:-mt-6 lg:pb-10" data-recent data-max={RECENT_SEARCHES.max} data-key={RECENT_SEARCHES.storageKey} data-again={rs.again} hidden>
       <span id="recent-title" class="me-1 inline-flex items-center gap-1.5 text-small font-bold text-soft"><Icon name="history" className="size-4" />{rs.title}</span>
       <ul class="flex flex-wrap gap-2" aria-labelledby="recent-title" data-recent-list></ul>
       <button type="button" class="recent-clear" aria-label={rs.clearLabel} data-recent-clear>{rs.clear}</button>
       {services.map((s) => <template data-icon={s.id}><Icon name={s.icon} className="size-4 shrink-0" /></template>)}
     </div>
+    <!-- Before paint: a returning visitor with saved searches gets the row (and its height) at once, so the page
+         doesn't move down when the chips arrive. -->
+    <script is:inline>(function () { var b = document.currentScript && document.currentScript.previousElementSibling; if (!b) return; try { var v = JSON.parse(localStorage.getItem(b.getAttribute('data-key') + ':' + (document.documentElement.lang || 'ar')) || '[]'); if (Array.isArray(v) && v.length) b.hidden = false } catch (e) {} })()</script>
+    </>
   )}
   {RECENT_SEARCHES.on && <p class="sr-only" role="status" data-recent-said={rs.cleared}></p>}
 
   <div class="scrim" data-scrim hidden></div>
 </section>
+<IconPaths names={['chevronBack', 'chevron']} />
 
 <style>
   /* ── Band + service switch ───────────────────────────────── */
@@ -457,6 +464,7 @@ type Opt = { code: string; city: string; line: string }
   .recent :global(.recent-detail) { color: var(--color-ink-60); font-weight: 400; }
   .recent-clear { min-height: 3rem; min-inline-size: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; transition: background-color 0.2s; }
   .recent-clear:hover { background: var(--color-grey-100); }
+  .recent [data-recent-list] { min-block-size: 3rem; }
 
   @keyframes fade-in { from { opacity: 0; } }
   @media (prefers-reduced-motion: no-preference) {
