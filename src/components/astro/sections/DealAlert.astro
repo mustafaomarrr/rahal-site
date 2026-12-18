@@ -1,0 +1,150 @@
+---
+/**
+ * Deal alert sign-up (design only, Dec 17 2026; Skyscanner price alerts / Airalo deals pattern).
+ * Service chips (toggle) + "Where to?" + email → "Turn on alerts" → a confirmation that sums up the choice.
+ * Sends nothing: the browser checks the fields and shows the confirmation (and the preview note while
+ * src/data/deal-alert.ts says so). With `route`, it becomes a price alert for that one route (flights only).
+ */
+import { pick, type Locale } from '../../../lib/i18n'
+import { homeLayout } from '../../../i18n/pages/home-layout'
+import { dealAlertCopy } from '../../../i18n/pages/deal-alert'
+import { DEAL_ALERT } from '../../../data/deal-alert'
+import { placesFor } from '../../../data/places'
+import { Icon } from '../../ui/Icon'
+
+interface Props {
+  locale: Locale
+  /** Price alert for one route: airport codes and the city names to show. */
+  route?: { from: string; to: string; fromName: string; toName: string }
+  class?: string
+}
+const { locale, route, class: cls = 'bg-grey-50' } = Astro.props
+const c = pick(dealAlertCopy, locale, 'deal-alert')
+const tabs = pick(homeLayout, locale, 'home-layout').search.tabs
+const cities = placesFor('city', locale)
+const icons = { flights: 'plane', hotels: 'hotel', esim: 'sim' } as const
+const fill = (s: string) => (route ? s.replace('{from}', route.fromName).replace('{to}', route.toName) : s)
+const id = route ? `alert-${route.from}-${route.to}`.toLowerCase() : 'deal-alert'
+---
+
+<section class:list={['py-14 lg:py-20', cls]} aria-labelledby={`${id}-title`}>
+  <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16">
+    <div data-reveal>
+      <span class="grid size-12 place-items-center rounded-full bg-volt"><Icon name="bell" className="size-6" /></span>
+      <h2 id={`${id}-title`} class="mt-4 text-h2 font-bold lg:text-h1">{fill(route ? c.routeTitle : c.title)}</h2>
+      <p class="mt-2 max-w-[44ch] text-soft">{route ? c.routeLine : c.line}</p>
+    </div>
+
+    <form class="alert-card grid gap-5 rounded-block bg-paper p-5 sm:p-7" data-deal-alert data-pick-one={c.pickOne} data-bad-email={c.badEmail} novalidate data-reveal>
+      {
+        !route && (
+          <fieldset class="grid gap-2" data-interests>
+            <legend class="mb-2 font-bold">{c.interests}</legend>
+            <div class="flex flex-wrap gap-2">
+              {DEAL_ALERT.interests.map((s) => (
+                <button type="button" class="chip alert-chip" aria-pressed="true" data-interest={s} data-label={tabs[s]}>
+                  <span class="alert-check" aria-hidden="true"><Icon name="check" className="size-4" /></span>
+                  <Icon name={icons[s]} className="size-5" />
+                  {tabs[s]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )
+      }
+      {
+        !route && (
+          <div class="grid gap-2">
+            <label for={`${id}-where`} class="font-bold">{c.where}</label>
+            <select id={`${id}-where`} class="alert-field min-h-12 w-full rounded-pill border-2 border-grey-500 bg-paper px-5 text-body" data-where>
+              <option value="">{c.anywhere}</option>
+              {cities.map((p) => <option value={p.code}>{p.city}</option>)}
+            </select>
+          </div>
+        )
+      }
+      <div class="grid gap-2">
+        <label for={`${id}-email`} class="font-bold">{c.email}</label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <input id={`${id}-email`} type="email" required aria-invalid="false" autocomplete="email" inputmode="email" dir="ltr" placeholder={c.placeholder} class="alert-field min-h-12 w-full min-w-0 flex-1 rounded-pill border-2 border-grey-500 bg-paper px-5 text-body" />
+          <button type="submit" class="btn btn-primary shrink-0"><Icon name="bell" className="size-5" />{c.cta}</button>
+        </div>
+        <!-- Both regions are in the page from the start (empty), so screen readers announce what fills them. -->
+        <p id={`${id}-error`} class="text-small font-bold text-danger-fg" role="alert" data-alert-error></p>
+      </div>
+      <div role="status" class="-mt-5" data-alert-status>
+        <div class="mt-5 flex items-start gap-3 rounded-card bg-grey-50 p-4 outline-offset-4" tabindex="-1" data-alert-done hidden>
+        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-volt"><Icon name="check" className="size-4" /></span>
+        <span class="min-w-0">
+          <span class="block font-bold">{c.done}</span>
+          <span class="mt-0.5 block text-small" data-alert-summary>{route ? `${route.fromName} – ${route.toName}` : ''}</span>
+          {DEAL_ALERT.previewNote && <span class="mt-1 block text-small text-soft">{c.note}</span>}
+        </span>
+      </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .alert-chip { min-height: 3rem; }
+  /* On/off shows by more than colour: a check mark and a filled chip when on, a forest outline when off. */
+  .alert-check { display: none; }
+  .alert-chip[aria-pressed='true'] .alert-check { display: inline-flex; }
+  .alert-chip[aria-pressed='false'] { background: var(--color-paper); border-color: var(--color-grey-500); }
+  .alert-field { transition: border-color 0.2s; }
+  .alert-field:focus { border-color: var(--color-forest); outline: none; }
+  .alert-field:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
+</style>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-deal-alert]')) {
+    const chips = [...form.querySelectorAll<HTMLButtonElement>('[data-interest]')]
+    const where = form.querySelector<HTMLSelectElement>('[data-where]')
+    const email = form.querySelector<HTMLInputElement>('input[type="email"]')
+    const error = form.querySelector<HTMLElement>('[data-alert-error]')
+    const done = form.querySelector<HTMLElement>('[data-alert-done]')
+    const summary = form.querySelector<HTMLElement>('[data-alert-summary]')
+    const group = form.querySelector<HTMLElement>('[data-interests]')
+    // Errors are tied to the field they are about (aria-describedby), and the email is marked invalid.
+    const say = (msg: string, on?: 'email' | 'chips') => {
+      if (!error) return
+      error.textContent = msg
+      email?.setAttribute('aria-invalid', String(on === 'email'))
+      if (on === 'email') email?.setAttribute('aria-describedby', error.id)
+      else email?.removeAttribute('aria-describedby')
+      if (on === 'chips') group?.setAttribute('aria-describedby', error.id)
+      else group?.removeAttribute('aria-describedby')
+    }
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'))
+        if (done) done.hidden = true
+      })
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const picked = chips.filter((c) => c.getAttribute('aria-pressed') === 'true')
+      if (done) done.hidden = true
+      if (chips.length && !picked.length) {
+        say(form.dataset.pickOne ?? '', 'chips')
+        chips[0].focus()
+        return
+      }
+      if (email && !email.checkValidity()) {
+        say(form.dataset.badEmail ?? email.validationMessage, 'email')
+        email.focus()
+        return
+      }
+      say('')
+      if (summary && chips.length) {
+        const place = where && where.value ? where.selectedOptions[0]?.textContent ?? '' : where?.options[0]?.textContent ?? ''
+        summary.textContent = `${picked.map((c) => c.dataset.label).join(' · ')} · ${place}`
+      }
+      if (done) {
+        done.hidden = false
+        done.focus() // keep the visitor where the answer is, not back at the top of the page
+      }
+    })
+  }
+</script>

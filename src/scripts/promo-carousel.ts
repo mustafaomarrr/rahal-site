@@ -9,7 +9,7 @@
  *   flick moves one banner. Vertical page scroll on phones is left alone (touch-action: pan-y).
  * - A tap on a peeking neighbour brings it to the middle instead of opening its link.
  * - Auto-advance every DURATION ms while on screen; pauses on hover, focus, touch, a hidden tab or the
- *   pause button. Reduced motion: no auto-advance and no gliding.
+ *   pause button, and while any overlay is open (a search panel, a sheet or a dialog). Reduced motion: no auto-advance and no gliding.
  */
 const DURATION = 6000
 
@@ -121,7 +121,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-promo]')) {
   let touched = false
   let onScreen = false
   let dragging = false
-  const running = () => !userPaused && !hover && !focus && !touched && !dragging && onScreen && !document.hidden
+  /** An open search panel, sheet or dialog sits over the page, so the banners hold still behind it. */
+  const overlayOpen = () =>
+    document.documentElement.matches('.finder-open, .finder-lock') || !!document.querySelector('dialog[open]')
+  const running = () => !userPaused && !hover && !focus && !touched && !dragging && onScreen && !document.hidden && !overlayOpen()
   function sync() {
     root.classList.toggle('is-paused', !running())
     if (toggle) {
@@ -178,6 +181,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-promo]')) {
     sync()
   })
   document.addEventListener('visibilitychange', sync)
+  // Overlays open and close by a class on <html> or the open attribute of a dialog.
+  const overlays = new MutationObserver(sync)
+  overlays.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  overlays.observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true })
   reduced.addEventListener('change', () => {
     userPaused = reduced.matches || userPaused
     sync()

@@ -15,6 +15,7 @@ import { homeLayout } from '../../../i18n/pages/home-layout'
 import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
+import { INSTALMENT_MONTHS } from '../../../data/payments'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -26,7 +27,7 @@ const L = (p: string) => localePath(locale, p)
 const page = 'payments'
 
 const wayIcons = ['payments', 'smartphone', 'calendar'] as const
-const months = [3, 5, 10]
+const months = INSTALMENT_MONTHS
 const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) }))
 ---
 
@@ -163,7 +164,7 @@ const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: t
         <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
         <a href={L('/help')} class="btn btn-grey btn-sm mt-5">{t.faq.help}</a>
       </div>
-      <Faq items={faqItems} />
+      <Faq items={faqItems} jsonLd={false} />
     </div>
   </section>
 </Base>

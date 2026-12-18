@@ -5,7 +5,7 @@
  * with the page dimmed behind. Picking a value fills the field and moves on to the next one.
  * Works without JS as a plain form (hidden inputs keep their defaults).
  */
-import { ICONS } from '../lib/icons'
+import { iconPath } from '../lib/icon-client'
 import { dateLocale } from '../lib/date-locale'
 const desktop = window.matchMedia('(min-width: 64rem)')
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -58,16 +58,55 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     pop.style.top = `${cell.bottom - fr.top}px`
   }
 
-  const close = (returnFocus = false) => {
+  /* ── Motion: exits run at about 70% of the entry, then the element hides; skipped under reduced motion ── */
+  const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)'
+  const EASE_IN = 'cubic-bezier(0.4, 0, 1, 1)'
+  const exits = new WeakMap<HTMLElement, Animation>()
+  const stopExit = (el: HTMLElement) => {
+    exits.get(el)?.cancel()
+    exits.delete(el)
+    el.classList.remove('is-closing')
+  }
+  const leave = (el: HTMLElement, frames: Keyframe[], ms: number, then?: () => void) => {
+    stopExit(el)
+    if (reduce.matches || el.hidden || !el.animate) {
+      el.hidden = true
+      return then?.()
+    }
+    el.classList.add('is-closing')
+    const a = el.animate(frames, { duration: ms, easing: EASE_IN, fill: 'forwards' })
+    exits.set(el, a)
+    a.finished
+      .then(() => {
+        if (exits.get(el) !== a) return
+        el.hidden = true
+        stopExit(el)
+        then?.()
+      })
+      .catch(() => {})
+  }
+
+  const close = (returnFocus = false, instant = false) => {
     if (!open) return
     const { field, pop, form } = open
     field.setAttribute('aria-expanded', 'false')
-    pop.hidden = true
-    form.classList.remove('has-open')
     root.classList.remove('is-open')
-    scrim.hidden = true
     document.documentElement.classList.remove('finder-lock', 'finder-open')
     open = null
+    const done = () => {
+      if (open?.form !== form) form.classList.remove('has-open')
+    }
+    if (instant) {
+      stopExit(pop)
+      stopExit(scrim)
+      pop.hidden = true
+      scrim.hidden = true
+      done()
+    } else {
+      const sheet = !desktop.matches
+      leave(pop, sheet ? [{ transform: 'none' }, { transform: 'translateY(100%)' }] : [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px) scale(0.98)' }], sheet ? 200 : 130, done)
+      leave(scrim, [{ opacity: 1 }, { opacity: 0 }], sheet ? 200 : 130)
+    }
     if (returnFocus) field.focus()
   }
 
@@ -75,7 +114,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     const pop = popOf(field)
     if (!pop) return
     if (open?.field === field) return close(true)
-    close()
+    // Moving from one field to the next swaps panels at once (the scrim is shown again in the same frame, so it doesn't flash).
+    close(false, true)
+    stopExit(pop)
+    stopExit(scrim)
     const form = formOf(field)
     open = { field, pop, form }
     field.setAttribute('aria-expanded', 'true')
@@ -112,12 +154,16 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     const k = norm(q)
     let shown = 0
     for (const li of pop.querySelectorAll<HTMLElement>('[data-list] li')) {
-      const hit = !k || norm(li.textContent || '').includes(k)
+      // Extra places (every eSIM country) only show for a search; data-hay adds other languages and nicknames.
+      const hit = k ? norm(`${li.textContent || ''} ${li.dataset.hay ?? ''}`).includes(k) : !li.hasAttribute('data-extra')
       li.hidden = !hit
       if (hit) shown++
     }
     const empty = pop.querySelector<HTMLElement>('[data-empty]')
     if (empty) empty.hidden = shown > 0
+    // "Popular now" only labels the starting list, not search results.
+    const sub = pop.querySelector<HTMLElement>('.pop-sub')
+    if (sub) sub.hidden = !!k
   }
 
   /* ── Calendar ────────────────────────────────────── */
@@ -138,10 +184,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     cal.set(pop, st)
     const months = desktop.matches ? 2 : 3
     const rtl = getComputedStyle(pop).direction === 'rtl'
-    let html = `<div class="cal-nav"><button type="button" class="cal-arrow" data-cal-prev aria-label="‹" ${st.offset === 0 ? 'disabled' : ''}>${arrow(rtl ? 'r' : 'l')}</button><button type="button" class="cal-arrow" data-cal-next aria-label="›" ${st.offset >= 10 ? 'disabled' : ''}>${arrow(rtl ? 'l' : 'r')}</button></div><div class="cal-months">`
+    let html = `<div class="cal-nav"><button type="button" class="cal-arrow" data-cal-prev aria-label="${box.dataset.prev ?? ''}" ${st.offset === 0 ? 'disabled' : ''}>${arrow(rtl ? 'r' : 'l')}</button><button type="button" class="cal-arrow" data-cal-next aria-label="${box.dataset.next ?? ''}" ${st.offset >= 10 ? 'disabled' : ''}>${arrow(rtl ? 'l' : 'r')}</button></div><div class="cal-months">`
     for (let m = 0; m < months; m++) {
       const first = new Date(today.getFullYear(), today.getMonth() + st.offset + m, 1)
-      html += `<div><p class="cal-title">${fmtMonth.format(first)}</p><div class="cal-grid" role="grid">`
+      html += `<div><p class="cal-title">${fmtMonth.format(first)}</p><div class="cal-grid" role="group" aria-label="${fmtMonth.format(first)}">`
       for (let i = 0; i < 7; i++) html += `<span class="cal-wd" aria-hidden="true">${fmtWd.format(new Date(2024, 0, 7 + ((WEEK_START + i) % 7)))}</span>`
       const lead = (first.getDay() - WEEK_START + 7) % 7
       for (let i = 0; i < lead; i++) html += '<span></span>'
@@ -158,7 +204,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     }
     box.innerHTML = html + '</div>'
   }
-  const arrow = (dir: 'l' | 'r') => `<svg viewBox="0 0 256 256" class="size-5" fill="currentColor" aria-hidden="true"><path d="${ICONS[dir === 'l' ? 'chevronBack' : 'chevron'].d}"/></svg>`
+  const arrow = (dir: 'l' | 'r') => `<svg viewBox="0 0 256 256" class="size-5" fill="currentColor" aria-hidden="true"><path d="${iconPath(dir === 'l' ? 'chevronBack' : 'chevron')}"/></svg>`
 
   const pickDay = (pop: HTMLElement, value: string) => {
     const st = cal.get(pop)!
@@ -421,12 +467,59 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   }
 
   // Which service is showing drives the quick picks under the frame.
+  // Switching services morphs the search bar: each field glides from where the same slot sat in the
+  // service before (FLIP with transforms), its text fades in, slots that are new rise in, and the
+  // quick picks follow. Nothing changes size by animation, so no layout shift; off under reduced motion.
   const tabs = [...root.querySelectorAll<HTMLElement>('[data-service-tab]')]
+  const activeForm = () => root.querySelector<HTMLElement>('[data-form].is-active')
+  const slotsOf = (form: HTMLElement) => [...form.querySelectorAll<HTMLElement>('.frame .cell')]
+  let before: { form: HTMLElement; slots: DOMRect[]; go?: DOMRect; at: number } | null = null
+  const snapshot = () => {
+    const form = activeForm()
+    if (!form || reduce.matches) return
+    before = { form, slots: slotsOf(form).map((c) => c.getBoundingClientRect()), go: form.querySelector('.go')?.getBoundingClientRect(), at: performance.now() }
+  }
+  const tablist = root.querySelector<HTMLElement>('[role="tablist"]')
+  tablist?.addEventListener('pointerdown', snapshot, true)
+  tablist?.addEventListener('keydown', snapshot, true)
+  tablist?.addEventListener('click', () => before || snapshot(), true)
+
+  const glide = (el: HTMLElement, from: DOMRect | undefined, delay = 0) => {
+    const to = el.getBoundingClientRect()
+    if (!from) {
+      el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay, easing: EASE_OUT, fill: 'backwards' })
+      return
+    }
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    const dx = rtl ? from.right - to.right : from.left - to.left
+    const dy = from.top - to.top
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return
+    el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 260, easing: EASE_OUT })
+  }
+  const morph = (form: HTMLElement) => {
+    const old = before
+    before = null
+    if (!old || old.form === form || reduce.matches || !form.animate || performance.now() - old.at > 1500) return
+    slotsOf(form).forEach((cell, i) => {
+      glide(cell, old.slots[i], 40 * i)
+      if (old.slots[i]) cell.querySelector('.field-text')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 60, easing: EASE_OUT, fill: 'backwards' })
+    })
+    const go = form.querySelector<HTMLElement>('.go')
+    if (go) glide(go, old.go)
+    for (const el of form.querySelectorAll<HTMLElement>('.trip, .swap')) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 80, easing: EASE_OUT, fill: 'backwards' })
+    const svc = root.dataset.service
+    root.querySelectorAll<HTMLElement>(`.quick [data-for="${svc}"]`).forEach((chip, i) =>
+      chip.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: Math.min(i, 5) * 30, easing: EASE_OUT, fill: 'backwards' }),
+    )
+  }
+
   const syncService = () => {
     const on = tabs.find((t) => t.getAttribute('aria-selected') === 'true')
     if (on && root.dataset.service !== on.dataset.serviceTab) {
-      close()
+      close(false, true)
       root.dataset.service = on.dataset.serviceTab
+      const form = activeForm()
+      if (form) morph(form)
     }
   }
   new MutationObserver(syncService).observe(root, { attributes: true, attributeFilter: ['aria-selected'], subtree: true })

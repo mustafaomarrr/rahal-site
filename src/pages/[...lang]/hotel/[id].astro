@@ -12,6 +12,7 @@
 import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import StepBar from '../../../components/astro/StepBar.astro'
+import TripBundle from '../../../components/astro/TripBundle.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { starsLabel } from '../../../lib/stars'
@@ -20,6 +21,7 @@ import { detailCopy } from '../../../i18n/pages/detail'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { sampleHotels } from '../../../data/search-sample'
 import { amenityGroups, hotelPhotos, hotelPolicy, nearbyKm, partScore, reviewParts, roomPrice, sampleRooms } from '../../../data/detail-sample'
+import { places, say } from '../../../data/places'
 
 export function getStaticPaths() {
   return LOCALES.flatMap((l) => sampleHotels.map((_, i) => ({ params: { lang: l === 'ar' ? undefined : l, id: String(i + 1) }, props: { locale: l, i } })))
@@ -41,9 +43,8 @@ const rooms = sampleRooms.map((r) => ({ ...r, price: roomPrice(hotel, r), free: 
 const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', family: 'family', gym: 'person' } as const
 const groupIcon = { room: 'hotel', services: 'headset', access: 'person' } as const
 
-type Opt = { code: string; city: string }
-const names: Record<string, string> = {}
-for (const o of [...(f.airports as Opt[]), ...(f.places as Opt[]), ...(f.countries as Opt[])]) names[o.code] = o.city
+/** Place names for every code, from the one list in src/data/places.ts. */
+const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
 
 const tabs = (['overview', 'rooms', 'location', 'amenities', 'reviews', 'policies'] as const).map((k) => ({ id: k, label: h.tabs[k] }))
 const cfg = {
@@ -150,6 +151,9 @@ const cfg = {
               ))}
             </ul>
           </section>
+
+          <!-- Complete your trip: flights and an eSIM for the same dates -->
+          <TripBundle locale={locale} page="hotel" />
 
           <!-- Location -->
           <section id="location" class="card" aria-labelledby="location-h">
@@ -434,4 +438,6 @@ const cfg = {
 <script>
   import { initHotelDetail } from '../../../scripts/hotel-detail'
   initHotelDetail()
+  import { initTripBundle } from '../../../scripts/trip-bundle'
+  initTripBundle()
 </script>

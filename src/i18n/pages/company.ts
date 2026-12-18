@@ -244,7 +244,8 @@ const ar = {
   notFound: {
     title: 'الصفحة غير موجودة',
     headline: 'ما لگينا هالصفحة',
-    lead: 'يمكن الرابط تغيّر أو انحذف. ارجع للرئيسية أو شوف خدماتنا.',
+    lead: 'يمكن الرابط تغيّر أو انحذف. دوّر على رحلتك من هنا، أو روح لصفحة ثانية.',
+    elsewhere: 'أو روح إلى',
     home: 'الرئيسية',
     services: 'خدماتنا',
     help: 'المساعدة',
@@ -463,7 +464,8 @@ const en: Localized<CompanyCopy>['en'] = {
   notFound: {
     title: 'Page not found',
     headline: "We couldn't find this page",
-    lead: 'The link may have changed or been removed. Go back home or see our services.',
+    lead: 'The link may have changed or been removed. Search for your trip here, or go somewhere else.',
+    elsewhere: 'Or go to',
     home: 'Home',
     services: 'Services',
     help: 'Help',
@@ -685,7 +687,9 @@ const ku: Localized<CompanyCopy>['ku'] = {
   notFound: {
     title: 'لاپەڕەکە نەدۆزرایەوە',
     headline: 'ئەم لاپەڕەیەمان نەدۆزییەوە',
-    lead: 'لەوانەیە بەستەرەکە گۆڕابێت یان سڕابێتەوە. بگەڕێوە بۆ سەرەتا یان خزمەتگوزارییەکانمان ببینە.',
+    /* DRAFT SORANI – needs review */
+    lead: 'لەوانەیە بەستەرەکە گۆڕابێت یان سڕابێتەوە. لێرەوە بۆ گەشتەکەت بگەڕێ، یان بڕۆ بۆ لاپەڕەیەکی تر.',
+    elsewhere: 'یان بڕۆ بۆ',
     home: 'سەرەتا',
     services: 'خزمەتگوزارییەکان',
     help: 'یارمەتی',

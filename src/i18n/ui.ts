@@ -138,13 +138,15 @@ const en: Localized<UiCopy>['en'] = {
 
 /** Kurdish: LIVE strings where the live /ku site has them; the rest are drafts for review (Q20). */
 const ku: Localized<UiCopy>['ku'] = {
-  brand: 'رەحال',
-  a11y: { skip: 'بازدان بۆ ناوەڕۆک', home: 'رحّال، لاپەڕەی سەرەکی', menuOpen: 'کردنەوەی لیست', close: 'داخستن', language: 'زمان', breadcrumb: 'ڕێڕەوی لاپەڕە' },
+  brand: 'ڕەحاڵ', // Sorani brand spelling used in titles – Rahal team to confirm
+  a11y: { skip: 'بازدان بۆ ناوەڕۆک', home: 'ڕەحاڵ، لاپەڕەی سەرەکی', menuOpen: 'کردنەوەی لیست', close: 'داخستن', language: 'زمان', breadcrumb: 'ڕێڕەوی لاپەڕە' },
   nav: {
     home: 'سەرەتا', about: 'دەربارەمان', services: 'خزمەتگوزارییەکان', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', blog: 'بلۆگی رەحال',
     help: 'یارمەتی', app: 'ئەپ', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی رەحال', privacy: 'سیاسەتی تایبەتمەندی',
     flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'رەحال eSIM', payments: 'پارەدان و قیست', visa: 'مەرجەکانی چوونەژوورەوە',
     allServices: 'هەموو خزمەتگوزارییەکان',
+    // DRAFT SORANI – needs review by the Rahal team
+    servicesBlurb: 'گەشتەکەت لە فڕۆکەخانە دەست پێناکات. ئەو کاتە دەست پێدەکات کە بڕیار دەدەیت بڕۆیت.',
     servicesDesc: { flights: 'بلیتی فڕۆکە بگەڕێ و حجز بکە', hotels: 'هوتێلەکەت لە شوێنی گەشتەکەت بگەڕێ و حجز بکە', esim: 'پاکێجی داتای eSIM بۆ گەشت', payments: 'بە کارت یان جزدان پارە بدە، یان بێ سوود قیستی بکە (0%)' },
   },
   footer: {
@@ -152,7 +154,7 @@ const ku: Localized<UiCopy>['ku'] = {
     newsletterTitle: 'نامەی هەواڵ', newsletterBody: 'بەشداری بکە بۆ وەرگرتنی ئۆفەری تایبەت و نوێکارییەکانی گەشت.', newsletterCta: 'بەشداری بکە',
     quickLinks: 'بەستەرە خێراکان', servicesTitle: 'خزمەتگوزارییەکانمان', contactTitle: 'پەیوەندیمان پێوە بکە', city: 'بەغدا',
     copyright: '© 2026 رەحال بۆ گەشت و گوزار، هەموو مافەکان پارێزراون. بەشێکە لە سیستەمی SuperQi.',
-    partOf: 'بەشێکە لە سیستەمی SuperQi', guidesTitle: 'ڕێبەری گەشت', companyTitle: 'کۆمپانیا', helpTitle: 'یارمەتی',
+    iata: 'بریکاری بڕوانامەدار لە IATA', partOf: 'بەشێکە لە سیستەمی SuperQi', guidesTitle: 'ڕێبەری گەشت', companyTitle: 'کۆمپانیا', helpTitle: 'یارمەتی',
   },
   handoff: {
     title: 'لە ناو SuperQi بەردەوام بە لەگەڵ رەحال', prepared: 'ئەوەی ئامادەت کرد', nextTitle: 'دواتر چی ڕوودەدات',

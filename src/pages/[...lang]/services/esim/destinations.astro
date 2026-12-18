@@ -1,0 +1,339 @@
+---
+/**
+ * eSIM destinations (Dec 17 2026): /services/esim/destinations, ar/en/ku.
+ * Airalo's store layout: one search box, then Countries (most popular + all, A–Z) / Regions / Global.
+ * A country row opens its eSIM page (/services/esim/<country>, src/lib/esim-country-pages.ts); a bundle row opens
+ * the eSIM results for it (/search/esim?country=XX), as does a country when country pages are off.
+ * Data: src/data/esim-destinations.ts (countries from countries.ts, names from places.ts or the browser).
+ * Words: src/i18n/pages/esim-destinations.ts. Sample coverage; Rahal's real list is still owed (Q33).
+ */
+import Base from '../../../../layouts/Base.astro'
+import PageHero from '../../../../components/astro/PageHero.astro'
+import { Icon } from '../../../../components/ui/Icon'
+import { formatNumber, localeParams, localePath, pick, type Locale } from '../../../../lib/i18n'
+import { esimDestinations } from '../../../../i18n/pages/esim-destinations'
+import { ui } from '../../../../i18n/ui'
+import { say } from '../../../../data/places'
+import { esimCountryPath } from '../../../../lib/esim-country-pages'
+import { GLOBAL, POPULAR, REGIONS, countriesOf, esimCountries, esimName, esimSearchWords, flag, regionsFor, sortKey } from '../../../../data/esim-destinations'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(esimDestinations, locale, 'esim-destinations')
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
+const go = (code: string) => L(esimCountryPath(code) ?? `/search/esim?country=${code}`)
+const count = (n: number) => (locale === 'ar' && n >= 3 && n <= 10 ? t.countriesFew : t.countries).replace('{n}', num(n))
+const lineFor = (code: string) => {
+  const r = regionsFor(code)
+  return r.length ? t.inRegion.replace('{r}', say(r[0].name, locale)) : t.local
+}
+
+const countries = esimCountries(locale)
+const popular = POPULAR.map((code) => ({ code, name: esimName(code, locale), flag: flag(code), line: t.local }))
+const FIRST = 24
+const regions = REGIONS.map((r) => {
+  const codes = countriesOf(r)
+  return { ...r, codes, label: say(r.name, locale), sub: say(r.line, locale), names: codes.map((c) => esimName(c, locale)).sort((a, b) => new Intl.Collator(locale === 'ku' ? 'ckb' : locale).compare(sortKey(a), sortKey(b))) }
+})
+const globalCount = countriesOf(GLOBAL).length
+const hay = (code: string) => esimSearchWords(code).filter(Boolean).join('|')
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: t.meta.title,
+  itemListElement: [...popular, ...regions.map((r) => ({ code: r.code, name: r.label }))].map((x, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: x.name,
+    // Only countries with their own page get a url: the results page (/search/esim) is noindex.
+    ...(esimCountryPath(x.code) ? { url: new URL(go(x.code), Astro.site ?? 'https://rahal.net').href } : {}),
+  })),
+}
+---
+
+<Base locale={locale} path="/services/esim/destinations" pageId="esim_destinations" title={t.meta.title} description={t.meta.description} jsonLd={[itemList]} share={{ kind: 'esim' }}>
+  <PageHero
+    locale={locale}
+    crumbs={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim, href: '/services/esim' }, { label: t.crumb }]}
+    title={t.title}
+    lead={t.lead}
+    media={false}
+  >
+    <form role="search" class="mt-6 max-w-[40rem]" action={L('/services/esim/destinations')} data-dst-form>
+      <label for="dst-q" class="mb-2 block text-small font-bold">{t.search.label}</label>
+      <div class="relative">
+        <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-soft" />
+        <input
+          id="dst-q"
+          name="q"
+          type="search"
+          inputmode="search"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          aria-controls="dst-results"
+          placeholder={t.search.placeholder}
+          dir="auto"
+          class="h-14 w-full rounded-pill border-2 border-grey-500 bg-paper px-14 text-body outline-none transition-colors focus:border-forest"
+          data-dst-q
+        />
+        <button type="button" class="absolute end-1 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full hover:bg-grey-100" aria-label={t.search.clear} hidden data-dst-clear>
+          <Icon name="close" className="size-5" />
+        </button>
+      </div>
+    </form>
+  </PageHero>
+
+  <section class="py-8 lg:py-12" aria-label={t.title}>
+    <div class="container-x">
+      <p class="mb-5 inline-flex items-center gap-2 rounded-pill bg-grey-100 px-3 py-1 text-micro text-soft">
+        <Icon name="info" className="size-4" />{t.sample}
+      </p>
+
+      <!-- Search results (the script shows the rows that match) -->
+      <div id="dst-results" hidden data-dst-results>
+        <p class="mb-3 text-small font-bold text-soft" data-dst-count data-tpl={t.results}></p>
+        <p class="sr-only" role="status" aria-live="polite" data-dst-status data-none={t.empty.title}></p>
+        <ul class="dst-grid" data-dst-list>
+          {
+            [...countries.map((c) => ({ ...c, region: false, line: lineFor(c.code) })), ...[...regions, { ...GLOBAL, codes: countriesOf(GLOBAL), label: say(GLOBAL.name, locale) }].map((r) => ({ code: r.code, name: r.label, flag: '', region: true, line: `${t.region} · ${count(r.codes.length)}` }))].map((x) => (
+              <li hidden data-hay={hay(x.code)} data-region={x.region ? '' : undefined}>
+                <a href={go(x.code)} class="dst-row">
+                  {x.region ? (
+                    <span class="dst-flag dst-flag-reg" aria-hidden="true"><Icon name="globe" className="size-5" /></span>
+                  ) : (
+                    <span class="dst-flag" aria-hidden="true"><img src={x.flag} alt="" width="40" height="40" loading="lazy" decoding="async" /></span>
+                  )}
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-bold">{x.name}</span>
+                    <span class="block text-small text-soft">{x.line}</span>
+                  </span>
+                  <Icon name="chevron" className="size-5" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="dst-empty" hidden data-dst-empty>
+          <span class="grid size-12 place-items-center rounded-full bg-grey-100"><Icon name="search" className="size-6" /></span>
+          <div>
+            <h2 class="font-bold">{t.empty.title}</h2>
+            <p class="mt-1 text-soft">{t.empty.body}</p>
+            <a href={L('/help#contact-us')} class="btn btn-outline btn-sm mt-4 min-h-12">{t.empty.cta}</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Browse: Countries / Regions / Global -->
+      <div data-tabs data-dst-browse>
+        <div role="tablist" aria-label={t.title} class="dst-tabs">
+          <span class="dst-pill" aria-hidden="true" data-tab-pill></span>
+          <button type="button" role="tab" id="dst-tab-countries" aria-controls="dst-countries" aria-selected="true" tabindex="0" class="dst-tab" data-dst-tab="countries">
+            {t.tabs.countries}
+          </button>
+          <button type="button" role="tab" id="dst-tab-regions" aria-controls="dst-regions" aria-selected="false" tabindex="-1" class="dst-tab" data-dst-tab="regions">
+            {t.tabs.regions}
+          </button>
+          <button type="button" role="tab" id="dst-tab-global" aria-controls="dst-global" aria-selected="false" tabindex="-1" class="dst-tab" data-dst-tab="global">
+            {t.tabs.global}
+          </button>
+        </div>
+
+        <!-- Countries -->
+        <div role="tabpanel" id="dst-countries" aria-labelledby="dst-tab-countries" class="is-active mt-8">
+          <h2 class="text-h3 font-bold lg:text-h2">{t.popular}</h2>
+          <ul class="dst-pop mt-4">
+            {
+              popular.map((c) => (
+                <li>
+                  <a href={go(c.code)} class="dst-card">
+                    <span class="dst-flag dst-flag-lg" aria-hidden="true"><img src={c.flag} alt="" width="48" height="48" decoding="async" /></span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-bold">{c.name}</span>
+                      <span class="block text-small text-soft">{c.line}</span>
+                    </span>
+                    <Icon name="chevron" className="size-5" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+
+          <h2 class="mt-10 text-h3 font-bold lg:text-h2">
+            {t.all} <span class="text-soft">({num(countries.length)})</span>
+          </h2>
+          <ul class="dst-grid dst-all mt-4" data-dst-all>
+            {
+              countries.map((c, i) => (
+                <li class:list={[i >= FIRST && 'dst-more']}>
+                  <a href={go(c.code)} class="dst-row">
+                    <span class="dst-flag" aria-hidden="true"><img src={c.flag} alt="" width="40" height="40" loading="lazy" decoding="async" /></span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-bold">{c.name}</span>
+                      <span class="block text-small text-soft">{lineFor(c.code)}</span>
+                    </span>
+                    <Icon name="chevron" className="size-5" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <button type="button" class="btn btn-outline mt-6 w-full sm:w-auto" hidden data-dst-show-all>
+            {t.showAll.replace('{n}', num(countries.length))}
+          </button>
+        </div>
+
+        <!-- Regions -->
+        <div role="tabpanel" id="dst-regions" aria-labelledby="dst-tab-regions" class="mt-8">
+          <ul class="dst-regs">
+            {
+              regions.map((r) => (
+                <li class="reg">
+                  <a href={go(r.code)} class="reg-main">
+                    <span class="reg-ico" aria-hidden="true"><Icon name="globe" className="size-6" /></span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-lead font-bold">{r.label}</span>
+                      <span class="block text-small text-soft">{r.sub}</span>
+                      <span class="reg-flags" aria-hidden="true">
+                        {r.codes.slice(0, 7).map((c) => <img src={flag(c)} alt="" width="24" height="24" loading="lazy" decoding="async" />)}
+                        {r.codes.length > 7 && <span class="reg-plus"><bdi>+{num(r.codes.length - 7)}</bdi></span>}
+                      </span>
+                    </span>
+                    <span class="reg-count">{count(r.codes.length)}</span>
+                  </a>
+                  <details class="reg-more">
+                    <summary>
+                      {t.covered}
+                      <Icon name="chevronDown" className="reg-chev size-5" />
+                    </summary>
+                    <ul class="reg-list">
+                      {r.names.map((n) => <li>{n}</li>)}
+                    </ul>
+                  </details>
+                </li>
+              ))
+            }
+          </ul>
+          <aside class="dst-tip mt-6" aria-label={t.tip.title}>
+            <span class="reg-ico" aria-hidden="true"><Icon name="info" className="size-5" /></span>
+            <div>
+              <h3 class="font-bold">{t.tip.title}</h3>
+              <p class="mt-1 text-soft">{t.tip.body}</p>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Global -->
+        <div role="tabpanel" id="dst-global" aria-labelledby="dst-tab-global" class="mt-8">
+          <a href={go(GLOBAL.code)} class="reg-main reg-global">
+            <span class="reg-ico reg-ico-lg" aria-hidden="true"><Icon name="globe" className="size-7" /></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-h3 font-bold">{say(GLOBAL.name, locale)}</span>
+              <span class="mt-1 block text-soft">{say(GLOBAL.line, locale)}</span>
+            </span>
+            <span class="reg-count">{count(globalCount)}</span>
+            <span class="btn btn-primary btn-sm">{t.see}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../../../scripts/tabs'
+  import '../../../../scripts/esim-destinations'
+</script>
+
+<style>
+  /* Phones: the three tabs share the full row (each grows from its own width), so none falls off a 320px screen. */
+  .dst-tabs {
+    position: relative; display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--color-grey-100); inline-size: 100%;
+  }
+  @media (min-width: 40rem) { .dst-tabs { display: inline-flex; inline-size: auto; } }
+  .dst-pill {
+    position: absolute; inset-block: 0.25rem; inset-inline-start: 0; inline-size: 0; opacity: 0; border-radius: 999px; background: var(--color-forest);
+    transition: inset-inline-start 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dst-tab {
+    position: relative; z-index: 1; flex: 1 1 auto; min-inline-size: 0; min-block-size: 3rem; padding-inline: 0.5rem; border-radius: 999px;
+    font-weight: 700; color: var(--color-forest); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (max-width: 22.5rem) { .dst-tab { font-size: 0.9375rem; } }
+  @media (min-width: 40rem) { .dst-tab { flex: none; padding-inline: 1.25rem; } }
+  .dst-tab[aria-selected='true'] { color: var(--color-paper); }
+  :global(html:not(.js)) .dst-tab[aria-selected='true'] { background: var(--color-forest); }
+
+  .dst-flag {
+    display: grid; place-items: center; flex-shrink: 0; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 999px; background: var(--color-grey-100);
+    overflow: hidden; outline: 1px solid var(--color-grey-200); outline-offset: -1px;
+  }
+  .dst-flag img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .dst-flag-lg { inline-size: 3rem; block-size: 3rem; background: var(--color-paper); }
+  .dst-flag-reg { outline: 0; }
+  .dst-flag-reg { background: var(--color-mint); color: var(--color-forest); }
+
+  .dst-pop { display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 48rem) { .dst-pop { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .dst-pop { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .dst-card {
+    display: flex; align-items: center; gap: 0.75rem; min-block-size: 4.5rem; padding: 0.875rem 1rem; border-radius: 1.25rem;
+    background: var(--color-grey-50); border: 2px solid transparent;
+    transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dst-card:hover { border-color: var(--color-forest); }
+  @media (max-width: 30rem) {
+    .dst-card { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .dst-card :global(svg) { display: none; }
+  }
+
+  .dst-grid { display: grid; gap: 0; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 48rem) { .dst-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; } }
+  @media (min-width: 64rem) { .dst-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .dst-row {
+    display: flex; align-items: center; gap: 0.75rem; min-block-size: 4rem; padding: 0.625rem 0.25rem; border-block-end: 1px solid var(--color-grey-200);
+    transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dst-row:hover { background: var(--color-grey-50); }
+  :global(html.js) .dst-all:not(.is-open) .dst-more { display: none; }
+
+  .dst-empty { display: flex; gap: 1rem; align-items: flex-start; border-radius: 1.25rem; background: var(--color-grey-50); padding: 1.5rem; max-inline-size: 40rem; }
+
+  .dst-regs { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 48rem) { .dst-regs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .reg { border-radius: 1.25rem; background: var(--color-grey-50); border: 2px solid transparent; transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .reg:has(.reg-main:hover) { border-color: var(--color-forest); }
+  .reg-main { display: flex; align-items: flex-start; gap: 0.875rem; padding: 1.125rem 1.125rem 0.75rem; }
+  .reg-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 999px; background: var(--color-mint); color: var(--color-forest); }
+  .reg-ico-lg { inline-size: 3.5rem; block-size: 3.5rem; }
+  .reg-count { flex-shrink: 0; border-radius: 999px; background: var(--color-paper); padding: 0.25rem 0.75rem; font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
+  .reg-flags {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin-block-start: 0.625rem;
+  }
+  .reg-flags img { inline-size: 1.5rem; block-size: 1.5rem; border-radius: 999px; outline: 1px solid var(--color-grey-200); outline-offset: -1px; }
+  .reg-plus { margin-inline-start: 0.125rem; }
+  .reg-plus { font-family: var(--font-sans, inherit); font-size: var(--text-micro); font-weight: 700; color: var(--color-grey-500); }
+  .reg-more summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-block-size: 3rem; padding-block: 0.25rem 0.75rem;
+    cursor: pointer; list-style: none; font-size: var(--text-small); font-weight: 700;
+  }
+  .reg-more summary::-webkit-details-marker { display: none; }
+  .reg-more[open] :global(.reg-chev) { transform: rotate(180deg); }
+  :global(.reg-chev) { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .reg-more summary { padding-inline-start: calc(1.125rem + 2.75rem + 0.875rem); padding-inline-end: 1.125rem; }
+  .reg-list { display: flex; flex-wrap: wrap; gap: 0.375rem; padding: 0 1.125rem 1.125rem; }
+  .reg-list li { border-radius: 999px; background: var(--color-paper); padding: 0.25rem 0.75rem; font-size: var(--text-small); }
+
+  .reg-global { flex-wrap: wrap; align-items: center; border-radius: 1.25rem; background: var(--color-grey-50); padding: 1.5rem; border: 2px solid transparent; }
+  .reg-global:hover { border-color: var(--color-forest); }
+  .dst-tip { display: flex; gap: 0.875rem; border-radius: 1.25rem; border: 1px solid var(--color-grey-200); padding: 1.25rem; max-inline-size: 48rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dst-pill, .dst-tab, .dst-card, .dst-row, .reg, :global(.reg-chev) { transition: none; }
+  }
+</style>

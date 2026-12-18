@@ -34,7 +34,8 @@ const nav = [
   { href: '/travel-guide', label: t.nav.guide },
   { href: '/blog', label: t.nav.blog },
   { href: '/help', label: t.nav.help },
-  { href: '/about', label: t.nav.about },
+  // wide: shown on wide laptops only (1280+); About stays in the menu and footer, so long Kurdish labels fit at 1024.
+  { href: '/about', label: t.nav.about, wide: true },
 ]
 const cta = superQiLink({ page: pageId, placement: 'header', locale })
 ---
@@ -45,10 +46,10 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
       <Logo className="h-7 w-16" />
     </a>
 
-    <nav aria-label={t.nav.services} class="hidden items-center gap-1 lg:flex">
+    <nav aria-label={t.nav.services} class="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1">
       <!-- Not `relative`: the panel is placed against the sticky header, so it spans the full width under it. -->
       <details class="mega group" data-header-menu>
-        <summary class:list={['flex min-h-12 cursor-pointer items-center gap-1 rounded-pill px-4 font-medium transition-colors duration-200 hover:bg-grey-100 group-open:bg-grey-100', isCurrent('/services') && 'bg-grey-100']}>
+        <summary class:list={['flex min-h-12 cursor-pointer items-center gap-1 whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100 group-open:bg-grey-100', isCurrent('/services') && 'bg-grey-100']}>
           {t.nav.services}
           <Icon name="chevronDown" className="size-5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
@@ -78,17 +79,17 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
         </div>
       </details>
       {nav.map((n) => (
-        <a href={L(n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined} class:list={['grid min-h-12 place-items-center rounded-pill px-4 font-medium transition-colors duration-200 hover:bg-grey-100', isCurrent(n.href) && 'bg-grey-100']}>
+        <a href={L(n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined} class:list={['grid min-h-12 place-items-center whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100', isCurrent(n.href) && 'bg-grey-100', n.wide && 'lg:max-xl:hidden']}>
           {n.label}
         </a>
       ))}
     </nav>
 
-    <div class="flex items-center gap-1">
+    <div class="flex shrink-0 items-center gap-1">
       <details class="lang group relative hidden lg:block" data-header-menu>
         <summary class="flex min-h-12 cursor-pointer items-center gap-1 rounded-pill px-3 font-medium transition-colors duration-200 hover:bg-grey-100 group-open:bg-grey-100" aria-label={t.a11y.language}>
           <Icon name="globe" className="size-5" />
-          <span>{LOCALE_META[locale].label}</span>
+          <span class="lg:max-xl:sr-only">{LOCALE_META[locale].label}</span>
         </summary>
         <ul class="lang-panel absolute end-0 top-full mt-2 min-w-40 rounded-card border border-grey-200 bg-paper p-2">
           {LOCALES.map((l) => (
@@ -100,12 +101,12 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
           ))}
         </ul>
       </details>
-      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class="grid size-12 place-items-center rounded-pill transition-colors duration-200 hover:bg-grey-100" aria-label={myBookings} title={myBookings}><Icon name="ticket" className="size-6" /></a>
-      <a href={L('/sign-in')} class="btn btn-grey btn-sm hidden sm:inline-flex"><Icon name="person" className="size-5" />{t.common.signIn}</a>
-      <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="header" class="btn btn-primary btn-sm hidden sm:inline-flex">
+      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class="grid size-12 shrink-0 place-items-center rounded-pill transition-colors duration-200 hover:bg-grey-100" aria-label={myBookings} title={myBookings}><Icon name="ticket" className="size-6" /></a>
+      <a href={L('/sign-in')} class="btn btn-grey btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex" aria-label={t.common.signIn}><Icon name="person" className="size-5" /><span class="lg:max-xl:sr-only">{t.common.signIn}</span></a>
+      <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="header" class="btn btn-primary btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex">
         {t.common.downloadApp}
       </a>
-      <button id="menu-open" type="button" class="-me-2 grid size-12 place-items-center rounded-pill lg:hidden" aria-label={t.a11y.menuOpen} aria-haspopup="dialog" aria-controls="site-menu">
+      <button id="menu-open" type="button" class="-me-2 grid size-12 shrink-0 place-items-center rounded-pill lg:hidden" aria-label={t.a11y.menuOpen} aria-haspopup="dialog" aria-controls="site-menu">
         <Icon name="menu" />
       </button>
     </div>

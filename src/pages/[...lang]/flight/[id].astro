@@ -11,16 +11,17 @@ import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import StepBar from '../../../components/astro/StepBar.astro'
+import TripBundle from '../../../components/astro/TripBundle.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
 import { hm, segments } from '../../../lib/flight-time'
 import { searchCopy } from '../../../i18n/pages/search'
 import { detailCopy } from '../../../i18n/pages/detail'
-import { homeFinder } from '../../../i18n/pages/home-finder'
 import { sampleFlights } from '../../../data/search-sample'
 import { extraBag, fareFor, fares, paxShare, taxShare } from '../../../data/detail-sample'
 import site from '../../../data/site.json'
+import { places, say } from '../../../data/places'
 
 export function getStaticPaths() {
   return LOCALES.flatMap((l) => sampleFlights.map((_, i) => ({ params: { lang: l === 'ar' ? undefined : l, id: String(i + 1) }, props: { locale: l, i } })))
@@ -29,7 +30,6 @@ export function getStaticPaths() {
 const { locale, i } = Astro.props as { locale: Locale; i: number }
 const s = pick(searchCopy, locale, 'search')
 const d = pick(detailCopy, locale, 'detail')
-const f = pick(homeFinder, locale, 'home-finder')
 const t = d.flight
 const fl = sampleFlights[i]
 const L = (p: string) => localePath(locale, p)
@@ -40,9 +40,8 @@ const airName = site.partners.airlines.find((a) => a.id === fl.air)?.alt ?? fl.a
 const logo = liveImage(`live/partners/airlines/${fl.air}.webp`)
 const legs = ([['out', fl.out], ['back', fl.back]] as const).map(([key, leg]) => ({ key, leg, seg: segments(leg) }))
 
-type Opt = { code: string; city: string }
-const names: Record<string, string> = {}
-for (const o of [...(f.airports as Opt[]), ...(f.places as Opt[]), ...(f.countries as Opt[])]) names[o.code] = o.city
+/** Place names for every code, from the one list in src/data/places.ts. */
+const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
 
 const fareRows = fares.map((x) => ({
   ...x,
@@ -165,6 +164,9 @@ const cfg = {
               <button type="button" class="st-btn" data-bag-step="1" aria-label={t.add}><Icon name="plus" className="size-5" /></button>
             </div>
           </section>
+
+          <!-- Complete your trip: a hotel and an eSIM for the same dates -->
+          <TripBundle locale={locale} page="flight" />
         </div>
 
         <!-- Price breakdown: sticky on laptops; on phones it sits after the fares -->
@@ -281,5 +283,7 @@ const cfg = {
 
 <script>
   import { initFareStep } from '../../../scripts/fare-step'
+  import { initTripBundle } from '../../../scripts/trip-bundle'
+  initTripBundle()
   initFareStep()
 </script>

@@ -22,16 +22,25 @@ const scroller = (from: Element | null): HTMLElement | null => {
   return null
 }
 
-// Show a grab hand over rows a mouse can pull.
+// Show a grab hand over rows a mouse can pull. All layout reads happen first, then all class writes, and a
+// resize runs it at most once per frame (it used to read and write layout row by row on every resize event).
 const mark = () => {
-  for (const el of document.querySelectorAll<HTMLElement>('.row-track, [data-days], .days, .chips, [data-drag]')) {
-    el.classList.toggle('can-drag', sideways(el) && !el.hasAttribute('data-promo-stage'))
-  }
+  const rows = [...document.querySelectorAll<HTMLElement>('.row-track, [data-days], .days, .chips, [data-drag]')]
+  const can = rows.map((el) => sideways(el) && !el.hasAttribute('data-promo-stage'))
+  rows.forEach((el, i) => el.classList.toggle('can-drag', can[i]))
+}
+let queued = 0
+const markSoon = () => {
+  if (queued) return
+  queued = requestAnimationFrame(() => {
+    queued = 0
+    mark()
+  })
 }
 if (matchMedia('(hover: hover)').matches) {
-  mark()
-  addEventListener('resize', mark, { passive: true })
-  addEventListener('load', mark)
+  markSoon()
+  addEventListener('resize', markSoon, { passive: true })
+  addEventListener('load', markSoon)
 }
 
 let s: { el: HTMLElement; id: number; x: number; left: number; live: boolean; lastX: number; lastT: number; v: number } | null = null

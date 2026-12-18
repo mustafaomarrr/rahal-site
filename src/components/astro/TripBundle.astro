@@ -1,0 +1,178 @@
+---
+/**
+ * "Complete your trip" (Booking / Expedia cross-sell), on the flight, hotel and eSIM detail pages.
+ * After a pick it offers what the trip still needs for the same dates: a hotel and an eSIM beside a flight,
+ * flights and an eSIM beside a hotel, flights beside an eSIM. Add buttons are toggles (aria-pressed); a running
+ * trip total and the Aqsati monthly amount follow. Picks ride on to checkout as addHotel / addFlight / addEsim.
+ * Everything comes from the sample data (src/data/search-sample.ts) and the page's URL, priced on the same date
+ * curve as the results cards. No discounts or claims: the tags only state facts (top rated, cheapest...).
+ * Script: src/scripts/trip-bundle.ts.
+ */
+import { Icon } from '../ui/Icon'
+import { formatNumber, numberLocale, pick, type Locale } from '../../lib/i18n'
+import { starsLabel } from '../../lib/stars'
+import { searchCopy } from '../../i18n/pages/search'
+import { detailCopy } from '../../i18n/pages/detail'
+import { homeFinder } from '../../i18n/pages/home-finder'
+import { sampleFlights, sampleHotels, samplePlans, tripBundle } from '../../data/search-sample'
+import { places, say } from '../../data/places'
+import site from '../../data/site.json'
+
+type Props = { locale: Locale; page: 'flight' | 'hotel' | 'esim'; class?: string }
+const { locale, page, class: cls } = Astro.props
+const s = pick(searchCopy, locale, 'search')
+const d = pick(detailCopy, locale, 'detail')
+const f = pick(homeFinder, locale, 'home-finder')
+const w = d.trip
+const num = (n: number) => formatNumber(n, locale)
+
+type Opt = { key: string; kind: 'hotel' | 'flight' | 'esim'; base: number; name: string; tag?: string; meta: string; stars?: number }
+const groups: { kind: Opt['kind']; head: string; opts: Opt[] }[] = []
+
+if (page === 'flight') {
+  const hs = sampleHotels.map((h, i) => ({ ...h, i }))
+  const top = [...hs].sort((a, b) => b.score - a.score)[0]
+  const low = [...hs].filter((h) => h.i !== top.i && h.score >= 8).sort((a, b) => a.price - b.price)[0]
+  const hotelOpt = (h: (typeof hs)[number], tag: string): Opt => ({
+    key: `hotel:${h.i + 1}`,
+    kind: 'hotel',
+    base: h.price,
+    name: `${s.hotels.name} ${num(h.i + 1)}`,
+    tag,
+    meta: `${num(h.score)} · ${h.score >= 9 ? s.hotels.rating[0] : h.score >= 8 ? s.hotels.rating[1] : s.hotels.rating[2]}`,
+    stars: h.stars,
+  })
+  groups.push({ kind: 'hotel', head: w.stayIn, opts: [hotelOpt(top, w.topRated), ...(low ? [hotelOpt(low, w.lower)] : [])] })
+} else {
+  const fs = sampleFlights.map((x, i) => ({ ...x, i, total: x.out.dur + x.back.dur }))
+  const cheap = [...fs].sort((a, b) => a.price - b.price)[0]
+  const fast = [...fs].filter((x) => x.i !== cheap.i).sort((a, b) => a.total - b.total)[0]
+  const air = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
+  const flightOpt = (x: (typeof fs)[number], tag: string): Opt => ({
+    key: `flight:${x.air}`,
+    kind: 'flight',
+    base: x.price,
+    name: air(x.air),
+    tag,
+    meta: x.out.stops === 0 ? s.flights.direct : s.flights.stop,
+  })
+  groups.push({ kind: 'flight', head: w.flyTo, opts: [flightOpt(cheap, w.cheapest), flightOpt(fast, w.fastest)] })
+}
+if (page !== 'esim') groups.push({ kind: 'esim', head: w.esimFor, opts: [{ key: 'esim:0', kind: 'esim', base: 0, name: 'eSIM', meta: w.onePhone }] })
+
+const cfg = {
+  page,
+  intl: numberLocale[locale],
+  currency: s.currency,
+  names: Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)])),
+  hubs: Object.fromEntries(places.filter((p) => p.hub).map((p) => [p.code, p.hub])),
+  plans: samplePlans,
+  rules: tripBundle,
+  w: {
+    nights: { one: s.hotels.night, other: s.hotels.nights },
+    travellers: { one: f.flights.people.one, other: f.flights.people.many },
+    days: { one: s.esim.daysOne ?? s.esim.days, other: s.esim.days },
+    unlimited: s.esim.unlimited,
+    light: w.light,
+    onePhone: w.onePhone,
+    add: w.add,
+    added: w.added,
+    addedSay: w.addedSay,
+    removedSay: w.removedSay,
+    plural: locale === 'ku' ? 'ar' : locale,
+  },
+}
+---
+
+<section class:list={['trip', cls]} aria-labelledby="trip-h" data-trip={JSON.stringify(cfg)} hidden>
+  <div class="trip-head">
+    <h2 id="trip-h" class="text-h3 font-bold">{w.title}</h2>
+    <p class="text-small text-soft">{w.lead}</p>
+  </div>
+
+  {
+    groups.map((g) => (
+      <div class="trip-group" role="group" aria-labelledby={`trip-g-${g.kind}`} data-trip-group={g.kind}>
+        <p class="trip-gh" id={`trip-g-${g.kind}`}>
+          <Icon name={g.kind === 'hotel' ? 'hotel' : g.kind === 'flight' ? 'plane' : 'sim'} className="size-5" />
+          {g.head} <span data-trip-city>…</span>
+        </p>
+        <ul class="trip-opts">
+          {g.opts.map((o) => (
+            <li class="trip-opt" data-opt={o.key} data-kind={o.kind} data-base={o.base} data-name={o.name}>
+              <div class="to-main">
+                {o.tag && <span class="to-tag">{o.tag}</span>}
+                <p class="to-name">
+                  <span class="ltr-run" data-opt-name>{o.name}</span>
+                  {o.stars && (
+                    <span class="to-stars" role="img" aria-label={starsLabel(locale, o.stars)}>
+                      {Array.from({ length: o.stars }, () => <Icon name="star" className="size-3" />)}
+                    </span>
+                  )}
+                </p>
+                <p class="to-meta text-micro text-soft" data-opt-meta>{o.meta}</p>
+              </div>
+              <div class="to-side">
+                <p class="to-price" data-opt-price>…</p>
+                <p class="text-micro text-soft" data-opt-sub>…</p>
+              </div>
+              <button type="button" class="to-btn" aria-pressed="false" data-opt-btn aria-label={`${w.add} ${o.name}`}>
+                <Icon name="plus" className="to-i-off size-5" />
+                <Icon name="check" className="to-i-on size-5" />
+                <span data-opt-word>{w.add}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+
+  <div class="trip-sum">
+    <dl class="trip-dl">
+      <div><dt>{w.yours}</dt><dd data-trip-base>…</dd></div>
+      <div><dt>{w.extras}</dt><dd data-trip-extras>…</dd></div>
+      <div class="trip-total"><dt>{w.total}</dt><dd data-trip-total>…</dd></div>
+    </dl>
+    <p class="trip-inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi data-trip-inst>…</bdi> {s.perMonth}</p>
+  </div>
+  <p class="trip-note text-micro text-soft"><Icon name="info" className="size-4" />{w.sample}</p>
+  <p class="sr-only" aria-live="polite" data-trip-live></p>
+</section>
+
+<style>
+  .trip { display: grid; gap: 1rem; padding: clamp(1rem, 3vw, 1.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .trip[hidden] { display: none; }
+  .trip-head { display: grid; gap: 0.25rem; }
+  .trip-group { display: grid; gap: 0.6rem; }
+  .trip-gh { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; }
+  .trip-opts { display: grid; gap: 0.6rem; }
+  /* Each option lays itself out by the room it has: a row when wide, stacked when narrow. */
+  .trip-opt { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 0.85rem; padding: 0.85rem; border-radius: calc(var(--radius-card) - 0.35rem); background: var(--color-grey-50); border: 1.5px solid var(--color-grey-200); transition: border-color 0.2s, background-color 0.2s; }
+  .trip-opt.is-on { border-color: var(--color-forest); background: var(--color-paper); }
+  .to-main { display: grid; gap: 0.2rem; min-width: 0; }
+  .to-tag { justify-self: start; padding: 0.15rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; }
+  .to-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; font-weight: 700; }
+  .to-stars { display: inline-flex; gap: 0.05rem; color: var(--color-forest); }
+  .to-side { text-align: end; }
+  .to-price { font-weight: 700; white-space: nowrap; }
+  .to-btn { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 3rem; padding-inline: 1.1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1.5px solid var(--color-forest); font-weight: 700; transition: background-color 0.2s, color 0.2s, scale 0.12s; }
+  .to-btn:active { scale: 0.97; }
+  .to-btn[aria-pressed='true'] { background: var(--color-forest); color: var(--color-paper); }
+  .to-i-on, .to-btn[aria-pressed='true'] .to-i-off { display: none; }
+  .to-btn[aria-pressed='true'] .to-i-on { display: inline; }
+  @container (min-width: 30rem) {
+    .trip-opt { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .to-btn { grid-column: auto; min-width: 7.5rem; }
+  }
+  .trip-sum { display: grid; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
+  .trip-dl { display: grid; gap: 0.35rem; }
+  .trip-dl > div { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--text-small); }
+  .trip-dl dd { font-weight: 500; white-space: nowrap; }
+  .trip-dl .trip-total { margin-top: 0.25rem; font-size: var(--text-body); font-weight: 700; }
+  .trip-dl .trip-total dd { font-weight: 700; }
+  .trip-inst { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: var(--text-small); color: var(--color-grey-700); }
+  .trip-note { display: flex; align-items: center; gap: 0.35rem; }
+  .ltr-run { unicode-bidi: isolate; }
+  @media (prefers-reduced-motion: reduce) { .trip-opt, .to-btn { transition: none; } .to-btn:active { scale: none; } }
+</style>

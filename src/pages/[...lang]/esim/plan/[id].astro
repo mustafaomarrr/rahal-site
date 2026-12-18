@@ -8,16 +8,17 @@
  */
 import Base from '../../../../layouts/Base.astro'
 import StepBar from '../../../../components/astro/StepBar.astro'
+import TripBundle from '../../../../components/astro/TripBundle.astro'
 import Faq from '../../../../components/astro/Faq.astro'
 import { Icon } from '../../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, pick, tr, type Locale } from '../../../../lib/i18n'
 import { searchCopy } from '../../../../i18n/pages/search'
 import { detailCopy } from '../../../../i18n/pages/detail'
 import { esimPage } from '../../../../i18n/pages/esim-page'
-import { homeFinder } from '../../../../i18n/pages/home-finder'
 import { samplePlans } from '../../../../data/search-sample'
 import { esimFacts } from '../../../../data/detail-sample'
 import faq from '../../../../data/faq.json'
+import { places, say } from '../../../../data/places'
 
 export function getStaticPaths() {
   return LOCALES.flatMap((l) => samplePlans.map((_, i) => ({ params: { lang: l === 'ar' ? undefined : l, id: String(i + 1) }, props: { locale: l, i } })))
@@ -27,7 +28,6 @@ const { locale, i } = Astro.props as { locale: Locale; i: number }
 const s = pick(searchCopy, locale, 'search')
 const d = pick(detailCopy, locale, 'detail')
 const e = pick(esimPage, locale, 'esim-page')
-const f = pick(homeFinder, locale, 'home-finder')
 const t = d.esim
 const plan = samplePlans[i]
 const L = (p: string) => localePath(locale, p)
@@ -39,9 +39,8 @@ const dayWord = (n: number) => { const r = rules.select(n); return r === 'one' ?
 const gbText = (gb: number) => (gb === 0 ? s.esim.unlimited : `${num(gb)} GB`)
 const perDay = Math.ceil(plan.price / plan.days / 50) * 50
 
-type Opt = { code: string; city: string }
-const names: Record<string, string> = {}
-for (const o of f.countries as Opt[]) names[o.code] = o.city
+/** Place names for every code, from the one list in src/data/places.ts. */
+const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
 
 const included = [
   { icon: 'signal', text: t.speed, latin: esimFacts.speed },
@@ -52,7 +51,7 @@ const included = [
 ] as const
 const others = samplePlans.map((p, n) => ({ ...p, n })).filter((p) => p.n !== i)
 const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) })), ...e.faq.edu]
-const cfg = { names, plan: i + 1 }
+const cfg = { names, plan: i + 1, price: plan.price }
 ---
 
 <Base locale={locale} path={`/esim/plan/${i + 1}`} pageId="esim-plan" title={`${t.title} · ${gbText(plan.gb)} · ${num(plan.days)} ${dayWord(plan.days)}`} noindex>
@@ -87,6 +86,9 @@ const cfg = { names, plan: i + 1 }
               ))}
             </ul>
           </section>
+
+          <!-- Complete your trip: flights to the country -->
+          <TripBundle locale={locale} page="esim" />
 
           <!-- Phone check: before money changes hands -->
           <section class="card check" aria-labelledby="chk-h">
@@ -230,4 +232,6 @@ const cfg = { names, plan: i + 1 }
 <script>
   import { initEsimPlan } from '../../../../scripts/esim-plan'
   initEsimPlan()
+  import { initTripBundle } from '../../../../scripts/trip-bundle'
+  initTripBundle()
 </script>

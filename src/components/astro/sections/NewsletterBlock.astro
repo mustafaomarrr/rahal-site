@@ -3,9 +3,12 @@
  * Newsletter (design only, Dec 17): the form sends nothing; the browser checks the email, then a short thanks
  * shows. Used on the homepage and the travel guide. Any form with [data-newsletter] on the page gets the same
  * behaviour (the travel guide's "My trips" panel has one too).
+ * While src/data/deal-alert.ts has `on: true`, this slot shows the deal alert sign-up (DealAlert) instead.
  */
 import { pick, type Locale } from '../../../lib/i18n'
 import { homeLayout } from '../../../i18n/pages/home-layout'
+import { DEAL_ALERT } from '../../../data/deal-alert'
+import DealAlert from './DealAlert.astro'
 
 interface Props {
   locale: Locale
@@ -15,6 +18,7 @@ const { locale, class: cls = 'bg-grey-50' } = Astro.props
 const t = pick(homeLayout, locale, 'home-layout')
 ---
 
+{DEAL_ALERT.on ? <DealAlert locale={locale} class={cls} /> : (
 <section class:list={['py-14 lg:py-20', cls]} aria-labelledby="news-title">
   <div class="container-x grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-16">
     <div data-reveal>
@@ -31,6 +35,7 @@ const t = pick(homeLayout, locale, 'home-layout')
     </form>
   </div>
 </section>
+)}
 
 <style>
   /* Newsletter field: forest border on focus (flat, no glow). */

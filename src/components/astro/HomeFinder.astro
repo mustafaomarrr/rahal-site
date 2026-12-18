@@ -12,10 +12,15 @@
  * Behaviour: src/scripts/home-finder.ts. Tabs: src/scripts/tabs.ts.
  */
 import Photo from './Photo.astro'
+import IconPaths from './IconPaths.astro'
 import { Icon } from '../ui/Icon'
+import { recentSearches } from '../../i18n/pages/recent-searches'
+import { RECENT_SEARCHES } from '../../data/recent-searches'
 import { localePath, pick, type Locale } from '../../lib/i18n'
 import { homeLayout } from '../../i18n/pages/home-layout'
 import { homeFinder } from '../../i18n/pages/home-finder'
+import { placesFor, places, say } from '../../data/places'
+import { REGIONS, GLOBAL, esimCountries, esimSearchWords } from '../../data/esim-destinations'
 
 interface Props {
   locale: Locale
@@ -26,12 +31,31 @@ interface Props {
   sub?: string
   /** Shorter band for inner pages (service pages), with an optional breadcrumb slot above the headline. */
   compact?: boolean
+  /** Flights only: airport codes to fill in From and To (route pages). Unknown codes are ignored. */
+  from?: string
+  to?: string
 }
-const { locale, service: start = 'flights', title, sub, compact = false } = Astro.props
+const { locale, service: start = 'flights', title, sub, compact = false, from: fromCode, to: toCode } = Astro.props
 const t = pick(homeLayout, locale, 'home-layout')
+const rs = pick(recentSearches, locale, 'recent-searches')
 const f = pick(homeFinder, locale, 'home-finder')
+// Airports, cities and eSIM countries come from one list: src/data/places.ts.
+const airports = placesFor('airport', locale)
+const cities = placesFor('city', locale)
+const countries = placesFor('esim', locale)
+// Every other eSIM country and bundle: hidden until the person types, so the list stays short but nothing is missing.
+const localLine = say(places.find((p) => p.code === 'TR')!.line, locale)
+const shown = new Set(countries.map((c) => c.code))
+const moreCountries = [
+  ...esimCountries(locale).map((c) => ({ code: c.code, city: c.name, line: c.regions[0] ?? localLine, globe: false })),
+  ...[...REGIONS, GLOBAL].map((r) => ({ code: r.code, city: say(r.name, locale), line: say(r.line, locale), globe: true })),
+].filter((c) => !shown.has(c.code))
+const hayOf = (code: string) => esimSearchWords(code).join(' ')
 const L = (p: string) => localePath(locale, p)
 const intl = locale === 'ar' ? 'ar-IQ-u-nu-latn' : locale === 'ku' ? 'ckb-IQ-u-nu-latn' : 'en-GB'
+// Route pages fill in From and To (flights tab), with names from src/data/places.ts.
+const fromOpt = fromCode ? placesFor('airport', locale).find((o) => o.code === fromCode) : undefined
+const toOpt = toCode ? placesFor('city', locale).find((o) => o.code === toCode) : undefined
 
 const services = [
   { id: 'flights', icon: 'plane', label: t.search.tabs.flights },
@@ -39,7 +63,8 @@ const services = [
   { id: 'esim', icon: 'sim', label: t.search.tabs.esim },
 ] as const
 
-type Opt = { code: string; city: string; line: string }
+/** Before paint: un-hide the recent-searches row when this visitor has saved searches (no layout jump). */
+const SHOW_RECENT = `(function () { var b = document.currentScript && document.currentScript.previousElementSibling; if (!b) return; try { var v = JSON.parse(localStorage.getItem(b.getAttribute('data-key') + ':' + (document.documentElement.lang || 'ar')) || '[]'); if (Array.isArray(v) && v.length) b.hidden = false } catch (e) {} })()`
 ---
 
 <section class:list={['finder', compact && 'is-compact']} aria-labelledby="home-title" data-finder data-service={start} data-intl={intl}>
@@ -56,11 +81,11 @@ type Opt = { code: string; city: string; line: string }
       </div>
 
       <div class="mt-7 flow-root lg:mt-9" data-tabs>
-        <div role="tablist" aria-label={t.search.label} class="svc hero-in relative inline-flex rounded-pill bg-shade p-1" style="--d: 1">
+        <div role="tablist" aria-label={t.search.label} class="svc hero-in relative flex w-full rounded-pill bg-shade p-1 sm:inline-flex sm:w-auto" style="--d: 1">
           <span data-tab-pill aria-hidden="true"></span>
           {
             services.map((s) => (
-              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-12 items-center gap-2 rounded-pill px-4 text-small font-bold sm:px-5">
+              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill px-3 text-small font-bold sm:flex-none sm:px-5">
                 <Icon name={s.icon} className="size-5" />
                 {s.label}
               </button>
@@ -79,17 +104,17 @@ type Opt = { code: string; city: string; line: string }
               <div class="cell">
                 <button type="button" class="field" data-field="place" data-next="to" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-from" id="fld-from">
                   <Icon name="takeoff" className="field-icon" />
-                  <span class="field-text"><span class="field-label">{f.flights.from.label}</span><span class="field-value" data-display data-hint={f.flights.from.hint}>{f.flights.from.value}</span></span>
+                  <span class="field-text"><span class="field-label">{f.flights.from.label}</span><span class="field-value" data-display data-hint={f.flights.from.hint}>{fromOpt ? `${fromOpt.city} (${fromOpt.code})` : f.flights.from.value}</span></span>
                 </button>
-                <input type="hidden" name="from" value="BGW" data-input />
+                <input type="hidden" name="from" value={fromOpt?.code ?? 'BGW'} data-input />
               </div>
               <button type="button" class="swap" aria-label={f.swap} title={f.swapTip} data-swap><Icon name="swap" className="size-5" /></button>
               <div class="cell">
-                <button type="button" class="field is-empty" data-field="place" data-next="dates" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-to" id="fld-to">
+                <button type="button" class:list={['field', !toOpt && 'is-empty']} data-field="place" data-next="dates" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-to" id="fld-to">
                   <Icon name="landing" className="field-icon" />
-                  <span class="field-text"><span class="field-label">{f.flights.to.label}</span><span class="field-value" data-display data-hint={f.flights.to.hint}>{f.flights.to.hint}</span></span>
+                  <span class="field-text"><span class="field-label">{f.flights.to.label}</span><span class="field-value" data-display data-hint={f.flights.to.hint}>{toOpt ? `${toOpt.city} (${toOpt.code})` : f.flights.to.hint}</span></span>
                 </button>
-                <input type="hidden" name="to" value="" data-input />
+                <input type="hidden" name="to" value={toOpt?.code ?? ''} data-input />
               </div>
             </div>
             <div class="cell cell-dates">
@@ -116,7 +141,7 @@ type Opt = { code: string; city: string; line: string }
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {(f.airports as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="plane" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
+              {airports.map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="plane" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
             </ul>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
@@ -125,13 +150,13 @@ type Opt = { code: string; city: string; line: string }
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {(f.places as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="place" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
+              {cities.map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="place" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
             </ul>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
           <div class="pop pop-dates" id="pop-fdates" role="dialog" aria-label={f.flights.dates.label} data-pop hidden>
             <div class="pop-head"><p class="pop-title">{f.flights.dates.label}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
-            <div class="cal" data-cal></div>
+            <div class="cal" data-cal data-prev={f.prevMonth} data-next={f.nextMonth}></div>
             <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
           </div>
           <div class="pop pop-people" id="pop-fpeople" role="dialog" aria-label={f.flights.people.label} data-pop data-kind="flights" hidden>
@@ -186,13 +211,13 @@ type Opt = { code: string; city: string; line: string }
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {(f.places as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="hotel" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
+              {cities.map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="hotel" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
             </ul>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
           <div class="pop pop-dates" id="pop-hdates" role="dialog" aria-label={f.hotels.dates.label} data-pop hidden>
             <div class="pop-head"><p class="pop-title">{f.hotels.dates.label}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
-            <div class="cal" data-cal></div>
+            <div class="cal" data-cal data-prev={f.prevMonth} data-next={f.nextMonth}></div>
             <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
           </div>
           <div class="pop pop-people" id="pop-hpeople" role="dialog" aria-label={f.hotels.people.label} data-pop data-kind="hotels" hidden>
@@ -236,8 +261,10 @@ type Opt = { code: string; city: string; line: string }
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {(f.countries as Opt[]).map((o) => <li><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="sim" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
+              {countries.map((o) => <li data-hay={hayOf(o.code)}><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="sim" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
+              {moreCountries.map((o) => <li hidden data-extra data-hay={hayOf(o.code)}><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name={o.globe ? 'globe' : 'sim'} className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
             </ul>
+            <a href={L('/services/esim/destinations')} class="pop-all">{f.esim.all}<Icon name="chevron" className="size-4" /></a>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
           <div class="pop pop-days" id="pop-days" role="dialog" aria-label={f.esim.days.label} data-pop hidden>
@@ -252,15 +279,32 @@ type Opt = { code: string; city: string; line: string }
   </div>
 
   <!-- Under the frame, on white: quick picks for the open service -->
-  <div class="container-x quick flex flex-wrap items-center gap-2 pt-16 pb-8 lg:pt-[4.5rem] lg:pb-10">
+  <div class="container-x quick flex items-center gap-2 overflow-x-auto pt-16 pb-8 sm:flex-wrap sm:overflow-visible lg:pt-[4.5rem] lg:pb-10">
     <span class="me-1 text-small font-bold text-soft">{f.quick}</span>
-    {(f.places as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="flights" data-quick="fld-to" data-value={o.code} data-label={`${o.city} (${o.code})`}>{o.city}</button>)}
-    {(f.places as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="hotels" data-quick="fld-dest" data-value={o.code} data-label={o.city}>{o.city}</button>)}
-    {(f.countries as Opt[]).slice(0, 4).map((o) => <button type="button" class="chip quick-chip" data-for="esim" data-quick="fld-country" data-value={o.code} data-label={o.city}>{o.city}</button>)}
+    {cities.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="flights" data-quick="fld-to" data-value={o.code} data-label={`${o.city} (${o.code})`}>{o.city}</button>)}
+    {cities.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="hotels" data-quick="fld-dest" data-value={o.code} data-label={o.city}>{o.city}</button>)}
+    {countries.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="esim" data-quick="fld-country" data-value={o.code} data-label={o.city}>{o.city}</button>)}
   </div>
+
+  <!-- Your recent searches (saved in this browser only): src/scripts/recent-searches.ts, settings in src/data/recent-searches.ts -->
+  {RECENT_SEARCHES.on && (
+    <>
+    <div class="container-x recent flex flex-wrap items-center gap-2 -mt-4 pb-8 lg:-mt-6 lg:pb-10" data-recent data-max={RECENT_SEARCHES.max} data-key={RECENT_SEARCHES.storageKey} data-again={rs.again} hidden>
+      <span id="recent-title" class="me-1 inline-flex items-center gap-1.5 text-small font-bold text-soft"><Icon name="history" className="size-4" />{rs.title}</span>
+      <ul class="flex flex-wrap gap-2" aria-labelledby="recent-title" data-recent-list></ul>
+      <button type="button" class="recent-clear" aria-label={rs.clearLabel} data-recent-clear>{rs.clear}</button>
+      {services.map((s) => <template data-icon={s.id}><Icon name={s.icon} className="size-4 shrink-0" /></template>)}
+    </div>
+    <!-- Before paint: a returning visitor with saved searches gets the row (and its height) at once, so the page
+         doesn't move down when the chips arrive. -->
+    <script is:inline set:html={SHOW_RECENT} />
+    </>
+  )}
+  {RECENT_SEARCHES.on && <p class="sr-only" role="status" data-recent-said={rs.cleared}></p>}
 
   <div class="scrim" data-scrim hidden></div>
 </section>
+<IconPaths names={['chevronBack', 'chevron']} />
 
 <style>
   /* ── Band + service switch ───────────────────────────────── */
@@ -301,6 +345,7 @@ type Opt = { code: string; city: string; line: string }
   .field { display: flex; width: 100%; height: 100%; min-height: 4rem; align-items: center; gap: 0.75rem; padding: 0.625rem 1rem; border-radius: 1.25rem; background: var(--color-paper); text-align: start; transition: box-shadow 0.2s; }
   .frame > .cell:first-child .field, .pair .cell:first-child .field { border-start-start-radius: 1.25rem; }
   .field:hover { background: var(--color-grey-50); }
+  .field:active { background: var(--color-grey-100); }
   .field:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-forest); }
   .field[aria-expanded='true'] { box-shadow: inset 0 0 0 2px var(--color-forest); }
   .field :global(.field-icon) { width: 1.5rem; height: 1.5rem; color: color-mix(in srgb, var(--color-forest) 70%, transparent); }
@@ -308,10 +353,10 @@ type Opt = { code: string; city: string; line: string }
   .field-label { font-size: 0.75rem; font-weight: 500; line-height: 1.3; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
   .field-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; font-weight: 700; line-height: 1.4; color: var(--color-forest); }
   .field.is-empty .field-value { font-weight: 500; color: color-mix(in srgb, var(--color-forest) 62%, transparent); }
-  .field.is-set .field-value { animation: value-in 0.32s var(--ease-out-rahal); }
+  .field.is-set .field-value { animation: value-in 0.24s var(--ease-out-rahal); }
 
   /* Swap: a round button on the seam between From and To (Skyscanner) */
-  .swap { position: absolute; z-index: 2; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); border: 1px solid var(--color-grey-300); cursor: pointer; touch-action: manipulation; transition: transform 0.32s var(--ease-out-rahal), background-color 0.2s; }
+  .swap { position: absolute; z-index: 2; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); border: 1px solid var(--color-grey-300); cursor: pointer; touch-action: manipulation; transition: transform 0.28s var(--ease-out-rahal), background-color 0.2s; }
   .swap:active { background: var(--color-mint); }
   .swap :global(svg) { rotate: 90deg; }
   .swap:hover { background: var(--color-grey-100); }
@@ -329,8 +374,8 @@ type Opt = { code: string; city: string; line: string }
   /* After a swap, each value slides in from the other field's side. */
   .pair { --swap-x: 1; }
   :global([dir='rtl']) .pair { --swap-x: -1; }
-  .pair.is-swapping > .cell:first-child .field-value { animation: swap-in-a 0.32s var(--ease-out-rahal); }
-  .pair.is-swapping > .cell:last-child .field-value { animation: swap-in-b 0.32s var(--ease-out-rahal); }
+  .pair.is-swapping > .cell:first-child .field-value { animation: swap-in-a 0.26s var(--ease-out-rahal); }
+  .pair.is-swapping > .cell:last-child .field-value { animation: swap-in-b 0.26s var(--ease-out-rahal); }
   @keyframes swap-in-a { from { opacity: 0; translate: 0 1rem; } }
   @keyframes swap-in-b { from { opacity: 0; translate: 0 -1rem; } }
   @media (min-width: 64rem) {
@@ -343,15 +388,18 @@ type Opt = { code: string; city: string; line: string }
   .go { margin-block-start: 6px; display: inline-flex; min-height: 3.5rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: 1.25rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   @media (min-width: 64rem) { .go { margin-block-start: 0; margin-inline-start: 6px; } }
   .go:hover { background: var(--color-forest-700); }
-  .go:active { transform: scale(0.98); }
+  .go { transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .go:active { transform: scale(0.97); }
   .go:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
 
   /* ── Panels: popover under the field on laptops, bottom sheet on phones ── */
   .pop { position: fixed; z-index: 60; inset-inline: 0; bottom: 0; max-height: 82vh; overflow-y: auto; padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); border-radius: 2rem 2rem 0 0; background: var(--color-paper); color: var(--color-forest); }
-  .pop:not([hidden]) { animation: sheet-in 0.32s var(--ease-out-rahal); }
+  .pop:not([hidden]) { animation: sheet-in 0.28s var(--ease-out-rahal); }
+  /* Closing (scripts/home-finder.ts runs the exit): nothing inside takes a press while it leaves. */
+  .pop.is-closing, .scrim.is-closing { pointer-events: none; }
   @media (min-width: 64rem) {
     .pop { position: absolute; z-index: 60; bottom: auto; inset-inline: auto; max-height: none; overflow: visible; margin-top: 0.75rem; padding: 1.25rem; border-radius: 1.5rem; border: 2px solid var(--color-forest); width: 26rem; }
-    .pop:not([hidden]) { animation: pop-in 0.2s var(--ease-out-rahal); }
+    .pop:not([hidden]) { animation: pop-in 0.18s var(--ease-out-rahal); transform-origin: top center; }
     .pop-dates { width: 42rem; }
     .pop-people { width: 24rem; }
     .pop-days { width: 22rem; }
@@ -367,11 +415,20 @@ type Opt = { code: string; city: string; line: string }
   .pop-list { display: flex; flex-direction: column; }
   .opt { display: flex; width: 100%; min-height: 3.5rem; align-items: center; gap: 0.75rem; padding: 0.5rem; border-radius: 0.75rem; text-align: start; transition: background-color 0.2s; }
   .opt:hover, .opt:focus-visible { background: var(--color-grey-50); outline: none; }
+  .opt, .day-opt, .field, .go, .trip-opt { -webkit-tap-highlight-color: transparent; }
+  .opt:active { background: var(--color-grey-100); }
   .opt-tile { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 0.75rem; background: var(--color-grey-100); }
   .opt:hover .opt-tile { background: var(--color-grey-200); }
   .opt-code { font-size: 0.75rem; font-weight: 700; padding: 0.125rem 0.5rem; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--color-forest) 25%, transparent); }
   .pop-empty { padding: 1rem 0.5rem; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
+  .pop-all { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3rem; margin-top: 0.5rem; padding-inline: 0.5rem; border-top: 1px solid var(--color-grey-200); font-weight: 700; font-size: var(--text-small); }
+  .pop-all:hover { background: var(--color-grey-50); border-radius: 0.75rem; }
   .pop-foot { display: flex; justify-content: flex-end; margin-top: 1rem; padding-top: 1rem; border-top: 1.5px solid color-mix(in srgb, var(--color-forest) 14%, transparent); }
+  /* Phones: the sheet scrolls, so Done stays pinned to its bottom edge and nobody has to scroll to finish. */
+  @media (max-width: 63.99rem) {
+    .pop-foot { position: sticky; z-index: 2; bottom: calc(-1.25rem - env(safe-area-inset-bottom)); margin-inline: -1.25rem; margin-bottom: calc(-1.25rem - env(safe-area-inset-bottom)); padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--color-paper); }
+    .pop-foot :global(.btn) { min-height: 3rem; flex: 1; }
+  }
 
   /* Steppers */
   .step-row { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.75rem; border-bottom: 1.5px solid color-mix(in srgb, var(--color-forest) 10%, transparent); }
@@ -380,7 +437,8 @@ type Opt = { code: string; city: string; line: string }
   .step:active { transform: scale(0.9); }
   .step:disabled { border-color: color-mix(in srgb, var(--color-forest) 20%, transparent); color: color-mix(in srgb, var(--color-forest) 30%, transparent); background: var(--color-grey-50); }
   .step-n { min-width: 1.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .day-opt { min-height: 3.5rem; border-radius: 1rem; border: 2px solid color-mix(in srgb, var(--color-forest) 18%, transparent); font-weight: 700; transition: border-color 0.2s, background-color 0.2s; }
+  .day-opt { min-height: 3.5rem; border-radius: 1rem; border: 2px solid color-mix(in srgb, var(--color-forest) 18%, transparent); font-weight: 700; transition: border-color 0.2s, background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .day-opt:active { transform: scale(0.96); }
   .day-opt:hover { border-color: var(--color-forest); }
   .day-opt[aria-pressed='true'] { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
 
@@ -405,7 +463,10 @@ type Opt = { code: string; city: string; line: string }
   .cal :global(.cal-day.is-end.has-range)::before { inset-inline: 0 50%; }
 
   /* Quick picks under the frame */
-  .quick-chip { min-height: 2.5rem; }
+  .quick-chip { min-height: 3rem; flex: none; } /* 48px tap target */
+  .quick { scrollbar-width: none; }
+  .quick::-webkit-scrollbar { display: none; }
+  .quick > span { flex: none; }
   .finder[data-service='flights'] [data-for]:not([data-for='flights']),
   .finder[data-service='hotels'] [data-for]:not([data-for='hotels']),
   .finder[data-service='esim'] [data-for]:not([data-for='esim']) { display: none; }
@@ -430,16 +491,22 @@ type Opt = { code: string; city: string; line: string }
   .cal :global(.cal-arrow:disabled) { opacity: 0.25; }
   .cal :global(.cal-title) { line-height: 2rem; }
 
+  /* Recent searches: white chips with a grey line, the place first and the dates softer. */
+  .recent :global(.recent-chip) { min-height: 3rem; max-inline-size: 100%; background: var(--color-paper); border-color: var(--color-grey-200); }
+  .recent :global(.recent-chip span) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+  .recent :global(.recent-detail) { color: var(--color-ink-60); font-weight: 400; }
+  .recent-clear { min-height: 3rem; min-inline-size: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; transition: background-color 0.2s; }
+  .recent-clear:hover { background: var(--color-grey-100); }
+  .recent [data-recent-list] { min-block-size: 3rem; }
+
   @keyframes fade-in { from { opacity: 0; } }
   @media (prefers-reduced-motion: no-preference) {
-    .hero-in { animation: hero-in 0.5s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 80ms); }
-    @keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
-    :global(html.js) .panel.is-active .frame { animation: frame-in 0.32s var(--ease-out-rahal) both; }
-    @keyframes frame-in { from { opacity: 0.4; transform: translateY(6px); } }
+    .hero-in { animation: hero-in 0.3s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 60ms); }
+    @keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
     @keyframes value-in { from { opacity: 0; transform: translateY(4px); } }
     @keyframes sheet-in { from { transform: translateY(100%); } }
-    @keyframes pop-in { from { opacity: 0; transform: translateY(-6px); } }
-    .field.is-missing { animation: nudge 0.4s var(--ease-out-rahal); }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+    .field.is-missing { animation: nudge 0.3s var(--ease-out-rahal); }
     @keyframes nudge { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
   }
 </style>
@@ -447,4 +514,5 @@ type Opt = { code: string; city: string; line: string }
 <script>
   import '../../scripts/tabs'
   import '../../scripts/home-finder'
+  import '../../scripts/recent-searches'
 </script>

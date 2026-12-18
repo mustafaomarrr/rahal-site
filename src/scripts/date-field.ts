@@ -6,7 +6,8 @@
  * (no future days, opens about 30 years back); "future" = passport expiry (no past days). Month and year are
  * pickers in the header so a birth year is two taps away. Set from code with a `date:set` event (detail = ISO).
  */
-import { ICONS } from '../lib/icons'
+import { iconPath } from '../lib/icon-client'
+import type { IconName } from '../lib/icons'
 import { dateLocale } from '../lib/date-locale'
 
 const lang = (document.documentElement.lang || 'ar').split('-')[0]
@@ -23,8 +24,8 @@ const monthName = new Intl.DateTimeFormat(loc, { month: 'long' })
 const wdName = new Intl.DateTimeFormat(loc, { weekday: lang === 'en' ? 'short' : 'narrow' })
 const nf = new Intl.NumberFormat(`${loc.split('-u-')[0]}-u-nu-latn`, { useGrouping: false })
 const weekStart = lang === 'en' ? 1 : 6 // Iraq's week starts on Saturday
-const svg = (name: keyof typeof ICONS, cls: string) =>
-  `<svg viewBox="0 0 256 256" class="${cls}" fill="currentColor" aria-hidden="true"><path d="${ICONS[name].d}"/></svg>`
+const svg = (name: IconName, cls: string) =>
+  `<svg viewBox="0 0 256 256" class="${cls}" fill="currentColor" aria-hidden="true"><path d="${iconPath(name)}"/></svg>`
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const parse = (s: string) => {

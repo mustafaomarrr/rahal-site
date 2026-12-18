@@ -3,7 +3,7 @@
  * dates like the results card, adds extra bags, and builds the price breakdown by traveller type. The total
  * and the checkout link update as you pick; checkout gets the trip plus `flight`, `fare` and `bags`.
  */
-import { announcer, carryQuery, fmt, readTrip, round1000, setText, tripFactor } from './detail-common'
+import { announcer, carryQuery, fmt, readTrip, round1000, setText, tripBase, tripFactor } from './detail-common'
 
 type Cfg = {
   intl: string
@@ -111,6 +111,7 @@ export function initFareStep() {
     history.replaceState(null, '', `${location.pathname}?${q}`)
     goLinks.forEach((a) => (a.dataset.carry = `kind=flight&flight=${cfg.air}`))
     carryQuery(root)
+    tripBase(total)
   }
 
   fareEls.forEach((el) => el.querySelector('input')!.addEventListener('change', () => render()))

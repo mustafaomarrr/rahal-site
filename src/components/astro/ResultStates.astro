@@ -1,0 +1,88 @@
+---
+/**
+ * Empty and error states for the results pages (src/scripts/search-results.ts shows and fills them).
+ *  - Empty, two kinds: nothing for these dates/place, or filters hide every card. Both offer nearby dates
+ *    (flights, hotels), clear filters when filters are on, and a way back to the search.
+ *  - Error: the results couldn't load (or the visitor is offline), with Try again. Back online retries by itself.
+ * Preview any state with ?state=loading | empty | error on a results URL.
+ * Copy: src/i18n/pages/search.ts → states.
+ */
+import { Icon } from '../ui/Icon'
+import { localePath, pick, type Locale } from '../../lib/i18n'
+import { searchCopy } from '../../i18n/pages/search'
+
+interface Props {
+  locale: Locale
+  service: 'flights' | 'hotels' | 'esim'
+  /** 'top' goes just above the results (outside aria-busy): the loading note, the alert region and the offline bar. */
+  part?: 'states' | 'top'
+}
+const { locale, service, part = 'states' } = Astro.props
+const t = pick(searchCopy, locale, 'search')
+const s = t.states
+const icon = service === 'flights' ? 'plane' : service === 'hotels' ? 'hotel' : 'sim'
+---
+
+{
+  part === 'top' ? (
+    <>
+      <p class="sr-only" aria-live="polite" data-loading-note data-text={s.loading} />
+      <p class="sr-only" role="alert" data-alert />
+      <p class="offline-bar" data-offline-bar role="status" hidden>
+        <Icon name="warning" className="size-5 shrink-0" />
+        {s.offlineKept}
+      </p>
+    </>
+  ) : (
+<>
+<div class="state" data-empty data-kind="filtered" tabindex="-1" hidden>
+  <span class="state-i"><Icon name={icon} className="size-7" /></span>
+  <p class="state-t" data-empty-title data-empty-text={s.empty[service]} data-filtered-text={s.filtered[service]}>{s.filtered[service]}</p>
+  <p class="state-l" data-empty-lead data-empty-text={service === 'esim' ? s.emptyLeadEsim : s.emptyLead} data-filtered-text={s.filteredLead}>{s.filteredLead}</p>
+  {
+    service !== 'esim' && (
+      <div class="nearby" data-nearby-box>
+        <p class="nearby-t">{s.nearby}</p>
+        <div class="nearby-row" data-nearby />
+      </div>
+    )
+  }
+  <div class="state-acts">
+    {service !== 'esim' && <button type="button" class="btn btn-primary btn-sm" data-clear data-if-filtered>{t.clear}</button>}
+    <a href={localePath(locale, '/')} class="btn btn-grey btn-sm"><Icon name="search" className="size-4" />{s.newSearch}</a>
+  </div>
+</div>
+
+<div class="state" data-error tabindex="-1" hidden>
+  <span class="state-i is-warn"><Icon name="warning" className="size-7" /></span>
+  <p class="state-t" data-error-title>{s.errorTitle}</p>
+  <p class="state-l" data-error-lead data-error-text={s.errorLead} data-offline-text={s.offline}>{s.errorLead}</p>
+  <div class="state-acts">
+    <button type="button" class="btn btn-primary btn-sm" data-retry><Icon name="history" className="size-4" />{s.retry}</button>
+  </div>
+</div>
+</>
+  )
+}
+
+<style>
+  .state { display: grid; justify-items: center; gap: 0.6rem; padding: clamp(2rem, 6cqi, 3.5rem) clamp(1rem, 5cqi, 2.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); text-align: center; }
+  .state[hidden] { display: none; }
+  .state:focus { outline: none; }
+  .offline-bar { display: flex; align-items: center; gap: 0.6rem; margin-block-end: 0.75rem; padding: 0.7rem 1rem; border-radius: var(--radius-block, 1rem); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; }
+  .offline-bar[hidden] { display: none; }
+  .state-i { display: grid; place-items: center; width: 4rem; height: 4rem; margin-bottom: 0.4rem; border-radius: 999px; background: var(--color-mint); color: var(--color-forest); }
+  .state-i.is-warn { background: var(--color-grey-100); }
+  .state-t { max-width: 32ch; font-size: var(--text-h3); font-weight: 700; line-height: 1.35; text-wrap: balance; }
+  .state-l { max-width: 46ch; color: var(--color-ink-60); text-wrap: pretty; }
+  .state-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.6rem; }
+  .state-acts :global(.btn) { min-height: 3rem; }
+  .nearby { display: grid; justify-items: center; gap: 0.6rem; width: 100%; margin-top: 0.6rem; }
+  .nearby[hidden] { display: none; }
+  .nearby-t { font-size: var(--text-small); font-weight: 700; }
+  .nearby-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  .nearby-row :global(button) { display: grid; min-height: 3rem; min-width: 5.5rem; padding: 0.4rem 0.9rem; border-radius: var(--radius-chip); border: 1px solid var(--color-grey-200); background: var(--color-paper); line-height: 1.3; transition: border-color 0.2s, background-color 0.2s; }
+  .nearby-row :global(button:hover) { border-color: var(--color-forest); background: var(--color-grey-50); }
+  .nearby-row :global(.nd-wd) { font-size: var(--text-micro); color: var(--color-ink-60); }
+  .nearby-row :global(.nd-d) { font-weight: 700; white-space: nowrap; }
+</style>

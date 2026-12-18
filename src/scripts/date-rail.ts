@@ -24,6 +24,8 @@ export type DatesLabels = {
   oneway?: string
   cheapest: string
   low: string
+  prevMonth: string
+  nextMonth: string
 }
 export type DatesOpts = {
   kind: 'flights' | 'hotels'
@@ -77,36 +79,81 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   const dayPrice = (d: Date) => round1000(o.base * dayFactor(d, o.seed))
 
   /* ── Strip ────────────────────────────────────────── */
+  // Prices are worked out for the whole year (cheap maths), but only about a month either side of the
+  // chosen day is drawn. More days are added as the strip scrolls towards either end.
   const days = Array.from({ length: SPAN + 1 }, (_, i) => addDays(today, i))
+  const WIN = 30
+  let prices: number[] = []
+  let cut = new Map<string, number>()
+  let min = 0
+  let max = 0
+  let from = 0
+  let to = -1
   let buttons: HTMLButtonElement[] = []
+  const idx = (d: Date) => diffDays(today, d)
+  const btnAt = (i: number) => (i >= from && i <= to ? buttons[i - from] : undefined)
 
+  const dayHtml = (i: number) => {
+    const d = days[i]
+    const low = prices[i] <= cut.get(`${d.getFullYear()}-${d.getMonth()}`)!
+    const h = 0.25 + (0.75 * (prices[i] - min)) / (max - min || 1)
+    const first = d.getDate() === 1 && i > 0
+    return `<button type="button" class="rd${low ? ' is-low' : ''}${first ? ' is-first' : ''}" data-iso="${isoDay(d)}" aria-pressed="false" aria-label="${fFull.format(d)}، ${nf.format(prices[i])}">${first ? `<span class="rd-m">${fMonthOnly.format(d)}</span>` : ''}<span class="rd-wd">${fWd.format(d)}</span><span class="rd-n">${nf.format(d.getDate())}</span><span class="rd-bar" aria-hidden="true"><i style="--h:${h.toFixed(3)}"></i></span><span class="rd-p">${compact.format(prices[i])}</span><span class="rd-tag" aria-hidden="true"></span></button>`
+  }
+  const range = (a: number, b: number) => {
+    let html = ''
+    for (let i = a; i <= b; i++) html += dayHtml(i)
+    return html
+  }
+
+  /** Draw the strip again, around the start day. */
   const build = () => {
-    const prices = days.map(tripPrice)
+    prices = days.map(tripPrice)
     // "Lower price" = cheapest fifth of its month, so the green bars stand out month by month.
     const byMonth = new Map<string, number[]>()
     days.forEach((d, i) => {
       const k = `${d.getFullYear()}-${d.getMonth()}`
-      byMonth.set(k, [...(byMonth.get(k) ?? []), prices[i]])
+      const list = byMonth.get(k)
+      if (list) list.push(prices[i])
+      else byMonth.set(k, [prices[i]])
     })
-    const cut = new Map([...byMonth].map(([k, v]) => [k, [...v].sort((a, b) => a - b)[Math.floor(v.length / 5)]]))
-    const min = Math.min(...prices)
-    const max = Math.max(...prices)
-    let html = ''
-    days.forEach((d, i) => {
-      const low = prices[i] <= cut.get(`${d.getFullYear()}-${d.getMonth()}`)!
-      const h = 0.25 + (0.75 * (prices[i] - min)) / (max - min || 1)
-      const first = d.getDate() === 1 && i > 0
-      html += `<button type="button" class="rd${low ? ' is-low' : ''}${first ? ' is-first' : ''}" data-iso="${isoDay(d)}" aria-pressed="false" aria-label="${fFull.format(d)}، ${nf.format(prices[i])}">${first ? `<span class="rd-m">${fMonthOnly.format(d)}</span>` : ''}<span class="rd-wd">${fWd.format(d)}</span><span class="rd-n">${nf.format(d.getDate())}</span><span class="rd-bar" aria-hidden="true"><i style="--h:${h.toFixed(3)}"></i></span><span class="rd-p">${compact.format(prices[i])}</span><span class="rd-tag" aria-hidden="true"></span></button>`
-    })
-    track.innerHTML = html
+    cut = new Map([...byMonth].map(([k, v]) => [k, [...v].sort((x, y) => x - y)[Math.floor(v.length / 5)]]))
+    min = Math.min(...prices)
+    max = Math.max(...prices)
+    const c = Math.max(0, Math.min(SPAN, idx(start)))
+    from = Math.max(0, c - WIN)
+    to = Math.min(SPAN, c + WIN)
+    track.innerHTML = range(from, to)
     buttons = [...track.querySelectorAll<HTMLButtonElement>('.rd')]
+    watch()
+  }
+
+  /** Add days so the strip covers a..b. Days added before the first one keep the view still. */
+  const grow = (a: number, b: number) => {
+    a = Math.max(0, a)
+    b = Math.min(SPAN, b)
+    if (a >= from && b <= to) return
+    if (b > to) {
+      track.insertAdjacentHTML('beforeend', range(to + 1, b))
+      to = b
+    }
+    if (a < from) {
+      const ref = buttons[0]
+      const x0 = ref.getBoundingClientRect().left
+      track.insertAdjacentHTML('afterbegin', range(a, from - 1))
+      from = a
+      track.scrollBy({ left: ref.getBoundingClientRect().left - x0, behavior: 'auto' })
+    }
+    buttons = [...track.querySelectorAll<HTMLButtonElement>('.rd')]
+    paint()
+    watch()
   }
 
   const paint = () => {
     const s = start.getTime()
     const e = ranged() && end ? end.getTime() : s
-    buttons.forEach((b, i) => {
-      const t = days[i].getTime()
+    buttons.forEach((b, n) => {
+      const t = days[from + n].getTime()
       const isS = t === s
       const isE = ranged() && !!end && t === e
       b.classList.toggle('is-start', isS)
@@ -122,7 +169,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       let bp = Infinity
       for (let n = -14; n <= 14; n++) {
         const d = addDays(start, n)
-        if (d < today || diffDays(today, d) > SPAN) continue
+        if (d < today || idx(d) > SPAN) continue
         const p = tripPrice(d)
         if (p < bp) [best, bp] = [d, p]
       }
@@ -136,31 +183,77 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   }
 
   const centre = (smooth: boolean) => {
-    const b = buttons[diffDays(today, start)]
+    const b = btnAt(idx(start))
     if (!b) return
     const tr = track.getBoundingClientRect()
     const br = b.getBoundingClientRect()
     track.scrollBy({ left: br.left + br.width / 2 - (tr.left + tr.width / 2), behavior: smooth && !reduce.matches ? 'smooth' : 'auto' })
   }
 
-  // Month name for the first day in view (the start edge is the right side in RTL).
+  // Month name for the first day in view. No layout reads while scrolling: an observer watches a thin
+  // line just inside the start edge (the right side in RTL) and the earliest day on it names the month.
   const rtl = () => getComputedStyle(track).direction === 'rtl'
-  let raf = 0
+  const onLine = new Set<HTMLElement>()
   const showMonth = () => {
-    raf = 0
     if (!monthOut) return
-    const tr = track.getBoundingClientRect()
-    const isRtl = rtl()
-    // First day (in reading order) whose box reaches past the start edge.
-    let el: HTMLElement | undefined
-    for (const b of track.querySelectorAll<HTMLElement>('.rd')) {
-      const br = b.getBoundingClientRect()
-      if (isRtl ? br.left < tr.right - 16 : br.right > tr.left + 16) { el = b; break }
-    }
-    const iso = el?.dataset.iso ?? (start ? isoDay(start) : undefined)
-    if (iso) monthOut.textContent = fMonth.format(parseDay(iso)!)
+    let iso: string | undefined
+    for (const b of onLine) if (!iso || b.dataset.iso! < iso) iso = b.dataset.iso
+    iso ??= isoDay(start)
+    monthOut.textContent = fMonth.format(parseDay(iso)!)
   }
-  track.addEventListener('scroll', () => (raf ||= requestAnimationFrame(showMonth)), { passive: true })
+  let lineIo: IntersectionObserver | null = null
+  let edgeIo: IntersectionObserver | null = null
+  const makeObservers = () => {
+    lineIo?.disconnect()
+    edgeIo?.disconnect()
+    onLine.clear()
+    const w = track.clientWidth
+    if (monthOut && w > 0) {
+      const cutEnd = `-${Math.max(0, w - 28)}px`
+      const margin = rtl() ? `0px -16px 0px ${cutEnd}` : `0px ${cutEnd} 0px -16px`
+      lineIo = new IntersectionObserver(
+        (es) => {
+          for (const en of es) {
+            if (en.isIntersecting) onLine.add(en.target as HTMLElement)
+            else onLine.delete(en.target as HTMLElement)
+          }
+          showMonth()
+        },
+        { root: track, rootMargin: margin },
+      )
+    }
+    // When the first or last drawn day comes near the view, draw another month on that side.
+    edgeIo = new IntersectionObserver(
+      (es) => {
+        for (const en of es) {
+          if (!en.isIntersecting) continue
+          const i = from + buttons.indexOf(en.target as HTMLButtonElement)
+          if (i === from && from > 0) grow(from - WIN, to)
+          else if (i === to && to < SPAN) grow(from, to + WIN)
+        }
+      },
+      { root: track, rootMargin: '0px 100% 0px 100%' },
+    )
+  }
+  const watch = () => {
+    if (!lineIo && !edgeIo) makeObservers()
+    lineIo?.disconnect()
+    onLine.clear()
+    for (const b of buttons) lineIo?.observe(b)
+    edgeIo?.disconnect()
+    if (buttons.length) {
+      edgeIo?.observe(buttons[0])
+      edgeIo?.observe(buttons[buttons.length - 1])
+    }
+  }
+  // The line's place depends on the strip's width, so rebuild the observers when it changes.
+  let lastW = 0
+  new ResizeObserver(() => {
+    if (track.clientWidth === lastW) return
+    lastW = track.clientWidth
+    makeObservers()
+    watch()
+  }).observe(track)
 
   const moveTo = (d: Date) => {
     const keep = ranged() && end ? len() : 0
@@ -168,6 +261,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     if (keep) end = addDays(d, keep)
     // A stay or return can't run past the strip's last day.
     if (end && diffDays(today, end) > SPAN + 30) end = addDays(today, SPAN + 30)
+    grow(idx(start) - WIN, idx(start) + WIN)
     paint()
     centre(true)
     o.onChange(start, ranged() ? end : null, oneway)
@@ -225,7 +319,19 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   let dOne = oneway
   let offset = 0
   let opener: HTMLElement | null = null
+  /** The one day in the grid that takes the Tab stop (roving tabindex); arrows move it. */
+  let fIso: string | null = null
   const dRanged = () => o.kind === 'hotels' || !dOne
+  const monthIndex = (d: Date) => (d.getFullYear() - today.getFullYear()) * 12 + d.getMonth() - today.getMonth()
+  const dayBtn = (iso: string | null) => (iso ? body.querySelector<HTMLButtonElement>(`.pc-d[data-iso="${iso}"]:not([disabled])`) : null)
+  const rove = (focus = false) => {
+    const days = [...body.querySelectorAll<HTMLButtonElement>('.pc-d:not([disabled])')]
+    const el = dayBtn(fIso) ?? days.find((b) => b.classList.contains('is-start')) ?? days[0]
+    for (const b of days) b.tabIndex = b === el ? 0 : -1
+    if (!el) return
+    fIso = el.dataset.iso!
+    if (focus) el.focus({ preventScroll: wide.matches })
+  }
 
   const monthHtml = (first: Date) => {
     const n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
@@ -235,7 +341,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       if (date >= today) ps.push(dayPrice(date))
     }
     const cut = ps.length ? [...ps].sort((a, b) => a - b)[Math.floor(ps.length / 5)] : 0
-    let h = `<div class="pc-month"><p class="pc-mt">${fMonth.format(first)}</p><div class="pc-grid" role="grid">`
+    let h = `<div class="pc-month"><p class="pc-mt">${fMonth.format(first)}</p><div class="pc-grid" role="group" aria-label="${fMonth.format(first)}">`
     for (let i = 0; i < 7; i++) h += `<span class="pc-wd" aria-hidden="true">${fWdN.format(new Date(2024, 0, 7 + ((weekStart + i) % 7)))}</span>`
     const lead = (first.getDay() - weekStart + 7) % 7
     for (let i = 0; i < lead; i++) h += '<span></span>'
@@ -257,7 +363,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       ]
         .filter(Boolean)
         .join(' ')
-      h += `<button type="button" class="${cls}" data-iso="${isoDay(date)}" aria-pressed="${t === s || t === e}" aria-label="${fFull.format(date)}${past ? '' : `، ${nf.format(p)}`}" ${past ? 'disabled' : ''}><span class="pc-n">${nf.format(d)}</span>${past ? '' : `<span class="pc-p">${nf.format(Math.round(p / 1000))}</span>`}</button>`
+      h += `<button type="button" class="${cls}" data-iso="${isoDay(date)}" tabindex="-1" aria-pressed="${t === s || t === e}" aria-label="${fFull.format(date)}${past ? '' : `، ${nf.format(p)}`}" ${past ? 'disabled' : ''}><span class="pc-n">${nf.format(d)}</span>${past ? '' : `<span class="pc-p">${nf.format(Math.round(p / 1000))}</span>`}</button>`
     }
     return h + '</div></div>'
   }
@@ -267,7 +373,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     const r = getComputedStyle(panel).direction === 'rtl'
     let html = ''
     if (paged) {
-      html += `<div class="pc-nav"><button type="button" class="pc-arrow" data-pc-step="-1" aria-label="‹" ${offset === 0 ? 'disabled' : ''}>${svg(r ? 'chevron' : 'chevronBack')}</button><button type="button" class="pc-arrow" data-pc-step="1" aria-label="›" ${offset >= 9 ? 'disabled' : ''}>${svg(r ? 'chevronBack' : 'chevron')}</button></div>`
+      html += `<div class="pc-nav"><button type="button" class="pc-arrow" data-pc-step="-1" aria-label="${o.labels.prevMonth}" ${offset === 0 ? 'disabled' : ''}>${svg(r ? 'chevron' : 'chevronBack')}</button><button type="button" class="pc-arrow" data-pc-step="1" aria-label="${o.labels.nextMonth}" ${offset >= 9 ? 'disabled' : ''}>${svg(r ? 'chevronBack' : 'chevron')}</button></div>`
     }
     html += '<div class="pc-months">'
     const count = paged ? 2 : 11
@@ -283,6 +389,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     doneBtn.disabled = !ok
     hint.textContent = dRanged() && dS && !dE ? o.labels.pickB : ''
     layer.querySelectorAll<HTMLButtonElement>('[data-pc-trip]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.pcTrip === 'oneway') === dOne)))
+    rove()
   }
 
   const open = (from: HTMLElement | null) => {
@@ -292,6 +399,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     dOne = oneway
     offset = Math.max(0, (start.getFullYear() - today.getFullYear()) * 12 + start.getMonth() - today.getMonth())
     offset = Math.min(offset, 9)
+    fIso = isoDay(start)
     render()
     layer.hidden = false
     document.documentElement.classList.add('pc-lock')
@@ -314,14 +422,21 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     if (t.closest('[data-pc-close]')) return close()
     const step = t.closest<HTMLElement>('[data-pc-step]')
     if (step) {
-      offset = Math.max(0, Math.min(9, offset + Number(step.dataset.pcStep)))
-      return render()
+      const dir = step.dataset.pcStep!
+      offset = Math.max(0, Math.min(9, offset + Number(dir)))
+      render()
+      // The arrows are rebuilt: keep focus on the same arrow, or the other one at the end of the year.
+      const again = body.querySelector<HTMLButtonElement>(`[data-pc-step="${dir}"]:not([disabled])`) ?? body.querySelector<HTMLButtonElement>('[data-pc-step]:not([disabled])')
+      again?.focus({ preventScroll: true })
+      return
     }
     const trip = t.closest<HTMLElement>('[data-pc-trip]')
     if (trip) {
       dOne = trip.dataset.pcTrip === 'oneway'
       if (dOne) dE = null
-      return render()
+      render()
+      ;(trip as HTMLElement).focus({ preventScroll: true })
+      return
     }
     const day = t.closest<HTMLButtonElement>('.pc-d')
     if (day && !day.disabled) {
@@ -330,8 +445,10 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       else if (!dS || dE || d <= dS) [dS, dE] = [d, null]
       else dE = d
       const keep = body.scrollTop
+      fIso = day.dataset.iso!
       render()
       body.scrollTop = keep
+      dayBtn(fIso)?.focus({ preventScroll: true })
       return
     }
     if (t.closest('[data-pc-done]') && dS) {
@@ -349,6 +466,50 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !layer.hidden) close()
   })
+  // Arrow keys move between days (the grid is one Tab stop). Left and right follow the page direction.
+  body.addEventListener('keydown', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('.pc-d')
+    if (!b) return
+    const r = getComputedStyle(panel).direction === 'rtl'
+    const from = parseDay(b.dataset.iso)!
+    const col = (from.getDay() - weekStart + 7) % 7
+    const steps: Record<string, number> = { ArrowRight: r ? -1 : 1, ArrowLeft: r ? 1 : -1, ArrowDown: 7, ArrowUp: -7, Home: -col, End: 6 - col }
+    let d: Date
+    if (e.key in steps) d = addDays(from, steps[e.key])
+    else if (e.key === 'PageDown' || e.key === 'PageUp') {
+      const m = e.key === 'PageDown' ? 1 : -1
+      const last = new Date(from.getFullYear(), from.getMonth() + m + 1, 0).getDate()
+      d = new Date(from.getFullYear(), from.getMonth() + m, Math.min(from.getDate(), last))
+    } else return
+    e.preventDefault()
+    const hi = addDays(today, SPAN + 30)
+    if (d < today) d = new Date(today)
+    if (d > hi) d = hi
+    fIso = isoDay(d)
+    if (!dayBtn(fIso) && wide.matches) {
+      // Page the two-month view so the day is on screen.
+      const mi = monthIndex(d)
+      offset = Math.max(0, Math.min(9, mi < offset ? mi : mi - 1))
+      render()
+    }
+    rove(true)
+  })
+  // Keep Tab inside the open calendar.
+  layer.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return
+    const f = [...panel.querySelectorAll<HTMLElement>('button, [href], input, [tabindex]')].filter((el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0)
+    if (!f.length) return
+    const first = f[0]
+    const last = f[f.length - 1]
+    const at = document.activeElement
+    if (e.shiftKey && (at === first || at === panel)) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && (at === last || !panel.contains(at))) {
+      e.preventDefault()
+      first.focus()
+    }
+  })
   wide.addEventListener('change', () => !layer.hidden && render())
   root.querySelectorAll<HTMLElement>('[data-cal-open]').forEach((b) => b.addEventListener('click', () => open(b)))
   document.querySelectorAll<HTMLElement>('[data-cal-open-outside]').forEach((b) => b.addEventListener('click', () => open(b)))
@@ -357,5 +518,5 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   paint()
   centre(false)
   showMonth()
-  return { open }
+  return { open, moveTo }
 }

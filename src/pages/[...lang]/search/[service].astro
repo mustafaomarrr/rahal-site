@@ -11,14 +11,22 @@
 import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
+import ResultSkeleton from '../../../components/astro/ResultSkeleton.astro'
+import ResultStates from '../../../components/astro/ResultStates.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
 import { starsLabel } from '../../../lib/stars'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
-import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, type SampleLeg } from '../../../data/search-sample'
+import { places, say } from '../../../data/places'
+import { esimCodes, esimName } from '../../../data/esim-destinations'
+import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, hotelCityCentres, kmFromCentre, type SampleLeg } from '../../../data/search-sample'
 import site from '../../../data/site.json'
+import EsimCheckSheet from '../../../components/astro/EsimCheckSheet.astro'
+import EsimPhoneCheck from '../../../components/astro/EsimPhoneCheck.astro'
+import { esimCheck } from '../../../i18n/pages/esim-check'
+import { esimData } from '../../../i18n/pages/esim-data'
 
 type Service = 'flights' | 'hotels' | 'esim'
 export function getStaticPaths() {
@@ -43,9 +51,12 @@ const dur = (min: number) => `${Math.floor(min / 60)}${t.flights.h} ${min % 60 ?
 const toMin = (hm: string) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m }
 const hm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
-type Opt = { code: string; city: string; line: string }
-const names: Record<string, string> = {}
-for (const o of [...(f.airports as Opt[]), ...(f.places as Opt[]), ...(f.countries as Opt[])]) names[o.code] = o.city
+// City and country names for the codes the finder sends.
+// On the eSIM page that is every country and bundle on the destinations page (?country=FR, ?country=EU).
+const names: Record<string, string> = {
+  ...Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)])),
+  ...(service === 'esim' ? Object.fromEntries(esimCodes().map((c) => [c, esimName(c, locale)])) : {}),
+}
 
 /* ── Flights ─────────────────────────────────────────── */
 const airlineName = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
@@ -63,7 +74,19 @@ const flights = sampleFlights.map((x, i) => {
   const total = x.out.dur + x.back.dur
   const out = segments(x.out)
   const back = segments(x.back)
-  return { ...x, i, slot, total, out2: out, back2: back, name: airlineName(x.air), logo: liveImage(`live/partners/airlines/${x.air}.webp`), best: Math.round(x.price * (1 + total / 1000)) }
+  const r = t.compare.rows
+  const arr = (m: number) => `${hm(m)}${m >= 1440 ? ' +1' : ''}`
+  const stops = (n: number) => (n === 0 ? t.flights.direct : t.flights.stop)
+  const cmp = [
+    [r.outbound, `${x.out.dep} – ${arr(out.arr)} · ${stops(x.out.stops)}`],
+    [r.inbound, `${x.back.dep} – ${arr(back.arr)} · ${stops(x.back.stops)}`],
+    [r.duration, `${dur(x.out.dur)} / ${dur(x.back.dur)}`],
+    [r.cabin, `${num(x.cabin)} ${v.flights.kg}`],
+    [r.checked, `${num(x.bag)} ${v.flights.kg}`],
+    [r.seat, x.seat === 'free' ? t.pricing.seatFree : t.pricing.seatFee],
+    [r.meal, x.meal ? r.yes : r.no],
+  ]
+  return { ...x, i, slot, total, out2: out, back2: back, name: airlineName(x.air), logo: liveImage(`live/partners/airlines/${x.air}.webp`), best: Math.round(x.price * (1 + total / 1000)), cmp }
 })
 const by = <T,>(arr: T[], k: (x: T) => number) => [...arr].sort((a, b) => k(a) - k(b))[0]
 const cheapF = by(flights, (x) => x.price)
@@ -72,14 +95,37 @@ const bestF = by(flights, (x) => x.best)
 const flightAirlines = [...new Map(flights.map((x) => [x.air, x.name])).entries()]
 
 /* ── Hotels ──────────────────────────────────────────── */
-const hotels = sampleHotels.map((x, i) => ({ ...x, i, word: x.score >= 9 ? t.hotels.rating[0] : x.score >= 8 ? t.hotels.rating[1] : t.hotels.rating[2], rec: Math.round((x.price / 1000) * (11 - x.score)) }))
+const listSep = locale === 'en' ? ', ' : '، '
+const hotels = sampleHotels.map((x, i) => {
+  const word = x.score >= 9 ? t.hotels.rating[0] : x.score >= 8 ? t.hotels.rating[1] : t.hotels.rating[2]
+  // Taxes and fees are always in the shown price (Booking / Airbnb style), rounded like the client does.
+  const taxAmt = Math.round((x.price * x.tax) / 100 / 250) * 250
+  const r = t.compare.rows
+  const cmp = [
+    [r.stars, num(x.stars)],
+    [r.rating, `${num(x.score)} ${word}`],
+    [r.distance, `${num(kmFromCentre(x.at))} ${v.hotels.km}`],
+    [r.cancel, x.free ? r.cancelFree : r.cancelFee],
+    [r.breakfast, x.bf ? r.yes : r.no],
+    [r.amenities, x.amen.map((a) => v.hotels.amen[a]).join(listSep)],
+  ]
+  return { ...x, i, word, taxAmt, all: x.price + taxAmt, rec: Math.round((x.price / 1000) * (11 - x.score)), cmp }
+})
 const compact = (n: number) => new Intl.NumberFormat(numberLocale[locale], { notation: 'compact', maximumFractionDigits: 0 }).format(n)
 
 /* ── eSIM ────────────────────────────────────────────── */
-const plans = samplePlans.map((x, i) => ({ ...x, i, dataScore: x.gb === 0 ? 999 : x.gb }))
+const plans = samplePlans.map((x, i) => {
+  const r = t.compare.rows
+  const cmp = [
+    [r.data, x.gb === 0 ? t.esim.unlimited : `${num(x.gb)} GB`],
+    [r.validity, `${num(x.days)} ${dayWord(x.days)}`],
+    [r.perGb, x.gb === 0 ? '—' : money(Math.round(x.price / x.gb / 50) * 50)],
+  ]
+  return { ...x, i, dataScore: x.gb === 0 ? 999 : x.gb, cmp, label: x.gb === 0 ? `${t.esim.unlimited} · ${num(x.days)} ${dayWord(x.days)}` : `${num(x.gb)} GB · ${num(x.days)} ${dayWord(x.days)}` }
+})
 
 /* ── Price graph for the price filter (Navan / Kayak) ── */
-const prices = service === 'flights' ? flights.map((x) => x.price) : service === 'hotels' ? hotels.map((x) => x.price) : plans.map((x) => x.price)
+const prices = service === 'flights' ? flights.map((x) => x.price) : service === 'hotels' ? hotels.map((x) => x.all) : plans.map((x) => x.price)
 const pMin = Math.min(...prices)
 const pMax = Math.max(...prices)
 const BINS = 14
@@ -96,8 +142,8 @@ const titles: Record<Service, string> = { flights: t.flights.title, hotels: t.ho
 const count = service === 'flights' ? flights.length : service === 'hotels' ? hotels.length : plans.length
 const dates =
   service === 'flights'
-    ? { title: v.dates.titleFlights, legend: v.dates.legendFlights, done: v.dates.done, close: v.dates.close, a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, low: v.dates.low }
-    : { title: v.dates.titleHotels, legend: v.dates.legendHotels, done: v.dates.done, close: v.dates.close, a: v.dates.checkin, b: v.dates.checkout, pickB: v.dates.pickCheckout, cheapest: v.dates.cheapest, low: v.dates.low }
+    ? { title: v.dates.titleFlights, legend: v.dates.legendFlights, done: v.dates.done, close: v.dates.close, a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, low: v.dates.low, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth }
+    : { title: v.dates.titleHotels, legend: v.dates.legendHotels, done: v.dates.done, close: v.dates.close, a: v.dates.checkin, b: v.dates.checkout, pickB: v.dates.pickCheckout, cheapest: v.dates.cheapest, low: v.dates.low, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth }
 const cfg = {
   service,
   intl: numberLocale[locale],
@@ -116,9 +162,13 @@ const cfg = {
   hotelsIn: t.hotels.in,
   esimFor: t.esim.for,
   currency: t.currency,
-  base: service === 'flights' ? cheapF.price : Math.min(...hotels.map((x) => x.price)),
+  base: service === 'flights' ? cheapF.price : Math.min(...hotels.map((x) => x.all)),
   dates: service === 'esim' ? undefined : dates,
   unlimited: t.esim.unlimited,
+  centres: service === 'hotels' ? hotelCityCentres : undefined,
+  cmp: { ...t.compare, price: t.compare.rows.price, perNight: t.pricing.perNight, total: t.pricing.total, perPerson: t.flights.perPerson, select: t.select },
+  mapUi: { ...v.hotels.mapUi, title: v.hotels.map },
+  listSep,
 }
 const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', family: 'family', gym: 'person' } as const
 ---
@@ -133,14 +183,14 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
           <h1 class="sum-title font-bold">
             {service === 'flights' ? (
               <>
-                <span data-from-name class="truncate">{names.BGW}</span>
-                <Icon name="arrowForward" className="size-4 shrink-0 text-ink-60" />
-                <span data-to-name class="truncate">{names.IST}</span>
+                <span data-from-name class="sum-place">{names.BGW}</span>
+                <Icon name="arrowForward" className="size-4 shrink-0 text-ink-60 lg:size-5" />
+                <span data-to-name class="sum-place">{names.IST}</span>
               </>
             ) : service === 'hotels' ? (
-              <span data-head class="truncate">{t.hotels.in} {names.IST}</span>
+              <span data-head class="sum-place">{t.hotels.in} {names.IST}</span>
             ) : (
-              <span data-head class="truncate">{t.esim.for} {names.TR}</span>
+              <span data-head class="sum-place">{t.esim.for} {names.TR}</span>
             )}
           </h1>
           {
@@ -157,7 +207,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
             )
           }
         </div>
-        <a href={L('/')} class="btn btn-grey btn-sm sum-edit"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
+        <a href={L(service === 'esim' ? '/services/esim/destinations' : '/')} class="btn btn-grey btn-sm sum-edit"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
       </div>
     </div>
 
@@ -170,7 +220,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
             <div class="rail-head">
               <div class="min-w-0">
                 <h2 id="rail-h" class="rail-h">{service === 'flights' ? v.dates.pickOut : v.dates.pickIn}</h2>
-                <p class="rail-month" data-rail-month aria-live="polite">…</p>
+                <p class="rail-month" data-rail-month>…</p>
               </div>
               <button type="button" class="rail-cheap" data-rail-cheap>
                 <span class="rail-dot" aria-hidden="true" />
@@ -194,6 +244,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
           /* ── eSIM: builder + plans + price card ───────────── */
           <div class="es-layout">
             <div class="min-w-0">
+              <EsimPhoneCheck locale={locale} text={pick(esimCheck, locale, 'esim-check').sheet.results} class="mb-5" />
               <section class="builder" aria-label={t.esim.title}>
                 <div class="b-step">
                   <h2 class="b-q"><span class="b-n">1</span>{v.esim.howLong}</h2>
@@ -208,6 +259,9 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                 </div>
                 <div class="b-step">
                   <h2 class="b-q"><span class="b-n">2</span>{v.esim.howMuch}</h2>
+                  <a href={L('/services/esim/data')} class="calc-link" data-esim-calc-link>
+                    <Icon name="question" className="size-4" />{pick(esimData, locale, 'esim-data').link}
+                  </a>
                   <div class="es-gbs" role="group" aria-label={v.esim.howMuch}>
                     {esimDataSteps.map((g) => (
                       <button type="button" class="es-gb" data-esim-gb={g} aria-pressed="false">
@@ -225,15 +279,16 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                     <button type="button" class="seg-btn" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>
                   ))}
                 </div>
-                <p class="count"><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
+                <p class="count" tabindex="-1" data-count-line><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
               </div>
               <p class="nofit" data-nofit hidden><Icon name="info" className="size-5 shrink-0" />{v.esim.noFit}</p>
 
-              <div class="results is-loading" data-results>
-                <div class="sk-list sk-grid" aria-hidden="true">{[0, 1, 2].map(() => <div class="sk-card sk-tall"><div class="skeleton h-8 w-24" /><div class="skeleton h-4 w-2/3" /><div class="skeleton mt-auto h-10 w-full rounded-full" /></div>)}</div>
+              <ResultStates locale={locale} service="esim" part="top" />
+              <div class="results" data-results>
+                <ResultSkeleton service="esim" />
                 <ol class="plans" data-list>
                   {plans.map((x) => (
-                    <li class="card-r plan" data-item data-i={x.i} data-price={x.price} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2" style={`view-transition-name: r${x.i}`}>
+                    <li class="card-r plan" data-item data-i={x.i} data-price={x.price} data-cmp-name={x.label} data-cmp={JSON.stringify(x.cmp)} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2" style={`view-transition-name: r${x.i}`}>
                       <span class="best-tag"><Icon name="sealCheck" className="size-4" />{v.esim.best}</span>
                       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                         <p class="plan-gb">{x.gb === 0 ? t.esim.unlimited : <bdi>{num(x.gb)} GB</bdi>}</p>
@@ -249,10 +304,11 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                         <p class="price">{money(x.price)}</p>
                         <a href={L(`/esim/plan/${x.i + 1}`)} class="btn btn-grey btn-sm plan-buy" data-detail>{t.esim.buy}</a>
                       </div>
+                      <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${x.label}`} /><span aria-hidden="true">{t.compare.add}</span></label>
                     </li>
                   ))}
                 </ol>
-                <div class="empty" data-empty hidden><p>{t.none}</p></div>
+                <ResultStates locale={locale} service="esim" />
               </div>
             </div>
 
@@ -282,6 +338,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
               </div>
               <a href={L('/esim/plan/1')} class="btn btn-primary" data-detail data-best-plan>{t.esim.buy}</a>
             </div>
+            <EsimCheckSheet locale={locale} />
           </div>
         ) : (
           /* ── Flights and hotels: filters + results ─────────── */
@@ -289,7 +346,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
             <div class="scrim" data-scrim hidden />
             <aside class="filters" id="filters" aria-label={t.filters} data-filters>
               <div class="filters-head">
-                <p class="text-h3 font-bold">{t.filters}</p>
+                <p class="text-h3 font-bold" id="filters-title">{t.filters}</p>
                 <button type="button" class="link-btn" data-clear>{t.clear}</button>
                 <button type="button" class="sheet-x" aria-label={f.close} data-close-filters><Icon name="close" className="size-5" /></button>
               </div>
@@ -365,15 +422,16 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
               </div>
             </aside>
 
-            <section class="min-w-0" aria-live="polite">
+            <section class="min-w-0">
+              <p class="sr-only" role="status" data-announce></p>
               {
                 service === 'flights' ? (
                   <div class="sorts" role="group" aria-label={t.flights.title}>
                     {([['best', t.flights.sort.best, bestF], ['cheap', t.flights.sort.cheap, cheapF], ['fast', t.flights.sort.fast, fastF]] as const).map(([k, label, x], i) => (
                       <button type="button" class="sort" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
                         <span class="font-bold">{label}</span>
-                        <span class="sort-price" data-sort-price={x.i}>{money(x.price)}</span>
-                        <span class="text-micro text-soft">{dur(x.out.dur)}</span>
+                        <span class="sort-price" data-sort-price={k}>{money(x.price)}</span>
+                        <span class="text-micro text-soft" data-sort-dur>{dur(x.out.dur)}</span>
                       </button>
                     ))}
                   </div>
@@ -383,6 +441,10 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                       {([['rec', t.hotels.sort.rec], ['cheap', t.hotels.sort.cheap], ['rating', t.hotels.sort.rating]] as const).map(([k, label], i) => (
                         <button type="button" class="seg-btn" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>
                       ))}
+                    </div>
+                    <div class="seg seg-pmode" role="group" aria-label={t.pricing.modeLabel}>
+                      <button type="button" class="seg-btn" data-pmode="night" aria-pressed="true">{t.pricing.perNight}</button>
+                      <button type="button" class="seg-btn" data-pmode="total" aria-pressed="false">{t.pricing.total}</button>
                     </div>
                     <div class="seg seg-view" role="group" aria-label={v.hotels.map}>
                       <button type="button" class="seg-btn" data-view="list" aria-pressed="true"><Icon name="menu" className="size-4" />{v.hotels.list}</button>
@@ -405,19 +467,18 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                   <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden />
                 </button>
               </div>
-              <p class="count"><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
+              <p class="count" tabindex="-1" data-count-line><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
 
+              <ResultStates locale={locale} service={service} part="top" />
               <div class="h-wrap">
-                <div class="results is-loading min-w-0" data-results>
-                  <div class="sk-list" aria-hidden="true">
-                    {[0, 1, 2].map(() => <div class="sk-card"><div class="skeleton h-12 w-12 rounded-full" /><div class="flex-1 space-y-3"><div class="skeleton h-4 w-2/3" /><div class="skeleton h-4 w-1/3" /></div><div class="skeleton h-10 w-24 rounded-full" /></div>)}
-                  </div>
+                <div class="results min-w-0" data-results>
+                  <ResultSkeleton service={service} />
 
                   {
                     service === 'flights' && (
                       <ol class="list" data-list>
                         {flights.map((x) => (
-                          <li class="card-r flight" data-item data-i={x.i} data-name={x.name} data-dep={x.out.dep} data-arr={`${hm(x.out2.arr)}${x.out2.arr >= 1440 ? ' +1' : ''}`} data-dur-label={dur(x.out.dur)} data-base={x.price} data-price={x.price} data-dur={x.total} data-best={x.best} data-stops={x.out.stops} data-air={x.air} data-slot={x.slot} data-bag={x.bag} style={`view-transition-name: r${x.i}`}>
+                          <li class="card-r flight" data-item data-i={x.i} data-name={x.name} data-dep={x.out.dep} data-arr={`${hm(x.out2.arr)}${x.out2.arr >= 1440 ? ' +1' : ''}`} data-dur-label={dur(x.out.dur)} data-base={x.price} data-price={x.price} data-dur={x.total} data-best={x.best} data-stops={x.out.stops} data-air={x.air} data-slot={x.slot} data-bag={x.bag} data-cmp-name={x.name} data-cmp={JSON.stringify(x.cmp)} style={`view-transition-name: r${x.i}`}>
                             <div class="f-main">
                               <div class="f-top">
                                 <span class="logo">{x.logo ? <Image src={x.logo} alt="" width={96} height={96} class="size-8 object-contain" loading="lazy" /> : <Placeholder tone="grey" class="size-8 rounded-full" icon={false} />}</span>
@@ -450,7 +511,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                   </div>
                                 </div>
                               ))}
-                              <div class="f-detail" id={`fd-${x.i}`}>
+                              <div class="f-detail" id={`fd-${x.i}`} inert>
                                 <div class="f-detail-in">
                                   {([['out', x.out, x.out2], ['back', x.back, x.back2]] as const).map(([key, leg, seg]) => (
                                     <div class="tl" data-leg={key}>
@@ -482,11 +543,20 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                             <div class="buy">
                               <div>
                                 <p class="price" data-money="one">{money(x.price)}</p>
-                                <p class="text-micro text-soft">{t.flights.perPerson}</p>
+                                <p class="text-micro text-soft">{t.flights.perPerson} · {t.pricing.taxIn}</p>
+                                <ul class="incl" aria-label={t.pricing.fareHas}>
+                                  <li><Icon name="bag" className="size-4" /><span class="sr-only">{v.flights.cabinBag}</span><bdi>{num(x.cabin)} {v.flights.kg}</bdi></li>
+                                  <li><Icon name="suitcase" className="size-4" /><span class="sr-only">{v.flights.checked}</span><bdi>{num(x.bag)} {v.flights.kg}</bdi></li>
+                                  <li class:list={[x.seat === 'fee' && 'is-off']}><Icon name="person" className="size-4" />{x.seat === 'free' ? t.pricing.seatFree : t.pricing.seatFee}</li>
+                                  <li class:list={[!x.meal && 'is-off']}><Icon name="food" className="size-4" />{x.meal ? t.pricing.meal : t.pricing.noMeal}</li>
+                                </ul>
                                 <p class="text-micro text-soft buy-total">{v.flights.totalFor} <span class="font-bold text-forest" data-money="total">{money(x.price)}</span> · <span data-travellers>…</span></p>
                                 <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi data-money="inst">3 × {num(monthly(x.price))}</bdi> {t.perMonth}</p>
                               </div>
-                              <a href={L(`/flight/${x.i + 1}`)} class="btn btn-primary btn-sm buy-btn" data-detail>{t.select}<Icon name="chevron" className="size-4" /></a>
+                              <div class="buy-acts">
+                                <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${x.name}`} /><span aria-hidden="true">{t.compare.add}</span></label>
+                                <a href={L(`/flight/${x.i + 1}`)} class="btn btn-primary btn-sm buy-btn" data-detail>{t.select}<Icon name="chevron" className="size-4" /></a>
+                              </div>
                             </div>
                           </li>
                         ))}
@@ -498,7 +568,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                     service === 'hotels' && (
                       <ol class="list" data-list>
                         {hotels.map((x) => (
-                          <li class="card-r hotel" data-item data-i={x.i} data-base={x.price} data-price={x.price} data-score={x.score} data-top={x.score} data-rec={x.rec} data-stars={x.stars} data-amen={x.amen.join(' ')} data-opts={[x.free && 'free', x.bf && 'bf'].filter(Boolean).join(' ')} style={`view-transition-name: r${x.i}`}>
+                          <li class="card-r hotel" data-item data-i={x.i} data-base={x.price} data-tax={x.tax} data-price={x.all} data-cmp-name={`${t.hotels.name} ${num(x.i + 1)}`} data-cmp={JSON.stringify(x.cmp)} data-score={x.score} data-top={x.score} data-rec={x.rec} data-stars={x.stars} data-amen={x.amen.join(' ')} data-opts={[x.free && 'free', x.bf && 'bf'].filter(Boolean).join(' ')} style={`view-transition-name: r${x.i}`}>
                             <div class="gal" data-gallery>
                               <div class="slides" data-slides>
                                 {[0, 1, 2, 3].map((n) => <Placeholder tone={n % 2 ? 'paper' : 'grey'} class="slide" label={`${v.hotels.photo} ${num(n + 1)}`} />)}
@@ -513,7 +583,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                 <div class="min-w-0">
                                   <p class="stars" role="img" aria-label={starsLabel(locale, x.stars)}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-4" />)}</p>
                                   <p class="h-name"><a href={L(`/hotel/${x.i + 1}`)} class="h-link" data-detail>{t.hotels.name} {num(x.i + 1)}</a></p>
-                                  <p class="text-small text-soft"><Icon name="place" className="me-1 inline size-4 align-[-3px]" />{t.hotels.area} · <span data-city>{names.IST}</span> · <bdi>{num(x.km)}</bdi> {v.hotels.km}</p>
+                                  <p class="text-small text-soft"><Icon name="place" className="me-1 inline size-4 align-[-3px]" />{t.hotels.area} · <span data-city>{names.IST}</span> · <bdi>{num(kmFromCentre(x.at))}</bdi> {v.hotels.km}</p>
                                 </div>
                                 <div class="score-box">
                                   <span class="score">{num(x.score)}</span>
@@ -530,12 +600,16 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                               </ul>
                               <div class="h-foot">
                                 <div class="min-w-0">
-                                  <p><span class="price" data-money="one">{money(x.price)}</span> <span class="text-small text-soft">/ {t.hotels.night}</span></p>
-                                  <p class="text-micro text-soft">{t.hotels.total} <span class="font-bold text-forest" data-money="total">…</span> · <span data-nights-label>…</span></p>
+                                  <p class="pm-n"><span class="price" data-money="one">{money(x.all)}</span> <span class="text-small text-soft">/ {t.hotels.night}</span></p>
+                                  <p class="pm-t"><span class="price" data-money="total">…</span> <span class="text-small text-soft">· <span data-nights-label>…</span></span></p>
+                                  <p class="pm-n text-micro text-soft">{t.hotels.total} <span class="font-bold text-forest" data-money="total">…</span> · <span data-nights-label>…</span></p>
+                                  <p class="pm-t text-micro text-soft"><span class="font-bold text-forest" data-money="one">{money(x.all)}</span> / {t.hotels.night}</p>
+                                  <p class="tax-line"><Icon name="check" className="size-4" />{t.pricing.taxPre} <bdi class="pm-n" data-money="tax-one">{money(x.taxAmt)}</bdi><bdi class="pm-t" data-money="tax-total">…</bdi> {t.pricing.taxPost}</p>
                                   <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi data-money="inst">…</bdi> {t.perMonth}</p>
                                 </div>
                                 <div class="h-acts">
                                   <button type="button" class="link-btn" data-show-pin={x.i}><Icon name="place" className="size-4" />{v.hotels.showOnMap}</button>
+                                  <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${`${t.hotels.name} ${num(x.i + 1)}`}`} /><span aria-hidden="true">{t.compare.add}</span></label>
                                   <a href={L(`/hotel/${x.i + 1}`)} class="btn btn-primary btn-sm" data-detail>{t.select}<Icon name="chevron" className="size-4" /></a>
                                 </div>
                               </div>
@@ -545,15 +619,19 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                       </ol>
                     )
                   }
-                  <div class="empty" data-empty hidden>
-                    <p>{t.none}</p>
-                    <button type="button" class="btn btn-grey btn-sm mt-4" data-clear>{t.clear}</button>
-                  </div>
+                  <ResultStates locale={locale} service={service} />
                 </div>
 
                 {
                   service === 'hotels' && (
-                    <div class="map" data-map aria-label={v.hotels.mapNote}>
+                    <div class="map" data-map role="region" aria-label={v.hotels.map}>
+                      <div class="map-bar">
+                        <button type="button" class="map-round" data-map-back aria-label={v.hotels.backToList}><Icon name="arrowBack" className="size-5" /></button>
+                        <p class="map-count"><span data-count class="font-bold">{num(hotels.length)}</span> <span data-count-word>{resultWord(hotels.length)}</span></p>
+                        <button type="button" class="map-round map-filters" aria-controls="filters" aria-expanded="false" data-open-filters aria-label={t.filters}>
+                          <Icon name="tune" className="size-5" /><span class="badge" data-active hidden />
+                        </button>
+                      </div>
                       <svg class="map-art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                         <rect width="400" height="300" class="m-land" />
                         <path d="M0 214 C70 190 120 236 190 222 S320 168 400 188 V300 H0Z" class="m-water" />
@@ -562,17 +640,50 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                         <path d="M0 120 H400 M0 64 H400 M130 0 V300 M260 0 V300 M40 0 L360 300 M330 0 L60 300" class="m-road" />
                         <path d="M0 160 C120 150 210 96 400 110" class="m-main" />
                       </svg>
-                      <p class="map-note"><Icon name="info" className="size-4" />{v.hotels.mapNote}</p>
+                      <p class="map-note"><Icon name="info" className="size-4" /><span class="note-flat">{v.hotels.mapNote}</span><span class="note-gl">{v.hotels.mapNoteLive}</span></p>
                       {hotels.map((x) => (
-                        <button type="button" class="pin" data-pin={x.i} style={`inset-inline-start:${x.x}%;top:${x.y}%`} aria-label={`${t.hotels.name} ${num(x.i + 1)}`}>
-                          <bdi data-pin-price={x.i}>{compact(x.price)}</bdi>
+                        <button type="button" class="pin" data-pin={x.i} data-at={JSON.stringify(x.at)} style={`inset-inline-start:${x.x}%;top:${x.y}%`} data-name={`${t.hotels.name} ${num(x.i + 1)}`} aria-label={`${t.hotels.name} ${num(x.i + 1)}${listSep}${money(x.all)}`}>
+                          <bdi data-pin-price={x.i}>{compact(x.all)}</bdi>
                         </button>
                       ))}
+                      <ul class="minis" data-minis aria-label={v.hotels.mapCards}>
+                        {hotels.map((x) => (
+                          <li class="mini" data-mini={x.i}>
+                            <Placeholder tone="grey" class="mini-ph" label={v.hotels.photo} />
+                            <div class="mini-body">
+                              <p class="stars" aria-label={`${x.stars}`}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-3" />)}</p>
+                              <p class="mini-name">{t.hotels.name} {num(x.i + 1)}</p>
+                              <p class="text-micro text-soft"><span class="mini-score">{num(x.score)}</span> {x.word} · <bdi>{num(kmFromCentre(x.at))}</bdi> {v.hotels.km}</p>
+                              <p class="mini-foot"><span class="font-bold" data-mini-price={x.i}>{money(x.all)}</span> <span class="text-micro text-soft pm-n">/ {t.hotels.night}</span><span class="text-micro text-soft pm-t">{t.hotels.total} · <span data-nights-label>…</span></span></p>
+                            </div>
+                            <a href={L('/checkout')} class="mini-link"><span class="sr-only">{t.select} {t.hotels.name} {num(x.i + 1)}</span></a>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )
                 }
               </div>
-              <noscript><style>.results.is-loading .list, .results.is-loading .plans {'{'} display: grid !important; {'}'} .sk-list {'{'} display: none !important; {'}'}</style></noscript>
+              <div class="cmp-tray" data-cmp-tray hidden role="region" aria-label={t.compare.tray}>
+                <div class="cmp-top">
+                  <p class="cmp-count"><span data-cmp-n>{num(0)}</span> {t.compare.of} {num(3)} {t.compare.chosen}</p>
+                  <button type="button" class="link-btn" data-cmp-clear>{t.compare.clear}</button>
+                </div>
+                <ul class="cmp-chips" data-cmp-chips />
+                <p class="cmp-hint" data-cmp-hint>{t.compare.needTwo}</p>
+                <button type="button" class="btn btn-primary btn-sm cmp-go" data-cmp-open aria-haspopup="dialog" aria-controls="cmp-panel" disabled>{t.compare.open}<Icon name="chevron" className="size-4" /></button>
+              </div>
+              <div class="cmp-layer" data-cmp-layer hidden>
+                <div class="cmp-scrim" data-cmp-close aria-hidden="true" />
+                <div class="cmp-panel" id="cmp-panel" role="dialog" aria-modal="true" aria-labelledby="cmp-title" tabindex="-1" data-cmp-panel>
+                  <div class="cmp-head">
+                    <p class="text-h3 font-bold" id="cmp-title">{t.compare.title}</p>
+                    <button type="button" class="cmp-x" data-cmp-close aria-label={t.compare.close}><Icon name="close" className="size-5" /></button>
+                  </div>
+                  <div class="cmp-body" data-cmp-body role="region" aria-labelledby="cmp-title" tabindex="0" />
+                  <p class="cmp-note text-micro text-soft">{t.sample}</p>
+                </div>
+              </div>
             </section>
           </div>
         )
@@ -582,6 +693,9 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
 </Base>
 
 <style>
+  /* Route title wraps to a second line on small phones instead of cutting the city names. */
+  .sum-title { flex-wrap: wrap; }
+  .sum-place { min-width: 0; overflow-wrap: anywhere; }
   .ltr-run { unicode-bidi: isolate; }
   .page-in { padding-block-start: clamp(1rem, 2.5vw, 2rem); }
 
@@ -591,8 +705,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .sum-btn { display: grid; flex: none; width: 3rem; height: 3rem; place-items: center; border-radius: 99px; background: var(--color-grey-100); transition: background-color 0.2s; }
   .sum-btn:hover { background: var(--color-grey-200); }
   .sum-title { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: clamp(var(--text-body), 1rem + 0.9vw, var(--text-h2)); line-height: 1.3; }
-  .sum-meta { display: flex; gap: 0.35rem; margin-top: 0.35rem; overflow-x: auto; scrollbar-width: none; }
-  .sum-meta::-webkit-scrollbar { display: none; }
+  /* Chips wrap to a second line on small phones, so the trip type never hides off screen. */
+  .sum-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
   .meta { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; min-height: 2rem; padding-inline: 0.7rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; white-space: nowrap; }
   .meta-btn { min-height: 2.25rem; background: var(--color-paper); border: 1.5px solid var(--color-forest); font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
   .meta-btn:hover { background: var(--color-grey-50); }
@@ -676,6 +790,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .seg-btn { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; padding-inline: 1rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
   .seg-btn:hover { background: var(--color-grey-100); }
   .seg-btn[aria-pressed="true"] { background: var(--color-paper); font-weight: 700; }
+  @media (max-width: 30rem) { .seg { display: flex; width: 100%; } .seg-btn { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; white-space: normal; line-height: 1.2; } }
   .chips-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; }
   .qchips { display: flex; flex: 1; min-width: 0; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.1rem; }
   .qchips::-webkit-scrollbar { display: none; }
@@ -698,14 +813,11 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   @keyframes flash { 0%, 40% { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); } }
   @media (prefers-reduced-motion: reduce) { .card-r, .card-r.is-flash { animation: none; } }
   .results.is-loading .list, .results.is-loading .plans { display: none; }
-  .results:not(.is-loading) .sk-list { display: none; }
-  .sk-list { display: grid; gap: 0.85rem; }
-  .sk-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
-  .sk-card { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
-  .sk-tall { flex-direction: column; align-items: stretch; min-height: 15rem; }
+  .results:not(.is-loading) :global(.sk-list), .results.is-loading :global([data-empty]), .results.is-loading :global([data-error]) { display: none; }
+  .results.is-failed .list, .results.is-failed .plans { display: none; }
+  .count:focus { outline: none; }
   .price { font-size: var(--text-h3); font-weight: 700; white-space: nowrap; }
   .inst { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.4rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
-  .empty { padding: 3rem 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px dashed var(--color-grey-300); text-align: center; }
 
   /* ── Flight card ─────────────────────────────────────── */
   .flight { display: grid; }
@@ -794,9 +906,46 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   }
 
   /* ── Hotel map view ──────────────────────────────────── */
+  /* Phones: the map opens full screen with a top bar and a card row at the bottom.
+     Tablets: map above the list, tall. Laptops (80rem+): list and map side by side, map sticky. */
   .h-wrap { display: grid; gap: 1rem; }
   .map { display: none; position: relative; overflow: hidden; border-radius: var(--radius-card); border: 1px solid var(--color-grey-200); background: var(--color-grey-100); }
-  .is-map .map { display: block; order: -1; height: clamp(16rem, 48vw, 24rem); margin-top: 0.85rem; }
+  .is-map .map { display: block; order: -1; }
+  .map :global(.map-gl) { position: absolute; inset: 0; }
+  .map :global(.maplibregl-ctrl-attrib) { font-size: 0.6875rem; }
+  .has-gl .map-art { display: none; }
+  .note-gl, .has-gl .note-flat { display: none; }
+  .has-gl .note-gl { display: inline; }
+  .map-bar, .minis { display: none; }
+  @media (max-width: 47.99rem) {
+    .is-map .map { position: fixed; inset: 0; z-index: 50; height: 100dvh; border: 0; border-radius: 0; }
+    :global(html.map-lock) { overflow: hidden; }
+    .map-bar { position: absolute; z-index: 3; inset-inline: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem 0.75rem; pointer-events: none; }
+    .map-bar > * { pointer-events: auto; }
+    .map-round { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-paper); border: 1px solid var(--color-grey-200); transition: scale 0.12s; }
+    .map-round:active { scale: 0.94; }
+    .map-round .badge { position: absolute; top: -0.2rem; inset-inline-end: -0.2rem; }
+    .map-count { padding: 0.55rem 1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-200); font-size: var(--text-small); }
+    /* The card row's height is set by the script (--minis-h), so the map credit (an OpenStreetMap licence
+       requirement) and the note always sit above it. */
+    .is-map .map :global(.maplibregl-ctrl-bottom-left), .is-map .map :global(.maplibregl-ctrl-bottom-right) { bottom: var(--minis-h, 9rem); }
+    .map-note { top: auto; bottom: calc(var(--minis-h, 9rem) + 2.5rem); }
+    .minis { position: absolute; z-index: 3; inset-inline: 0; bottom: 0; display: flex; gap: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom)); scroll-padding-inline: 1rem; }
+    .minis::-webkit-scrollbar { display: none; }
+    .mini { position: relative; display: flex; flex: none; width: min(19rem, 82vw); gap: 0.75rem; padding: 0.6rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); scroll-snap-align: center; transition: border-color 0.2s; }
+    .mini[hidden] { display: none; }
+    .mini.is-on { border-color: var(--color-forest); }
+    .mini :global(.mini-ph) { width: 5.5rem; flex: none; border-radius: calc(var(--radius-card) - 0.4rem); min-height: 6rem; }
+    .mini-body { display: grid; align-content: start; gap: 0.15rem; min-width: 0; }
+    .mini-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-score { display: inline-grid; place-items: center; min-width: 1.6rem; padding-inline: 0.25rem; border-radius: 0.4rem; background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
+    .mini-foot { margin-top: 0.3rem; }
+    .mini-link { position: absolute; inset: 0; border-radius: inherit; }
+    .mini-link:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  }
+  @media (min-width: 48rem) {
+    .is-map .map { height: clamp(22rem, 58vh, 34rem); margin-top: 0.85rem; }
+  }
   @media (min-width: 80rem) {
     .is-map .h-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
     .is-map .map { order: 0; position: sticky; top: 6rem; height: calc(100dvh - 7.5rem); min-height: 28rem; }
@@ -807,12 +956,81 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .m-park { fill: var(--color-mint); }
   .m-road { stroke: var(--color-paper); stroke-width: 5; fill: none; }
   .m-main { stroke: var(--color-paper); stroke-width: 10; fill: none; }
-  .map-note { position: absolute; top: 0.75rem; inset-inline-start: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); font-size: var(--text-micro); font-weight: 500; }
+  .map-note { position: absolute; z-index: 2; top: 0.75rem; inset-inline-start: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); font-size: var(--text-micro); font-weight: 500; }
   .pin { position: absolute; translate: -50% -50%; min-height: 2.25rem; padding-inline: 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1.5px solid var(--color-forest); font-size: var(--text-small); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, color 0.2s, scale 0.2s var(--ease-out-rahal); }
   :global([dir="rtl"]) .pin { translate: 50% -50%; }
   .pin::before { content: ""; position: absolute; inset: -0.4rem; }
   .pin[hidden] { display: none; }
   .pin:hover, .pin.is-hot, .pin.is-on { background: var(--color-forest); color: var(--color-paper); z-index: 2; scale: 1.08; }
+  .has-gl .pin { translate: none; }
+
+  /* ── Honest prices (per night / whole stay, fare includes) ── */
+  .pm-t { display: none; }
+  :global(.is-total) .pm-t { display: revert; }
+  :global(.is-total) .pm-n { display: none; }
+  .tax-line { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.15rem; color: var(--color-ink-60); font-size: var(--text-micro); }
+  .tax-line :global(svg) { color: var(--color-forest); }
+  .incl { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
+  .incl li { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 1.75rem; padding-inline: 0.55rem; border-radius: var(--radius-pill); background: var(--color-mint); font-size: var(--text-micro); font-weight: 500; }
+  .incl li.is-off { background: var(--color-grey-100); color: var(--color-ink-60); }
+  .buy-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+  @container (min-width: 44rem) { .buy-acts { flex-direction: column; align-items: stretch; } }
+
+  /* ── Compare (tick up to 3, see them side by side) ── */
+  .cmp-check { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 3rem; padding-inline: 0.25rem; font-size: var(--text-small); font-weight: 500; cursor: pointer; }
+  .cmp-check input { width: 1.15rem; height: 1.15rem; accent-color: var(--color-forest); }
+  .plan .cmp-check { margin-top: 0.25rem; }
+  .cmp-tray { position: fixed; z-index: 45; inset-inline: 0; bottom: max(0.75rem, env(safe-area-inset-bottom)); margin-inline: auto; width: min(44rem, calc(100% - 1.5rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-forest); animation: cmp-in 0.32s var(--ease-out-rahal); }
+  .cmp-tray[hidden] { display: none; }
+  @keyframes cmp-in { from { translate: 0 1rem; opacity: 0; } }
+  .cmp-top { display: flex; align-items: center; gap: 0.75rem; grid-column: 1 / -1; }
+  .cmp-count { font-weight: 700; }
+  .cmp-top .link-btn { margin-inline-start: auto; }
+  .cmp-chips { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  .cmp-chips:empty { display: none; }
+  .cmp-chip { display: inline-flex; flex: none; align-items: center; gap: 0.15rem; max-width: 12rem; min-height: 3rem; padding-inline-start: 0.85rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; }
+  .cmp-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmp-chip button { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 99px; }
+  .cmp-chip button:hover { background: var(--color-grey-200); }
+  .cmp-hint { grid-column: 1; color: var(--color-ink-60); font-size: var(--text-micro); }
+  .cmp-hint[hidden] { display: none; }
+  .cmp-go { grid-column: 2; grid-row: 2 / span 2; min-height: 3rem; }
+  .cmp-go:disabled { opacity: 0.45; cursor: not-allowed; }
+  @media (max-width: 63.99rem) { :global(.is-esim) .cmp-tray { bottom: calc(5.25rem + env(safe-area-inset-bottom)); } }
+  @media (max-width: 30rem) { .cmp-tray { grid-template-columns: minmax(0, 1fr); } .cmp-go { grid-column: 1; grid-row: auto; width: 100%; } }
+
+  .cmp-layer { position: fixed; inset: 0; z-index: 80; color: var(--color-forest); }
+  .cmp-layer[hidden] { display: none; }
+  .cmp-scrim { position: absolute; inset: 0; background: var(--color-shade); animation: cmp-fade 0.32s; }
+  @keyframes cmp-fade { from { opacity: 0; } }
+  .cmp-panel { position: absolute; inset-inline: 0; bottom: 0; display: flex; flex-direction: column; max-height: 88dvh; background: var(--color-paper); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; padding-bottom: env(safe-area-inset-bottom); outline: none; animation: cmp-up 0.4s var(--ease-out-rahal); }
+  @keyframes cmp-up { from { translate: 0 100%; } }
+  @media (min-width: 64rem) {
+    .cmp-panel { inset-block: 0; inset-inline: auto 0; width: min(60rem, 76vw); max-height: none; border-radius: 0; animation-name: cmp-side; }
+    :global([dir="rtl"]) .cmp-panel { inset-inline: auto 0; }
+    @keyframes cmp-side { from { translate: 100% 0; } }
+    :global([dir="rtl"]) .cmp-panel { animation-name: cmp-side-rtl; }
+    @keyframes cmp-side-rtl { from { translate: -100% 0; } }
+  }
+  .cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 3vw, 1.5rem); border-bottom: 1px solid var(--color-grey-200); }
+  .cmp-x { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-grey-100); }
+  .cmp-body { overflow: auto; overscroll-behavior: contain; padding: 0 clamp(0.5rem, 2vw, 1rem) 1rem; }
+  .cmp-body:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; }
+  .cmp-note { padding: 0.5rem clamp(1rem, 3vw, 1.5rem) 1rem; }
+  .cmp-body :global(table) { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-small); }
+  .cmp-body :global(th), .cmp-body :global(td) { padding: 0.8rem 0.75rem; text-align: start; vertical-align: top; border-bottom: 1px solid var(--color-grey-200); min-width: 9.5rem; }
+  .cmp-body :global(thead th) { position: sticky; top: 0; z-index: 1; background: var(--color-paper); padding-top: 1rem; }
+  .cmp-body :global(tbody th) { position: sticky; inset-inline-start: 0; background: var(--color-grey-50); color: var(--color-ink-60); font-weight: 500; min-width: 7rem; width: 7rem; }
+  .cmp-body :global(.c-corner) { position: sticky; inset-inline-start: 0; z-index: 2; background: var(--color-paper); min-width: 7rem; }
+  .cmp-body :global(.c-name) { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; font-weight: 700; }
+  .cmp-body :global(.c-rm) { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; margin-block: -0.75rem; border-radius: 99px; color: var(--color-ink-60); }
+  .cmp-body :global(.c-rm:hover) { background: var(--color-grey-100); }
+  .cmp-body :global(.c-price) { font-size: var(--text-body); font-weight: 700; }
+  .cmp-body :global(.c-best) { display: inline-block; margin-inline-start: 0.4rem; padding: 0.1rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-micro); font-weight: 700; }
+  .cmp-body :global(.c-go) { width: 100%; min-height: 3rem; }
+  @media (prefers-reduced-motion: reduce) { .cmp-tray, .cmp-scrim, .cmp-panel { animation: none; } }
+  :global(html.cmp-lock) { overflow: hidden; }
+  .has-cmp { padding-bottom: 14rem; }
 
   /* ── eSIM ────────────────────────────────────────────── */
   .es-layout { display: grid; gap: 1.5rem 2rem; margin-top: 1rem; }
@@ -820,6 +1038,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .builder { display: grid; gap: 1.25rem; padding: clamp(1rem, 2.5vw, 1.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   .b-step { display: grid; gap: 0.75rem; min-width: 0; }
   .b-q { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: var(--text-body); }
+  .calc-link { justify-self: start; display: inline-flex; align-items: center; gap: 0.375rem; min-block-size: 2.75rem; margin-block-start: 0.125rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
+  .calc-link:hover { text-decoration-thickness: 2px; }
   .b-n { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 99px; background: var(--color-forest); color: var(--color-paper); font-size: var(--text-micro); }
   .es-days { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.1rem; }
   .es-days::-webkit-scrollbar { display: none; }

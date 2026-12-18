@@ -3,7 +3,7 @@
  * way the results cards do, lets you pick a room (booking card on laptops, price bar on phones), and carries
  * everything on to checkout. Gallery: swipe counter on phones, "All photos" dialog from tablets up.
  */
-import { announcer, carryQuery, fmt, followTabs, readTrip, round1000, saveShare, setText, tripFactor } from './detail-common'
+import { announcer, carryQuery, fmt, followTabs, readTrip, round1000, saveShare, setText, tripBase, tripFactor } from './detail-common'
 
 type Cfg = {
   intl: string
@@ -45,6 +45,7 @@ export function initHotelDetail() {
   setText(root, '[data-bar-price]', f.money(cheapest))
   setText(root, '[data-total]', f.money(cheapest * trip.nights * trip.rooms))
   setText(root, '[data-inst]', `3 × ${f.monthly(cheapest * trip.nights * trip.rooms)}`)
+  tripBase(cheapest * trip.nights * trip.rooms)
 
   /* ── Pick a room ────────────────────────────────────── */
   const goLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-book-go]')]
@@ -70,6 +71,7 @@ export function initHotelDetail() {
       a.dataset.carry = `kind=hotel&hotel=${cfg.hotel}&room=${el.dataset.room}`
     })
     carryQuery(root)
+    tripBase(total)
   }
   rooms.forEach((el) => el.querySelector('[data-pick]')?.addEventListener('click', () => pick(el)))
   // Until a room is picked, the book buttons take you to the rooms instead of checkout.

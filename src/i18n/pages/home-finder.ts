@@ -13,6 +13,8 @@ const ar = {
   swapTip: 'اسحب مدينة على الثانية حتى تبدّلهن',
   close: 'سكّر',
   done: 'تم',
+  prevMonth: 'الشهر السابق',
+  nextMonth: 'الشهر الجاي',
   type: 'اكتب للبحث',
   popular: 'رائج الحين',
   quick: 'وجهات رائجة',
@@ -34,9 +36,8 @@ const ar = {
     country: { label: 'الدولة', hint: 'وين مسافر؟' },
     days: { label: 'مدة السفر', value: '7 أيام' },
     button: 'شوف الباقات',
+    all: 'كل الدول والمناطق',
   },
-  // Names come from the shared glossary (src/data/glossary.ts).
-  ...searchLists('ar'),
   people: {
     adults: { label: 'بالغين', line: '12 سنة وأكثر' },
     children: { label: 'أطفال', line: 'من 2 لـ 11 سنة' },
@@ -60,6 +61,8 @@ export const homeFinder: Localized<typeof ar> = {
     swapTip: 'Drag one city onto the other to swap them',
     close: 'Close',
     done: 'Done',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
     type: 'Type to search',
     popular: 'Popular now',
     quick: 'Trending',
@@ -81,9 +84,8 @@ export const homeFinder: Localized<typeof ar> = {
       country: { label: 'Country', hint: 'Where are you going?' },
       days: { label: 'Trip length', value: '7 days' },
       button: 'See plans',
+      all: 'All countries and regions',
     },
-    // Names come from the shared glossary (src/data/glossary.ts).
-    ...searchLists('en'),
     people: {
       adults: { label: 'Adults', line: '12 and over' },
       children: { label: 'Children', line: '2 to 11' },
@@ -106,6 +108,8 @@ export const homeFinder: Localized<typeof ar> = {
     swapTip: 'شارێک ڕابکێشە سەر ئەوی تر بۆ گۆڕینەوە',
     close: 'داخستن',
     done: 'تەواو',
+    prevMonth: 'مانگی پێشوو',
+    nextMonth: 'مانگی داهاتوو',
     type: 'بنووسە بۆ گەڕان',
     popular: 'ئێستا باوە',
     quick: 'شوێنە باوەکان',
@@ -127,6 +131,7 @@ export const homeFinder: Localized<typeof ar> = {
       country: { label: 'وڵات', hint: 'بۆ کوێ دەچیت؟' },
       days: { label: 'ماوەی گەشت', value: '7 ڕۆژ' },
       button: 'پاکێجەکان ببینە',
+      all: 'هەموو وڵات و ناوچەکان',
     },
     people: {
       adults: { label: 'گەورە', line: '12 ساڵ و زیاتر' },

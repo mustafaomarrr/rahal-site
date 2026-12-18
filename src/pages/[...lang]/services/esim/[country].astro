@@ -1,0 +1,265 @@
+---
+/**
+ * /services/esim/<country> (Dec 17 2026): one eSIM page per country, the way Airalo and Holafly do it, in ar/en/ckb.
+ * Header (flag, plans and phone-check buttons) → plans for the country (sample sizes, price placeholders) and the
+ * wider bundles that include it → "how much data do I need?" helper set to this country → phone check → how to
+ * install → flights and travel guide where they exist → questions → other popular countries.
+ * Which countries, URL words and search indexing: src/data/esim-country-pages.ts (noindex until real plans).
+ * Copy: src/i18n/pages/esim-country.ts. Coverage is sample data (esim-destinations.ts); no networks data yet,
+ * so the page shows none.
+ */
+import Base from '../../../../layouts/Base.astro'
+import PageHero from '../../../../components/astro/PageHero.astro'
+import EsimChecker from '../../../../components/astro/EsimChecker.astro'
+import EsimDataCalc from '../../../../components/astro/EsimDataCalc.astro'
+import Faq from '../../../../components/astro/Faq.astro'
+import { Icon } from '../../../../components/ui/Icon'
+import { LOCALES, formatNumber, localePath, pick, tr, type Locale } from '../../../../lib/i18n'
+import { esimCountryPages, esimCountryPath, type EsimCountryPage } from '../../../../lib/esim-country-pages'
+import { cityName } from '../../../../lib/route-pages'
+import { serviceLd } from '../../../../lib/seo'
+import { ESIM_COUNTRY_PAGES } from '../../../../data/esim-country-pages'
+import { GLOBAL, POPULAR, esimName, flag, regionsFor } from '../../../../data/esim-destinations'
+import { say } from '../../../../data/places'
+import { esimCountry, inCountry } from '../../../../i18n/pages/esim-country'
+import { esimDestinations } from '../../../../i18n/pages/esim-destinations'
+import { esimPage } from '../../../../i18n/pages/esim-page'
+import { esimCheck } from '../../../../i18n/pages/esim-check'
+import { esimData } from '../../../../i18n/pages/esim-data'
+import { ui } from '../../../../i18n/ui'
+import faq from '../../../../data/faq.json'
+import guides from '../../../../data/guides.json'
+
+export function getStaticPaths() {
+  const pages = esimCountryPages()
+  return LOCALES.flatMap((l) => pages.map((p) => ({ params: { lang: l === 'ar' ? undefined : l, country: p.slug }, props: { locale: l, page: p } })))
+}
+
+const { locale, page: p } = Astro.props as { locale: Locale; page: EsimCountryPage }
+const t = pick(esimCountry, locale, 'esim-country')
+const ep = pick(esimPage, locale, 'esim-page')
+const ec = pick(esimCheck, locale, 'esim-check')
+const ed = pick(esimData, locale, 'esim-data')
+const dst = pick(esimDestinations, locale, 'esim-destinations')
+const u = pick(ui, locale, 'ui')
+const L = (path: string) => localePath(locale, path)
+const num = (n: number) => formatNumber(n, locale)
+
+const name = esimName(p.code, locale)
+const fill = (s: string, vars: Record<string, string> = {}) =>
+  s.replace(/\{(\w+)\}/g, (m, k: string) => ({ country: name, in: inCountry(name, locale), ...vars })[k] ?? m)
+
+const plural = new Intl.PluralRules(locale === 'ku' ? 'ckb' : locale)
+const dayWord = (n: number) => {
+  const r = plural.select(n)
+  return r === 'one' ? ed.days.one : r === 'few' ? ed.days.few : ed.days.other
+}
+const daysText = (n: number) => `${num(n)} ${dayWord(n)}`
+const sizeText = (gb: number) => (gb === 0 ? t.plans.unlimited : `${num(gb)} GB`)
+const results = (code: string, q = '') => L(`/search/esim?country=${code}${q}`)
+
+const plans = ESIM_COUNTRY_PAGES.plans.map((x) => ({ ...x, href: results(p.code, `&days=${x.days}&gb=${x.gb}`) }))
+const wider = [...regionsFor(p.code), GLOBAL].map((r) => ({ code: r.code, name: say(r.name, locale), line: say(r.line, locale) }))
+const regionNames = regionsFor(p.code).map((r) => say(r.name, locale))
+const countryQ = {
+  q: fill(t.faq.q),
+  a: regionNames.length ? fill(t.faq.aRegions, { regions: regionNames.join(t.faq.and) }) : fill(t.faq.a),
+}
+const faqItems = [countryQ, ...faq.filter((q) => q.category === 'esim').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) }))]
+
+const guide = p.guide ? (guides as { slug: string; country: { ar: string; en?: string | null; ku?: string | null } }[]).find((g) => g.slug === p.guide) : undefined
+const trip = [
+  ...p.routes.map((r) => ({ href: L(r.path), icon: 'plane' as const, title: fill(t.trip.flight, { from: cityName(r.from, locale), to: cityName(r.to, locale) }), line: t.trip.flightLine })),
+  ...(guide ? [{ href: L(`/travel-guide/${guide.slug}`), icon: 'globe' as const, title: fill(t.trip.guide, { country: tr(guide.country, locale) || name }), line: t.trip.guideLine }] : []),
+]
+
+const more = POPULAR.flatMap((c: string) => {
+  const path = c === p.code ? null : esimCountryPath(c)
+  return path ? [{ code: c, path }] : []
+})
+  .slice(0, ESIM_COUNTRY_PAGES.related)
+  .map((x) => ({ ...x, name: esimName(x.code, locale), flag: flag(x.code) }))
+
+const title = fill(t.meta.title)
+const description = fill(t.meta.description)
+const heading = fill(t.title)
+const jsonLd = [serviceLd({ locale, path: p.path, name: heading, serviceType: 'Travel eSIM data plan', description })]
+const flagSrc = flag(p.code)
+---
+
+<Base locale={locale} path={p.path} pageId="esim_country" title={title} description={description} jsonLd={jsonLd} noindex={!p.index} share={{ kind: 'esim-country', guide: p.guide, place: name }}>
+  <PageHero
+    locale={locale}
+    crumbs={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim, href: '/services/esim' }, { label: dst.crumb, href: '/services/esim/destinations' }, { label: name }]}
+    title={heading}
+    lead={fill(t.lead)}
+    media={false}
+    mediaClass="hidden lg:block"
+  >
+    <a href="#plans" class="btn btn-primary"><Icon name="sim" className="size-5" />{t.actions.plans}</a>
+    <a href="#check-phone" class="btn btn-outline"><Icon name="smartphone" className="size-5" />{t.actions.phone}</a>
+    {flagSrc && <img slot="media" src={flagSrc} alt="" width="160" height="160" class="ec-flag" decoding="async" />}
+  </PageHero>
+
+  <!-- Plans for this country (sample sizes; prices are placeholders) and the wider bundles that include it -->
+  <section id="plans" class="scroll-mt-24 py-10 lg:py-14" aria-labelledby="plans-title">
+    <div class="container-x">
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div class="min-w-0">
+          <h2 id="plans-title" class="text-h2 font-bold lg:text-h1">{fill(t.plans.title)}</h2>
+          <p class="mt-1 flex items-start gap-2 text-small text-soft"><Icon name="info" className="mt-0.5 size-4 shrink-0" />{t.plans.sample}</p>
+        </div>
+        <a href={results(p.code)} class="btn btn-grey btn-sm">{t.plans.all}<Icon name="arrowForward" className="size-4" /></a>
+      </div>
+      <ul class="ec-plans mt-6" role="list">
+        {
+          plans.map((x) => (
+            <li>
+              <a href={x.href} class="ec-plan">
+                <span class="block text-h2 font-bold leading-tight"><bdi>{sizeText(x.gb)}</bdi></span>
+                <span class="mt-1 block text-soft">{fill(t.plans.days, { days: daysText(x.days) })}</span>
+                <span class="mt-4 flex items-center justify-between gap-3">
+                  <span class="font-bold tabular-nums text-soft">{t.plans.price}</span>
+                  <span class="ec-choose">{t.plans.choose}<Icon name="chevron" className="size-4" /></span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h3 class="mt-10 text-h3 font-bold">{fill(t.wider.title)}</h3>
+      <p class="mt-1 text-small text-soft">{t.wider.lead}</p>
+      <ul class="mt-4 flex flex-wrap gap-2" role="list">
+        {
+          wider.map((r) => (
+            <li class="min-w-0">
+              <a href={results(r.code)} class="ec-wide">
+                <Icon name="globe" className="size-5 shrink-0" />
+                <span class="min-w-0">
+                  <span class="block font-bold">{r.name}</span>
+                  <span class="block text-micro text-soft">{r.line}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- How much data: the helper, set to this country -->
+  <section id="data-needed" class="scroll-mt-24 bg-grey-50 py-10 lg:py-14">
+    <div class="container-x">
+      <EsimDataCalc locale={locale} country={p.code} />
+    </div>
+  </section>
+
+  <!-- Phone check (phone list loads when used) -->
+  <section id="check-phone" class="scroll-mt-24 py-10 lg:py-14">
+    <div class="container-x">
+      <EsimChecker locale={locale} plansHref="#plans" tips={false} />
+    </div>
+  </section>
+
+  <!-- How to install: the three steps from the eSIM page, then the full guide -->
+  <section class="bg-grey-50 py-10 lg:py-14" aria-labelledby="install-title">
+    <div class="container-x">
+      <h2 id="install-title" class="text-h2 font-bold lg:text-h1">{t.install.title}</h2>
+      <p class="mt-1 max-w-[48ch] text-soft">{ep.how.lead}</p>
+      <ol class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(3,minmax(0,1fr))] lg:gap-6">
+        {
+          ep.how.steps.map((s, i) => (
+            <li class="rounded-block bg-paper p-5 lg:p-6">
+              <span class="grid size-9 place-items-center rounded-full bg-volt text-small font-bold tabular-nums" aria-hidden="true">{num(i + 1)}</span>
+              <h3 class="mt-3 text-h3 font-bold">{s.title}</h3>
+              <p class="mt-1 text-soft">{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <a href={L('/services/esim/install')} class="btn btn-outline btn-sm mt-6"><Icon name="qr" className="size-4" />{ec.sheet.guide}</a>
+    </div>
+  </section>
+
+  {
+    trip.length > 0 && (
+      <section class="py-10 lg:py-14" aria-labelledby="trip-title">
+        <div class="container-x">
+          <h2 id="trip-title" class="text-h2 font-bold lg:text-h1">{t.trip.title}</h2>
+          <ul class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))]" role="list">
+            {trip.map((x) => (
+              <li class="min-w-0">
+                <a href={x.href} class="ec-trip">
+                  <span class="grid size-12 shrink-0 place-items-center rounded-full bg-mint"><Icon name={x.icon} className="size-6" /></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-bold">{x.title}</span>
+                    <span class="block text-small text-soft">{x.line}</span>
+                  </span>
+                  <Icon name="chevron" className="size-5 shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Questions: this country's plan question, then the general eSIM questions (schema lives on /help) -->
+  <section class="bg-grey-50 py-10 lg:py-14" aria-labelledby="faq-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
+      <div>
+        <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
+        <a href={L('/help')} class="btn btn-outline btn-sm mt-5">{t.faq.help}</a>
+      </div>
+      <Faq items={faqItems} jsonLd={false} />
+    </div>
+  </section>
+
+  <!-- Other popular countries -->
+  {
+    more.length > 0 && (
+      <section class="py-10 lg:py-14" aria-labelledby="more-title">
+        <div class="container-x">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="more-title" class="text-h2 font-bold">{t.more.title}</h2>
+            <a href={L('/services/esim/destinations')} class="btn btn-grey btn-sm">{t.more.all}<Icon name="arrowForward" className="size-4" /></a>
+          </div>
+          <ul class="ec-more mt-5" role="list">
+            {more.map((x) => (
+              <li class="min-w-0">
+                <a href={L(x.path)} class="ec-country">
+                  <img src={x.flag} alt="" width="28" height="28" loading="lazy" decoding="async" class="size-7 shrink-0 rounded-full" />
+                  <span class="min-w-0 truncate font-bold">{x.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  /* Flag in the header band's picture spot, laptops only (decorative: the name is in the h1) */
+  .ec-flag { display: block; inline-size: 10rem; block-size: 10rem; margin-inline: auto; border-radius: 999px; border: 2px solid var(--color-grey-200); }
+  .ec-plans { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+  .ec-plan { display: flex; flex-direction: column; block-size: 100%; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 2px solid var(--color-grey-200); transition: border-color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ec-plan:hover { border-color: var(--color-forest); }
+  .ec-plan:active { transform: scale(0.98); }
+  .ec-plan:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .ec-plan > :last-child { margin-top: auto; padding-top: 1rem; }
+  .ec-choose { display: inline-flex; align-items: center; gap: 0.25rem; min-block-size: 2.75rem; padding-inline: 1rem; border-radius: 999px; background: var(--color-volt); font-weight: 700; font-size: var(--text-small); }
+  .ec-wide { display: flex; align-items: center; gap: 0.75rem; min-block-size: 3.5rem; max-inline-size: 100%; padding-block: 0.5rem; padding-inline: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-grey-100); transition: background-color 0.2s; }
+  .ec-wide:hover { background: var(--color-grey-200); }
+  .ec-trip { display: flex; align-items: center; gap: 1rem; min-block-size: 4.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-grey-50); border: 2px solid transparent; transition: border-color 0.2s; }
+  .ec-trip:hover { border-color: var(--color-forest); }
+  .ec-more { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
+  .ec-country { display: flex; align-items: center; gap: 0.75rem; min-block-size: 3rem; padding: 0.5rem 1rem; border-radius: 999px; background: var(--color-grey-100); transition: background-color 0.2s; }
+  .ec-country:hover { background: var(--color-grey-200); }
+  @media (prefers-reduced-motion: reduce) {
+    .ec-plan, .ec-wide, .ec-trip, .ec-country { transition: none; }
+  }
+</style>
