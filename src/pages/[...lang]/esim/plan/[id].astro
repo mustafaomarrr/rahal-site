@@ -6,7 +6,7 @@
  * "check your phone" before buying, how it works in 3 steps, FAQ), Klook (other plans for the same place).
  * Content: sample plans (src/data/search-sample.ts); steps and FAQ are the live eSIM page copy.
  */
-import { monthlyPart } from '../../../../lib/aqsati'
+import { monthlyPart, SHOWN_MONTHS } from '../../../../lib/aqsati'
 import Base from '../../../../layouts/Base.astro'
 import StepBar from '../../../../components/astro/StepBar.astro'
 import TripBundle from '../../../../components/astro/TripBundle.astro'
@@ -154,7 +154,7 @@ const cfg = { names, plan: i + 1, price: plan.price }
             <div><dt>{s.esim.validity}</dt><dd>{num(plan.days)} {dayWord(plan.days)}</dd></div>
           </dl>
           <div class="sum-total"><span>{d.total}</span><b>{money(plan.price)}</b></div>
-          <p class="inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi>{num(monthlyPart(plan.price))}</bdi> {s.perMonth}</p>
+          <p class="inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi>{num(SHOWN_MONTHS)} × {num(monthlyPart(plan.price))}</bdi> {s.perMonth}</p>
           <a href={L('/checkout')} class="btn btn-primary btn-block mt-4" data-carry={`kind=esim&plan=${i + 1}`}>{t.buy}<Icon name="chevron" className="size-4" /></a>
           <ul class="sum-ticks">
             <li><Icon name="qr" className="size-4" />{s.v2.esim.qr}</li>
