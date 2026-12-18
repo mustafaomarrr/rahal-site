@@ -122,12 +122,13 @@ const ar = {
     pay: {
       title: 'طريقة الدفع',
       lead: 'اختار شلون تدفع. الدفع بخطوة آمنة بعدها.',
+      // Method names and lines live in the shared glossary (src/data/glossary.ts), in all three languages.
       methods: [
-        { id: 'card', icon: 'card', name: 'بطاقة', line: 'كي كارد وفيزا وماستركارد' },
-        { id: 'superqi', icon: 'wallet', name: 'SuperQi', line: 'ادفع من محفظة Qi بالتطبيق' },
-        { id: 'zaincash', icon: 'wallet', name: 'زين كاش', line: 'وافق على الدفع من تطبيق زين كاش' },
-        { id: 'fib', icon: 'bank', name: 'المصرف العراقي الأول FIB', line: 'امسح الرمز بتطبيق FIB' },
-        { id: 'aqsati', icon: 'instalments', name: 'أقساطي', line: 'قسّط حجزك بدون فوائد' },
+        { id: 'card', icon: 'card' },
+        { id: 'superqi', icon: 'wallet' },
+        { id: 'zaincash', icon: 'wallet' },
+        { id: 'fib', icon: 'bank' },
+        { id: 'aqsati', icon: 'instalments' },
       ],
       plans: 'اختار عدد الأقساط',
       months: 'أشهر',
@@ -292,13 +293,6 @@ export const account: Localized<typeof ar> = {
       pay: {
         title: 'Payment method',
         lead: 'Choose how to pay. You’ll pay on a secure page next.',
-        methods: [
-          { name: 'Card', line: 'Visa · Mastercard · Qi Card' },
-          { name: 'SuperQi', line: 'Pay from your Qi wallet in the app' },
-          { name: 'ZainCash', line: 'Approve the payment in the ZainCash app' },
-          { name: 'First Iraqi Bank (FIB)', line: 'Scan the code with the FIB app' },
-          { name: 'Aqsati', line: 'Spread the cost with no interest' },
-        ],
         plans: 'Choose your instalments',
         months: 'months',
         firstToday: 'First payment today',
@@ -461,13 +455,6 @@ export const account: Localized<typeof ar> = {
       pay: {
         title: 'شێوازی پارەدان',
         lead: 'شێوازی پارەدان هەڵبژێرە. دواتر لە لاپەڕەیەکی پارێزراودا پارە دەدەیت.',
-        methods: [
-          { name: 'کارت', line: 'Visa · Mastercard · Qi Card' },
-          { name: 'SuperQi', line: 'لە جزدانی Qi لە ئەپەکەدا پارە بدە' },
-          { name: 'ZainCash', line: 'لە ئەپی ZainCash پارەدانەکە پەسەند بکە' },
-          { name: 'بانکی یەکەمی عێراقی (FIB)', line: 'کۆدەکە بە ئەپی FIB بخوێنەرەوە' },
-          { name: 'ئەقساتی', line: 'پارەکە بێ سوود دابەش بکە' },
-        ],
         plans: 'قیستەکانت هەڵبژێرە',
         months: 'مانگ',
         firstToday: 'یەکەم پارەدان ئەمڕۆ',

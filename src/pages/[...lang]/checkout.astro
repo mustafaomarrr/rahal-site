@@ -28,6 +28,7 @@ import { places, say } from '../../data/places'
 import { sampleFlights, sampleHotels, samplePlans, sampleTrip, tripBundle } from '../../data/search-sample'
 import { extraBag, fares, hotelPolicy, paxShare, roomPrice, sampleRooms } from '../../data/detail-sample'
 import site from '../../data/site.json'
+import { methodLine, methodName } from '../../data/glossary'
 import type { Picks } from '../../scripts/checkout-picks'
 
 export const getStaticPaths = localeParams
@@ -44,7 +45,7 @@ const PAX = sampleTrip.pax
 const FLIGHT = sampleTrip.flightEach * PAX
 const HOTEL = sampleTrip.hotelNight * sampleTrip.nights
 const extras = k.extras.items.map((x) => ({ ...x, icon: x.icon as LineIconName, total: x.per ? x.price * PAX : x.price }))
-const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName }))
+const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName, name: methodName(m.id, locale), line: methodLine(m.id, locale) }))
 const PLANS = INSTALMENT_MONTHS
 /** Most travellers one booking takes (same as the search's people picker). */
 const MAX_TRAVELLERS = 9
@@ -1241,6 +1242,15 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     })
     $('[data-print]').addEventListener('click', () => window.print())
 
+    /** The trip's days for My bookings (Manage booking reads them for its rules, calendar and change form). */
+    function isoDays() {
+      const f = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+      const out: Record<string, string> = {}
+      if (days.start) out.s = f(days.start)
+      if (days.end) out.e = f(days.end)
+      return out
+    }
+
     function finish() {
       view('proc')
       window.setTimeout(() => {
@@ -1264,7 +1274,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         $('[data-add-cal]').hidden = !calendarFile(ref)
         const bk = $<HTMLAnchorElement>('[data-done-bookings]')
         const u = new URL(bk.href, location.href)
-        u.search = new URLSearchParams({ just: shown, n: plain('[data-done-name]'), r: plain('[data-done-route]'), d: plain('[data-done-dates]'), p: String(total()), ref }).toString()
+        u.search = new URLSearchParams({ just: shown, n: plain('[data-done-name]'), r: plain('[data-done-route]'), d: plain('[data-done-dates]'), p: String(total()), ref, ...isoDays() }).toString()
         bk.href = u.pathname + u.search
         $('[data-done]').hidden = false
         history.replaceState(null, '', '#done')
