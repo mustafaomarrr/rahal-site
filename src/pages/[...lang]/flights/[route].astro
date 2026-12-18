@@ -3,7 +3,7 @@
  * /flights/<from>-<to> route landing pages (Dec 17 2026; design phase, placeholders for fares).
  * One page per origin × destination in src/data/route-pages.ts, in ar, en and ckb; listed in the sitemap.
  * Search band with From/To filled in → route facts + "See flights" → eSIM and travel guide for the destination
- * → how booking works (live copy) → instalments → other routes → booking and payment FAQ (schema lives on /help).
+ * → how booking works (live copy) → instalments → other routes → booking and payment FAQ (schema lives on the help answer pages).
  */
 import Base from '../../../layouts/Base.astro'
 import HomeFinder from '../../../components/astro/HomeFinder.astro'
@@ -161,7 +161,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
     )
   }
 
-  <!-- FAQ (questions from faq.json; their schema is on /help) -->
+  <!-- FAQ (questions from faq.json; their schema is on the help answer pages) -->
   <section class="py-12 lg:py-16" aria-labelledby="faq-title">
     <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div data-reveal>

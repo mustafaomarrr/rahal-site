@@ -16,7 +16,8 @@ import { LOCALES, formatDate, hasLocale, localePath, pick, tr, type Locale } fro
 import { plain, postCategory, postsByDate, renderMarkdown, type Post } from '../../../lib/editorial'
 import { editorial } from '../../../i18n/pages/editorial'
 import { ui } from '../../../i18n/ui'
-import { articleLd, inLang, postLocales } from '../../../lib/seo'
+import { articleLd, faqLd, inLang, postLocales } from '../../../lib/seo'
+import { HOME_FAQ_IDS } from '../../../data/home-faq'
 import { postCountry, tripFor } from '../../../lib/trip-links'
 import { tripLinks } from '../../../i18n/pages/trip-links'
 
@@ -38,7 +39,7 @@ const titles = [post.title.ar, post.title.en, post.title.ku].filter((s): s is st
 const { html, headings } = renderMarkdown(tr(post.body, locale), locale, { dropLead: titles })
 const author = tr(post.author, locale)
 const meta = [author && `${t.article.by} ${author}`, `${t.article.updated} ${formatDate(post.updated || post.created, locale)}`].filter(Boolean).join(' · ')
-const faqs = post.faqs.map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) })).filter((f) => f.q && f.a)
+const faqs = post.faqs.map((f, i) => ({ id: `${post.slug}-${i}`, q: tr(f.q, locale), a: tr(f.a, locale) })).filter((f) => f.q && f.a)
 
 const others = postsByDate().filter((p) => p.slug !== post.slug)
 const more = [...others.filter((p) => postCategory(p) === cat), ...others.filter((p) => postCategory(p) !== cat)].slice(0, 8)
@@ -77,6 +78,9 @@ const jsonLd = [
     lang: fallback ? 'ar' : inLang(locale),
     section: t.blog.categories[cat],
   }),
+  // FAQ schema once site-wide: not on a language copy whose canonical is the Arabic page, and not for the
+  // questions the homepage marks up (src/data/home-faq.ts; faq.json ids are `${slug}-${index}`).
+  locales.includes(locale) ? faqLd(faqs.filter((f) => !(HOME_FAQ_IDS as readonly string[]).includes(f.id))) : null,
 ]
 ---
 
@@ -90,7 +94,7 @@ const jsonLd = [
       faqs.length > 0 && (
         <section class="mt-12" aria-labelledby="faq-title">
           <h2 id="faq-title" class="scroll-mt-24 text-h2 font-bold lg:text-h1">{t.article.faq}</h2>
-          <Faq items={faqs} class="mt-5" />
+          <Faq items={faqs} jsonLd={false} class="mt-5" />
         </section>
       )
     }

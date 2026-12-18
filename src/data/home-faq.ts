@@ -1,7 +1,7 @@
 /**
  * The questions the homepage shows (ids from src/data/faq.json, in this order). Edit here to change them.
- * The homepage carries the FAQPage schema for these six; /help still shows them on screen but leaves them out of
- * its own schema, so each question and answer is marked up once on the whole site (Google’s FAQ guideline).
+ * The homepage carries the FAQPage schema for these six; their help answer pages (/help/[slug]) and blog posts show
+ * them without schema, so each question and answer is marked up once on the whole site (Google’s FAQ guideline).
  * Service pages and /app show faq.json questions without schema for the same reason.
  */
 export const HOME_FAQ_IDS = [
