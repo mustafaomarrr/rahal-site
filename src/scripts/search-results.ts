@@ -51,7 +51,11 @@ export function initSearchResults() {
   }
   const money = (n: number) => `${nf.format(n)} ${cfg.currency}`
   const monthly = (n: number) => Math.ceil(n / 3 / 250) * 250
-  const saveUrl = () => history.replaceState(null, '', `${location.pathname}?${q}`)
+  const saveUrl = () => {
+    history.replaceState(null, '', `${location.pathname}?${q}`)
+    // Price tracking (price-track.ts) redraws for the new dates.
+    window.dispatchEvent(new Event('search:url'))
+  }
   /** Short polite message for screen readers (a count, a sort), instead of reading the whole list. */
   const announcer = root.querySelector<HTMLElement>('[data-announce]')
   let sayT = 0
