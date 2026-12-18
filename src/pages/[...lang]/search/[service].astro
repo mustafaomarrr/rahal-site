@@ -12,6 +12,7 @@ import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import PriceTrack from '../../../components/astro/PriceTrack.astro'
+import FlightSearch from '../../../components/astro/FlightSearch.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
@@ -19,6 +20,7 @@ import { starsLabel } from '../../../lib/stars'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { explore } from '../../../i18n/pages/explore'
+import { multiCityCopy } from '../../../i18n/pages/multi-city'
 import { places, say } from '../../../data/places'
 import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, type SampleLeg } from '../../../data/search-sample'
 import { INSTALMENT_MONTHS } from '../../../data/payments'
@@ -34,6 +36,7 @@ const { locale, service } = Astro.props as { locale: Locale; service: Service }
 const t = pick(searchCopy, locale, 'search')
 const v = t.v2
 const f = pick(homeFinder, locale, 'home-finder')
+const mc = pick(multiCityCopy, locale, 'multi-city')
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
 // Kurdish search copy still falls back to the Arabic words, so count them with Arabic plural rules.
@@ -124,6 +127,8 @@ const cfg = {
   base: service === 'flights' ? cheapF.price : Math.min(...hotels.map((x) => x.price)),
   dates: service === 'esim' ? undefined : dates,
   unlimited: t.esim.unlimited,
+  // Multi-city results (src/scripts/multi-results.ts)
+  multi: service === 'flights' ? { flightN: mc.flightN, flightsTwo: mc.flightsTwo, flightsN: mc.flightsN, multi: mc.multi, allFlights: mc.allFlights, direct: t.flights.direct, stop: t.flights.stop, via: t.flights.via, layover: v.flights.layover, h: t.flights.h, m: t.flights.m } : undefined,
 }
 const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', family: 'family', gym: 'person' } as const
 ---
@@ -162,9 +167,16 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
             )
           }
         </div>
-        <a href={L('/')} class="btn btn-grey btn-sm sum-edit"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
+        {
+          service === 'flights' ? (
+            <button type="button" class="btn btn-grey btn-sm min-h-12 sum-edit" data-fs-open aria-expanded="false" aria-controls="flight-search"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></button>
+          ) : (
+            <a href={L('/')} class="btn btn-grey btn-sm min-h-12 sum-edit"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
+          )
+        }
       </div>
     </div>
+    {service === 'flights' && <FlightSearch locale={locale} />}
 
     <div class="container-x page-in">
       <p class="sample"><Icon name="info" className="size-4" />{t.sample}</p>
@@ -431,9 +443,9 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                 <span class="logo">{x.logo ? <Image src={x.logo} alt="" width={96} height={96} class="size-8 object-contain" loading="lazy" /> : <Placeholder tone="grey" class="size-8 rounded-full" icon={false} />}</span>
                                 <span class="text-small font-medium ltr-run">{x.name}</span>
                                 <span class="f-tags">
-                                  {x.i === bestF.i && <span class="ftag is-best">{v.flights.tags.best}</span>}
-                                  {x.i === cheapF.i && <span class="ftag">{v.flights.tags.cheap}</span>}
-                                  {x.i === fastF.i && <span class="ftag">{v.flights.tags.fast}</span>}
+                                  {x.i === bestF.i && <span class="ftag is-best" data-tag="best">{v.flights.tags.best}</span>}
+                                  {x.i === cheapF.i && <span class="ftag" data-tag="cheap">{v.flights.tags.cheap}</span>}
+                                  {x.i === fastF.i && <span class="ftag" data-tag="fast">{v.flights.tags.fast}</span>}
                                 </span>
                               </div>
                               {([['out', x.out, x.out2], ['back', x.back, x.back2]] as const).map(([key, leg, seg]) => (
@@ -490,7 +502,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                             <div class="buy">
                               <div>
                                 <p class="price" data-money="one">{money(x.price)}</p>
-                                <p class="text-micro text-soft">{t.flights.perPerson}</p>
+                                <p class="text-micro text-soft" data-per>{t.flights.perPerson}</p>
                                 <p class="text-micro text-soft buy-total">{v.flights.totalFor} <span class="font-bold text-forest" data-money="total">{money(x.price)}</span> · <span data-travellers>…</span></p>
                                 <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi data-money="inst">{parts} × {num(monthly(x.price))}</bdi> {t.perMonth}</p>
                               </div>
@@ -593,6 +605,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   /* Route title wraps to a second line on small phones instead of cutting the city names. */
   .sum-title { flex-wrap: wrap; }
   .sum-place { min-width: 0; overflow-wrap: anywhere; }
+  .sum-title :global(.sum-sep) { color: var(--color-ink-60); padding-inline: 0.15rem; }
   .ltr-run { unicode-bidi: isolate; }
   .page-in { padding-block-start: clamp(1rem, 2.5vw, 2rem); }
 
@@ -986,6 +999,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
 <script>
   import { initSearchResults } from '../../../scripts/search-results'
   import { initPriceTrack } from '../../../scripts/price-track'
+  import { initFlightSearch } from '../../../scripts/flight-search'
   initSearchResults()
   initPriceTrack()
+  initFlightSearch()
 </script>

@@ -10,6 +10,9 @@ import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
 import { initDates, type DatesLabels } from './date-rail'
 import { listSep } from '../lib/sr-join'
 import { INSTALMENT_MONTHS } from '../data/payments'
+import { parseLegs } from '../lib/multi-city'
+import { multiCity } from '../data/multi-city'
+import { applyMulti, type MultiWords } from './multi-results'
 
 type Cfg = {
   service: 'flights' | 'hotels' | 'esim'
@@ -32,6 +35,7 @@ type Cfg = {
   base: number
   dates?: DatesLabels
   unlimited: string
+  multi?: MultiWords
 }
 
 const DAY = 86_400_000
@@ -88,6 +92,10 @@ export function initSearchResults() {
   const dest = q.get('dest') || 'IST'
   const country = q.get('country') || 'TR'
   const seed = cfg.service === 'flights' ? `${from}-${to}` : dest
+  // Multi-city (trip=multi&legs=…): every card becomes one trip of 2 to 4 flights, with no round-trip date rail.
+  const legs = cfg.service === 'flights' && cfg.multi && q.get('trip') === 'multi' ? parseLegs(q.get('legs')) : []
+  const multi = legs.length >= multiCity.minLegs
+  if (multi) oneway = false
   let travellers = 1
   let rooms = 1
 
@@ -121,7 +129,7 @@ export function initSearchResults() {
     set('[data-head]', `${cfg.esimFor} ${name(country)}`)
     set('[data-country]', name(country))
   }
-  if (cfg.service !== 'esim') renderDates()
+  if (cfg.service !== 'esim' && !multi) renderDates()
 
   /* ── Results, skeleton and prices ─────────────────── */
   const results = root.querySelector<HTMLElement>('[data-results]')!
@@ -143,6 +151,7 @@ export function initSearchResults() {
   const rangeOut = root.querySelector<HTMLElement>('[data-range-out]')
   const nights = () => (end ? Math.max(1, Math.round((end.getTime() - start.getTime()) / DAY)) : 1)
   let priceScale = 1
+  const multiScale = multi ? applyMulti(root, legs, { intl: cfg.intl, names: cfg.names, w: cfg.multi! }).scale : 1
 
   const keys: Record<string, (el: HTMLElement) => number> = {
     best: (el) => Number(el.dataset.best),
@@ -173,8 +182,9 @@ export function initSearchResults() {
   /** Move every card's price with the demo price curve for the picked dates. */
   const reprice = () => {
     if (cfg.service === 'esim') return
-    const f = cfg.service === 'flights' && end && !oneway ? (dayFactor(start, seed) + dayFactor(end, seed)) / 2 : dayFactor(start, seed)
-    priceScale = f
+    // Multi-city cards already carry each flight's fare for its own date.
+    const f = multi ? 1 : cfg.service === 'flights' && end && !oneway ? (dayFactor(start, seed) + dayFactor(end, seed)) / 2 : dayFactor(start, seed)
+    priceScale = multi ? multiScale : f
     let max = 0
     let min = Infinity
     for (const el of items()) {
@@ -311,7 +321,7 @@ export function initSearchResults() {
 
   /* ── Flexible dates ───────────────────────────────── */
   const rail = root.querySelector<HTMLElement>('[data-rail]')
-  if (rail && cfg.dates) {
+  if (rail && cfg.dates && !multi) {
     initDates(rail, {
       kind: cfg.service as 'flights' | 'hotels',
       intl: cfg.intl,
