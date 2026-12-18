@@ -20,6 +20,7 @@ import { liveImage } from '../../../lib/images'
 import { starsLabel } from '../../../lib/stars'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
+import { explore } from '../../../i18n/pages/explore'
 import { places, say } from '../../../data/places'
 import { esimCodes, esimName } from '../../../data/esim-destinations'
 import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, hotelCityCentres, kmFromCentre, type SampleLeg } from '../../../data/search-sample'
@@ -213,6 +214,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
 
     <div class="container-x page-in">
       <p class="sample"><Icon name="info" className="size-4" />{t.sample}</p>
+      {service === 'flights' && <a href={L('/explore')} class="chip mt-3 min-h-12"><Icon name="globe" className="size-4" />{pick(explore, locale, 'explore').explore}</a>}
 
       {
         service !== 'esim' && (
