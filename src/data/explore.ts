@@ -13,6 +13,12 @@
  *  - Add a destination: add one line, with a city code from src/data/places.ts and a guide slug from guides.json.
  *  - `at` is [longitude, latitude] of the city, for the map.
  */
+/**
+ * Search engines: `index: false` keeps /explore out of search results and the sitemap while every fare is sample
+ * data. Set it to true once the fares come from the booking API.
+ */
+export const EXPLORE_PAGE: { index: boolean } = { index: false }
+
 export type ExploreOrigin = { code: string; at: [number, number]; factor: number }
 export type ExploreDest = { code: string; guide: string; at: [number, number]; fare: number; direct: string[] }
 
