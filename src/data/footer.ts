@@ -2,15 +2,18 @@
  * Footer content in one place: which columns show, in what order, and the links in each.
  * Labels live in src/i18n/pages/footer.ts (matched by `label`); hrefs are site paths (the locale prefix is
  * added for you) or full https links. `on: false` hides a link or a whole column without deleting it.
+ * Trust pages (Aqsati, payment methods, why Rahal) follow their on/off in src/data/trust-pages.ts.
  * Payment methods come from src/data/payments.ts; app store links from src/data/site.json (the links on rahal.net).
  */
 import site from './site.json'
+import { TRUST_PAGES } from './trust-pages'
 
 export type FooterLabel =
   | 'flights' | 'hotels' | 'instalments' | 'offers' | 'guide' | 'explore'
   | 'esimPlans' | 'esimBuy' | 'esimCountries' | 'esimCheck'
   | 'help' | 'contact' | 'bookings' | 'facts' | 'app'
   | 'about' | 'maktab' | 'careers' | 'blog'
+  | 'aqsati' | 'paymentMethods' | 'whyRahal'
   | 'privacy' | 'sitemap'
 
 export interface FooterLink { label: FooterLabel; href: string; on?: boolean }
@@ -23,6 +26,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'flights', href: '/services/flights' },
       { label: 'hotels', href: '/services/hotels' },
       { label: 'instalments', href: '/services/payments' },
+      { label: 'aqsati', href: TRUST_PAGES.aqsati.path, on: TRUST_PAGES.aqsati.on },
       { label: 'offers', href: '/blog/offers' },
       { label: 'guide', href: '/travel-guide' },
       { label: 'explore', href: '/explore' },
@@ -43,6 +47,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'help', href: '/help' },
       { label: 'contact', href: '/help#contact-us' },
       { label: 'bookings', href: '/bookings' },
+      { label: 'paymentMethods', href: TRUST_PAGES.paymentMethods.path, on: TRUST_PAGES.paymentMethods.on },
       { label: 'facts', href: '/facts' },
       { label: 'app', href: '/app' },
     ],
@@ -51,6 +56,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     id: 'company',
     links: [
       { label: 'about', href: '/about' },
+      { label: 'whyRahal', href: TRUST_PAGES.whyRahal.path, on: TRUST_PAGES.whyRahal.on },
       { label: 'maktab', href: '/maktab-rahal' },
       { label: 'careers', href: '/careers' },
       { label: 'blog', href: '/blog' },

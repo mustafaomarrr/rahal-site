@@ -20,7 +20,7 @@ const ar: FooterCopy = {
   links: {
     flights: 'طيران', hotels: 'فنادق', instalments: 'الدفع بالأقساط', offers: 'العروض', guide: 'دليل السفر', explore: 'استكشف كل الوجهات',
     esimPlans: 'باقات eSIM', esimBuy: 'اشترِ eSIM حسب البلد', esimCountries: 'البلدان المشمولة', esimCheck: 'تأكد إذا تلفونك يدعم eSIM',
-    help: 'مركز المساعدة', contact: 'تواصل معنا', bookings: 'حجوزاتي', facts: 'رحّال بأرقام', app: 'التطبيق',
+    aqsati: 'أقساطي: شلون يشتغل', paymentMethods: 'طرق الدفع والأمان', whyRahal: 'ليش تحجز ويا رحّال', help: 'مركز المساعدة', contact: 'تواصل معنا', bookings: 'حجوزاتي', facts: 'رحّال بأرقام', app: 'التطبيق',
     about: 'من نحن', maktab: 'مكتب رحّال', careers: 'الوظائف', blog: 'المدونة',
     privacy: 'سياسة الخصوصية', sitemap: 'خريطة الموقع',
   },
@@ -36,7 +36,7 @@ const en: FooterCopy = {
   links: {
     flights: 'Flights', hotels: 'Hotels', instalments: 'Pay in instalments', offers: 'Offers', guide: 'Travel guide', explore: 'Explore everywhere',
     esimPlans: 'eSIM plans', esimBuy: 'Buy an eSIM by country', esimCountries: 'Countries covered', esimCheck: 'Check if your phone supports eSIM',
-    help: 'Help centre', contact: 'Contact us', bookings: 'My bookings', facts: 'Rahal in numbers', app: 'The app',
+    aqsati: 'How Aqsati works', paymentMethods: 'Payment methods and security', whyRahal: 'Why book with Rahal', help: 'Help centre', contact: 'Contact us', bookings: 'My bookings', facts: 'Rahal in numbers', app: 'The app',
     about: 'About us', maktab: 'Maktab Rahal', careers: 'Careers', blog: 'Blog',
     privacy: 'Privacy policy', sitemap: 'Sitemap',
   },
@@ -53,7 +53,7 @@ const ku: FooterCopy = {
   links: {
     flights: 'فڕین', hotels: 'هوتێل', instalments: 'پارەدان بە قیست', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', explore: 'هەموو شوێنەکان بگەڕێ',
     esimPlans: 'پاکێجەکانی eSIM', esimBuy: 'eSIM بەپێی وڵات بکڕە', esimCountries: 'وڵاتە داپۆشراوەکان', esimCheck: 'بزانە مۆبایلەکەت eSIM پشتگیری دەکات',
-    help: 'ناوەندی یارمەتی', contact: 'پەیوەندیمان پێوە بکە', bookings: 'حجزەکانم', facts: 'ڕەحاڵ بە ژمارە', app: 'ئەپەکە',
+    aqsati: 'ئەقساتی چۆن کار دەکات', paymentMethods: 'ڕێگاکانی پارەدان و پاراستن', whyRahal: 'بۆچی لەگەڵ ڕەحاڵ حجز بکەیت', help: 'ناوەندی یارمەتی', contact: 'پەیوەندیمان پێوە بکە', bookings: 'حجزەکانم', facts: 'ڕەحاڵ بە ژمارە', app: 'ئەپەکە',
     about: 'دەربارەمان', maktab: 'مەکتەبی ڕەحاڵ', careers: 'هەلی کار', blog: 'بلۆگ',
     privacy: 'سیاسەتی تایبەتمەندی', sitemap: 'نەخشەی ماڵپەڕ',
   },

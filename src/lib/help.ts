@@ -9,6 +9,8 @@ import { HOME_FAQ_IDS } from '../data/home-faq'
 import { helpCenter } from '../i18n/pages/help-center'
 import { hotelsPage } from '../i18n/pages/hotels'
 import { paymentsPage } from '../i18n/pages/payments'
+import { trustPages } from '../i18n/pages/trust-pages'
+import { trustPath } from '../data/trust-pages'
 import { pick, tr, type Locale } from './i18n'
 
 export type HelpPoint = { title?: string; body: string }
@@ -65,6 +67,16 @@ export function helpArticles(locale: Locale): HelpArticle[] {
 export function helpTopics(locale: Locale) {
   const all = helpArticles(locale)
   return HELP_TOPICS.map((t) => ({ ...t, articles: all.filter((a) => a.topic === t.id) })).filter((t) => t.articles.length)
+}
+
+/** The trust pages a topic links to (Aqsati, payment methods, why Rahal), only those that are on. */
+export function helpTrustLinks(topic: HelpTopicId, locale: Locale): { href: string; label: string }[] {
+  const names = pick(trustPages, locale, 'trust-pages').nav
+  const ids = HELP_TOPICS.find((t) => t.id === topic)?.trust ?? []
+  return ids.flatMap((id) => {
+    const href = trustPath(id)
+    return href ? [{ href, label: names[id] }] : []
+  })
 }
 
 export function helpPopular(locale: Locale): HelpArticle[] {
