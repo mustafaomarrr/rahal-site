@@ -12,7 +12,7 @@ import HelpSearch from '../../components/astro/HelpSearch.astro'
 import HelpContact from '../../components/astro/HelpContact.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, pick, type Locale } from '../../lib/i18n'
-import { helpPopular, helpTopics } from '../../lib/help'
+import { helpPopular, helpTopics, helpTrustLinks } from '../../lib/help'
 import { company } from '../../i18n/pages/company'
 import { helpCenter } from '../../i18n/pages/help-center'
 import { ui } from '../../i18n/ui'
@@ -111,6 +111,13 @@ const popular = helpPopular(locale)
                 {c.topicCta[tp.id]}
                 <Icon name="arrowForward" className="size-5" />
               </a>
+            )}
+            {helpTrustLinks(tp.id, locale).length > 0 && (
+              <ul class="mt-2 flex flex-wrap gap-2">
+                {helpTrustLinks(tp.id, locale).map((l) => (
+                  <li><a href={L(l.href)} class="chip min-h-12">{l.label}</a></li>
+                ))}
+              </ul>
             )}
           </section>
         ))

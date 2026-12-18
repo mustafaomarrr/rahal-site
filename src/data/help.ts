@@ -9,20 +9,22 @@
  * FAQ schema: each question is marked up once on the whole site (see `schemaOwner` in src/lib/help.ts): the homepage
  * keeps its six (src/data/home-faq.ts), blog-post FAQs stay on their post, and every other article marks itself up on
  * its own page. The /help index carries no FAQPage.
- * `page` is the service page a topic links to from its articles. Slugs are shared by all three languages.
+ * `page` is the service page a topic links to from its articles; `trust` adds the trust pages that fit the topic
+ * (src/data/trust-pages.ts; a page that is off is left out). Slugs are shared by all three languages.
  */
 import type { IconName } from '../lib/icons'
+import type { TrustPageId } from './trust-pages'
 
 export type HelpTopicId = 'flights' | 'hotels' | 'esim' | 'payments' | 'bookings' | 'account'
 export type HelpCopyId = 'pickHotel' | 'hotelInstalments' | 'aqsatiHow' | 'aqsatiWho' | 'aqsatiCancel'
 
-export const HELP_TOPICS: { id: HelpTopicId; icon: IconName; page: string | null }[] = [
+export const HELP_TOPICS: { id: HelpTopicId; icon: IconName; page: string | null; trust?: TrustPageId[] }[] = [
   { id: 'flights', icon: 'plane', page: '/services/flights' },
   { id: 'hotels', icon: 'hotel', page: '/services/hotels' },
   { id: 'esim', icon: 'sim', page: '/services/esim' },
-  { id: 'payments', icon: 'payments', page: '/services/payments' },
+  { id: 'payments', icon: 'payments', page: '/services/payments', trust: ['aqsati', 'paymentMethods'] },
   { id: 'bookings', icon: 'ticket', page: '/bookings' },
-  { id: 'account', icon: 'userCircle', page: '/about' },
+  { id: 'account', icon: 'userCircle', page: '/about', trust: ['whyRahal'] },
 ]
 
 export type HelpArticleDef = { slug: string; topic: HelpTopicId } & ({ faq: string } | { copy: HelpCopyId })

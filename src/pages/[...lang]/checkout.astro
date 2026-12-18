@@ -29,6 +29,8 @@ import { places, say } from '../../data/places'
 import { sampleFlights, sampleHotels, samplePlans } from '../../data/search-sample'
 import { extraBag, fares, hotelPolicy, paxShare, roomPrice, sampleRooms } from '../../data/detail-sample'
 import site from '../../data/site.json'
+import { trustPages } from '../../i18n/pages/trust-pages'
+import { trustPath } from '../../data/trust-pages'
 import type { Picks } from '../../scripts/checkout-picks'
 
 export const getStaticPaths = localeParams
@@ -69,6 +71,10 @@ const cfg = {
   perMonth: k.perMonth,
 }
 const field = 'fld'
+// Trust pages open in a new tab so the checkout keeps what was filled in (src/data/trust-pages.ts).
+const tp = pick(trustPages, locale, 'trust-pages')
+const aqsatiPath = trustPath('aqsati')
+const payPath = trustPath('paymentMethods')
 
 /* What a detail page picked (hotel + room, flight + fare + bags, or an eSIM plan) arrives in the URL; the
    script prices it with the same sample data as the detail pages (src/scripts/checkout-picks.ts). */
@@ -349,8 +355,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               ))}
             </div>
             <p class="mt-3 flex items-center gap-2 text-small"><Icon name="check" className="size-4" />{k.pay.noInterest} · {k.pay.firstToday}</p>
+            {aqsatiPath && <a href={L(aqsatiPath)} target="_blank" rel="noopener" class="trust-link mt-1 text-small">{tp.nav.aqsati}<span class="sr-only"> ({tp.newTab})</span><Icon name="external" className="size-4" /></a>}
           </div>
-          <p class="mt-6 text-micro text-ink-60">{k.pay.agree}</p>
+          {payPath && <a href={L(payPath)} target="_blank" rel="noopener" class="trust-link mt-4 text-small"><Icon name="lock" className="size-4" />{tp.nav.paymentMethods}<span class="sr-only"> ({tp.newTab})</span><Icon name="external" className="size-4" /></a>}
+          <p class="mt-4 text-micro text-ink-60">{k.pay.agree}</p>
         </section>
 
         <!-- Desktop step buttons -->
@@ -686,6 +694,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .method:has(input:checked) .radio { border: 6px solid var(--color-forest); }
   .plans { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   .plans[hidden] { display: none; }
+  .trust-link { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.375rem; font-weight: 700; text-underline-offset: 4px; }
+  .trust-link:hover { text-decoration: underline; }
   .plan { position: relative; }
   .plan input { position: absolute; opacity: 0; inset: 0; }
   .plan > span { display: block; padding: 0.85rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); text-align: center; cursor: pointer; }
@@ -781,6 +791,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import '../../scripts/date-field'
   import { applyPicks } from '../../scripts/checkout-picks'
   import { dateLocale } from '../../lib/date-locale'
+  import { instalments, roundUp } from '../../lib/aqsati'
   type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
   if (root) {
@@ -803,7 +814,6 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
     const state = { flight: cfg.flight > 0, hotel: cfg.hotel > 0, esim: cfg.esim > 0, extras: new Set<string>(), promo: 0, step: 0, reached: 0, method: 'card', plan: 3 }
     const total = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + (state.esim ? cfg.esim : 0) + [...state.extras].reduce((s, id) => s + cfg.extras[id], 0) - state.promo
-    const roundUp = (n: number) => Math.ceil(n / 250) * 250
 
     // Total changes are read out once through a polite live region (not on first load).
     const live = $('[data-live]')
@@ -1098,17 +1108,6 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     const say = (t: string) => { msg.textContent = ''; window.setTimeout(() => (msg.textContent = t), 50) }
 
     /** Aqsati: the first payment is what the gateway took today; the rest spread evenly and add up to the total. */
-    function instalments(t: number, n: number) {
-      const out: number[] = []
-      let left = t
-      for (let i = 0; i < n; i++) {
-        const amt = i === n - 1 ? left : Math.min(left, roundUp(left / (n - i)))
-        out.push(amt)
-        left -= amt
-      }
-      return out
-    }
-
     function fillReceipt(ref: string, plan: number[]) {
       $('[data-rc-ref]').textContent = ref
       $('[data-rc-issued]').textContent = longDay.format(new Date())

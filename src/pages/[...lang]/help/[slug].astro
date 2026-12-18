@@ -11,7 +11,7 @@ import HelpSearch from '../../../components/astro/HelpSearch.astro'
 import HelpContact from '../../../components/astro/HelpContact.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, localePath, pick, type Locale } from '../../../lib/i18n'
-import { helpArticles, helpRelated, type HelpArticle } from '../../../lib/help'
+import { helpArticles, helpRelated, helpTrustLinks, type HelpArticle } from '../../../lib/help'
 import { HELP_TOPICS } from '../../../data/help'
 import { clipDescription, faqLd } from '../../../lib/seo'
 import { helpCenter } from '../../../i18n/pages/help-center'
@@ -78,6 +78,7 @@ const locales = LOCALES.filter((l) => helpArticles(l).some((x) => x.slug === a.s
             {c.article.fromPost}
           </a>
         )}
+        {helpTrustLinks(a.topic, locale).map((l) => <a href={L(l.href)} class="btn btn-grey">{l.label}</a>)}
       </div>
 
       <!-- Was this helpful? (kept in this browser only; no tracking) -->

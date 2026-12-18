@@ -1,0 +1,202 @@
+---
+/**
+ * /aqsati (Dec 18 2026): how Aqsati instalments work, as the big booking sites explain "pay later":
+ * hero → why Aqsati (benefits) → who qualifies and how to book → payment calculator → cancellation and fee terms
+ * → questions (links to the help centre answers, which carry the FAQ markup).
+ * Facts: the live instalments article copy in src/i18n/pages/payments.ts (same as /services/payments).
+ * Months: src/data/payments.ts. Maths: src/lib/aqsati.ts (shared with the checkout). Start amount and limit:
+ * src/data/trust-pages.ts. The schedule is drawn at build time for the start amount, so it reads without JS.
+ */
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/astro/PageHero.astro'
+import { Icon } from '../../components/ui/Icon'
+import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
+import { paymentsPage } from '../../i18n/pages/payments'
+import { trustPages } from '../../i18n/pages/trust-pages'
+import { account } from '../../i18n/pages/account'
+import { ui } from '../../i18n/ui'
+import { INSTALMENT_MONTHS } from '../../data/payments'
+import { AQSATI_EXAMPLE_TOTAL, AQSATI_MAX_TOTAL, TRUST_PAGES, trustPath } from '../../data/trust-pages'
+import { instalments } from '../../lib/aqsati'
+import { helpArticles } from '../../lib/help'
+
+export function getStaticPaths() {
+  return TRUST_PAGES.aqsati.on ? localeParams() : []
+}
+const { locale } = Astro.props as { locale: Locale }
+const p = pick(paymentsPage, locale, 'payments')
+const t = pick(trustPages, locale, 'trust-pages')
+const a = t.aqsati
+const ac = pick(account, locale, 'account')
+const u = pick(ui, locale, 'ui')
+const L = (path: string) => localePath(locale, path)
+const num = (n: number) => formatNumber(n, locale)
+const money = (n: number) => `${num(n)} ${ac.currency}`
+
+const months = INSTALMENT_MONTHS
+const first = months[0]
+const plan = instalments(AQSATI_EXAMPLE_TOTAL, first)
+const questions = helpArticles(locale).filter((x) => x.topic === 'payments')
+const payPath = trustPath('paymentMethods')
+const cfg = {
+  locale: numberLocale[locale],
+  currency: ac.currency,
+  payment: a.calc.payment,
+  max: AQSATI_MAX_TOTAL,
+}
+---
+
+<Base locale={locale} path="/aqsati" pageId="aqsati" title={a.meta.title} description={a.meta.description}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.payments, href: '/services/payments' }, { label: a.crumb }]} eyebrow={p.schedule.fee} title={p.schedule.title} lead={p.schedule.lead} media={false}>
+    <a href="#calc-title" class="btn btn-forest">{a.toCalc}<Icon name="arrowDown" className="size-5" /></a>
+    <a href="#who-title" class="btn btn-outline">{a.toWho}</a>
+  </PageHero>
+
+  <!-- Why Aqsati -->
+  <section class="py-12 lg:py-16" aria-labelledby="why-title">
+    <div class="container-x">
+      <h2 id="why-title" class="text-h2 font-bold lg:text-h1" data-reveal>{a.whyTitle}</h2>
+      <ul class="benefits mt-8 grid gap-3 lg:gap-4" data-reveal="stagger">
+        {
+          p.schedule.benefits.map((b) => (
+            <li class="flex items-start gap-3 rounded-card bg-grey-50 p-5">
+              <span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-forest text-volt"><Icon name="check" className="size-4" /></span>
+              <span>{b}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-4 text-small text-soft">{p.schedule.note}</p>
+    </div>
+  </section>
+
+  <!-- Who qualifies and how to book -->
+  <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="who-title">
+    <div class="container-x">
+      <h2 id="who-title" class="scroll-mt-24 text-h2 font-bold lg:text-h1" data-reveal>{p.who.title}</h2>
+      <ol class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(3,minmax(0,1fr))] lg:gap-4" data-reveal="stagger">
+        {
+          p.who.steps.map((s, i) => (
+            <li class="rounded-card bg-paper p-5 lg:p-6">
+              <span class="grid size-9 place-items-center rounded-full bg-volt text-small font-bold tabular-nums">{num(i + 1)}</span>
+              <h3 class="mt-4 text-h3 font-bold">{s.title}</h3>
+              <p class="mt-1 text-soft">{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mt-4 flex flex-col gap-4 rounded-card bg-paper p-5 sm:flex-row sm:items-center lg:p-6" data-reveal>
+        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-mint"><Icon name="family" className="size-6" /></span>
+        <div class="min-w-0">
+          <h3 class="font-bold">{p.who.family.title}</h3>
+          <p class="mt-1 text-small text-soft">{p.who.family.body}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Calculator -->
+  <section class="py-12 lg:py-16" aria-labelledby="calc-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+      <div data-reveal>
+        <h2 id="calc-title" class="scroll-mt-24 text-h2 font-bold lg:text-h1">{a.calc.title}</h2>
+        <p class="mt-3 max-w-[44ch] text-lead text-soft">{a.calc.lead}</p>
+
+        <form class="mt-6 space-y-6" data-aqsati-calc data-cfg={JSON.stringify(cfg)} novalidate>
+          <div>
+            <label for="aq-amount" class="block font-bold">{a.calc.amount}</label>
+            <div class="amount mt-2 flex min-h-14 items-center gap-3 rounded-chip border-2 border-grey-200 bg-paper px-4 focus-within:border-forest">
+              <input id="aq-amount" name="amount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" value={String(AQSATI_EXAMPLE_TOTAL)} aria-describedby="aq-example aq-err" class="min-w-0 flex-1 bg-transparent py-3 text-h3 font-bold tabular-nums outline-none" />
+              <span class="shrink-0 text-small font-bold text-soft">{ac.currency}</span>
+            </div>
+            <p id="aq-err" class="mt-2 text-small font-bold text-danger" data-err data-invalid={a.calc.invalid} data-too-big={a.calc.tooBig} role="alert" hidden></p>
+            <p id="aq-example" class="mt-2 text-micro text-soft">{a.calc.example}</p>
+          </div>
+
+          <fieldset>
+            <legend class="font-bold">{a.calc.months}</legend>
+            <div class="mt-2 grid grid-cols-3 gap-2">
+              {
+                months.map((m, i) => (
+                  <label class="month">
+                    <input type="radio" name="months" value={m} checked={i === 0} />
+                    <span class="flex min-h-12 items-center justify-center gap-1 rounded-chip font-bold"><span class="tabular-nums">{num(m)}</span> <span class="text-small">{ac.checkout.pay.months}</span></span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+        </form>
+      </div>
+
+      <div class="min-w-0 rounded-block bg-mint p-5 lg:p-8" data-reveal>
+        <p class="text-small text-soft">{a.calc.monthly}</p>
+        <p class="mt-1 text-h1 font-bold tabular-nums" data-aq-first aria-live="polite">{money(plan[0])}</p>
+        <h3 class="mt-6 font-bold">{a.calc.schedule}</h3>
+        <ol class="schedule mt-2" data-aq-list>
+          {plan.map((amt, i) => <li><span>{a.calc.payment.replace('{n}', num(i + 1))}</span><b class="tabular-nums">{money(amt)}</b></li>)}
+        </ol>
+        <p class="mt-3 flex justify-between gap-4 border-t-2 border-forest pt-3 font-bold"><span>{a.calc.total}</span><span class="tabular-nums" data-aq-total>{money(AQSATI_EXAMPLE_TOTAL)}</span></p>
+        <p class="mt-4 text-micro text-soft">{a.calc.rounding}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cancellation and fee terms -->
+  <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="terms-title">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div class="rounded-card bg-paper p-5 lg:p-6" data-reveal>
+        <h2 id="terms-title" class="flex items-center gap-2 text-h3 font-bold"><Icon name="calendar" className="size-5 shrink-0" />{p.terms.title}</h2>
+        <ul class="mt-3 space-y-2 text-small text-soft">
+          {p.terms.cancel.map((c) => <li class="flex gap-2"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-forest" aria-hidden="true" /><span>{c}</span></li>)}
+        </ul>
+      </div>
+      <div class="rounded-card bg-paper p-5 lg:p-6" data-reveal>
+        <h2 class="flex items-center gap-2 text-h3 font-bold"><Icon name="info" className="size-5 shrink-0" />{p.terms.feesTitle}</h2>
+        <ul class="mt-3 space-y-2 text-small text-soft">
+          {p.terms.fees.map((c) => <li class="flex gap-2"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-forest" aria-hidden="true" /><span>{c}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Questions: answers live in the help centre -->
+  {
+    questions.length > 0 && (
+      <section class="py-12 lg:py-16" aria-labelledby="q-title">
+        <div class="container-x max-w-[48rem]">
+          <h2 id="q-title" class="text-h2 font-bold lg:text-h1" data-reveal>{a.questionsTitle}</h2>
+          <ul class="mt-6 divide-y divide-grey-200 border-y border-grey-200" data-reveal>
+            {questions.map((q) => (
+              <li>
+                <a href={L(`/help/${q.slug}`)} class="q-row flex min-h-14 items-center justify-between gap-4 py-3 font-bold">
+                  <span>{q.q}</span>
+                  <Icon name="chevron" className="size-5 shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          {payPath && <a href={L(payPath)} class="btn btn-grey mt-6">{a.payMethods}</a>}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .benefits { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  .month { position: relative; }
+  .month input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .month > span { border: 1.5px solid var(--color-grey-200); background: var(--color-paper); transition: border-color 0.12s, background-color 0.12s; }
+  .month input:checked + span { border-color: var(--color-forest); background: var(--color-mint); }
+  .month input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .schedule { display: grid; font-size: var(--text-small); }
+  .schedule :global(li) { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.625rem; border-bottom: 1px solid rgb(0 62 43 / 0.14); }
+  .schedule :global(li:last-child) { border-bottom: 0; }
+  .q-row { transition: color 0.2s; }
+  @media (hover: hover) { .q-row:hover { text-decoration: underline; text-underline-offset: 4px; } }
+</style>
+
+<script>
+  import '../../scripts/aqsati-calc'
+</script>
