@@ -46,7 +46,7 @@ const jsonLd = [articleLd({ locale, path, headline: title, description: lead, la
 ---
 
 <Base locale={locale} path={path} pageId={`visa_${page.slug}`} title={title} description={lead} locales={bodyLocales(page)} jsonLd={jsonLd} ogType="article">
-  <PageHero locale={locale} crumbs={[{ label: u.nav.visa, href: '/visa' }, { label: title }]} eyebrow={u.nav.visa} title={title} lead={lead} media={false} />
+  <PageHero locale={locale} crumbsLd={bodyLocales(page).includes(locale)} crumbs={[{ label: u.nav.visa, href: '/visa' }, { label: title }]} eyebrow={u.nav.visa} title={title} lead={lead} media={false} />
 
   <Article locale={locale} headings={headings} coverLabel={t.article.cover}>
     <p class="mt-6 flex items-start gap-3 rounded-chip bg-grey-50 px-4 py-3 text-small" dir={dir}>

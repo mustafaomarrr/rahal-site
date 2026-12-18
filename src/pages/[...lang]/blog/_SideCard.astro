@@ -6,7 +6,7 @@
 interface Props {
   title: string
   line?: string
-  links: { href: string; label: string }[]
+  links: { href: string; label: string; rel?: string }[]
 }
 const { title, line, links } = Astro.props
 ---
@@ -15,6 +15,6 @@ const { title, line, links } = Astro.props
   <p class="text-h3 font-bold">{title}</p>
   {line && <p class="mt-1 text-small text-soft">{line}</p>}
   <div class="mt-5 flex flex-col gap-2">
-    {links.map((l, i) => <a href={l.href} class:list={['btn btn-block', i === 0 ? 'btn-forest' : 'btn-paper']}>{l.label}</a>)}
+    {links.map((l, i) => <a href={l.href} rel={l.rel} class:list={['btn btn-block', i === 0 ? 'btn-forest' : 'btn-paper']}>{l.label}</a>)}
   </div>
 </div>
