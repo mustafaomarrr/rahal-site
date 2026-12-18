@@ -2,7 +2,7 @@
 /**
  * "Complete your trip" (Booking / Expedia cross-sell), on the flight, hotel and eSIM detail pages.
  * After a pick it offers what the trip still needs for the same dates: a hotel and an eSIM beside a flight,
- * flights and an eSIM beside a hotel, flights beside an eSIM. Add buttons are toggles (aria-pressed); a running
+ * flights and an eSIM beside a hotel, flights beside an eSIM. Add buttons are toggles (the spoken name says Add or Added); a running
  * trip total and the Aqsati monthly amount follow. Picks ride on to checkout as addHotel / addFlight / addEsim.
  * Everything comes from the sample data (src/data/search-sample.ts) and the page's URL, priced on the same date
  * curve as the results cards. No discounts or claims: the tags only state facts (top rated, cheapest...).
@@ -116,7 +116,7 @@ const cfg = {
                 <p class="to-price" data-opt-price>…</p>
                 <p class="text-micro text-soft" data-opt-sub>…</p>
               </div>
-              <button type="button" class="to-btn" aria-pressed="false" data-opt-btn aria-label={`${w.add} ${o.name}`}>
+              <button type="button" class="to-btn" data-opt-btn aria-label={`${w.add} ${o.name}`}>
                 <Icon name="plus" className="to-i-off size-5" />
                 <Icon name="check" className="to-i-on size-5" />
                 <span data-opt-word>{w.add}</span>
@@ -158,9 +158,9 @@ const cfg = {
   .to-price { font-weight: 700; white-space: nowrap; }
   .to-btn { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 3rem; padding-inline: 1.1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1.5px solid var(--color-forest); font-weight: 700; transition: background-color 0.2s, color 0.2s, scale 0.12s; }
   .to-btn:active { scale: 0.97; }
-  .to-btn[aria-pressed='true'] { background: var(--color-forest); color: var(--color-paper); }
-  .to-i-on, .to-btn[aria-pressed='true'] .to-i-off { display: none; }
-  .to-btn[aria-pressed='true'] .to-i-on { display: inline; }
+  .is-on .to-btn { background: var(--color-forest); color: var(--color-paper); }
+  .to-i-on, .is-on .to-btn .to-i-off { display: none; }
+  .is-on .to-btn .to-i-on { display: inline; }
   @container (min-width: 30rem) {
     .trip-opt { grid-template-columns: minmax(0, 1fr) auto auto; }
     .to-btn { grid-column: auto; min-width: 7.5rem; }

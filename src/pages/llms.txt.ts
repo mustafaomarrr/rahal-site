@@ -4,6 +4,7 @@
  * - the key facts page (src/data/facts.ts), when it is on;
  * - the trust pages (src/data/trust-pages.ts): Aqsati, payment methods and security, why book with Rahal, when on;
  * - help centre answers (src/data/help.ts), one line each;
+ * - eSIM install guides per phone and eSIM help pages (src/data/esim-guides.ts);
  * - flight route pages (src/data/route-pages.ts), only those with `index: true` (the ones search engines see).
  */
 import type { APIRoute } from 'astro'
@@ -12,7 +13,9 @@ import { FACTS_PAGE } from '../data/facts'
 import { trustPath } from '../data/trust-pages'
 import { cityName, routePages } from '../lib/route-pages'
 import { helpArticles } from '../lib/help'
-import { localePath } from '../lib/i18n'
+import { localePath, pick } from '../lib/i18n'
+import { ESIM_GUIDES, ESIM_HELP, guidePath, helpPath } from '../data/esim-guides'
+import { esimGuides } from '../i18n/pages/esim-guides'
 import { SITE_URL } from '../lib/site'
 
 const url = (path: string) => SITE_URL + localePath('en', path)
@@ -34,6 +37,12 @@ export const GET: APIRoute = () => {
   if (help.length) {
     parts.push(`## Help centre answers\n\n${help.map((a) => `- [${a.q}](${url(`/help/${a.slug}`)})`).join('\n')}`)
   }
+  const eg = pick(esimGuides, 'en', 'esim-guides')
+  const esim = [
+    ...ESIM_GUIDES.map((g) => `- [${eg.title.replace('{phone}', eg.phones[g.id])}](${url(guidePath(g.id))})`),
+    ...ESIM_HELP.map((h) => `- [${eg.help[h.id].title}](${url(helpPath(h.id))})`),
+  ]
+  if (esim.length) parts.push(`## eSIM install guides and help\n\n${esim.join('\n')}`)
   const routes = routePages().filter((r) => r.index)
   if (routes.length) {
     parts.push(`## Flights\n\n${routes.map((r) => `- [Flights from ${cityName(r.from, 'en')} to ${cityName(r.to, 'en')}](${url(r.path)})`).join('\n')}`)

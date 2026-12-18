@@ -17,11 +17,14 @@ import { esimInstall } from '../../../../i18n/pages/esim-install'
 import { esimPage } from '../../../../i18n/pages/esim-page'
 import { ui } from '../../../../i18n/ui'
 import { INSTALL_PLATFORMS } from '../../../../data/esim-install'
+import { ESIM_GUIDES, ESIM_HELP, guidePath, helpPath } from '../../../../data/esim-guides'
+import { esimGuides } from '../../../../i18n/pages/esim-guides'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const t = pick(esimInstall, locale, 'esim-install')
 const u = pick(ui, locale, 'ui')
+const g = pick(esimGuides, locale, 'esim-guides')
 const shot = pick(esimPage, locale, 'esim-page').ph.image
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
@@ -72,6 +75,22 @@ const howTo = {
           ))
         }
       </ol>
+      <nav class="mt-6" aria-labelledby="guides-title">
+        <h2 id="guides-title" class="font-bold">{g.phonesTitle}</h2>
+        <p class="text-small text-soft">{g.phonesLead}</p>
+        <ul class="guide-links mt-3">
+          {
+            ESIM_GUIDES.map((x) => (
+              <li>
+                <a href={L(guidePath(x.id))} class="guide-link">
+                  <Icon name="smartphone" className="size-5" />
+                  {g.phones[x.id]}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
     </div>
   </section>
 
@@ -230,6 +249,19 @@ const howTo = {
             ))
           }
         </div>
+        <ul class="topics mt-6" aria-label={g.helpTitle}>
+          {
+            ESIM_HELP.map((x) => (
+              <li>
+                <a href={L(helpPath(x.id))} class="topic">
+                  <span class="topic-ico" aria-hidden="true"><Icon name={x.icon} className="size-5" /></span>
+                  <span class="min-w-0 flex-1 font-bold">{g.help[x.id].short}</span>
+                  <Icon name="chevron" className="size-5" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
       <aside class="help self-start" aria-labelledby="help-title">
         <span class="grid size-12 place-items-center rounded-full bg-mint" aria-hidden="true"><Icon name="chat" className="size-6" /></span>
@@ -319,5 +351,20 @@ const howTo = {
   .fix[open] :global(.fix-chev) { transform: rotate(180deg); }
   :global(.fix-chev) { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   .help { border-radius: 1.25rem; background: var(--color-paper); padding: 1.5rem; }
-  @media (prefers-reduced-motion: reduce) { .phase, .pf-tab, .m-tab, :global(.fix-chev) { transition: none; } }
+  .guide-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .guide-link {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 3rem; padding-inline: 1.125rem; white-space: nowrap;
+    border-radius: 999px; border: 1px solid var(--color-grey-500); background: var(--color-paper); font-weight: 700; font-size: var(--text-small);
+    transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .guide-link:hover { border-color: var(--color-forest); }
+  .topics { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+  .topic {
+    display: flex; align-items: center; gap: 0.875rem; block-size: 100%; min-block-size: 4rem; padding: 0.75rem 1rem;
+    border: 1px solid var(--color-grey-200); border-radius: 1.25rem; background: var(--color-paper);
+    transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .topic:hover { border-color: var(--color-forest); }
+  .topic-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 2.25rem; block-size: 2.25rem; border-radius: 999px; background: var(--color-mint); }
+  @media (prefers-reduced-motion: reduce) { .phase, .pf-tab, .m-tab, .guide-link, .topic, :global(.fix-chev) { transition: none; } }
 </style>

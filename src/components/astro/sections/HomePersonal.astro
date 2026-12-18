@@ -1,0 +1,128 @@
+---
+/**
+ * "Welcome back" for returning visitors (Booking.com / Airbnb pattern): recently viewed hotel and eSIM plan pages,
+ * then the cheapest places from the visitor's city. Hidden until this browser has something saved (a recent
+ * search, a viewed page or a picked city), so first-time visitors see a clean homepage. Nothing leaves the browser.
+ * Settings: src/data/home-personal.ts. Copy: src/i18n/pages/home-personal.ts. Script: src/scripts/home-personal.ts.
+ */
+import RowHead from '../RowHead.astro'
+import { Icon } from '../../ui/Icon'
+import { formatNumber, localePath, pick, type Locale } from '../../../lib/i18n'
+import { HOME_PERSONAL, VIEWED_KINDS } from '../../../data/home-personal'
+import { RECENT_SEARCHES } from '../../../data/recent-searches'
+import { exploreDests, exploreOrigins } from '../../../data/explore'
+import { placeName, places, say } from '../../../data/places'
+import { homePersonal } from '../../../i18n/pages/home-personal'
+import { searchCopy } from '../../../i18n/pages/search'
+
+interface Props { locale: Locale }
+const { locale } = Astro.props
+const t = pick(homePersonal, locale, 'home-personal')
+const currency = pick(searchCopy, locale, 'search').currency
+const L = (p: string) => localePath(locale, p)
+const money = (n: number) => `${formatNumber(n, locale)} ${currency}`
+const country = (code: string) => {
+  const p = places.find((x) => x.code === code)
+  return p?.line ? say(p.line, locale) : ''
+}
+
+// Cheapest places per departure city: direct flights first, then by sample fare (src/data/explore.ts).
+const origins = exploreOrigins.map((o) => ({
+  code: o.code,
+  name: placeName(o.code, locale),
+  title: t.popular.title.replace('{city}', placeName(o.code, locale)),
+  dests: exploreDests
+    .map((d) => ({ ...d, price: Math.round((d.fare * o.factor) / 1000) * 1000, isDirect: d.direct.includes(o.code) }))
+    .sort((a, b) => Number(b.isDirect) - Number(a.isDirect) || a.price - b.price)
+    .slice(0, HOME_PERSONAL.popularCount),
+}))
+const cfg = {
+  origins: origins.map((o) => o.code),
+  recentKey: RECENT_SEARCHES.on ? RECENT_SEARCHES.storageKey : '',
+  kinds: { hotel: t.viewed.hotel, esim: t.viewed.esim },
+}
+---
+
+{
+  HOME_PERSONAL.on && (
+    <section class="personal pb-12 lg:pb-16" aria-labelledby="personal-title" data-personal={JSON.stringify(cfg)} hidden>
+      <div class="container-x">
+        <h2 id="personal-title" class="text-h2 font-bold lg:text-h1">{t.title}</h2>
+        <p class="mt-1 text-soft">{t.lead}</p>
+      </div>
+
+      <!-- Recently viewed (filled by the script) -->
+      <div class="mt-8" data-row data-viewed-box hidden>
+        <RowHead id="viewed-title" as="h3" title={t.viewed.title} prev={t.prev} next={t.next} />
+        <ul class="row-track mt-3" aria-labelledby="viewed-title" data-track data-viewed-list></ul>
+        <div class="container-x mt-2">
+          <button type="button" class="pers-clear" aria-label={t.viewed.clearLabel} data-viewed-clear>{t.viewed.clear}</button>
+        </div>
+        <p class="sr-only" role="status" data-viewed-said={t.viewed.cleared}></p>
+        {Object.entries(VIEWED_KINDS).map(([kind, icon]) => (
+          <template data-icon={kind}><Icon name={icon} className="size-5" /></template>
+        ))}
+      </div>
+
+      <!-- Popular from your city -->
+      <div class="container-x mt-10">
+        {origins.map((o) => (
+          <h3 class="text-h3 font-bold" id={`pop-title-${o.code}`} data-pop-title={o.code} hidden>{o.title}</h3>
+        ))}
+        <div class="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={t.popular.pick}>
+          <span class="me-1 text-small text-soft" aria-hidden="true">{t.popular.pick}</span>
+          {origins.map((o) => (
+            <button type="button" class="chip" aria-pressed="false" data-home-city={o.code}>{o.name}</button>
+          ))}
+        </div>
+        {origins.map((o) => (
+          <div data-pop={o.code} hidden>
+            <ul class="pop-grid mt-4" aria-labelledby={`pop-title-${o.code}`}>
+              {o.dests.map((d) => (
+                <li class="min-w-0">
+                  <a href={L(`/search/flights?${new URLSearchParams({ from: o.code, to: d.code, people: '1' })}`)} class="pop-card">
+                    <span class="pop-ic" aria-hidden="true"><Icon name="plane" className="size-5" /></span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate font-bold">{placeName(d.code, locale)}</span>
+                      <span class="block truncate text-small text-soft">{[country(d.code), d.isDirect ? t.popular.direct : t.popular.stop].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <span class="pop-price">{t.popular.from.replace('{price}', money(d.price))}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-3 flex flex-wrap items-center justify-between gap-2 text-micro text-soft">
+              <span>{t.popular.sample}</span>
+              <a href={L(`/explore?from=${o.code}`)} class="pop-all">{t.popular.all}<Icon name="chevron" className="size-4" /></a>
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .personal :global(.row-item) { width: min(17.5rem, 78%); }
+  @media (min-width: 48rem) { .personal :global(.row-item) { width: calc((100% - 2 * var(--gutter) - 1.5rem) / 3); } }
+  @media (min-width: 64rem) { .personal :global(.row-item) { width: calc((100% - 2 * var(--gutter) - 3rem) / 4); } }
+  .personal :global(.seen) { display: flex; min-height: 5.5rem; align-items: center; gap: 0.75rem; border-radius: var(--radius-card); background: var(--color-grey-50); padding: 0.875rem 1rem; transition: background-color 0.2s; }
+  .personal :global(.seen:hover) { background: var(--color-grey-100); }
+  .personal :global(.seen-ic) { display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-mint); color: var(--color-forest); }
+  .personal :global(.seen-kind) { display: block; font-size: var(--text-micro); color: var(--color-ink-60); }
+  .pers-clear { min-height: 2.75rem; padding-inline: 0.25rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  .pop-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  @media (min-width: 40rem) { .pop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .pop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .pop-card { display: flex; min-height: 4.5rem; align-items: center; gap: 0.75rem; border-radius: var(--radius-card); background: var(--color-grey-50); padding: 0.75rem 1rem; transition: background-color 0.2s; }
+  .pop-card:hover { background: var(--color-grey-100); }
+  .pop-ic { display: grid; place-items: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--color-paper); }
+  .pop-price { flex-shrink: 0; max-width: 45%; text-align: end; font-size: var(--text-small); font-weight: 700; }
+  .pop-all { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.25rem; font-weight: 500; color: var(--color-forest); }
+  @media (prefers-reduced-motion: reduce) { .pop-card, .personal :global(.seen) { transition: none; } }
+</style>
+
+<script>
+  import { initHomePersonal } from '../../../scripts/home-personal'
+  initHomePersonal()
+</script>

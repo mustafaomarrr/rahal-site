@@ -12,7 +12,7 @@ interface Props {
   prev: string
   next: string
   tone?: 'paper' | 'mint' | 'forest'
-  as?: 'h2' | 'p'
+  as?: 'h2' | 'h3' | 'p'
 }
 const { id, title, lead, prev, next, tone = 'paper', as: Tag = 'h2' } = Astro.props
 const btn =
@@ -25,7 +25,7 @@ const btn =
 
 <div class="container-x flex items-end justify-between gap-4" data-reveal>
   <div>
-    <Tag id={id} class:list={[Tag === 'h2' ? 'text-h2 font-bold lg:text-h1' : 'text-small font-bold']}>{title}</Tag>
+    <Tag id={id} class:list={[Tag === 'h2' ? 'text-h2 font-bold lg:text-h1' : Tag === 'h3' ? 'text-h3 font-bold' : 'text-small font-bold']}>{title}</Tag>
     {lead && <p class="mt-1 text-soft">{lead}</p>}
   </div>
   <div class="hidden shrink-0 gap-2 md:flex">

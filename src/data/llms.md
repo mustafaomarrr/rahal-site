@@ -9,7 +9,7 @@ Arabic is the default language at https://rahal.net/ (right-to-left), English is
 - [All services](https://rahal.net/en/services): flights, hotels, eSIM and payments in one place.
 - [Flights](https://rahal.net/en/services/flights): flights with an Iraqi passport, from search to arrival; search from Baghdad, Erbil, Basra, Najaf or Sulaymaniyah and pay in full or in installments.
 - [Hotels](https://rahal.net/en/services/hotels): the right hotel, in the right destination, at a clear price; pay in full or in installments.
-- [Rahal eSIM](https://rahal.net/en/services/esim): travel eSIM that works in 190+ countries and activates in minutes, with data, call and messaging bundles paid in Iraqi dinars; your Iraqi number keeps working.
+- [Rahal eSIM](https://rahal.net/en/services/esim): travel eSIM that works in 190+ countries and activates in minutes, with data plans bought on rahal.net and paid in Iraqi dinars; your Iraqi number keeps working.
 - [How to install a Rahal eSIM](https://rahal.net/en/services/esim/install): step by step on iPhone and Android, by one tap, QR code or entering the code, and fixes for common problems.
 - [Does my phone support eSIM?](https://rahal.net/en/services/esim/check): check a phone model, and how to check on the phone itself.
 - [How much data do I need?](https://rahal.net/en/services/esim/data): a data calculator for a trip and how much an hour of maps, video or calls uses.
