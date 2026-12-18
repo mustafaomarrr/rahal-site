@@ -55,6 +55,13 @@ function init(root: HTMLElement) {
     return
   }
   let timer = 0
+  let said = 0
+  // The count is read out once typing pauses, so a screen reader doesn't announce every keystroke.
+  const say = (text: string) => {
+    clearTimeout(said)
+    if (!text) { status.textContent = ''; return }
+    said = window.setTimeout(() => { status.textContent = text }, 600)
+  }
   const render = () => {
     const q = input.value.trim()
     clear?.classList.toggle('hidden', !q)
@@ -62,7 +69,7 @@ function init(root: HTMLElement) {
     if (!q) {
       panel.classList.add('hidden')
       list.innerHTML = ''
-      status.textContent = ''
+      say('')
       return
     }
     const hits = rank(items, q)
@@ -73,7 +80,7 @@ function init(root: HTMLElement) {
         (it) => `<li><a href="${esc(it.h)}" class="block min-h-12 px-5 py-4"><span class="block font-bold"><bdi>${esc(it.q)}</bdi></span><span class="mt-1 block text-micro font-bold text-soft"><bdi>${esc(it.t)}</bdi></span><span class="mt-1 line-clamp-2 block text-small text-soft"><bdi>${esc(it.x)}</bdi></span></a></li>`,
       )
       .join('')
-    status.textContent = hits.length ? `${root.dataset.count}: ${hits.length.toLocaleString(document.documentElement.lang || undefined)}` : root.dataset.none || ''
+    say(hits.length ? `${root.dataset.count}: ${hits.length.toLocaleString(document.documentElement.lang || undefined)}` : root.dataset.none || '')
   }
   input.addEventListener('input', () => {
     clearTimeout(timer)
