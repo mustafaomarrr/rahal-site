@@ -114,81 +114,84 @@ export interface LocalCity {
   flight?: T3
 }
 
+/* Istanbul's Sorani lines (Dec 18 2026) are DRAFT ku: the Rahal team should review them before launch. */
 export const LOCAL: Record<string, LocalCity> = {
   turkiye: {
     why: {
       ar: 'مدينة على قارتين يفصلهن البوسفور، أكثر من 16 مليون إنسان، والعراقي يوصلها برحلة مباشرة بأقل من ثلاث ساعات. السائح يعرف تقسيم والجسر، بس حياة أهلها الحقيقية بالعبّارة الصباحية، والچاي اللي ما يوگف، وسوگ الخضرة الأسبوعي.',
       en: 'A city on two continents split by the Bosphorus, home to over 16 million people, and under three hours from Iraq on a direct flight. Tourists know Taksim and the bridge; locals live by the morning ferry, tea that never stops and the weekly market.',
+      ku: 'شارێک لەسەر دوو کیشوەر کە بۆسفۆڕ لێکیان جیا دەکاتەوە، زیاتر لە 16 ملیۆن کەسی تێدا دەژی، و لە عێراقەوە بە فڕینێکی ڕاستەوخۆ کەمتر لە سێ کاتژمێر دوورە. گەشتیار تەقسیم و پردەکە دەناسێت، بەڵام ژیانی ڕاستەقینەی خەڵکەکەی لە بەلەمی بەیانیان، چای بێ پشوو و بازاڕی هەفتانەدایە.',
     },
     host: {
-      name: { ar: 'صديقتنا بإسطنبول', en: 'Our friend in Istanbul', ku: 'هاوڕێکەمان لە ئیستانبوڵ' },
+      name: { ar: 'صديقتنا بإسطنبول', en: 'Our friend in Istanbul', ku: 'هاوڕێکەمان لە ئەستەنبوڵ' },
       line: {
         ar: 'عايشة بإسطنبول، وهاي الأماكن اختارتها توازن بين المعلم اللي لازم تشوفه والمكان اللي يعرفه أهل المدينة بس.',
         en: 'She lives in Istanbul and picked these to balance the sights you must see with places only locals know.',
+        ku: 'لە ئەستەنبوڵ دەژی و ئەم شوێنانەی هەڵبژاردووە تا هاوسەنگییەک هەبێت لە نێوان ئەو شوێنانەی دەبێت بیانبینیت و ئەوانەی تەنها خەڵکی شارەکە دەیانناسن.',
       },
     },
     areas: [
       {
         name: { ar: 'السلطان أحمد', en: 'Sultanahmet', ku: 'سوڵتان ئەحمەد' },
-        line: { ar: 'المسجد الأزرق وصهريج البازيليك تحت الأرض، والسوگ المسگوف (الغراند بازار) على مشي.', en: 'The Blue Mosque and the underground Basilica Cistern, with the Grand Bazaar a walk away.' },
+        line: { ar: 'المسجد الأزرق وصهريج البازيليك تحت الأرض، والسوگ المسگوف (الغراند بازار) على مشي.', en: 'The Blue Mosque and the underground Basilica Cistern, with the Grand Bazaar a walk away.', ku: 'مزگەوتی شین و حەوزی ژێرزەوینی بازیلیکا، و بازاڕی گەورە بە پیاسەیەک نزیکە.' },
         photo: '1560856311-69382e596cd4',
       },
       {
         name: { ar: 'كاراكوي وغلطة', en: 'Karaköy and Galata', ku: 'کاراکۆی و گەلەتە' },
-        line: { ar: 'على البحر بالجانب الأوروبي، وبيها كاراكوي گولوأوغلو، أشهر بقلاوة بالمدينة.', en: 'On the water on the European side, home of Karaköy Güllüoğlu and the city’s best-known baklava.' },
+        line: { ar: 'على البحر بالجانب الأوروبي، وبيها كاراكوي گولوأوغلو، أشهر بقلاوة بالمدينة.', en: 'On the water on the European side, home of Karaköy Güllüoğlu and the city’s best-known baklava.', ku: 'لە کەناری ئاو لە لای ئەوروپی، شوێنی کاراکۆی گوللوئۆغڵو و ناودارترین بەقڵاوەی شارەکە.' },
         photo: '1524231757912-21f4fe3a7200',
       },
       {
         name: { ar: 'قاضي كوي', en: 'Kadıköy', ku: 'قازی کۆی' },
-        line: { ar: 'الجانب الآسيوي اللي يسكنه أهل المدينة: أهدأ وأرخص، وقريب منه شارع بغداد للمشي والتسوق.', en: 'The Asian side where locals live: calmer, cheaper, and close to Bağdat Caddesi for a walk and shopping.' },
+        line: { ar: 'الجانب الآسيوي اللي يسكنه أهل المدينة: أهدأ وأرخص، وقريب منه شارع بغداد للمشي والتسوق.', en: 'The Asian side where locals live: calmer, cheaper, and close to Bağdat Caddesi for a walk and shopping.', ku: 'ئەو لایە ئاسیاییەی خەڵکی شارەکە تێیدا دەژین: ئارامتر و هەرزانتر، و نزیکە لە شەقامی بەغدا بۆ پیاسە و بازاڕکردن.' },
         photo: '1667744954153-6660326a90ae',
       },
     ],
     food: [
       {
-        name: { ar: 'كاراكوي گولوأوغلو', en: 'Karaköy Güllüoğlu' },
-        line: { ar: 'بقلاوة ينصح بيها أهل المدينة قبل السياح.', en: 'Baklava locals recommend before tourists do.' },
+        name: { ar: 'كاراكوي گولوأوغلو', en: 'Karaköy Güllüoğlu', ku: 'کاراکۆی گوللوئۆغڵو' },
+        line: { ar: 'بقلاوة ينصح بيها أهل المدينة قبل السياح.', en: 'Baklava locals recommend before tourists do.', ku: 'بەقڵاوەیەک کە خەڵکی شارەکە پێش گەشتیاران پێشنیاری دەکەن.' },
         tag: { ar: 'حلويات', en: 'Sweets', ku: 'شیرینی' },
         photo: '1761828122856-8703baac8e86',
       },
       {
-        name: { ar: 'الكهڤالتي', en: 'Kahvaltı' },
-        line: { ar: 'ريوگ الويكند: أجبان، زيتون، بيض بالسجق، عسل وگيمر، وچاي ما يخلص.', en: 'The weekend breakfast: cheese, olives, eggs with sucuk, honey and kaymak, and endless tea.' },
+        name: { ar: 'الكهڤالتي', en: 'Kahvaltı', ku: 'کەهڤاڵتی' },
+        line: { ar: 'ريوگ الويكند: أجبان، زيتون، بيض بالسجق، عسل وگيمر، وچاي ما يخلص.', en: 'The weekend breakfast: cheese, olives, eggs with sucuk, honey and kaymak, and endless tea.', ku: 'نانی بەیانی کۆتایی هەفتە: پەنیر، زەیتوون، هێلکە لەگەڵ سوجوق، هەنگوین و قەیماغ، و چای بێ کۆتایی.' },
         tag: { ar: 'ريوگ', en: 'Breakfast', ku: 'نانی بەیانی' },
         photo: '1768319920501-2d124ccfd8dc',
       },
       {
-        name: { ar: 'سميت على العبّارة', en: 'Simit on the ferry' },
-        line: { ar: 'بجولة أورتاكوي البحرية، خذ سميت وطعّم النوارس.', en: 'On the Ortaköy boat tour, buy a simit and feed the gulls.' },
+        name: { ar: 'سميت على العبّارة', en: 'Simit on the ferry', ku: 'سیمیت لەسەر بەلەم' },
+        line: { ar: 'بجولة أورتاكوي البحرية، خذ سميت وطعّم النوارس.', en: 'On the Ortaköy boat tour, buy a simit and feed the gulls.', ku: 'لە گەشتی بەلەمی ئۆرتاکۆی، سیمیتێک بکڕە و نان بدە بە باڵندە دەریاییەکان.' },
         tag: { ar: 'على الطريق', en: 'On the go', ku: 'لە ڕێگا' },
         photo: '1785398606165-4b8f011d70d0',
       },
       {
-        name: { ar: 'چاي بأكواب التوليب', en: 'Tea in tulip glasses' },
-        line: { ar: 'ينشرب بكل وقت وكل مكان، وإذا انعرض عليك، قبوله مجاملة حلوة.', en: 'Drunk at every hour, everywhere. If you are offered one, saying yes is good manners.' },
+        name: { ar: 'چاي بأكواب التوليب', en: 'Tea in tulip glasses', ku: 'چا لە پەرداخی لاڵەیی' },
+        line: { ar: 'ينشرب بكل وقت وكل مكان، وإذا انعرض عليك، قبوله مجاملة حلوة.', en: 'Drunk at every hour, everywhere. If you are offered one, saying yes is good manners.', ku: 'لە هەموو کات و هەموو شوێنێک دەخورێتەوە. ئەگەر پێشکەشت کرا، وەرگرتنی ڕەوشتێکی جوانە.' },
         tag: { ar: 'طول اليوم', en: 'All day', ku: 'هەموو ڕۆژ' },
         photo: '1785816093172-38d1a18a6362',
       },
     ],
     plan: [
-      { ar: 'السلطان أحمد: صهريج البازيليك، المسجد الأزرق، والسوگ المسگوف.', en: 'Sultanahmet: the Basilica Cistern, the Blue Mosque and the Grand Bazaar.' },
-      { ar: 'عبّارة الصبح للجانب الآسيوي: قاضي كوي وشارع بغداد.', en: 'Morning ferry to the Asian side: Kadıköy and Bağdat Caddesi.' },
-      { ar: 'جولة بحرية من أورتاكوي تحت جسر البوسفور، وبعدها قهوة بببك.', en: 'A boat tour from Ortaköy under the Bosphorus bridge, then coffee in Bebek.' },
-      { ar: 'غدا ببرج العذراء بنص البوسفور، وبقلاوة بكاراكوي.', en: 'Lunch at the Maiden’s Tower mid-Bosphorus, then baklava in Karaköy.' },
-      { ar: 'تسوق بإستينيه بارك أو كانيون، ومشي يم البحر بطرابيا قبل الرجعة.', en: 'Shopping at İstinye Park or Kanyon, and a seaside walk in Tarabya before you fly home.' },
+      { ar: 'السلطان أحمد: صهريج البازيليك، المسجد الأزرق، والسوگ المسگوف.', en: 'Sultanahmet: the Basilica Cistern, the Blue Mosque and the Grand Bazaar.', ku: 'سوڵتان ئەحمەد: حەوزی بازیلیکا، مزگەوتی شین و بازاڕی گەورە.' },
+      { ar: 'عبّارة الصبح للجانب الآسيوي: قاضي كوي وشارع بغداد.', en: 'Morning ferry to the Asian side: Kadıköy and Bağdat Caddesi.', ku: 'بەلەمی بەیانی بۆ لای ئاسیایی: قازی کۆی و شەقامی بەغدا.' },
+      { ar: 'جولة بحرية من أورتاكوي تحت جسر البوسفور، وبعدها قهوة بببك.', en: 'A boat tour from Ortaköy under the Bosphorus bridge, then coffee in Bebek.', ku: 'گەشتی بەلەم لە ئۆرتاکۆیەوە بە ژێر پردی بۆسفۆڕدا، دواتر قاوە لە بێبێک.' },
+      { ar: 'غدا ببرج العذراء بنص البوسفور، وبقلاوة بكاراكوي.', en: 'Lunch at the Maiden’s Tower mid-Bosphorus, then baklava in Karaköy.', ku: 'نانی نیوەڕۆ لە بورجی کچان لە ناوەڕاستی بۆسفۆڕ، دواتر بەقڵاوە لە کاراکۆی.' },
+      { ar: 'تسوق بإستينيه بارك أو كانيون، ومشي يم البحر بطرابيا قبل الرجعة.', en: 'Shopping at İstinye Park or Kanyon, and a seaside walk in Tarabya before you fly home.', ku: 'بازاڕکردن لە ئیستینیە پارک یان کانیۆن، و پیاسە لە کەناری دەریا لە تارابیا پێش ئەوەی بگەڕێیتەوە.' },
     ],
     swaps: [
-      { tourist: { ar: 'جولة بحرية سياحية بأضعاف السعر', en: 'A tourist “cruise” at several times the price' }, local: { ar: 'الڤابور العادي بين القارتين بسعر تذكرة', en: 'The regular ferry between continents for a normal fare' } },
-      { tourist: { ar: 'دونر المناطق السياحية', en: 'Döner in the tourist areas' }, local: { ar: 'غدا باللوكانتا: أكل بيتي يومي بسعر معقول', en: 'Lunch at a lokanta: daily home cooking at fair prices' } },
-      { tourist: { ar: 'تقسيم', en: 'Taksim' }, local: { ar: 'قاضي كوي وأسكودار بالجانب الآسيوي', en: 'Kadıköy and Üsküdar on the Asian side' } },
-      { tourist: { ar: 'خضرة وفواكه من السوبرماركت', en: 'Fruit and veg from the supermarket' }, local: { ar: 'البازار الأسبوعي، أرخص من أي سوبرماركت', en: 'The weekly bazaar, cheaper than any supermarket' } },
-      { tourist: { ar: 'تصريف الدولار بالمطار', en: 'Changing dollars at the airport' }, local: { ar: 'تصريفه جوة المدينة، فرق السعر واضح', en: 'Changing them in the city, where the rate is clearly better' } },
+      { tourist: { ar: 'جولة بحرية سياحية بأضعاف السعر', en: 'A tourist “cruise” at several times the price', ku: 'گەشتێکی دەریایی گەشتیاری بە چەند هێندەی نرخ' }, local: { ar: 'الڤابور العادي بين القارتين بسعر تذكرة', en: 'The regular ferry between continents for a normal fare', ku: 'بەلەمی ئاسایی نێوان دوو کیشوەرەکە بە نرخی بلیتێکی ئاسایی' } },
+      { tourist: { ar: 'دونر المناطق السياحية', en: 'Döner in the tourist areas', ku: 'دۆنەر لە ناوچە گەشتیارییەکان' }, local: { ar: 'غدا باللوكانتا: أكل بيتي يومي بسعر معقول', en: 'Lunch at a lokanta: daily home cooking at fair prices', ku: 'نانی نیوەڕۆ لە لۆکانتا: چێشتی ماڵانەی ڕۆژانە بە نرخی گونجاو' } },
+      { tourist: { ar: 'تقسيم', en: 'Taksim', ku: 'تەقسیم' }, local: { ar: 'قاضي كوي وأسكودار بالجانب الآسيوي', en: 'Kadıköy and Üsküdar on the Asian side', ku: 'قازی کۆی و ئوسکودار لە لای ئاسیایی' } },
+      { tourist: { ar: 'خضرة وفواكه من السوبرماركت', en: 'Fruit and veg from the supermarket', ku: 'میوە و سەوزە لە سوپەرمارکێت' }, local: { ar: 'البازار الأسبوعي، أرخص من أي سوبرماركت', en: 'The weekly bazaar, cheaper than any supermarket', ku: 'بازاڕی هەفتانە، لە هەر سوپەرمارکێتێک هەرزانترە' } },
+      { tourist: { ar: 'تصريف الدولار بالمطار', en: 'Changing dollars at the airport', ku: 'گۆڕینەوەی دۆلار لە فڕۆکەخانە' }, local: { ar: 'تصريفه جوة المدينة، فرق السعر واضح', en: 'Changing them in the city, where the rate is clearly better', ku: 'گۆڕینەوەی لە ناو شار، کە نرخەکەی بە ئاشکرا باشترە' } },
     ],
     day: [
-      { when: { ar: 'الصبح', en: 'Morning', ku: 'بەیانی' }, what: { ar: 'العبّارة للدوام بين القارتين، وبالويكند كهڤالتي عائلية تاخذ ساعتين وثلاث.', en: 'The ferry to work across continents; at weekends, a family kahvaltı that lasts two or three hours.' } },
-      { when: { ar: 'الظهر', en: 'Midday', ku: 'نیوەڕۆ' }, what: { ar: 'غدا باللوكانتا: فاصوليا، رز، شوربة عدس، خضار باللحم.', en: 'Lunch at a lokanta: beans, rice, lentil soup, vegetables with meat.' } },
-      { when: { ar: 'طول اليوم', en: 'All day', ku: 'هەموو ڕۆژ' }, what: { ar: 'چاي بأكواب صغيرة، وبالشغل أكو شخص وظيفته يوزع الاستكانات.', en: 'Tea in small glasses; at work someone’s whole job is handing them round.' } },
-      { when: { ar: 'المسا', en: 'Evening', ku: 'ئێوارە' }, what: { ar: 'العشا بحدود 7 إلى 8، أبكر مننا بشوية، ومشي يم البحر.', en: 'Dinner around 7 to 8 pm, a little earlier than in Iraq, and a walk by the sea.' } },
+      { when: { ar: 'الصبح', en: 'Morning', ku: 'بەیانی' }, what: { ar: 'العبّارة للدوام بين القارتين، وبالويكند كهڤالتي عائلية تاخذ ساعتين وثلاث.', en: 'The ferry to work across continents; at weekends, a family kahvaltı that lasts two or three hours.', ku: 'بەلەم بۆ سەر کار لە نێوان دوو کیشوەر؛ لە کۆتایی هەفتەدا، کەهڤاڵتییەکی خێزانی کە دوو بۆ سێ کاتژمێر دەخایەنێت.' } },
+      { when: { ar: 'الظهر', en: 'Midday', ku: 'نیوەڕۆ' }, what: { ar: 'غدا باللوكانتا: فاصوليا، رز، شوربة عدس، خضار باللحم.', en: 'Lunch at a lokanta: beans, rice, lentil soup, vegetables with meat.', ku: 'نانی نیوەڕۆ لە لۆکانتا: فاسۆلیا، برنج، شۆربای نیسک، سەوزە لەگەڵ گۆشت.' } },
+      { when: { ar: 'طول اليوم', en: 'All day', ku: 'هەموو ڕۆژ' }, what: { ar: 'چاي بأكواب صغيرة، وبالشغل أكو شخص وظيفته يوزع الاستكانات.', en: 'Tea in small glasses; at work someone’s whole job is handing them round.', ku: 'چا لە پەرداخی بچووک؛ لە شوێنی کار کەسێک هەیە تەنها ئیشی دابەشکردنی چایە.' } },
+      { when: { ar: 'المسا', en: 'Evening', ku: 'ئێوارە' }, what: { ar: 'العشا بحدود 7 إلى 8، أبكر مننا بشوية، ومشي يم البحر.', en: 'Dinner around 7 to 8 pm, a little earlier than in Iraq, and a walk by the sea.', ku: 'نانی ئێوارە نزیکەی 7 بۆ 8، کەمێک زووتر لە عێراق، و پیاسەیەک لە کەناری دەریا.' } },
     ],
     flight: { ar: '2.5 إلى 3 ساعات', en: '2.5 to 3 hours', ku: '2.5 بۆ 3 کاتژمێر' },
   },

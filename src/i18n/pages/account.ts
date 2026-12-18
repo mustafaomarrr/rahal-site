@@ -455,13 +455,7 @@ export const account: Localized<typeof ar> = {
       pay: {
         title: 'شێوازی پارەدان',
         lead: 'شێوازی پارەدان هەڵبژێرە. دواتر لە لاپەڕەیەکی پارێزراودا پارە دەدەیت.',
-        methods: [
-          { name: 'کارت', line: 'Visa · Mastercard · Qi Card' },
-          { name: 'SuperQi', line: 'لە جزدانی Qi لە ئەپەکەدا پارە بدە' },
-          { name: 'ZainCash', line: 'لە ئەپی ZainCash پارەدانەکە پەسەند بکە' },
-          { name: 'بانکی یەکەمی عێراقی (FIB)', line: 'کۆدەکە بە ئەپی FIB بخوێنەرەوە' },
-          { name: 'ئەقساتی', line: 'پارەکە بێ سوود دابەش بکە' },
-        ],
+        // Method names and lines come from the shared glossary (src/data/glossary.ts).
         plans: 'قیستەکانت هەڵبژێرە',
         months: 'مانگ',
         firstToday: 'یەکەم پارەدان ئەمڕۆ',
@@ -471,7 +465,7 @@ export const account: Localized<typeof ar> = {
       },
       gateway: {
         title: 'پارەدانی پارێزراو',
-        merchant: 'رەحال بۆ گەشت و گوزار',
+        merchant: 'ڕەحاڵ بۆ گەشت و گوزار',
         amount: 'بڕ',
         expires: 'دانیشتنەکە کۆتایی دێت لە',
         cardNo: 'ژمارەی کارت',

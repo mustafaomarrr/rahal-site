@@ -10,6 +10,12 @@ import type { Locale } from '../lib/i18n'
 
 export type Names = Record<Locale, string>
 
+/**
+ * The brand, spelled one way per language. Sorani is ڕەحاڵ everywhere (not ڕەحاڵ or ڕەحاڵ); DRAFT for Rahal
+ * team review. Copy that writes the name inline in Sorani uses this same spelling.
+ */
+export const brand: Names = { ar: 'رحّال', en: 'Rahal', ku: 'ڕەحاڵ' }
+
 /** Cities the search offers (IATA codes), each with its country (ISO code). */
 export const cities: Record<string, Names & { country: string; airport?: Names }> = {
   BGW: { ar: 'بغداد', en: 'Baghdad', ku: 'بەغدا', country: 'IQ', airport: { ar: 'مطار بغداد الدولي', en: 'Baghdad International Airport', ku: 'فڕۆکەخانەی نێودەوڵەتی بەغدا' } },

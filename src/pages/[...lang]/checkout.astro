@@ -46,7 +46,7 @@ const PAX = sampleTrip.pax
 const FLIGHT = sampleTrip.flightEach * PAX
 const HOTEL = sampleTrip.hotelNight * sampleTrip.nights
 const extras = k.extras.items.map((x) => ({ ...x, icon: x.icon as LineIconName, total: x.per ? x.price * PAX : x.price }))
-const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName }))
+const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName, name: methodName(m.id, locale), line: methodLine(m.id, locale) }))
 const PLANS = INSTALMENT_MONTHS
 /** Most travellers one booking takes (same as the search's people picker). */
 const MAX_TRAVELLERS = 9

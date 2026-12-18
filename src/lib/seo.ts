@@ -31,7 +31,7 @@ export const defaultOgAlt: Record<Locale, string> = {
 const orgDescription: Record<Locale, string> = {
   ar: 'رحّال للسياحة والسفر: وكيل سفر معتمد من IATA في بغداد، وجزء من منظومة SuperQi. حجز طيران وفنادق، شرائح eSIM للسفر، والدفع بالدينار العراقي أو بالأقساط.',
   en: 'Rahal Tourism & Travel: an IATA accredited travel agent in Baghdad, part of the SuperQi ecosystem. Flights, hotels, travel eSIM, and payment in Iraqi dinars or in installments.',
-  ku: 'ڕەحال بۆ گەشت و گوزار: بریکاری گەشتی بڕوانامەدار لە IATA لە بەغدا، بەشێک لە سیستەمی SuperQi. فڕین، هوتێل، eSIM ی گەشت، و پارەدان بە دیناری عێراقی یان بە قیست.',
+  ku: 'ڕەحاڵ بۆ گەشت و گوزار: بریکاری گەشتی بڕوانامەدار لە IATA لە بەغدا، بەشێک لە سیستەمی SuperQi. فڕین، هوتێل، eSIM ی گەشت، و پارەدان بە دیناری عێراقی یان بە قیست.',
 }
 
 /** Site-wide graph, emitted once on every page by Base.astro. */
