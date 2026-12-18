@@ -181,8 +181,8 @@ const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: t
   .terms summary { list-style: none; }
   .terms summary::-webkit-details-marker { display: none; }
   @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) .panel.is-active { animation: panel-in 0.32s var(--ease-out-rahal) both; }
-    @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } }
+    :global(html.js) .panel.is-active { animation: pay-panel-in 0.32s var(--ease-out-rahal) both; }
+    @keyframes pay-panel-in { from { opacity: 0; transform: translateY(8px); } }
     .panel.is-active [data-bars] li { animation: bar-in 0.32s var(--ease-out-rahal) both; animation-delay: calc(var(--i) * 40ms); }
     @keyframes bar-in { from { opacity: 0; transform: scaleY(0.4); } }
   }

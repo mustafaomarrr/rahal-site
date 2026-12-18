@@ -44,7 +44,7 @@ export function initHotelDetail() {
   setText(root, '[data-from-price]', f.money(cheapest))
   setText(root, '[data-bar-price]', f.money(cheapest))
   setText(root, '[data-total]', f.money(cheapest * trip.nights * trip.rooms))
-  setText(root, '[data-inst]', `3 × ${f.monthly(cheapest * trip.nights * trip.rooms)}`)
+  setText(root, '[data-inst]', `${f.parts} × ${f.monthly(cheapest * trip.nights * trip.rooms)}`)
   tripBase(cheapest * trip.nights * trip.rooms)
 
   /* ── Pick a room ────────────────────────────────────── */
@@ -63,7 +63,7 @@ export function initHotelDetail() {
     setText(root, '[data-room-name-bar]', `${el.dataset.name} · ${f.num(trip.nights)} ${nightsWord}`)
     setText(root, '[data-bar-price]', f.money(total))
     setText(root, '[data-total]', f.money(total))
-    setText(root, '[data-inst]', `3 × ${f.monthly(total)}`)
+    setText(root, '[data-inst]', `${f.parts} × ${f.monthly(total)}`)
     if (speak) say(`${el.dataset.name} · ${totalWord} ${f.money(total)}`)
     goLinks.forEach((a) => {
       const label = a.querySelector<HTMLElement>('[data-go-label]')

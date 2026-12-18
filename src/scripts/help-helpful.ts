@@ -21,7 +21,10 @@ document.querySelectorAll<HTMLElement>('[data-helpful]').forEach((box) => {
   for (const b of buttons) {
     b.addEventListener('click', () => {
       const vote = b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.vote || null
-      try { vote ? localStorage.setItem(KEY + slug, vote) : localStorage.removeItem(KEY + slug) } catch { /* storage off */ }
+      try {
+        if (vote) localStorage.setItem(KEY + slug, vote)
+        else localStorage.removeItem(KEY + slug)
+      } catch { /* storage off */ }
       show(vote, true)
     })
   }

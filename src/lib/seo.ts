@@ -11,6 +11,7 @@ import { CONTACT, SITE_URL, SOCIALS } from './site'
 import type { Guide, Post } from './editorial'
 import { paymentMethods } from '../data/payments'
 import { account } from '../i18n/pages/account'
+import { methodName } from '../data/glossary'
 import { ui } from '../i18n/ui'
 
 export const ORG_ID = `${SITE_URL}/#org`
@@ -34,14 +35,14 @@ export const defaultOgAlt: Record<Locale, string> = {
 const orgDescription: Record<Locale, string> = {
   ar: 'رحّال للسياحة والسفر: وكيل سفر معتمد من IATA في بغداد، وجزء من منظومة SuperQi. حجز طيران وفنادق، شرائح eSIM للسفر، والدفع بالدينار العراقي أو بالأقساط.',
   en: 'Rahal Tourism & Travel: an IATA accredited travel agent in Baghdad, part of the SuperQi ecosystem. Flights, hotels, travel eSIM, and payment in Iraqi dinars or in installments.',
-  ku: 'ڕەحال بۆ گەشت و گوزار: بریکاری گەشتی بڕوانامەدار لە IATA لە بەغدا، بەشێک لە سیستەمی SuperQi. فڕین، هوتێل، eSIM ی گەشت، و پارەدان بە دیناری عێراقی یان بە قیست.',
+  ku: 'ڕەحاڵ بۆ گەشت و گوزار: بریکاری گەشتی بڕوانامەدار لە IATA لە بەغدا، بەشێک لە سیستەمی SuperQi. فڕین، هوتێل، eSIM ی گەشت، و پارەدان بە دیناری عێراقی یان بە قیست.',
 }
 
 /** Site-wide graph, emitted once on every page by Base.astro. */
 export function siteGraph(locale: Locale) {
   const u = pick(ui, locale, 'ui')
   // The checkout's own methods (src/data/payments.ts), named in the page's language.
-  const methods = paymentMethods(pick(account, locale, 'account').checkout.pay.methods).map((m) => m.name)
+  const methods = paymentMethods(pick(account, locale, 'account').checkout.pay.methods).map((m) => methodName(m.id, locale))
   return {
     '@context': 'https://schema.org',
     '@graph': [

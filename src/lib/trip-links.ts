@@ -10,6 +10,7 @@ import guides from '../data/guides.json'
 import { routePages } from './route-pages'
 import { fold } from './search'
 import { tr, type Locale } from './i18n'
+import { esimCountryPages } from './esim-country-pages'
 
 export type TripKind = 'flights' | 'hotels' | 'esim' | 'guide'
 /** One link. `path` is unprefixed (wrap it in localePath). `follow: false` = the target carries noindex. */
@@ -55,8 +56,9 @@ export function tripFor(iso: string | null | undefined, locale: Locale, skip: Tr
     links.push({ kind: 'hotels', path: `/search/hotels?dest=${city.code}`, follow: false })
   }
   if (esimCountries.has(iso)) {
-    const page = TRIP_LINKS.esimCountryPath?.(iso.toLowerCase())
-    links.push(page ? { kind: 'esim', path: page, follow: true } : { kind: 'esim', path: `/search/esim?country=${iso}`, follow: false })
+    const own = TRIP_LINKS.esimCountryPath?.(iso.toLowerCase())
+    const page = own ? null : esimCountryPages().find((p) => p.code === iso)
+    links.push(own ? { kind: 'esim', path: own, follow: true } : page ? { kind: 'esim', path: page.path, follow: page.index } : { kind: 'esim', path: `/search/esim?country=${iso}`, follow: false })
   }
   if (guide) links.push({ kind: 'guide', path: `/travel-guide/${guide.slug}`, follow: true })
   return { iso, country: countryName(iso, locale), city: city ? say(city.name, locale) : null, links: links.filter((l) => !skip.includes(l.kind)) }

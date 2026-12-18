@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#003E2B" />
+  <title>إشعارات الوصول · رحّال</title>
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="preload" href="/fonts/GraphikArabic-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/GraphikArabic-Bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/arrival/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="brandbar">
+        <span class="mark" aria-hidden="true">ر</span>
+        <p class="eyebrow">رحّال · لوحة داخلية</p>
+      </div>
+      <h1>إشعارات الوصول</h1>
+      <p class="lead">لما شريحة رحّال تتصل ببلد جديد، السيستم يفحصها تسع مرات ويقرر شنو يرسل.</p>
+      <div id="mode" class="pills" aria-live="polite">
+        <span class="pill skel" aria-hidden="true"></span>
+        <span class="pill skel short" aria-hidden="true"></span>
+      </div>
+      <dl id="stats" class="stats">
+        <div><dt>إشارات</dt><dd data-stat="events">–</dd></div>
+        <div><dt>رسائل</dt><dd data-stat="messages">–</dd></div>
+        <div><dt>بالانتظار</dt><dd data-stat="holds">–</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <div class="side">
+      <section class="card try" aria-labelledby="try-h">
+        <div class="card-head">
+          <span class="badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 12h4l2-6 4 12 2-6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="card-title">
+            <h2 id="try-h">جرّب إشارة</h2>
+            <p class="muted">كأن شركة الـ <bdi>eSIM</bdi> بلّغتنا إن الشريحة اتصلت ببلد. الإشارة تنرسل بنفس شكل المزوّد وتمر على نفس الطريق الحقيقي.</p>
+          </div>
+        </div>
+        <form id="try">
+          <label class="field">
+            <span>المسافر</span>
+            <select id="f-traveller" required></select>
+          </label>
+          <div id="f-traveller-info" class="tags"></div>
+          <label class="field">
+            <span>البلد اللي اتصل بيه</span>
+            <select id="f-country" required></select>
+          </label>
+          <fieldset class="field">
+            <legend>شكل الإشارة</legend>
+            <div class="seg">
+              <label><input type="radio" name="provider" value="esimgo" checked /><span><bdi>eSIM Go</bdi></span></label>
+              <label><input type="radio" name="provider" value="network" /><span>شبكة <bdi>MCC</bdi></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>الوقت</legend>
+            <div class="seg">
+              <label><input type="radio" name="when" value="now" checked /><span>هسه</span></label>
+              <label><input type="radio" name="when" value="custom" /><span>وقت ثاني</span></label>
+            </div>
+            <label class="field sub" id="f-at-wrap" hidden>
+              <span>بتوقيت بغداد</span>
+              <input type="datetime-local" id="f-at" />
+            </label>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="f-forged" /><span>توقيع مزوّر (كأن واحد غريب يرسل)</span></label>
+          <button class="btn primary" type="submit" id="f-send"><span class="spin" aria-hidden="true"></span><span class="lbl">أرسل الإشارة</span></button>
+        </form>
+        <div id="result" class="result" hidden aria-live="polite"></div>
+      </section>
+
+      <section class="card golive" aria-labelledby="go-h">
+        <div class="card-head between">
+          <h2 id="go-h">شنو ناقص حتى يشتغل حقيقي</h2>
+          <span id="missing-count" class="count-tag"></span>
+        </div>
+        <ul id="missing" class="list"></ul>
+        <div class="row">
+          <button class="btn ghost" id="refresh" type="button"><span class="spin" aria-hidden="true"></span><span class="lbl">حدّث</span></button>
+          <button class="btn ghost danger" id="reset" type="button">صفّر التجربة</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="feed">
+      <nav class="tabs" role="tablist" aria-label="الأقسام">
+        <button type="button" role="tab" id="tab-messages" aria-controls="panel" aria-selected="true" tabindex="0" data-tab="messages">الرسائل</button>
+        <button type="button" role="tab" id="tab-log" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="log">الإشارات</button>
+        <button type="button" role="tab" id="tab-holds" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="holds">بالانتظار</button>
+        <button type="button" role="tab" id="tab-people" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="people">المسافرين</button>
+      </nav>
+      <section id="panel" class="panel" role="tabpanel" aria-labelledby="tab-messages" aria-busy="true" tabindex="0">
+        <div class="skel-card" aria-hidden="true"><span></span><span></span><span class="short"></span></div>
+        <div class="skel-card" aria-hidden="true"><span></span><span></span><span class="short"></span></div>
+        <p class="sr-only">نجيب البيانات…</p>
+      </section>
+    </div>
+
+    <form id="admin" class="card admin" hidden>
+      <h2>رمز الدخول</h2>
+      <label class="field"><span>الرمز</span><input id="admin-token" type="password" autocomplete="off" /></label>
+      <button class="btn primary" type="submit">دخول</button>
+    </form>
+  </main>
+
+  <template id="t-checks"><ol class="checks"></ol></template>
+  <script type="module" src="/arrival/app.js"></script>
+</body>
+</html>

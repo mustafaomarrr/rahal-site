@@ -427,13 +427,13 @@ const jsonLd = [
   @media (prefers-reduced-motion: no-preference) {
     :global(.is-shown) { animation: shown 0.32s var(--ease-out-rahal) both; animation-delay: calc(var(--i, 0) * 25ms); }
     @keyframes shown { from { opacity: 0; transform: translateY(8px); } }
-    :global(.is-popped) { animation: pop 0.32s var(--ease-out-rahal); }
-    @keyframes pop { 40% { transform: scale(1.18); } }
+    :global(.is-popped) { animation: pin-pop 0.32s var(--ease-out-rahal); }
+    @keyframes pin-pop { 40% { transform: scale(1.18); } }
     .fsheet[open] { animation: up 0.5s var(--ease-out-rahal) both; }
     @keyframes up { from { transform: translateY(100%); } }
-    .trips[open] { animation: sheet-in 0.5s var(--ease-out-rahal) both; }
+    .trips[open] { animation: guide-sheet-in 0.5s var(--ease-out-rahal) both; }
     .trips[open]::backdrop, .fsheet[open]::backdrop { animation: fade 0.32s both; }
-    @keyframes sheet-in { from { transform: translateX(var(--sheet-from, 100%)); } }
+    @keyframes guide-sheet-in { from { transform: translateX(var(--sheet-from, 100%)); } }
     @keyframes fade { from { opacity: 0; } }
     :global([dir='rtl']) .trips { --sheet-from: -100%; }
   }

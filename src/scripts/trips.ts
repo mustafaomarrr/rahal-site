@@ -9,6 +9,7 @@
  *                            line), [data-trips-empty] shown when nothing is saved.
  *  [data-trips-open]         opens the panel; [data-trips-close] or a click on the backdrop closes it.
  */
+import { formatPageNumber } from '../lib/i18n'
 const KEY = 'rahal-trips'
 
 function read(): string[] {
@@ -41,7 +42,7 @@ function sync() {
     const label = b.querySelector<HTMLElement>('[data-save-label]')
     if (label) label.textContent = (on ? label.dataset.on : label.dataset.off) ?? label.textContent
   }
-  for (const c of document.querySelectorAll<HTMLElement>('[data-trips-count]')) c.textContent = new Intl.NumberFormat(document.documentElement.lang === 'ar' ? 'ar-IQ-u-nu-latn' : undefined).format(trips.length)
+  for (const c of document.querySelectorAll<HTMLElement>('[data-trips-count]')) c.textContent = formatPageNumber(trips.length)
   for (const c of document.querySelectorAll<HTMLElement>('[data-trips-has]')) c.classList.toggle('has-trips', trips.length > 0)
   renderList()
 }

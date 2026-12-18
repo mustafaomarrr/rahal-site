@@ -5,6 +5,7 @@
  */
 import { brandFromQuery, prepare, search } from '../lib/esim-match'
 import { ESIM_PHONE_KEY } from '../lib/esim-phone'
+import { formatPageNumber } from '../lib/i18n'
 
 type Support = 'yes' | 'regional' | 'no'
 type Row = [brand: string, model: string, support: Support, note: string, year: number, source: string, aliases: string[]]
@@ -111,7 +112,7 @@ function init(root: HTMLElement) {
       status.textContent = text
     }, wait)
   }
-  const countText = (n: number) => (n === 1 ? t.live.one : fill(t.live.found, { n: new Intl.NumberFormat(document.documentElement.lang || undefined).format(n) }))
+  const countText = (n: number) => (n === 1 ? t.live.one : fill(t.live.found, { n: formatPageNumber(n) }))
 
   function setActive(i: number) {
     active = i

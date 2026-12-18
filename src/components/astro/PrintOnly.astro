@@ -1,0 +1,13 @@
+---
+/** Print styles for src/lib/print-only.ts: only #rahal-print goes to paper or PDF. Include once per page. */
+---
+
+<style is:global>
+  #rahal-print { display: none; }
+  @media print {
+    html.is-printing body > :not(#rahal-print) { display: none !important; }
+    html.is-printing #rahal-print { display: block; padding: 0; color: #003e2b; background: #fff; }
+    #rahal-print > * { max-width: 42rem; margin-inline: auto; border: 0; padding: 0; box-shadow: none; }
+    #rahal-print li, #rahal-print dl > div { break-inside: avoid; }
+  }
+</style>

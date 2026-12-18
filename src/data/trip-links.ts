@@ -5,8 +5,8 @@
  * (src/data/route-pages.ts) and the guides (src/data/guides.json), so a new city or guide links itself.
  *
  * - `from`: the airport flight links start from.
- * - `esimCountryPath`: page for one eSIM country, once those pages exist (e.g. `(c) => '/services/esim/' + c`).
- *   Until then eSIM links open the eSIM results for that country.
+ * - `esimCountryPath`: leave null to link each country's own eSIM page (src/lib/esim-country-pages.ts); set a
+ *   function to send eSIM links somewhere else. Countries with no page open the eSIM results for that country.
  * - `blogBox` / `blogSkip`: the "Plan this trip" box on blog posts, and categories that never get it (offers).
  * - `postCountry`: set a post's country by hand ('' hides the box). Others are found from the post's title and URL.
  * - `GUIDE_COUNTRY`: the ISO country each travel guide is about. Add one line for a new guide.

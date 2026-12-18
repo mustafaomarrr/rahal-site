@@ -5,6 +5,7 @@
  * map view, and the eSIM plan builder. Motion: results show at once (no skeleton), cards rise in,
  * re-sorting uses a view transition when the browser has one; all off with reduced motion.
  */
+import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
 import { initDates, type DatesLabels } from './date-rail'
@@ -58,8 +59,11 @@ export function initSearchResults() {
     return r === 'one' ? w.one : r === 'few' ? w.few : w.other
   }
   const money = (n: number) => `${nf.format(n)} ${cfg.currency}`
-  const monthly = (n: number) => Math.ceil(n / 3 / 250) * 250
-  const saveUrl = () => history.replaceState(null, '', `${location.pathname}?${q}`)
+  const saveUrl = () => {
+    history.replaceState(null, '', `${location.pathname}?${q}`)
+    // Price tracking (price-track.ts) redraws for the new dates.
+    window.dispatchEvent(new Event('search:url'))
+  }
   /** Short polite message for screen readers (a count, a sort), instead of reading the whole list. */
   const announcer = root.querySelector<HTMLElement>('[data-announce]')
   let sayT = 0
@@ -297,7 +301,7 @@ export function initSearchResults() {
       min = Math.min(min, p)
       const total = cfg.service === 'hotels' ? p * nights() * rooms : p * travellers
       el.querySelectorAll<HTMLElement>('[data-money="one"]').forEach((m) => (m.textContent = money(p)))
-      el.querySelectorAll<HTMLElement>('[data-money="inst"]').forEach((m) => (m.textContent = `3 × ${nf.format(monthly(total))}`))
+      el.querySelectorAll<HTMLElement>('[data-money="inst"]').forEach((m) => (m.textContent = `${nf.format(SHOWN_MONTHS)} × ${nf.format(monthlyPart(total))}`))
       el.querySelectorAll<HTMLElement>('[data-money="total"]').forEach((m) => (m.textContent = money(total)))
       el.querySelectorAll<HTMLElement>('[data-money="tax-one"]').forEach((m) => (m.textContent = money(tax)))
       el.querySelectorAll<HTMLElement>('[data-money="tax-total"]').forEach((m) => (m.textContent = money(tax * nights() * rooms)))

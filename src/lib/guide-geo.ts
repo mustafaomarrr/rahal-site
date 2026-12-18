@@ -1,7 +1,7 @@
 /**
  * Travel guide geography (Dec 17 2026, build time only): region of each guide, distance from Baghdad,
- * reading time, the dotted land grid the globe on /travel-guide draws, and the dotted world map
- * (/maps/world.svg) behind the route map on each guide page.
+ * reading time, the dotted land grid the globe on /travel-guide draws,
+ * and the map frame the route map on each guide page uses.
  *
  * Nothing here is content: regions are plain geography, distances are great-circle kilometres from Baghdad
  * computed from each guide's own lat/lon (src/data/guides.json), and land comes from world-atlas (Natural Earth
@@ -103,20 +103,6 @@ export function landDots(step = 2): number[] {
 export const MAP = { w: 360, h: 142, top: 84 }
 export const mapX = (lon: number) => lon + 180
 export const mapY = (lat: number) => MAP.top - lat
-
-let mapCache: string | null = null
-/** The whole dotted world as one SVG (round dots drawn as zero-length strokes, so it stays small). */
-export function worldSvg(): string {
-  if (mapCache) return mapCache
-  const parts: string[] = []
-  for (let lat = MAP.top - 1; lat > MAP.top - MAP.h; lat -= 1.6) {
-    for (let lon = -179; lon < 180; lon += 1.6) {
-      if (geoContains(land, [lon, lat])) parts.push(`M${mapX(lon).toFixed(1)} ${mapY(lat).toFixed(1)}h0`)
-    }
-  }
-  mapCache = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP.w} ${MAP.h}"><path d="${parts.join('')}" stroke="#E5FFE4" stroke-opacity="0.4" stroke-width="0.9" stroke-linecap="round"/></svg>`
-  return mapCache
-}
 
 /** Great-circle route from Baghdad to a point, as an SVG path in map units (split if it crosses the date line). */
 export function routePath(to: { lat: number; lon: number }, steps = 48): string {

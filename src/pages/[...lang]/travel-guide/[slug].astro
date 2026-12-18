@@ -431,8 +431,8 @@ const shareText = `${g.hero.title}: ${place}`
   :global([aria-pressed='true'] .h-on) { display: block; }
   :global([aria-pressed='true'] .h-off) { display: none; }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.is-popped) { animation: pop 0.32s var(--ease-out-rahal); }
-    @keyframes pop { 40% { transform: scale(1.06); } }
+    :global(.is-popped) { animation: save-pop 0.32s var(--ease-out-rahal); }
+    @keyframes save-pop { 40% { transform: scale(1.06); } }
   }
 </style>
 

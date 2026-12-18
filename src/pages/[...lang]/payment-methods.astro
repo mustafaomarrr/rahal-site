@@ -1,7 +1,7 @@
 ---
 /**
  * /payment-methods (Dec 18 2026): every way to pay and how payments are kept safe, as booking sites show it before
- * checkout. Hero → ways to pay (the checkout's own list: src/data/payments.ts + account.ts names) → security
+ * checkout. Hero → ways to pay (the checkout's own list: src/data/payments.ts, names from src/data/glossary.ts) → security
  * (live payment FAQ, about pillar, IATA and SuperQi lines) → refunds (live FAQ) → payment questions (help centre
  * links, which carry the FAQ markup) → contact link. Nothing here is new information.
  * Structured data: the site-wide organisation node (lib/seo siteGraph) already lists these methods.
@@ -18,6 +18,7 @@ import { account } from '../../i18n/pages/account'
 import { company } from '../../i18n/pages/company'
 import { ui } from '../../i18n/ui'
 import { paymentMethods } from '../../data/payments'
+import { methodLine, methodName } from '../../data/glossary'
 import { PAYMENT_FAQ_IDS, TRUST_PAGES, trustPath } from '../../data/trust-pages'
 import { helpArticles } from '../../lib/help'
 import faq from '../../data/faq.json'
@@ -35,7 +36,7 @@ const u = pick(ui, locale, 'ui')
 const L = (path: string) => localePath(locale, path)
 
 const aqsatiPath = trustPath('aqsati')
-const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName }))
+const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName, name: methodName(m.id, locale), line: methodLine(m.id, locale) }))
 const answer = (id: string) => {
   const q = faq.find((x) => x.id === id)
   return q ? tr(q.a, locale) : ''

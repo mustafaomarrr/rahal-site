@@ -2,6 +2,7 @@
  * Shared bits for the detail pages (hotel, flight fare step, eSIM plan). Static site: the trip comes from the
  * URL the results page passed on, so a detail page shows the same dates, travellers and prices as its card.
  */
+import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, parseDay, round1000 } from '../lib/day-price'
 
@@ -42,8 +43,10 @@ export function fmt(intl: string, currency: string) {
   return {
     num: (n: number) => nf.format(n),
     money: (n: number) => `${nf.format(n)} ${currency}`,
-    /** Aqsati: 3 monthly parts, rounded up to 250 IQD (same as the results cards). */
-    monthly: (n: number) => nf.format(Math.ceil(n / 3 / 250) * 250),
+    /** Aqsati: the monthly part of the plan shown on cards (src/lib/aqsati.ts, same rule as checkout). */
+    monthly: (n: number) => nf.format(monthlyPart(n)),
+    /** How many parts that plan has, formatted ("3"). */
+    parts: nf.format(SHOWN_MONTHS),
     day: (d: Date) => df.format(d),
     range: (a: Date, b: Date | null) => (b ? df.formatRange(a, b) : df.format(a)),
   }

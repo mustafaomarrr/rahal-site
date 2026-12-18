@@ -6,12 +6,13 @@
  *   NEW MICROCOPY – review = written for V2 (English by us; Kurdish = draft, see QUESTIONS Q20)
  * Missing en/ku keys fall back to Arabic (lib/i18n.ts → docs/i18n-missing.md).
  */
+import { brand } from '../data/glossary'
 import type { Localized } from '../lib/i18n'
 
 export type UiCopy = typeof ar
 
 const ar = {
-  brand: 'رحّال',
+  brand: brand.ar,
   // LIVE
   a11y: { skip: 'تخطَّ إلى المحتوى', home: 'رحّال، الصفحة الرئيسية', menuOpen: 'فتح القائمة', close: 'إغلاق', language: 'اللغة', breadcrumb: 'مسار الصفحة' },
   // LIVE (home, about, services, blog, guide, careers, contact) + NEW MICROCOPY (offers, help, app, payments)
@@ -85,7 +86,7 @@ const ar = {
 }
 
 const en: Localized<UiCopy>['en'] = {
-  brand: 'Rahal',
+  brand: brand.en,
   a11y: { skip: 'Skip to content', home: 'Rahal, home page', menuOpen: 'Open menu', close: 'Close', language: 'Language', breadcrumb: 'Breadcrumb' },
   nav: {
     home: 'Home', about: 'About Us', services: 'Services', offers: 'Offers', guide: 'Travel Guide', blog: 'Blog',
@@ -138,29 +139,29 @@ const en: Localized<UiCopy>['en'] = {
 
 /** Kurdish: LIVE strings where the live /ku site has them; the rest are drafts for review (Q20). */
 const ku: Localized<UiCopy>['ku'] = {
-  brand: 'ڕەحاڵ', // Sorani brand spelling used in titles – Rahal team to confirm
+  brand: brand.ku, // one spelling from the glossary – Rahal team to confirm
   a11y: { skip: 'بازدان بۆ ناوەڕۆک', home: 'ڕەحاڵ، لاپەڕەی سەرەکی', menuOpen: 'کردنەوەی لیست', close: 'داخستن', language: 'زمان', breadcrumb: 'ڕێڕەوی لاپەڕە' },
   nav: {
-    home: 'سەرەتا', about: 'دەربارەمان', services: 'خزمەتگوزارییەکان', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', blog: 'بلۆگی رەحال',
-    help: 'یارمەتی', app: 'ئەپ', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی رەحال', privacy: 'سیاسەتی تایبەتمەندی',
-    flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'رەحال eSIM', payments: 'پارەدان و قیست',
+    home: 'سەرەتا', about: 'دەربارەمان', services: 'خزمەتگوزارییەکان', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', blog: 'بلۆگی ڕەحاڵ',
+    help: 'یارمەتی', app: 'ئەپ', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی ڕەحاڵ', privacy: 'سیاسەتی تایبەتمەندی',
+    flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'ڕەحاڵ eSIM', payments: 'پارەدان و قیست',
     allServices: 'هەموو خزمەتگوزارییەکان',
     // DRAFT SORANI – needs review by the Rahal team
     servicesBlurb: 'گەشتەکەت لە فڕۆکەخانە دەست پێناکات. ئەو کاتە دەست پێدەکات کە بڕیار دەدەیت بڕۆیت.',
     servicesDesc: { flights: 'بلیتی فڕۆکە بگەڕێ و حجز بکە', hotels: 'هوتێلەکەت لە شوێنی گەشتەکەت بگەڕێ و حجز بکە', esim: 'پاکێجی داتای eSIM بۆ گەشت', payments: 'بە کارت یان جزدان پارە بدە، یان بێ سوود قیستی بکە (0%)' },
   },
   footer: {
-    tagline: 'رەحال دەروازەکەتە بۆ ئەزموونی گەشتی نایاب لە عێراقەوە بۆ جیهان',
+    tagline: 'ڕەحاڵ دەروازەکەتە بۆ ئەزموونی گەشتی نایاب لە عێراقەوە بۆ جیهان',
     newsletterTitle: 'نامەی هەواڵ', newsletterBody: 'بەشداری بکە بۆ وەرگرتنی ئۆفەری تایبەت و نوێکارییەکانی گەشت.', newsletterCta: 'بەشداری بکە',
     quickLinks: 'بەستەرە خێراکان', servicesTitle: 'خزمەتگوزارییەکانمان', contactTitle: 'پەیوەندیمان پێوە بکە', city: 'بەغدا',
-    copyright: '© 2026 رەحال بۆ گەشت و گوزار، هەموو مافەکان پارێزراون. بەشێکە لە سیستەمی SuperQi.',
+    copyright: '© 2026 ڕەحاڵ بۆ گەشت و گوزار، هەموو مافەکان پارێزراون. بەشێکە لە سیستەمی SuperQi.',
     iata: 'بریکاری بڕوانامەدار لە IATA', partOf: 'بەشێکە لە سیستەمی SuperQi', guidesTitle: 'ڕێبەری گەشت', companyTitle: 'کۆمپانیا', helpTitle: 'یارمەتی',
   },
   handoff: {
-    title: 'لە ناو SuperQi بەردەوام بە لەگەڵ رەحال', prepared: 'ئەوەی ئامادەت کرد', nextTitle: 'دواتر چی ڕوودەدات',
-    steps: ['SuperQi دەکرێتەوە', 'دەچیتە ناو رەحال', 'حجزەکە تەواو دەکەیت'],
-    openNote: 'رەحالت بۆ دەکەینەوە، لەوێ بەردەوام بە', cta: 'رەحال لە ئەپەکە بکەرەوە',
-    noApp: 'SuperQi ـت نییە؟', noAppBody: 'ئەپی SuperQi لە ستۆر دابەزێنە، پاشان بچۆ ناو رەحال.',
+    title: 'لە ناو SuperQi بەردەوام بە لەگەڵ ڕەحاڵ', prepared: 'ئەوەی ئامادەت کرد', nextTitle: 'دواتر چی ڕوودەدات',
+    steps: ['SuperQi دەکرێتەوە', 'دەچیتە ناو ڕەحاڵ', 'حجزەکە تەواو دەکەیت'],
+    openNote: 'ڕەحاڵت بۆ دەکەینەوە، لەوێ بەردەوام بە', cta: 'ڕەحاڵ لە ئەپەکە بکەرەوە',
+    noApp: 'SuperQi ـت نییە؟', noAppBody: 'ئەپی SuperQi لە ستۆر دابەزێنە، پاشان بچۆ ناو ڕەحاڵ.',
     downloadOn: 'دایبەزێنە لەسەر', getItOn: 'وەریبگرە لەسەر',
     qrTitle: 'کۆدەکە بە کامێرای مۆبایلەکەت سکان بکە', qrBody: 'ئەپەکە یان ستۆرەکە ڕاستەوخۆ دەکرێتەوە',
     codeLabel: 'کۆدی داشکاندن', codeNote: 'کۆدەکە لە کاتی پارەداندا لە خانەی کۆدی بەرزکردنەوە بنووسە.', illustrative: 'ڕووکاری ڕوونکەرەوە',
