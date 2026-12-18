@@ -1,0 +1,174 @@
+---
+/**
+ * Flight search panel on the flight results page: round trip, one way or multi-city (up to 4 flights),
+ * like Skyscanner and Google Flights. It opens under the search summary ("Change search") and sends the
+ * new search to the same page in the URL (multi-city: `trip=multi&legs=…`, see src/lib/multi-city.ts).
+ * Places come from src/data/places.ts (Iraqi airports, then destinations); the limits from src/data/multi-city.ts.
+ * Dates are the phone's own date picker, so any day can be picked.
+ */
+import { Icon } from '../ui/Icon'
+import { formatNumber, numberLocale, pick, type Locale } from '../../lib/i18n'
+import { multiCityCopy } from '../../i18n/pages/multi-city'
+import { places, say } from '../../data/places'
+import { multiCity } from '../../data/multi-city'
+import { flightCoords } from '../../data/multi-city'
+
+interface Props {
+  locale: Locale
+  id?: string
+}
+const { locale, id = 'flight-search' } = Astro.props
+const t = pick(multiCityCopy, locale, 'multi-city')
+// Only places a flight time can be worked out for.
+const flyable = places.filter((p) => p.kind !== 'esim' && flightCoords[p.code])
+const groups = [
+  { label: t.iraq, items: flyable.filter((p) => p.kind === 'airport') },
+  { label: t.dests, items: flyable.filter((p) => p.kind === 'city') },
+]
+const cfg = {
+  intl: numberLocale[locale],
+  max: multiCity.maxLegs,
+  min: multiCity.minLegs,
+  gap: multiCity.gapDays,
+  days: multiCity.maxDays,
+  w: {
+    flightN: t.flightN,
+    remove: t.remove,
+    errTo: t.errTo,
+    errSame: t.errSame,
+    errDate: t.errDate,
+    errOrder: t.errOrder,
+    errReturn: t.errReturn,
+    fix: t.fix,
+    added: t.added,
+    removed: t.removed,
+  },
+}
+---
+
+<div id={id} class="fs" data-fsearch={JSON.stringify(cfg)} hidden>
+  <form class="container-x fs-form" data-fs-form novalidate aria-label={t.panel}>
+    <div class="fs-top">
+      <fieldset class="fs-trip">
+        <legend class="sr-only">{t.trip}</legend>
+        {(['round', 'oneway', 'multi'] as const).map((k) => (
+          <label class="fs-opt"><input type="radio" name="fs-trip" value={k} class="sr-only" data-fs-trip /><span>{t[k]}</span></label>
+        ))}
+      </fieldset>
+      <button type="button" class="fs-x" data-fs-close aria-label={t.close}><Icon name="close" className="size-5" /></button>
+    </div>
+
+    <ol class="fs-legs" data-fs-legs></ol>
+
+    <div class="fs-foot">
+      <div class="fs-more" data-fs-more>
+        <button type="button" class="btn btn-grey btn-sm min-h-12" data-fs-add><Icon name="plus" className="size-5" />{t.add}</button>
+        <span class="text-micro text-soft">{t.upTo.replace('{max}', formatNumber(multiCity.maxLegs, locale))}</span>
+      </div>
+      <p class="fs-err" data-fs-err aria-live="polite"></p>
+      <button type="submit" class="btn btn-forest fs-go"><Icon name="search" className="size-5" />{t.search}</button>
+    </div>
+    <p class="sr-only" data-fs-live aria-live="polite"></p>
+  </form>
+
+  <template data-fs-leg>
+    <li class="fs-leg">
+      <fieldset class="fs-set">
+        <legend class="fs-leg-h"><span data-fs-n></span></legend>
+        <button type="button" class="fs-rm" data-fs-remove><Icon name="close" className="size-4" /></button>
+        <div class="fs-row">
+          <div class="fs-pair">
+            <label class="fs-field">
+              <span class="fs-l">{t.from}</span>
+              <select data-fs-from>
+                {groups.map((g) => (
+                  <optgroup label={g.label}>
+                    {g.items.map((p) => <option value={p.code}>{say(p.name, locale)} ({p.code})</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <button type="button" class="fs-swap" data-fs-swap aria-label={t.swap}><Icon name="swap" className="size-5" /></button>
+            <label class="fs-field">
+              <span class="fs-l">{t.to}</span>
+              <select data-fs-to>
+                <option value="">{t.choose}</option>
+                {groups.map((g) => (
+                  <optgroup label={g.label}>
+                    {g.items.map((p) => <option value={p.code}>{say(p.name, locale)} ({p.code})</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div class="fs-dates">
+            <label class="fs-field">
+              <span class="fs-l" data-fs-date-l data-one={t.date} data-round={t.depart}>{t.date}</span>
+              <input type="date" data-fs-date />
+            </label>
+            <label class="fs-field" data-fs-ret-wrap>
+              <span class="fs-l">{t.ret}</span>
+              <input type="date" data-fs-ret />
+            </label>
+          </div>
+        </div>
+        <p class="fs-msg" data-fs-msg></p>
+      </fieldset>
+    </li>
+  </template>
+</div>
+
+<style>
+  .fs { background: var(--color-paper); border-bottom: 1px solid var(--color-grey-200); }
+  .fs-form { display: grid; gap: 1rem; padding-block: 1rem 1.25rem; }
+  .fs-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .fs-trip { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border-radius: 99px; background: var(--color-grey-100); border: 0; margin: 0; min-width: 0; }
+  .fs-opt { display: inline-flex; min-height: 2.75rem; align-items: center; padding-inline: 1rem; border-radius: 99px; font-size: var(--text-small); font-weight: 500; cursor: pointer; transition: background-color 0.2s var(--ease-out-rahal), color 0.2s; }
+  .fs-opt:has(input:checked) { background: var(--color-paper); font-weight: 700; box-shadow: inset 0 0 0 1px var(--color-grey-300); }
+  .fs-opt:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .fs-x, .fs-rm { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-grey-100); transition: background-color 0.2s; }
+  .fs-x:hover, .fs-rm:hover { background: var(--color-grey-200); }
+
+  .fs-legs { display: grid; gap: 0.75rem; counter-reset: none; }
+  .fs-leg { container-type: inline-size; animation: fs-in 0.32s var(--ease-out-rahal) both; }
+  @keyframes fs-in { from { opacity: 0; translate: 0 8px; } }
+  @media (prefers-reduced-motion: reduce) { .fs-leg { animation: none; } }
+  .fs-set { position: relative; display: grid; gap: 0.5rem; margin: 0; padding: 0.75rem; border: 1px solid var(--color-grey-200); border-radius: 1.25rem; background: var(--color-grey-50); min-width: 0; }
+  .fs-leg-h { float: inline-start; padding: 0; font-size: var(--text-small); font-weight: 700; line-height: 3rem; }
+  .fs-rm { position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; background: var(--color-paper); }
+  .fs-rm[hidden] { display: none; }
+  .fs-row { clear: both; display: grid; gap: 0.5rem; }
+  .fs-pair { position: relative; display: grid; gap: 0.5rem; }
+  .fs-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
+  .fs-field { display: grid; gap: 0.15rem; min-width: 0; padding: 0.4rem 0.9rem; border-radius: 1rem; background: var(--color-paper); border: 1px solid var(--color-grey-200); transition: border-color 0.2s; }
+  .fs-field:focus-within { border-color: var(--color-forest); }
+  .fs-field:has([aria-invalid='true']) { border-color: var(--color-danger, #b42318); }
+  .fs-field[hidden] { display: none; }
+  .fs-l { font-size: var(--text-micro); color: var(--color-grey-700); }
+  .fs-field select, .fs-field input { width: 100%; min-height: 2.25rem; border: 0; background: transparent; font-size: 1rem; font-weight: 700; color: var(--color-forest); outline: none; }
+  .fs-swap { position: absolute; z-index: 1; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-paper); border: 1px solid var(--color-grey-300); transition: transform 0.32s var(--ease-out-rahal), background-color 0.2s; }
+  .fs-swap:hover { background: var(--color-grey-100); }
+  .fs-swap:active { transform: rotate(180deg); }
+  .fs-swap :global(svg) { rotate: 90deg; }
+  @media (prefers-reduced-motion: reduce) { .fs-swap:active { transform: none; } }
+  .fs-msg { font-size: var(--text-small); font-weight: 500; color: var(--color-danger, #b42318); }
+  .fs-msg:empty { display: none; }
+
+  /* Room for from and to side by side: the swap sits on the seam between them (Skyscanner). */
+  @container (min-width: 34rem) {
+    .fs-pair { grid-template-columns: 1fr 1fr; column-gap: 0.75rem; }
+    .fs-swap { inset-inline-end: auto; inset-inline-start: 50%; translate: -50% -50%; }
+    .fs-swap :global(svg) { rotate: 0deg; }
+    :global([dir='rtl']) .fs-swap { translate: 50% -50%; }
+  }
+  @container (min-width: 56rem) {
+    .fs-row { grid-template-columns: 3fr 2fr; align-items: stretch; }
+  }
+
+  .fs-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .fs-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .fs-more[hidden] { display: none; }
+  .fs-err { flex: 1 1 12rem; font-size: var(--text-small); font-weight: 500; color: var(--color-danger, #b42318); }
+  .fs-go { min-height: 3.25rem; flex: 1 1 100%; justify-content: center; }
+  @media (min-width: 40rem) { .fs-go { flex: 0 0 auto; padding-inline: 2rem; } }
+</style>
