@@ -84,6 +84,9 @@ export type Order = {
   steps: string[]
   extras: string[]
   refit: (on: Record<Kind, boolean>) => void
+  /** The trip's days, for the confirmation's calendar file; an eSIM on its own has none. */
+  start: Date | null
+  end: Date | null
 }
 
 /** The URL keys the "Complete your trip" strip on the detail pages adds (src/scripts/trip-bundle.ts). */
@@ -336,6 +339,8 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
   }
   root.querySelectorAll<HTMLElement>('[data-added]').forEach((el) => (el.hidden = !added.includes(el.closest<HTMLElement>('[data-item]')?.dataset.item as Kind)))
   show(parts.map((x) => x.kind))
+  // The confirmation's icon (and what it says next) follows the main pick, not the add-ons.
+  root.querySelectorAll<HTMLElement>('[data-done-ico]').forEach((el) => (el.hidden = el.dataset.doneIco !== kind))
 
   /* ── Travellers and extras fit whatever is still in the trip ── */
   const refit = (on: Record<Kind, boolean>) => {
@@ -355,5 +360,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     steps = allSteps.filter((s) => s !== 'extras')
   }
   const price = (k: Kind) => parts.find((x) => x.kind === k)?.price ?? 0
-  return { flight: price('flight'), hotel: price('hotel'), esim: price('esim'), pax: Math.max(...parts.map((x) => x.pax)), steps, extras, refit }
+  const dated = parts.some((x) => x.kind !== 'esim')
+  const lastDay = kind === 'flight' && trip.oneway && !added.length ? null : end
+  return { flight: price('flight'), hotel: price('hotel'), esim: price('esim'), pax: Math.max(...parts.map((x) => x.pax)), steps, extras, refit, start: dated ? trip.start : null, end: dated ? lastDay : null }
 }

@@ -45,10 +45,11 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
         </aside>
 
         <div class="panel">
+          <h1 class="sr-only">{t.title}</h1>
           <!-- 1 · Phone number -->
           <form class="screen" data-screen="phone" novalidate>
             <span class="badge-icon"><LineIcon name="phone" class="size-9" /></span>
-            <h1 class="mt-6 text-h1 font-bold">{t.title}</h1>
+            <h2 class="mt-6 text-h1 font-bold">{t.title}</h2>
             <p class="mt-2 text-ink-60">{t.lead}</p>
 
             <label class="mt-8 block text-small font-medium" for="phone">{t.phone}</label>
@@ -80,7 +81,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
           <form class="screen" data-screen="otp" hidden novalidate>
             <button type="button" class="back" data-go="phone"><Icon name="chevronBack" className="size-5" />{t.back}</button>
             <span class="badge-icon mt-4"><LineIcon name="message" class="size-9" /></span>
-            <h1 class="mt-6 text-h1 font-bold" tabindex="-1" data-otp-title>{t.otpTitle}</h1>
+            <h2 class="mt-6 text-h1 font-bold" tabindex="-1" data-otp-title>{t.otpTitle}</h2>
             <p class="mt-2 text-ink-60">{t.otpLead} <bdi class="font-bold text-forest" data-show-phone></bdi> · <button type="button" class="link" data-go="phone">{t.edit}</button></p>
 
             <fieldset class="mt-8">
@@ -105,7 +106,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
           <!-- 3 · Done -->
           <div class="screen text-center" data-screen="done" hidden>
             <span class="badge-icon mx-auto"><LineIcon name="done" class="size-10" /></span>
-            <h1 class="mt-6 text-h1 font-bold" tabindex="-1" data-done-title>{t.doneTitle}</h1>
+            <h2 class="mt-6 text-h1 font-bold" tabindex="-1" data-done-title>{t.doneTitle}</h2>
             <p class="mt-2 text-ink-60">{t.doneLead} <bdi class="font-bold text-forest" data-show-phone></bdi></p>
             <div class="mt-8 grid gap-3">
               <a href={L('/checkout')} class="btn btn-primary btn-block" data-done-next>{t.doneNext}</a>
