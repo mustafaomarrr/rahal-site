@@ -8,7 +8,7 @@
  */
 import { LOCALES, LOCALE_META, hasLocale, localePath, type Locale } from './i18n'
 import { CONTACT, SITE_URL, SOCIALS } from './site'
-import type { Guide, Post, Visa } from './editorial'
+import type { Guide, Post } from './editorial'
 
 export const ORG_ID = `${SITE_URL}/#org`
 export const WEBSITE_ID = `${SITE_URL}/#website`
@@ -179,8 +179,8 @@ export const hasBrandName = (s: string): boolean => /رحّال|رحال|Rahal|[
 export const postLocales = (p: Pick<Post, 'title' | 'body'>): Locale[] => LOCALES.filter((l) => l === 'ar' || (hasLocale(p.title, l) && hasLocale(p.body, l)))
 
 type Bodied = { body: Record<Locale, { title?: string | null; sections: unknown[] }> }
-/** Guides and entry-requirement pages fall back to Arabic when a locale has no title or sections. */
-export const bodyLocales = (g: Guide | Visa | Bodied): Locale[] => {
+/** Guides fall back to Arabic when a locale has no title or sections. */
+export const bodyLocales = (g: Guide | Bodied): Locale[] => {
   const b = (g as Bodied).body
   return LOCALES.filter((l) => l === 'ar' || Boolean(b[l]?.title && b[l].sections.length))
 }

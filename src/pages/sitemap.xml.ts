@@ -22,7 +22,6 @@ import { routePages } from '../lib/route-pages'
 import { esimCountryPages } from '../lib/esim-country-pages'
 import offers from '../data/offers.json'
 import posts from '../data/posts.json'
-import visa from '../data/visa.json'
 
 type Entry = { path: string; locales: readonly Locale[]; lastmod?: string }
 
@@ -57,7 +56,6 @@ function entries(): Entry[] {
     list.push({ path: `/blog/offers/${o.slug}`, locales: LOCALES.filter((l) => l === 'ar' || hasLocale(o.title, l)), lastmod: o.updated || undefined })
   }
   for (const g of guidesSorted()) list.push({ path: `/travel-guide/${g.slug}`, locales: bodyLocales(g) })
-  for (const v of visa) list.push({ path: `/visa/${v.slug}`, locales: bodyLocales(v) })
   for (const r of routePages()) if (r.index) list.push({ path: r.path, locales: LOCALES })
   for (const c of esimCountryPages()) if (c.index) list.push({ path: c.path, locales: LOCALES })
   return list
