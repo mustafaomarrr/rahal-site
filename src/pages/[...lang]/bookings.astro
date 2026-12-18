@@ -56,14 +56,14 @@ const DATA: Record<TabId, Booking[]> = {
     { id: 'dxb', kind: 'flight', status: 'pending', ref: 'RH-9DX4BW', price: 245000, route: ['BGW', 'DXB'], fare: 'light', pax: 1, start: '2027-02-07' },
   ],
   past: [
-    { id: 'bey', kind: 'flight', status: 'issued', ref: 'RH-2BY6LN', price: 1170000, route: ['BGW', 'BEY'], aqsati: { paid: 4, of: 6 }, fare: 'flex', pax: 3, start: '2026-10-09', end: '2026-10-16', method: 'aqsati', booked: '2026-09-01' },
+    { id: 'bey', kind: 'flight', status: 'issued', ref: 'RH-2BY6LN', price: 1170000, route: ['BGW', 'BEY'], aqsati: { paid: 4, of: 5 }, fare: 'flex', pax: 3, start: '2026-10-09', end: '2026-10-16', method: 'aqsati', booked: '2026-09-01' },
     { id: 'dxbHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-8MR3DB', price: 690000, nights: 3, start: '2026-08-20', end: '2026-08-23', method: 'zaincash', booked: '2026-07-10' },
-    { id: 'aeEsim', kind: 'esim', status: 'cancelled', ref: 'RH-4AE7SM', price: 18000, method: 'fib', booked: '2026-08-01' },
+    { id: 'aeEsim', kind: 'esim', status: 'cancelled', ref: 'RH-4AE7SM', price: 19000, method: 'fib', booked: '2026-08-01' },
   ],
   requests: [],
   drafts: [
     { id: 'doh', kind: 'flight', status: 'draft', ref: 'RH-6QD2HA', price: 310000, route: ['BSR', 'DOH'] },
-    { id: 'geEsim', kind: 'esim', status: 'draft', ref: 'RH-1GE9SM', price: 22000 },
+    { id: 'geEsim', kind: 'esim', status: 'draft', ref: 'RH-1GE9SM', price: 29000 },
   ],
 }
 const TABS: TabId[] = ['current', 'past', 'requests', 'drafts']
