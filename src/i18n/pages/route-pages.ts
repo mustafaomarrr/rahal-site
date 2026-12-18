@@ -14,6 +14,8 @@ const ar = {
   facts: { title: 'عن هذا الخط', route: 'الخط', price: 'السعر', pay: 'الدفع', payValue: 'كاش أو أقساط', cta: 'شوف الرحلات' },
   ready: {
     title: 'جهّز رحلتك إلى {to}',
+    hotels: 'فنادق في {to}',
+    hotelsLine: 'خيارات لكل الميزانيات.',
     esim: 'eSIM لـ{country}',
     esimLine: 'باقات إنترنت محلية من رحّال.',
     guide: 'دليل السفر: {country}',
@@ -33,6 +35,8 @@ const en: Localized<RoutePagesCopy>['en'] = {
   facts: { title: 'About this route', route: 'Route', price: 'Fare', pay: 'Payment', payValue: 'Cash or instalments', cta: 'See flights' },
   ready: {
     title: 'Get ready for {to}',
+    hotels: 'Hotels in {to}',
+    hotelsLine: 'Options for every budget.',
     esim: 'eSIM for {country}',
     esimLine: 'Local data plans from Rahal.',
     guide: 'Travel guide: {country}',
@@ -50,6 +54,8 @@ const ku: Localized<RoutePagesCopy>['ku'] = {
   facts: { title: 'دەربارەی ئەم هێڵە', route: 'هێڵ', price: 'نرخ', pay: 'پارەدان', payValue: 'کاش یان قیست', cta: 'گەشتەکان ببینە' },
   ready: {
     title: 'خۆت بۆ {to} ئامادە بکە',
+    hotels: 'هوتێل لە {to}',
+    hotelsLine: 'بژاردە بۆ هەموو بودجەیەک.',
     esim: 'eSIM بۆ {country}',
     esimLine: 'پاکێجی ئینتەرنێتی ناوخۆیی لە ڕەحال.',
     guide: 'ڕێبەری گەشت: {country}',

@@ -61,7 +61,7 @@ const jsonLd = post ? [] : [articleLd({ locale, path, headline: title, descripti
 ---
 
 <Base locale={locale} path={path} pageId={`offer_${offer.slug}`} title={title} description={lead} locales={locales} canonicalPath={canonicalPath} jsonLd={jsonLd} ogType="article" modified={offer.updated}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label: u.nav.offers, href: '/blog/offers' }, { label: title }]} eyebrow={status} title={title} lead={lead} media={false} />
+  <PageHero locale={locale} crumbsLd={locales.includes(locale) && canonicalPath === path} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label: u.nav.offers, href: '/blog/offers' }, { label: title }]} eyebrow={status} title={title} lead={lead} media={false} />
 
   <Article locale={locale} headings={details.html ? headings : []} meta={meta} coverLabel={t.article.cover}>
     {
