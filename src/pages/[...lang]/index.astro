@@ -31,6 +31,7 @@ import TrustStrip from '../../components/astro/sections/TrustStrip.astro'
 import AppBlock from '../../components/astro/sections/AppBlock.astro'
 import TeamBlock from '../../components/astro/sections/TeamBlock.astro'
 import NewsletterBlock from '../../components/astro/sections/NewsletterBlock.astro'
+import HomePersonal from '../../components/astro/sections/HomePersonal.astro'
 import HomeBanners from '../../components/astro/sections/HomeBanners.astro'
 import { Icon } from '../../components/ui/Icon'
 import { EsimMark } from '../../components/ui/EsimMark'
@@ -94,6 +95,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   <!-- 02 · Banner row right under the services: everything (banners, layout, per-screen count, auto-play,
        optional buttons) is set in src/data/home-banners.ts. -->
   <HomeBanners locale={locale} />
+
+  <!-- 02b · Welcome back (returning visitors only: recently viewed, popular from your city). Settings:
+       src/data/home-personal.ts. Hidden on a first visit. -->
+  <HomePersonal locale={locale} />
 
   <!-- 03 · Promo strip card (Tripadvisor's tinted editorial card) -->
   <section class="pb-12 lg:pb-16">

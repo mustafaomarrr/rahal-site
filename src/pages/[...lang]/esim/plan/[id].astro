@@ -55,7 +55,7 @@ const cfg = { names, plan: i + 1, price: plan.price }
 ---
 
 <Base locale={locale} path={`/esim/plan/${i + 1}`} pageId="esim-plan" title={`${t.title} · ${gbText(plan.gb)} · ${num(plan.days)} ${dayWord(plan.days)}`} noindex>
-  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-esim-plan={JSON.stringify(cfg)}>
+  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-esim-plan={JSON.stringify(cfg)} data-viewed="esim">
     <StepBar locale={locale} back="/search/esim" />
 
     <div class="container-x">
@@ -234,4 +234,6 @@ const cfg = { names, plan: i + 1, price: plan.price }
   initEsimPlan()
   import { initTripBundle } from '../../../../scripts/trip-bundle'
   initTripBundle()
+  import { initViewedRecord } from '../../../../scripts/viewed-record'
+  initViewedRecord()
 </script>
