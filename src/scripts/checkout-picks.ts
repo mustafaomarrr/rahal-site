@@ -268,7 +268,8 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const groups = groupsOf(trip.adults, trip.children, trip.infants)
     const tickets = groups.reduce((sum, [k, n]) => sum + round1000(per * p.pax[k]) * n, 0)
     const bags = Math.max(0, Math.min(p.bag.max, Number(q.get('bags')) || 0))
-    const total = tickets + bags * p.bag.price
+    // ?bags= is extra bags per traveller (fare step, max p.bag.max each); infants have no bag allowance.
+    const total = tickets + bags * (trip.adults + trip.children) * p.bag.price
     const who = whoOf(groups)
     const end = trip.oneway ? null : trip.end
     const dates = f.range(trip.start, end)
