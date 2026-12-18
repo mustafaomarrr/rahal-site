@@ -163,7 +163,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <div class="item-head">
                 <span class="ico"><LineIcon name="flight" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="item-title"><span class="font-bold" data-f-title>{k.trip.flight}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
+                  <p class="item-title"><span class="font-bold" id="it-flight" data-f-title>{k.trip.flight}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
                   <p class="text-small text-ink-60" data-f-sub>{k.trip.airline} · {k.trip.adults}</p>
                 </div>
                 <p class="price" data-f-price>{money(FLIGHT)}</p>
@@ -184,13 +184,13 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                   </div>
                 ))}
               </div>
-              <button type="button" class="rm" data-remove="flight"><Icon name="close" className="size-4" />{k.remove}</button>
+              <button type="button" class="rm" data-remove="flight" id="rm-flight" aria-labelledby="rm-flight-l it-flight"><Icon name="close" className="size-4" /><span id="rm-flight-l">{k.remove}</span></button>
             </li>
             <li class="item" data-item="hotel">
               <div class="item-head">
                 <span class="ico"><LineIcon name="hotel" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="item-title"><span class="font-bold" data-h-name>{k.trip.hotelName}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
+                  <p class="item-title"><span class="font-bold" id="it-hotel" data-h-name>{k.trip.hotelName}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
                   <p class="text-small text-ink-60" data-h-sub>{k.trip.nights}</p>
                 </div>
                 <p class="price" data-h-price>{money(HOTEL)}</p>
@@ -202,20 +202,21 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                   <p class="mt-1 flex items-center gap-1.5 font-medium"><span class="inline-flex" data-h-free-ico><Icon name="check" className="size-4" /></span><span data-h-free-text>{k.trip.free}</span></p>
                 </div>
               </div>
-              <button type="button" class="rm" data-remove="hotel"><Icon name="close" className="size-4" />{k.remove}</button>
+              <button type="button" class="rm" data-remove="hotel" id="rm-hotel" aria-labelledby="rm-hotel-l it-hotel"><Icon name="close" className="size-4" /><span id="rm-hotel-l">{k.remove}</span></button>
             </li>
             <li class="item" data-item="esim" hidden>
               <div class="item-head">
                 <span class="ico"><LineIcon name="esim" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="item-title"><span class="font-bold" data-e-title>eSIM</span><span class="added" data-added hidden>{d.trip.added}</span></p>
-                  <p class="text-small text-ink-60" data-e-sub></p>
+                  <p class="item-title"><span class="font-bold" id="it-esim" data-e-title>eSIM</span><span class="added" data-added hidden>{d.trip.added}</span></p>
+                  <p class="text-small text-ink-60" id="it-esim-sub" data-e-sub></p>
                 </div>
                 <p class="price" data-e-price></p>
               </div>
-              <button type="button" class="rm" data-remove="esim"><Icon name="close" className="size-4" />{k.remove}</button>
+              <button type="button" class="rm" data-remove="esim" id="rm-esim" aria-labelledby="rm-esim-l it-esim it-esim-sub"><Icon name="close" className="size-4" /><span id="rm-esim-l">{k.remove}</span></button>
             </li>
           </ul>
+          <p class="msg bad mt-4" id="trip-empty" data-trip-empty role="status" hidden>{k.tripEmpty}</p>
           <template data-removed-tpl>
             <div class="removed"><span>{k.removed}</span><button type="button" class="link font-bold" data-undo>{k.undo}</button></div>
           </template>
@@ -359,7 +360,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         <!-- Desktop step buttons -->
         <div class="step-nav mt-8 hidden items-center justify-between gap-4 lg:flex" data-nav>
           <button type="button" class="btn btn-grey" data-back><Icon name="chevronBack" className="size-5" />{k.back}</button>
-          <button type="button" class="btn btn-forest min-w-[14rem]" data-next>{k.next}</button>
+          <button type="button" class="btn btn-forest min-w-[14rem]" data-next aria-describedby="trip-empty">{k.next}</button>
         </div>
       </div>
 
@@ -395,10 +396,11 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         <span class="block text-micro text-ink-60">{k.total} <Icon name="chevronDown" className="inline size-4 rotate-180" /></span>
         <span class="block text-h3 font-bold tabular-nums" data-total>{money(sampleTotal)}</span>
       </button>
-      <button type="button" class="btn btn-forest flex-1" data-next>{k.next}</button>
+      <button type="button" class="btn btn-forest flex-1" data-next aria-describedby="trip-empty">{k.next}</button>
     </div>
     <div class="scrim" data-scrim hidden aria-hidden="true"></div>
     <p class="sr-only" aria-live="polite" data-live data-label={k.total}></p>
+    <p class="sr-only" aria-live="polite" data-rm-live data-removed={k.removed}></p>
 
     <!-- 5 · Secure payment page (mocked gateway) -->
     <div class="gw" data-gw hidden>
@@ -624,10 +626,13 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .dot2 { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--color-forest); }
   .item-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
   .added { display: inline-flex; align-items: center; min-height: 1.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); background: var(--color-mint); color: var(--color-forest); font-size: var(--text-micro); font-weight: 700; }
-  .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
+  .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
   .rm:hover { background: var(--color-grey-100); }
   .item.is-removed > :not(.removed) { display: none; }
   .removed { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: var(--text-small); color: var(--color-grey-700); }
+  .removed .link { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); }
+  .removed .link:hover { background: var(--color-grey-100); }
+  [data-next][aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
   .promo summary { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; font-weight: 500; cursor: pointer; list-style: none; }
   .promo summary::-webkit-details-marker { display: none; }
   .promo[open] :global(.chev) { transform: rotate(180deg); }
@@ -835,10 +840,12 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $<HTMLElement>('[data-row="promo"]').hidden = state.promo === 0
       const last = state.step === cfg.steps.length - 1
       const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? roundUp(t / state.plan) : t)}` : cfg.next
+      const empty = !state.flight && !state.hotel && !state.esim
       $$<HTMLButtonElement>('[data-next]').forEach((b) => {
         b.textContent = label
-        b.disabled = !state.flight && !state.hotel && !state.esim
+        b.setAttribute('aria-disabled', String(empty))
       })
+      $('[data-trip-empty]').hidden = !empty
     }
 
     // Steps
@@ -905,6 +912,9 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       })
       node.querySelector<HTMLButtonElement>('[data-undo]')!.focus()
       render()
+      const rmLive = $('[data-rm-live]')
+      const named = (b.getAttribute('aria-labelledby') ?? '').split(' ').slice(1).map((x) => document.getElementById(x)?.textContent?.trim()).filter(Boolean).join(' · ')
+      rmLive.textContent = `${named}: ${rmLive.dataset.removed}`
     }))
 
     // Promo (design: RAHAL takes 25,000 off)
@@ -1001,6 +1011,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
     // Next
     $$<HTMLButtonElement>('[data-next]').forEach((b) => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-disabled') === 'true') return
       if (state.step === 1 && !checkTravellers()) return
       if (state.step < cfg.steps.length - 1) go(state.step + 1)
       else openGateway()
