@@ -11,6 +11,7 @@ import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
 import { initDates, type DatesLabels } from './date-rail'
 import type { HotelMap } from './hotel-map'
 import { initCompare, type CompareLabels } from './compare'
+import { listSep } from '../lib/sr-join'
 
 type Cfg = {
   service: 'flights' | 'hotels' | 'esim'
@@ -343,7 +344,7 @@ export function initSearchResults() {
       sortBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
       sortBy(b.dataset.sort!)
       const label = (b.querySelector('.font-bold') ?? b).textContent?.trim() ?? ''
-      say(`${label}${document.documentElement.dir === 'rtl' ? '، ' : ', '}${countText(visible ? visible.length : items().length)}`)
+      say(`${label}${listSep()}${countText(visible ? visible.length : items().length)}`)
     })
   }
 

@@ -31,6 +31,9 @@ export function initHotelDetail() {
   setText(root, '[data-dates]', f.range(trip.start, trip.end))
   setText(root, '[data-guests]', `${f.num(guests)} ${guests === 1 ? cfg.guests.one : cfg.guests.many} · ${f.num(trip.rooms)} ${trip.rooms === 1 ? cfg.guests.room : cfg.guests.rooms}`)
   setText(root, '[data-nights-label]', `${f.num(trip.nights)} ${nightsWord}`)
+  // Free cancellation: the same window and wording as checkout (check-in minus hotelPolicy.freeCancelDays).
+  const freeEl = root.querySelector<HTMLElement>('[data-free-until]')
+  if (freeEl) freeEl.textContent = freeEl.dataset.freeUntil!.replace('{date}', f.day(new Date(trip.start.getTime() - Number(freeEl.dataset.freeDays) * 86_400_000)))
 
   /* ── Rooms: prices for these dates ──────────────────── */
   const rooms = [...root.querySelectorAll<HTMLElement>('[data-room]')]
