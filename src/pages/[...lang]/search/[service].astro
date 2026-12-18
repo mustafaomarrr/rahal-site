@@ -21,6 +21,7 @@ import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { explore } from '../../../i18n/pages/explore'
 import { multiCityCopy } from '../../../i18n/pages/multi-city'
+import { hotelNightsCopy } from '../../../i18n/pages/hotel-nights'
 import { places, say } from '../../../data/places'
 import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, type SampleLeg } from '../../../data/search-sample'
 import { INSTALMENT_MONTHS } from '../../../data/payments'
@@ -37,6 +38,7 @@ const t = pick(searchCopy, locale, 'search')
 const v = t.v2
 const f = pick(homeFinder, locale, 'home-finder')
 const mc = pick(multiCityCopy, locale, 'multi-city')
+const hn = pick(hotelNightsCopy, locale, 'hotel-nights')
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
 // Kurdish search copy still falls back to the Arabic words, so count them with Arabic plural rules.
@@ -105,7 +107,7 @@ const count = service === 'flights' ? flights.length : service === 'hotels' ? ho
 const dates =
   service === 'flights'
     ? { title: v.dates.titleFlights, legend: v.dates.legendFlights, done: v.dates.done, close: v.dates.close, a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, low: v.dates.low, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth }
-    : { title: v.dates.titleHotels, legend: v.dates.legendHotels, done: v.dates.done, close: v.dates.close, a: v.dates.checkin, b: v.dates.checkout, pickB: v.dates.pickCheckout, cheapest: v.dates.cheapest, low: v.dates.low, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth }
+    : { title: v.dates.titleHotels, legend: v.dates.legendHotels, done: v.dates.done, close: v.dates.close, a: v.dates.checkin, b: v.dates.checkout, pickB: v.dates.pickCheckout, cheapest: v.dates.cheapest, low: v.dates.low, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth, stay: hn.stay, stayHint: hn.stayHint }
 const cfg = {
   service,
   intl: numberLocale[locale],
@@ -203,6 +205,31 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
               </div>
             </div>
             <div class="rail-track" data-rail-track data-drag role="group" aria-label={service === 'flights' ? v.dates.pickOut : v.dates.pickIn} />
+          </section>
+        )
+      }
+
+      {
+        service === 'hotels' && (
+          /* Night by night: each night's price for the stay, the total and a cheaper check-in nearby (src/scripts/hotel-nights.ts). */
+          <section class="nights" aria-labelledby="nights-h" data-nights={JSON.stringify({ intl: numberLocale[locale], currency: t.currency, base: cfg.base, w: { night: hn.night, weekend: hn.weekend, cheaper: hn.cheaper, used: hn.used } })} hidden>
+            <div class="n-head">
+              <h2 id="nights-h" class="rail-h" tabindex="-1">{hn.title}</h2>
+              <p class="text-micro text-soft">{hn.sub}</p>
+            </div>
+            <ol class="n-bars" data-n-bars></ol>
+            <div class="n-foot">
+              <dl class="n-sum">
+                <div><dt>{hn.total}</dt><dd class="tabular-nums" data-n-total>…</dd></div>
+                <div><dt>{hn.avg}</dt><dd class="tabular-nums" data-n-avg>…</dd></div>
+              </dl>
+              <div class="n-deal" data-n-deal hidden>
+                <p data-n-deal-text></p>
+                <button type="button" class="btn btn-forest btn-sm min-h-12" data-n-use><Icon name="calendar" className="size-5" />{hn.use}</button>
+              </div>
+              <p class="n-best" data-n-best hidden><Icon name="check" className="size-4" />{hn.best}</p>
+            </div>
+            <p class="sr-only" aria-live="polite" data-n-live></p>
           </section>
         )
       }
@@ -630,6 +657,32 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .rail-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding-inline: clamp(0.85rem, 2vw, 1.25rem); }
   .rail-head > .min-w-0 { flex: 1 1 10rem; }
   .rail-h { font-weight: 700; font-size: var(--text-body); }
+
+  /* Night by night (hotels) */
+  .nights { container-type: inline-size; margin-top: 0.75rem; padding: clamp(0.85rem, 2vw, 1.25rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .nights[hidden] { display: none; }
+  .n-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+  .n-head h2:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; border-radius: 0.25rem; }
+  .n-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(3.25rem, 1fr); gap: 0.35rem; margin-top: 0.75rem; overflow-x: auto; scroll-snap-type: inline proximity; padding-block-end: 0.25rem; }
+  .n-bar { display: grid; grid-template-rows: auto 4.5rem auto; justify-items: center; gap: 0.25rem; scroll-snap-align: start; font-size: var(--text-micro); }
+  .n-col { position: relative; width: 100%; max-width: 2.25rem; height: 100%; border-radius: 0.5rem; background: var(--color-grey-100); overflow: hidden; }
+  .n-col i { position: absolute; inset-inline: 0; bottom: 0; height: calc(var(--h) * 100%); border-radius: 0.5rem; background: var(--color-grey-300); transform-origin: bottom; animation: n-grow 0.5s var(--ease-out-rahal) both; }
+  .n-bar.is-wkd .n-col i { background: var(--color-forest); }
+  .n-bar.is-low .n-col i { background: var(--color-volt); outline: 2px solid var(--color-forest); outline-offset: -2px; }
+  .n-p { font-weight: 700; }
+  .n-d { color: var(--color-ink-60); white-space: nowrap; }
+  .n-bar.is-wkd .n-d { color: var(--color-forest); font-weight: 700; }
+  @keyframes n-grow { from { transform: scaleY(0.2); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .n-col i { animation: none; } }
+  .n-foot { display: grid; gap: 0.75rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--color-grey-200); }
+  .n-sum { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+  .n-sum dt { font-size: var(--text-micro); color: var(--color-ink-60); }
+  .n-sum dd { font-weight: 700; }
+  .n-deal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 1rem; background: var(--color-mint); font-size: var(--text-small); font-weight: 500; }
+  .n-deal[hidden], .n-best[hidden] { display: none; }
+  .n-deal p { flex: 1 1 14rem; }
+  .n-best { display: flex; align-items: center; gap: 0.4rem; font-size: var(--text-small); font-weight: 500; }
+  @container (min-width: 44rem) { .n-foot { grid-template-columns: auto 1fr; align-items: center; } .n-deal, .n-best { justify-self: end; } }
   .rail-month { font-size: var(--text-small); color: var(--color-ink-60); }
   .rail-cheap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.45rem; min-height: 3rem; padding: 0.35rem 0.9rem; border-radius: var(--radius-chip); background: var(--color-grey-50); border: 1px solid var(--color-grey-200); font-size: var(--text-small); text-align: start; transition: border-color 0.2s, background-color 0.2s; }
   .rail-cheap:hover:not(:disabled) { border-color: var(--color-forest); background: var(--color-paper); }
@@ -960,6 +1013,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .pc-n { font-size: var(--text-small); font-weight: 500; line-height: 1.2; }
   .pc-p { font-size: 0.65rem; color: var(--color-ink-60); line-height: 1.2; }
   .pc-d.is-low .pc-p { color: var(--color-forest); font-weight: 700; }
+  /* Hotels, picking check-out: the number is the whole stay, so it reads darker than a night's price. */
+  .pc-d.is-total .pc-p { color: var(--color-forest); font-weight: 500; }
   .pc-d.is-low::after { content: ""; position: absolute; top: 0.3rem; inset-inline-end: 0.3rem; width: 0.35rem; height: 0.35rem; border-radius: 99px; background: var(--color-volt-600); }
   .pc-d.is-today .pc-n { text-decoration: underline; text-underline-offset: 3px; }
   .pc-d.in-range { background: var(--color-grey-100); border-radius: 0; }

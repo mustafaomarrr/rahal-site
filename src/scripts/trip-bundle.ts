@@ -4,7 +4,6 @@
  * trip total (the page's own total, sent with tripBase(), plus what was added) and the Aqsati monthly amount,
  * and carries the picks to checkout as addHotel / addFlight / addEsim.
  */
-import { dayFactor } from '../lib/day-price'
 import { carryQuery, fmt, readTrip, round1000, tripFactor } from './detail-common'
 
 type Plan = { gb: number; days: number; price: number }
@@ -70,7 +69,7 @@ export function initTripBundle() {
     let id = el.dataset.opt!.split(':')[1]
     let name = el.dataset.name ?? ''
     if (kind === 'hotel') {
-      price = round1000(base * dayFactor(trip.start, dest)) * nights * rooms
+      price = round1000(base * tripFactor({ ...trip, end }, dest, 'hotels')) * nights * rooms
       set('[data-opt-sub]', word(nights, cfg.w.nights))
     } else if (kind === 'flight') {
       const ft = { ...trip, end, oneway: false }

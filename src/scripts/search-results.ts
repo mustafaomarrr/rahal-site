@@ -6,13 +6,14 @@
  * re-sorting uses a view transition when the browser has one; all off with reduced motion.
  */
 import { dateLocale } from '../lib/date-locale'
-import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
+import { dayFactor, isoDay, parseDay, round1000, stayFactor } from '../lib/day-price'
 import { initDates, type DatesLabels } from './date-rail'
 import { listSep } from '../lib/sr-join'
 import { INSTALMENT_MONTHS } from '../data/payments'
 import { parseLegs } from '../lib/multi-city'
 import { multiCity } from '../data/multi-city'
 import { applyMulti, type MultiWords } from './multi-results'
+import { initHotelNights } from './hotel-nights'
 
 type Cfg = {
   service: 'flights' | 'hotels' | 'esim'
@@ -183,7 +184,14 @@ export function initSearchResults() {
   const reprice = () => {
     if (cfg.service === 'esim') return
     // Multi-city cards already carry each flight's fare for its own date.
-    const f = multi ? 1 : cfg.service === 'flights' && end && !oneway ? (dayFactor(start, seed) + dayFactor(end, seed)) / 2 : dayFactor(start, seed)
+    // Hotels: the average of every night of the stay (weekend nights cost more), as on the hotel page and checkout.
+    const f = multi
+      ? 1
+      : cfg.service === 'flights' && end && !oneway
+        ? (dayFactor(start, seed) + dayFactor(end, seed)) / 2
+        : cfg.service === 'hotels' && end
+          ? stayFactor(start, end, seed)
+          : dayFactor(start, seed)
     priceScale = multi ? multiScale : f
     let max = 0
     let min = Infinity
@@ -321,8 +329,12 @@ export function initSearchResults() {
 
   /* ── Flexible dates ───────────────────────────────── */
   const rail = root.querySelector<HTMLElement>('[data-rail]')
+  const nightsEl = root.querySelector<HTMLElement>('[data-nights]')
+  let moveDates: ((s: Date, e: Date) => void) | null = null
+  const nightsUi = nightsEl ? initHotelNights(nightsEl, seed, (s, e) => moveDates?.(s, e)) : null
+  nightsUi?.update(start, end)
   if (rail && cfg.dates && !multi) {
-    initDates(rail, {
+    const dates = initDates(rail, {
       kind: cfg.service as 'flights' | 'hotels',
       intl: cfg.intl,
       seed,
@@ -342,9 +354,11 @@ export function initSearchResults() {
         reprice()
         apply()
         if (sortKey) sortBy(sortKey, false)
+        nightsUi?.update(start, end)
         reload()
       },
     })
+    moveDates = dates.set
   }
 
   /* ── Filters sheet on phones and tablets ──────────── */

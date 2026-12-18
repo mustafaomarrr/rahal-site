@@ -30,5 +30,16 @@ export function dayFactor(date: Date, seed = ''): number {
   return 0.84 + hash(`${seed}|${isoDay(date)}`) * 0.3 + weekend + holiday - ahead * 0.06
 }
 
+/**
+ * Average factor over the nights of a hotel stay (check-in night up to the night before check-out), so a stay
+ * that takes in a Thursday or Friday night costs a little more, the way hotels price it.
+ */
+export function stayFactor(checkIn: Date, checkOut: Date, seed = ''): number {
+  const n = Math.max(1, Math.round((checkOut.getTime() - checkIn.getTime()) / 86_400_000))
+  let sum = 0
+  for (let i = 0; i < n; i++) sum += dayFactor(new Date(checkIn.getFullYear(), checkIn.getMonth(), checkIn.getDate() + i), seed)
+  return sum / n
+}
+
 /** Round a price to the nearest 1,000 IQD. */
 export const round1000 = (n: number) => Math.round(n / 1000) * 1000

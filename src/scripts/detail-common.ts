@@ -4,7 +4,7 @@
  */
 import { dateLocale } from '../lib/date-locale'
 import { INSTALMENT_MONTHS } from '../data/payments'
-import { dayFactor, parseDay, round1000 } from '../lib/day-price'
+import { dayFactor, parseDay, round1000, stayFactor } from '../lib/day-price'
 
 const DAY = 86_400_000
 
@@ -30,9 +30,13 @@ export function readTrip(q: URLSearchParams, kind: 'flights' | 'hotels'): Trip {
   return { start, end, nights, oneway: false, adults: Math.max(1, a), children: c, infants: 0, rooms: Math.max(1, r) }
 }
 
-/** Price factor for the trip's dates, matching the results cards (flights average both legs). */
+/** Price factor for the trip's dates, matching the results cards (flights average both legs, hotels every night). */
 export const tripFactor = (t: Trip, seed: string, kind: 'flights' | 'hotels') =>
-  kind === 'flights' && t.end && !t.oneway ? (dayFactor(t.start, seed) + dayFactor(t.end, seed)) / 2 : dayFactor(t.start, seed)
+  kind === 'flights' && t.end && !t.oneway
+    ? (dayFactor(t.start, seed) + dayFactor(t.end, seed)) / 2
+    : kind === 'hotels' && t.end
+      ? stayFactor(t.start, t.end, seed)
+      : dayFactor(t.start, seed)
 
 export { round1000 }
 

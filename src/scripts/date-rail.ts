@@ -10,7 +10,7 @@
  */
 import { ICONS } from '../lib/icons'
 import { dateLocale } from '../lib/date-locale'
-import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
+import { dayFactor, isoDay, parseDay, round1000, stayFactor } from '../lib/day-price'
 import { listSep } from '../lib/sr-join'
 
 export type DatesLabels = {
@@ -27,6 +27,9 @@ export type DatesLabels = {
   low: string
   prevMonth: string
   nextMonth: string
+  /** Hotels: while check-out is being picked, days show the stay's total; `{n}` nights, `{total}` price. */
+  stay?: string
+  stayHint?: string
 }
 export type DatesOpts = {
   kind: 'flights' | 'hotels'
@@ -44,6 +47,7 @@ export type DatesOpts = {
 const DAY = 86_400_000
 const SPAN = 330
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
+const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '')
 const diffDays = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY)
 const svg = (name: keyof typeof ICONS, cls = 'size-5') => `<svg viewBox="0 0 256 256" class="${cls}" fill="currentColor" aria-hidden="true"><path d="${ICONS[name].d}"/></svg>`
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -76,6 +80,8 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   /** Price for a strip day: the whole trip if it started on that day (same length), as on the cards. */
   const tripPrice = (d: Date) => {
     if (o.kind === 'flights' && ranged() && end) return round1000(o.base * ((dayFactor(d, o.seed) + dayFactor(addDays(d, len()), o.seed)) / 2))
+    // Hotels: the average night of a stay that long, so the strip agrees with the cards.
+    if (o.kind === 'hotels' && end) return round1000(o.base * stayFactor(d, addDays(d, len()), o.seed))
     return round1000(o.base * dayFactor(d, o.seed))
   }
   const dayPrice = (d: Date) => round1000(o.base * dayFactor(d, o.seed))
@@ -257,6 +263,8 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     for (let i = 0; i < lead; i++) h += '<span></span>'
     const s = dS?.getTime()
     const e = dRanged() ? dE?.getTime() : undefined
+    // Hotels, check-in picked: every later day shows what the whole stay would cost (Airbnb, Booking).
+    const totals = o.kind === 'hotels' && dS && !dE && o.labels.stay
     for (let d = 1; d <= n; d++) {
       const date = new Date(first.getFullYear(), first.getMonth(), d)
       const t = date.getTime()
@@ -273,7 +281,11 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       ]
         .filter(Boolean)
         .join(' ')
-      h += `<button type="button" class="${cls}" data-iso="${isoDay(date)}" tabindex="-1" aria-pressed="${t === s || t === e}" aria-label="${fFull.format(date)}${past ? '' : `${sep}${nf.format(p)}`}" ${past ? 'disabled' : ''}><span class="pc-n">${nf.format(d)}</span>${past ? '' : `<span class="pc-p">${nf.format(Math.round(p / 1000))}</span>`}</button>`
+      const stayN = totals && s && t > s ? diffDays(dS!, date) : 0
+      const stayTotal = stayN ? Array.from({ length: stayN }, (_, k) => dayPrice(addDays(dS!, k))).reduce((a, b) => a + b, 0) : 0
+      const said = stayN ? fill(o.labels.stay!, { n: nf.format(stayN), total: nf.format(stayTotal) }) : nf.format(p)
+      const shown = stayN ? stayTotal : p
+      h += `<button type="button" class="${cls}${stayN ? ' is-total' : ''}" data-iso="${isoDay(date)}" tabindex="-1" aria-pressed="${t === s || t === e}" aria-label="${fFull.format(date)}${past ? '' : `${sep}${said}`}" ${past ? 'disabled' : ''}><span class="pc-n">${nf.format(d)}</span>${past ? '' : `<span class="pc-p">${nf.format(Math.round(shown / 1000))}</span>`}</button>`
     }
     return h + '</div></div>'
   }
@@ -297,7 +309,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
     boxB.classList.toggle('is-active', dRanged() && !!dS && !dE)
     const ok = dRanged() ? !!(dS && dE) : !!dS
     doneBtn.disabled = !ok
-    hint.textContent = dRanged() && dS && !dE ? o.labels.pickB : ''
+    hint.textContent = dRanged() && dS && !dE ? `${o.labels.pickB}${o.kind === 'hotels' && o.labels.stayHint ? ` ${o.labels.stayHint}` : ''}` : ''
     layer.querySelectorAll<HTMLButtonElement>('[data-pc-trip]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.pcTrip === 'oneway') === dOne)))
     rove()
   }
@@ -428,5 +440,15 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   paint()
   centre(false)
   showMonth()
-  return { open }
+  /** Move the trip to new dates from outside (the night-by-night section's cheaper stay). */
+  const set = (s: Date, e: Date | null) => {
+    start = s
+    end = e
+    build()
+    paint()
+    centre(!reduce.matches)
+    showMonth()
+    o.onChange(start, end, oneway)
+  }
+  return { open, set }
 }
