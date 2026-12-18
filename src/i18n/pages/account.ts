@@ -55,6 +55,7 @@ const ar = {
     perMonth: 'بالشهر',
     remove: 'احذف',
     removed: 'انحذف من الحجز.',
+    tripEmpty: 'حذفت كل شي من الحجز. رجّع عنصر بزر تراجع حتى تكمل.',
     undo: 'تراجع',
     trip: {
       title: 'رحلتك إلى إسطنبول',
@@ -226,6 +227,7 @@ export const account: Localized<typeof ar> = {
       perMonth: 'a month',
       remove: 'Remove',
       removed: 'Removed from your booking.',
+      tripEmpty: 'Everything was removed from your booking. Use Undo to bring an item back and continue.',
       undo: 'Undo',
       trip: {
         title: 'Your trip to Istanbul',
@@ -388,6 +390,7 @@ export const account: Localized<typeof ar> = {
       perMonth: 'لە مانگێکدا',
       remove: 'لابردن',
       removed: 'لە حجزەکەت لابرا.',
+      tripEmpty: 'هەموو شتێک لە حجزەکەت لابرا. بە گەڕاندنەوە شتێک بگەڕێنەوە بۆ ئەوەی بەردەوام بیت.',
       undo: 'گەڕاندنەوە',
       trip: {
         title: 'گەشتەکەت بۆ ئەستەنبوڵ',
