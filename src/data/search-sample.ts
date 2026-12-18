@@ -74,6 +74,42 @@ export const samplePlans: SamplePlan[] = [
   { gb: 0, days: 30, price: 98000 },
 ]
 
+/**
+ * Regional and multi-country eSIM plans (sample prices in IQD, Dec 18 2026). Keys are region codes from
+ * src/data/esim-destinations.ts (REGIONS, GLOBAL); which countries each covers lives there. A region shows on
+ * /services/esim/regional and in the trip picker only when it has plans here.
+ */
+export const regionalPlans: Record<string, SamplePlan[]> = {
+  EU: [
+    { gb: 3, days: 7, price: 18000 },
+    { gb: 5, days: 15, price: 25000 },
+    { gb: 10, days: 30, price: 39000 },
+    { gb: 20, days: 30, price: 59000 },
+    { gb: 0, days: 15, price: 89000 },
+  ],
+  GCC: [
+    { gb: 3, days: 7, price: 15000 },
+    { gb: 5, days: 15, price: 21000 },
+    { gb: 10, days: 30, price: 34000 },
+    { gb: 0, days: 15, price: 79000 },
+  ],
+  ASIA: [
+    { gb: 3, days: 7, price: 16000 },
+    { gb: 5, days: 15, price: 23000 },
+    { gb: 10, days: 30, price: 36000 },
+    { gb: 20, days: 30, price: 55000 },
+  ],
+  GLOBAL: [
+    { gb: 1, days: 7, price: 15000 },
+    { gb: 3, days: 15, price: 29000 },
+    { gb: 5, days: 30, price: 45000 },
+    { gb: 10, days: 30, price: 69000 },
+  ],
+}
+
+/** Sample local-plan prices: a country's plan costs samplePlans × the factor of the first region here that has it (else 1). */
+export const localPriceFactor: Record<string, number> = { EU: 1.2, GCC: 1.1, ASIA: 1 }
+
 /** Data sizes offered in the eSIM builder (0 = unlimited) and how far one day goes. */
 export { PLAN_SIZES as esimDataSteps } from './esim-data-usage'
 export const esimMaxDays = 30

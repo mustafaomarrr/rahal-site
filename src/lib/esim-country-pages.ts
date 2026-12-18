@@ -10,7 +10,7 @@ import { routePages, type RoutePage } from './route-pages'
 export type EsimCountryPage = { code: string; slug: string; path: string; index: boolean; guide: string | null; routes: RoutePage[] }
 
 /** Paths under /services/esim that are pages of their own, so no country may take them. */
-const TAKEN = new Set(['check', 'data', 'destinations', 'install'])
+const TAKEN = new Set(['check', 'data', 'destinations', 'help', 'install', 'regional'])
 
 /** "Côte d’Ivoire" → "cote-d-ivoire": ASCII, lower case, words joined by "-". */
 export const slugify = (s: string) =>

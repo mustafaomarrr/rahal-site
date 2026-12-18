@@ -25,6 +25,7 @@ import { BAGHDAD, REGIONS, REGION_VIEW, guideRegion, kmFromBaghdad } from '../..
 import { CURATED, EXTRAS, LOCAL, SEASONS, STYLES, bestLabel, easeOf, seasonsOf, type Ease, type Style } from '../../../data/guide-local'
 import { absUrl, inLang } from '../../../lib/seo'
 import { editorial } from '../../../i18n/pages/editorial'
+import { esimRegional } from '../../../i18n/pages/esim-regional'
 import { guideV6 } from '../../../i18n/pages/guide-v6'
 import { guideGlobe } from '../../../i18n/pages/guide-globe'
 import { homeLayout } from '../../../i18n/pages/home-layout'
@@ -35,6 +36,7 @@ const { locale } = Astro.props as { locale: Locale }
 const t = pick(editorial, locale, 'editorial')
 const g = t.guide
 const v = pick(guideV6, locale, 'guide-v6')
+const rg = pick(esimRegional, locale, 'esim-regional')
 const u = pick(ui, locale, 'ui')
 const hl = pick(homeLayout, locale, 'home-layout')
 const L = (p: string) => localePath(locale, p)
@@ -257,13 +259,16 @@ const jsonLd = [
 
   <!-- 04 · eSIM band -->
   <section class="container-x pb-12 lg:pb-16" aria-labelledby="esim-title">
-    <div class="surface-forest grid items-center gap-5 rounded-block p-6 sm:grid-cols-[auto_minmax(0,1fr)_auto] lg:p-8" data-reveal>
+    <div class="surface-forest grid items-center gap-5 rounded-block p-6 sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:p-8" data-reveal>
       <span class="grid size-16 place-items-center rounded-card bg-volt text-forest"><Icon name="sim" className="size-9" /></span>
       <div>
         <h2 id="esim-title" class="text-h2 font-bold lg:text-h1">{v.esim.title}</h2>
         <p class="mt-1 text-soft">{v.esim.line}</p>
       </div>
-      <a href={L('/services/esim')} class="btn btn-primary">{v.esim.cta}<Icon name="arrowForward" className="size-5" /></a>
+      <div class="flex flex-wrap gap-3 sm:col-span-2 lg:col-span-1">
+        <a href={L('/services/esim')} class="btn btn-primary">{v.esim.cta}<Icon name="arrowForward" className="size-5" /></a>
+        <a href={L('/services/esim/regional')} class="btn btn-outline">{rg.links.regional}</a>
+      </div>
     </div>
   </section>
 
