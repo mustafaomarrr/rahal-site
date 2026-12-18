@@ -3,6 +3,7 @@
  * URL the results page passed on, so a detail page shows the same dates, travellers and prices as its card.
  */
 import { dateLocale } from '../lib/date-locale'
+import { INSTALMENT_MONTHS } from '../data/payments'
 import { dayFactor, parseDay, round1000 } from '../lib/day-price'
 
 const DAY = 86_400_000
@@ -42,8 +43,9 @@ export function fmt(intl: string, currency: string) {
   return {
     num: (n: number) => nf.format(n),
     money: (n: number) => `${nf.format(n)} ${currency}`,
-    /** Aqsati: 3 monthly parts, rounded up to 250 IQD (same as the results cards). */
-    monthly: (n: number) => nf.format(Math.ceil(n / 3 / 250) * 250),
+    /** Aqsati: the shortest plan's monthly part (src/data/payments.ts), rounded up to 250 IQD (same as the results cards). */
+    parts: INSTALMENT_MONTHS[0],
+    monthly: (n: number) => nf.format(Math.ceil(n / INSTALMENT_MONTHS[0] / 250) * 250),
     day: (d: Date) => df.format(d),
     range: (a: Date, b: Date | null) => (b ? df.formatRange(a, b) : df.format(a)),
   }

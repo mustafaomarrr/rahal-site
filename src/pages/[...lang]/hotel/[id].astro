@@ -22,6 +22,8 @@ import { homeFinder } from '../../../i18n/pages/home-finder'
 import { sampleHotels } from '../../../data/search-sample'
 import { amenityGroups, hotelPhotos, hotelPolicy, nearbyKm, partScore, reviewParts, roomPrice, sampleRooms } from '../../../data/detail-sample'
 import { places, say } from '../../../data/places'
+import { paymentMethods } from '../../../data/payments'
+import { account } from '../../../i18n/pages/account'
 
 export function getStaticPaths() {
   return LOCALES.flatMap((l) => sampleHotels.map((_, i) => ({ params: { lang: l === 'ar' ? undefined : l, id: String(i + 1) }, props: { locale: l, i } })))
@@ -33,6 +35,10 @@ const d = pick(detailCopy, locale, 'detail')
 const f = pick(homeFinder, locale, 'home-finder')
 const h = d.hotel
 const hotel = sampleHotels[i]
+// Payment methods: only the ones checkout offers, in checkout's order (src/data/payments.ts).
+const payNames = paymentMethods(pick(account, locale, 'account').checkout.pay.methods).map((m) => m.name)
+// Sorani has no Intl list data here, so it joins with its own "or" (یان).
+const payList = locale === 'ku' ? `${payNames.slice(0, -1).join('، ')} یان ${payNames.at(-1)}` : new Intl.ListFormat(locale === 'en' ? 'en-GB' : 'ar', { type: 'disjunction' }).format(payNames)
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
 const money = (n: number) => `${num(n)} ${s.currency}`
@@ -232,8 +238,8 @@ const cfg = {
             <dl class="pol">
               <div><dt><Icon name="clock" className="size-5" />{h.checkIn}</dt><dd><bdi>{hotelPolicy.checkIn}</bdi></dd></div>
               <div><dt><Icon name="clock" className="size-5" />{h.checkOut}</dt><dd><bdi>{hotelPolicy.checkOut}</bdi></dd></div>
-              <div><dt><Icon name="calendarCheck" className="size-5" />{h.cancel}</dt><dd>{hotel.free ? h.cancelFree.replace('{n}', num(hotelPolicy.freeCancelDays)) : h.cancelNo}</dd></div>
-              <div><dt><Icon name="payments" className="size-5" />{h.payTitle}</dt><dd>{h.payBody}</dd></div>
+              <div><dt><Icon name="calendarCheck" className="size-5" />{h.cancel}</dt><dd {...(hotel.free ? { 'data-free-days': hotelPolicy.freeCancelDays, 'data-free-until': d.checkout.freeUntil } : {})}>{hotel.free ? h.cancelFree.replace('{n}', num(hotelPolicy.freeCancelDays)) : h.cancelNo}</dd></div>
+              <div><dt><Icon name="payments" className="size-5" />{h.payTitle}</dt><dd>{h.payBody.replace('{methods}', payList)}</dd></div>
             </dl>
           </section>
         </div>

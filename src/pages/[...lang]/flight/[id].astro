@@ -156,7 +156,7 @@ const cfg = {
             <span class="bags-i"><Icon name="suitcase" className="size-6" /></span>
             <div class="min-w-0 flex-1">
               <h2 id="bags-h" class="font-bold">{t.extra}</h2>
-              <p class="text-small text-soft">{t.extraLead}</p>
+              <p class="text-small text-soft">{t.extraLead.replace('{kg}', num(extraBag.kg))}</p>
               <p class="mt-1 text-small font-bold">{money(extraBag.price)} <span class="font-normal text-soft">{t.extraEach}</span></p>
             </div>
             <div class="stepper" role="group" aria-labelledby="bags-h">

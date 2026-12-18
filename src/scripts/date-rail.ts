@@ -11,6 +11,7 @@
 import { ICONS } from '../lib/icons'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
+import { listSep } from '../lib/sr-join'
 
 export type DatesLabels = {
   title: string
@@ -62,6 +63,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   const nf = new Intl.NumberFormat(o.intl)
   const compact = new Intl.NumberFormat(o.intl, { notation: 'compact', maximumFractionDigits: 0 })
   const weekStart = document.documentElement.lang.startsWith('en') ? 1 : 6
+  const sep = listSep()
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 
@@ -98,7 +100,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       const low = prices[i] <= cut.get(`${d.getFullYear()}-${d.getMonth()}`)!
       const h = 0.25 + (0.75 * (prices[i] - min)) / (max - min || 1)
       const first = d.getDate() === 1 && i > 0
-      html += `<button type="button" class="rd${low ? ' is-low' : ''}${first ? ' is-first' : ''}" data-iso="${isoDay(d)}" aria-pressed="false" aria-label="${fFull.format(d)}، ${nf.format(prices[i])}">${first ? `<span class="rd-m">${fMonthOnly.format(d)}</span>` : ''}<span class="rd-wd">${fWd.format(d)}</span><span class="rd-n">${nf.format(d.getDate())}</span><span class="rd-bar" aria-hidden="true"><i style="--h:${h.toFixed(3)}"></i></span><span class="rd-p">${compact.format(prices[i])}</span><span class="rd-tag" aria-hidden="true"></span></button>`
+      html += `<button type="button" class="rd${low ? ' is-low' : ''}${first ? ' is-first' : ''}" data-iso="${isoDay(d)}" aria-pressed="false" aria-label="${fFull.format(d)}${sep}${nf.format(prices[i])}">${first ? `<span class="rd-m">${fMonthOnly.format(d)}</span>` : ''}<span class="rd-wd">${fWd.format(d)}</span><span class="rd-n">${nf.format(d.getDate())}</span><span class="rd-bar" aria-hidden="true"><i style="--h:${h.toFixed(3)}"></i></span><span class="rd-p">${compact.format(prices[i])}</span><span class="rd-tag" aria-hidden="true"></span></button>`
     })
     track.innerHTML = html
     buttons = [...track.querySelectorAll<HTMLButtonElement>('.rd')]
@@ -271,7 +273,7 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
       ]
         .filter(Boolean)
         .join(' ')
-      h += `<button type="button" class="${cls}" data-iso="${isoDay(date)}" tabindex="-1" aria-pressed="${t === s || t === e}" aria-label="${fFull.format(date)}${past ? '' : `، ${nf.format(p)}`}" ${past ? 'disabled' : ''}><span class="pc-n">${nf.format(d)}</span>${past ? '' : `<span class="pc-p">${nf.format(Math.round(p / 1000))}</span>`}</button>`
+      h += `<button type="button" class="${cls}" data-iso="${isoDay(date)}" tabindex="-1" aria-pressed="${t === s || t === e}" aria-label="${fFull.format(date)}${past ? '' : `${sep}${nf.format(p)}`}" ${past ? 'disabled' : ''}><span class="pc-n">${nf.format(d)}</span>${past ? '' : `<span class="pc-p">${nf.format(Math.round(p / 1000))}</span>`}</button>`
     }
     return h + '</div></div>'
   }

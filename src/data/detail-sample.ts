@@ -71,8 +71,11 @@ export const fares: Fare[] = [
 export const taxShare = 0.22
 /** Ticket price for children and infants against an adult ticket. */
 export const paxShare = { adult: 1, child: 0.75, infant: 0.1 } as const
-/** Extra checked bag (23 kg) for the whole trip, per bag. Up to `max` per booking. */
-export const extraBag = { price: 45000, kg: 23, max: 4 }
+/**
+ * Extra checked bag: one rule everywhere, the same as checkout's extra bag: `kg` per traveller, both ways,
+ * at `price` per traveller (infants have no bag allowance, so they don't count). Up to `max` bags per traveller.
+ */
+export const extraBag = { price: 45000, kg: 23, max: 2 }
 
 export const fareFor = (base: number, f: Fare) => Math.round((base * (1 + f.add)) / 1000) * 1000
 

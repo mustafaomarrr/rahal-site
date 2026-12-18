@@ -8,6 +8,8 @@
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
 import { initDates, type DatesLabels } from './date-rail'
+import { listSep } from '../lib/sr-join'
+import { INSTALMENT_MONTHS } from '../data/payments'
 
 type Cfg = {
   service: 'flights' | 'hotels' | 'esim'
@@ -50,7 +52,9 @@ export function initSearchResults() {
     return r === 'one' ? w.one : r === 'few' ? w.few : w.other
   }
   const money = (n: number) => `${nf.format(n)} ${cfg.currency}`
-  const monthly = (n: number) => Math.ceil(n / 3 / 250) * 250
+  /** Aqsati: the shortest plan (3, 5 or 10 months, src/data/payments.ts), rounded up to 250 IQD. */
+  const parts = INSTALMENT_MONTHS[0]
+  const monthly = (n: number) => Math.ceil(n / parts / 250) * 250
   const saveUrl = () => {
     history.replaceState(null, '', `${location.pathname}?${q}`)
     // Price tracking (price-track.ts) redraws for the new dates.
@@ -180,7 +184,7 @@ export function initSearchResults() {
       min = Math.min(min, p)
       const total = cfg.service === 'hotels' ? p * nights() * rooms : p * travellers
       el.querySelectorAll<HTMLElement>('[data-money="one"]').forEach((m) => (m.textContent = money(p)))
-      el.querySelectorAll<HTMLElement>('[data-money="inst"]').forEach((m) => (m.textContent = `3 × ${nf.format(monthly(total))}`))
+      el.querySelectorAll<HTMLElement>('[data-money="inst"]').forEach((m) => (m.textContent = `${parts} × ${nf.format(monthly(total))}`))
       el.querySelectorAll<HTMLElement>('[data-money="total"]').forEach((m) => (m.textContent = money(total)))
     }
     showWinners()
@@ -222,7 +226,7 @@ export function initSearchResults() {
       sortBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
       sortBy(b.dataset.sort!)
       const label = (b.querySelector('.font-bold') ?? b).textContent?.trim() ?? ''
-      say(`${label}${document.documentElement.dir === 'rtl' ? '، ' : ', '}${countText(visible ? visible.length : items().length)}`)
+      say(`${label}${listSep()}${countText(visible ? visible.length : items().length)}`)
     })
   }
 
