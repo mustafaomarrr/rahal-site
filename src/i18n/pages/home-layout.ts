@@ -72,6 +72,7 @@ const ar = {
     download: 'حمّل SuperQi من',
     qr: 'رمز QR',
     qrLine: 'امسح الرمز من تلفونك',
+    more: 'اعرف أكثر عن التطبيق', // NEW MICROCOPY – review
   },
   why: {
     title: 'لماذا رحّال؟', // LIVE
@@ -134,6 +135,7 @@ export const homeLayout: Localized<typeof ar> = {
       download: 'Get SuperQi on',
       qr: 'QR code',
       qrLine: 'Scan it with your phone',
+      more: 'More about the app',
     },
     why: { title: 'Why Rahal?', points: ['Iraqis serving Iraqis', 'Support all the way through your trip', 'An expert team with decades of experience', 'Modern technology'] },
     numbers: { title: 'Our journey in numbers', labels: ['hotels', 'airlines', 'countries for eSIM'] },
@@ -180,6 +182,7 @@ export const homeLayout: Localized<typeof ar> = {
       download: 'SuperQi دابەزێنە لە',
       qr: 'کۆدی QR',
       qrLine: 'بە مۆبایلەکەت سکانی بکە',
+      more: 'زیاتر دەربارەی ئەپەکە',
     },
     why: { title: 'بۆچی ڕەحاڵ؟', points: ['عێراقی لە خزمەتی عێراقییەکاندا', 'پشتگیری بە درێژایی گەشتەکەت', 'تیمێکی پسپۆڕ بە ئەزموونی چەندین دەیە', 'تەکنەلۆجیای نوێ'] },
     numbers: { title: 'گەشتەکەمان بە ژمارە', labels: ['هوتێل', 'کۆمپانیای فڕۆکەوانی', 'وڵات بۆ eSIM'] },

@@ -31,6 +31,7 @@ import TrustStrip from '../../components/astro/sections/TrustStrip.astro'
 import AppBlock from '../../components/astro/sections/AppBlock.astro'
 import TeamBlock from '../../components/astro/sections/TeamBlock.astro'
 import NewsletterBlock from '../../components/astro/sections/NewsletterBlock.astro'
+import WhereToGo from '../../components/astro/sections/WhereToGo.astro'
 import HomePersonal from '../../components/astro/sections/HomePersonal.astro'
 import HomeBanners from '../../components/astro/sections/HomeBanners.astro'
 import { Icon } from '../../components/ui/Icon'
@@ -46,7 +47,7 @@ import { homeLayout } from '../../i18n/pages/home-layout'
 import { editorial } from '../../i18n/pages/editorial'
 import { placesByCode } from '../../data/places'
 import { INSTALMENT_MONTHS } from '../../data/payments'
-import { HOME_AIRLINES, HOME_DESTINATIONS, HOME_ESIM_CARDS, HOME_HOTEL_CARDS, HOME_WHY_ICONS } from '../../data/home'
+import { HOME_AIRLINES, HOME_DESTINATIONS, HOME_SECTIONS, HOME_ESIM_CARDS, HOME_HOTEL_CARDS, HOME_WHY_ICONS } from '../../data/home'
 import site from '../../data/site.json'
 import faq from '../../data/faq.json'
 
@@ -115,7 +116,9 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </div>
   </section>
 
-  <!-- 04 · Destinations (Tripadvisor square photo cards, row with arrows) -->
+  <!-- 04 · Where to go this month (guides that suit the month; src/data/where-to-go.ts), or the fixed
+       destinations row when it is off in src/data/home.ts -->
+  {HOME_SECTIONS.whereToGo ? <WhereToGo locale={locale} /> : (
   <section class="pb-12 lg:pb-16" aria-labelledby="dest-title" data-row>
     <RowHead id="dest-title" title={t.destinations.title} lead={t.destinations.lead} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
@@ -128,6 +131,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       }
     </ul>
   </section>
+  )}
 
   <!-- 05 · Hotels (Tripadvisor "Recently viewed" cards with save) — placeholders until content -->
   <section class="pb-12 lg:pb-20" aria-labelledby="hotels-title" data-row>
@@ -259,7 +263,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   </section>
 
   <!-- 09 · App (live "رحلتك بجيبك دائما"), shared with the travel guide -->
-  <AppBlock locale={locale} page={page} />
+  {HOME_SECTIONS.app && <AppBlock locale={locale} page={page} />}
 
   <!-- 10 · Why Rahal (live four points) -->
   <section id="why-rahal" class="scroll-mt-24 py-14 lg:py-20 cv-auto" aria-labelledby="why-rahal-title">

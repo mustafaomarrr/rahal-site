@@ -1,0 +1,58 @@
+---
+/**
+ * "Where to go in {month}" row: travel guides that suit this month (src/data/where-to-go.ts), each opening its
+ * guide. The page is built ahead of time, so the row is rendered for the build month and a small script switches
+ * to the visitor's month (Baghdad time) if it changed since. Copy: src/i18n/pages/where-to-go.ts.
+ */
+import Card from '../Card.astro'
+import RowHead from '../RowHead.astro'
+import guides from '../../../data/guides.json'
+import { WHERE_TO_GO, picksFor } from '../../../data/where-to-go'
+import { formatDate, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { whereToGo } from '../../../i18n/pages/where-to-go'
+import { homeLayout } from '../../../i18n/pages/home-layout'
+
+interface Props { locale: Locale }
+const { locale } = Astro.props
+const t = pick(whereToGo, locale, 'where-to-go')
+const h = pick(homeLayout, locale, 'home-layout')
+const L = (p: string) => localePath(locale, p)
+
+const baghdadMonth = (d: Date) => Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Baghdad', month: 'numeric' }).format(d))
+const month = baghdadMonth(new Date())
+const titles = Array.from({ length: 12 }, (_, i) => t.title.replace('{month}', formatDate(new Date(Date.UTC(2026, i, 15)), locale, { month: 'long', timeZone: 'UTC' })))
+const shown = new Set(picksFor(month))
+const cards = WHERE_TO_GO.picks
+  .map((p) => ({ p, g: guides.find((x) => x.slug === p.guide) }))
+  .filter((c): c is { p: (typeof WHERE_TO_GO.picks)[number]; g: (typeof guides)[number] } => Boolean(c.g))
+---
+
+<section class="pb-12 lg:pb-16" aria-labelledby="where-title" data-row data-where={JSON.stringify({ titles, max: WHERE_TO_GO.max })}>
+  <RowHead id="where-title" title={titles[month - 1]} lead={t.lead} prev={h.arrows.prev} next={h.arrows.next} />
+  <ul class="row-track mt-5" data-track data-reveal="stagger">
+    {
+      cards.map(({ p, g }) => (
+        <li class="row-item" data-months={p.months.join(',')} hidden={!shown.has(p)}>
+          <Card href={L(`/travel-guide/${g.slug}`)} title={tr(g.country, locale) || g.slug} line={t.why[p.why]} imageLabel={h.ph.image} />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  // Rebuilt pages can be a few days old: show the visitor's month (Baghdad time).
+  const root = document.querySelector<HTMLElement>('[data-where]')
+  if (root) {
+    const { titles, max } = JSON.parse(root.dataset.where ?? '{}') as { titles: string[]; max: number }
+    const month = Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Baghdad', month: 'numeric' }).format(new Date()))
+    let n = 0
+    for (const li of root.querySelectorAll<HTMLElement>('[data-months]')) {
+      const fits = (li.dataset.months ?? '').split(',').map(Number).includes(month)
+      li.hidden = !(fits && n < max)
+      if (fits) n++
+    }
+    const title = root.querySelector('#where-title')
+    if (title && titles[month - 1]) title.textContent = titles[month - 1]
+  }
+</script>

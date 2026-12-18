@@ -6,7 +6,7 @@
  */
 import Placeholder from '../Placeholder.astro'
 import { Icon } from '../../ui/Icon'
-import { pick, type Locale } from '../../../lib/i18n'
+import { localePath, pick, type Locale } from '../../../lib/i18n'
 import { superQiLink } from '../../../lib/handoff'
 import { homeLayout } from '../../../i18n/pages/home-layout'
 
@@ -52,6 +52,7 @@ const stores = [
           ))
         }
       </div>
+      <a href={localePath(locale, '/app')} class="app-more mt-4 inline-flex min-h-12 items-center gap-1 font-medium underline underline-offset-4">{t.app.more}<Icon name="chevron" className="size-4" /></a>
     </div>
 
     <div class="flex items-end justify-center gap-8" data-reveal>
