@@ -6,6 +6,7 @@
  *   query-driven /search/* result pages, which are noindex, are left out).
  * - Posts, guides and entry requirements: only the locales with their own text (lib/seo: postLocales,
  *   bodyLocales); an Arabic-only post under /en or /ku has its canonical on the Arabic URL.
+ * - Help answers (/help/<slug>): every locale the article has (src/data/help.ts).
  * - Route pages (/flights/<from>-<to>): every locale, only the routes with `index: true` (src/data/route-pages.ts).
  * - eSIM country pages (/services/esim/<country>): every locale, only the codes in `index` (src/data/esim-country-pages.ts).
  * - Offers: /blog/offers/<slug> is canonical to the blog post /blog/<slug> when that post exists, so only
@@ -20,6 +21,7 @@ import { postsByDate, guidesSorted } from '../lib/editorial'
 import { bodyLocales, postLocales } from '../lib/seo'
 import { routePages } from '../lib/route-pages'
 import { esimCountryPages } from '../lib/esim-country-pages'
+import { helpArticles } from '../lib/help'
 import offers from '../data/offers.json'
 import posts from '../data/posts.json'
 import visa from '../data/visa.json'
@@ -58,6 +60,7 @@ function entries(): Entry[] {
   }
   for (const g of guidesSorted()) list.push({ path: `/travel-guide/${g.slug}`, locales: bodyLocales(g) })
   for (const v of visa) list.push({ path: `/visa/${v.slug}`, locales: bodyLocales(v) })
+  for (const a of helpArticles('ar')) list.push({ path: `/help/${a.slug}`, locales: LOCALES.filter((l) => helpArticles(l).some((x) => x.slug === a.slug)) })
   for (const r of routePages()) if (r.index) list.push({ path: r.path, locales: LOCALES })
   for (const c of esimCountryPages()) if (c.index) list.push({ path: c.path, locales: LOCALES })
   return list
