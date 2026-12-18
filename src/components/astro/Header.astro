@@ -11,6 +11,7 @@ import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../../lib/i
 import { superQiLink } from '../../lib/handoff'
 import { ui } from '../../i18n/ui'
 import { bookings } from '../../i18n/pages/bookings'
+import { accountArea } from '../../i18n/pages/account-area'
 
 interface Props {
   locale: Locale
@@ -21,6 +22,8 @@ const { locale, path, pageId } = Astro.props
 const t = pick(ui, locale, 'ui')
 const L = (p: string) => localePath(locale, p)
 const myBookings = pick(bookings, locale, 'bookings').title
+/** Signed in (demo, sessionStorage): the sign-in links become an Account link (script below). */
+const acct = { href: L('/account'), label: pick(accountArea, locale, 'accountArea').header }
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'))
 
 const services = [
@@ -102,7 +105,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
         </ul>
       </details>
       <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class="grid size-12 shrink-0 place-items-center rounded-pill transition-colors duration-200 hover:bg-grey-100" aria-label={myBookings} title={myBookings}><Icon name="ticket" className="size-6" /></a>
-      <a href={L('/sign-in')} class="btn btn-grey btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex" aria-label={t.common.signIn}><Icon name="person" className="size-5" /><span class="lg:max-xl:sr-only">{t.common.signIn}</span></a>
+      <a href={L('/sign-in')} class="btn btn-grey btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex" aria-label={t.common.signIn} data-acct-link={acct.href} data-acct-label={acct.label}><Icon name="person" className="size-5" /><span class="lg:max-xl:sr-only" data-acct-text>{t.common.signIn}</span></a>
       <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="header" class="btn btn-primary btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex">
         {t.common.downloadApp}
       </a>
@@ -155,7 +158,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
       </ul>
     </nav>
     <div class="container-x grid shrink-0 gap-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
-      <a href={L('/sign-in')} class="btn btn-outline btn-block text-lead font-bold">{t.common.signIn}</a>
+      <a href={L('/sign-in')} class="btn btn-outline btn-block text-lead font-bold" data-acct-link={acct.href} data-acct-label={acct.label}><span data-acct-text>{t.common.signIn}</span></a>
       <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="menu" class="btn btn-primary btn-block text-lead font-bold">{t.common.downloadApp}</a>
     </div>
   </div>
@@ -189,6 +192,22 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
 </style>
 
 <script>
+  // Demo sign-in (sessionStorage): show an Account link in place of Sign in.
+  const syncAccount = () => {
+    let on = false
+    try { on = !!sessionStorage.getItem('rahal-demo-phone') } catch { /* private mode */ }
+    document.querySelectorAll<HTMLAnchorElement>('[data-acct-link]').forEach((a) => {
+      a.dataset.signinHref ??= a.getAttribute('href') ?? ''
+      a.dataset.signinLabel ??= a.querySelector('[data-acct-text]')?.textContent ?? ''
+      a.href = on ? a.dataset.acctLink! : a.dataset.signinHref
+      const label = on ? a.dataset.acctLabel! : a.dataset.signinLabel
+      a.querySelector('[data-acct-text]')!.textContent = label
+      if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', label)
+    })
+  }
+  syncAccount()
+  document.addEventListener('account:change', syncAccount)
+
   const menu = document.getElementById('site-menu') as HTMLDialogElement | null
   const opener = document.getElementById('menu-open')
   opener?.addEventListener('click', () => menu?.showModal())

@@ -27,6 +27,9 @@ import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { places, say } from '../../data/places'
 import { sampleFlights, sampleHotels, samplePlans, tripBundle } from '../../data/search-sample'
+import { accountArea } from '../../i18n/pages/account-area'
+import { NATIONALITIES } from '../../data/account'
+import { countries } from '../../data/glossary'
 import { extraBag, fares, hotelPolicy, paxShare, roomPrice, sampleRooms } from '../../data/detail-sample'
 import site from '../../data/site.json'
 import { methodLine, methodName } from '../../data/glossary'
@@ -70,6 +73,8 @@ const cfg = {
   perMonth: k.perMonth,
 }
 const field = 'fld'
+const saved = pick(accountArea, locale, 'accountArea')
+const savedCfg = { mr: saved.travellers.mr, mrs: saved.travellers.mrs, filled: saved.checkout.filled }
 
 /* What a detail page picked (hotel + room, flight + fare + bags, or an eSIM plan) arrives in the URL; the
    script prices it with the same sample data as the detail pages (src/scripts/checkout-picks.ts). */
@@ -238,12 +243,20 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <h2 id="h-trav" class="text-h1 font-bold" tabindex="-1">{k.travellers.title}</h2>
               <p class="mt-2 text-ink-60" data-trav-lead>{k.travellers.lead}</p>
             </div>
-            <button type="button" class="btn btn-grey btn-sm" data-sample>{k.travellers.fill}</button>
+            <div class="flex flex-wrap gap-2" data-saved-cfg={JSON.stringify(savedCfg)}>
+              <a href={L('/account#travellers')} class="btn btn-grey btn-sm" data-saved-manage hidden>{saved.checkout.manage}</a>
+              <button type="button" class="btn btn-grey btn-sm" data-sample>{k.travellers.fill}</button>
+            </div>
           </div>
           <div class="mt-6 grid gap-4" data-trav>
             {Array.from({ length: MAX_TRAVELLERS }, (_, i) => (
               <fieldset class="card-box" data-trav-set hidden={i >= PAX} disabled={i >= PAX}>
                 <legend class="flex items-center gap-3 font-bold"><LineIcon name="person" class="size-7" /><span data-trav-name>{i === 0 ? k.travellers.lead1 : `${k.travellers.adult} ${num(i + 1)}`}</span></legend>
+                <div class="saved-row mt-4" data-saved-row hidden>
+                  <label for={`sv${i}`}>{saved.checkout.pick}</label>
+                  <select id={`sv${i}`} class={field} aria-describedby={`sv${i}-msg`}><option value="">{saved.checkout.choose}</option></select>
+                  <p class="saved-msg" id={`sv${i}-msg`} data-saved-msg role="status"></p>
+                </div>
                 <div class="seg mt-4" role="radiogroup" aria-label={k.travellers.title1} data-title-row>
                   <label><input type="radio" name={`t${i}`} value="mr" checked /><span>{k.travellers.mr}</span></label>
                   <label><input type="radio" name={`t${i}`} value="mrs" /><span>{k.travellers.mrs}</span></label>
@@ -273,7 +286,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                   ))}
                   <div class="f" data-doc>
                     <label for={`nat${i}`}>{k.travellers.nationality}</label>
-                    <select id={`nat${i}`} class={field}><option>{k.travellers.iraqi}</option></select>
+                    <select id={`nat${i}`} class={field} data-nat>{NATIONALITIES.map((c) => <option value={c}>{countries[c][locale]}</option>)}</select>
                   </div>
                 </div>
               </fieldset>
@@ -651,6 +664,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .card-box legend + * { clear: both; }
   .form-grid { display: grid; gap: 1rem; }
   @media (min-width: 40rem) { .form-grid { grid-template-columns: 1fr 1fr; } }
+  .saved-row { padding: 0.85rem 1rem 0.6rem; border-radius: var(--radius-chip); background: var(--color-mint); }
+  .saved-row label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
+  .saved-msg { margin-top: 0.4rem; font-size: var(--text-micro); font-weight: 500; }
+  .saved-msg:empty { display: none; }
   .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
   .seg label { position: relative; }
   .seg input { position: absolute; opacity: 0; inset: 0; }
@@ -785,6 +802,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 <script>
   import '../../scripts/date-field'
   import { applyPicks } from '../../scripts/checkout-picks'
+  import { initSavedTravellers } from '../../scripts/checkout-saved'
   import { dateLocale } from '../../lib/date-locale'
   type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
@@ -931,6 +949,9 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $<HTMLInputElement>('[data-contact-phone]').value = phone
       $('[data-done-phone]').textContent = phone
     }
+
+    // Travellers: saved travellers from the account (demo, this browser only)
+    initSavedTravellers(root)
 
     // Travellers: required fields
     function checkTravellers() {
