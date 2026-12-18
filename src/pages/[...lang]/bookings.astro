@@ -12,12 +12,15 @@ import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
 import MyEsims from '../../components/astro/MyEsims.astro'
 import PrintOnly from '../../components/astro/PrintOnly.astro'
+import PriceChart from '../../components/astro/PriceChart.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
 import { myEsims } from '../../i18n/pages/my-esims'
 import { MY_ESIMS } from '../../data/my-esims'
+import { priceTrackCopy } from '../../i18n/pages/price-track'
+import { places, say } from '../../data/places'
 import type { LineIconName } from '../../lib/line-icons'
 import { dateLocale } from '../../lib/date-locale'
 import { manageData, type Fmt } from '../../lib/manage-view'
@@ -40,8 +43,8 @@ type Booking = {
   id: string; kind: Kind; status: Status; ref: string; price: number; route?: [string, string]; aqsati?: { paid: number; of: number }
   fare?: FareId; pax?: number; nights?: number; start?: string; end?: string; method?: string; booked?: string; esim?: string
 }
-type TabId = 'current' | 'esims' | 'past' | 'requests' | 'drafts'
-type ListTab = Exclude<TabId, 'esims'>
+type TabId = 'current' | 'esims' | 'past' | 'requests' | 'drafts' | 'tracked'
+type ListTab = Exclude<TabId, 'esims' | 'tracked'>
 
 const KIND_ICON: Record<Kind, LineIconName> = { flight: 'flight', hotel: 'hotel', esim: 'esim' }
 const META_ICONS: Record<Kind, IconName[]> = { flight: ['calendar', 'plane', 'person'], hotel: ['calendar', 'hotel'], esim: ['signal', 'clock'] }
@@ -71,10 +74,20 @@ const DATA: Record<ListTab, Booking[]> = {
     { id: 'geEsim', kind: 'esim', status: 'draft', ref: 'RH-1GE9SM', price: 22000 },
   ],
 }
-/** My eSIMs (components/astro/MyEsims.astro) is its own tab, second, with the eSIM count. */
-const TABS: TabId[] = ['current', 'esims', 'past', 'requests', 'drafts']
-const tabLabel = (id: TabId) => (id === 'esims' ? me.tab : t.tabs[id])
+/** My eSIMs (components/astro/MyEsims.astro) is its own tab, second, with the eSIM count. Tracked prices come last. */
+const TABS: TabId[] = ['current', 'esims', 'past', 'requests', 'drafts', 'tracked']
+const pt = pick(priceTrackCopy, locale, 'priceTrack')
+const tabLabel = (id: TabId) => (id === 'esims' ? me.tab : id === 'tracked' ? pt.tab : t.tabs[id])
 const viewHref = (b: Booking) => (b.esim && MY_ESIMS.some((e) => e.id === b.esim) ? `?tab=esims#esim-${b.esim}` : '#')
+// Tracked flights (filled from this browser by src/scripts/price-track.ts).
+const trackedCfg = {
+  intl: numberLocale[locale],
+  currency: t.currency,
+  base: 0,
+  names: Object.fromEntries(places.filter((p) => p.kind !== 'esim').map((p) => [p.code, say(p.name, locale)])),
+  flights: L('/search/flights'),
+  w: { level: pt.level, usual: pt.usual, chartLabel: pt.chartLabel, ago: pt.ago, on: pt.on, off: pt.off, route: pt.route, down: pt.down, up: pt.up, same: pt.same, travellers: pt.travellers, oneway: pt.oneway, stopFor: pt.stopFor, seeFor: pt.seeFor },
+}
 const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}', num(a.paid)).replace('{of}', num(a.of))
 const m = t.manage
 const longDate = new Intl.DateTimeFormat(dateLocale(numberLocale[locale]), { day: 'numeric', month: 'long', year: 'numeric' })
@@ -110,6 +123,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
               data-tab={id}
             >
               <span>{tabLabel(id)}</span>
+              {id === 'tracked' && <span class="count tabular-nums" data-tracked-count hidden></span>}
               {id === 'drafts' && <span class="count tabular-nums">{num(DATA.drafts.length)}</span>}
               {id === 'esims' && MY_ESIMS.length > 0 && <span class="count tabular-nums">{num(MY_ESIMS.length)}</span>}
             </button>
@@ -119,7 +133,52 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
         {TABS.map((id, i) => (
           <section id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} tabindex="0" class="panel mt-6" hidden={i !== 0} data-panel={id}>
             {id === 'requests' && <ul class="grid gap-4" data-requests hidden></ul>}
-            {id === 'esims' ? (
+            {id === 'tracked' ? (
+              <div data-tracked={JSON.stringify(trackedCfg)}>
+                <h2 class="sr-only">{pt.listTitle}</h2>
+                <ul class="grid gap-4" data-tracked-list hidden></ul>
+                <template data-tracked-item>
+                  <li>
+                    <article class="bcard">
+                      <div class="flex items-start gap-3">
+                        <span class="ico"><LineIcon name="flight" class="size-7" /></span>
+                        <div class="min-w-0 flex-1">
+                          <p class="text-micro font-medium text-ink-60">{pt.title}</p>
+                          <h3 class="mt-0.5 font-bold leading-snug" data-t-route></h3>
+                          <p class="mt-1 text-small text-soft" data-t-meta></p>
+                        </div>
+                      </div>
+                      <p class="passed" data-t-passed hidden><Icon name="info" className="size-4" />{pt.passed}</p>
+                      <div data-t-live>
+                        <div class="t-now">
+                          <div>
+                            <p class="text-micro text-ink-60">{pt.now}</p>
+                            <p class="text-h3 font-bold tabular-nums" data-t-now></p>
+                          </div>
+                          <div class="text-end">
+                            <p class="text-micro text-ink-60">{pt.since}</p>
+                            <p class="t-change" data-t-change></p>
+                          </div>
+                        </div>
+                        <p class="pt-level t-level" data-pt-level><span data-pt-level-text></span></p>
+                        <PriceChart class="mt-2" locale={locale} />
+                      </div>
+                      <div class="t-acts">
+                        <a class="btn btn-forest" data-t-see href={L('/search/flights')}><Icon name="plane" className="size-5" />{pt.see}</a>
+                        <button type="button" class="btn btn-grey" data-t-stop>{pt.stop}</button>
+                      </div>
+                    </article>
+                  </li>
+                </template>
+                <div class="empty" data-tracked-empty>
+                  <span class="badge-icon mx-auto"><LineIcon name="flight" class="size-9" /></span>
+                  <p class="mt-5 font-medium">{pt.empty}</p>
+                  <a href={L('/search/flights')} class="btn btn-forest mt-6"><Icon name="search" className="size-5" />{pt.emptyCta}</a>
+                </div>
+                <p class="note mt-4"><Icon name="info" className="size-4" />{pt.demo}</p>
+                <p class="sr-only" aria-live="polite" data-t-live-region></p>
+              </div>
+            ) : id === 'esims' ? (
               <MyEsims locale={locale} refLabel={t.ref} />
             ) : DATA[id].length === 0 ? (
               <div class="empty" data-req-empty={id === 'requests' ? '' : undefined}>
@@ -423,6 +482,15 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
   .view:hover { border-color: var(--color-forest); background: var(--color-grey-50); }
   .view:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
+  .passed { display: flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-size: var(--text-small); color: var(--color-ink-60); }
+  .t-now { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
+  .t-change { font-weight: 700; font-size: var(--text-small); }
+  .t-change[data-dir='down'] { color: var(--color-forest); }
+  .t-change[data-dir='down']::before { content: '↓ '; }
+  .t-change[data-dir='up'] { color: var(--color-warning-fg); }
+  .t-change[data-dir='up']::before { content: '↑ '; }
+  .t-level { margin-top: 0.75rem; font-size: var(--text-small); font-weight: 500; }
+  .t-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.5rem; margin-top: 1rem; }
   .empty { padding: 2.5rem 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); text-align: center; }
   .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-mint); --li-accent: var(--color-paper); }
 

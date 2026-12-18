@@ -1,0 +1,87 @@
+---
+/**
+ * Price history + "Track prices" switch (Google Flights, Skyscanner price alerts), design only.
+ * `compact` sits above the flight results; `full` sits on the flight page. Filled by src/scripts/price-track.ts
+ * from the address; hidden until the script runs, since it needs the search. Nothing is sent: tracked searches
+ * live in this browser and show in My bookings (Tracked tab).
+ * The chart itself is PriceChart.astro, shared with the Tracked tab in My bookings.
+ */
+import { Icon } from '../ui/Icon'
+import PriceChart from './PriceChart.astro'
+import { localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
+import { priceTrackCopy } from '../../i18n/pages/price-track'
+import { places, say } from '../../data/places'
+
+type Props = { locale: Locale; base: number; variant?: 'compact' | 'full'; id?: string }
+const { locale, base, variant = 'compact', id = 'pt' } = Astro.props
+const t = pick(priceTrackCopy, locale, 'priceTrack')
+const cfg = {
+  intl: numberLocale[locale],
+  currency: t.currency,
+  base,
+  names: Object.fromEntries(places.filter((p) => p.kind !== 'esim').map((p) => [p.code, say(p.name, locale)])),
+  flights: localePath(locale, '/search/flights'),
+  w: { level: t.level, usual: t.usual, chartLabel: t.chartLabel, ago: t.ago, on: t.on, off: t.off, route: t.route, down: t.down, up: t.up, same: t.same, travellers: t.travellers, oneway: t.oneway, stopFor: t.stopFor, seeFor: t.seeFor },
+}
+---
+
+<section class:list={['pt', `pt-${variant}`]} aria-labelledby={`${id}-h`} data-ptrack={JSON.stringify(cfg)} hidden>
+  <div class="pt-head">
+    <div class="min-w-0">
+      <h2 id={`${id}-h`} class="pt-h">{variant === 'full' ? t.historyTitle : t.title}</h2>
+      <p class="pt-level" data-pt-level><span class="pt-ldot" aria-hidden="true"></span><span data-pt-level-text></span></p>
+      <p class="text-micro text-soft" data-pt-usual></p>
+    </div>
+    <button type="button" role="switch" aria-checked="false" class="pt-switch" aria-describedby={`${id}-hint`} data-pt-switch>
+      <span>{t.title}</span>
+      <span class="pt-track" aria-hidden="true"><span class="pt-knob"><Icon name="check" className="size-3" /></span></span>
+    </button>
+  </div>
+
+  <PriceChart locale={locale} />
+
+  <p id={`${id}-hint`} class="pt-hint">{t.hint} {t.demo}</p>
+  <p class="pt-done" data-pt-done hidden>
+    <a href={`${localePath(locale, '/bookings')}?tab=tracked`} class="pt-link">{t.seeTracked}<Icon name="arrowForward" className="size-4" /></a>
+  </p>
+  <p class="sr-only" aria-live="polite" data-live></p>
+</section>
+
+<style>
+  .pt { container-type: inline-size; padding: clamp(1rem, 3vw, 1.25rem); border-radius: 1.25rem; background: var(--color-paper); border: 1px solid var(--color-line); }
+  .pt[hidden] { display: none; }
+  .pt-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1rem; }
+  .pt-h { font-weight: 700; font-size: var(--text-body); }
+  .pt-level { display: flex; align-items: center; gap: 0.45rem; margin-block-start: 0.25rem; font-size: var(--text-small); font-weight: 500; }
+  .pt-ldot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--color-grey-500); flex: none; }
+  .pt-level[data-level='low'] .pt-ldot { background: var(--color-forest); outline: 3px solid var(--color-volt); }
+  .pt-level[data-level='high'] .pt-ldot { background: var(--color-warning-fg, #8a4b00); }
+
+  /* Switch: a real button with role=switch; the knob slides in the reading direction. */
+  .pt-switch { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding-inline: 1rem 0.5rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-weight: 700; font-size: var(--text-small); cursor: pointer; transition: background-color 0.2s; }
+  .pt-switch:hover { background: var(--color-grey-200); }
+  .pt-switch:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .pt-track { position: relative; width: 2.75rem; height: 1.6rem; border-radius: var(--radius-pill); background: var(--color-grey-300, #c9cfcc); transition: background-color 0.2s; }
+  .pt-knob { position: absolute; inset-block-start: 0.2rem; inset-inline-start: 0.2rem; display: grid; place-items: center; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--color-paper); color: transparent; transition: transform 0.2s var(--ease-out-rahal), color 0.2s; }
+  .pt-switch[aria-checked='true'] .pt-track { background: var(--color-forest); }
+  .pt-switch[aria-checked='true'] .pt-knob { transform: translateX(1.15rem); color: var(--color-forest); }
+  :global([dir='rtl']) .pt-switch[aria-checked='true'] .pt-knob { transform: translateX(-1.15rem); }
+
+  .pt-hint { margin-block-start: 0.75rem; font-size: var(--text-micro); color: var(--color-ink-60); }
+  .pt-done { margin-block-start: 0.5rem; }
+  .pt-link { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3rem; font-weight: 700; font-size: var(--text-small); text-decoration: underline; text-underline-offset: 0.2em; }
+  .pt-link :global(svg) { flex: none; }
+
+  /* Compact (results page): on wider cards the chart sits beside the text. */
+  .pt-compact :global(.pt-chart) { margin-block-start: 0.75rem; }
+  @container (min-width: 40rem) {
+    .pt-compact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem); column-gap: 1.5rem; align-items: center; }
+    .pt-compact :global(.pt-chart) { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+    .pt-compact .pt-hint, .pt-compact .pt-done { grid-column: 1; }
+  }
+  .pt-full :global(.pt-chart) { margin-block-start: 1rem; }
+  .pt-full :global(.pt-plot) { height: clamp(6rem, 18cqi, 9rem); }
+
+  @media (prefers-reduced-motion: reduce) { .pt-knob, .pt-track, .pt-switch { transition: none; } }
+
+</style>

@@ -14,6 +14,7 @@ import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import ResultSkeleton from '../../../components/astro/ResultSkeleton.astro'
 import ResultStates from '../../../components/astro/ResultStates.astro'
+import PriceTrack from '../../../components/astro/PriceTrack.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
@@ -472,6 +473,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
               <p class="count" tabindex="-1" data-count-line><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
 
               <ResultStates locale={locale} service={service} part="top" />
+              {service === 'flights' && <div class="mb-4"><PriceTrack locale={locale} base={cheapF.price} /></div>}
               <div class="h-wrap">
                 <div class="results min-w-0" data-results>
                   <ResultSkeleton service={service} />
@@ -1195,5 +1197,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
 
 <script>
   import { initSearchResults } from '../../../scripts/search-results'
+  import { initPriceTrack } from '../../../scripts/price-track'
   initSearchResults()
+  initPriceTrack()
 </script>

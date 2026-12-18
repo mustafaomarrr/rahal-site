@@ -59,7 +59,11 @@ export function initSearchResults() {
     return r === 'one' ? w.one : r === 'few' ? w.few : w.other
   }
   const money = (n: number) => `${nf.format(n)} ${cfg.currency}`
-  const saveUrl = () => history.replaceState(null, '', `${location.pathname}?${q}`)
+  const saveUrl = () => {
+    history.replaceState(null, '', `${location.pathname}?${q}`)
+    // Price tracking (price-track.ts) redraws for the new dates.
+    window.dispatchEvent(new Event('search:url'))
+  }
   /** Short polite message for screen readers (a count, a sort), instead of reading the whole list. */
   const announcer = root.querySelector<HTMLElement>('[data-announce]')
   let sayT = 0
