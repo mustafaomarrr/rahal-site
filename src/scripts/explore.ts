@@ -236,7 +236,14 @@ export function initExplore() {
     // FLIP: remember where each card was, reorder, then slide them from there.
     const before = new Map(rows.map((r) => [r.code, r.li.getBoundingClientRect().top]))
     const order = [...shown, ...rows.filter((r) => !shown.includes(r))]
-    for (const r of order) list.append(r.li)
+    // Move cards only when the order really changed (a map load or a no-op filter leaves them alone),
+    // and give focus back if a moved card held it.
+    const now = [...list.children]
+    if (order.some((r, i) => now[i] !== r.li)) {
+      const had = document.activeElement instanceof HTMLElement && list.contains(document.activeElement) ? document.activeElement : null
+      for (const r of order) list.append(r.li)
+      if (had && document.activeElement !== had && !had.closest('[hidden]')) had.focus({ preventScroll: true })
+    }
 
     for (const r of rows) {
       const on = shown.includes(r)
