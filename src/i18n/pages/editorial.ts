@@ -63,9 +63,6 @@ const ar = {
     updated: 'آخر تحديث',
     sources: 'المصادر',
     more: 'أدلة ثانية',
-    visaTitle: 'متطلبات الدخول',
-    visaLine: 'خطوات الفيزا والكلفة لأشهر الوجهات.',
-    visaCta: 'شوف متطلبات الدخول',
     // Travel guide v5 (Dec 17): "Travel like a local" from the live page (title, line, hint, wishlist copy LIVE).
     hero: { title: 'سافر مثل أهلها', line: 'من العراق إلى العالم · بعيون أهل المكان', guides: 'دليل', regions: 'مناطق' },
     globe: {
@@ -89,7 +86,6 @@ const ar = {
     saved: 'محفوظة بقائمة سفري',
     share: 'شاركها مع صديق',
     copied: 'نسخنا الرابط، تقدر تلصقه هسه',
-    visaGuide: 'دليل التأشيرة والمتطلبات',
     trips: {
       title: 'قائمة سفري',
       count: 'وجهة محفوظة',
@@ -104,18 +100,6 @@ const ar = {
     before: { title: 'قبل ما تسافر إلى', line: 'احجز طيرانك وفندقك من تطبيق رحّال داخل سوبركي، وادفع بالدينار العراقي وحتى بالأقساط، وفريق الدعم وياك على الواتساب 24/7.' },
     nearby: 'وجهات قريبة منها',
     backToMap: 'العودة إلى الخريطة',
-  },
-  visa: {
-    metaTitle: 'متطلبات الدخول والفيزا للمسافر العراقي',
-    description: 'شنو تحتاج حتى تدخل كل بلد بالجواز العراقي: خطوات الفيزا، الكلفة والأوراق المطلوبة لأشهر الوجهات من العراق، مع أسئلة المسافرين.',
-    lead: 'شنو تحتاج حتى تدخل كل بلد بالجواز العراقي: الخطوات، الكلفة والأوراق.',
-    intro: 'كل دليل هنا يشرح نوع الفيزا، شلون تقدّم وشكد تكلف، مع أسئلة يسألها المسافرين دائماً. القوانين والرسوم ممكن تتغير، فتأكد من الموقع الرسمي للسفارة قبل ما تقدّم.',
-    note: 'القوانين والرسوم ممكن تتغير. تأكد دائماً من المصدر الرسمي قبل ما تقدّم.',
-    listTitle: 'اختار وجهتك',
-    more: 'دول ثانية',
-    guideTitle: 'دليل السفر',
-    guideLine: 'عادات أهل البلد، الكلفة والتنقل.',
-    guideCta: 'شوف دليل السفر',
   },
   article: {
     by: 'بقلم',
@@ -193,9 +177,6 @@ export const editorial: Localized<Copy> = {
       updated: 'Last updated',
       sources: 'Sources',
       more: 'More guides',
-      visaTitle: 'Entry requirements',
-      visaLine: 'Visa steps and costs for popular destinations.',
-      visaCta: 'See entry requirements',
       hero: { title: 'Travel like a local', line: 'From Iraq to the world, through local eyes', guides: 'guides', regions: 'regions' },
       globe: {
         label: 'Interactive globe of travel destinations',
@@ -218,7 +199,6 @@ export const editorial: Localized<Copy> = {
       saved: 'Saved to my trips',
       share: 'Share with a friend',
       copied: 'Link copied, you can paste it now',
-      visaGuide: 'Visa guide and requirements',
       trips: {
         title: 'My trips',
         count: 'saved',
@@ -233,18 +213,6 @@ export const editorial: Localized<Copy> = {
       before: { title: 'Before you travel to', line: 'Book your flight and hotel in the Rahal app inside SuperQi, pay in Iraqi dinars or in instalments, and our support team is with you on WhatsApp 24/7.' },
       nearby: 'Nearby destinations',
       backToMap: 'Back to the map',
-    },
-    visa: {
-      metaTitle: 'Entry requirements and visas for Iraqi travellers',
-      description: 'What you need to enter each country on an Iraqi passport: visa steps, costs and documents for popular destinations from Iraq, with travellers’ common questions.',
-      lead: 'What you need to enter each country on an Iraqi passport: the steps, the cost and the documents.',
-      intro: 'Each guide explains the visa type, how to apply and what it costs, with the questions travellers ask most. Rules and fees can change, so check the embassy’s official site before you apply.',
-      note: 'Rules and fees can change. Always check the official source before you apply.',
-      listTitle: 'Pick your destination',
-      more: 'More countries',
-      guideTitle: 'Travel guide',
-      guideLine: 'Local customs, costs and getting around.',
-      guideCta: 'See the travel guide',
     },
     article: {
       by: 'By',
@@ -317,9 +285,6 @@ export const editorial: Localized<Copy> = {
       updated: 'دوایین نوێکردنەوە',
       sources: 'سەرچاوەکان',
       more: 'ڕێبەری تر',
-      visaTitle: 'مەرجەکانی چوونەژوورەوە',
-      visaLine: 'هەنگاو و تێچوونی ڤیزا بۆ شوێنە بەناوبانگەکان.',
-      visaCta: 'مەرجەکانی چوونەژوورەوە ببینە',
       // Kurdish below is a draft for review.
       hero: { title: 'وەک خەڵکی ناوچەکە گەشت بکە', line: 'لە عێراقەوە بۆ جیهان، بە چاوی خەڵکی ناوچەکە', guides: 'ڕێبەر', regions: 'ناوچە' },
       globe: {
@@ -343,7 +308,6 @@ export const editorial: Localized<Copy> = {
       saved: 'لە لیستی گەشتەکانم پاشەکەوتکراوە',
       share: 'لەگەڵ هاوڕێیەک بەشی بکە',
       copied: 'بەستەرەکە کۆپی کرا',
-      visaGuide: 'ڕێبەری ڤیزا و مەرجەکان',
       trips: {
         title: 'لیستی گەشتەکانم',
         count: 'شوێنی پاشەکەوتکراو',
@@ -358,18 +322,6 @@ export const editorial: Localized<Copy> = {
       before: { title: 'پێش گەشتکردن بۆ', line: 'فڕین و هوتێلەکەت لە ئەپی ڕەحال لەناو SuperQi حجز بکە، بە دیناری عێراقی یان بە قیست پارە بدە، و تیمی پشتگیری لە واتسئەپ ٢٤/٧ لەگەڵتە.' },
       nearby: 'شوێنی نزیک',
       backToMap: 'گەڕانەوە بۆ نەخشەکە',
-    },
-    visa: {
-      metaTitle: 'مەرجەکانی چوونەژوورەوە و ڤیزا بۆ گەشتیاری عێراقی',
-      description: 'هەنگاوەکانی ڤیزا، تێچوون و بەڵگەنامە پێویستەکان بۆ شوێنە بەناوبانگەکان لە عێراقەوە.',
-      lead: 'بۆ چوونە ناو هەر وڵاتێک بە پاسپۆرتی عێراقی پێویستت بە چییە: هەنگاوەکان، تێچوون و بەڵگەنامەکان.',
-      intro: 'هەر ڕێبەرێک لێرە جۆری ڤیزا، چۆنیەتی پێشکەشکردن و تێچوونەکەی ڕوون دەکاتەوە، لەگەڵ ئەو پرسیارانەی گەشتیاران زۆرتر دەیکەن. یاسا و ڕسوومات دەکرێت بگۆڕێن، بۆیە پێش پێشکەشکردن ماڵپەڕی فەرمی باڵیۆزخانە بپشکنە.',
-      note: 'یاسا و ڕسوومات دەکرێت بگۆڕێن. هەمیشە پێش پێشکەشکردن سەرچاوەی فەرمی بپشکنە.',
-      listTitle: 'شوێنی مەبەستەکەت هەڵبژێرە',
-      more: 'وڵاتی تر',
-      guideTitle: 'ڕێبەری گەشت',
-      guideLine: 'نەریتی خەڵک، تێچوون و هاتوچۆ.',
-      guideCta: 'ڕێبەری گەشت ببینە',
     },
     article: {
       by: 'نووسینی',

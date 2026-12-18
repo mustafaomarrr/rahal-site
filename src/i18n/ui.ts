@@ -18,7 +18,7 @@ const ar = {
   nav: {
     home: 'الرئيسية', about: 'من نحن', services: 'خدماتنا', offers: 'العروض', guide: 'دليل السفر', blog: 'مدونة رحّال',
     help: 'المساعدة', app: 'التطبيق', contact: 'تواصل معنا', careers: 'الوظائف', maktab: 'مكتب رحّال', privacy: 'سياسة الخصوصية',
-    flights: 'حجز تذاكر الطيران', hotels: 'حجز فنادق', esim: 'رحّال eSIM', payments: 'الدفع والأقساط', visa: 'متطلبات الدخول',
+    flights: 'حجز تذاكر الطيران', hotels: 'حجز فنادق', esim: 'رحّال eSIM', payments: 'الدفع والأقساط',
     servicesBlurb: 'رحلتك لا تبدأ في المطار. تبدأ حين تقرر أن تذهب.',
     // NEW MICROCOPY – review (services mega menu)
     allServices: 'كل الخدمات',
@@ -90,7 +90,7 @@ const en: Localized<UiCopy>['en'] = {
   nav: {
     home: 'Home', about: 'About Us', services: 'Services', offers: 'Offers', guide: 'Travel Guide', blog: 'Blog',
     help: 'Help', app: 'App', contact: 'Contact Us', careers: 'Careers', maktab: 'Maktab Rahal', privacy: 'Privacy Policy',
-    flights: 'Flights', hotels: 'Hotels', esim: 'Rahal eSIM', payments: 'Payments & installments', visa: 'Entry requirements',
+    flights: 'Flights', hotels: 'Hotels', esim: 'Rahal eSIM', payments: 'Payments & installments',
     servicesBlurb: "Your trip doesn't start at the airport. It starts when you decide to go.",
     allServices: 'All services',
     servicesDesc: { flights: 'Search and book flights', hotels: 'Search and book your hotel', esim: 'eSIM data plans for travel', payments: 'Pay by card or wallet, or in 0% installments' },
@@ -143,7 +143,7 @@ const ku: Localized<UiCopy>['ku'] = {
   nav: {
     home: 'سەرەتا', about: 'دەربارەمان', services: 'خزمەتگوزارییەکان', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', blog: 'بلۆگی رەحال',
     help: 'یارمەتی', app: 'ئەپ', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی رەحال', privacy: 'سیاسەتی تایبەتمەندی',
-    flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'رەحال eSIM', payments: 'پارەدان و قیست', visa: 'مەرجەکانی چوونەژوورەوە',
+    flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'رەحال eSIM', payments: 'پارەدان و قیست',
     allServices: 'هەموو خزمەتگوزارییەکان',
     // DRAFT SORANI – needs review by the Rahal team
     servicesBlurb: 'گەشتەکەت لە فڕۆکەخانە دەست پێناکات. ئەو کاتە دەست پێدەکات کە بڕیار دەدەیت بڕۆیت.',
