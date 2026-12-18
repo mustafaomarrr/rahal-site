@@ -8,6 +8,7 @@
  *   bodyLocales); an Arabic-only post under /en or /ku has its canonical on the Arabic URL.
  * - Route pages (/flights/<from>-<to>): every locale, only the routes with `index: true` (src/data/route-pages.ts).
  * - eSIM country pages (/services/esim/<country>): every locale, only the codes in `index` (src/data/esim-country-pages.ts).
+ * - eSIM install guides and help pages (/services/esim/install/<phone>, /services/esim/help/<topic>): every locale (src/data/esim-guides.ts).
  * - Offers: /blog/offers/<slug> is canonical to the blog post /blog/<slug> when that post exists, so only
  *   offers without a post are listed.
  */
@@ -20,6 +21,7 @@ import { postsByDate, guidesSorted } from '../lib/editorial'
 import { bodyLocales, postLocales } from '../lib/seo'
 import { routePages } from '../lib/route-pages'
 import { esimCountryPages } from '../lib/esim-country-pages'
+import { ESIM_GUIDES, ESIM_HELP, guidePath, helpPath } from '../data/esim-guides'
 import offers from '../data/offers.json'
 import posts from '../data/posts.json'
 import visa from '../data/visa.json'
@@ -60,6 +62,8 @@ function entries(): Entry[] {
   for (const v of visa) list.push({ path: `/visa/${v.slug}`, locales: bodyLocales(v) })
   for (const r of routePages()) if (r.index) list.push({ path: r.path, locales: LOCALES })
   for (const c of esimCountryPages()) if (c.index) list.push({ path: c.path, locales: LOCALES })
+  for (const g of ESIM_GUIDES) list.push({ path: guidePath(g.id), locales: LOCALES })
+  for (const h of ESIM_HELP) list.push({ path: helpPath(h.id), locales: LOCALES })
   return list
 }
 
