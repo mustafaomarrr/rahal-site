@@ -805,11 +805,11 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   /* ── Results + skeleton ──────────────────────────────── */
   .results { margin-top: 0.85rem; container-type: inline-size; }
   .list { display: grid; gap: 0.85rem; }
-  .card-r { position: relative; background: var(--color-paper); border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); transition: border-color 0.2s; animation: rise 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--n, 0) * 45ms); }
+  .card-r { position: relative; background: var(--color-paper); border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); transition: border-color 0.2s; animation: results-rise 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--n, 0) * 45ms); }
   .card-r:hover { border-color: var(--color-grey-300); }
   .card-r[hidden] { display: none; }
   .card-r.is-flash { animation: flash 1.2s var(--ease-out-rahal); }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes results-rise { from { opacity: 0; transform: translateY(10px); } }
   @keyframes flash { 0%, 40% { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); } }
   @media (prefers-reduced-motion: reduce) { .card-r, .card-r.is-flash { animation: none; } }
   .results.is-loading .list, .results.is-loading .plans { display: none; }

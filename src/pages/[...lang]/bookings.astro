@@ -216,9 +216,9 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
   .seg-tab[aria-selected='true'] .count { background: var(--color-forest); color: var(--color-paper); }
 
   .panel[hidden] { display: none; }
-  .panel:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
+  .panel:not([hidden]) { animation: bookings-rise 0.32s var(--ease-out-rahal); }
   .panel:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 4px; border-radius: var(--radius-card); }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes bookings-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   /* Booking card */
   .just-note { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.1rem; border-radius: var(--radius-chip); background: var(--color-mint); font-weight: 500; }

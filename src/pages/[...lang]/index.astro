@@ -390,10 +390,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 
   @media (prefers-reduced-motion: no-preference) {
     /* One hero moment: headline, then the services rise in on load. */
-    .hero-in { animation: hero-in 0.3s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 60ms); }
-    @keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
-    :global(html.js) .panel.is-active { animation: panel-in 0.28s var(--ease-out-rahal) both; }
-    @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } }
+    .home-hero-in { animation: home-hero-in 0.3s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 60ms); }
+    @keyframes home-hero-in { from { opacity: 0; transform: translateY(16px); } }
+    :global(html.js) .panel.is-active { animation: home-panel-in 0.28s var(--ease-out-rahal) both; }
+    @keyframes home-panel-in { from { opacity: 0; transform: translateY(8px); } }
     .panel.is-active [data-bars] li { animation: bar-in 0.28s var(--ease-out-rahal) both; animation-delay: calc(var(--i) * 40ms); }
     @keyframes bar-in { from { opacity: 0; transform: scaleY(0.4); } }
   }

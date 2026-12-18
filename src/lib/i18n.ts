@@ -94,6 +94,11 @@ export const numberLocale: Record<Locale, string> = { ar: 'ar-IQ-u-nu-latn', en:
 export const formatNumber = (n: number, locale: Locale, opts?: Intl.NumberFormatOptions) =>
   new Intl.NumberFormat(numberLocale[locale], opts).format(n)
 
+/** The site locale for an <html lang> value (ar, en, ckb). Safe in browser scripts. */
+export const localeOfLang = (lang: string): Locale => (lang.startsWith('en') ? 'en' : lang.startsWith('ckb') || lang.startsWith('ku') ? 'ku' : 'ar')
+/** formatNumber for the page the script runs on. */
+export const formatPageNumber = (n: number, opts?: Intl.NumberFormatOptions) => formatNumber(n, localeOfLang(document.documentElement.lang || 'ar'), opts)
+
 /** Gregorian dates with the Iraqi month names the live blog uses (كانون الثاني، شباط…). */
 export function formatDate(iso: string | Date, locale: Locale, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) {
   const d = typeof iso === 'string' ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso) : iso

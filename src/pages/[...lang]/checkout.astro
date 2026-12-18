@@ -19,14 +19,13 @@ import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale
 import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
 import { ui } from '../../i18n/ui'
-import { sampleTrip } from '../../data/search-sample'
 import { INSTALMENT_MONTHS, paymentMethods } from '../../data/payments'
 import type { LineIconName } from '../../lib/line-icons'
 import { searchCopy } from '../../i18n/pages/search'
 import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { places, say } from '../../data/places'
-import { sampleFlights, sampleHotels, samplePlans } from '../../data/search-sample'
+import { sampleFlights, sampleHotels, samplePlans, sampleTrip } from '../../data/search-sample'
 import { extraBag, fares, hotelPolicy, paxShare, roomPrice, sampleRooms } from '../../data/detail-sample'
 import site from '../../data/site.json'
 import type { Picks } from '../../scripts/checkout-picks'
@@ -580,8 +579,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .co-grid > * { min-width: 0; }
   @media (min-width: 64rem) { .co-grid { grid-template-columns: minmax(0, 1fr) 22rem; gap: 3rem; align-items: start; } }
   .step-panel[hidden] { display: none; }
-  .step-panel:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .step-panel:not([hidden]) { animation: checkout-rise 0.32s var(--ease-out-rahal); }
+  @keyframes checkout-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   /* Stepper */
   .stepper { gap: 0.25rem; min-width: 0; }
@@ -721,7 +720,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   @media (min-width: 40rem) { .gw-card { padding: 2rem; } }
   .gw-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-grey-200); }
   .gw-amt { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block: 1.25rem 1.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-grey-50); }
-  .gw-view:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
+  .gw-view:not([hidden]) { animation: checkout-rise 0.32s var(--ease-out-rahal); }
   .cc-ico { position: absolute; inset-block: 0; right: 0.9rem; display: grid; place-items: center; pointer-events: none; }
   .otp-in { text-align: center; font-size: 1.5rem; letter-spacing: 0.5em; font-weight: 700; }
   .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
