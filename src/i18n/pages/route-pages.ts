@@ -47,8 +47,8 @@ const en: Localized<RoutePagesCopy>['en'] = {
 
 const ku: Localized<RoutePagesCopy>['ku'] = {
   meta: {
-    title: 'گەشتی {from} بۆ {to} | ڕەحال',
-    description: 'گەشتی {from} بۆ {to} لە ڕەحال حجز بکە: بژاردەکانی چەند کۆمپانیایەکی فڕۆکەوانی بەراورد بکە و بە کاش یان قیست پارە بدە.',
+    title: 'گەشتی {from} بۆ {to} | ڕەحاڵ',
+    description: 'گەشتی {from} بۆ {to} لە ڕەحاڵ حجز بکە: بژاردەکانی چەند کۆمپانیایەکی فڕۆکەوانی بەراورد بکە و بە کاش یان قیست پارە بدە.',
   },
   hero: { title: 'گەشتی {from} بۆ {to}', lead: 'بەروارەکەت هەڵبژێرە، گەشتەکانی ئەم هێڵە بەراورد بکە و بە کاش یان قیست پارە بدە.' },
   facts: { title: 'دەربارەی ئەم هێڵە', route: 'هێڵ', price: 'نرخ', pay: 'پارەدان', payValue: 'کاش یان قیست', cta: 'گەشتەکان ببینە' },
@@ -57,7 +57,7 @@ const ku: Localized<RoutePagesCopy>['ku'] = {
     hotels: 'هوتێل لە {to}',
     hotelsLine: 'بژاردە بۆ هەموو بودجەیەک.',
     esim: 'eSIM بۆ {country}',
-    esimLine: 'پاکێجی ئینتەرنێتی ناوخۆیی لە ڕەحال.',
+    esimLine: 'پاکێجی ئینتەرنێتی ناوخۆیی لە ڕەحاڵ.',
     guide: 'ڕێبەری گەشت: {country}',
     guideLine: 'ئەوەی پێش گەشت پێویستە بیزانیت.',
   },

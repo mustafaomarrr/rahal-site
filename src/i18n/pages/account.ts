@@ -455,6 +455,7 @@ export const account: Localized<typeof ar> = {
       pay: {
         title: 'شێوازی پارەدان',
         lead: 'شێوازی پارەدان هەڵبژێرە. دواتر لە لاپەڕەیەکی پارێزراودا پارە دەدەیت.',
+        // Method names and lines come from the shared glossary (src/data/glossary.ts).
         plans: 'قیستەکانت هەڵبژێرە',
         months: 'مانگ',
         firstToday: 'یەکەم پارەدان ئەمڕۆ',
@@ -464,7 +465,7 @@ export const account: Localized<typeof ar> = {
       },
       gateway: {
         title: 'پارەدانی پارێزراو',
-        merchant: 'رەحال بۆ گەشت و گوزار',
+        merchant: 'ڕەحاڵ بۆ گەشت و گوزار',
         amount: 'بڕ',
         expires: 'دانیشتنەکە کۆتایی دێت لە',
         cardNo: 'ژمارەی کارت',

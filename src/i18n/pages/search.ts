@@ -448,7 +448,10 @@ const ku: Localized<SearchCopy>['ku'] = {
       legendFlights: 'نرخ بە هەزار دینار بۆ هەر کەسێک', legendHotels: 'نرخی شەوێک بە هەزار دینار',
       done: 'تەواو', close: 'داخستن', depart: 'ڕۆیشتن', ret: 'گەڕانەوە', checkin: 'چوونەژوورەوە', checkout: 'چوونەدەرەوە',
       pickReturn: 'ئێستا ڕۆژی گەڕانەوە هەڵبژێرە', pickCheckout: 'ئێستا ڕۆژی چوونەدەرەوە هەڵبژێرە',
-      cheapest: 'هەرزانترین ڕۆژی نزیک', prev: 'ڕۆژانی پێشوو', next: 'ڕۆژانی دواتر', low: 'نرخی کەمتر', perNight: 'بۆ شەوێک',
+      cheapest: 'هەرزانترین ڕۆژی نزیک', prev: 'ڕۆژانی پێشوو', next: 'ڕۆژانی دواتر',
+      // DRAFT ku – team review
+      prevMonth: 'مانگی پێشوو', nextMonth: 'مانگی داهاتوو',
+      low: 'نرخی کەمتر', perNight: 'بۆ شەوێک',
     },
     flights: {
       outbound: 'چوون', inbound: 'گەڕانەوە', details: 'وردەکاری گەشت', hide: 'وردەکاری بشارەوە', layover: 'وەستان لە',
