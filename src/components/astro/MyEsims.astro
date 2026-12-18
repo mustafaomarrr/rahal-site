@@ -189,7 +189,7 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
     </ul>
   )}
 
-  <p class="sr-only" aria-live="polite" data-me-live data-copied-tpl={t.copiedLive}></p>
+  <p class="sr-only" aria-live="polite" data-me-live data-copied-tpl={t.copiedLive} data-failed-tpl={t.copyFailed}></p>
   <p class="mt-6 flex items-start justify-center gap-1.5 text-micro text-grey-700"><Icon name="info" className="mt-0.5 size-4 shrink-0" />{t.demo}</p>
 </div>
 
@@ -202,7 +202,9 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
   .me-x:hover { background: color-mix(in srgb, var(--color-forest) 8%, transparent); }
 
   .me-card { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); scroll-margin-block: 6rem; }
-  .me-card:target, .me-card:focus { border-color: var(--color-forest); outline: none; }
+  .me-card:target { border-color: var(--color-forest); }
+  /* Focus lands here from a #esim- link or after the reminder is dismissed: a clear ring, not only a border change. */
+  .me-card:focus { border-color: var(--color-forest); outline: 3px solid var(--color-forest); outline-offset: 3px; }
   @media (min-width: 40rem) { .me-card { padding: 1.5rem; } }
   .me-flag { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex-shrink: 0; border-radius: var(--radius-pill); border: 1px solid var(--color-grey-200); object-fit: cover; background: var(--color-grey-50); }
   .me-status { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; min-height: 1.75rem; padding-inline: 0.6rem; border-radius: var(--radius-pill); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
@@ -286,12 +288,25 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
     const remind = root.querySelector<HTMLElement>('[data-me-remind]')
     try { if (remind && sessionStorage.getItem(REMIND_KEY)) remind.hidden = true } catch { /* storage off */ }
 
+    // Top up / Buy again open a pop-up, so with JS they are buttons (Space and Enter both work); without JS they stay
+    // links to the country's plans.
+    for (const a of root.querySelectorAll<HTMLAnchorElement>('a[data-topup]')) {
+      if (!(document.getElementById(`topup-${a.dataset.topup}`) as HTMLDialogElement | null)?.showModal) continue
+      const b = document.createElement('button')
+      // Keep every attribute but href (class, data-topup and Astro's scoped-style attribute).
+      for (const at of a.attributes) if (at.name !== 'href') b.setAttribute(at.name, at.value)
+      b.type = 'button'
+      b.setAttribute('aria-haspopup', 'dialog')
+      b.append(...a.childNodes)
+      a.replaceWith(b)
+    }
+
     let opener: HTMLElement | null = null
     root.addEventListener('click', (e) => {
       const target = e.target as Element
       const me = e as MouseEvent
 
-      const top = target.closest<HTMLAnchorElement>('[data-topup]')
+      const top = target.closest<HTMLElement>('[data-topup]')
       if (top && !me.metaKey && !me.ctrlKey && !me.shiftKey) {
         const sheet = document.getElementById(`topup-${top.dataset.topup}`) as HTMLDialogElement | null
         if (sheet?.showModal) {
@@ -328,7 +343,8 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
           btn.dataset.timer = String(window.setTimeout(() => { btn.classList.remove('is-copied'); label.textContent = before }, 2000))
         }
         const selectIt = () => {
-          // No clipboard access: select the code so it can be copied by hand.
+          // No clipboard access: say so, and select the code so it can be copied by hand.
+          say((live.dataset.failedTpl ?? '{label}').replace('{label}', btn.dataset.meLabel ?? ''))
           const el = btn.parentElement?.querySelector('[data-me-val]')
           if (!el) return
           const range = document.createRange()
