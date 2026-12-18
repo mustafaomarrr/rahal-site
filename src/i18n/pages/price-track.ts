@@ -1,7 +1,7 @@
 /**
  * Price tracking (results page, flight detail page and My bookings). Design only: no alerts are sent.
  * NEW MICROCOPY – review. Kurdish is a DRAFT (Sorani) – needs review.
- * `{lo}`, `{hi}`, `{min}`, `{max}`, `{now}`, `{days}`, `{route}`, `{from}`, `{to}`, `{amount}` and `{n}` are filled in.
+ * `{trend}` (one of `trend`), `{lo}`, `{hi}`, `{min}`, `{max}`, `{now}`, `{days}`, `{route}`, `{from}`, `{to}`, `{amount}` and `{n}` are filled in.
  */
 import type { Localized } from '../../lib/i18n'
 
@@ -10,7 +10,8 @@ const ar = {
   historyTitle: 'تاريخ الأسعار',
   level: { low: 'الأسعار واطية لهالتواريخ', typical: 'الأسعار طبيعية لهالتواريخ', high: 'الأسعار عالية لهالتواريخ' },
   usual: 'عادةً من {lo} إلى {hi} للشخص',
-  chartLabel: 'السعر خلال آخر {days} يوم: الأقل {min}، الأعلى {max}، اليوم {now}.',
+  chartLabel: 'السعر خلال آخر {days} يوم: الأقل {min}، الأعلى {max}، اليوم {now}. {trend}',
+  trend: { up: 'السعر بصعود.', down: 'السعر بنزول.', flat: 'السعر تقريباً ثابت.' },
   ago: 'قبل {days} يوم',
   today: 'اليوم',
   hint: 'نعرضلك تغيّر السعر لهالبحث بصفحة حجوزاتي.',
@@ -30,9 +31,9 @@ const ar = {
   now: 'حالياً',
   passed: 'هالتواريخ فاتت.',
   stop: 'وكّف المتابعة',
-  stopFor: 'وكّف متابعة {route}',
+  stopFor: 'وكّف المتابعة: {route}',
   see: 'شوف الرحلات',
-  seeFor: 'شوف رحلات {route}',
+  seeFor: 'شوف الرحلات: {route}',
   route: '{from} إلى {to}',
   travellers: { one: 'مسافر واحد', other: '{n} مسافرين' },
   oneway: 'ذهاب فقط',
@@ -45,7 +46,8 @@ export const priceTrackCopy: Localized<typeof ar> = {
     historyTitle: 'Price history',
     level: { low: 'Prices are low for these dates', typical: 'Prices are typical for these dates', high: 'Prices are high for these dates' },
     usual: 'Usually {lo} to {hi} per person',
-    chartLabel: 'Price over the last {days} days: lowest {min}, highest {max}, today {now}.',
+    chartLabel: 'Price over the last {days} days: lowest {min}, highest {max}, today {now}. {trend}',
+    trend: { up: 'The price is going up.', down: 'The price is going down.', flat: 'The price has stayed about the same.' },
     ago: '{days} days ago',
     today: 'Today',
     hint: 'We’ll show price changes for this search in My bookings.',
@@ -65,9 +67,9 @@ export const priceTrackCopy: Localized<typeof ar> = {
     now: 'Now',
     passed: 'These dates have passed.',
     stop: 'Stop tracking',
-    stopFor: 'Stop tracking {route}',
+    stopFor: 'Stop tracking: {route}',
     see: 'See flights',
-    seeFor: 'See flights {route}',
+    seeFor: 'See flights: {route}',
     route: '{from} to {to}',
     travellers: { one: '1 traveller', other: '{n} travellers' },
     oneway: 'One way',
@@ -78,7 +80,8 @@ export const priceTrackCopy: Localized<typeof ar> = {
     historyTitle: 'مێژووی نرخ',
     level: { low: 'نرخەکان بۆ ئەم بەروارانە نزمن', typical: 'نرخەکان بۆ ئەم بەروارانە ئاسایین', high: 'نرخەکان بۆ ئەم بەروارانە بەرزن' },
     usual: 'بە زۆری {lo} تا {hi} بۆ یەک کەس',
-    chartLabel: 'نرخ لە {days} ڕۆژی ڕابردوودا: کەمترین {min}، زۆرترین {max}، ئەمڕۆ {now}.',
+    chartLabel: 'نرخ لە {days} ڕۆژی ڕابردوودا: کەمترین {min}، زۆرترین {max}، ئەمڕۆ {now}. {trend}',
+    trend: { up: 'نرخ بەرز دەبێتەوە.', down: 'نرخ دادەبەزێت.', flat: 'نرخ نزیکەی وەک خۆی ماوەتەوە.' },
     ago: '{days} ڕۆژ لەمەوبەر',
     today: 'ئەمڕۆ',
     hint: 'گۆڕانی نرخی ئەم گەڕانە لە حجزەکانم پیشان دەدەین.',
@@ -98,9 +101,9 @@ export const priceTrackCopy: Localized<typeof ar> = {
     now: 'ئێستا',
     passed: 'ئەم بەروارانە تێپەڕین.',
     stop: 'بەدواداچوون ڕابگرە',
-    stopFor: 'بەدواداچوونی {route} ڕابگرە',
+    stopFor: 'بەدواداچوون ڕابگرە: {route}',
     see: 'گەشتەکان ببینە',
-    seeFor: 'گەشتەکانی {route} ببینە',
+    seeFor: 'گەشتەکان ببینە: {route}',
     route: '{from} بۆ {to}',
     travellers: { one: 'یەک گەشتیار', other: '{n} گەشتیار' },
     oneway: 'تەنها چوون',

@@ -99,7 +99,7 @@ const cfg = {
         <div class="row2">
           <div class="budget">
             <label for="ex-budget" class="lgd">{t.budget}</label>
-            <output for="ex-budget" class="bout tabular-nums" data-budget-out>{t.any}</output>
+            <output for="ex-budget" class="bout tabular-nums" data-budget-out aria-live="off">{t.any}</output>
             <input id="ex-budget" type="range" min="0" max="1" step="1" value="1" data-budget />
           </div>
           <label class="tog">
@@ -242,7 +242,8 @@ const cfg = {
   .map :global(.ex-pin) { display: inline-flex; min-height: 2rem; min-width: 2rem; align-items: center; justify-content: center; padding-inline: 0.6rem; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-forest); border: 1.5px solid var(--color-forest); font: 700 0.8125rem/1 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; transition: background-color 0.12s, color 0.12s; }
   /* A 48px touch area around the small pill. */
   .map :global(.ex-pin::after) { content: ''; position: absolute; inset: -0.5rem; }
-  .map :global(.ex-pin.is-cheap) { background: var(--color-volt); border-color: var(--color-volt); }
+  /* Cheapest: volt fill with a thick forest ring, so it stands apart from the map and the other pins by more than colour. */
+  .map :global(.ex-pin.is-cheap) { background: var(--color-volt); border: 3px solid var(--color-forest); }
   .map :global(.ex-pin.is-hot), .map :global(.ex-pin:hover) { background: var(--color-forest); color: var(--color-paper); border-color: var(--color-forest); z-index: 2; }
   .map :global(.ex-pin:focus-visible) { outline: 3px solid var(--color-forest); outline-offset: 2px; z-index: 3; }
   .map :global(.ex-pin[hidden]) { display: none; }

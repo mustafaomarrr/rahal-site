@@ -86,7 +86,7 @@ export function initTripBundle() {
     }
     set('[data-opt-price]', f.money(price))
     const btn = el.querySelector<HTMLButtonElement>('[data-opt-btn]')!
-    btn.setAttribute('aria-label', `${cfg.w.add} ${name}`)
+    btn.setAttribute('aria-label', `${cfg.w.add} ${name}`) // render() keeps it in step with the visible word
     return { el, btn, kind, id, name, price }
   })
   if (!opts.length) return
@@ -107,8 +107,10 @@ export function initTripBundle() {
     for (const o of opts) {
       const on = picked.get(o.kind) === o
       o.el.classList.toggle('is-on', on)
-      o.btn.setAttribute('aria-pressed', String(on))
-      o.btn.querySelector('[data-opt-word]')!.textContent = on ? cfg.w.added : cfg.w.add
+      // The spoken name follows the visible word (Add / Added), so no aria-pressed on top of it.
+      const word = on ? cfg.w.added : cfg.w.add
+      o.btn.querySelector('[data-opt-word]')!.textContent = word
+      o.btn.setAttribute('aria-label', `${word} ${o.name}`)
     }
     const extras = [...picked.values()].reduce((sum, o) => sum + o.price, 0)
     const total = base + extras

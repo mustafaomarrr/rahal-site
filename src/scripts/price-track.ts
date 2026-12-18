@@ -79,6 +79,7 @@ type Words = {
   level: Record<'low' | 'typical' | 'high', string>
   usual: string
   chartLabel: string
+  trend: Record<'up' | 'down' | 'flat', string>
   ago: string
   on: string
   off: string
@@ -93,13 +94,21 @@ type Words = {
 }
 type Cfg = { intl: string; currency: string; base: number; names: Record<string, string>; flights: string; w: Words }
 
+/** Which way the price is heading: today against the average of the oldest quarter, with a 3% dead zone. */
+export function trendOf(hist: number[]): 'up' | 'down' | 'flat' {
+  const head = hist.slice(0, Math.max(1, Math.floor(hist.length / 4)))
+  const then = head.reduce((a, b) => a + b, 0) / head.length
+  const now = hist[hist.length - 1]
+  return now > then * 1.03 ? 'up' : now < then * 0.97 ? 'down' : 'flat'
+}
+
 /** Fills the level line, the usual range and the chart's label. */
 function describe(root: ParentNode, cfg: Cfg, f: ReturnType<typeof fmt>, hist: number[]) {
   const band = priceBand(hist)
   const c = chartOf(root)
   if (c) {
     draw(c, hist, band)
-    c.svg.setAttribute('aria-label', fill(cfg.w.chartLabel, { days: f.num(priceTrack.days), min: f.money(band.min), max: f.money(band.max), now: f.money(band.now) }))
+    c.svg.setAttribute('aria-label', fill(cfg.w.chartLabel, { days: f.num(priceTrack.days), min: f.money(band.min), max: f.money(band.max), now: f.money(band.now), trend: cfg.w.trend[trendOf(hist)] }))
   }
   root.querySelectorAll<HTMLElement>('[data-pt-level]').forEach((el) => (el.dataset.level = band.level))
   root.querySelectorAll<HTMLElement>('[data-pt-level-text]').forEach((el) => (el.textContent = cfg.w.level[band.level]))
@@ -171,9 +180,16 @@ export function initTrackedList() {
 
   const render = (focusAt = -1) => {
     const items = readTracked()
+    // When another tab changes the list, put focus back on the same control of the same card (or its neighbour).
+    const active = document.activeElement
+    const was = focusAt < 0 && active instanceof HTMLElement && list.contains(active) ? active.closest<HTMLElement>('li[data-id]') : null
+    const wasKey = was ? (active!.matches('[data-t-see]') ? '[data-t-see]' : '[data-t-stop]') : ''
+    const wasIdx = was ? [...list.children].indexOf(was) : -1
+    const wasId = was?.dataset.id
     list.replaceChildren()
     items.forEach((item, idx) => {
       const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLLIElement
+      li.dataset.id = item.id
       const set = (sel: string, text: string) => li.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text))
       const route = fill(cfg.w.route, { from: cfg.names[item.from] ?? item.from, to: cfg.names[item.to] ?? item.to })
       const [d1, d2] = item.dates.split('_')
@@ -219,6 +235,11 @@ export function initTrackedList() {
     if (focusAt >= 0) {
       const stops = list.querySelectorAll<HTMLButtonElement>('[data-t-stop]')
       ;(stops[Math.min(focusAt, stops.length - 1)] ?? empty.querySelector<HTMLElement>('a'))?.focus()
+    } else if (was) {
+      const same = [...list.querySelectorAll<HTMLElement>('li[data-id]')].find((li) => li.dataset.id === wasId)
+      const near = list.children[Math.min(wasIdx, list.children.length - 1)] as HTMLElement | undefined
+      const pickIn = (li?: HTMLElement) => [...(li?.querySelectorAll<HTMLElement>(`${wasKey}, [data-t-stop]`) ?? [])].find((el) => !el.closest('[hidden]'))
+      ;(pickIn(same) ?? pickIn(near) ?? empty.querySelector<HTMLElement>('a'))?.focus({ preventScroll: true })
     }
   }
   window.addEventListener('storage', (e) => e.key === priceTrack.storageKey && render())

@@ -68,7 +68,7 @@ const trackedCfg = {
   base: 0,
   names: Object.fromEntries(places.filter((p) => p.kind !== 'esim').map((p) => [p.code, say(p.name, locale)])),
   flights: L('/search/flights'),
-  w: { level: pt.level, usual: pt.usual, chartLabel: pt.chartLabel, ago: pt.ago, on: pt.on, off: pt.off, route: pt.route, down: pt.down, up: pt.up, same: pt.same, travellers: pt.travellers, oneway: pt.oneway, stopFor: pt.stopFor, seeFor: pt.seeFor },
+  w: { level: pt.level, usual: pt.usual, chartLabel: pt.chartLabel, trend: pt.trend, ago: pt.ago, on: pt.on, off: pt.off, route: pt.route, down: pt.down, up: pt.up, same: pt.same, travellers: pt.travellers, oneway: pt.oneway, stopFor: pt.stopFor, seeFor: pt.seeFor },
 }
 const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}', num(a.paid)).replace('{of}', num(a.of))
 ---
@@ -316,9 +316,9 @@ const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}
   .t-now { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
   .t-change { font-weight: 700; font-size: var(--text-small); }
   .t-change[data-dir='down'] { color: var(--color-forest); }
-  .t-change[data-dir='down']::before { content: '↓ '; }
+  .t-change[data-dir='down']::before { content: '↓ '; content: '↓ ' / ''; } /* arrow is decoration: the words say up or down */
   .t-change[data-dir='up'] { color: var(--color-warning-fg); }
-  .t-change[data-dir='up']::before { content: '↑ '; }
+  .t-change[data-dir='up']::before { content: '↑ '; content: '↑ ' / ''; }
   .t-level { margin-top: 0.75rem; font-size: var(--text-small); font-weight: 500; }
   .t-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.5rem; margin-top: 1rem; }
   .empty { padding: 2.5rem 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); text-align: center; }
