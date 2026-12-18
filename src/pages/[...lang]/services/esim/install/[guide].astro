@@ -1,0 +1,252 @@
+---
+/**
+ * eSIM install guide for one phone type (Dec 18 2026): /services/esim/install/<phone>, ar/en/ku.
+ * After Airalo's per-device guides: pick your phone, check it first, a tab per install method with numbered
+ * steps and a screenshot frame per step, what to do after installing, turning it on when you land, quick
+ * help topics and a FAQ for that phone.
+ * Structure: src/data/esim-guides.ts. Words: src/i18n/pages/esim-guides.ts + src/i18n/pages/esim-install.ts.
+ * Screenshots are placeholders.
+ */
+import Base from '../../../../../layouts/Base.astro'
+import PageHero from '../../../../../components/astro/PageHero.astro'
+import EsimCheckSheet from '../../../../../components/astro/EsimCheckSheet.astro'
+import EsimPhoneCheck from '../../../../../components/astro/EsimPhoneCheck.astro'
+import EsimGuideSteps from '../../../../../components/astro/EsimGuideSteps.astro'
+import Faq from '../../../../../components/astro/Faq.astro'
+import { Icon } from '../../../../../components/ui/Icon'
+import { LOCALES, localePath, pick, type Locale } from '../../../../../lib/i18n'
+import { ESIM_GUIDES, ESIM_HELP, guidePath, helpPath, type EsimGuide } from '../../../../../data/esim-guides'
+import { esimGuides } from '../../../../../i18n/pages/esim-guides'
+import { esimInstall } from '../../../../../i18n/pages/esim-install'
+import { ui } from '../../../../../i18n/ui'
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((l) => ESIM_GUIDES.map((g) => ({ params: { lang: l === 'ar' ? undefined : l, guide: g.slug }, props: { locale: l, guide: g } })))
+}
+
+const { locale, guide: g } = Astro.props as { locale: Locale; guide: EsimGuide }
+const c = pick(esimGuides, locale, 'esim-guides')
+const ti = pick(esimInstall, locale, 'esim-install')
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+const phone = c.phones[g.id]
+const fill = (s: string) => s.replace('{phone}', phone)
+const parts = (s: string) => s.split(/(\[[^\]]+\])/).filter(Boolean)
+const p = g.installCopy ? ti.platforms[g.installCopy] : c.other
+const path = guidePath(g.id)
+const icon = (m: string) => (m === 'qr' ? 'qr' : m === 'manual' ? 'copy' : 'checkCircle') as 'qr' | 'copy' | 'checkCircle'
+
+const howTo = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: fill(c.title),
+  description: c.lead,
+  inLanguage: locale === 'ku' ? 'ckb' : locale,
+  totalTime: 'PT5M',
+  step: [...p.methods[g.start]!.steps, ...p.arrival, c.last].map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s.replace(/\[|\]/g, '') })),
+}
+---
+
+<Base locale={locale} path={path} pageId={`esim_guide_${g.id}`} title={fill(c.meta.title)} description={fill(c.meta.description)} jsonLd={[howTo]} share={{ kind: 'esim' }}>
+  <PageHero
+    locale={locale}
+    crumbs={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim, href: '/services/esim' }, { label: c.crumb, href: '/services/esim/install' }, { label: phone }]}
+    title={fill(c.title)}
+    lead={c.lead}
+    media={false}
+  />
+
+  <!-- Pick your phone -->
+  <nav class="pt-6 lg:pt-8" aria-label={c.phonesNav}>
+    <div class="container-x">
+      <ul class="pf-tabs">
+        {
+          ESIM_GUIDES.map((x) => (
+            <li>
+              <a href={L(guidePath(x.id))} class="pf-tab" aria-current={x.id === g.id ? 'page' : undefined}>
+                <Icon name="smartphone" className="size-5" />
+                {c.phones[x.id]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 1 · Before you start -->
+  <section id="before" class="scroll-mt-24 py-10 lg:py-14" aria-labelledby="before-title">
+    <div class="container-x grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+      <div class="min-w-0">
+        <h2 id="before-title" class="text-h2 font-bold">{c.before}</h2>
+        <ul class="mt-6 grid gap-3">
+          <li><EsimPhoneCheck locale={locale} text={ti.before.check} tone="line" /></li>
+          {
+            ti.before.items.map((s) => (
+              <li class="ready">
+                <span class="ready-ico" aria-hidden="true"><Icon name="check" className="size-4" /></span>
+                <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="ui-chip">{x.slice(1, -1)}</bdi> : x))}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <aside class="warn self-start" aria-labelledby="warn-title">
+        <span class="warn-ico" aria-hidden="true"><Icon name="warning" className="size-5" /></span>
+        <div class="min-w-0">
+          <h3 id="warn-title" class="font-bold">{ti.before.warn.title}</h3>
+          <p class="mt-1 text-soft">{ti.before.warn.body}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2 · Install -->
+  <section id="install" class="scroll-mt-24 bg-grey-50 py-10 lg:py-14" aria-labelledby="install-title">
+    <div class="container-x">
+      <h2 id="install-title" class="text-h2 font-bold">{c.install}</h2>
+      <div class="mt-6" data-tabs>
+        <p class="mb-2 text-small font-bold" id="m-label">{c.method}</p>
+        <div role="tablist" aria-labelledby="m-label" class="m-tabs">
+          {
+            g.methods.map((m) => (
+              <button type="button" role="tab" id={`tab-${m}`} aria-controls={`m-${m}`} aria-selected={m === g.start ? 'true' : 'false'} tabindex={m === g.start ? 0 : -1} class="m-tab">
+                <Icon name={icon(m)} className="size-4" />
+                {p.methods[m]?.label}
+                {m === g.start && g.methods.length > 2 && <span class="m-best">{c.recommended}</span>}
+              </button>
+            ))
+          }
+        </div>
+        <p class="mt-4 flex items-start gap-2 text-micro text-soft"><Icon name="info" className="mt-0.5 size-4 shrink-0" />{c.labels}</p>
+        {
+          g.methods.map((m) => (
+            <div role="tabpanel" id={`m-${m}`} aria-labelledby={`tab-${m}`} tabindex="0" class:list={['m-panel', m === g.start && 'is-active']}>
+              <p class="text-small text-soft">{p.methods[m]!.note}</p>
+              <EsimGuideSteps locale={locale} steps={p.methods[m]!.steps} shot={c.shot} class="mt-4" />
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="after-card mt-8">
+        <h3 class="text-h3 font-bold">{c.after}</h3>
+        <ul class="mt-4 grid gap-3">
+          {
+            p.after.map((s) => (
+              <li class="ready">
+                <span class="ready-ico" aria-hidden="true"><Icon name="check" className="size-4" /></span>
+                <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="ui-chip">{x.slice(1, -1)}</bdi> : x))}</p>
+              </li>
+            ))
+          }
+        </ul>
+        {p.note && <p class="mt-4 text-small text-soft">{parts(p.note).map((x) => (x.startsWith('[') ? <bdi class="ui-chip">{x.slice(1, -1)}</bdi> : x))}</p>}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · When you land -->
+  <section id="arrival" class="scroll-mt-24 py-10 lg:py-14" aria-labelledby="arrival-title">
+    <div class="container-x">
+      <h2 id="arrival-title" class="text-h2 font-bold">{c.arrival}</h2>
+      <p class="mt-1 text-soft">{c.arrivalLead}</p>
+      <EsimGuideSteps locale={locale} steps={[...p.arrival, c.last]} finish class="mt-6 max-w-[44rem]" />
+    </div>
+  </section>
+
+  <!-- 4 · Quick help -->
+  <section class="bg-grey-50 py-10 lg:py-14" aria-labelledby="help-title">
+    <div class="container-x">
+      <h2 id="help-title" class="text-h2 font-bold">{c.helpTitle}</h2>
+      <p class="mt-1 text-soft">{c.helpLead}</p>
+      <ul class="topics mt-6">
+        {
+          ESIM_HELP.map((h) => (
+            <li>
+              <a href={`${L(helpPath(h.id))}#${g.id}`} class="topic">
+                <span class="topic-ico" aria-hidden="true"><Icon name={h.icon} className="size-5" /></span>
+                <span class="min-w-0 flex-1 font-bold">{c.help[h.id].short}</span>
+                <Icon name="chevron" className="size-5" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5 · FAQ + help -->
+  <section class="py-10 lg:py-14" aria-labelledby="faq-title">
+    <div class="container-x grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-10">
+      <div class="min-w-0">
+        <h2 id="faq-title" class="text-h2 font-bold">{fill(c.faqTitle)}</h2>
+        <Faq items={c.faq[g.id]} class="mt-6" />
+      </div>
+      <aside class="help self-start" aria-labelledby="stuck-title">
+        <span class="grid size-12 place-items-center rounded-full bg-mint" aria-hidden="true"><Icon name="chat" className="size-6" /></span>
+        <h3 id="stuck-title" class="mt-4 text-h3 font-bold">{c.stuck.title}</h3>
+        <p class="mt-1 text-soft">{c.stuck.body}</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href={L('/help')} class="btn btn-primary">{c.stuck.cta}</a>
+          <a href={L('/services/esim/install')} class="btn btn-outline">{c.overview}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <EsimCheckSheet locale={locale} />
+</Base>
+
+<script>
+  import '../../../../../scripts/tabs'
+</script>
+
+<style>
+  .ready { display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.8; }
+  .ready-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 1.75rem; block-size: 1.75rem; margin-block-start: 0.2rem; border-radius: 999px; background: var(--color-grey-100); }
+  .warn { display: flex; gap: 0.875rem; border: 2px solid var(--color-warning-line); border-radius: 1.25rem; padding: 1.25rem; background: var(--color-paper); }
+  .warn-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 999px; background: var(--color-warning); color: var(--color-warning-fg); }
+  .ui-chip {
+    display: inline-block; margin-inline: 0.125rem; padding: 0 0.5rem; border-radius: 0.5rem;
+    background: var(--color-grey-100); font-weight: 700; font-size: 0.9375em; line-height: 1.7; white-space: nowrap; direction: ltr; unicode-bidi: isolate;
+  }
+  @media (max-width: 22rem) { .ui-chip { white-space: normal; } }
+
+  .pf-tabs { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding-inline: 1.25rem; }
+  .pf-tabs::-webkit-scrollbar { display: none; }
+  @media (min-width: 40rem) { .pf-tabs { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; } }
+  .pf-tab {
+    display: inline-flex; align-items: center; gap: 0.5rem; flex-shrink: 0; white-space: nowrap; min-block-size: 3rem; padding-inline: 1.125rem;
+    border-radius: 999px; border: 1px solid var(--color-grey-500); background: var(--color-paper); font-weight: 700; font-size: var(--text-small);
+    transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pf-tab:hover { border-color: var(--color-forest); }
+  .pf-tab[aria-current='page'] { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
+
+  .m-tabs { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border-radius: 1.75rem; background: var(--color-grey-100); max-inline-size: 100%; }
+  .m-tab {
+    display: inline-flex; align-items: center; gap: 0.375rem; min-block-size: 3rem; padding-inline: 0.875rem;
+    border-radius: 999px; font-weight: 700; font-size: var(--text-small); color: var(--color-forest);
+    transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .m-tab:hover { background: var(--color-grey-200); }
+  .m-tab[aria-selected='true'] { background: var(--color-forest); color: var(--color-paper); }
+  .m-best { border-radius: 999px; background: var(--color-volt); color: var(--color-forest); padding: 0.0625rem 0.5rem; font-size: var(--text-micro); }
+  .m-panel { margin-block-start: 1.25rem; border-radius: 1.25rem; }
+  .m-panel:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 4px; }
+
+  .after-card { border-radius: 1.25rem; background: var(--color-paper); padding: 1.25rem; }
+  @media (min-width: 64rem) { .after-card { padding: 2rem; } }
+
+  .topics { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .topic {
+    display: flex; align-items: center; gap: 0.875rem; block-size: 100%; min-block-size: 4.5rem; padding: 0.875rem 1rem;
+    border: 1px solid var(--color-grey-200); border-radius: 1.25rem; background: var(--color-paper);
+    transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .topic:hover { border-color: var(--color-forest); }
+  .topic-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 999px; background: var(--color-mint); }
+  .help { border-radius: 1.25rem; background: var(--color-grey-50); padding: 1.5rem; }
+  @media (prefers-reduced-motion: reduce) { .pf-tab, .m-tab, .topic { transition: none; } }
+</style>

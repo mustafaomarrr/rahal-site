@@ -14,6 +14,8 @@ import { formatNumber, localePath, pick, type Locale } from '../../lib/i18n'
 import { esimCheck } from '../../i18n/pages/esim-check'
 import { esimPage } from '../../i18n/pages/esim-page'
 import { ESIM_BRANDS, ESIM_DEVICES, ESIM_SOURCES } from '../../data/esim-devices'
+import { ESIM_GUIDES, guidePath } from '../../data/esim-guides'
+import { esimGuides } from '../../i18n/pages/esim-guides'
 
 interface Props {
   locale: Locale
@@ -38,6 +40,7 @@ const brandList = Object.keys(ESIM_BRANDS)
 /** Headings under the checker (tips, answer, not found): one level below the checker title, or h2 when the page h1 is the title. */
 const Sub = subLevel ?? (heading === 'h2' ? 'h3' : 'h2')
 
+const gc = pick(esimGuides, locale, 'esim-guides')
 const payload = {
   /** The phone list loads from here on first use (see pages/data/esim-devices.json.ts). */
   devicesUrl: '/data/esim-devices.json',
@@ -49,6 +52,8 @@ const payload = {
     source: t.source, notFound: t.notFound, more: t.more, detect: t.detect, empty: t.empty, done: t.sheet.done, live: t.live,
   },
   plansHref: L(plansHref),
+  /** Install guide per phone brand (brands without their own guide get "other Android"). */
+  guides: Object.fromEntries(ESIM_GUIDES.map((g) => [g.id, { href: L(guidePath(g.id)), label: gc.links.guide.replace('{phone}', gc.phones[g.id]), brands: g.brands }])),
   sheet,
   sub: Sub,
 }
@@ -185,6 +190,11 @@ const uid = sheet ? `${locale}-sheet` : locale
       <a class="btn btn-primary" data-cta></a>
       <button type="button" class="btn btn-grey" data-again></button>
     </div>
+    <p class="mt-3" data-guide-row>
+      <a class="inline-flex min-h-12 items-center gap-2 font-bold underline underline-offset-4" data-guide>
+        <Icon name="smartphone" className="size-5" /><span data-guide-text></span>
+      </a>
+    </p>
     <p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-soft">
       <span data-source></span>
       <button type="button" class="min-h-12 underline underline-offset-4" data-change></button>
