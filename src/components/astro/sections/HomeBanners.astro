@@ -19,7 +19,7 @@
 import { getImage } from 'astro:assets'
 import RowHead from '../RowHead.astro'
 import { Icon } from '../../ui/Icon'
-import { localePath, pick, type Locale } from '../../../lib/i18n'
+import { formatNumber, localePath, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
 import { homeLayout } from '../../../i18n/pages/home-layout'
 import { homeBanners, BANNER_SIZE, BANNER_SETTINGS, BANNER_WIDTHS, type BannerButtonPosition } from '../../../data/home-banners'
@@ -78,13 +78,13 @@ const rowSizes = `(min-width: 64rem) min(${Math.ceil(100 / pv.laptop)}vw, ${Math
       data-row
       data-offers
       data-autoplay={plays ? String(Math.max(3, autoplaySeconds) * 1000) : undefined}
-      aria-roledescription="carousel"
+      aria-roledescription={t.banners.carousel}
       style={`--pv-phone:${pv.phone};--pv-tablet:${pv.tablet};--pv-laptop:${pv.laptop}`}
     >
       <RowHead id="banners-title" title={t.banners.label} prev={t.banners.prev} next={t.banners.next} />
       <ul class="row-track offer-track mt-5" data-track>
         {banners.map((b, i) => (
-          <li class="offer" data-slide aria-roledescription="slide" aria-label={`${i + 1} / ${n}`}>
+          <li class="offer" data-slide aria-roledescription={t.banners.slideRole} aria-label={t.banners.slideOf.replace('{n}', formatNumber(i + 1, locale)).replace('{total}', formatNumber(n, locale))}>
             <div class="offer-card relative overflow-hidden rounded-card lg:rounded-block">
               <a href={href(b.link)} class="banner-link block" draggable="false">
                 {b.src ? (

@@ -36,14 +36,14 @@ const ar = {
   },
   // Handoff sheet: BRIEF (steps, no SuperQi, QR line is LIVE), NEW MICROCOPY for the rest
   handoff: {
-    title: 'كمّل برحّال داخل سوبركي',
+    title: 'كمّل برحّال داخل SuperQi',
     prepared: 'اللي جهّزته',
     nextTitle: 'شنو يصير بعدين',
     steps: ['يفتح SuperQi', 'تدخل رحّال', 'تكمل الحجز'],
     openNote: 'راح نفتحلك رحّال، كمّل من هناك',
     cta: 'افتح رحّال بالتطبيق',
     noApp: 'ما عندك SuperQi؟',
-    noAppBody: 'نزّل تطبيق سوبركي من المتجر، وبعدها ادخل على رحّال.',
+    noAppBody: 'نزّل تطبيق SuperQi من المتجر، وبعدها ادخل على رحّال.',
     appStore: 'App Store',
     playStore: 'Google Play',
     downloadOn: 'التحميل من',

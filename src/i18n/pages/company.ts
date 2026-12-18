@@ -33,14 +33,14 @@ const ar = {
   },
 
   about: {
-    meta: { title: 'من نحن', description: 'تعرّف على رحّال، تطبيق السفر داخل سوبركي ووكيل السفر المعتمد من IATA في بغداد: قصتنا، رسالتنا، رؤيتنا، وركائزنا الأربع.' },
+    meta: { title: 'من نحن', description: 'تعرّف على رحّال، تطبيق السفر داخل SuperQi ووكيل السفر المعتمد من IATA في بغداد: قصتنا، رسالتنا، رؤيتنا، وركائزنا الأربع.' },
     // LIVE
     title: 'رحلتنا بدأت بخطوة أولى',
-    lead: 'رحّال هو تطبيق السفر الكامل جوّا سوبركي. كل شي يخص سفرتك من الطيارة للفندق لشريحة eSIM بمكان واحد وبضغطة وحدة.',
+    lead: 'رحّال هو تطبيق السفر الكامل جوّا SuperQi. كل شي يخص سفرتك من الطيارة للفندق لشريحة eSIM بمكان واحد وبضغطة وحدة.',
     // GEO summary (Dec 17): facts from the live footer (name, IATA, SuperQi, Baghdad), services and contact.
     summary: {
       title: 'شنو هو رحّال؟',
-      body: 'رحّال (رحّال للسياحة والسفر) تطبيق سفر عراقي ووكيل سفر معتمد من IATA، مقرّه بغداد، وجزء من منظومة SuperQi. من داخل تطبيق سوبركي تحجز تذاكر الطيران والفنادق، وتشتري باقات eSIM للسفر، وتدفع بالدينار العراقي بالبطاقة أو المحفظة أو بالأقساط بدون فوائد (0%).',
+      body: 'رحّال (رحّال للسياحة والسفر) تطبيق سفر عراقي ووكيل سفر معتمد من IATA، مقرّه بغداد، وجزء من منظومة SuperQi. من داخل تطبيق SuperQi تحجز تذاكر الطيران والفنادق، وتشتري باقات eSIM للسفر، وتدفع بالدينار العراقي بالبطاقة أو المحفظة أو بالأقساط بدون فوائد (0%).',
       facts: [
         { label: 'المقر', value: 'بغداد، العراق' },
         { label: 'الاعتماد', value: 'وكيل معتمد من IATA' },
@@ -53,7 +53,7 @@ const ar = {
       title: 'لأن الحاجة إلى التنقل لا تتوقف',
       body: [
         'الحاجة إلى الوصول لا تتوقف حين يصعب العالم، بل تكبر. كل شخص يحاول المساعدة، لكن لم يُبنَ شيء للمسافر العراقي، بجواز سفره وسياقه ولغته، الذي يحتاج ببساطة جواباً واضحاً وشخصاً يبقى بجانبه حتى يصل.',
-        'رحّال بُني لهذا: رفيقك الذي يصلك بالعالم بضغطة واحدة، داخل سوبركي.',
+        'رحّال بُني لهذا: رفيقك الذي يصلك بالعالم بضغطة واحدة، داخل SuperQi.',
       ],
       nameTitle: 'كلمةٌ تعني أكثر من مجرّد مسافر',
       name: 'الرحّال من جعل الحركةَ نهجَ حياة؛ من يخرج إلى العالم لا هروباً، بل وصولاً وتعلّماً وعودةً مختلفاً. سمّينا هذه المنصة باسم كلّهم.',
@@ -64,7 +64,7 @@ const ar = {
     mission: {
       title: 'نبني رفيق السفر الأكثر ثقة بالمنطقة',
       missionLabel: 'رسالتنا',
-      mission: 'نطمح نصير رفيق السفر الأكثر ثقة بالشرق الأوسط، التطبيق اللي تلجأله جوّا Super Qi، واللي يربط الملايين بالعالم بضغطة وحدة.',
+      mission: 'نطمح نصير رفيق السفر الأكثر ثقة بالشرق الأوسط، التطبيق اللي تلجأله جوّا SuperQi، واللي يربط الملايين بالعالم بضغطة وحدة.',
       visionLabel: 'رؤيتنا',
       vision: 'نتصوّر منطقة يكون بيها السفر مو رفاهية، إنما أسلوب حياة: بمتناول الجميع، وبسيط، ومدعوم بابتكار محلي.',
     },
@@ -73,7 +73,7 @@ const ar = {
       items: [
         { title: 'البساطة', body: 'يعرفك زين؛ الأسعار بالدينار العراقي بس، تضيف تفاصيلك مرة وحدة، وحجز سريع وبسيط.' },
         { title: 'أسعار بمتناولك', body: 'صديق جيبك؛ أسعار صافية منافسة، ودفع بالتقسيط للمؤهّلين، وباقات سفر مدروسة بكل تفاصيلها.' },
-        { title: 'موثوقية', body: 'جوّا Super Qi؛ بياناتك محمية، ودفعاتك آمنة.' },
+        { title: 'موثوقية', body: 'جوّا SuperQi؛ بياناتك محمية، ودفعاتك آمنة.' },
         { title: 'كلشي بمكان واحد', body: 'طيران، فنادق، شرائح eSIM، مواصلات وتأمين تذاكر، تأمين صحي للسفر، وباقات سفر.' },
       ],
       iata: 'وكيل معتمد من IATA',
@@ -93,14 +93,14 @@ const ar = {
   },
 
   app: {
-    meta: { title: 'تطبيق رحّال', description: 'احصل على رحّال داخل تطبيق سوبركي واحجز بأقل من دقيقتين: دفع آمن بالدينار العراقي أو بالأقساط، وكل تفاصيل رحلتك بجيبك دائماً.' },
+    meta: { title: 'تطبيق رحّال', description: 'احصل على رحّال داخل تطبيق SuperQi واحجز بأقل من دقيقتين: دفع آمن بالدينار العراقي أو بالأقساط، وكل تفاصيل رحلتك بجيبك دائماً.' },
     // LIVE
-    title: 'احصل على رحّال داخل تطبيق سوبركي',
-    lead: 'حمل تطبيق رحّال داخل سوبركي وأحجز في اقل من دقيقتين.',
+    title: 'احصل على رحّال داخل تطبيق SuperQi',
+    lead: 'حمل تطبيق رحّال داخل SuperQi وأحجز في اقل من دقيقتين.',
     features: {
       title: 'رحلتك بجيبك دائما',
       items: [
-        { title: 'دفع آمن بالدينار العراقي', body: 'ادفع بصورة مباشرة من داخل تطبيق سوبركي بكل سهولة. أو اختار ميزة الدفع بالاقساط!' },
+        { title: 'دفع آمن بالدينار العراقي', body: 'ادفع بصورة مباشرة من داخل تطبيق SuperQi بكل سهولة. أو اختار ميزة الدفع بالاقساط!' },
         { title: 'تذكرتك بدون طباعة', body: 'معلوماتك تكتبها مرة وحدة وبس' },
         { title: 'دعم على مدار الساعة', body: 'فريقنا متاح 24/7 عبر الواتساب والتطبيق' },
       ],
@@ -108,7 +108,7 @@ const ar = {
     // NEW (titles) + BRIEF steps from ui.ts handoff.steps
     steps: {
       title: 'تبدي بثلاث خطوات',
-      lines: ['نزّل تطبيق سوبركي من المتجر إذا ما عندك.', 'افتح رحّال من داخل سوبركي.', 'اختار رحلتك وادفع بالدينار.'],
+      lines: ['نزّل تطبيق SuperQi من المتجر إذا ما عندك.', 'افتح رحّال من داخل SuperQi.', 'اختار رحلتك وادفع بالدينار.'],
       // LIVE (/openapp/rahal)
       note: 'التطبيق يشتغل على التلفون مو على الكومبيوتر. صوّر الرمز بكاميرا تلفونك وراح ينفتح التطبيق مباشرة.',
     },
@@ -276,7 +276,7 @@ const en: Localized<CompanyCopy>['en'] = {
   about: {
     meta: { title: 'About Us', description: 'Learn about Rahal, the travel app inside SuperQi and an IATA accredited agent in Baghdad: our story, mission, vision and four pillars.' },
     title: 'Our journey started with the first step',
-    lead: 'Rahal is your everything travel app inside Super Qi. Everything for your trip — flights, hotels, eSIM — in one place, one tap away.',
+    lead: 'Rahal is your everything travel app inside SuperQi. Everything for your trip — flights, hotels, eSIM — in one place, one tap away.',
     summary: {
       title: 'What is Rahal?',
       body: 'Rahal (Rahal Tourism & Travel) is an Iraqi travel app and an IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars by card or wallet, or in 0% installments.',
@@ -292,7 +292,7 @@ const en: Localized<CompanyCopy>['en'] = {
       title: 'Because the need to move never stops',
       body: [
         "The need to arrive doesn't stop when the world gets hard. It grows. Everyone tries to help, but nothing was ever built for the Iraqi traveler - with their passport, their context, their language - who simply needs a clear answer and someone who stays beside them until they arrive.",
-        'Rahal was built for exactly this: your companion that connects you to the world with one tap, inside SuperQI.',
+        'Rahal was built for exactly this: your companion that connects you to the world with one tap, inside SuperQi.',
       ],
       nameTitle: 'A word that means more than “traveler”',
       name: 'A Rahal is someone who made movement a way of life - who goes out into the world not to escape, but to arrive, to learn, and to return changed. We named this platform after all of them.',
@@ -301,7 +301,7 @@ const en: Localized<CompanyCopy>['en'] = {
     mission: {
       title: "Building the region's most trusted travel companion",
       missionLabel: 'Mission',
-      mission: "To become the Middle East's most trusted travel companion, the go-to app inside Super Qi that connects millions to the world with one tap.",
+      mission: "To become the Middle East's most trusted travel companion, the go-to app inside SuperQi that connects millions to the world with one tap.",
       visionLabel: 'Vision',
       vision: 'A region where travel is no longer a luxury but a way of life: affordable, effortless, and powered by local innovation.',
     },
@@ -310,7 +310,7 @@ const en: Localized<CompanyCopy>['en'] = {
       items: [
         { title: 'Simplicity', body: 'Knows you well; IQD-only pricing, add your details once, fast and simple booking.' },
         { title: 'Affordability', body: 'Pocket-friendly; competitive net rates, BNPL for eligible users, and travel packages with every detail thought through.' },
-        { title: 'Trustworthy', body: 'Inside Super Qi; your data is safe, your payments are safe.' },
+        { title: 'Trustworthy', body: 'Inside SuperQi; your data is safe, your payments are safe.' },
         { title: 'Convenient', body: 'All in one place; flights, hotels, eSIM, transfers and ticket insurance, travel health insurance, and packages.' },
       ],
       iata: 'IATA Accredited Agent',
@@ -328,15 +328,15 @@ const en: Localized<CompanyCopy>['en'] = {
   },
 
   app: {
-    meta: { title: 'Rahal App', description: 'Get Rahal inside the SuperQi app and book in less than two minutes: secure payment in IQD, paperless boarding passes, and your whole trip in your pocket.' },
-    title: 'Get Rahal inside the SuperQI app',
-    lead: 'Download the Rahal app and book in less than two minutes.',
+    meta: { title: 'Rahal App', description: 'Get Rahal inside the SuperQi app and book in less than two minutes: secure payment in Iraqi dinars or in instalments, and every detail of your trip always in your pocket.' },
+    title: 'Get Rahal inside the SuperQi app',
+    lead: 'Get Rahal inside SuperQi and book in less than two minutes.',
     features: {
       title: 'Your journey always in your pocket',
       items: [
-        { title: 'Secure Payment in IQD', body: 'Pay the way you prefer, bank cards, or Cash on Delivery' },
-        { title: 'Paperless Boarding Pass', body: 'All your travel documents are saved in the app' },
-        { title: '24/7 Support', body: 'Our team is available 24/7 via WhatsApp and the app' },
+        { title: 'Secure payment in Iraqi dinars', body: 'Pay directly inside the SuperQi app with ease, or choose to pay in instalments.' },
+        { title: 'Your ticket, no printing', body: 'You enter your details once, and that is it.' },
+        { title: '24/7 support', body: 'Our team is available 24/7 on WhatsApp and in the app.' },
       ],
     },
     steps: {
@@ -514,7 +514,7 @@ const ku: Localized<CompanyCopy>['ku'] = {
       title: 'چونکە پێویستی بە گواستنەوە هەرگیز ناوەستێت',
       body: [
         'پێویستی بە گەیشتن ناوەستێت کاتێک جیهان سەخت دەبێت. بەڵکو زیاتر دەبێت. هەمووان هەوڵی یارمەتیدان دەدەن، بەڵام هەرگیز شتێک بۆ گەشتیاری عێراقی دروست نەکرابووە؛ بە پاسپۆرتەکەی، دۆخەکەی، و زمانەکەی، کە تەنها وەڵامێکی ڕوون و کەسێکی دەوێت لەگەڵیدا بمێنێتەوە تا بگاتە شوێنی مەبەست.',
-        'ڕەحاڵ بۆ هەر ئەمە دروست کراوە: هاوڕێی گەشتەکەت کە بە یەک کرتە لە ناو SuperQI، بە جیهانەوەت دەبەستێتەوە.',
+        'ڕەحاڵ بۆ هەر ئەمە دروست کراوە: هاوڕێی گەشتەکەت کە بە یەک کرتە لە ناو SuperQi، بە جیهانەوەت دەبەستێتەوە.',
       ],
       nameTitle: 'وشەیەک کە واتایەکی زیاتر لە «گەشتیار» هەیە',
       name: 'ڕەحاڵ کەسێکە کە گەشتکردنی کردووە بە شێوازی ژیان؛ کە دەچێتە دەرەوەی جیهان نەک بۆ هەڵهاتن، بەڵکو بۆ گەیشتن، فێربوون، و گەڕانەوە بە مرۆڤێکی گۆڕاو. ئێمە ناوی ئەم پلاتفۆرمەمان لەسەر هەموو ئەوانە ناو ناوە.',
@@ -550,20 +550,20 @@ const ku: Localized<CompanyCopy>['ku'] = {
   },
 
   app: {
-    meta: { title: 'ئەپی ڕەحاڵ', description: 'ڕەحاڵ لە ناو ئەپی سوپەرکی بەدەست بهێنە و لە کەمتر لە دوو خولەکدا حجز بکە.' },
-    title: 'رحّال لەناو ئەپی سوپەرکی',
-    lead: 'ئەپی ڕەحاڵ دابەزێنە و لە ماوەی کەمتر لە دوو خولەکدا گەشتەکەت حجز بکە.',
+    meta: { title: 'ئەپی ڕەحاڵ', description: 'ڕەحاڵ لە ناو ئەپی SuperQi بەدەست بهێنە و لە کەمتر لە دوو خولەکدا حجز بکە: پارەدانی پارێزراو بە دیناری عێراقی یان بە قیست، و هەموو وردەکارییەکانی گەشتەکەت هەمیشە لە گیرفانتدان.' },
+    title: 'ڕەحاڵ لەناو ئەپی SuperQi',
+    lead: 'ڕەحاڵ لە ناو SuperQi بەدەست بهێنە و لە ماوەی کەمتر لە دوو خولەکدا گەشتەکەت حجز بکە.',
     features: {
       title: 'گەشتەکەت هەمیشە لە گیرفانتدایە',
       items: [
-        { title: 'پارەدانێکی پارێزراو بە دیناری عێراقی', body: 'بەو شێوازە پارە بدە کە پێت باشە؛ بە کارتی بانک یان پارەدان لە کاتی وەرگرتندا.' },
-        { title: 'پاسی سواربوون بەبێ کاغەز', body: 'هەموو بەڵگەنامەکانی گەشتەکەت لە ئەپەکەدا هەڵدەگیرێن.' },
+        { title: 'پارەدانێکی پارێزراو بە دیناری عێراقی', body: 'بە ئاسانی ڕاستەوخۆ لە ناو ئەپی SuperQi پارە بدە، یان پارەدان بە قیست هەڵبژێرە.' },
+        { title: 'بلیتەکەت بەبێ چاپکردن', body: 'زانیارییەکانت تەنها یەک جار دەنووسیت.' },
         { title: 'پشتیوانی 24 کاتژمێر لە 7 ڕۆژدا', body: 'تیمی ئێمە 24 کاتژمێر لە 7 ڕۆژدا لە ڕێگەی واتساپ و ئەپەکە ئامادەی یارمەتیدانە.' },
       ],
     },
     steps: {
       title: 'بە سێ هەنگاو دەست پێبکە',
-      lines: ['ئەگەر سوپەرکیت نییە، لە ستۆرەکە دایبەزێنە.', 'ڕەحاڵ لە ناو سوپەرکی بکەرەوە.', 'گەشتەکەت هەڵبژێرە و بە دینار پارە بدە.'],
+      lines: ['ئەگەر SuperQi لەسەر مۆبایلەکەت نییە، لە ستۆرەکە دایبەزێنە.', 'ڕەحاڵ لە ناو SuperQi بکەرەوە.', 'گەشتەکەت هەڵبژێرە و بە دینار پارە بدە.'],
       note: 'ئەپەکە لەسەر مۆبایل کار دەکات نەک کۆمپیوتەر. کۆدەکە بە کامێرای مۆبایلەکەت سکان بکە و ئەپەکە ڕاستەوخۆ دەکرێتەوە.',
     },
     faqTitle: 'پرسیار دەربارەی ئەپەکە',

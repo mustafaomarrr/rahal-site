@@ -87,7 +87,7 @@ export const homeBanners: HomeBanner[] = [
   {
     id: 'hello27',
     on: true,
-    link: '/blog/offers',
+    link: '/app', // HELLO27 is used inside Rahal in SuperQi; no offers page carries it yet
     alt: { ar: 'ودّع 2026 بسفرة متنسي: خصم لحد 35 ألف بكود HELLO27', en: 'End 2026 somewhere new: up to 35K IQD off with code HELLO27', ku: 'داشکانی تا 35 هەزار دینار بە کۆدی HELLO27' },
     image: 'live/banners/hello27-ar.webp',
     byLocale: { en: 'live/banners/hello27-en.webp' },
