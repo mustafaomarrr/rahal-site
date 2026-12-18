@@ -11,7 +11,7 @@ import Base from '../../layouts/Base.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, numberLocale, pick, tr, type Locale } from '../../lib/i18n'
 import { explore } from '../../i18n/pages/explore'
-import { exploreDests, exploreOrigins, exploreRules } from '../../data/explore'
+import { EXPLORE_PAGE, exploreDests, exploreOrigins, exploreRules } from '../../data/explore'
 import { placeName, places, say } from '../../data/places'
 import guides from '../../data/guides.json'
 
@@ -63,7 +63,7 @@ const cfg = {
 }
 ---
 
-<Base locale={locale} path="/explore" pageId="explore" title={t.title} description={t.description}>
+<Base locale={locale} path="/explore" pageId="explore" title={t.title} description={t.description} noindex={!EXPLORE_PAGE.index}>
   <div class="ex bg-grey-50 pb-16 pt-8 lg:pb-24 lg:pt-12" data-explore={JSON.stringify(cfg)}>
     <div class="container-x">
       <header class="max-w-[44rem]">

@@ -15,7 +15,7 @@ import { esimDestinations } from '../../../../i18n/pages/esim-destinations'
 import { ui } from '../../../../i18n/ui'
 import { say } from '../../../../data/places'
 import { esimCountryPath } from '../../../../lib/esim-country-pages'
-import { GLOBAL, POPULAR, REGIONS, countriesOf, esimCountries, esimName, esimSearchWords, flag, regionsFor, sortKey } from '../../../../data/esim-destinations'
+import { ESIM_DESTINATIONS_PAGE, GLOBAL, POPULAR, REGIONS, countriesOf, esimCountries, esimName, esimSearchWords, flag, regionsFor, sortKey } from '../../../../data/esim-destinations'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -54,9 +54,10 @@ const itemList = {
 }
 ---
 
-<Base locale={locale} path="/services/esim/destinations" pageId="esim_destinations" title={t.meta.title} description={t.meta.description} jsonLd={[itemList]} share={{ kind: 'esim' }}>
+<Base locale={locale} path="/services/esim/destinations" pageId="esim_destinations" title={t.meta.title} description={t.meta.description} jsonLd={ESIM_DESTINATIONS_PAGE.index ? [itemList] : []} noindex={!ESIM_DESTINATIONS_PAGE.index} share={{ kind: 'esim' }}>
   <PageHero
     locale={locale}
+    crumbsLd={ESIM_DESTINATIONS_PAGE.index}
     crumbs={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim, href: '/services/esim' }, { label: t.crumb }]}
     title={t.title}
     lead={t.lead}

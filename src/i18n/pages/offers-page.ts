@@ -30,7 +30,7 @@ interface OffersPageCopy {
 const ar: OffersPageCopy = {
   meta: {
     title: 'عروض رحّال وأكواد الخصم',
-    description: 'كل العروض وأكواد الخصم الساريّة هسه على الطيران والفنادق وeSIM من رحّال، بمكان واحد.',
+    description: 'كل العروض وأكواد الخصم الساريّة هسه على الطيران والفنادق وeSIM من رحّال، بمكان واحد. انسخ الكود وحطه بخطوة الدفع.',
   },
   title: 'العروض وأكواد الخصم',
   lead: 'كل العروض الساريّة بمكان واحد. انسخ الكود وحطه بخطوة الدفع.',
@@ -57,7 +57,7 @@ const ar: OffersPageCopy = {
 const en: OffersPageCopy = {
   meta: {
     title: 'Rahal offers and promo codes',
-    description: 'Every Rahal offer and promo code running now on flights, hotels and eSIM, in one place.',
+    description: 'Every Rahal offer and promo code running now on flights, hotels and eSIM, in one place. Copy the code and add it at checkout.',
   },
   title: 'Offers and promo codes',
   lead: 'Every running offer in one place. Copy the code and add it at checkout.',
@@ -85,7 +85,7 @@ const en: OffersPageCopy = {
 const ku: OffersPageCopy = {
   meta: {
     title: 'ئۆفەر و کۆدی داشکاندنی ڕەحاڵ',
-    description: 'هەموو ئۆفەر و کۆدە داشکاندنەکانی ئێستای ڕەحاڵ بۆ فڕین، هوتێل و eSIM، لە یەک شوێندا.',
+    description: 'هەموو ئۆفەر و کۆدە داشکاندنەکانی ئێستای ڕەحاڵ بۆ فڕین، هوتێل و eSIM، لە یەک شوێندا. کۆدەکە کۆپی بکە و لە هەنگاوی پارەدان دایبنێ.',
   },
   title: 'ئۆفەر و کۆدی داشکاندن',
   lead: 'هەموو ئۆفەرە کاراکان لە یەک شوێندا. کۆدەکە کۆپی بکە و لە هەنگاوی پارەدان دایبنێ.',

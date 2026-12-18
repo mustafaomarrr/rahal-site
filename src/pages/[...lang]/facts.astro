@@ -18,6 +18,11 @@ import { servicesPage } from '../../i18n/pages/services'
 import { paymentsPage } from '../../i18n/pages/payments'
 import { esimPage } from '../../i18n/pages/esim-page'
 import { homeLayout } from '../../i18n/pages/home-layout'
+import { trustPages } from '../../i18n/pages/trust-pages'
+import { offersPage } from '../../i18n/pages/offers-page'
+import { esimInstall } from '../../i18n/pages/esim-install'
+import { ui } from '../../i18n/ui'
+import { TRUST_PAGES } from '../../data/trust-pages'
 
 export function getStaticPaths() {
   return FACTS_PAGE.on ? localeParams() : []
@@ -38,7 +43,28 @@ const answers: Record<FactId, Part[] | string> = {
   numbers: SITE_NUMBERS.map((n, i) => `${formatNumber(n, locale)}+ ${numbers[i]}`).join(locale === 'ar' ? '، ' : locale === 'ku' ? '، ' : ', '),
   contact: t.contactLine.split(/(\{phone\}|\{email\})/).filter(Boolean).map((s) => (ltrPart[s] ? { ltr: ltrPart[s] } : s)),
 }
-const items = FACTS_PAGE.items.filter((f) => f.on).map((f) => ({ id: f.id, q: t.q[f.id], a: ([] as Part[]).concat(answers[f.id]) }))
+// Links under each answer to the page that covers it in full (data: `more` in src/data/facts.ts).
+const u = pick(ui, locale, 'ui')
+const tp = pick(trustPages, locale, 'trustPages').nav
+const pageName: Record<string, string> = {
+  '/about': u.nav.about,
+  '/services': u.nav.services,
+  '/services/esim': u.nav.esim,
+  '/services/esim/install': pick(esimInstall, locale, 'esim-install').crumb,
+  '/offers': pick(offersPage, locale, 'offersPage').title,
+  '/help': u.nav.help,
+  ...(TRUST_PAGES.whyRahal.on ? { [TRUST_PAGES.whyRahal.path]: tp.whyRahal } : {}),
+  ...(TRUST_PAGES.paymentMethods.on ? { [TRUST_PAGES.paymentMethods.path]: tp.paymentMethods } : {}),
+  ...(TRUST_PAGES.aqsati.on ? { [TRUST_PAGES.aqsati.path]: tp.aqsati } : {}),
+}
+const items = FACTS_PAGE.items
+  .filter((f) => f.on)
+  .map((f) => ({
+    id: f.id,
+    q: t.q[f.id],
+    a: ([] as Part[]).concat(answers[f.id]),
+    more: (f.more ?? []).filter((path) => pageName[path]).map((path) => ({ href: L(path), label: pageName[path] })),
+  }))
 const checked = t.checked.replace('{date}', formatDate(FACTS_PAGE.checked, locale))
 
 const jsonLd = [
@@ -68,7 +94,16 @@ const jsonLd = [
           items.map((f) => (
             <div id={f.id} class="grid gap-2 py-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:gap-8">
               <dt class="text-lead font-bold">{f.q}</dt>
-              <dd class="text-soft">{f.a.map((p) => (typeof p === 'string' ? p : <bdi dir="ltr">{p.ltr}</bdi>))}</dd>
+              <dd class="text-soft">
+                {f.a.map((p) => (typeof p === 'string' ? p : <bdi dir="ltr">{p.ltr}</bdi>))}
+                {f.more.length > 0 && (
+                  <span class="mt-2 flex flex-wrap gap-x-4">
+                    {f.more.map((m) => (
+                      <a href={m.href} class="inline-flex min-h-12 items-center font-bold text-forest underline underline-offset-4">{m.label}</a>
+                    ))}
+                  </span>
+                )}
+              </dd>
             </div>
           ))
         }

@@ -18,6 +18,12 @@ import { places, say } from './places'
 
 type Text = { ar: string; en?: string; ku?: string }
 
+/**
+ * Search engines: `index: false` keeps /services/esim/destinations out of search results and the sitemap while the
+ * coverage is sample data. Set it to true once Rahal's real coverage list is in (Q33).
+ */
+export const ESIM_DESTINATIONS_PAGE: { index: boolean } = { index: false }
+
 export interface EsimRegion {
   code: string
   name: Text
