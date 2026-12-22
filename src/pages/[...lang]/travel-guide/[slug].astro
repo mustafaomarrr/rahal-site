@@ -14,13 +14,14 @@ import WebPhoto from '../../../components/astro/WebPhoto.astro'
 import { Icon } from '../../../components/ui/Icon'
 import Blocks from './_Blocks.astro'
 import { LOCALES, formatNumber, localePath, pick, tr, type Locale } from '../../../lib/i18n'
-import { guideVisa, guidesSorted, plain, visaKind, type BodyItem, type BodySection, type Guide } from '../../../lib/editorial'
+import { guidesSorted, plain, visaKind, type BodyItem, type BodySection, type Guide } from '../../../lib/editorial'
 import { distanceKm, kmFromBaghdad, readingMinutes } from '../../../lib/guide-geo'
 import { EXTRAS, LOCAL, bestLabel, currencyName } from '../../../data/guide-local'
 import { editorial } from '../../../i18n/pages/editorial'
 import { guideV6 } from '../../../i18n/pages/guide-v6'
 import { articleLd, bodyLocales, inLang } from '../../../lib/seo'
 import { ui } from '../../../i18n/ui'
+import { guideCountry, tripFor, type TripKind } from '../../../lib/trip-links'
 
 export function getStaticPaths() {
   const guides = guidesSorted()
@@ -35,6 +36,16 @@ const g = t.guide
 const L = (p: string) => localePath(locale, p)
 const T = (x: { ar?: string; en?: string; ku?: string } | undefined) => tr(x, locale)
 const num = (n: number) => formatNumber(n, locale)
+// Links to this destination's own flights (route page when there is one), hotels and eSIM (src/lib/trip-links.ts);
+// a place without one falls back to the general service page. Links to search results carry nofollow (noindex pages).
+const trip = tripFor(guideCountry(guide.slug), locale, ['guide'])
+const book = (kind: TripKind, fallbackPath: string) => {
+  const l = trip?.links.find((x) => x.kind === kind)
+  return { href: L(l?.path ?? fallbackPath), rel: l && !l.follow ? 'nofollow' : undefined }
+}
+const bookFlights = book('flights', '/services/flights')
+const bookHotels = book('hotels', '/services/hotels')
+const bookEsim = book('esim', '/services/esim')
 
 const local = guide.body[locale]
 const fallback = locale !== 'ar' && !(local.title && local.sections.length)
@@ -49,7 +60,6 @@ const intro = body.intro as unknown as BodyItem[]
 const minutes = readingMinutes(intro, allSections)
 const sources = plain(body.sources)
 const km = kmFromBaghdad(guide)
-const visaSlug = guideVisa[guide.slug]
 
 const x = EXTRAS[guide.slug]
 const city = x ? T(x.city) : country
@@ -63,7 +73,7 @@ const sections = allSections.filter((s) => !faqSec.includes(s) && !rulesSec.incl
 
 const facts = [
   x && { icon: 'calendar', label: v.facts.best, value: bestLabel(x.best, locale) },
-  { icon: 'shield', label: v.facts.visa, value: (kind === 'custom' ? tr(guide.visa.label, locale) : g.visa[kind]) || v.ease.needed, href: kind === 'custom' ? L(visaSlug ? `/visa/${visaSlug}` : '/visa') : undefined },
+  { icon: 'shield', label: v.facts.visa, value: (kind === 'custom' ? tr(guide.visa.label, locale) : g.visa[kind]) || v.ease.needed },
   x && { icon: 'wallet', label: v.facts.currency, value: currencyName(x.currency, locale) },
   lc?.flight
     ? { icon: 'plane', label: v.facts.flight, value: `${T(lc.flight)} · ${v.facts.direct}` }
@@ -124,7 +134,7 @@ const shareText = `${g.hero.title}: ${place}`
     </div>
     <div class="container-x relative -mt-40 sm:-mt-48 lg:absolute lg:inset-x-0 lg:top-10 lg:mt-0">
       <div class="max-w-[34rem] rounded-block bg-paper p-5 lg:p-7">
-        <Breadcrumbs locale={locale} items={[{ label: u.nav.guide, href: '/travel-guide' }, { label: country }]} />
+        <Breadcrumbs locale={locale} ld={bodyLocales(guide).includes(locale)} items={[{ label: u.nav.guide, href: '/travel-guide' }, { label: country }]} />
         <h1 id="dest-title" class="mt-3 text-[2.5rem] font-bold leading-tight lg:text-[3.5rem]">{place}</h1>
         {lc && <p class="mt-1 flex items-center gap-1.5 font-medium text-soft"><Icon name="place" className="size-5" />{country}</p>}
         <p class="mt-3 text-soft">{lead}</p>
@@ -319,28 +329,28 @@ const shareText = `${g.hero.title}: ${place}`
           <h2 id="book-title" class="text-h3 font-bold">{v.book.title} {place}</h2>
           <ul class="mt-4 grid gap-2">
             <li>
-              <a href={L('/services/flights')} class="book-row">
+              <a href={bookFlights.href} rel={bookFlights.rel} class="book-row">
                 <span class="book-ico"><Icon name="plane" className="size-5" /></span>
                 <span class="min-w-0 flex-1"><span class="block font-bold">{v.book.flights}</span><span class="block text-small text-soft">{lc?.flight ? v.book.flightsDirect : v.book.flightsLine}</span></span>
                 <Icon name="chevron" className="size-5 shrink-0" />
               </a>
             </li>
             <li>
-              <a href={L('/services/hotels')} class="book-row">
+              <a href={bookHotels.href} rel={bookHotels.rel} class="book-row">
                 <span class="book-ico"><Icon name="hotel" className="size-5" /></span>
                 <span class="min-w-0 flex-1"><span class="block font-bold">{v.book.hotels}</span><span class="block text-small text-soft">{v.book.hotelsLine}</span></span>
                 <Icon name="chevron" className="size-5 shrink-0" />
               </a>
             </li>
             <li>
-              <a href={L('/services/esim')} class="book-row">
+              <a href={bookEsim.href} rel={bookEsim.rel} class="book-row">
                 <span class="book-ico"><Icon name="sim" className="size-5" /></span>
                 <span class="min-w-0 flex-1"><span class="block font-bold"><bdi>eSIM</bdi> {v.book.esim.replace('eSIM', '').trim()} {country}</span><span class="block text-small text-soft">{v.book.esimLine}</span></span>
                 <Icon name="chevron" className="size-5 shrink-0" />
               </a>
             </li>
           </ul>
-          <a href={L('/services/flights')} class="btn btn-primary mt-4 w-full">{v.book.cta}</a>
+          <a href={bookFlights.href} rel={bookFlights.rel} class="btn btn-primary mt-4 w-full">{v.book.cta}</a>
           <p class="mt-3 text-center text-small text-soft"><span class="font-bold text-forest">{v.book.aqsati}</span> · {v.book.aqsatiLine}</p>
         </div>
       </div>
@@ -377,7 +387,7 @@ const shareText = `${g.hero.title}: ${place}`
       <Icon name="heart" className="h-on size-6" />
       <span data-save-label data-on={g.saved} data-off={g.save}>{g.save}</span>
     </button>
-    <a href={L('/services/flights')} class="btn btn-forest flex-1"><Icon name="plane" className="size-5" />{v.book.cta}</a>
+    <a href={bookFlights.href} rel={bookFlights.rel} class="btn btn-forest flex-1"><Icon name="plane" className="size-5" />{v.book.cta}</a>
   </nav>
 </Base>
 
@@ -421,8 +431,8 @@ const shareText = `${g.hero.title}: ${place}`
   :global([aria-pressed='true'] .h-on) { display: block; }
   :global([aria-pressed='true'] .h-off) { display: none; }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.is-popped) { animation: pop 0.32s var(--ease-out-rahal); }
-    @keyframes pop { 40% { transform: scale(1.06); } }
+    :global(.is-popped) { animation: save-pop 0.32s var(--ease-out-rahal); }
+    @keyframes save-pop { 40% { transform: scale(1.06); } }
   }
 </style>
 

@@ -16,6 +16,8 @@ import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
 import { INSTALMENT_MONTHS } from '../../../data/payments'
+import { trustPages } from '../../../i18n/pages/trust-pages'
+import { trustPath } from '../../../data/trust-pages'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -25,6 +27,9 @@ const u = pick(ui, locale, 'ui')
 const jsonLd = [serviceLd({ locale, path: '/services/payments', name: u.nav.payments, serviceType: 'Travel payments and installment plans', description: t.meta.description })]
 const L = (p: string) => localePath(locale, p)
 const page = 'payments'
+const tp = pick(trustPages, locale, 'trust-pages').nav
+const aqsatiPath = trustPath('aqsati')
+const payPath = trustPath('paymentMethods')
 
 const wayIcons = ['payments', 'smartphone', 'calendar'] as const
 const months = INSTALMENT_MONTHS
@@ -53,6 +58,7 @@ const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: t
         }
       </ul>
       <p class="mt-5 inline-flex items-center gap-2 text-small font-bold"><Icon name="lock" className="size-5" />{t.ways.safe}</p>
+      {payPath && <a href={L(payPath)} class="mt-3 flex min-h-12 w-fit items-center gap-1.5 font-bold underline-offset-4 hover:underline">{tp.paymentMethods}<Icon name="chevron" className="size-4" /></a>}
     </div>
   </section>
 
@@ -74,6 +80,7 @@ const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: t
           }
         </ul>
         <p class="mt-5 text-micro text-soft">{t.schedule.note}</p>
+        {aqsatiPath && <a href={L(aqsatiPath)} class="btn btn-grey btn-sm mt-5">{tp.aqsati}</a>}
       </div>
 
       <div class="rounded-block bg-mint p-5 lg:p-8" data-tabs data-reveal>
@@ -174,8 +181,8 @@ const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: t
   .terms summary { list-style: none; }
   .terms summary::-webkit-details-marker { display: none; }
   @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) .panel.is-active { animation: panel-in 0.32s var(--ease-out-rahal) both; }
-    @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } }
+    :global(html.js) .panel.is-active { animation: pay-panel-in 0.32s var(--ease-out-rahal) both; }
+    @keyframes pay-panel-in { from { opacity: 0; transform: translateY(8px); } }
     .panel.is-active [data-bars] li { animation: bar-in 0.32s var(--ease-out-rahal) both; animation-delay: calc(var(--i) * 40ms); }
     @keyframes bar-in { from { opacity: 0; transform: scaleY(0.4); } }
   }

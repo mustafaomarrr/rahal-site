@@ -1,0 +1,148 @@
+---
+/**
+ * /why-rahal (Dec 18 2026): the "why book with us" page booking sites keep for first-time visitors.
+ * Hero → the four pillars from the about page → Rahal in numbers (src/data/site-numbers.ts) with the IATA and
+ * SuperQi lines → support and paperless tickets (app page features) → services → contact block.
+ * Every line is copy that already lives on the site (company.ts, ui.ts, home-layout.ts); nothing is new.
+ * No extra structured data: the site-wide organisation node already says who Rahal is.
+ */
+import { Image } from 'astro:assets'
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/astro/PageHero.astro'
+import HelpContact from '../../components/astro/HelpContact.astro'
+import { Icon } from '../../components/ui/Icon'
+import { formatNumber, localeParams, localePath, pick, type Locale } from '../../lib/i18n'
+import { liveImage } from '../../lib/images'
+import { trustPages } from '../../i18n/pages/trust-pages'
+import { company } from '../../i18n/pages/company'
+import { homeLayout } from '../../i18n/pages/home-layout'
+import { ui } from '../../i18n/ui'
+import { SITE_NUMBERS } from '../../data/site-numbers'
+import { TRUST_PAGES } from '../../data/trust-pages'
+import site from '../../data/site.json'
+
+export function getStaticPaths() {
+  return TRUST_PAGES.whyRahal.on ? localeParams() : []
+}
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(trustPages, locale, 'trust-pages').why
+const co = pick(company, locale, 'company')
+const about = co.about
+const u = pick(ui, locale, 'ui')
+const numbers = pick(homeLayout, locale, 'home-layout').numbers.labels
+const L = (path: string) => localePath(locale, path)
+const iata = liveImage(site.iata)
+
+const pillarIcons = ['check', 'payments', 'shield', 'suitcase'] as const
+// App page features, in order: pay in IQD, paperless ticket, 24/7 support (company.ts app.features).
+const support = [
+  { icon: 'headset' as const, ...co.app.features.items[2] },
+  { icon: 'ticket' as const, ...co.app.features.items[1] },
+]
+const services = [
+  { path: '/services/flights', icon: 'plane' as const, name: u.nav.flights, line: u.nav.servicesDesc.flights },
+  { path: '/services/hotels', icon: 'hotel' as const, name: u.nav.hotels, line: u.nav.servicesDesc.hotels },
+  { path: '/services/esim', icon: 'sim' as const, name: u.nav.esim, line: u.nav.servicesDesc.esim },
+  { path: '/services/payments', icon: 'payments' as const, name: u.nav.payments, line: u.nav.servicesDesc.payments },
+]
+---
+
+<Base locale={locale} path="/why-rahal" pageId="why-rahal" title={t.meta.title} description={t.meta.description}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.about, href: '/about' }, { label: t.crumb }]} eyebrow={u.footer.iata} title={t.title} lead={about.services.lead} media={false} />
+
+  <!-- Four pillars (about page) -->
+  <section class="py-12 lg:py-16" aria-labelledby="pillars-title">
+    <div class="container-x">
+      <h2 id="pillars-title" class="text-h2 font-bold lg:text-h1" data-reveal>{about.pillars.title}</h2>
+      <ul class="tiles mt-8 grid gap-3 lg:gap-4" data-reveal="stagger">
+        {
+          about.pillars.items.map((pl, i) => (
+            <li class="min-w-0 rounded-card bg-grey-50 p-5 lg:p-6">
+              <span class="grid size-12 place-items-center rounded-full bg-volt"><Icon name={pillarIcons[i] ?? 'check'} className="size-6" /></span>
+              <h3 class="mt-4 text-h3 font-bold">{pl.title}</h3>
+              <p class="mt-1 text-soft">{pl.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Rahal in numbers + IATA and SuperQi -->
+  <section class="surface-forest py-12 lg:py-16" aria-labelledby="proof-title">
+    <div class="container-x">
+      <h2 id="proof-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.proofTitle}</h2>
+      <dl class="nums mt-8 grid gap-6" data-reveal="stagger">
+        {
+          SITE_NUMBERS.map((n, i) => (
+            <div class="min-w-0 border-t border-line-dark pt-4">
+              <dt class="text-soft">{numbers[i]}</dt>
+              <dd class="order-first text-display font-bold tabular-nums text-volt"><bdi dir="ltr">{formatNumber(n, locale)}+</bdi></dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="mt-8 flex flex-wrap items-center gap-3" data-reveal>
+        <span class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-paper px-4 text-small font-bold text-forest">
+          {iata && <Image src={iata} alt="" width={44} height={22} class="h-5 w-auto" />}
+          {u.footer.iata}
+        </span>
+        <span class="inline-flex min-h-12 items-center rounded-pill border border-line-dark px-4 text-small font-medium">{u.footer.partOf}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Support and paperless tickets (app page) -->
+  <section class="py-12 lg:py-16" aria-labelledby="support-title">
+    <div class="container-x">
+      <h2 id="support-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.supportTitle}</h2>
+      <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))] lg:gap-4" data-reveal="stagger">
+        {
+          support.map((s) => (
+            <li class="flex min-w-0 items-start gap-4 rounded-card bg-grey-50 p-5 lg:p-6">
+              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-mint"><Icon name={s.icon} className="size-6" /></span>
+              <span class="min-w-0">
+                <h3 class="font-bold">{s.title}</h3>
+                <p class="mt-1 text-small text-soft">{s.body}</p>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="border-t border-grey-200 py-12 lg:py-16" aria-labelledby="services-title">
+    <div class="container-x">
+      <h2 id="services-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.servicesTitle}</h2>
+      <ul class="tiles mt-8 grid gap-3 lg:gap-4" data-reveal="stagger">
+        {
+          services.map((s) => (
+            <li class="min-w-0">
+              <a href={L(s.path)} class="svc flex h-full min-h-24 items-center gap-4 rounded-block border border-grey-200 bg-paper p-5">
+                <span class="grid size-12 shrink-0 place-items-center rounded-full bg-mint"><Icon name={s.icon} className="size-6" /></span>
+                <span class="min-w-0 flex-1">
+                  <span class="block font-bold">{s.name}</span>
+                  <span class="mt-0.5 block text-small text-soft">{s.line}</span>
+                </span>
+                <Icon name="chevron" className="size-5 shrink-0 text-soft" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <HelpContact locale={locale} title={t.contactTitle} />
+</Base>
+
+<style>
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .nums { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .nums > div { display: flex; flex-direction: column; }
+  .svc { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .svc:active { transform: scale(0.98); }
+  @media (hover: hover) { .svc:hover { border-color: var(--color-forest); } }
+</style>

@@ -86,7 +86,7 @@ const h = t.handoff
   .handoff-sheet { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 40rem; margin-inline: auto; background: transparent; border: 0; overflow: visible; }
   .handoff-sheet::backdrop { background: color-mix(in srgb, var(--color-forest) 55%, transparent); }
   .handoff-panel { border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
-  .handoff-sheet[open] .handoff-panel { animation: sheet-in 0.46s cubic-bezier(0.22, 1.12, 0.36, 1); }
+  .handoff-sheet[open] .handoff-panel { animation: handoff-sheet-in 0.46s cubic-bezier(0.22, 1.12, 0.36, 1); }
   .handoff-sheet[open]::backdrop { animation: fade-in 0.3s ease-out; }
   .handoff-sheet.is-closing .handoff-panel { animation: sheet-out 0.24s cubic-bezier(0.4, 0, 1, 1) forwards; }
   .handoff-sheet.is-closing::backdrop { animation: fade-out 0.24s ease-in forwards; }
@@ -97,12 +97,12 @@ const h = t.handoff
   @media (min-width: 64rem) {
     .handoff-sheet { inset: 0; margin: auto; height: fit-content; max-width: 34rem; }
     .handoff-panel { border-radius: var(--radius-block); }
-    .handoff-sheet[open] .handoff-panel { animation-name: panel-in; }
+    .handoff-sheet[open] .handoff-panel { animation-name: handoff-panel-in; }
     .handoff-sheet.is-closing .handoff-panel { animation-name: panel-out; }
   }
-  @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes handoff-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
   @keyframes sheet-out { to { transform: translateY(100%); } }
-  @keyframes panel-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @keyframes handoff-panel-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
   @keyframes panel-out { to { opacity: 0; transform: translateY(16px); } }
   @keyframes fade-in { from { opacity: 0; } }
   @keyframes fade-out { to { opacity: 0; } }

@@ -1,0 +1,142 @@
+---
+/**
+ * /payment-methods (Dec 18 2026): every way to pay and how payments are kept safe, as booking sites show it before
+ * checkout. Hero → ways to pay (the checkout's own list: src/data/payments.ts, names from src/data/glossary.ts) → security
+ * (live payment FAQ, about pillar, IATA and SuperQi lines) → refunds (live FAQ) → payment questions (help centre
+ * links, which carry the FAQ markup) → contact link. Nothing here is new information.
+ * Structured data: the site-wide organisation node (lib/seo siteGraph) already lists these methods.
+ */
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/astro/PageHero.astro'
+import LineIcon from '../../components/astro/LineIcon.astro'
+import { Icon } from '../../components/ui/Icon'
+import { localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
+import type { LineIconName } from '../../lib/line-icons'
+import { trustPages } from '../../i18n/pages/trust-pages'
+import { paymentsPage } from '../../i18n/pages/payments'
+import { account } from '../../i18n/pages/account'
+import { company } from '../../i18n/pages/company'
+import { ui } from '../../i18n/ui'
+import { paymentMethods } from '../../data/payments'
+import { methodLine, methodName } from '../../data/glossary'
+import { PAYMENT_FAQ_IDS, TRUST_PAGES, trustPath } from '../../data/trust-pages'
+import { helpArticles } from '../../lib/help'
+import faq from '../../data/faq.json'
+
+export function getStaticPaths() {
+  return TRUST_PAGES.paymentMethods.on ? localeParams() : []
+}
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(trustPages, locale, 'trust-pages')
+const c = t.pay
+const p = pick(paymentsPage, locale, 'payments')
+const k = pick(account, locale, 'account').checkout
+const about = pick(company, locale, 'company').about
+const u = pick(ui, locale, 'ui')
+const L = (path: string) => localePath(locale, path)
+
+const aqsatiPath = trustPath('aqsati')
+const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName, name: methodName(m.id, locale), line: methodLine(m.id, locale) }))
+const answer = (id: string) => {
+  const q = faq.find((x) => x.id === id)
+  return q ? tr(q.a, locale) : ''
+}
+// About page pillars, in order: Simplicity, Affordability, Trustworthy, Convenient (company.ts about.pillars).
+const trusted = about.pillars.items[2]
+const security = [
+  { icon: 'lock' as const, title: p.ways.safe, body: '' }, // live payment FAQ: encryption and certified gateways
+  { icon: 'shield' as const, title: trusted.title, body: trusted.body },
+  { icon: 'sealCheck' as const, title: u.footer.iata, body: u.footer.partOf },
+]
+const refunds = answer(PAYMENT_FAQ_IDS.refunds)
+const questions = helpArticles(locale).filter((x) => x.topic === 'payments')
+---
+
+<Base locale={locale} path="/payment-methods" pageId="payment-methods" title={c.meta.title} description={c.meta.description}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.payments, href: '/services/payments' }, { label: c.crumb }]} title={c.title} lead={c.lead} media={false} />
+
+  <!-- Ways to pay (same list and order as the checkout) -->
+  <section class="py-12 lg:py-16" aria-labelledby="methods-title">
+    <div class="container-x">
+      <h2 id="methods-title" class="text-h2 font-bold lg:text-h1" data-reveal>{c.methodsTitle}</h2>
+      <p class="mt-2 text-lead text-soft" data-reveal>{p.hero.title}</p>
+      <ul class="tiles mt-8 grid gap-3 lg:gap-4" data-reveal="stagger">
+        {
+          methods.map((m) => (
+            <li class="flex min-w-0 flex-col gap-4 rounded-card bg-grey-50 p-5 lg:p-6">
+              <span class="grid size-14 place-items-center rounded-full bg-mint"><LineIcon name={m.icon} class="size-8" /></span>
+              <span class="min-w-0">
+                <span class="block text-h3 font-bold">{m.name}</span>
+                <span class="mt-1 block text-soft">{m.line}</span>
+              </span>
+              {m.id === 'aqsati' && aqsatiPath && (
+                <a href={L(aqsatiPath)} class="mt-auto inline-flex min-h-12 items-center gap-1.5 self-start font-bold underline-offset-4 hover:underline">
+                  {c.aqsatiMore}
+                  <Icon name="chevron" className="size-4" />
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Security -->
+  <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="security-title">
+    <div class="container-x">
+      <h2 id="security-title" class="text-h2 font-bold lg:text-h1" data-reveal>{c.securityTitle}</h2>
+      <ul class="tiles mt-8 grid gap-3 lg:gap-4" data-reveal="stagger">
+        {
+          security.map((s) => (
+            <li class="min-w-0 rounded-card bg-paper p-5 lg:p-6">
+              <span class="grid size-12 place-items-center rounded-full bg-volt"><Icon name={s.icon} className="size-6" /></span>
+              <h3 class="mt-4 font-bold">{s.title}</h3>
+              {s.body && <p class="mt-1 text-small text-soft">{s.body}</p>}
+            </li>
+          ))
+        }
+      </ul>
+      {
+        refunds && (
+          <div class="mt-4 flex flex-col gap-4 rounded-card bg-paper p-5 sm:flex-row sm:items-center lg:p-6" data-reveal>
+            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-grey-100"><Icon name="history" className="size-6" /></span>
+            <div class="min-w-0">
+              <h3 class="font-bold">{c.refundsTitle}</h3>
+              <p class="mt-1 text-small text-soft">{refunds}</p>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Payment questions: answers live in the help centre -->
+  <section class="py-12 lg:py-16" aria-labelledby="q-title">
+    <div class="container-x max-w-[48rem]">
+      {
+        questions.length > 0 && (
+          <>
+            <h2 id="q-title" class="text-h2 font-bold lg:text-h1" data-reveal>{c.questionsTitle}</h2>
+            <ul class="mt-6 divide-y divide-grey-200 border-y border-grey-200" data-reveal>
+              {questions.map((q) => (
+                <li>
+                  <a href={L(`/help/${q.slug}`)} class="q-row flex min-h-14 items-center justify-between gap-4 py-3 font-bold">
+                    <span>{q.q}</span>
+                    <Icon name="chevron" className="size-5 shrink-0" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+      <a href={L('/help#contact-us')} class="btn btn-grey mt-6">{c.help}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  @media (hover: hover) { .q-row:hover { text-decoration: underline; text-underline-offset: 4px; } }
+</style>

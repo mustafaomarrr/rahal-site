@@ -3,7 +3,6 @@
  * Field labels follow what travellers expect from booking sites (from, to, dates, travellers...).
  * Airports and cities are UI defaults for the design; prices and plans come later. NEW MICROCOPY – review.
  */
-import { searchLists } from '../../data/glossary'
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
@@ -100,8 +99,6 @@ export const homeFinder: Localized<typeof ar> = {
     daysTitle: 'How long is your trip?',
   },
   ku: {
-    // Sorani names: drafts in the glossary, for Rahal team review.
-    ...searchLists('ku'),
     sub: 'فڕین، هوتێل و eSIM لە یەک شوێندا حجز بکە، و بە کاش یان قیست پارە بدە.',
     trip: { round: 'چوون و گەڕانەوە', oneway: 'تەنها چوون' },
     swap: 'شارەکان بگۆڕەوە',

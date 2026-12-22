@@ -9,6 +9,7 @@
 import { iconPath } from '../lib/icon-client'
 import type { IconName } from '../lib/icons'
 import { dateLocale } from '../lib/date-locale'
+import { leadCells, weekdayNames, weekStart } from '../lib/calendar'
 
 const lang = (document.documentElement.lang || 'ar').split('-')[0]
 const base = lang === 'en' ? 'en-GB' : lang === 'ckb' || lang === 'ku' ? 'ckb-IQ' : 'ar-IQ'
@@ -23,7 +24,7 @@ const full = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', year:
 const monthName = new Intl.DateTimeFormat(loc, { month: 'long' })
 const wdName = new Intl.DateTimeFormat(loc, { weekday: lang === 'en' ? 'short' : 'narrow' })
 const nf = new Intl.NumberFormat(`${loc.split('-u-')[0]}-u-nu-latn`, { useGrouping: false })
-const weekStart = lang === 'en' ? 1 : 6 // Iraq's week starts on Saturday
+const ws = weekStart(lang)
 const svg = (name: IconName, cls: string) =>
   `<svg viewBox="0 0 256 256" class="${cls}" fill="currentColor" aria-hidden="true"><path d="${iconPath(name)}"/></svg>`
 
@@ -76,9 +77,9 @@ document.querySelectorAll<HTMLElement>('[data-date-field]').forEach((root, n) =>
     for (let yy = max.getFullYear(); yy >= min.getFullYear(); yy--) years.push(yy)
     const sel = selected()
     const first = new Date(y, m, 1, 12)
-    const lead = (first.getDay() - weekStart + 7) % 7
+    const lead = leadCells(first, ws)
     const days = new Date(y, m + 1, 0).getDate()
-    const wd = Array.from({ length: 7 }, (_, i) => wdName.format(new Date(2024, 0, 6 + ((weekStart + i) % 7), 12))) // Jan 6 2024 = Saturday
+    const wd = weekdayNames(wdName, ws)
     const prevOff = new Date(y, m, 0, 12) < min
     const nextOff = new Date(y, m + 1, 1, 12) > max
     let cells = ''

@@ -13,7 +13,7 @@
  *    this stays `on: false`. Turn it on for a banner whose image has no button, and the site draws a real,
  *    clickable button on top of it: set `on: true`, the label in each language, where it sits and its colour.
  *    `link` is optional: without it the button goes where the banner goes.
- *  - How the whole row behaves is in BANNER_SETTINGS just below (layout, banners per screen, auto-play).
+ *  - How the whole row behaves is in BANNER_SETTINGS just below (banners per screen, auto-play).
  *
  * Current images come from the Rahal AI Brand Kit (SuperQi app banners, December 2026).
  */
@@ -25,20 +25,16 @@ export const BANNER_WIDTHS = [480, 720, 960, 1440, 1920] as const
 
 /**
  * Settings for the whole banner row.
- *  - layout: 'row'   = a row of banners that scrolls sideways like the other rows on the page
- *                      (swipe on phones, drag or arrows on laptops), the next banner peeking at the edge.
- *            'stage' = the earlier look: one big banner in the middle, the neighbours dimmed at both sides.
- *  - perView: how many banners fit on one screen, per screen size (in 'row' layout).
+ *  - perView: how many banners fit on one screen, per screen size.
  *  - autoplay: move to the next banner by itself every `autoplaySeconds` (it pauses on hover, touch,
- *    keyboard focus, a hidden tab and for people who turned on reduced motion). Off by default.
+ *    keyboard focus, a hidden tab, the pause button under the row, and for people who turned on reduced motion).
+ *    Off by default.
  */
 export const BANNER_SETTINGS: {
-  layout: 'row' | 'stage'
   perView: { phone: number; tablet: number; laptop: number }
   autoplay: boolean
   autoplaySeconds: number
 } = {
-  layout: 'row',
   perView: { phone: 1, tablet: 1, laptop: 2 },
   autoplay: false,
   autoplaySeconds: 6,
@@ -91,7 +87,7 @@ export const homeBanners: HomeBanner[] = [
   {
     id: 'hello27',
     on: true,
-    link: '/blog/offers',
+    link: '/app', // HELLO27 is used inside Rahal in SuperQi; no offers page carries it yet
     alt: { ar: 'ودّع 2026 بسفرة متنسي: خصم لحد 35 ألف بكود HELLO27', en: 'End 2026 somewhere new: up to 35K IQD off with code HELLO27', ku: 'داشکانی تا 35 هەزار دینار بە کۆدی HELLO27' },
     image: 'live/banners/hello27-ar.webp',
     byLocale: { en: 'live/banners/hello27-en.webp' },

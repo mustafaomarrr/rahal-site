@@ -19,17 +19,18 @@ import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale
 import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
 import { ui } from '../../i18n/ui'
-import { sampleTrip } from '../../data/search-sample'
 import { INSTALMENT_MONTHS, paymentMethods } from '../../data/payments'
 import type { LineIconName } from '../../lib/line-icons'
 import { searchCopy } from '../../i18n/pages/search'
 import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { places, say } from '../../data/places'
-import { sampleFlights, sampleHotels, samplePlans, tripBundle } from '../../data/search-sample'
+import { sampleFlights, sampleHotels, samplePlans, sampleTrip, tripBundle } from '../../data/search-sample'
 import { extraBag, fares, hotelPolicy, paxShare, roomPrice, sampleRooms } from '../../data/detail-sample'
 import site from '../../data/site.json'
 import { methodLine, methodName } from '../../data/glossary'
+import { trustPages } from '../../i18n/pages/trust-pages'
+import { trustPath } from '../../data/trust-pages'
 import type { Picks } from '../../scripts/checkout-picks'
 
 export const getStaticPaths = localeParams
@@ -70,6 +71,10 @@ const cfg = {
   perMonth: k.perMonth,
 }
 const field = 'fld'
+// Trust pages open in a new tab so the checkout keeps what was filled in (src/data/trust-pages.ts).
+const tp = pick(trustPages, locale, 'trust-pages')
+const aqsatiPath = trustPath('aqsati')
+const payPath = trustPath('paymentMethods')
 
 /* What a detail page picked (hotel + room, flight + fare + bags, or an eSIM plan) arrives in the URL; the
    script prices it with the same sample data as the detail pages (src/scripts/checkout-picks.ts). */
@@ -353,8 +358,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               ))}
             </div>
             <p class="mt-3 flex items-center gap-2 text-small"><Icon name="check" className="size-4" />{k.pay.noInterest} · {k.pay.firstToday}</p>
+            {aqsatiPath && <a href={L(aqsatiPath)} target="_blank" rel="noopener" class="trust-link mt-1 text-small">{tp.nav.aqsati}<span class="sr-only"> ({tp.newTab})</span><Icon name="external" className="size-4" /></a>}
           </div>
-          <p class="mt-6 text-micro text-ink-60">{k.pay.agree}</p>
+          {payPath && <a href={L(payPath)} target="_blank" rel="noopener" class="trust-link mt-4 text-small"><Icon name="lock" className="size-4" />{tp.nav.paymentMethods}<span class="sr-only"> ({tp.newTab})</span><Icon name="external" className="size-4" /></a>}
+          <p class="mt-4 text-micro text-ink-60">{k.pay.agree}</p>
         </section>
 
         <!-- Desktop step buttons -->
@@ -571,7 +578,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     </div>
   </div>
   <IconPaths names={['chevronBack', 'chevronDown']} />
-  <EsimCheckSheet locale={locale} />
+  <!-- The eSIM phone checker (markup, script and phone list) loads only once the trip has an eSIM. -->
+  <template data-esim-sheet-tpl><EsimCheckSheet locale={locale} /></template>
 </Base>
 
 <style is:global>
@@ -585,8 +593,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .co-grid > * { min-width: 0; }
   @media (min-width: 64rem) { .co-grid { grid-template-columns: minmax(0, 1fr) 22rem; gap: 3rem; align-items: start; } }
   .step-panel[hidden] { display: none; }
-  .step-panel:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .step-panel:not([hidden]) { animation: checkout-rise 0.32s var(--ease-out-rahal); }
+  @keyframes checkout-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   /* Stepper */
   .stepper { gap: 0.25rem; min-width: 0; }
@@ -696,6 +704,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .method:has(input:checked) .radio { border: 6px solid var(--color-forest); }
   .plans { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   .plans[hidden] { display: none; }
+  .trust-link { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.375rem; font-weight: 700; text-underline-offset: 4px; }
+  .trust-link:hover { text-decoration: underline; }
   .plan { position: relative; }
   .plan input { position: absolute; opacity: 0; inset: 0; }
   .plan > span { display: block; padding: 0.85rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); text-align: center; cursor: pointer; }
@@ -731,7 +741,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   @media (min-width: 40rem) { .gw-card { padding: 2rem; } }
   .gw-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-grey-200); }
   .gw-amt { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block: 1.25rem 1.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-grey-50); }
-  .gw-view:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
+  .gw-view:not([hidden]) { animation: checkout-rise 0.32s var(--ease-out-rahal); }
   .cc-ico { position: absolute; inset-block: 0; right: 0.9rem; display: grid; place-items: center; pointer-events: none; }
   .otp-in { text-align: center; font-size: 1.5rem; letter-spacing: 0.5em; font-weight: 700; }
   .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
@@ -788,6 +798,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 </style>
 
 <script>
+  import { instalments, LONGEST_MONTHS, monthlyPart } from '../../lib/aqsati'
   import '../../scripts/date-field'
   import { applyPicks } from '../../scripts/checkout-picks'
   import { dateLocale } from '../../lib/date-locale'
@@ -813,7 +824,6 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
     const state = { flight: cfg.flight > 0, hotel: cfg.hotel > 0, esim: cfg.esim > 0, extras: new Set<string>(), promo: 0, step: 0, reached: 0, method: 'card', plan: 3 }
     const total = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + (state.esim ? cfg.esim : 0) + [...state.extras].reduce((s, id) => s + cfg.extras[id], 0) - state.promo
-    const roundUp = (n: number) => Math.ceil(n / 250) * 250
 
     // Total changes are read out once through a polite live region (not on first load).
     const live = $('[data-live]')
@@ -827,31 +837,37 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       sayT = window.setTimeout(() => { live.textContent = ''; window.setTimeout(() => (live.textContent = `${live.dataset.label} ${money(t)}`), 50) }, 350)
     }
 
-    function render() {
+    // Cloning the template runs its scripts, so the checker costs nothing on trips without an eSIM.
+    const loadEsimSheet = () => {
+      const tpl = document.querySelector<HTMLTemplateElement>('template[data-esim-sheet-tpl]')
+      if (tpl) tpl.replaceWith(document.importNode(tpl.content, true))
+    }
+    const render = () => {
       const t = total()
       sayTotal(t)
       $$('[data-total]').forEach((el) => (el.textContent = money(t)))
-      $('[data-monthly]').textContent = money(roundUp(t / 10))
-      $$('[data-plan-amt]').forEach((el) => (el.textContent = `${money(roundUp(t / Number(el.dataset.planAmt)))} / ${cfg.perMonth}`))
+      $('[data-monthly]').textContent = money(monthlyPart(t, LONGEST_MONTHS))
+      $$('[data-plan-amt]').forEach((el) => (el.textContent = `${money(monthlyPart(t, Number(el.dataset.planAmt)))} / ${cfg.perMonth}`))
       $<HTMLElement>('[data-row="flight"]').hidden = !state.flight
       $<HTMLElement>('[data-row="hotel"]').hidden = !state.hotel
       $<HTMLElement>('[data-row="esim"]').hidden = !state.esim
       Object.keys(cfg.extras).forEach((id) => ($<HTMLElement>(`[data-row="x-${id}"]`).hidden = !state.extras.has(id)))
       $<HTMLElement>('[data-row="promo"]').hidden = state.promo === 0
       const last = state.step === cfg.steps.length - 1
-      const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? roundUp(t / state.plan) : t)}` : cfg.next
+      const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? monthlyPart(t, state.plan) : t)}` : cfg.next
       const empty = !state.flight && !state.hotel && !state.esim
       $$<HTMLButtonElement>('[data-next]').forEach((b) => {
         b.textContent = label
         b.setAttribute('aria-disabled', String(empty))
       })
       $('[data-trip-empty]').hidden = !empty
+      if (state.esim || state.extras.has('esim')) loadEsimSheet()
     }
 
     // Steps
     const panels = $$('[data-panel]')
     const stepBtns = $$<HTMLButtonElement>('[data-step-go]')
-    function go(i: number, focus = true) {
+    const go = (i: number, focus = true) => {
       state.step = i
       state.reached = Math.max(state.reached, i)
       panels.forEach((p, k) => (p.hidden = k !== i))
@@ -943,7 +959,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     }
 
     // Travellers: required fields
-    function checkTravellers() {
+    const checkTravellers = () => {
       let first: HTMLInputElement | null = null
       $$('[data-panel="travellers"] [data-req]').filter((f) => !f.closest('[hidden]')).forEach((f) => {
         const input = f.querySelector<HTMLInputElement>('input')!
@@ -1066,13 +1082,13 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       views.find((v) => !v.hidden)?.querySelector<HTMLElement>('input, button')?.focus()
     }
     let gwTick: number | undefined
-    function openGateway() {
+    const openGateway = () => {
       openSum(false, false)
       chrome.forEach((el) => (el.hidden = true))
       gw.hidden = false
       const row = $(`[data-method-row="${state.method}"]`)
       const name = row.querySelector('.font-bold')!.textContent
-      const amt = state.method === 'aqsati' ? roundUp(total() / state.plan) : total()
+      const amt = state.method === 'aqsati' ? monthlyPart(total(), state.plan) : total()
       $('[data-gw-method]').textContent = state.method === 'aqsati' ? `${name} · ${nf.format(state.plan)} ${cfg.months}` : name
       $('[data-gw-amt]').textContent = money(amt)
       view(state.method === 'card' || state.method === 'aqsati' ? 'card' : 'app')
@@ -1084,7 +1100,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       }, 1000)
       window.scrollTo({ top: 0 })
     }
-    function closeGateway() {
+    const closeGateway = () => {
       if (gwTick) clearInterval(gwTick)
       gw.hidden = true
       chrome.forEach((el) => (el.hidden = false))
@@ -1101,7 +1117,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     cc.addEventListener('input', () => { cc.value = cc.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '); ccPay.disabled = !cardOk() })
     exp.addEventListener('input', () => { const d = exp.value.replace(/\D/g, '').slice(0, 4); exp.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; ccPay.disabled = !cardOk() })
     cvv.addEventListener('input', () => { cvv.value = cvv.value.replace(/\D/g, '').slice(0, 4); ccPay.disabled = !cardOk() })
-    function clearCard() { [cc, exp, cvv, $<HTMLInputElement>('#ccname'), $<HTMLInputElement>('[data-gw-otp]')].forEach((i) => (i.value = '')); ccPay.disabled = true }
+    const clearCard = () => { [cc, exp, cvv, $<HTMLInputElement>('#ccname'), $<HTMLInputElement>('[data-gw-otp]')].forEach((i) => (i.value = '')); ccPay.disabled = true }
     $<HTMLFormElement>('[data-gw-view="card"]').addEventListener('submit', (e) => {
       e.preventDefault()
       if (!cardOk()) return
@@ -1112,7 +1128,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     const gwConfirm = $<HTMLButtonElement>('[data-gw-confirm]')
     gwOtp.addEventListener('input', () => { gwOtp.value = gwOtp.value.replace(/\D/g, '').slice(0, 6); gwConfirm.disabled = gwOtp.value.length !== 6 })
     $<HTMLFormElement>('[data-gw-view="otp"]').addEventListener('submit', (e) => { e.preventDefault(); gwOtp.value = ''; finish() })
-    $('[data-gw-approve]').addEventListener('click', finish)
+    $('[data-gw-approve]').addEventListener('click', () => finish())
 
     /* ── Confirmation: receipt, instalments, calendar, share, print ── */
     type CF = { ref: string; copied: string; calendarDone: string; shareCopied: string; shareFail: string; copyFail: string; nth: string; today: string; cal: { out: string; back: string; stay: string }; months: string; brand: string; home: string }
@@ -1127,19 +1143,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     const msg = $('[data-done-msg]')
     const say = (t: string) => { msg.textContent = ''; window.setTimeout(() => (msg.textContent = t), 50) }
 
-    /** Aqsati: the first payment is what the gateway took today; the rest spread evenly and add up to the total. */
-    function instalments(t: number, n: number) {
-      const out: number[] = []
-      let left = t
-      for (let i = 0; i < n; i++) {
-        const amt = i === n - 1 ? left : Math.min(left, roundUp(left / (n - i)))
-        out.push(amt)
-        left -= amt
-      }
-      return out
-    }
-
-    function fillReceipt(ref: string, plan: number[]) {
+    /** Aqsati: the first payment is what the gateway took today; the rest spread evenly and add up to the total (src/lib/aqsati.ts). */
+    const fillReceipt = (ref: string, plan: number[]) => {
       $('[data-rc-ref]').textContent = ref
       $('[data-rc-issued]').textContent = longDay.format(new Date())
       const name = plain(`[data-method-row="${state.method}"] .font-bold`)
@@ -1182,7 +1187,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     })
 
     // Add to calendar: an .ics file with all-day events (flight days, hotel stay); Google, Apple and Outlook open it.
-    function calendarFile(ref: string) {
+    const calendarFile = (ref: string) => {
       const { start, end } = days
       if (!start) return null
       const ymd = (x: Date) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`
@@ -1266,7 +1271,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     $('[data-print]').addEventListener('click', () => window.print())
 
     /** The trip's days for My bookings (Manage booking reads them for its rules, calendar and change form). */
-    function isoDays() {
+    const isoDays = () => {
       const f = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
       const out: Record<string, string> = {}
       if (days.start) out.s = f(days.start)
@@ -1274,7 +1279,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       return out
     }
 
-    function finish() {
+    const finish = () => {
       view('proc')
       window.setTimeout(() => {
         if (gwTick) clearInterval(gwTick)

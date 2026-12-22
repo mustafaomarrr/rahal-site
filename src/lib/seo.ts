@@ -6,9 +6,13 @@
  *
  * Facts only from the live site and src/lib/site.ts: name, contact, Baghdad, IATA accreditation, SuperQi.
  */
-import { LOCALES, LOCALE_META, hasLocale, localePath, type Locale } from './i18n'
+import { LOCALES, LOCALE_META, hasLocale, localePath, pick, type Locale } from './i18n'
 import { CONTACT, SITE_URL, SOCIALS } from './site'
-import type { Guide, Post, Visa } from './editorial'
+import type { Guide, Post } from './editorial'
+import { paymentMethods } from '../data/payments'
+import { account } from '../i18n/pages/account'
+import { methodName } from '../data/glossary'
+import { ui } from '../i18n/ui'
 
 export const ORG_ID = `${SITE_URL}/#org`
 export const WEBSITE_ID = `${SITE_URL}/#website`
@@ -36,6 +40,9 @@ const orgDescription: Record<Locale, string> = {
 
 /** Site-wide graph, emitted once on every page by Base.astro. */
 export function siteGraph(locale: Locale) {
+  const u = pick(ui, locale, 'ui')
+  // The checkout's own methods (src/data/payments.ts), named in the page's language.
+  const methods = paymentMethods(pick(account, locale, 'account').checkout.pay.methods).map((m) => methodName(m.id, locale))
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -56,16 +63,17 @@ export function siteGraph(locale: Locale) {
         sameAs: SOCIALS.map((s) => s.href),
         knowsAbout: ['Flight booking', 'Hotel booking', 'Travel eSIM', 'Installment payments for travel'],
         currenciesAccepted: 'IQD',
-        paymentAccepted: ['Card', 'SuperQi wallet', 'Installments'],
+        paymentAccepted: methods,
         // What Rahal sells, as a catalogue AI answers and rich results can read (facts from the service pages).
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
-          name: 'Rahal travel services',
+          name: u.nav.services,
+          // Service names in the page's language (the same words as the menu).
           itemListElement: [
-            ['Flights', '/services/flights'],
-            ['Hotels', '/services/hotels'],
-            ['Travel eSIM (190+ countries)', '/services/esim'],
-            ['Payments and interest-free installments', '/services/payments'],
+            [u.nav.flights, '/services/flights'],
+            [u.nav.hotels, '/services/hotels'],
+            [u.nav.esim, '/services/esim'],
+            [u.nav.payments, '/services/payments'],
           ].map(([name, path]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, url: absUrl(locale, path), provider: { '@id': ORG_ID } } })),
         },
         parentOrganization: { '@type': 'Organization', name: 'SuperQi' },
@@ -179,8 +187,8 @@ export const hasBrandName = (s: string): boolean => /رحّال|رحال|Rahal|[
 export const postLocales = (p: Pick<Post, 'title' | 'body'>): Locale[] => LOCALES.filter((l) => l === 'ar' || (hasLocale(p.title, l) && hasLocale(p.body, l)))
 
 type Bodied = { body: Record<Locale, { title?: string | null; sections: unknown[] }> }
-/** Guides and entry-requirement pages fall back to Arabic when a locale has no title or sections. */
-export const bodyLocales = (g: Guide | Visa | Bodied): Locale[] => {
+/** Guides fall back to Arabic when a locale has no title or sections. */
+export const bodyLocales = (g: Guide | Bodied): Locale[] => {
   const b = (g as Bodied).body
   return LOCALES.filter((l) => l === 'ar' || Boolean(b[l]?.title && b[l].sections.length))
 }

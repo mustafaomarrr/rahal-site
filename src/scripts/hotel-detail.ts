@@ -31,6 +31,9 @@ export function initHotelDetail() {
   setText(root, '[data-dates]', f.range(trip.start, trip.end))
   setText(root, '[data-guests]', `${f.num(guests)} ${guests === 1 ? cfg.guests.one : cfg.guests.many} · ${f.num(trip.rooms)} ${trip.rooms === 1 ? cfg.guests.room : cfg.guests.rooms}`)
   setText(root, '[data-nights-label]', `${f.num(trip.nights)} ${nightsWord}`)
+  // Free cancellation: the same window and wording as checkout (check-in minus hotelPolicy.freeCancelDays).
+  const freeEl = root.querySelector<HTMLElement>('[data-free-until]')
+  if (freeEl) freeEl.textContent = freeEl.dataset.freeUntil!.replace('{date}', f.day(new Date(trip.start.getTime() - Number(freeEl.dataset.freeDays) * 86_400_000)))
 
   /* ── Rooms: prices for these dates ──────────────────── */
   const rooms = [...root.querySelectorAll<HTMLElement>('[data-room]')]
@@ -44,7 +47,7 @@ export function initHotelDetail() {
   setText(root, '[data-from-price]', f.money(cheapest))
   setText(root, '[data-bar-price]', f.money(cheapest))
   setText(root, '[data-total]', f.money(cheapest * trip.nights * trip.rooms))
-  setText(root, '[data-inst]', `3 × ${f.monthly(cheapest * trip.nights * trip.rooms)}`)
+  setText(root, '[data-inst]', `${f.parts} × ${f.monthly(cheapest * trip.nights * trip.rooms)}`)
   tripBase(cheapest * trip.nights * trip.rooms)
 
   /* ── Pick a room ────────────────────────────────────── */
@@ -63,7 +66,7 @@ export function initHotelDetail() {
     setText(root, '[data-room-name-bar]', `${el.dataset.name} · ${f.num(trip.nights)} ${nightsWord}`)
     setText(root, '[data-bar-price]', f.money(total))
     setText(root, '[data-total]', f.money(total))
-    setText(root, '[data-inst]', `3 × ${f.monthly(total)}`)
+    setText(root, '[data-inst]', `${f.parts} × ${f.monthly(total)}`)
     if (speak) say(`${el.dataset.name} · ${totalWord} ${f.money(total)}`)
     goLinks.forEach((a) => {
       const label = a.querySelector<HTMLElement>('[data-go-label]')

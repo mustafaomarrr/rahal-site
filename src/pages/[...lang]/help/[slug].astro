@@ -1,0 +1,144 @@
+---
+/**
+ * /help/[slug], one help answer (Dec 17): breadcrumbs → topic → question → answer → the topic's service page →
+ * "Was this helpful?" (kept in this browser only, nothing is sent) → related articles → "Contact us".
+ * Content: src/data/help.ts via src/lib/help.ts. FAQPage schema only when this page owns the question
+ * (owner "page"); the homepage and blog posts mark up their own questions, so each is marked up once site-wide.
+ */
+import Base from '../../../layouts/Base.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import HelpSearch from '../../../components/astro/HelpSearch.astro'
+import HelpContact from '../../../components/astro/HelpContact.astro'
+import { Icon } from '../../../components/ui/Icon'
+import { LOCALES, localePath, pick, type Locale } from '../../../lib/i18n'
+import { helpArticles, helpRelated, helpTrustLinks, type HelpArticle } from '../../../lib/help'
+import { HELP_TOPICS } from '../../../data/help'
+import { clipDescription, faqLd } from '../../../lib/seo'
+import { helpCenter } from '../../../i18n/pages/help-center'
+import { ui } from '../../../i18n/ui'
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((l) => helpArticles(l).map((a) => ({ params: { lang: l === 'ar' ? undefined : l, slug: a.slug }, props: { locale: l, article: a } })))
+}
+const { locale, article: a } = Astro.props as { locale: Locale; article: HelpArticle }
+const c = pick(helpCenter, locale, 'helpCenter')
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+const topic = HELP_TOPICS.find((tp) => tp.id === a.topic)
+const topicLabel = c.topics[a.topic]
+const related = helpRelated(a, locale)
+const jsonLd = a.owner === 'page' ? [faqLd([{ q: a.q, a: a.text }])] : []
+// Only articles that exist in every language get hreflang to all three (faq.json and the copy files have all three).
+const locales = LOCALES.filter((l) => helpArticles(l).some((x) => x.slug === a.slug))
+---
+
+<Base locale={locale} path={`/help/${a.slug}`} pageId="help" title={a.q} metaTitle={`${a.q} | ${u.nav.help}`} description={clipDescription(a.text)} jsonLd={jsonLd} locales={locales}>
+  <section class="border-b border-grey-200 bg-grey-50">
+    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-4 pb-6 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-10 lg:pb-8">
+      <Breadcrumbs locale={locale} items={[{ label: u.nav.help, href: '/help' }, { label: topicLabel, href: `/help#topic-${a.topic}` }, { label: a.q }]} />
+      <HelpSearch locale={locale} id="help-q-article" />
+    </div>
+  </section>
+
+  <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16 lg:py-14">
+    <article class="min-w-0 max-w-[44rem]" aria-labelledby="answer-title">
+      <p class="eyebrow text-soft">
+        {topic && <Icon name={topic.icon} className="size-5" />}
+        <bdi>{topicLabel}</bdi>
+      </p>
+      <h1 id="answer-title" class="mt-2 text-[1.75rem] font-bold leading-[1.3] sm:text-h1">
+        <bdi>{a.q}</bdi>
+      </h1>
+      <div class="mt-6 grid gap-4 text-lead">
+        {a.answer.paras.map((p) => <p><bdi>{p}</bdi></p>)}
+      </div>
+      {
+        a.answer.points.length > 0 && (
+          <ul class="mt-6 grid gap-3">
+            {a.answer.points.map((pt) => (
+              <li class="flex gap-3">
+                <span class="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-mint" aria-hidden="true">
+                  <Icon name="check" className="size-4" />
+                </span>
+                <span class="min-w-0">
+                  {pt.title && <strong class="block font-bold">{pt.title}</strong>}
+                  <bdi class:list={[pt.title && 'text-soft']}>{pt.body}</bdi>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {a.answer.note && <p class="mt-6 rounded-block bg-grey-100 p-4 text-small"><bdi>{a.answer.note}</bdi></p>}
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        {topic?.page && <a href={L(topic.page)} class="btn btn-forest">{c.topicCta[a.topic]}</a>}
+        {a.post && (
+          <a href={L(a.post)} class="btn btn-grey">
+            {c.article.fromPost}
+          </a>
+        )}
+        {helpTrustLinks(a.topic, locale).map((l) => <a href={L(l.href)} class="btn btn-grey">{l.label}</a>)}
+      </div>
+
+      <!-- Was this helpful? (kept in this browser only; no tracking) -->
+      <div class="helpful mt-10 rounded-block border border-grey-200 p-5" data-helpful={a.slug}>
+        <p id="helpful-q" class="font-bold">{c.article.helpful}</p>
+        <div role="group" aria-labelledby="helpful-q" class="mt-3 flex flex-wrap gap-2">
+          <button type="button" class="chip min-h-12 px-5" aria-pressed="false" data-vote="yes">
+            <Icon name="check" className="size-5" />{c.article.yes}
+          </button>
+          <button type="button" class="chip min-h-12 px-5" aria-pressed="false" data-vote="no">
+            <Icon name="close" className="size-5" />{c.article.no}
+          </button>
+        </div>
+        <div aria-live="polite" class="mt-3 empty:hidden" data-helpful-msg></div>
+        <template data-msg="yes"><p class="font-medium">{c.article.thanks}</p></template>
+        <template data-msg="no">
+          <p class="font-medium">{c.article.sorry}</p>
+          <a href="#contact-us" class="mt-1 inline-flex min-h-12 items-center font-bold underline underline-offset-4">{u.nav.contact}</a>
+        </template>
+        <p class="mt-3 text-micro text-soft">{c.article.local}</p>
+      </div>
+    </article>
+
+    <aside class="min-w-0 lg:sticky lg:top-24 lg:self-start" aria-labelledby="related-title">
+      <h2 id="related-title" class="text-h3 font-bold">{c.article.related}</h2>
+      <ul class="mt-4 divide-y divide-grey-200 overflow-hidden rounded-block border border-grey-200">
+        {
+          related.map((r) => (
+            <li>
+              <a href={L(`/help/${r.slug}`)} class="related-row flex min-h-14 items-center justify-between gap-3 px-4 py-3 text-small font-medium">
+                <bdi>{r.q}</bdi>
+                <Icon name="chevron" className="size-5 shrink-0 text-soft" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-3 grid gap-1">
+        <a href={L(`/help#topic-${a.topic}`)} class="inline-flex min-h-12 items-center gap-1.5 font-bold underline-offset-4 hover:underline">
+          {c.article.more.replace('{topic}', topicLabel)}
+          <Icon name="arrowForward" className="size-5" />
+        </a>
+        <a href={L('/help')} class="inline-flex min-h-12 items-center gap-1.5 text-soft underline-offset-4 hover:underline">
+          <Icon name="arrowBack" className="size-5" />
+          {c.article.back}
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <HelpContact locale={locale} title={c.article.still} />
+</Base>
+
+<style>
+  .related-row { transition: background-color 0.2s; }
+  @media (hover: hover) { .related-row:hover { background: var(--color-grey-50); } }
+  .related-row:focus-visible { outline-offset: -3px; }
+  .helpful .chip[aria-pressed='true'] svg { color: var(--color-forest); }
+</style>
+
+<script>
+  import '../../../scripts/help-helpful'
+</script>

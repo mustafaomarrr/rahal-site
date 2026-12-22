@@ -4,7 +4,7 @@
  * agree with each other and the same day always shows the same price. Weekends and holidays cost a bit more,
  * dates far ahead a bit less. Replace with real fares from the API later.
  */
-const hash = (s: string) => {
+export const hash = (s: string) => {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i)
