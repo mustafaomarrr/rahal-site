@@ -20,7 +20,7 @@ export type Guide = (typeof guides)[number]
 // ── Paths that exist on this site ──────────────────────────────────────────
 const postSlugs = new Set(posts.map((p) => p.slug).filter((s) => s !== 'offers'))
 const guideSlugs = new Set(guides.map((g) => g.slug))
-const staticPaths = new Set(['/', '/blog', '/blog/offers', '/blog/travel-tips', '/blog/news', '/travel-guide', '/services', '/services/flights', '/services/hotels', '/services/esim', '/services/payments', '/help', '/about', '/app'])
+const staticPaths = new Set(['/', '/offers', '/blog', '/blog/offers', '/blog/travel-tips', '/blog/news', '/travel-guide', '/services', '/services/flights', '/services/hotels', '/services/esim', '/services/payments', '/help', '/about', '/app'])
 const appHosts = ['link.qi.iq', 'deeplink.qi.iq', 'app.adjust.com', 'apps.apple.com', 'play.google.com']
 
 function localPage(path: string): string | null {

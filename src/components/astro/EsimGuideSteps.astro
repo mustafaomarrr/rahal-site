@@ -1,0 +1,76 @@
+---
+/**
+ * Numbered eSIM steps (Dec 18 2026), for the phone guides and help pages (services/esim/install/[guide],
+ * services/esim/help/[topic]). Menu names written as "[Settings]" show as chips (kept in English, isolated).
+ * - shots: a placeholder phone-screen frame per step (beside the text on phones, above it from 48rem).
+ *   Swap Placeholder for the real screenshot when the design team has them.
+ * - finish: the last step gets a forest number (the "you're done" step).
+ */
+import Placeholder from './Placeholder.astro'
+import { formatNumber, type Locale } from '../../lib/i18n'
+
+interface Props {
+  locale: Locale
+  steps: string[]
+  /** "Screenshot {n}" label for the frames; leave out for no frames. */
+  shot?: string
+  finish?: boolean
+  class?: string
+}
+const { locale, steps, shot, finish = false, class: cls } = Astro.props
+const num = (n: number) => formatNumber(n, locale)
+const parts = (s: string) => s.split(/(\[[^\]]+\])/).filter(Boolean)
+---
+
+<ol class:list={['gs', shot ? 'gs-shots' : 'gs-list', finish && 'gs-finish', cls]}>
+  {
+    steps.map((s, i) => (
+      <li class="gs-step">
+        {shot && <Placeholder tone="grey" class="gs-shot" label={shot.replace('{n}', num(i + 1))} />}
+        <div class="gs-text">
+          <span class="gs-n tabular-nums" aria-hidden="true">{num(i + 1)}</span>
+          <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="gs-chip">{x.slice(1, -1)}</bdi> : x))}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .gs { display: grid; gap: 0.75rem; counter-reset: none; }
+  .gs-text { display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.8; min-inline-size: 0; }
+  .gs-n {
+    display: grid; place-items: center; flex-shrink: 0; inline-size: 2.25rem; block-size: 2.25rem; margin-block-start: 0.05rem;
+    border-radius: 999px; background: var(--color-volt); color: var(--color-forest); font-weight: 700; font-size: var(--text-small);
+  }
+  .gs-finish .gs-step:last-child .gs-n { background: var(--color-forest); color: var(--color-paper); }
+  .gs-chip {
+    display: inline-block; margin-inline: 0.125rem; padding: 0 0.5rem; border-radius: 0.5rem;
+    background: var(--color-grey-100); font-weight: 700; font-size: 0.9375em; line-height: 1.7; white-space: nowrap; direction: ltr; unicode-bidi: isolate;
+  }
+  @media (max-width: 22rem) { .gs-chip { white-space: normal; } }
+
+  /* Plain list: a line joins the numbers. */
+  .gs-list { gap: 0; }
+  .gs-list .gs-step { position: relative; padding-block-end: 1.25rem; }
+  .gs-list .gs-step:last-child { padding-block-end: 0; }
+  .gs-list .gs-step:not(:last-child)::before {
+    content: ''; position: absolute; inset-inline-start: calc(1.125rem - 1px); inset-block: 2.5rem 0.25rem; inline-size: 2px; background: var(--color-grey-200);
+  }
+
+  /* With screenshots: a card per step. Phones: small frame beside the text. Wider: frame on top, cards in a grid. */
+  .gs-shots .gs-step {
+    display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.875rem; align-items: start;
+    border: 1px solid var(--color-grey-200); border-radius: 1.25rem; padding: 0.875rem; background: var(--color-paper);
+  }
+  .gs-shots :global(.gs-shot) { inline-size: 100%; aspect-ratio: 9 / 19; border-radius: 0.875rem; }
+  .gs-shots :global(.gs-shot svg) { inline-size: 1.25rem; block-size: 1.25rem; }
+  .gs-shots :global(.gs-shot .text-micro) { display: none; }
+  @media (min-width: 48rem) {
+    .gs-shots { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: 1rem; }
+    .gs-shots .gs-step { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; }
+    .gs-shots :global(.gs-shot) { inline-size: min(100%, 8.5rem); justify-self: center; border-radius: 1.25rem; }
+    .gs-shots :global(.gs-shot svg) { inline-size: 1.75rem; block-size: 1.75rem; }
+    .gs-shots :global(.gs-shot .text-micro) { display: inline; }
+  }
+</style>

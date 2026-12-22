@@ -33,6 +33,7 @@ type Payload = {
     live: { found: string; one: string; none: string; picked: string }
   }
   plansHref: string
+  guides: Record<string, { href: string; label: string; brands: string[] }>
   sheet?: boolean
   /** Heading level for the answer and not-found boxes. */
   sub: 'h2' | 'h3'
@@ -258,6 +259,13 @@ function init(root: HTMLElement) {
     } else {
       cta.href = data.plansHref
       cta.textContent = t.cta
+    }
+    const guideRow = card.querySelector<HTMLElement>('[data-guide-row]')!
+    const guide = Object.values(data.guides ?? {}).find((g) => g.brands.includes(d.brand)) ?? data.guides?.android
+    if (d.support === 'no' || !guide) guideRow.remove()
+    else {
+      guideRow.querySelector<HTMLAnchorElement>('[data-guide]')!.href = guide.href
+      guideRow.querySelector('[data-guide-text]')!.textContent = guide.label
     }
     again.addEventListener('click', reset)
     const src = data.sources[d.source]

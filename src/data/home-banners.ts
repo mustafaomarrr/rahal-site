@@ -13,6 +13,8 @@
  *    this stays `on: false`. Turn it on for a banner whose image has no button, and the site draws a real,
  *    clickable button on top of it: set `on: true`, the label in each language, where it sits and its colour.
  *    `link` is optional: without it the button goes where the banner goes.
+ *  - Offer (optional): a banner that advertises a promo code sets `offer` to its id in src/data/offers.ts, and
+ *    usually links to '/offers#offer-<id>'. The build stops if a code written in `alt` has no running offer.
  *  - How the whole row behaves is in BANNER_SETTINGS just below (banners per screen, auto-play).
  *
  * Current images come from the Rahal AI Brand Kit (SuperQi app banners, December 2026).
@@ -64,6 +66,8 @@ export interface HomeBanner {
   tone?: 'mint' | 'forest' | 'volt' | 'paper'
   /** Optional button drawn by the site on top of the banner (off by default). */
   button?: BannerButton
+  /** The offer this banner advertises (an id in src/data/offers.ts). The build checks it, and any promo code in `alt`. */
+  offer?: string
 }
 
 export const homeBanners: HomeBanner[] = [
@@ -87,7 +91,8 @@ export const homeBanners: HomeBanner[] = [
   {
     id: 'hello27',
     on: true,
-    link: '/app', // HELLO27 is used inside Rahal in SuperQi; no offers page carries it yet
+    link: '/offers#offer-hello27',
+    offer: 'hello27',
     alt: { ar: 'ودّع 2026 بسفرة متنسي: خصم لحد 35 ألف بكود HELLO27', en: 'End 2026 somewhere new: up to 35K IQD off with code HELLO27', ku: 'داشکانی تا 35 هەزار دینار بە کۆدی HELLO27' },
     image: 'live/banners/hello27-ar.webp',
     byLocale: { en: 'live/banners/hello27-en.webp' },

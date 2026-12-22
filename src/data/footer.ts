@@ -27,7 +27,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'hotels', href: '/services/hotels' },
       { label: 'instalments', href: '/services/payments' },
       { label: 'aqsati', href: TRUST_PAGES.aqsati.path, on: TRUST_PAGES.aqsati.on },
-      { label: 'offers', href: '/blog/offers' },
+      { label: 'offers', href: '/offers' },
       { label: 'guide', href: '/travel-guide' },
       { label: 'explore', href: '/explore' },
     ],

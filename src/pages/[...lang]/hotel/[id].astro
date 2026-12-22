@@ -66,7 +66,7 @@ const cfg = {
 ---
 
 <Base locale={locale} path={`/hotel/${i + 1}`} pageId="hotel-detail" title={`${name} · ${s.hotels.title}`} noindex>
-  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-hotel={JSON.stringify(cfg)}>
+  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-hotel={JSON.stringify(cfg)} data-viewed="hotel">
     <p class="sr-only" aria-live="polite" data-live data-label={s.hotels.total}></p>
     <StepBar locale={locale} back="/search/hotels" />
 
@@ -447,4 +447,6 @@ const cfg = {
   initHotelDetail()
   import { initTripBundle } from '../../../scripts/trip-bundle'
   initTripBundle()
+  import { initViewedRecord } from '../../../scripts/viewed-record'
+  initViewedRecord()
 </script>

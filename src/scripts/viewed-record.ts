@@ -1,0 +1,24 @@
+/**
+ * Remembers this hotel or eSIM plan page for the homepage's "Recently viewed" row (src/lib/viewed.ts).
+ * The page marks itself with data-viewed="hotel|esim"; the title is its heading and the place is the city or
+ * country its own script filled in. Stays in this browser only.
+ */
+import { recordViewed } from '../lib/viewed'
+import { HOME_PERSONAL } from '../data/home-personal'
+import type { ViewedKind } from '../data/home-personal'
+
+export function initViewedRecord() {
+  if (!HOME_PERSONAL.on) return
+  const root = document.querySelector<HTMLElement>('[data-viewed]')
+  if (!root) return
+  const kind = root.dataset.viewed as ViewedKind
+  // Wait a frame so the page's own script has filled in the city or country.
+  requestAnimationFrame(() => {
+    const title = root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+    const place = root.querySelector('[data-city], [data-country]')?.textContent?.trim() ?? ''
+    if (!title) return
+    try {
+      recordViewed(localStorage, document.documentElement.lang, { kind, href: `${location.pathname}${location.search}`, title, place, at: Date.now() })
+    } catch { /* storage off */ }
+  })
+}

@@ -136,6 +136,8 @@ export async function mountExploreMap(o: Opts): Promise<ExploreMap | null> {
         const el = document.createElement('button')
         el.type = 'button'
         el.className = 'ex-pin tabular-nums'
+        // The list is the keyboard path; pins are for pointers only, so they stay out of the Tab order.
+        el.tabIndex = -1
         if (scope) el.setAttribute(scope, '')
         el.addEventListener('click', () => o.onPick(p.code))
         el.addEventListener('pointerenter', () => o.onHover(p.code))
@@ -155,7 +157,7 @@ export async function mountExploreMap(o: Opts): Promise<ExploreMap | null> {
       type: 'FeatureCollection',
       features: shown.map((p) => ({ type: 'Feature', properties: { code: p.code }, geometry: { type: 'LineString', coordinates: [at, p.at] } })),
     })
-    // The list comes in price order: keep the pins in that Tab order too, cheapest first.
+    // The list comes in price order: keep the pins in that reading order too, cheapest first.
     for (const p of shown) {
       const el = pins.get(p.code)!.el
       el.parentElement?.append(el)

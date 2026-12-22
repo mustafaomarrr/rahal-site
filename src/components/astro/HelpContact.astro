@@ -7,6 +7,7 @@
 import { Icon } from '../ui/Icon'
 import { pick, type Locale } from '../../lib/i18n'
 import { CONTACT, whatsappLink } from '../../lib/site'
+import { trustPages } from '../../i18n/pages/trust-pages'
 import { company } from '../../i18n/pages/company'
 import { ui } from '../../i18n/ui'
 
@@ -19,6 +20,7 @@ interface Props {
 const { locale, id = 'contact-us', title } = Astro.props
 const t = pick(company, locale, 'company').help
 const u = pick(ui, locale, 'ui')
+const newTab = pick(trustPages, locale, 'trustPages').newTab
 
 const tiles = [
   { icon: 'whatsapp' as const, title: t.contact.whatsapp, line: t.contact.whatsappLine, href: whatsappLink(), external: true },
@@ -53,7 +55,8 @@ const tiles = [
               {tile.href ? (
                 <a href={tile.href} class="contact-tile flex min-h-24 items-center gap-4 rounded-block border border-grey-200 bg-paper p-5" {...(tile.external ? { rel: 'noopener', target: '_blank' } : {})}>
                   {body}
-                  <Icon name="chevron" className="size-5 shrink-0 text-soft" />
+                  {tile.external && <span class="sr-only">({newTab})</span>}
+                  <Icon name={tile.external ? 'external' : 'chevron'} className="size-5 shrink-0 text-soft" />
                 </a>
               ) : (
                 <div class="flex min-h-24 items-center gap-4 rounded-block border border-grey-200 bg-paper p-5">{body}</div>
