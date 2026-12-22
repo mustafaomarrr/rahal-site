@@ -172,6 +172,15 @@ export function initExplore() {
     mapLoading = true
     mapBox.hidden = false
     body.classList.add('has-map')
+    // Open the connection to the tile server while the map code downloads (laptops only, so phones skip it).
+    if (!document.querySelector('link[data-tiles]')) {
+      const pre = document.createElement('link')
+      pre.rel = 'preconnect'
+      pre.href = 'https://tiles.openfreemap.org'
+      pre.crossOrigin = 'anonymous'
+      pre.dataset.tiles = ''
+      document.head.append(pre)
+    }
     const { mountExploreMap } = await import('./explore-map')
     map = await mountExploreMap({
       box: mapBox,

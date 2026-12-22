@@ -223,10 +223,29 @@ export function initSearchResults() {
   reprice()
 
   /* ── Sort ─────────────────────────────────────────── */
+  // Cards get a view-transition name only for the length of a sort, and only the ones on screen before or after it,
+  // so the browser tracks a dozen cards and not every result on the page.
+  const onScreen = () => {
+    const h = innerHeight
+    return items().filter((el) => {
+      if (el.hidden) return false
+      const r = el.getBoundingClientRect()
+      return r.bottom > 0 && r.top < h
+    })
+  }
+  const vtName = (els: HTMLElement[]) => els.forEach((el) => (el.style.viewTransitionName = `r${el.dataset.i}`))
   const withTransition = (fn: () => void) => {
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
-    if (!reduce && doc.startViewTransition) doc.startViewTransition(fn)
-    else fn()
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
+    if (reduce || !doc.startViewTransition) return fn()
+    const named = onScreen()
+    vtName(named)
+    const vt = doc.startViewTransition(() => {
+      fn()
+      const after = onScreen()
+      vtName(after)
+      named.push(...after)
+    })
+    void vt.finished.finally(() => named.forEach((el) => (el.style.viewTransitionName = '')))
   }
   let sortKey = ''
   const sortBy = (k: string, animate = true) => {

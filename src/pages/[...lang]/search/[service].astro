@@ -278,7 +278,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                 <div class="sk-list sk-grid" aria-hidden="true">{[0, 1, 2].map(() => <div class="sk-card sk-tall"><div class="skeleton h-8 w-24" /><div class="skeleton h-4 w-2/3" /><div class="skeleton mt-auto h-10 w-full rounded-full" /></div>)}</div>
                 <ol class="plans" data-list>
                   {plans.map((x) => (
-                    <li class="card-r plan" data-item data-i={x.i} data-price={x.price} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2" style={`view-transition-name: r${x.i}`}>
+                    <li class="card-r plan" data-item data-i={x.i} data-price={x.price} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2">
                       <span class="best-tag"><Icon name="sealCheck" className="size-4" />{v.esim.best}</span>
                       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                         <p class="plan-gb">{x.gb === 0 ? t.esim.unlimited : <bdi>{num(x.gb)} GB</bdi>}</p>
@@ -464,7 +464,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                     service === 'flights' && (
                       <ol class="list" data-list>
                         {flights.map((x) => (
-                          <li class="card-r flight" data-item data-i={x.i} data-name={x.name} data-dep={x.out.dep} data-arr={`${hm(x.out2.arr)}${x.out2.arr >= 1440 ? ' +1' : ''}`} data-dur-label={dur(x.out.dur)} data-base={x.price} data-price={x.price} data-dur={x.total} data-best={x.best} data-stops={x.out.stops} data-air={x.air} data-slot={x.slot} data-bag={x.bag} style={`view-transition-name: r${x.i}`}>
+                          <li class="card-r flight" data-item data-i={x.i} data-name={x.name} data-dep={x.out.dep} data-arr={`${hm(x.out2.arr)}${x.out2.arr >= 1440 ? ' +1' : ''}`} data-dur-label={dur(x.out.dur)} data-base={x.price} data-price={x.price} data-dur={x.total} data-best={x.best} data-stops={x.out.stops} data-air={x.air} data-slot={x.slot} data-bag={x.bag}>
                             <div class="f-main">
                               <div class="f-top">
                                 <span class="logo">{x.logo ? <Image src={x.logo} alt="" width={96} height={96} class="size-8 object-contain" loading="lazy" /> : <Placeholder tone="grey" class="size-8 rounded-full" icon={false} />}</span>
@@ -545,7 +545,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                     service === 'hotels' && (
                       <ol class="list" data-list>
                         {hotels.map((x) => (
-                          <li class="card-r hotel" data-item data-i={x.i} data-base={x.price} data-price={x.price} data-score={x.score} data-top={x.score} data-rec={x.rec} data-stars={x.stars} data-amen={x.amen.join(' ')} data-opts={[x.free && 'free', x.bf && 'bf'].filter(Boolean).join(' ')} style={`view-transition-name: r${x.i}`}>
+                          <li class="card-r hotel" data-item data-i={x.i} data-base={x.price} data-price={x.price} data-score={x.score} data-top={x.score} data-rec={x.rec} data-stars={x.stars} data-amen={x.amen.join(' ')} data-opts={[x.free && 'free', x.bf && 'bf'].filter(Boolean).join(' ')}>
                             <div class="gal" data-gallery>
                               <div class="slides" data-slides>
                                 {[0, 1, 2, 3].map((n) => <Placeholder tone={n % 2 ? 'paper' : 'grey'} class="slide" label={`${v.hotels.photo} ${num(n + 1)}`} />)}
