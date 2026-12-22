@@ -72,7 +72,10 @@ const hasFont = existsSync('public/fonts/GraphikArabic-Regular.woff2')
 // letters ~5% wider than Arial), so text barely moves when Graphik arrives. Tune size-adjust after a preview check.
 const fontCss = hasFont
   ? readFileSync('public/fonts/fonts.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim() +
-    '\n@font-face { font-family: "Graphik Arabic Fallback"; src: local("Segoe UI"), local("Tahoma"), local("Arial"); size-adjust: 105%; ascent-override: 77.9%; descent-override: 17.3%; line-gap-override: 19.1%; }'
+    '\n@font-face { font-family: "Graphik Arabic Fallback"; src: local("Segoe UI"), local("Tahoma"), local("Arial"); size-adjust: 105%; ascent-override: 77.9%; descent-override: 17.3%; line-gap-override: 19.1%; }' +
+    // Android has none of the fonts above: its Arabic and Latin system fonts (Noto Sans Arabic, Roboto) get the same
+    // line metrics, so the line height doesn't jump there either when Graphik arrives.
+    '\n@font-face { font-family: "Graphik Arabic Fallback Android"; src: local("Noto Sans Arabic UI"), local("NotoSansArabicUI-Regular"), local("Noto Sans Arabic"), local("Roboto"); size-adjust: 102%; ascent-override: 80.2%; descent-override: 17.9%; line-gap-override: 19.6%; }'
   : ''
 ---
 
@@ -114,8 +117,9 @@ const fontCss = hasFont
       prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/api/*', '/*sign-in*', '/*checkout*', '/*bookings*', '/*search/*', '/*travel-guide*'] } }, { not: { selector_matches: '[rel~=nofollow], [target=_blank], [download]' } }] }, eagerness: 'moderate' }],
     })} />
     {hasFont && <style is:inline set:html={fontCss} />}
-    {hasFont && <link rel="preload" href="/fonts/GraphikArabic-Regular.woff2" as="font" type="font/woff2" crossorigin />}
-    {hasFont && <link rel="preload" href="/fonts/GraphikArabic-Bold.woff2" as="font" type="font/woff2" crossorigin />}
+    <!-- One font preload (body text), and only on Arabic and Kurdish pages: English text is mostly Latin, which the
+         system font draws well until Graphik arrives, so it doesn't hold back the first paint there. -->
+    {hasFont && meta.dir === 'rtl' && <link rel="preload" href="/fonts/GraphikArabic-Regular.woff2" as="font" type="font/woff2" crossorigin />}
     {ld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}
     {analytics && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ANALYTICS.ga4}`} />}
     {analytics && (

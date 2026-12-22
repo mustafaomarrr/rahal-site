@@ -63,8 +63,10 @@ const banners = await Promise.all(
 const n = banners.length
 const tone = { mint: 'bg-mint text-forest/60', forest: 'bg-forest text-mint/80', volt: 'bg-volt text-forest/70', paper: 'bg-grey-100 text-forest/60' }
 const btnStyle = { volt: 'btn-primary', forest: 'btn-forest', paper: 'btn-paper' }
-// Banners on the first screen load at once; the rest wait until they are close (native lazy loading).
-const eagerCount = pv.laptop
+// Every banner waits until it is close (native lazy loading): on phones and tablets the row sits below the search
+// box, so it must not take bandwidth from the first screen. On laptops the row can be in the first screen, so only
+// the first banner is fetched early there, through a preload that applies to laptop widths only.
+const first = banners[0]?.src ?? null
 // How wide one banner is drawn at each screen size, so the browser picks the right file from the srcset.
 const plays = autoplay && n > 1
 const rowSizes = `(min-width: 64rem) min(${Math.ceil(100 / pv.laptop)}vw, ${Math.ceil(80 / pv.laptop)}rem), (min-width: 48rem) ${Math.ceil(100 / pv.tablet)}vw, ${Math.ceil(100 / pv.phone)}vw`
@@ -81,6 +83,7 @@ const rowSizes = `(min-width: 64rem) min(${Math.ceil(100 / pv.laptop)}vw, ${Math
       aria-roledescription={t.banners.carousel}
       style={`--pv-phone:${pv.phone};--pv-tablet:${pv.tablet};--pv-laptop:${pv.laptop}`}
     >
+      {first && <link rel="preload" as="image" type="image/webp" imagesrcset={first.srcset} imagesizes={rowSizes} media="(min-width: 64rem)" fetchpriority="low" />}
       <RowHead id="banners-title" title={t.banners.label} prev={t.banners.prev} next={t.banners.next} />
       <ul class="row-track offer-track mt-5" data-track>
         {banners.map((b, i) => (
@@ -95,7 +98,7 @@ const rowSizes = `(min-width: 64rem) min(${Math.ceil(100 / pv.laptop)}vw, ${Math
                     width={BANNER_SIZE.width}
                     height={BANNER_SIZE.height}
                     alt={b.alt}
-                    loading={i < eagerCount ? 'eager' : 'lazy'}
+                    loading="lazy"
                     decoding="async"
                     draggable="false"
                     class="banner-img block w-full object-cover"
