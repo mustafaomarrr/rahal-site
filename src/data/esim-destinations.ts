@@ -115,8 +115,8 @@ const NAMES: Record<string, Text> = {
   GB: { ar: 'بريطانيا', en: 'United Kingdom', ku: 'بەریتانیا' },
 }
 
-/** Round flag picture in public/flags (flag-icons, MIT). Pictures, not emoji, so Windows shows real flags. */
-export const flag = (code: string) => (/^[A-Z]{2}$/.test(code) ? `/flags/${code.toLowerCase()}.svg` : '')
+/** Round flag picture in public/flags (flag-icons, MIT); '' for regions, the EU plan included. Pictures, not emoji, so Windows shows real flags. */
+export const flag = (code: string) => (code !== 'EU' && /^[A-Z]{2}$/.test(code) ? `/flags/${code.toLowerCase()}.svg` : '')
 
 const INTL: Record<Locale, string> = { ar: 'ar', en: 'en-GB', ku: 'ckb' }
 const display = new Map<Locale, Intl.DisplayNames>()
