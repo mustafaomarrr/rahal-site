@@ -522,5 +522,13 @@ export function initDates(root: HTMLElement, o: DatesOpts) {
   paint()
   centre(false)
   showMonth()
-  return { open, moveTo }
+  /** Dates changed outside the strip and the calendar (the trip bar): follow without calling onChange. */
+  const set = (s: Date, e: Date | null) => {
+    start = s
+    end = e
+    oneway = o.kind === 'flights' && !e
+    build()
+    paint()
+  }
+  return { open, moveTo, set }
 }

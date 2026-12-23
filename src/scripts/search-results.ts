@@ -9,6 +9,7 @@ import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
 import { initDates, type DatesLabels } from './date-rail'
+import { initTripBar } from './trip-bar'
 import type { HotelMap } from './hotel-map'
 import { initCompare, type CompareLabels } from './compare'
 import { listSep } from '../lib/sr-join'
@@ -552,9 +553,23 @@ export function initSearchResults() {
   }
 
   /* ── Flexible dates ───────────────────────────────── */
-  // Hotels have the price strip; flights change dates from the summary's date button (the price calendar), no strip.
+  // Hotels have the price strip; flights have the trip bar (trip-bar.ts), and both open the full price calendar.
   const rail = root.querySelector<HTMLElement>('[data-rail]') ?? (cfg.service === 'flights' ? root : null)
   if (rail && cfg.dates) {
+    const update = (s: Date, e: Date | null, one: boolean) => {
+      start = s
+      end = e
+      oneway = one
+      q.set('dates', end ? `${isoDay(start)}_${isoDay(end)}` : isoDay(start))
+      if (cfg.service === 'flights') q.set('trip', oneway ? 'oneway' : 'round')
+      saveUrl()
+      renderDates()
+      reprice()
+      apply()
+      if (sortKey) sortBy(sortKey, false)
+      reload()
+    }
+    const barRoot = root.querySelector<HTMLElement>('[data-tripbar]')
     const dates = initDates(rail, {
       kind: cfg.service as 'flights' | 'hotels',
       intl: cfg.intl,
@@ -565,19 +580,26 @@ export function initSearchResults() {
       oneway,
       labels: cfg.dates,
       onChange: (s, e, one) => {
-        start = s
-        end = e
-        oneway = one
-        q.set('dates', end ? `${isoDay(start)}_${isoDay(end)}` : isoDay(start))
-        if (cfg.service === 'flights') q.set('trip', oneway ? 'oneway' : 'round')
-        saveUrl()
-        renderDates()
-        reprice()
-        apply()
-        if (sortKey) sortBy(sortKey, false)
-        reload()
+        bar?.set(s, e)
+        update(s, e, one)
       },
     })
+    // Flights: the trip bar over the filters. It and the full calendar keep each other on the same dates.
+    const bar = barRoot
+      ? initTripBar(barRoot, {
+          intl: cfg.intl,
+          seed,
+          base: cfg.base,
+          currency: cfg.currency,
+          start,
+          end: oneway ? null : end,
+          days: (n) => `${nf.format(n)} ${plural(n, cfg.dayWords)}`,
+          onChange: (s, e) => {
+            dates.set(s, e)
+            update(s, e, !e)
+          },
+        })
+      : null
     pickDay = dates.moveTo
     renderNearby()
   }
