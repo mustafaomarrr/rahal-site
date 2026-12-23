@@ -1,0 +1,135 @@
+---
+/**
+ * App-style menu bar floating at the bottom on phones and tablets (below 64rem), so the main places are in thumb reach.
+ * Pattern from current iPhone apps on Mobbin (floating pill tab bar, active item filled).
+ * Hidden on pages whose own bottom bar holds the main action (detail pages, checkout, sign-in, eSIM plans, travel guide):
+ * there the action takes the bottom instead of stacking two bars. Copy: src/i18n/pages/tab-bar.ts.
+ * Other bottom-fixed pieces (search button, compare tray) sit above it through --tabbar-h.
+ * The bar slides away while the on-screen keyboard is up (a field has focus on a touch screen).
+ */
+import { Icon } from '../ui/Icon'
+import type { IconName } from '../../lib/icons'
+import { localePath, pick, type Locale } from '../../lib/i18n'
+import { tabBar } from '../../i18n/pages/tab-bar'
+
+interface Props { locale: Locale; path: string }
+const { locale, path } = Astro.props
+const t = pick(tabBar, locale, 'tabBar')
+const L = (p: string) => localePath(locale, p)
+
+/** Pages that already have their own bottom action bar (or a full-screen layout) get no menu bar. */
+const OWN_BAR = ['/flight/', '/hotel/', '/esim/plan/', '/checkout', '/sign-in', '/search/esim', '/travel-guide', '/dev/']
+const hidden = OWN_BAR.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p))
+
+const under = (...prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(p + '/') || path.startsWith(p + '?'))
+const items: { href: string; label: string; icon: IconName; on: boolean }[] = [
+  { href: '/', label: t.home, icon: 'home', on: path === '/' },
+  { href: '/services/flights', label: t.flights, icon: 'plane', on: under('/services/flights', '/search/flights', '/flights') },
+  { href: '/services/hotels', label: t.hotels, icon: 'hotel', on: under('/services/hotels', '/search/hotels') },
+  { href: '/services/esim', label: t.esim, icon: 'sim', on: under('/services/esim', '/esim') },
+  { href: '/bookings', label: t.bookings, icon: 'ticket', on: under('/bookings', '/account') },
+]
+---
+
+{
+  !hidden && (
+    <>
+      <div class="tabbar-space" aria-hidden="true" />
+      <nav class="tabbar" aria-label={t.nav} data-tabbar>
+        <ul>
+          {items.map((it) => (
+            <li>
+              <a href={L(it.href)} aria-current={it.on ? 'page' : undefined}>
+                <span class="ic"><Icon name={it.icon} className="size-6" /></span>
+                <span class="lb">{it.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
+  )
+}
+
+<style>
+  /* Floating pill bar (as in current iPhone apps): inset from the edges, above the iPhone home bar.
+     Flat brand style: paper with a grey border, no glass or shadow. --tabbar-h = the room it takes at the bottom. */
+  :global(:root:has(.tabbar)) { --tabbar-h: calc(4.75rem + env(safe-area-inset-bottom)); }
+  :global(:root.kb-open) { --tabbar-h: 0px; }
+  .tabbar-space { height: calc(4.75rem + env(safe-area-inset-bottom)); }
+  .tabbar {
+    position: fixed;
+    inset-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+    inset-block-end: max(0.5rem, env(safe-area-inset-bottom));
+    z-index: 35;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0.3125rem;
+    border-radius: 999px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-grey-300);
+  }
+  .tabbar ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.125rem; }
+  .tabbar a {
+    display: flex;
+    min-height: 3.5rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.0625rem;
+    padding: 0.25rem 0.125rem;
+    border-radius: 999px;
+    color: color-mix(in srgb, var(--color-forest) 64%, transparent);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background-color 0.2s var(--ease-out-rahal), color 0.2s, transform 0.12s;
+  }
+  .ic { display: grid; place-items: center; }
+  .lb { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tabbar a[aria-current='page'] { background: var(--color-volt); color: var(--color-forest); font-weight: 700; }
+  .tabbar a:active { transform: scale(0.94); }
+  .tabbar a:not([aria-current='page']):active { background: var(--color-grey-100); }
+  .tabbar a:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; }
+  @media (hover: hover) { .tabbar a:not([aria-current='page']):hover { background: var(--color-grey-100); } }
+  @media (prefers-reduced-motion: no-preference) { .tabbar { transition: translate 0.2s var(--ease-out-rahal); } }
+  @media (prefers-reduced-motion: reduce) { .tabbar a { transition: none; } .tabbar a:active { transform: none; } }
+  :global(.kb-open) .tabbar { translate: 0 calc(100% + 1rem); }
+  /* The header's own bookings button would repeat the bar's on phones and tablets. */
+  @media (max-width: 63.99rem) { :global(:root:has(.tabbar) .hdr-bookings) { display: none; } }
+  @media (min-width: 64rem) {
+    .tabbar, .tabbar-space { display: none; }
+    :global(:root:has(.tabbar)) { --tabbar-h: 0px; }
+  }
+  /* Small phones (360px and under): a little less inset and smaller labels, so all five fit in full. */
+  @media (max-width: 22.5rem) {
+    .tabbar { inset-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right)); padding: 0.25rem; }
+    .tabbar ul { gap: 0; }
+    .tabbar a { font-size: 0.6875rem; padding-inline: 0; }
+  }
+  @media print { .tabbar, .tabbar-space { display: none; } }
+</style>
+
+<script>
+  // Slide the bar away while the on-screen keyboard is up, so it never sits on top of the field being typed in.
+  const touch = window.matchMedia('(pointer: coarse)')
+  const typing = (el: EventTarget | null) =>
+    el instanceof HTMLElement &&
+    (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ||
+      (el instanceof HTMLInputElement && !['checkbox', 'radio', 'range', 'button', 'submit', 'reset', 'color', 'file', 'image'].includes(el.type)))
+  let t: number | undefined
+  document.addEventListener('focusin', (e) => {
+    if (!touch.matches || !typing(e.target)) return
+    clearTimeout(t)
+    document.documentElement.classList.add('kb-open')
+  })
+  document.addEventListener('focusout', () => {
+    clearTimeout(t)
+    t = window.setTimeout(() => {
+      if (!typing(document.activeElement)) document.documentElement.classList.remove('kb-open')
+    }, 120)
+  })
+</script>

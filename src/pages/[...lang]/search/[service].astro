@@ -472,6 +472,19 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                   <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden />
                 </button>
               </div>
+              {/* Phones and tablets: filters (and the map, hotels on phones) at the bottom, in thumb reach, above the menu bar. */}
+              <div class="fab-row" data-fab-row>
+                <div class="fab">
+                  <button type="button" class="fab-btn" aria-controls="filters" aria-expanded="false" data-open-filters>
+                    <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden />
+                  </button>
+                  {service === 'hotels' && (
+                    <button type="button" class="fab-btn fab-map" data-view="map" aria-pressed="false">
+                      <Icon name="place" className="size-5" />{v.hotels.map}
+                    </button>
+                  )}
+                </div>
+              </div>
               <p class="count" tabindex="-1" data-count-line><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
 
               <ResultStates locale={locale} service={service} part="top" />
@@ -806,6 +819,21 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .qchip[aria-pressed="true"] { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
   .qchip[aria-pressed="true"] :global(.qchip-i) { display: block; }
   .filters-open { flex: none; }
+  /* Bottom filter / map buttons (phones and tablets). The toolbar copies stay for laptops. */
+  .fab-row { position: fixed; z-index: 34; inset-inline: 0; bottom: calc(var(--tabbar-h, 0px) + 0.75rem); display: flex; justify-content: center; pointer-events: none; }
+  .fab { display: flex; pointer-events: auto; border-radius: var(--radius-pill); background: var(--color-forest); color: var(--color-paper); overflow: hidden; }
+  .fab-btn { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.5rem; padding-inline: 1.25rem; font-weight: 700; font-size: var(--text-small); touch-action: manipulation; }
+  .fab-btn + .fab-btn { border-inline-start: 1px solid color-mix(in srgb, var(--color-paper) 30%, transparent); }
+  .fab-btn:active { background: color-mix(in srgb, var(--color-paper) 12%, transparent); }
+  .fab-btn:focus-visible { outline: 2px solid var(--color-volt); outline-offset: -4px; }
+  .fab .badge { background: var(--color-volt); color: var(--color-forest); }
+  .fab-map { display: none; }
+  @media (max-width: 47.99rem) { .fab-map { display: inline-flex; } .seg-view { display: none; } }
+  @media (max-width: 63.99rem) { .filters-open { display: none; } .results { padding-bottom: 4.5rem; } }
+  @media (min-width: 64rem) { .fab-row { display: none; } }
+  :global(.kb-open) .fab-row, :global(html.map-lock) .fab-row { display: none; }
+  /* The compare tray takes the same spot while it is open. */
+  :global(:root:has([data-cmp-tray]:not([hidden]))) .fab-row { display: none; }
   .count { margin-top: 0.85rem; font-size: var(--text-small); color: var(--color-ink-60); }
 
   /* ── Results + skeleton ──────────────────────────────── */
@@ -986,7 +1014,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .cmp-check { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 3rem; padding-inline: 0.25rem; font-size: var(--text-small); font-weight: 500; cursor: pointer; }
   .cmp-check input { width: 1.15rem; height: 1.15rem; accent-color: var(--color-forest); }
   .plan .cmp-check { margin-top: 0.25rem; }
-  .cmp-tray { position: fixed; z-index: 45; inset-inline: 0; bottom: max(0.75rem, env(safe-area-inset-bottom)); margin-inline: auto; width: min(44rem, calc(100% - 1.5rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-forest); animation: cmp-in 0.32s var(--ease-out-rahal); }
+  .cmp-tray { position: fixed; z-index: 45; inset-inline: 0; bottom: max(0.75rem, calc(var(--tabbar-h, 0px) + 0.75rem), env(safe-area-inset-bottom)); margin-inline: auto; width: min(44rem, calc(100% - 1.5rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-forest); animation: cmp-in 0.32s var(--ease-out-rahal); }
   .cmp-tray[hidden] { display: none; }
   @keyframes cmp-in { from { translate: 0 1rem; opacity: 0; } }
   .cmp-top { display: flex; align-items: center; gap: 0.75rem; grid-column: 1 / -1; }
