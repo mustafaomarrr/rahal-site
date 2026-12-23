@@ -252,6 +252,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             <div>
               <h2 id="h-trav" class="text-h1 font-bold" tabindex="-1">{k.travellers.title}</h2>
               <p class="mt-2 text-ink-60" data-trav-lead>{k.travellers.lead}</p>
+              <p class="msg mt-3" role="status" data-draft-note={JSON.stringify(k.draft)} hidden></p>
             </div>
             <div class="flex flex-wrap gap-2" data-saved-cfg={JSON.stringify(savedCfg)}>
               <a href={L('/account#travellers')} class="btn btn-grey btn-sm" data-saved-manage hidden>{saved.checkout.manage}</a>
@@ -822,6 +823,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import { instalments, LONGEST_MONTHS, monthlyPart } from '../../lib/aqsati'
   import '../../scripts/date-field'
   import { applyPicks } from '../../scripts/checkout-picks'
+  import { resumeDraft } from '../../scripts/checkout-draft'
   import { initSavedTravellers } from '../../scripts/checkout-saved'
   import { dateLocale } from '../../lib/date-locale'
   type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
@@ -1338,5 +1340,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
     go(0, false)
     history.replaceState(null, '', location.pathname + location.search + '#trip')
+    // A draft from My bookings reopens at the step it was saved at, with its travellers filled in.
+    const draftStep = resumeDraft(root, cfg.steps, total(), money)
+    if (draftStep > 0) go(draftStep, false)
   }
 </script>

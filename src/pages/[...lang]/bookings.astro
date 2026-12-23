@@ -26,6 +26,7 @@ import { dateLocale } from '../../lib/date-locale'
 import { manageData, type Fmt } from '../../lib/manage-view'
 import { methodName } from '../../data/glossary'
 import type { FareId } from '../../data/detail-sample'
+import type { DraftTraveller } from '../../scripts/checkout-draft'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -42,6 +43,8 @@ type Status = 'issued' | 'confirmed' | 'pending' | 'cancelled' | 'draft'
 type Booking = {
   id: string; kind: Kind; status: Status; ref: string; price: number; route?: [string, string]; aqsati?: { paid: number; of: number }
   fare?: FareId; pax?: number; nights?: number; start?: string; end?: string; method?: string; booked?: string; esim?: string
+  /** Drafts only: the trip as checkout reads it (same query a detail page sends), the step to reopen and what was saved. */
+  draft?: { trip: string; step: 'trip' | 'travellers' | 'extras' | 'pay'; trav: DraftTraveller[]; phone?: string; email?: string }
 }
 type TabId = 'current' | 'esims' | 'past' | 'requests' | 'drafts' | 'tracked'
 type ListTab = Exclude<TabId, 'esims' | 'tracked'>
@@ -70,8 +73,9 @@ const DATA: Record<ListTab, Booking[]> = {
   ],
   requests: [],
   drafts: [
-    { id: 'doh', kind: 'flight', status: 'draft', ref: 'RH-6QD2HA', price: 310000, route: ['BSR', 'DOH'] },
-    { id: 'geEsim', kind: 'esim', status: 'draft', ref: 'RH-1GE9SM', price: 29000 },
+    { id: 'doh', kind: 'flight', status: 'draft', ref: 'RH-6QD2HA', price: 546000, route: ['BSR', 'DOH'], draft: { trip: 'kind=flight&flight=qatar-airways&from=BSR&to=DOH&dates=2027-03-04&people=1-0-0&fare=standard', step: 'travellers', trav: [{ title: 'mr', first: 'ALI', last: 'HASSAN', nat: 'IQ', dob: '1990-04-12' }], phone: '+964 770 123 4567', email: 'ali@example.com' } },
+    { id: 'dxbDraft', kind: 'hotel', status: 'draft', ref: 'RH-3DB7HN', price: 237000, draft: { trip: 'kind=hotel&hotel=3&room=standard&dest=DXB&dates=2027-02-11_2027-02-14&people=2-0-1', step: 'travellers', trav: [{ title: 'mrs', first: 'ZAINAB', last: 'HASSAN', nat: 'IQ' }], phone: '+964 770 123 4567', email: 'zainab@example.com' } },
+    { id: 'geEsim', kind: 'esim', status: 'draft', ref: 'RH-1GE9SM', price: 29000, draft: { trip: 'kind=esim&plan=6&country=GE', step: 'travellers', trav: [], phone: '+964 770 123 4567', email: 'ali@example.com' } },
   ],
 }
 /** My eSIMs (components/astro/MyEsims.astro) is its own tab, second, with the eSIM count. Tracked prices come last. */
@@ -277,7 +281,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
                         </div>
 
                         {b.status === 'draft' ? (
-                          <a href={L(`/checkout?kind=${b.kind}`)} class="view">
+                          <a href={L(`/checkout?${b.draft!.trip}&draft=${b.ref}&was=${b.price}&step=${b.draft!.step}`)} class="view" data-draft={JSON.stringify({ ref: b.ref, trav: b.draft!.trav, phone: b.draft!.phone, email: b.draft!.email })}>
                             <span>{t.resume}<span class="sr-only"> <bdi dir="ltr">{b.ref}</bdi></span></span>
                             <Icon name="arrowForward" className="size-5" />
                           </a>
@@ -543,8 +547,16 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
 </style>
 
 <script>
+  import { DRAFT_KEY } from '../../scripts/checkout-draft'
   const root = document.querySelector<HTMLElement>('[data-bookings]')
   if (root) {
+    // Complete booking on a draft: its link carries the trip; the saved travellers and contact go to checkout
+    // through this tab's storage (src/scripts/checkout-draft.ts), never in the address.
+    root.addEventListener('click', (e) => {
+      const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[data-draft]')
+      if (!a) return
+      try { sessionStorage.setItem(DRAFT_KEY, a.dataset.draft!) } catch { /* private mode: the trip still opens */ }
+    })
     // Tabs: arrow keys follow the reading direction, Home/End jump; the open tab is mirrored in ?tab=.
     const list = root.querySelector<HTMLElement>('[data-tablist]')!
     const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')]

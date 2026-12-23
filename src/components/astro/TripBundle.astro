@@ -159,8 +159,9 @@ const cfg = {
   .to-btn { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 3rem; padding-inline: 1.1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1.5px solid var(--color-forest); font-weight: 700; transition: background-color 0.2s, color 0.2s, scale 0.12s; }
   .to-btn:active { scale: 0.97; }
   .is-on .to-btn { background: var(--color-forest); color: var(--color-paper); }
-  .to-i-on, .is-on .to-btn .to-i-off { display: none; }
-  .is-on .to-btn .to-i-on { display: inline; }
+  /* The icons come from a component, so they carry no scope attribute: reach them with :global. */
+  .to-btn :global(.to-i-on), .is-on .to-btn :global(.to-i-off) { display: none; }
+  .is-on .to-btn :global(.to-i-on) { display: inline; }
   @container (min-width: 30rem) {
     .trip-opt { grid-template-columns: minmax(0, 1fr) auto auto; }
     .to-btn { grid-column: auto; min-width: 7.5rem; }
