@@ -27,7 +27,8 @@ export const BANNER_WIDTHS = [480, 720, 960, 1440, 1920] as const
 
 /**
  * Settings for the whole banner row.
- *  - perView: how many banners fit on one screen, per screen size.
+ *  - perView: how many banners fit on one screen, per screen size. With 1, the next banner peeks in at the side
+ *    so people see there is more to swipe (laptop was 2 until Dec 23, when the banners were judged too small).
  *  - autoplay: move to the next banner by itself every `autoplaySeconds` (it pauses on hover, touch,
  *    keyboard focus, a hidden tab, the pause button under the row, and for people who turned on reduced motion).
  *    Off by default.
@@ -37,7 +38,7 @@ export const BANNER_SETTINGS: {
   autoplay: boolean
   autoplaySeconds: number
 } = {
-  perView: { phone: 1, tablet: 1, laptop: 2 },
+  perView: { phone: 1, tablet: 1, laptop: 1 },
   autoplay: false,
   autoplaySeconds: 6,
 }

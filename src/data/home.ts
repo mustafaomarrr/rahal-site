@@ -7,8 +7,9 @@
  * Homepage sections that can be switched off here (true = shown):
  *  - whereToGo: "Where to go in {month}" guides row (src/data/where-to-go.ts). Off = the fixed destinations row below.
  *  - app: the Rahal in SuperQi app block (QR frame and store buttons, links to /app).
+ *  - trustStrip: the four facts under the search (IATA, SuperQi, 0% fees, dinar; src/data/trust-strip.ts).
  */
-export const HOME_SECTIONS = { whereToGo: true, app: true }
+export const HOME_SECTIONS = { whereToGo: true, app: true, trustStrip: false }
 
 /** Destination cards (used when whereToGo is off), in order: place codes from src/data/places.ts. */
 export const HOME_DESTINATIONS = ['IST', 'DXB', 'CAI', 'DOH', 'BEY', 'AQJ', 'DPS', 'LHR'] as const

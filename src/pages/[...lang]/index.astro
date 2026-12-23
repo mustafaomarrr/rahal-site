@@ -90,8 +90,9 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 <Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd} share={{ kind: 'home' }}>
   <!-- 01 · Headline + services: forest band, service switch, a framed search per service (Booking/Airbnb/Skyscanner patterns) -->
   <HomeFinder locale={locale} />
-  <!-- 01b · Trust strip: four facts checked on rahal.net, right under the search (data: src/data/trust-strip.ts) -->
-  <TrustStrip locale={locale} />
+  <!-- 01b · Trust strip: four facts checked on rahal.net (data: src/data/trust-strip.ts). Off since Dec 23, so the
+       banners sit right under the search; switch it back on in HOME_SECTIONS (src/data/home.ts). -->
+  {HOME_SECTIONS.trustStrip && <TrustStrip locale={locale} />}
 
   <!-- 02 · Banner row right under the services: everything (banners, layout, per-screen count, auto-play,
        optional buttons) is set in src/data/home-banners.ts. -->

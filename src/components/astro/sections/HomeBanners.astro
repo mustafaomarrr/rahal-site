@@ -168,9 +168,10 @@ const rowSizes = `(min-width: 64rem) min(${Math.ceil(100 / pv.laptop)}vw, ${Math
   /* ── Row layout ───────────────────────────────────────────────────────── */
   /* Widths come from the section's own width (container query units), so the row lines up with
      .container-x at every size: (row width − two gutters − gaps) ÷ banners per screen, minus a peek. */
-  .offers { container-type: inline-size; --pv: var(--pv-phone, 1); --peek: 1.75rem; }
-  @media (min-width: 48rem) { .offers { --pv: var(--pv-tablet, 1); --peek: 3.5rem; } }
-  @media (min-width: 64rem) { .offers { --pv: var(--pv-laptop, 2); --peek: 0rem; } }
+  /* --peek: how much of the next banner shows at the side, so the row reads as swipeable. Fluid with the row's width. */
+  .offers { container-type: inline-size; --pv: var(--pv-phone, 1); --peek: clamp(1rem, 5cqi, 1.75rem); }
+  @media (min-width: 48rem) { .offers { --pv: var(--pv-tablet, 1); --peek: clamp(2rem, 5cqi, 3rem); } }
+  @media (min-width: 64rem) { .offers { --pv: var(--pv-laptop, 1); --peek: clamp(3rem, 7cqi, 7.5rem); } }
   .offer-track { --gutter: 1.25rem; --gap: 0.75rem; gap: var(--gap); scroll-padding-inline: var(--gutter); }
   @media (min-width: 64rem) { .offer-track { --gutter: max(2.5rem, calc((100cqi - 80rem) / 2 + 2.5rem)); --gap: 1.25rem; } }
   .offer { flex-shrink: 0; scroll-snap-align: start; width: calc((100cqi - 2 * var(--gutter) - (var(--pv) - 1) * var(--gap)) / var(--pv) - var(--peek)); }
