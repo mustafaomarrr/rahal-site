@@ -25,6 +25,10 @@ const ar = {
     goTo: 'انتقل إلى البانر',
     pause: 'إيقاف التنقل التلقائي',
     play: 'تشغيل التنقل التلقائي',
+    // Screen readers: what the row and each banner are called, and "banner 2 of 3". NEW MICROCOPY – review.
+    carousel: 'شريط عروض',
+    slideRole: 'بانر',
+    slideOf: 'بانر {n} من {total}',
   },
   strip: {
     title: 'قسّط حجزك على أشهر',
@@ -63,11 +67,12 @@ const ar = {
   // ── Sections carried over from the live rahal.net homepage (Dec 17). Facts only from the live site. ──
   app: {
     title: 'رحلتك بجيبك دائما', // LIVE
-    lead: 'احجز بأقل من دقيقتين من رحّال داخل تطبيق سوبركي.', // LIVE fact (under two minutes)
+    lead: 'احجز بأقل من دقيقتين من رحّال داخل تطبيق SuperQi.', // LIVE fact (under two minutes)
     features: ['ادفع بالدينار العراقي', 'تذكرتك بدون طباعة', 'الدعم من داخل التطبيق'],
-    download: 'حمّل سوبركي من',
+    download: 'حمّل SuperQi من',
     qr: 'رمز QR',
     qrLine: 'امسح الرمز من تلفونك',
+    more: 'اعرف أكثر عن التطبيق', // NEW MICROCOPY – review
   },
   why: {
     title: 'لماذا رحّال؟', // LIVE
@@ -113,7 +118,7 @@ export const homeLayout: Localized<typeof ar> = {
       placeholders: { esim: 'Where are you going? Type a country', flights: 'From where to where? Type a city or airport', hotels: 'Type a city or hotel name' },
       button: 'Search',
     },
-    banners: { label: 'Rahal deals', slot: 'Banner', prev: 'Previous banner', next: 'Next banner', goTo: 'Go to banner', pause: 'Pause auto-play', play: 'Play auto-play' },
+    banners: { label: 'Rahal deals', slot: 'Banner', prev: 'Previous banner', next: 'Next banner', goTo: 'Go to banner', pause: 'Pause auto-play', play: 'Play auto-play', carousel: 'carousel', slideRole: 'banner', slideOf: 'Banner {n} of {total}' },
     strip: { title: 'Split your booking into months', line: 'Pay part today and the rest monthly, and see the amount before you book.', cta: 'How it works' },
     destinations: { title: 'Places Iraqi travellers love', lead: 'Pick a destination and finish your booking here.' },
     hotels: { title: 'Selected hotels', lead: 'Comfortable stays with clear prices.' },
@@ -130,6 +135,7 @@ export const homeLayout: Localized<typeof ar> = {
       download: 'Get SuperQi on',
       qr: 'QR code',
       qrLine: 'Scan it with your phone',
+      more: 'More about the app',
     },
     why: { title: 'Why Rahal?', points: ['Iraqis serving Iraqis', 'Support all the way through your trip', 'An expert team with decades of experience', 'Modern technology'] },
     numbers: { title: 'Our journey in numbers', labels: ['hotels', 'airlines', 'countries for eSIM'] },
@@ -159,7 +165,7 @@ export const homeLayout: Localized<typeof ar> = {
       placeholders: { esim: 'بۆ کوێ دەچیت؟ ناوی وڵات بنووسە', flights: 'لە کوێوە بۆ کوێ؟ شار یان فڕۆکەخانە بنووسە', hotels: 'شار یان ناوی هوتێل بنووسە' },
       button: 'گەڕان',
     },
-    banners: { label: 'ئۆفەرەکانی ڕەحاڵ', slot: 'بانەر', prev: 'بانەری پێشوو', next: 'بانەری دواتر', goTo: 'بڕۆ بۆ بانەر', pause: 'وەستاندنی گۆڕینی خۆکار', play: 'دەستپێکردنی گۆڕینی خۆکار' },
+    banners: { label: 'ئۆفەرەکانی ڕەحاڵ', slot: 'بانەر', prev: 'بانەری پێشوو', next: 'بانەری دواتر', goTo: 'بڕۆ بۆ بانەر', pause: 'وەستاندنی گۆڕینی خۆکار', play: 'دەستپێکردنی گۆڕینی خۆکار', carousel: 'ڕیزی ئۆفەر', slideRole: 'بانەر', slideOf: 'بانەری {n} لە {total}' },
     strip: { title: 'حجزەکەت بە مانگ دابەش بکە', line: 'بەشێک ئەمڕۆ بدە و ئەوی تر مانگانە، و پێش حجزکردن بڕەکە ببینە.', cta: 'چۆن کار دەکات' },
     destinations: { title: 'شوێنانێک گەشتیاری عێراقی خۆشی دەوێن', lead: 'مەبەستەکەت هەڵبژێرە و حجزەکەت لێرە تەواو بکە.' },
     hotels: { title: 'هوتێلە هەڵبژێردراوەکان', lead: 'مانەوەی ئاسوودە بە نرخی ڕوون.' },
@@ -176,6 +182,7 @@ export const homeLayout: Localized<typeof ar> = {
       download: 'SuperQi دابەزێنە لە',
       qr: 'کۆدی QR',
       qrLine: 'بە مۆبایلەکەت سکانی بکە',
+      more: 'زیاتر دەربارەی ئەپەکە',
     },
     why: { title: 'بۆچی ڕەحاڵ؟', points: ['عێراقی لە خزمەتی عێراقییەکاندا', 'پشتگیری بە درێژایی گەشتەکەت', 'تیمێکی پسپۆڕ بە ئەزموونی چەندین دەیە', 'تەکنەلۆجیای نوێ'] },
     numbers: { title: 'گەشتەکەمان بە ژمارە', labels: ['هوتێل', 'کۆمپانیای فڕۆکەوانی', 'وڵات بۆ eSIM'] },

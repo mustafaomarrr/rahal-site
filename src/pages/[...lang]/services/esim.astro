@@ -28,7 +28,7 @@ const { locale } = Astro.props as { locale: Locale }
 const t = pick(esimPage, locale, 'esim-page')
 const dst = pick(esimDestinations, locale, 'esim-destinations')
 const u = pick(ui, locale, 'ui')
-// FAQ schema here covers only this page's own eSIM explainers (t.faq.edu); questions from faq.json are marked up on /help.
+// FAQ schema here covers only this page's own eSIM explainers (t.faq.edu); questions from faq.json are marked up on their help answer pages (/help/slug).
 const jsonLd = [serviceLd({ locale, path: '/services/esim', name: u.nav.esim, serviceType: 'Travel eSIM data plan', description: t.answer.short }), faqLd(t.faq.edu)]
 const L = (p: string) => localePath(locale, p)
 const page = 'esim'

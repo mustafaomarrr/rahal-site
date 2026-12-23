@@ -1,0 +1,80 @@
+---
+/**
+ * "Contact us" block for the help centre (/help and every answer page). Only contact details already on rahal.net:
+ * WhatsApp, phone, email and office city, all from src/lib/site.ts; copy from company.ts (`help.contact`).
+ * `id` defaults to "contact-us", the anchor the header menu and footer link to.
+ */
+import { Icon } from '../ui/Icon'
+import { pick, type Locale } from '../../lib/i18n'
+import { CONTACT, whatsappLink } from '../../lib/site'
+import { trustPages } from '../../i18n/pages/trust-pages'
+import { company } from '../../i18n/pages/company'
+import { ui } from '../../i18n/ui'
+
+interface Props {
+  locale: Locale
+  id?: string
+  /** Heading above the tiles (defaults to the contact title). */
+  title?: string
+}
+const { locale, id = 'contact-us', title } = Astro.props
+const t = pick(company, locale, 'company').help
+const u = pick(ui, locale, 'ui')
+const newTab = pick(trustPages, locale, 'trustPages').newTab
+
+const tiles = [
+  { icon: 'whatsapp' as const, title: t.contact.whatsapp, line: t.contact.whatsappLine, href: whatsappLink(), external: true },
+  { icon: 'phone' as const, title: t.contact.phone, line: CONTACT.phone.label, href: CONTACT.phone.href, ltr: true },
+  { icon: 'mail' as const, title: t.contact.email, line: CONTACT.email.label, href: CONTACT.email.href, ltr: true },
+  { icon: 'place' as const, title: t.contact.office, line: `${u.footer.city}${locale === 'en' ? ', ' : '، '}${t.contact.officeLine}` },
+]
+---
+
+<section id={id} class="scroll-mt-24 bg-grey-50 py-12 lg:py-16" aria-labelledby={`${id}-title`}>
+  <div class="container-x">
+    <div data-reveal>
+      <h2 id={`${id}-title`} class="text-h2 font-bold lg:text-h1">{title ?? t.contact.title}</h2>
+      <p class="mt-2 text-soft">{t.contact.lead}</p>
+    </div>
+    <ul class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-4 lg:gap-4" data-reveal="stagger">
+      {
+        tiles.map((tile) => {
+          const body = (
+            <>
+              <span class="tile-icon grid size-12 shrink-0 place-items-center rounded-full bg-grey-100 transition-colors">
+                <Icon name={tile.icon} className="size-6" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-bold">{tile.title}</span>
+                <span class="mt-0.5 block text-small text-soft [overflow-wrap:anywhere]">{tile.ltr ? <bdi dir="ltr">{tile.line}</bdi> : <bdi>{tile.line}</bdi>}</span>
+              </span>
+            </>
+          )
+          return (
+            <li class="min-w-0">
+              {tile.href ? (
+                <a href={tile.href} class="contact-tile flex min-h-24 items-center gap-4 rounded-block border border-grey-200 bg-paper p-5" {...(tile.external ? { rel: 'noopener', target: '_blank' } : {})}>
+                  {body}
+                  {tile.external && <span class="sr-only">({newTab})</span>}
+                  <Icon name={tile.external ? 'external' : 'chevron'} className="size-5 shrink-0 text-soft" />
+                </a>
+              ) : (
+                <div class="flex min-h-24 items-center gap-4 rounded-block border border-grey-200 bg-paper p-5">{body}</div>
+              )}
+            </li>
+          )
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .contact-tile { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .contact-tile:active { transform: scale(0.98); }
+  @media (hover: hover) {
+    .contact-tile:hover { border-color: var(--color-forest); }
+    .contact-tile:hover .tile-icon { background: var(--color-volt); }
+  }
+  @media (prefers-reduced-motion: reduce) { .contact-tile { transition: none; } .contact-tile:active { transform: none; } }
+</style>

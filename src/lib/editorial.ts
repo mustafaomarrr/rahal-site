@@ -12,29 +12,25 @@
  */
 import posts from '../data/posts.json'
 import guides from '../data/guides.json'
-import visa from '../data/visa.json'
 import { localePath, type Locale } from './i18n'
 
 export type Post = (typeof posts)[number]
 export type Guide = (typeof guides)[number]
-export type Visa = (typeof visa)[number]
 
 // ── Paths that exist on this site ──────────────────────────────────────────
 const postSlugs = new Set(posts.map((p) => p.slug).filter((s) => s !== 'offers'))
 const guideSlugs = new Set(guides.map((g) => g.slug))
-const visaSlugs = new Set(visa.map((v) => v.slug))
-const staticPaths = new Set(['/', '/blog', '/blog/offers', '/blog/travel-tips', '/blog/news', '/travel-guide', '/visa', '/services', '/services/flights', '/services/hotels', '/services/esim', '/services/payments', '/help', '/about', '/app'])
+const staticPaths = new Set(['/', '/offers', '/blog', '/blog/offers', '/blog/travel-tips', '/blog/news', '/travel-guide', '/services', '/services/flights', '/services/hotels', '/services/esim', '/services/payments', '/help', '/about', '/app'])
 const appHosts = ['link.qi.iq', 'deeplink.qi.iq', 'app.adjust.com', 'apps.apple.com', 'play.google.com']
 
 function localPage(path: string): string | null {
   const clean = (path.replace(/[?#].*$/, '').replace(/\/+$/, '') || '/').replace(/^\/(en|ku)(?=\/|$)/, '') || '/'
   if (staticPaths.has(clean)) return clean
-  const m = clean.match(/^\/(blog|travel-guide|visa)\/([^/]+)$/)
+  const m = clean.match(/^\/(blog|travel-guide)\/([^/]+)$/)
   if (!m) return null
   const [, base, slug] = m
   if (base === 'blog' && postSlugs.has(slug)) return clean
   if (base === 'travel-guide' && guideSlugs.has(slug)) return clean
-  if (base === 'visa' && visaSlugs.has(slug)) return clean
   return null
 }
 
@@ -327,19 +323,8 @@ export const guidesSorted = () => [...guides].sort((a, b) => a.sort - b.sort)
 export type VisaKind = 'free' | 'voa' | 'evisa' | 'custom'
 export const visaKind = (g: Guide): VisaKind => (g.visa.kind === 'free' || g.visa.kind === 'voa' || g.visa.kind === 'evisa' ? g.visa.kind : 'custom')
 
-/** Travel guide ↔ entry-requirements page for the same country (where both exist). */
-export const guideVisa: Record<string, string> = {
-  usa: 'usa-visa-from-iraq',
-  'united-kingdom': 'uk-visa-from-iraq',
-  jordan: 'jordan-visa-from-iraq',
-  lebanon: 'lebanon-visa-from-iraq',
-  'united-arab-emirates': 'uae-visa-from-iraq',
-  qatar: 'qatar-visa-from-iraq',
-  indonesia: 'bali-visa-iraq',
-}
-export const visaGuide: Record<string, string> = Object.fromEntries(Object.entries(guideVisa).map(([g, v]) => [v, g]))
 
-// ── Structured bodies (guides.json, visa.json) ──────────────────────────────
+// ── Structured bodies (guides.json) ──────────────────────────────
 export type BodyItem = { t: string; text?: string | null; label?: string | null; q?: string | null; a?: string | null; items?: (string | null)[] | null; title?: string | null; href?: string | null }
 export type BodySection = { id: string; kind: string; title: string | null; items: BodyItem[] }
 /** The old site's scraped "More articles" block (cards with links to old blog URLs). */

@@ -1,6 +1,8 @@
 ---
 /**
  * Breadcrumb trail + BreadcrumbList JSON-LD. Items are [home, …, current]; the last one has no href.
+ * `ld={false}` drops the JSON-LD on pages search engines should not list (noindex, or a language copy whose
+ * canonical is another page), so structured data only describes canonical pages.
  * The separator chevron follows the reading direction.
  */
 import { Icon } from '../ui/Icon'
@@ -12,8 +14,9 @@ interface Props {
   locale: Locale
   items: { label: string; href?: string }[]
   tone?: 'light' | 'dark'
+  ld?: boolean
 }
-const { locale, items, tone = 'light' } = Astro.props
+const { locale, items, tone = 'light', ld: withLd = true } = Astro.props
 const t = pick(ui, locale, 'ui')
 const all = [{ label: t.nav.home, href: '/' }, ...items]
 // The current page (last crumb, no href) gets its own URL so every ListItem has an item.
@@ -45,4 +48,4 @@ const ld = {
     }
   </ol>
 </nav>
-<script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
+{withLd && <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}

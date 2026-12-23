@@ -8,6 +8,7 @@
 type Key = 'region' | 'style' | 'season' | 'ease'
 type State = Record<Key, string> & { q: string }
 
+import { formatPageNumber } from '../lib/i18n'
 const root = document.querySelector<HTMLElement>('[data-browse]')
 
 if (root) {
@@ -25,7 +26,7 @@ if (root) {
   const more = document.querySelector<HTMLButtonElement>('[data-f-more]')
   const badge = document.querySelector<HTMLElement>('[data-f-active]')
   let open = false
-  const nf = new Intl.NumberFormat(document.documentElement.lang === 'ar' ? 'ar-IQ-u-nu-latn' : undefined)
+  const nf = { format: (n: number) => formatPageNumber(n) }
   const norm = (s: string) => s.toLocaleLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim()
 
   const state: State = { q: '', region: 'all', style: 'all', season: 'all', ease: 'all' }

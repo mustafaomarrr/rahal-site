@@ -4,7 +4,8 @@
  *  - the position indicator: which banner sits at the row's start, kept in step while scrolling, and a
  *    tap on a pill scrolls to that banner (works in RTL, where scrollLeft is negative in Chromium);
  *  - optional auto-play (data-autoplay = ms, from BANNER_SETTINGS): next banner every N ms, back to the
- *    first at the end; pauses on hover, touch, keyboard focus, off screen, a hidden tab and reduced motion;
+ *    first at the end; pauses on hover, touch, keyboard focus, off screen, a hidden tab, an open search panel
+ *    or dialog, and reduced motion; the pause button ([data-offers-toggle]) stops it until pressed again;
  *  - ?banner-buttons in the address shows every banner's button while it is still switched off (preview).
  */
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -75,11 +76,17 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-offers]')) {
   let touched = false
   let onScreen = false
   let timer = 0
-  const running = () => !hover && !focus && !touched && onScreen && !document.hidden
+  let userPaused = false
+  const toggle = root.querySelector<HTMLButtonElement>('[data-offers-toggle]')
+  /** An open search panel, sheet or dialog sits over the page, so the banners hold still behind it. */
+  const overlayOpen = () => document.documentElement.matches('.finder-open, .finder-lock') || !!document.querySelector('dialog[open]')
+  const running = () => !userPaused && !hover && !focus && !touched && onScreen && !document.hidden
   const schedule = () => {
     clearTimeout(timer)
     if (!running()) return
     timer = window.setTimeout(() => {
+      // Behind an open panel or dialog: hold this banner and look again next round.
+      if (overlayOpen()) return schedule()
       const atEnd = Math.abs(track.scrollLeft) >= maxScroll() - 2
       go(atEnd ? 0 : current() + 1)
       schedule()
@@ -113,6 +120,12 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-offers]')) {
     { passive: true },
   )
   document.addEventListener('visibilitychange', schedule)
+  toggle?.addEventListener('click', () => {
+    userPaused = !userPaused
+    toggle.setAttribute('aria-pressed', String(userPaused))
+    toggle.setAttribute('aria-label', (userPaused ? toggle.dataset.play : toggle.dataset.pause) ?? '')
+    schedule()
+  })
   new IntersectionObserver(
     ([e]) => {
       onScreen = e.isIntersecting

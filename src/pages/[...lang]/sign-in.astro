@@ -134,8 +134,8 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
   .panel > .screen[data-screen="done"] { margin-block: auto; }
   @media (min-width: 40rem) { .panel { padding: 2.5rem; } }
   .screen[hidden] { display: none; }
-  .screen:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .screen:not([hidden]) { animation: signin-rise 0.32s var(--ease-out-rahal); }
+  @keyframes signin-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-mint); --li-accent: var(--color-paper); }
 
   .phone-field { display: flex; direction: ltr; min-height: 3.5rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-chip); background: var(--color-paper); transition: border-color 0.2s; }

@@ -2,12 +2,15 @@
  * /sitemap.xml (hand-written; no sitemap package). Every indexable page in every locale it really exists in,
  * with hreflang alternates (ar, en, ckb + x-default = Arabic) and <lastmod> where a date is known (blog posts).
  *
- * - Static pages: every non-dynamic page file under src/pages/[...lang] (files starting with "_" and the
- *   query-driven /search/* result pages, which are noindex, are left out).
+ * - Static pages: every non-dynamic page file under src/pages/[...lang] (files starting with "_", the
+ *   query-driven /search/* result pages and the account pages, which are noindex, are left out, and so are
+ *   sample-only pages while their `index` flag is off: /explore, /services/esim/destinations).
  * - Posts, guides and entry requirements: only the locales with their own text (lib/seo: postLocales,
  *   bodyLocales); an Arabic-only post under /en or /ku has its canonical on the Arabic URL.
+ * - Help answers (/help/<slug>): every locale the article has (src/data/help.ts).
  * - Route pages (/flights/<from>-<to>): every locale, only the routes with `index: true` (src/data/route-pages.ts).
  * - eSIM country pages (/services/esim/<country>): every locale, only the codes in `index` (src/data/esim-country-pages.ts).
+ * - eSIM install guides and help pages (/services/esim/install/<phone>, /services/esim/help/<topic>): every locale (src/data/esim-guides.ts).
  * - Offers: /blog/offers/<slug> is canonical to the blog post /blog/<slug> when that post exists, so only
  *   offers without a post are listed.
  */
@@ -20,14 +23,22 @@ import { postsByDate, guidesSorted } from '../lib/editorial'
 import { bodyLocales, postLocales } from '../lib/seo'
 import { routePages } from '../lib/route-pages'
 import { esimCountryPages } from '../lib/esim-country-pages'
+import { helpArticles } from '../lib/help'
+import { ESIM_GUIDES, ESIM_HELP, guidePath, helpPath } from '../data/esim-guides'
 import offers from '../data/offers.json'
 import posts from '../data/posts.json'
-import visa from '../data/visa.json'
+import { EXPLORE_PAGE } from '../data/explore'
+import { ESIM_DESTINATIONS_PAGE } from '../data/esim-destinations'
 
 type Entry = { path: string; locales: readonly Locale[]; lastmod?: string }
 
 const PAGES_DIR = 'src/pages/[...lang]'
 const SKIP = [/^\/search(\/|$)/, /^\/sign-in$/, /^\/checkout$/, /^\/bookings$/]
+/** Pages that stay out of search while their data is sample only; each one's flag lives in its data file. */
+const SAMPLE_ONLY: [path: string, index: boolean][] = [
+  ['/explore', EXPLORE_PAGE.index],
+  ['/services/esim/destinations', ESIM_DESTINATIONS_PAGE.index],
+]
 
 /** Unprefixed paths of the static (non-dynamic) pages under [...lang]. */
 function staticPaths(dir = PAGES_DIR, base = ''): string[] {
@@ -43,7 +54,7 @@ function staticPaths(dir = PAGES_DIR, base = ''): string[] {
     const slug = name.replace(/\.astro$/, '')
     out.push(slug === 'index' ? base || '/' : `${base}/${slug}`)
   }
-  return out.filter((p) => !SKIP.some((re) => re.test(p)))
+  return out.filter((p) => !SKIP.some((re) => re.test(p)) && !SAMPLE_ONLY.some(([path, index]) => path === p && !index))
 }
 
 function entries(): Entry[] {
@@ -57,9 +68,11 @@ function entries(): Entry[] {
     list.push({ path: `/blog/offers/${o.slug}`, locales: LOCALES.filter((l) => l === 'ar' || hasLocale(o.title, l)), lastmod: o.updated || undefined })
   }
   for (const g of guidesSorted()) list.push({ path: `/travel-guide/${g.slug}`, locales: bodyLocales(g) })
-  for (const v of visa) list.push({ path: `/visa/${v.slug}`, locales: bodyLocales(v) })
+  for (const a of helpArticles('ar')) list.push({ path: `/help/${a.slug}`, locales: LOCALES.filter((l) => helpArticles(l).some((x) => x.slug === a.slug)) })
   for (const r of routePages()) if (r.index) list.push({ path: r.path, locales: LOCALES })
   for (const c of esimCountryPages()) if (c.index) list.push({ path: c.path, locales: LOCALES })
+  for (const g of ESIM_GUIDES) list.push({ path: guidePath(g.id), locales: LOCALES })
+  for (const h of ESIM_HELP) list.push({ path: helpPath(h.id), locales: LOCALES })
   return list
 }
 

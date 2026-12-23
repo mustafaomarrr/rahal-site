@@ -2,15 +2,15 @@
 /**
  * Homepage banner row (Dec 17 2026, v2). Everything it shows and how it behaves is set in
  * src/data/home-banners.ts: the banners (on/off, order, link, image per language, optional button) and
- * BANNER_SETTINGS (layout, banners per screen, auto-play).
+ * BANNER_SETTINGS (banners per screen, auto-play).
  *
- * layout 'row' (default), modelled on Klook's "Offers for you" and Booking's "Offers" rows:
+ * A row modelled on Klook's "Offers for you" and Booking's "Offers" rows:
  *  - native sideways scroll with snap, so it moves like the phone's own scrolling (no scroll-jacking);
  *    swipe on phones, drag with a mouse (scripts/drag-scroll.ts), round arrows next to the title (rows.ts);
  *  - 1 banner per screen on phones and tablets with the next one peeking, 2 on laptops; the row lines up
  *    with the page and bleeds to the screen edge like the destination and hotel rows below it;
- *  - a slim position indicator under the row; optional auto-play (off by default, rahal-ui rule).
- * layout 'stage' keeps the earlier look (one big banner in the middle, scripts/promo-carousel.ts).
+ *  - a slim position indicator under the row; optional auto-play (off by default, rahal-ui rule) with a
+ *    pause button next to the indicator whenever it is on.
  *
  * Optional per-banner button: a real link drawn on top of the image (Tripadvisor/Expedia pattern), off by
  * default because the design team's banners carry their button in the image. Add ?banner-buttons to the
@@ -19,7 +19,7 @@
 import { getImage } from 'astro:assets'
 import RowHead from '../RowHead.astro'
 import { Icon } from '../../ui/Icon'
-import { localePath, pick, type Locale } from '../../../lib/i18n'
+import { formatNumber, localePath, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
 import { homeLayout } from '../../../i18n/pages/home-layout'
 import { homeBanners, BANNER_SIZE, BANNER_SETTINGS, BANNER_WIDTHS, type BannerButtonPosition } from '../../../data/home-banners'
@@ -31,7 +31,7 @@ const { locale } = Astro.props
 const t = pick(homeLayout, locale, 'home-layout')
 const L = (p: string) => localePath(locale, p)
 const href = (link: string) => (link.startsWith('/') ? L(link) : link)
-const { layout, perView, autoplay, autoplaySeconds } = BANNER_SETTINGS
+const { perView, autoplay, autoplaySeconds } = BANNER_SETTINGS
 const clampView = (n: number) => Math.min(4, Math.max(1, Math.round(n) || 1))
 const pv = { phone: clampView(perView.phone), tablet: clampView(perView.tablet), laptop: clampView(perView.laptop) }
 
@@ -64,27 +64,27 @@ const n = banners.length
 const tone = { mint: 'bg-mint text-forest/60', forest: 'bg-forest text-mint/80', volt: 'bg-volt text-forest/70', paper: 'bg-grey-100 text-forest/60' }
 const btnStyle = { volt: 'btn-primary', forest: 'btn-forest', paper: 'btn-paper' }
 // Banners on the first screen load at once; the rest wait until they are close (native lazy loading).
-const eagerCount = layout === 'row' ? pv.laptop : 1
+const eagerCount = pv.laptop
 // How wide one banner is drawn at each screen size, so the browser picks the right file from the srcset.
+const plays = autoplay && n > 1
 const rowSizes = `(min-width: 64rem) min(${Math.ceil(100 / pv.laptop)}vw, ${Math.ceil(80 / pv.laptop)}rem), (min-width: 48rem) ${Math.ceil(100 / pv.tablet)}vw, ${Math.ceil(100 / pv.phone)}vw`
-const stageSizes = '(min-width: 64rem) 70rem, 90vw'
 ---
 
 {
-  n > 0 && layout === 'row' && (
+  n > 0 && (
     <section
       class="offers pb-10 lg:pb-14"
       aria-labelledby="banners-title"
       data-row
       data-offers
-      data-autoplay={autoplay && n > 1 ? String(Math.max(3, autoplaySeconds) * 1000) : undefined}
-      aria-roledescription="carousel"
+      data-autoplay={plays ? String(Math.max(3, autoplaySeconds) * 1000) : undefined}
+      aria-roledescription={t.banners.carousel}
       style={`--pv-phone:${pv.phone};--pv-tablet:${pv.tablet};--pv-laptop:${pv.laptop}`}
     >
       <RowHead id="banners-title" title={t.banners.label} prev={t.banners.prev} next={t.banners.next} />
       <ul class="row-track offer-track mt-5" data-track>
         {banners.map((b, i) => (
-          <li class="offer" data-slide aria-roledescription="slide" aria-label={`${i + 1} / ${n}`}>
+          <li class="offer" data-slide aria-roledescription={t.banners.slideRole} aria-label={t.banners.slideOf.replace('{n}', formatNumber(i + 1, locale)).replace('{total}', formatNumber(n, locale))}>
             <div class="offer-card relative overflow-hidden rounded-card lg:rounded-block">
               <a href={href(b.link)} class="banner-link block" draggable="false">
                 {b.src ? (
@@ -132,73 +132,22 @@ const stageSizes = '(min-width: 64rem) 70rem, 90vw'
         ))}
       </ul>
       {n > 1 && (
-        <div class="container-x mt-4 flex justify-center" data-dots>
-          {banners.map((_, i) => (
-            <button type="button" class="dot-btn grid h-12 min-w-11 place-items-center" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
-              <span class="dot block rounded-pill" />
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
-  )
-}
-
-{
-  n > 0 && layout === 'stage' && (
-    <section class="pb-10 lg:pb-14" aria-labelledby="banners-title">
-      <div data-promo aria-roledescription="carousel">
-        <div class="container-x mb-4 flex items-end justify-between gap-4">
-          <h2 id="banners-title" class="text-h2 font-bold">{t.banners.label}</h2>
-          <p class="promo-count text-small tabular-nums" aria-hidden="true">
-            <bdi dir="ltr"><span data-promo-now class="font-bold">01</span><span class="text-grey-500"> / {String(n).padStart(2, '0')}</span></bdi>
-          </p>
-        </div>
-        <div class="promo-stage" data-promo-stage tabindex="0" aria-label={t.banners.label}>
-          {banners.map((b, i) => (
-            <div class="slide" data-slide role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${n}`}>
-              <div class="relative overflow-hidden rounded-card lg:rounded-block">
-                <a href={href(b.link)} class="banner-link block" draggable="false">
-                  {b.src ? (
-                    <img src={b.src.fallback} srcset={b.src.srcset} sizes={stageSizes} width={BANNER_SIZE.width} height={BANNER_SIZE.height} alt={b.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" class="banner-img block w-full object-cover" />
-                  ) : (
-                    <span class:list={['banner-img grid w-full place-items-center', tone[b.tone ?? 'mint']]}>
-                      <span class="sr-only">{b.alt}</span>
-                    </span>
-                  )}
-                </a>
-                {b.button && (
-                  <a href={b.button.href} class:list={['offer-btn btn btn-sm', btnStyle[b.button.style], `at-${b.button.position}`]} hidden={!b.button.on} data-demo-button={b.button.on ? undefined : ''} draggable="false">
-                    <span>{b.button.label}</span>
-                    <Icon name="chevron" className="offer-btn-arrow size-4" />
-                  </a>
-                )}
-              </div>
-            </div>
-          ))}
-          <button type="button" data-promo-prev aria-label={t.banners.prev} class="stage-btn stage-prev">
-            <Icon name="chevron" className="size-5 rotate-180" />
-          </button>
-          <button type="button" data-promo-next aria-label={t.banners.next} class="stage-btn stage-next">
-            <Icon name="chevron" className="size-5" />
-          </button>
-        </div>
-        <div class="container-x mt-5 flex items-center justify-center gap-3">
-          <div data-promo-dots class="segs flex items-center">
+        <div class="container-x mt-4 flex items-center justify-center gap-2">
+          <div class="flex justify-center" data-dots>
             {banners.map((_, i) => (
-              <button type="button" class="seg-btn grid h-12 min-w-11 place-items-center" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
-                <span class="seg relative block overflow-hidden rounded-pill">
-                  <span data-fill class="fill absolute inset-0 block rounded-pill" />
-                </span>
+              <button type="button" class="dot-btn grid h-12 min-w-11 place-items-center" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
+                <span class="dot block rounded-pill" />
               </button>
             ))}
           </div>
-          <button type="button" data-promo-toggle data-pause={t.banners.pause} data-play={t.banners.play} aria-label={t.banners.pause} aria-pressed="false" class="toggle grid size-12 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200 motion-reduce:hidden">
-            <Icon name="pause" className="i-pause size-4" />
-            <Icon name="play" className="i-play size-4" />
-          </button>
+          {plays && (
+            <button type="button" data-offers-toggle data-pause={t.banners.pause} data-play={t.banners.play} aria-label={t.banners.pause} aria-pressed="false" class="toggle grid size-12 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200 motion-reduce:hidden">
+              <Icon name="pause" className="i-pause size-4" />
+              <Icon name="play" className="i-play size-4" />
+            </button>
+          )}
         </div>
-      </div>
+      )}
     </section>
   )
 }
@@ -206,7 +155,6 @@ const stageSizes = '(min-width: 64rem) 70rem, 90vw'
 <script>
   import '../../../scripts/rows'
   import '../../../scripts/offer-row'
-  import '../../../scripts/promo-carousel'
 </script>
 
 <style>
@@ -255,36 +203,8 @@ const stageSizes = '(min-width: 64rem) 70rem, 90vw'
   /* Small banners on phones: a smaller button so it never covers the banner's own text. */
   @media (max-width: 47.99rem) { .offer-btn { min-height: 2.25rem; padding-inline: 0.875rem; font-size: var(--text-micro, 0.8125rem); margin: 0.625rem; } }
 
-  /* ── Stage layout (the earlier look) ──────────────────────────────────── */
-  .promo-stage { --gutter: 1.25rem; --peek: 2.5rem; position: relative; display: grid; justify-items: center; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-  @media (min-width: 64rem) { .promo-stage { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); --peek: 2.5rem; } }
-  .promo-stage:focus-visible .slide.is-active .banner-link { outline: 3px solid var(--color-forest); outline-offset: 3px; }
-  .slide { grid-area: 1 / 1; width: min(72rem, 100% - 2 * var(--gutter) - 2 * var(--peek)); will-change: transform, opacity; }
-  :global(html.js) .slide:not(:first-child) { opacity: 0; } /* the first banner shows before the script runs */
-  .slide:not(.is-active) { cursor: pointer; }
-  @media (hover: hover) { .promo-stage { cursor: grab; } }
-  :global(.promo-stage.is-dragging) { cursor: grabbing; }
-  :global(.promo-stage.is-dragging) a { pointer-events: none; }
-  .stage-btn { position: absolute; top: 50%; z-index: 20; display: none; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 999px; background: var(--color-paper); color: var(--color-forest); border: 1px solid var(--color-grey-200); transform: translateY(-50%); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .stage-btn:hover { background: var(--color-mint); }
-  .stage-btn:active { transform: translateY(-50%) scale(0.94); }
-  .stage-prev { inset-inline-start: calc(var(--gutter) + 0.5rem); }
-  .stage-next { inset-inline-end: calc(var(--gutter) + 0.5rem); }
-  @media (min-width: 64rem) and (hover: hover) { .stage-btn { display: grid; } }
-  .segs { gap: 0; } /* each segment's button is 48px tall and at least 44px wide; the bar inside stays thin */
-  .seg-btn { padding-inline: 0.3125rem; }
-  .seg { width: 1.5rem; height: 0.25rem; background: var(--color-grey-200); transition: width 0.28s var(--ease-out-rahal); }
-  [aria-current='true'] .seg { width: 3.5rem; }
-  @media (min-width: 64rem) { .seg { width: 2.5rem; } [aria-current='true'] .seg { width: 5rem; } }
-  .fill { background: var(--color-forest); transform: scaleX(0); transform-origin: left; }
-  :global([dir='rtl']) .fill { transform-origin: right; }
-  :global(.seg-btn.is-past) .fill, [aria-current='true'] .fill { transform: scaleX(1); }
+  /* ── Pause button (only when auto-play is on) ────────────────────────── */
   .toggle :global(.i-play) { display: none; }
   .toggle[aria-pressed='true'] :global(.i-play) { display: block; }
   .toggle[aria-pressed='true'] :global(.i-pause) { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global([data-promo].is-running) [aria-current='true'] .fill { animation: fill var(--promo-ms, 6s) linear both; }
-    :global([data-promo].is-paused) [aria-current='true'] .fill { animation-play-state: paused; }
-    @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  }
 </style>

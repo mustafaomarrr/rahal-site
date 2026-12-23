@@ -33,7 +33,7 @@ const services = [
   { href: '/services/payments', label: t.nav.payments, desc: t.nav.servicesDesc.payments, icon: 'payments' as const },
 ]
 const nav = [
-  { href: '/blog/offers', label: t.nav.offers },
+  { href: '/offers', label: t.nav.offers },
   { href: '/travel-guide', label: t.nav.guide },
   { href: '/blog', label: t.nav.blog },
   { href: '/help', label: t.nav.help },
@@ -183,9 +183,9 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
   /* Desktop menus: flat forest scrim under the header, panel fades and rises 8px. */
   .header-scrim { position: fixed; inset: 0; z-index: 30; background: color-mix(in srgb, var(--color-forest) 40%, transparent); }
   .header-scrim:not([hidden]) { animation: scrim-in 0.2s var(--ease-out-rahal); }
-  .mega[open] .mega-panel, .lang[open] .lang-panel { animation: panel-in 0.2s var(--ease-out-rahal); }
+  .mega[open] .mega-panel, .lang[open] .lang-panel { animation: menu-panel-in 0.2s var(--ease-out-rahal); }
   @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes menu-panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     .header-scrim:not([hidden]), .mega[open] .mega-panel, .lang[open] .lang-panel { animation: none; }
   }

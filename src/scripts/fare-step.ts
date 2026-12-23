@@ -89,17 +89,19 @@ export function initFareStep() {
     const groups = ([['adult', trip.adults], ['child', trip.children], ['infant', trip.infants]] as const).filter(([, n]) => n > 0)
     const tickets = groups.reduce((sum, [k, n]) => sum + round1000(per * cfg.pax[k]) * n, 0)
     const taxes = round1000(tickets * cfg.taxShare)
-    const bagSum = bags * cfg.bag.price
+    // Extra bags are per traveller, both ways (infants have no bag allowance): bags × travellers × price.
+    const bagPax = trip.adults + trip.children
+    const bagSum = bags * bagPax * cfg.bag.price
     const total = tickets + bagSum
 
     const list = groups.map(([k, n]) => row(`${cfg.paxWords[k]} × ${f.num(n)}`, f.money(round1000(per * cfg.pax[k]) * n)))
     list.push(row(rows.dataset.taxLabel ?? '', f.money(taxes), true))
-    if (bagSum) list.push(row(`${rows.dataset.bagLabel} × ${f.num(bags)}`, f.money(bagSum)))
+    if (bagSum) list.push(row(`${rows.dataset.bagLabel} × ${f.num(bags * bagPax)}`, f.money(bagSum)))
     rows.replaceChildren(...list)
 
     setText(root, '[data-sum-fare]', cfg.fareNames[id] ?? id)
     setText(root, '[data-total]', f.money(total))
-    setText(root, '[data-inst]', `3 × ${f.monthly(total)}`)
+    setText(root, '[data-inst]', `${f.parts} × ${f.monthly(total)}`)
     bagOut.textContent = f.num(bags)
     // aria-disabled, not disabled: a disabled button drops keyboard focus at 0 or at the maximum.
     bagBtns[0].setAttribute('aria-disabled', String(bags <= 0))

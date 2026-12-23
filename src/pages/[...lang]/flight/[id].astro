@@ -12,6 +12,7 @@ import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import StepBar from '../../../components/astro/StepBar.astro'
 import TripBundle from '../../../components/astro/TripBundle.astro'
+import PriceTrack from '../../../components/astro/PriceTrack.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
@@ -155,7 +156,7 @@ const cfg = {
             <span class="bags-i"><Icon name="suitcase" className="size-6" /></span>
             <div class="min-w-0 flex-1">
               <h2 id="bags-h" class="font-bold">{t.extra}</h2>
-              <p class="text-small text-soft">{t.extraLead}</p>
+              <p class="text-small text-soft">{t.extraLead.replace('{kg}', num(extraBag.kg))}</p>
               <p class="mt-1 text-small font-bold">{money(extraBag.price)} <span class="font-normal text-soft">{t.extraEach}</span></p>
             </div>
             <div class="stepper" role="group" aria-labelledby="bags-h">
@@ -166,6 +167,9 @@ const cfg = {
           </section>
 
           <!-- Complete your trip: a hotel and an eSIM for the same dates -->
+          <!-- Price history and Track prices (design only) -->
+          <PriceTrack locale={locale} base={fl.price} variant="full" />
+
           <TripBundle locale={locale} page="flight" />
         </div>
 
@@ -284,6 +288,8 @@ const cfg = {
 <script>
   import { initFareStep } from '../../../scripts/fare-step'
   import { initTripBundle } from '../../../scripts/trip-bundle'
+  import { initPriceTrack } from '../../../scripts/price-track'
   initTripBundle()
+  initPriceTrack()
   initFareStep()
 </script>

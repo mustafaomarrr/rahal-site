@@ -106,7 +106,7 @@
    "ku": "گەشتەکەت هەمیشە لە گیرفانتدایە"
   },
   "desc": {
-   "ar": "حمل تطبيق رحّال داخل - سوبركي - وأحجز في اقل من دقيقتين. موسوعة واسعة من خطوط الطيران والفنادق، تنقلك لاي مكان بالعالم بكل سهولة!",
+   "ar": "حمل تطبيق رحّال داخل - SuperQi - وأحجز في اقل من دقيقتين. موسوعة واسعة من خطوط الطيران والفنادق، تنقلك لاي مكان بالعالم بكل سهولة!",
    "en": "Download the Rahal app and book in less than two minutes. Instant notifications, electronic boarding passes, and real-time trip tracking.",
    "ku": "ئەپی ڕەحاڵ دابەزێنە و لە ماوەی کەمتر لە دوو خولەکدا گەشتەکەت حجز بکە. ئاگادارکردنەوەی دەستبەجێ، پاسی سواربوونی ئەلیکترۆنی، و شوێنکەوتنی گەشتەکەت بە ڕاستەوخۆ."
   },
@@ -118,7 +118,7 @@
      "ku": "پارەدانێکی پارێزراو بە دیناری عێراقی"
     },
     "desc": {
-     "ar": "ادفع بصورة مباشرة من داخل تطبيق سوبركي بكل سهولة. أو اختار ميزة الدفع بالاقساط!",
+     "ar": "ادفع بصورة مباشرة من داخل تطبيق SuperQi بكل سهولة. أو اختار ميزة الدفع بالاقساط!",
      "en": "Pay the way you prefer, bank cards, or Cash on Delivery",
      "ku": "بەو شێوازە پارە بدە کە پێت باشە؛ بە کارتی بانک یان پارەدان لە کاتی وەرگرتندا."
     }
@@ -263,8 +263,8 @@
    "badge_ar": "من نحن",
    "badge_en": "About Us",
    "badge_ku": " دەربارەی ئێمە",
-   "who_p1_ar": "رحّال هو تطبيق السفر الكامل جوّا سوبركي. كل شي يخص سفرتك  من الطيارة للفندق للتأشيرة بمكان واحد وبضغطة وحدة.",
-   "who_p1_en": "Rahal is your everything travel app inside Super Qi. Everything for your trip — flights, hotels, visas — in one place, one tap away.",
+   "who_p1_ar": "رحّال هو تطبيق السفر الكامل جوّا SuperQi. كل شي يخص سفرتك  من الطيارة للفندق للتأشيرة بمكان واحد وبضغطة وحدة.",
+   "who_p1_en": "Rahal is your everything travel app inside SuperQi. Everything for your trip — flights, hotels, visas — in one place, one tap away.",
    "who_p1_ku": "ڕەحاڵ ئەپی هەموو پێویستییەکانی گەشتە لە ناو **SuperQi**. هەموو شتێک بۆ گەشتەکەت — فڕین، هوتێل، ویزا — هەمووی لە یەک شوێن، تەنها بە یەک کرتە لەبەردەستن.\n",
    "hero_image": "",
    "mv_badge_ar": "رسالتنا ورؤيتنا",
@@ -288,7 +288,7 @@
    "name_body_ar": "الرحّال ليس من يركب طائرةً بين حينٍ وآخر. الرحّال من جعل الحركةَ نهجَ حياة؛ من يخرج إلى العالم لا هروباً، بل وصولاً وتعلّماً وعودةً مختلفاً. ابن بطوطة والإدريسي كانا رحّالَين، والتجار الذين شقّوا طرقهم عبر بلاد ما بين النهرين كانوا رحّالين.\n\nوالأم العراقية التي تحجز رحلتها الأولى لتزور ابنتها في أنقرة، هي بكل هدوئها رحّالة.\n\nسمّينا هذه المنصة باسم كلّهم.",
    "name_body_en": "A Rahal is not someone who boards a plane now and then. A Rahal is someone who made movement a way of life - who goes out into the world not to escape, but to arrive, to learn, and to return changed. Ibn Battuta and Al-Idrisi were Rahals; the merchants who carved their routes across Mesopotamia were Rahals.\n\nAnd the Iraqi mother booking her first flight to visit her daughter in Ankara - she, quietly, is a Rahal too.\n\nWe named this platform after all of them.",
    "name_body_ku": "«ڕەحاڵ» تەنها کەسێک نییە کە هەندێک جار سوار فڕۆکە دەبێت. ڕەحاڵ کەسێکە کە گەشتکردنی کردووە بە شێوازی ژیان؛ کە دەچێتە دەرەوەی جیهان نەک بۆ هەڵهاتن، بەڵکو بۆ گەیشتن، فێربوون، و گەڕانەوە بە مرۆڤێکی گۆڕاو.\n\nئیبن بەطوطە و ئەل‌ئیدریسی ڕەحاڵ بوون؛ بازرگانەکانی کە ڕێگاکانیان لەناو مەیسۆپۆتامیا کردەوە، ڕەحاڵ بوون.\n\nئەو دایکە عێراقییەش کە یەکەم فڕینی حجز دەکات بۆ سەردانی کچەکەی لە ئەنقەرە، ئەویش بە بێ دەنگی، ڕەحاڵە.\n\nئێمە ناوی ئەم پلاتفۆرمەمان لەسەر هەموو ئەوانە ناو ناوە.\n",
-   "vision_p1_ar": "عالم لا يكون فيه السفر امتيازاً محاطاً بالتعقيد، بل حقاً بسيطاً بضغطة واحدة، داخل سوبركي الذي يثق به ملايين العراقيين. حيث تحمل العائلة التي تخطط لأول رحلة دولية نفس ثقة المسافر المخضرم.",
+   "vision_p1_ar": "عالم لا يكون فيه السفر امتيازاً محاطاً بالتعقيد، بل حقاً بسيطاً بضغطة واحدة، داخل SuperQi الذي يثق به ملايين العراقيين. حيث تحمل العائلة التي تخطط لأول رحلة دولية نفس ثقة المسافر المخضرم.",
    "vision_p1_en": "A world where travel is not a privilege guarded by complexity, but a right enabled by trust, clarity, and care. Where the family planning their first international trip carries the same confidence as the seasoned traveller.",
    "vision_p1_ku": "جیهانێک کە تێیدا گەشت پێگەیەکی تایبەت نییە کە بە ئاڵۆزی پارێزراو بێت، بەڵکو مافێکە کە بە متمانە و ڕوونی و چاودێری بەدەست دەهێنرێت. جیهانێک کە تێیدا ئەو خێزانەی پلانی یەکەم گەشتی نێودەوڵەتی دادەنێت هەمان متمانەی هەبێت کە گەشتیارێکی بەئەزموون هەیەتی.",
    "vision_p2_ar": "مهمتنا اليومية: أن نُعيد تشكيل السفر لهذا البلد، من قلب هذا البلد — بتجارب سلسة، بأسعار عادلة، وبإنسانية تضع المسافر أولاً. من لحظة دخول وجهة ما إلى مخيلة شخص ما، حتى لحظة عودته بقصصه، رخّال حاضر.",
@@ -303,8 +303,8 @@
    "heroTitle2_ar": "خطوة أولى",
    "heroTitle2_en": "the First Step",
    "heroTitle2_ku": "هەنگاوی یەکەم",
-   "mv_mission_ar": "نطمح نصير رفيق السفر الأكثر ثقة بالشرق الأوسط، التطبيق اللي تلجأله جوّا Super Qi، واللي يربط الملايين بالعالم بضغطة وحدة. رحّال يغيّر شكل السفر للمنطقة، ومن المنطقة، ويقدّم تجارب سلسة وبأسعار مناسبة ومبنية حوالي الإنسان.",
-   "mv_mission_en": "To become the Middle East's most trusted travel companion, the go-to app inside Super Qi that connects millions to the world with one tap. Rahal transforms travel for the region, from the region, delivering seamless, affordable, and human-centered experiences.",
+   "mv_mission_ar": "نطمح نصير رفيق السفر الأكثر ثقة بالشرق الأوسط، التطبيق اللي تلجأله جوّا SuperQi، واللي يربط الملايين بالعالم بضغطة وحدة. رحّال يغيّر شكل السفر للمنطقة، ومن المنطقة، ويقدّم تجارب سلسة وبأسعار مناسبة ومبنية حوالي الإنسان.",
+   "mv_mission_en": "To become the Middle East's most trusted travel companion, the go-to app inside SuperQi that connects millions to the world with one tap. Rahal transforms travel for the region, from the region, delivering seamless, affordable, and human-centered experiences.",
    "mv_mission_ku": "ئامانجی ئێمە ئەوەیە ببینە متمانەپێکراوترین هاوڕێی گەشت لە ڕۆژهەڵاتی ناوەڕاست؛ ئەپی سەرەکی لە ناو **SuperQi** کە بە یەک کرتە ملیۆنان کەس بە جیهان دەبەستێتەوە. ڕەحاڵ گەشتکردن لە ناوچەکە بۆ ناوچەکە دەگۆڕێت، بە پێشکەشکردنی ئەزموونێکی ئاسان، بە نرخێکی گونجاو، و لەسەر بنەمای پێویستییەکانی مرۆڤ.\n",
    "name_badge_ar": "الاسم",
    "name_badge_en": "The Name",
@@ -312,9 +312,9 @@
    "name_title_ar": "كلمةٌ تعني أكثر من مجرّد مسافر",
    "name_title_en": "A word that means more than “traveler”",
    "name_title_ku": "وشەیەک کە واتایەکی زیاتر لە «گەشتیار» هەیە.",
-   "story_body_ar": "في الكرادة، محمد يحتاج أن يصل إلى أبوظبي الخميس لمقابلة عمل لا يمكن تأجيلها. وفي مكان آخر من العراق، امرأة ادّخرت سنوات لأداء العمرة تشاهد رحلتها تفلت في لحظة. رجل يتساءل كيف سيصل إلى عائلته في أربيل. زوجان أجّلا شهر العسل مرتين يتساءلان في صمت: هل سيحدث هذا يوماً؟\n\nالحاجة إلى الوصول لا تتوقف حين يصعب العالم، بل تكبر. كل شخص يحاول المساعدة، لكن لم يُبنَ شيء للمسافر العراقي، بجواز سفره وسياقه ولغته، الذي يحتاج ببساطة جواباً واضحاً وشخصاً يبقى بجانبه حتى يصل.\n\nرحّال بُني لهذا: رفيقك الذي يصلك بالعالم بضغطة واحدة، داخل سوبركي.",
-   "story_body_en": "In Karrada, Muhammad needs to reach Abu Dhabi on Thursday for a job interview that can’t be postponed. Elsewhere in Iraq, a woman who saved for years to perform Umrah watches her trip slip away in a moment. A man wonders how he’ll get to his family in Erbil. A couple who have twice postponed their honeymoon quietly ask: will it ever happen?\n\nThe need to arrive doesn’t stop when the world gets hard. It grows. Everyone tries to help, but nothing was ever built for the Iraqi traveler - with their passport, their context, their language - who simply needs a clear answer and someone who stays beside them until they arrive.\n\nRahal was built for exactly this: your companion that connects you to the world with one tap, inside SuperQI.",
-   "story_body_ku": "گەڕەکەی کەڕادە، محەمەد دەبێت ڕۆژی پێنجشەممە بگاتە ئەبو زەبی بۆ چاوپێکەوتنێکی کار کە ناتوانرێت دوا بخرێت. لە شوێنێکی دیکەی عێراق، ژنێک کە ساڵانێک پارەی کۆکردۆتەوە بۆ عومرە، دەبینێت گەشتەکەی لە یەک ساتدا لەدەست دەچێت. پیاوێک بیر لەوە دەکاتەوە چۆن بگاتە خێزانەکەی لە هەولێر. هاوسەرێک کە دووجار مانگی هەنگاوەکانی هانی‌مۆنیان دواخستووە، بە بێ دەنگی دەپرسن: ئایا هەرگیز ڕوو دەدات؟\n\nپێویستی بە گەیشتن ناوەستێت کاتێک جیهان سەخت دەبێت. بەڵکو زیاتر دەبێت. هەمووان هەوڵی یارمەتیدان دەدەن، بەڵام هەرگیز شتێک بۆ گەشتیاری عێراقی دروست نەکرابووە؛ بە پاسپۆرتەکەی، دۆخەکەی، و زمانەکەی، کە تەنها وەڵامێکی ڕوون و کەسێکی دەوێت لەگەڵیدا بمێنێتەوە تا بگاتە شوێنی مەبەست.\n\n**ڕەحاڵ** بۆ هەر ئەمە دروست کراوە: هاوڕێی گەشتەکەت کە بە یەک کرتە لە ناو **SuperQI**، بە جیهانەوەت دەبەستێتەوە.\n",
+   "story_body_ar": "في الكرادة، محمد يحتاج أن يصل إلى أبوظبي الخميس لمقابلة عمل لا يمكن تأجيلها. وفي مكان آخر من العراق، امرأة ادّخرت سنوات لأداء العمرة تشاهد رحلتها تفلت في لحظة. رجل يتساءل كيف سيصل إلى عائلته في أربيل. زوجان أجّلا شهر العسل مرتين يتساءلان في صمت: هل سيحدث هذا يوماً؟\n\nالحاجة إلى الوصول لا تتوقف حين يصعب العالم، بل تكبر. كل شخص يحاول المساعدة، لكن لم يُبنَ شيء للمسافر العراقي، بجواز سفره وسياقه ولغته، الذي يحتاج ببساطة جواباً واضحاً وشخصاً يبقى بجانبه حتى يصل.\n\nرحّال بُني لهذا: رفيقك الذي يصلك بالعالم بضغطة واحدة، داخل SuperQi.",
+   "story_body_en": "In Karrada, Muhammad needs to reach Abu Dhabi on Thursday for a job interview that can’t be postponed. Elsewhere in Iraq, a woman who saved for years to perform Umrah watches her trip slip away in a moment. A man wonders how he’ll get to his family in Erbil. A couple who have twice postponed their honeymoon quietly ask: will it ever happen?\n\nThe need to arrive doesn’t stop when the world gets hard. It grows. Everyone tries to help, but nothing was ever built for the Iraqi traveler - with their passport, their context, their language - who simply needs a clear answer and someone who stays beside them until they arrive.\n\nRahal was built for exactly this: your companion that connects you to the world with one tap, inside SuperQi.",
+   "story_body_ku": "گەڕەکەی کەڕادە، محەمەد دەبێت ڕۆژی پێنجشەممە بگاتە ئەبو زەبی بۆ چاوپێکەوتنێکی کار کە ناتوانرێت دوا بخرێت. لە شوێنێکی دیکەی عێراق، ژنێک کە ساڵانێک پارەی کۆکردۆتەوە بۆ عومرە، دەبینێت گەشتەکەی لە یەک ساتدا لەدەست دەچێت. پیاوێک بیر لەوە دەکاتەوە چۆن بگاتە خێزانەکەی لە هەولێر. هاوسەرێک کە دووجار مانگی هەنگاوەکانی هانی‌مۆنیان دواخستووە، بە بێ دەنگی دەپرسن: ئایا هەرگیز ڕوو دەدات؟\n\nپێویستی بە گەیشتن ناوەستێت کاتێک جیهان سەخت دەبێت. بەڵکو زیاتر دەبێت. هەمووان هەوڵی یارمەتیدان دەدەن، بەڵام هەرگیز شتێک بۆ گەشتیاری عێراقی دروست نەکرابووە؛ بە پاسپۆرتەکەی، دۆخەکەی، و زمانەکەی، کە تەنها وەڵامێکی ڕوون و کەسێکی دەوێت لەگەڵیدا بمێنێتەوە تا بگاتە شوێنی مەبەست.\n\n**ڕەحاڵ** بۆ هەر ئەمە دروست کراوە: هاوڕێی گەشتەکەت کە بە یەک کرتە لە ناو **SuperQi**، بە جیهانەوەت دەبەستێتەوە.\n",
    "heroTagline_ar": "خطوة واحدة في كل مرة · راحة البال · إيد بإيد",
    "heroTagline_en": "One Step at a Time · Peace of Mind · Hand in Hand",
    "heroTagline_ku": "هەنگاو بە هەنگاو · ئارامی دڵ · دەست لە دەست",
@@ -373,8 +373,8 @@
    "personas_title_ar": "لِمَن صُنع رحّال",
    "personas_title_en": "Who Rahal is built for",
    "personas_title_ku": "ڕەحاڵ بۆ کێ دروست کراوە",
-   "closing_tagline_ar": "رحّال · خدمة السفر داخل Super Qi",
-   "closing_tagline_en": "Rahal · Travel inside Super Qi",
+   "closing_tagline_ar": "رحّال · خدمة السفر داخل SuperQi",
+   "closing_tagline_en": "Rahal · Travel inside SuperQi",
    "closing_tagline_ku": "ڕەحاڵ · گەشت لە ناو **SuperQi**",
    "mv_missionLabel_ar": "رسالتنا",
    "mv_missionLabel_en": "Mission",
@@ -397,7 +397,7 @@
    "principles_badge_ar": "مبادئنا",
    "principles_badge_en": "Our Principles",
    "principles_badge_ku": "بنەماکانمان",
-   "story_conclusion_ar": "رخّال بُني لهذا: رفيقك الذي يصلك بالعالم بضغطة واحدة، داخل سوبركي",
+   "story_conclusion_ar": "رخّال بُني لهذا: رفيقك الذي يصلك بالعالم بضغطة واحدة، داخل SuperQi",
    "story_conclusion_en": "Rahal was built for this.",
    "story_conclusion_ku": "ڕەحاڵ بۆ ئەمە دروست کرا.",
    "vision_card1Desc_ar": " نتخيل عراقاً لا يكون فيه السفر امتيازاً نادراً، بل جزءاً من الحياة اليومية — سفر بأسعار في متناول الجميع، بلا تعقيد، وبابتكار محلي ينبع من فهمنا للمسافر العراقي.",
@@ -518,8 +518,8 @@
     "title_ku": "بە نرخی گونجاو"
    },
    {
-    "desc_ar": "جوّا Super Qi؛ بياناتك محمية، ودفعاتك آمنة.",
-    "desc_en": "Inside Super Qi; your data is safe, your payments are safe.",
+    "desc_ar": "جوّا SuperQi؛ بياناتك محمية، ودفعاتك آمنة.",
+    "desc_en": "Inside SuperQi; your data is safe, your payments are safe.",
     "desc_ku": "لە ناو **SuperQi**؛ زانیارییەکانت پارێزراون و پارەدانەکانیشت بە سەلامەتین.\n",
     "title_ar": "موثوقية",
     "title_en": "Trustworthy",
@@ -1182,7 +1182,7 @@
    },
    {
     "href": "https://www.instagram.com/p/DgVjEmVkVdK/",
-    "caption": "باقي يومين بس على عروض الجمعة الخضراء من رحّال بسوبركي! 🔥",
+    "caption": "باقي يومين بس على عروض الجمعة الخضراء من رحّال في SuperQi! 🔥",
     "image": "live/instagram/18088421891358257.webp"
    },
    {
@@ -1226,7 +1226,7 @@
   "desc_ar": "احجز رحلات الطيران باستخدام جوازك العراقي، وابحث عن فنادق في مختلف الوجهات حول العالم، واحصل على إنترنت eSIM في أكثر من 190 دولة، واستفد من تجارب محلية متنوعة — كل ذلك من خلال تطبيق واحد بسيط ومباشر.",
   "desc_en": "Download the Rahal app and enjoy a seamless travel experience. Book flights and hotels in seconds.",
   "desc_ku": "ئەپی ڕەحاڵ دابەزێنە و چێژ لە ئەزموونێکی گەشتی ئاسان و بێ کێشە وەربگرە. فڕۆکە و هۆتێل لە چەند چرکەیەکدا حجز بکە.\n",
-  "title_ar": "استخدم تطبيق رحّال عبر سوبركي بكل سهولة",
+  "title_ar": "استخدم تطبيق رحّال عبر SuperQi بكل سهولة",
   "title_en": "Start Using Our App Today",
   "title_ku": "ئەمڕۆ دەست بە بەکارهێنانی ئەپەکەمان بکە."
  },

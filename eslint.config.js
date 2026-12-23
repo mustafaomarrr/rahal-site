@@ -23,6 +23,16 @@ export default [
     languageOptions: { globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly', fetch: 'readonly', URL: 'readonly', performance: 'readonly' } },
   },
   {
+    // Arrival notifications service (Node / Vercel functions, Web APIs)
+    files: ['arrival/**/*.{js,cjs}', 'api/**/*.js'],
+    languageOptions: { globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly', fetch: 'readonly', URL: 'readonly', Request: 'readonly', Response: 'readonly', TextEncoder: 'readonly', btoa: 'readonly', structuredClone: 'readonly', globalThis: 'readonly' } },
+  },
+  {
+    // Arrival test scenarios: shared by Node and the dashboard page (CommonJS or a browser global)
+    files: ['arrival/**/*.cjs'],
+    languageOptions: { globals: { module: 'writable', self: 'readonly' } },
+  },
+  {
     files: ['scripts/**/*.mjs', 'scripts/**/*.ts'],
     languageOptions: { globals: { window: 'readonly', document: 'readonly', getComputedStyle: 'readonly', innerHeight: 'readonly', HTMLElement: 'readonly', HTMLImageElement: 'readonly', HTMLIFrameElement: 'readonly', HTMLTableElement: 'readonly', HTMLAnchorElement: 'readonly', HTMLLinkElement: 'readonly', HTMLDetailsElement: 'readonly', NodeFilter: 'readonly', Element: 'readonly' } },
   },

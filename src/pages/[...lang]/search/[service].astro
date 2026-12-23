@@ -8,17 +8,20 @@
  * Klook eSIM builder (pick days and data, the best plan is picked for you, sticky price card).
  * Layout is fluid: container queries shape each card by the room it has, not by the screen size.
  */
+import { monthlyPart, SHOWN_MONTHS } from '../../../lib/aqsati'
 import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
 import ResultSkeleton from '../../../components/astro/ResultSkeleton.astro'
 import ResultStates from '../../../components/astro/ResultStates.astro'
+import PriceTrack from '../../../components/astro/PriceTrack.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
 import { starsLabel } from '../../../lib/stars'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
+import { explore } from '../../../i18n/pages/explore'
 import { places, say } from '../../../data/places'
 import { esimCodes, esimName } from '../../../data/esim-destinations'
 import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, hotelCityCentres, kmFromCentre, type SampleLeg } from '../../../data/search-sample'
@@ -46,7 +49,6 @@ const rules = new Intl.PluralRules(pluralTag)
 const dayWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (t.esim.daysOne ?? t.esim.days) : r === 'few' ? (t.esim.daysFew ?? t.esim.days) : t.esim.days }
 const resultWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (t.resultsOne ?? t.results) : r === 'few' ? (t.resultsFew ?? t.results) : t.results }
 const money = (n: number) => `${num(n)} ${t.currency}`
-const monthly = (n: number) => Math.ceil(n / 3 / 250) * 250
 const dur = (min: number) => `${Math.floor(min / 60)}${t.flights.h} ${min % 60 ? `${min % 60}${t.flights.m}` : ''}`.trim()
 const toMin = (hm: string) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m }
 const hm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
@@ -213,6 +215,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
 
     <div class="container-x page-in">
       <p class="sample"><Icon name="info" className="size-4" />{t.sample}</p>
+      {service === 'flights' && <a href={L('/explore')} class="chip mt-3 min-h-12"><Icon name="globe" className="size-4" />{pick(explore, locale, 'explore').explore}</a>}
 
       {
         service !== 'esim' && (
@@ -470,6 +473,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
               <p class="count" tabindex="-1" data-count-line><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
 
               <ResultStates locale={locale} service={service} part="top" />
+              {service === 'flights' && <div class="mb-4"><PriceTrack locale={locale} base={cheapF.price} /></div>}
               <div class="h-wrap">
                 <div class="results min-w-0" data-results>
                   <ResultSkeleton service={service} />
@@ -551,7 +555,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                   <li class:list={[!x.meal && 'is-off']}><Icon name="food" className="size-4" />{x.meal ? t.pricing.meal : t.pricing.noMeal}</li>
                                 </ul>
                                 <p class="text-micro text-soft buy-total">{v.flights.totalFor} <span class="font-bold text-forest" data-money="total">{money(x.price)}</span> · <span data-travellers>…</span></p>
-                                <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi data-money="inst">3 × {num(monthly(x.price))}</bdi> {t.perMonth}</p>
+                                <p class="inst"><Icon name="payments" className="size-4" />{t.instalments} <bdi data-money="inst">{num(SHOWN_MONTHS)} × {num(monthlyPart(x.price))}</bdi> {t.perMonth}</p>
                               </div>
                               <div class="buy-acts">
                                 <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${x.name}`} /><span aria-hidden="true">{t.compare.add}</span></label>
@@ -805,11 +809,11 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   /* ── Results + skeleton ──────────────────────────────── */
   .results { margin-top: 0.85rem; container-type: inline-size; }
   .list { display: grid; gap: 0.85rem; }
-  .card-r { position: relative; background: var(--color-paper); border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); transition: border-color 0.2s; animation: rise 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--n, 0) * 45ms); }
+  .card-r { position: relative; background: var(--color-paper); border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); transition: border-color 0.2s; animation: results-rise 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--n, 0) * 45ms); }
   .card-r:hover { border-color: var(--color-grey-300); }
   .card-r[hidden] { display: none; }
   .card-r.is-flash { animation: flash 1.2s var(--ease-out-rahal); }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes results-rise { from { opacity: 0; transform: translateY(10px); } }
   @keyframes flash { 0%, 40% { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); } }
   @media (prefers-reduced-motion: reduce) { .card-r, .card-r.is-flash { animation: none; } }
   .results.is-loading .list, .results.is-loading .plans { display: none; }
@@ -1193,5 +1197,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
 
 <script>
   import { initSearchResults } from '../../../scripts/search-results'
+  import { initPriceTrack } from '../../../scripts/price-track'
   initSearchResults()
+  initPriceTrack()
 </script>

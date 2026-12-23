@@ -6,6 +6,7 @@
  * "check your phone" before buying, how it works in 3 steps, FAQ), Klook (other plans for the same place).
  * Content: sample plans (src/data/search-sample.ts); steps and FAQ are the live eSIM page copy.
  */
+import { monthlyPart, SHOWN_MONTHS } from '../../../../lib/aqsati'
 import Base from '../../../../layouts/Base.astro'
 import StepBar from '../../../../components/astro/StepBar.astro'
 import TripBundle from '../../../../components/astro/TripBundle.astro'
@@ -19,6 +20,8 @@ import { samplePlans } from '../../../../data/search-sample'
 import { esimFacts } from '../../../../data/detail-sample'
 import faq from '../../../../data/faq.json'
 import { places, say } from '../../../../data/places'
+import { ESIM_GUIDES, guidePath } from '../../../../data/esim-guides'
+import { esimGuides } from '../../../../i18n/pages/esim-guides'
 
 export function getStaticPaths() {
   return LOCALES.flatMap((l) => samplePlans.map((_, i) => ({ params: { lang: l === 'ar' ? undefined : l, id: String(i + 1) }, props: { locale: l, i } })))
@@ -31,9 +34,9 @@ const e = pick(esimPage, locale, 'esim-page')
 const t = d.esim
 const plan = samplePlans[i]
 const L = (p: string) => localePath(locale, p)
+const gc = pick(esimGuides, locale, 'esim-guides')
 const num = (n: number) => formatNumber(n, locale)
 const money = (n: number) => `${num(n)} ${s.currency}`
-const monthly = (n: number) => Math.ceil(n / 3 / 250) * 250
 const rules = new Intl.PluralRules(locale === 'ku' ? 'ar' : locale)
 const dayWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (s.esim.daysOne ?? s.esim.days) : r === 'few' ? (s.esim.daysFew ?? s.esim.days) : s.esim.days }
 const gbText = (gb: number) => (gb === 0 ? s.esim.unlimited : `${num(gb)} GB`)
@@ -55,7 +58,7 @@ const cfg = { names, plan: i + 1, price: plan.price }
 ---
 
 <Base locale={locale} path={`/esim/plan/${i + 1}`} pageId="esim-plan" title={`${t.title} · ${gbText(plan.gb)} · ${num(plan.days)} ${dayWord(plan.days)}`} noindex>
-  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-esim-plan={JSON.stringify(cfg)}>
+  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-esim-plan={JSON.stringify(cfg)} data-viewed="esim">
     <StepBar locale={locale} back="/search/esim" />
 
     <div class="container-x">
@@ -118,6 +121,12 @@ const cfg = { names, plan: i + 1, price: plan.price }
                 <li><span class="how-n">{num(n + 1)}</span><span class="min-w-0"><span class="block font-bold">{x.title}</span><span class="block text-small text-soft">{x.body}</span></span></li>
               ))}
             </ol>
+            <h3 class="mt-5 text-small font-bold" id="guides-h">{gc.links.guides}</h3>
+            <ul class="guides" aria-labelledby="guides-h">
+              {ESIM_GUIDES.map((g) => (
+                <li><a href={L(guidePath(g.id))} class="guide"><Icon name="smartphone" className="size-4" />{gc.phones[g.id]}</a></li>
+              ))}
+            </ul>
           </section>
 
           <!-- Other plans for this country -->
@@ -142,7 +151,7 @@ const cfg = { names, plan: i + 1, price: plan.price }
           <!-- FAQ (live copy) -->
           <section aria-labelledby="faq-h">
             <h2 id="faq-h" class="h2 mb-3">{e.faq.title}</h2>
-            <Faq items={faqItems} />
+            <Faq items={faqItems} jsonLd={false} />
           </section>
         </div>
 
@@ -154,7 +163,7 @@ const cfg = { names, plan: i + 1, price: plan.price }
             <div><dt>{s.esim.validity}</dt><dd>{num(plan.days)} {dayWord(plan.days)}</dd></div>
           </dl>
           <div class="sum-total"><span>{d.total}</span><b>{money(plan.price)}</b></div>
-          <p class="inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi>{num(monthly(plan.price))}</bdi> {s.perMonth}</p>
+          <p class="inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi>{num(SHOWN_MONTHS)} × {num(monthlyPart(plan.price))}</bdi> {s.perMonth}</p>
           <a href={L('/checkout')} class="btn btn-primary btn-block mt-4" data-carry={`kind=esim&plan=${i + 1}`}>{t.buy}<Icon name="chevron" className="size-4" /></a>
           <ul class="sum-ticks">
             <li><Icon name="qr" className="size-4" />{s.v2.esim.qr}</li>
@@ -227,6 +236,9 @@ const cfg = { names, plan: i + 1, price: plan.price }
   .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-grey-200); }
   @media (min-width: 64rem) { .bar-fixed { display: none; } }
   @media (prefers-reduced-motion: reduce) { .oth-card { transition: none; } }
+  .guides { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+  .guide { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 3rem; padding-inline: 0.875rem; border: 1px solid var(--color-grey-500); border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
+  .guide:hover { border-color: var(--color-forest); }
 </style>
 
 <script>
@@ -234,4 +246,6 @@ const cfg = { names, plan: i + 1, price: plan.price }
   initEsimPlan()
   import { initTripBundle } from '../../../../scripts/trip-bundle'
   initTripBundle()
+  import { initViewedRecord } from '../../../../scripts/viewed-record'
+  initViewedRecord()
 </script>

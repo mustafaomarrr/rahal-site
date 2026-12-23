@@ -1,0 +1,253 @@
+---
+/**
+ * Explore anywhere (Skyscanner "Everywhere", Google Flights "Explore"), Dec 17 2026.
+ * Pick an Iraqi airport and a month or the weekends; every destination is sorted by its lowest sample fare.
+ * Filters: budget in IQD, direct flights only, no visa needed ahead (from each country's travel guide).
+ * Phones and tablets get the list; laptops (64rem and up) also get a live map (MapLibre, loaded only there).
+ * Each destination links to its route's flight results with the cheapest dates, and to its travel guide.
+ * Design only: every fare is sample data from src/data/explore.ts. Without JS the list shows Baghdad's sample fares.
+ */
+import Base from '../../layouts/Base.astro'
+import { Icon } from '../../components/ui/Icon'
+import { formatNumber, localeParams, localePath, numberLocale, pick, tr, type Locale } from '../../lib/i18n'
+import { explore } from '../../i18n/pages/explore'
+import { EXPLORE_PAGE, exploreDests, exploreOrigins, exploreRules } from '../../data/explore'
+import { placeName, places, say } from '../../data/places'
+import guides from '../../data/guides.json'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(explore, locale, 'explore')
+const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
+const money = (n: number) => `${num(n)} ${t.currency}`
+const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '')
+
+type VisaKind = keyof typeof t.visa
+const visaOf = (slug: string): VisaKind => {
+  const k = guides.find((g) => g.slug === slug)?.visa.kind
+  return k === 'free' || k === 'voa' || k === 'evisa' ? k : 'custom'
+}
+const country = (code: string) => {
+  const p = places.find((x) => x.code === code)
+  return p ? say(p.line, locale) : ''
+}
+const guideName = (slug: string) => {
+  const g = guides.find((x) => x.slug === slug)
+  return g ? tr(g.country, locale) : ''
+}
+
+const dests = exploreDests
+  .map((d) => ({ ...d, city: placeName(d.code, locale), country: country(d.code) || guideName(d.guide), visa: visaOf(d.guide) }))
+  .sort((a, b) => a.fare - b.fare)
+
+const cfg = {
+  intl: numberLocale[locale],
+  currency: t.currency,
+  flights: L('/search/flights'),
+  origins: exploreOrigins.map((o) => ({ ...o, name: placeName(o.code, locale) })),
+  rules: exploreRules,
+  w: {
+    upTo: t.upTo,
+    any: t.any,
+    count: t.count,
+    live: t.live,
+    aqsati: t.aqsati,
+    directTag: t.directTag,
+    stopTag: t.stopTag,
+    pinLabel: t.pinLabel,
+    weekend: t.weekend,
+    plural: locale,
+  },
+  map: { ...t.map },
+}
+---
+
+<Base locale={locale} path="/explore" pageId="explore" title={t.title} description={t.description} noindex={!EXPLORE_PAGE.index}>
+  <div class="ex bg-grey-50 pb-16 pt-8 lg:pb-24 lg:pt-12" data-explore={JSON.stringify(cfg)}>
+    <div class="container-x">
+      <header class="max-w-[44rem]">
+        <h1 class="text-h1 font-bold">{t.title}</h1>
+        <p class="mt-2 text-soft">{t.lead}</p>
+      </header>
+
+      <!-- Filters: native radios and checkboxes, so keyboard and screen readers get them for free. -->
+      <div class="filters mt-6" data-filters>
+        <fieldset class="fset">
+          <legend class="lgd">{t.from}</legend>
+          <div class="chips" data-scroll>
+            {cfg.origins.map((o, i) => (
+              <label class="rchip">
+                <input type="radio" name="from" value={o.code} checked={i === 0} />
+                <span>{o.name} <bdi class="code">{o.code}</bdi></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="fset">
+          <legend class="lgd">{t.when}</legend>
+          <div class="chips" data-scroll data-when>
+            <label class="rchip">
+              <input type="radio" name="when" value="weekend" />
+              <span>{t.weekend} <span class="hint">{t.weekendHint}</span></span>
+            </label>
+            <!-- The next 12 months are added by the script from today's date. -->
+          </div>
+        </fieldset>
+
+        <div class="row2">
+          <div class="budget">
+            <label for="ex-budget" class="lgd">{t.budget}</label>
+            <output for="ex-budget" class="bout tabular-nums" data-budget-out aria-live="off">{t.any}</output>
+            <input id="ex-budget" type="range" min="0" max="1" step="1" value="1" data-budget />
+          </div>
+          <label class="tog">
+            <input type="checkbox" data-direct />
+            <span class="tbox" aria-hidden="true"><Icon name="check" className="size-4" /></span>
+            <span>{t.direct}</span>
+          </label>
+          <label class="tog">
+            <input type="checkbox" data-novisa aria-describedby="ex-visa-hint" />
+            <span class="tbox" aria-hidden="true"><Icon name="check" className="size-4" /></span>
+            <span>{t.noVisa} <span id="ex-visa-hint" class="hint block">{t.noVisaHint}</span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="bar mt-6">
+        <p class="font-bold" data-count>{fill(t.count.other, { n: num(dests.length) })}</p>
+        <p class="text-small text-soft">{t.sorted}</p>
+      </div>
+      <p class="sr-only" aria-live="polite" data-live></p>
+
+      <div class="body mt-4" data-body>
+        <div class="min-w-0">
+        <ol class="list" data-list>
+          {dests.map((d, i) => (
+            <li class="dest" data-code={d.code} data-fare={d.fare} data-direct={d.direct.join(' ')} data-visa={d.visa} data-name={d.city} data-at={JSON.stringify(d.at)}>
+              <article class="dcard" aria-labelledby={`ex-${d.code}`}>
+                <div class="d-main">
+                  <h2 id={`ex-${d.code}`} class="d-city">{d.city}</h2>
+                  <p class="text-small text-soft">{d.country}</p>
+                  <ul class="tags">
+                    <li class="tag tag-hot" data-cheapest hidden={i !== 0}>{t.cheapest}</li>
+                    <li class="tag" data-stop>{d.direct.includes('BGW') ? t.directTag : t.stopTag}</li>
+                    <li class:list={['tag', `visa-${d.visa}`]}>{t.visa[d.visa]}</li>
+                  </ul>
+                  <p class="dates text-small" data-dates-row hidden>
+                    <Icon name="calendar" className="size-4" />
+                    <span class="sr-only">{t.dates}:</span>
+                    <span data-dates></span>
+                  </p>
+                </div>
+                <div class="d-price">
+                  <p class="amt tabular-nums" data-price>{money(d.fare)}</p>
+                  <p class="text-micro text-soft">{t.per}</p>
+                  <p class="text-micro text-soft" data-aqsati></p>
+                </div>
+                <div class="d-acts">
+                  <a class="btn btn-forest" data-flights href={`${cfg.flights}?from=BGW&to=${d.code}`} aria-label={fill(t.flightsTo, { city: d.city })}>
+                    <Icon name="plane" className="size-5" />{t.flights}
+                  </a>
+                  <a class="btn btn-grey" href={L(`/travel-guide/${d.guide}`)} aria-label={fill(t.guideTo, { city: d.city })}>
+                    <Icon name="globe" className="size-5" />{t.guide}
+                  </a>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ol>
+
+        <div class="empty" data-empty hidden>
+          <p class="font-medium">{t.empty}</p>
+          <button type="button" class="btn btn-forest mt-4" data-clear>{t.clear}</button>
+        </div>
+        </div>
+
+        <div class="map" data-map hidden></div>
+      </div>
+
+      <p class="mt-8 max-w-[44rem] text-micro text-soft">{t.sample}</p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { initExplore } from '../../scripts/explore'
+  initExplore()
+</script>
+
+<style>
+  .filters { display: grid; gap: 1.25rem; padding: clamp(1rem, 3vw, 1.5rem); border-radius: 1.25rem; background: var(--color-paper); border: 1px solid var(--color-line); container-type: inline-size; }
+  .fset { min-width: 0; border: 0; padding: 0; margin: 0; }
+  .lgd { display: block; margin-block-end: 0.5rem; font-weight: 700; font-size: var(--text-small); }
+  .hint { font-weight: 400; font-size: var(--text-micro); color: var(--color-ink-60); }
+  .code { font-size: var(--text-micro); color: var(--color-ink-60); }
+
+  /* Chips scroll sideways on narrow screens and wrap once there is room. */
+  .chips { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.25rem; margin-inline: -0.25rem; padding-inline: 0.25rem; scroll-padding-inline: 1rem; }
+  .chips::-webkit-scrollbar { display: none; }
+  @container (min-width: 52rem) { .chips { flex-wrap: wrap; overflow: visible; } }
+  .rchip { position: relative; flex: none; }
+  .rchip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .rchip span:first-of-type { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.35rem; padding-inline: 1.1rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-weight: 500; font-size: var(--text-small); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  .rchip:hover span:first-of-type { background: var(--color-grey-200); }
+  .rchip input:checked + span { background: var(--color-forest); color: var(--color-paper); }
+  .rchip input:checked + span .hint, .rchip input:checked + span .code { color: color-mix(in srgb, var(--color-mint) 82%, transparent); }
+  .rchip input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+
+  .row2 { display: grid; gap: 0.75rem 1.5rem; align-items: center; }
+  @container (min-width: 40rem) { .row2 { grid-template-columns: minmax(14rem, 1.4fr) auto auto; } }
+  .budget { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 0.75rem; }
+  .budget .lgd { margin: 0; }
+  .bout { font-weight: 700; font-size: var(--text-small); }
+  .budget input { grid-column: 1 / -1; width: 100%; min-height: 3rem; accent-color: var(--color-forest); cursor: pointer; }
+  .tog { position: relative; display: flex; min-height: 3rem; align-items: center; gap: 0.6rem; font-weight: 500; font-size: var(--text-small); cursor: pointer; }
+  .tog input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .tbox { display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 0.4rem; border: 2px solid var(--color-forest); color: transparent; transition: background-color 0.12s; }
+  .tog input:checked + .tbox { background: var(--color-forest); color: var(--color-paper); }
+  .tog input:focus-visible + .tbox { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+
+  .bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+
+  /* List alone on phones and tablets; list beside the map on laptops. */
+  .body { display: grid; gap: 1.5rem; align-items: start; }
+  .body.has-map { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .list { display: grid; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
+  .body:not(.has-map) .list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+  .dest { container-type: inline-size; }
+  .dcard { display: grid; gap: 0.75rem 1rem; grid-template-columns: minmax(0, 1fr) auto; padding: 1rem; border-radius: 1.25rem; background: var(--color-paper); border: 1px solid var(--color-line); transition: border-color 0.2s; }
+  .dest.is-hot .dcard, .dcard:hover { border-color: var(--color-forest); }
+  .d-city { font-weight: 700; font-size: var(--text-h3, 1.25rem); line-height: 1.3; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-block-start: 0.5rem; list-style: none; padding: 0; }
+  .tag { padding: 0.15rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
+  .tag-hot { background: var(--color-volt); color: var(--color-forest); }
+  .tag.visa-free, .tag.visa-voa { background: var(--color-mint); }
+  .dates { display: flex; align-items: center; gap: 0.35rem; margin-block-start: 0.5rem; color: var(--color-ink-60); }
+  .d-price { text-align: end; }
+  .amt { font-weight: 700; font-size: var(--text-h3, 1.25rem); line-height: 1.3; white-space: nowrap; }
+  .d-acts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .d-acts .btn { padding-inline: 0.75rem; font-size: var(--text-small); }
+  @container (max-width: 17rem) { .dcard { grid-template-columns: 1fr; } .d-price { text-align: start; } .d-acts { grid-template-columns: 1fr; } }
+  @container (min-width: 34rem) {
+    .dcard { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+    .d-acts { grid-column: auto; grid-template-columns: 1fr; }
+  }
+
+  .empty { padding: 2.5rem 1.25rem; border-radius: 1.25rem; background: var(--color-paper); border: 1px dashed var(--color-line); text-align: center; }
+
+  .map { position: sticky; top: 6rem; height: calc(100dvh - 8rem); min-height: 28rem; border-radius: 1.25rem; overflow: hidden; background: var(--color-mint); border: 1px solid var(--color-line); }
+  .map :global(.map-gl) { position: absolute; inset: 0; }
+  .map :global(.ex-pin) { display: inline-flex; min-height: 2rem; min-width: 2rem; align-items: center; justify-content: center; padding-inline: 0.6rem; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-forest); border: 1.5px solid var(--color-forest); font: 700 0.8125rem/1 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; transition: background-color 0.12s, color 0.12s; }
+  /* A 48px touch area around the small pill. */
+  .map :global(.ex-pin::after) { content: ''; position: absolute; inset: -0.5rem; }
+  /* Cheapest: volt fill with a thick forest ring, so it stands apart from the map and the other pins by more than colour. */
+  .map :global(.ex-pin.is-cheap) { background: var(--color-volt); border: 3px solid var(--color-forest); }
+  .map :global(.ex-pin.is-hot), .map :global(.ex-pin:hover) { background: var(--color-forest); color: var(--color-paper); border-color: var(--color-forest); z-index: 2; }
+  .map :global(.ex-pin:focus-visible) { outline: 3px solid var(--color-forest); outline-offset: 2px; z-index: 3; }
+  .map :global(.ex-pin[hidden]) { display: none; }
+  .map :global(.ex-origin) { width: 1rem; height: 1rem; border-radius: 50%; background: var(--color-forest); border: 3px solid var(--color-paper); outline: 1.5px solid var(--color-forest); }
+
+  @media (prefers-reduced-motion: reduce) { .rchip span, .tbox, .dcard, .map :global(.ex-pin) { transition: none; } }
+</style>

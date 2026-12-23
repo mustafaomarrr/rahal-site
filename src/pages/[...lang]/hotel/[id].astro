@@ -22,6 +22,9 @@ import { homeFinder } from '../../../i18n/pages/home-finder'
 import { sampleHotels } from '../../../data/search-sample'
 import { amenityGroups, hotelPhotos, hotelPolicy, nearbyKm, partScore, reviewParts, roomPrice, sampleRooms } from '../../../data/detail-sample'
 import { places, say } from '../../../data/places'
+import { paymentMethods } from '../../../data/payments'
+import { account } from '../../../i18n/pages/account'
+import { methodName } from '../../../data/glossary'
 
 export function getStaticPaths() {
   return LOCALES.flatMap((l) => sampleHotels.map((_, i) => ({ params: { lang: l === 'ar' ? undefined : l, id: String(i + 1) }, props: { locale: l, i } })))
@@ -33,6 +36,10 @@ const d = pick(detailCopy, locale, 'detail')
 const f = pick(homeFinder, locale, 'home-finder')
 const h = d.hotel
 const hotel = sampleHotels[i]
+// Payment methods: only the ones checkout offers, in checkout's order (src/data/payments.ts).
+const payNames = paymentMethods(pick(account, locale, 'account').checkout.pay.methods).map((m) => methodName(m.id, locale))
+// Sorani has no Intl list data here, so it joins with its own "or" (یان).
+const payList = locale === 'ku' ? `${payNames.slice(0, -1).join('، ')} یان ${payNames.at(-1)}` : new Intl.ListFormat(locale === 'en' ? 'en-GB' : 'ar', { type: 'disjunction' }).format(payNames)
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
 const money = (n: number) => `${num(n)} ${s.currency}`
@@ -59,7 +66,7 @@ const cfg = {
 ---
 
 <Base locale={locale} path={`/hotel/${i + 1}`} pageId="hotel-detail" title={`${name} · ${s.hotels.title}`} noindex>
-  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-hotel={JSON.stringify(cfg)}>
+  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-hotel={JSON.stringify(cfg)} data-viewed="hotel">
     <p class="sr-only" aria-live="polite" data-live data-label={s.hotels.total}></p>
     <StepBar locale={locale} back="/search/hotels" />
 
@@ -232,8 +239,8 @@ const cfg = {
             <dl class="pol">
               <div><dt><Icon name="clock" className="size-5" />{h.checkIn}</dt><dd><bdi>{hotelPolicy.checkIn}</bdi></dd></div>
               <div><dt><Icon name="clock" className="size-5" />{h.checkOut}</dt><dd><bdi>{hotelPolicy.checkOut}</bdi></dd></div>
-              <div><dt><Icon name="calendarCheck" className="size-5" />{h.cancel}</dt><dd>{hotel.free ? h.cancelFree.replace('{n}', num(hotelPolicy.freeCancelDays)) : h.cancelNo}</dd></div>
-              <div><dt><Icon name="payments" className="size-5" />{h.payTitle}</dt><dd>{h.payBody}</dd></div>
+              <div><dt><Icon name="calendarCheck" className="size-5" />{h.cancel}</dt><dd {...(hotel.free ? { 'data-free-days': hotelPolicy.freeCancelDays, 'data-free-until': d.checkout.freeUntil } : {})}>{hotel.free ? h.cancelFree.replace('{n}', num(hotelPolicy.freeCancelDays)) : h.cancelNo}</dd></div>
+              <div><dt><Icon name="payments" className="size-5" />{h.payTitle}</dt><dd>{h.payBody.replace('{methods}', payList)}</dd></div>
             </dl>
           </section>
         </div>
@@ -425,9 +432,9 @@ const cfg = {
 
   /* ── All photos dialog ──────────────────────────────── */
   .photos { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: var(--color-paper); color: var(--color-forest); }
-  .photos[open] { animation: sheet-in 0.5s var(--ease-out-rahal); }
+  .photos[open] { animation: hotel-sheet-in 0.5s var(--ease-out-rahal); }
   .photos::backdrop { background: var(--color-shade); }
-  @keyframes sheet-in { from { transform: translateY(28px); opacity: 0; } }
+  @keyframes hotel-sheet-in { from { transform: translateY(28px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .photos[open] { animation: none; } }
   .photos-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem; background: var(--color-paper); border-bottom: 1px solid var(--color-grey-200); }
   .photos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; max-width: 56rem; margin-inline: auto; padding: 1.25rem; }
@@ -440,4 +447,6 @@ const cfg = {
   initHotelDetail()
   import { initTripBundle } from '../../../scripts/trip-bundle'
   initTripBundle()
+  import { initViewedRecord } from '../../../scripts/viewed-record'
+  initViewedRecord()
 </script>

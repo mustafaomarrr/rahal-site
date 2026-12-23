@@ -16,7 +16,10 @@ import { LOCALES, formatDate, hasLocale, localePath, pick, tr, type Locale } fro
 import { plain, postCategory, postsByDate, renderMarkdown, type Post } from '../../../lib/editorial'
 import { editorial } from '../../../i18n/pages/editorial'
 import { ui } from '../../../i18n/ui'
-import { articleLd, inLang, postLocales } from '../../../lib/seo'
+import { articleLd, faqLd, inLang, postLocales } from '../../../lib/seo'
+import { HOME_FAQ_IDS } from '../../../data/home-faq'
+import { postCountry, tripFor } from '../../../lib/trip-links'
+import { tripLinks } from '../../../i18n/pages/trip-links'
 
 export function getStaticPaths() {
   const posts = postsByDate()
@@ -36,13 +39,28 @@ const titles = [post.title.ar, post.title.en, post.title.ku].filter((s): s is st
 const { html, headings } = renderMarkdown(tr(post.body, locale), locale, { dropLead: titles })
 const author = tr(post.author, locale)
 const meta = [author && `${t.article.by} ${author}`, `${t.article.updated} ${formatDate(post.updated || post.created, locale)}`].filter(Boolean).join(' · ')
-const faqs = post.faqs.map((f) => ({ q: tr(f.q, locale), a: tr(f.a, locale) })).filter((f) => f.q && f.a)
+const faqs = post.faqs.map((f, i) => ({ id: `${post.slug}-${i}`, q: tr(f.q, locale), a: tr(f.a, locale) })).filter((f) => f.q && f.a)
 
 const others = postsByDate().filter((p) => p.slug !== post.slug)
 const more = [...others.filter((p) => postCategory(p) === cat), ...others.filter((p) => postCategory(p) !== cat)].slice(0, 8)
 
 const catCrumb = cat === 'offers' ? [{ label: u.nav.offers, href: '/blog/offers' }] : cat === 'travel-tips' || cat === 'news' ? [{ label: t.blog.categories[cat], href: `/blog/${cat}` }] : []
 const crumbs = [{ label: u.nav.blog, href: '/blog' }, ...catCrumb, { label: title }]
+// A post about one destination gets a "Plan this trip" box with that place's flights, hotels, eSIM and guide.
+const trip = tripFor(postCountry(post), locale)
+const tl = pick(tripLinks, locale, 'trip-links')
+const fillTrip = (s: string) => s.replace('{country}', trip?.country ?? '').replace('{city}', trip?.city ?? '')
+const side = trip?.links.length
+  ? { title: fillTrip(tl.title), line: tl.line, links: trip.links.map((l) => ({ href: L(l.path), label: fillTrip(tl[l.kind]), rel: l.follow ? undefined : 'nofollow' })) }
+  : {
+      title: t.article.side.title,
+      line: t.article.side.line,
+      links: [
+        { href: L('/services/flights'), label: t.article.side.flights },
+        { href: L('/services/hotels'), label: t.article.side.hotels },
+        { href: L('/services/esim'), label: t.article.side.esim },
+      ],
+    }
 const path = `/blog/${post.slug}`
 const locales = postLocales(post)
 // JSON-LD uses the canonical URL: an Arabic-only post under /en or /ku points at the Arabic page.
@@ -60,11 +78,14 @@ const jsonLd = [
     lang: fallback ? 'ar' : inLang(locale),
     section: t.blog.categories[cat],
   }),
+  // FAQ schema once site-wide: not on a language copy whose canonical is the Arabic page, and not for the
+  // questions the homepage marks up (src/data/home-faq.ts; faq.json ids are `${slug}-${index}`).
+  locales.includes(locale) ? faqLd(faqs.filter((f) => !(HOME_FAQ_IDS as readonly string[]).includes(f.id))) : null,
 ]
 ---
 
 <Base locale={locale} path={path} pageId={`blog_${post.slug}`} title={title} description={lead} jsonLd={jsonLd} locales={locales} ogType="article" published={post.created} modified={post.updated || post.created}>
-  <PageHero locale={locale} crumbs={crumbs} eyebrow={t.blog.categories[cat]} title={title} lead={lead} media={false} />
+  <PageHero locale={locale} crumbs={crumbs} crumbsLd={locales.includes(locale)} eyebrow={t.blog.categories[cat]} title={title} lead={lead} media={false} />
 
   <Article locale={locale} headings={headings} meta={meta} coverLabel={t.article.cover}>
     {fallback && <p class="mt-6 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
@@ -73,20 +94,11 @@ const jsonLd = [
       faqs.length > 0 && (
         <section class="mt-12" aria-labelledby="faq-title">
           <h2 id="faq-title" class="scroll-mt-24 text-h2 font-bold lg:text-h1">{t.article.faq}</h2>
-          <Faq items={faqs} class="mt-5" />
+          <Faq items={faqs} jsonLd={false} class="mt-5" />
         </section>
       )
     }
-    <SideCard
-      slot="aside"
-      title={t.article.side.title}
-      line={t.article.side.line}
-      links={[
-        { href: L('/services/flights'), label: t.article.side.flights },
-        { href: L('/services/hotels'), label: t.article.side.hotels },
-        { href: L('/services/esim'), label: t.article.side.esim },
-      ]}
-    />
+    <SideCard slot="aside" title={side.title} line={side.line} links={side.links} />
   </Article>
 
   <section class="border-t border-grey-200 py-12 lg:py-16" aria-labelledby="more-title" data-row>
