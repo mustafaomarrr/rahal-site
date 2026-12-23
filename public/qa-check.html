@@ -54,7 +54,7 @@ async function check(path,w){
       issues+=lines.length
       out.push(`${path} @${w}: `+(lines.length?'\n  '+lines.join('\n  '):'ok'))
       rep.textContent=out.join('\n')
-      if(show==='full'){f.height=Math.min(de.scrollHeight,30000)}else cell.remove()
+      if(show==='full'){f.height=Math.min(de.scrollHeight,30000)}else if(show!=='keep')cell.remove()
       res()},Number(q.get('wait')||1800))})
     f.src=path
   })
