@@ -6,6 +6,7 @@
  */
 import Base from '../../../layouts/Base.astro'
 import PageHero from '../../../components/astro/PageHero.astro'
+import { PAGE_PHOTOS, postPhoto } from '../../../data/photos'
 import Card from '../../../components/astro/Card.astro'
 import { formatDate, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { plain, postCategory, postsByDate } from '../../../lib/editorial'
@@ -45,7 +46,7 @@ const jsonLd = [
 ---
 
 <Base locale={locale} path={path} pageId={`blog_${category}`} title={c.metaTitle} description={c.description} jsonLd={jsonLd}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label }]} eyebrow={u.nav.blog} title={label} lead={c.lead} mediaLabel={t.article.image}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label }]} eyebrow={u.nav.blog} title={label} lead={c.lead} photo={PAGE_PHOTOS[category]} mediaLabel={t.article.image}>
     <a href={L('/blog')} class="btn btn-forest">{t.article.readAll}</a>
     <a href={L('/blog/offers')} class="btn btn-grey">{u.nav.offers}</a>
   </PageHero>
@@ -55,7 +56,7 @@ const jsonLd = [
       {
         posts.map((p) => (
           <li class="min-w-0">
-            <Card href={L(`/blog/${p.slug}`)} title={plain(tr(p.title, locale))} tag={label} line={formatDate(p.created, locale)} imageLabel={t.article.image} />
+            <Card href={L(`/blog/${p.slug}`)} title={plain(tr(p.title, locale))} tag={label} line={formatDate(p.created, locale)} photo={postPhoto(p.slug)} imageLabel={t.article.image} />
           </li>
         ))
       }

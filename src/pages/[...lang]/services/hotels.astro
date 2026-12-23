@@ -15,6 +15,7 @@ import { Icon } from '../../../components/ui/Icon'
 import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { hotelsPage } from '../../../i18n/pages/hotels'
 import { placesFor } from '../../../data/places'
+import { HOTELS_PAGE_PHOTOS, cityPhoto } from '../../../data/photos'
 import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
@@ -44,7 +45,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
       {
         placesFor('city', locale).map((p) => (
           <li class="row-item">
-            <Card href={L(`/search/hotels?dest=${p.code}`)} title={p.city} line={p.line} ratio="square" imageLabel={t.ph.image} />
+            <Card href={L(`/search/hotels?dest=${p.code}`)} title={p.city} line={p.line} ratio="square" photo={cityPhoto(p.code)} imageLabel={t.ph.image} />
           </li>
         ))
       }
@@ -56,9 +57,9 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
     <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
-        eight.map(() => (
+        eight.map((i) => (
           <li class="row-item relative">
-            <Card href={L('/search/hotels')} title={t.ph.title} stars={4} line={t.ph.line} price={t.ph.price} imageLabel={t.ph.image} />
+            <Card href={L('/search/hotels')} title={t.ph.title} stars={4} line={t.ph.line} price={t.ph.price} photo={HOTELS_PAGE_PHOTOS[i % HOTELS_PAGE_PHOTOS.length]} imageLabel={t.ph.image} />
             <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}>
               <Icon name="heartOutline" className="save-off size-5" />
               <Icon name="heart" className="save-on size-5" />

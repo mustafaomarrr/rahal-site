@@ -23,6 +23,7 @@ import Base from '../../layouts/Base.astro'
 import Placeholder from '../../components/astro/Placeholder.astro'
 import Card from '../../components/astro/Card.astro'
 import Photo from '../../components/astro/Photo.astro'
+import SitePhoto from '../../components/astro/SitePhoto.astro'
 import RowHead from '../../components/astro/RowHead.astro'
 import PopularRoutes from '../../components/astro/sections/PopularRoutes.astro'
 import HomeFinder from '../../components/astro/HomeFinder.astro'
@@ -48,6 +49,7 @@ import { editorial } from '../../i18n/pages/editorial'
 import { placesByCode } from '../../data/places'
 import { INSTALMENT_MONTHS } from '../../data/payments'
 import { HOME_AIRLINES, HOME_DESTINATIONS, HOME_SECTIONS, HOME_ESIM_CARDS, HOME_HOTEL_CARDS, HOME_WHY_ICONS } from '../../data/home'
+import { HOME_HOTEL_PHOTOS, HOME_STEP_PHOTO, cityPhoto, postPhoto } from '../../data/photos'
 import site from '../../data/site.json'
 import faq from '../../data/faq.json'
 
@@ -62,7 +64,7 @@ const page = 'home'
 // Destination cards: codes in src/data/home.ts, names and photos in src/data/places.ts.
 const destinations = placesByCode(HOME_DESTINATIONS, locale)
 
-// Step 3's app screen shows an old promo with a code, so it stays a placeholder frame for now.
+// Step 3's app screen shows an old promo with a code, so it shows a travel photo instead.
 const steps: (string | null)[] = ['live/app/screen-flight-search.webp', 'live/app/screen-hotel-search.webp', null]
 const airlines = site.partners.airlines.slice(0, HOME_AIRLINES).map((a) => ({ alt: a.alt, img: liveImage(a.image) }))
 const eight = Array.from({ length: HOME_HOTEL_CARDS }, (_, i) => i)
@@ -126,7 +128,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       {
         destinations.map((d) => (
           <li class="row-item">
-            <Card href={L('/travel-guide')} title={d.city} imageLabel={t.ph.image} />
+            <Card href={L('/travel-guide')} title={d.city} photo={cityPhoto(d.code)} imageLabel={t.ph.image} />
           </li>
         ))
       }
@@ -139,9 +141,9 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
-        eight.map(() => (
+        eight.map((i) => (
           <li class="row-item relative">
-            <Card href={L('/search/hotels')} title={t.ph.title} stars={4} line={t.ph.line} price={t.ph.price} imageLabel={t.ph.image} />
+            <Card href={L('/search/hotels')} title={t.ph.title} stars={4} line={t.ph.line} price={t.ph.price} photo={HOME_HOTEL_PHOTOS[i % HOME_HOTEL_PHOTOS.length]} imageLabel={t.ph.image} />
             <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}>
               <Icon name="heartOutline" className="save-off size-5" />
               <Icon name="heart" className="save-on size-5" />
@@ -253,7 +255,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
                 {steps[i] ? (
                   <Photo src={steps[i]} alt="" widths={[360, 720]} sizes="(min-width: 48rem) 16rem, 70vw" class="mx-auto w-full max-w-[15rem] overflow-hidden rounded-t-card" imgClass="block w-full" />
                 ) : (
-                  <Placeholder class="mx-auto h-full w-full max-w-[15rem] rounded-b-none" tone="paper" label={t.ph.image} />
+                  <SitePhoto photo={HOME_STEP_PHOTO} alt="" sizes="15rem" widths={[360, 480, 720]} class="mx-auto h-full w-full max-w-[15rem] rounded-t-card" />
                 )}
               </div>
             </li>
@@ -336,7 +338,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       {
         latest.map((p) => (
           <li class="row-item lg:w-[calc((100%_-_2rem)/3)]">
-            <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={ed.blog.categories[postCategory(p)]} line={formatDate(p.created, locale)} imageLabel={t.ph.image} />
+            <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={ed.blog.categories[postCategory(p)]} line={formatDate(p.created, locale)} photo={postPhoto(p.slug)} photoSizes="(min-width: 64rem) 25rem, (min-width: 48rem) 31vw, 45vw" imageLabel={t.ph.image} />
           </li>
         ))
       }

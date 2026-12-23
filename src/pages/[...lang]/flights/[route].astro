@@ -24,6 +24,7 @@ import { tripFor } from '../../../lib/trip-links'
 import { places } from '../../../data/places'
 import faq from '../../../data/faq.json'
 import guides from '../../../data/guides.json'
+import { cityPhoto } from '../../../data/photos'
 
 export function getStaticPaths() {
   const routes = routePages()
@@ -153,7 +154,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
         <ul class="row-track mt-5" data-track data-reveal="stagger">
           {others.map((o) => (
             <li class="row-item">
-              <Card href={L(o.path)} title={cityName(o.to, locale)} line={countryOf(o.guide)} price={t.routes.price} tag={`${o.from} – ${o.to}`} imageLabel={t.image} />
+              <Card href={L(o.path)} title={cityName(o.to, locale)} line={countryOf(o.guide)} price={t.routes.price} tag={`${o.from} – ${o.to}`} photo={cityPhoto(o.to)} imageLabel={t.image} />
             </li>
           ))}
         </ul>

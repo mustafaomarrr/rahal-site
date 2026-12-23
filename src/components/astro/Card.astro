@@ -1,10 +1,12 @@
 ---
 /**
- * The one card style for every page (v4, Dec 17; same as the homepage rows): light-green placeholder image,
+ * The one card style for every page (v4, Dec 17; same as the homepage rows): photo (light-green box without one),
  * bold title, optional soft line, star rating and price, optional tag on the image. Wrap it in an <li>
  * (with class "row-item" inside a .row-track row, or inside a grid).
  */
 import Placeholder from './Placeholder.astro'
+import SitePhoto from './SitePhoto.astro'
+import type { SitePhoto as Photo } from '../../data/photos'
 import { Icon } from '../ui/Icon'
 import { starsLabel } from '../../lib/stars'
 
@@ -20,8 +22,13 @@ interface Props {
   /** Image ratio: 'wide' 4:3 (default) or 'square'. */
   ratio?: 'wide' | 'square'
   imageLabel?: string
+  /** The card's photo, from src/data/photos.ts. Without one the card keeps its light-green box. */
+  photo?: Photo
+  /** Drawn width of the photo per screen; the default fits the 4-across rows and grids (2 on phones). */
+  photoSizes?: string
 }
-const { href, title: rawTitle, line, price, stars, tag, ratio = 'wide', imageLabel } = Astro.props
+const { href, title: rawTitle, line, price, stars, tag, ratio = 'wide', imageLabel, photo, photoSizes = '(min-width: 64rem) 18.5rem, (min-width: 48rem) 31vw, 45vw' } = Astro.props
+const frame = ['lift w-full', ratio === 'square' ? 'aspect-square' : 'aspect-[4/3]']
 // The page language from the URL (Arabic has no prefix), for the spoken star rating.
 const locale = Astro.url.pathname.split('/')[1]?.match(/^(en|ku)$/)?.[0] ?? 'ar'
 // Some translated live titles still carry Markdown bold markers (**…**); show them as plain text.
@@ -30,7 +37,7 @@ const title = rawTitle.replace(/\*\*|__/g, '')
 
 <a href={href} class="card-link group">
   <span class="relative block overflow-hidden rounded-card">
-    <Placeholder class:list={['lift w-full', ratio === 'square' ? 'aspect-square' : 'aspect-[4/3]']} label={imageLabel} />
+    {photo ? <SitePhoto photo={photo} sizes={photoSizes} class={frame.join(' ')} /> : <Placeholder class={frame.join(' ')} label={imageLabel} />}
     {tag && <span class="absolute start-3 top-3 rounded-pill bg-paper px-3 py-1 text-micro font-bold">{tag}</span>}
   </span>
   <span class="mt-3 block font-bold">{title}</span>

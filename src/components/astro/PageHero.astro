@@ -6,6 +6,8 @@
  */
 import Breadcrumbs from './Breadcrumbs.astro'
 import Placeholder from './Placeholder.astro'
+import SitePhoto from './SitePhoto.astro'
+import type { SitePhoto as Photo } from '../../data/photos'
 import type { Locale } from '../../lib/i18n'
 
 interface Props {
@@ -18,11 +20,13 @@ interface Props {
   eyebrow?: string
   /** Show the placeholder image beside the text (default true). A `media` slot replaces it (shown on all sizes). */
   media?: boolean
+  /** Photo beside the title on laptops (src/data/photos.ts); without one the box stays a placeholder. */
+  photo?: Photo
   mediaLabel?: string
   /** Extra classes on the `media` slot's box, e.g. 'hidden lg:block' for a picture shown on laptops only. */
   mediaClass?: string
 }
-const { locale, crumbs, crumbsLd = true, title, lead, eyebrow, media = true, mediaLabel, mediaClass } = Astro.props
+const { locale, crumbs, crumbsLd = true, title, lead, eyebrow, media = true, photo, mediaLabel, mediaClass } = Astro.props
 ---
 
 <section class="border-b border-grey-200 bg-grey-50">
@@ -34,6 +38,6 @@ const { locale, crumbs, crumbsLd = true, title, lead, eyebrow, media = true, med
       {lead && <p class="mt-3 max-w-[48ch] text-lead text-soft">{lead}</p>}
       {Astro.slots.has('default') && <div class="mt-6 flex flex-wrap gap-3"><slot /></div>}
     </div>
-    {Astro.slots.has('media') ? <div class:list={['min-w-0', mediaClass]}><slot name="media" /></div> : media && <Placeholder class="hidden aspect-[16/10] w-full rounded-block lg:grid" label={mediaLabel} />}
+    {Astro.slots.has('media') ? <div class:list={['min-w-0', mediaClass]}><slot name="media" /></div> : media && (photo ? <div class="hidden min-w-0 lg:block"><SitePhoto photo={photo} sizes="34rem" widths={[640, 960, 1280]} class="aspect-[16/10] w-full rounded-block" /></div> : <Placeholder class="hidden aspect-[16/10] w-full rounded-block lg:grid" label={mediaLabel} />)}
   </div>
 </section>

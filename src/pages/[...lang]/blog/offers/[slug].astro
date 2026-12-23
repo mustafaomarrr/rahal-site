@@ -11,6 +11,7 @@ import Card from '../../../../components/astro/Card.astro'
 import RowHead from '../../../../components/astro/RowHead.astro'
 import Faq from '../../../../components/astro/Faq.astro'
 import Article from '../_Article.astro'
+import { postPhoto } from '../../../../data/photos'
 import SideCard from '../_SideCard.astro'
 import { Icon } from '../../../../components/ui/Icon'
 import { LOCALES, formatDate, hasLocale, localePath, pick, tr, type Locale } from '../../../../lib/i18n'
@@ -63,7 +64,7 @@ const jsonLd = post ? [] : [articleLd({ locale, path, headline: title, descripti
 <Base locale={locale} path={path} pageId={`offer_${offer.slug}`} title={title} description={lead} locales={locales} canonicalPath={canonicalPath} jsonLd={jsonLd} ogType="article" modified={offer.updated}>
   <PageHero locale={locale} crumbsLd={locales.includes(locale) && canonicalPath === path} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label: u.nav.offers, href: '/blog/offers' }, { label: title }]} eyebrow={status} title={title} lead={lead} media={false} />
 
-  <Article locale={locale} headings={details.html ? headings : []} meta={meta} coverLabel={t.article.cover}>
+  <Article locale={locale} headings={details.html ? headings : []} meta={meta} cover={postPhoto(offer.slug)} coverLabel={t.article.cover}>
     {
       !active && (
         <p class="mt-6 rounded-chip border-s-4 border-forest bg-grey-50 px-4 py-3">
@@ -152,7 +153,7 @@ const jsonLd = post ? [] : [articleLd({ locale, path, headline: title, descripti
       {
         more.map((o) => (
           <li class="row-item">
-            <Card href={L(`/blog/offers/${o.slug}`)} title={tr(o.title, locale)} tag={o.status === 'active' ? t.offers.active : t.offers.ended} imageLabel={t.article.image} />
+            <Card href={L(`/blog/offers/${o.slug}`)} title={tr(o.title, locale)} tag={o.status === 'active' ? t.offers.active : t.offers.ended} photo={postPhoto(o.slug)} imageLabel={t.article.image} />
           </li>
         ))
       }

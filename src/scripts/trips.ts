@@ -30,7 +30,7 @@ function write(list: string[]) {
 
 let trips = read()
 
-type Entry = { name: string; href: string; line: string }
+type Entry = { name: string; href: string; line: string; photo?: string }
 const dataEl = document.querySelector<HTMLScriptElement>('script[data-trips-data]')
 const data: Record<string, Entry> = dataEl ? JSON.parse(dataEl.textContent ?? '{}') : {}
 const dialog = document.querySelector<HTMLDialogElement>('dialog[data-trips]')
@@ -61,6 +61,8 @@ function renderList() {
     if (!li) continue
     const a = li.querySelector<HTMLAnchorElement>('a')
     if (a) a.href = e.href
+    const photo = li.querySelector<HTMLImageElement>('[data-photo]')
+    if (photo && e.photo) photo.src = e.photo
     const name = li.querySelector<HTMLElement>('[data-name]')
     if (name) name.textContent = e.name
     const line = li.querySelector<HTMLElement>('[data-line]')

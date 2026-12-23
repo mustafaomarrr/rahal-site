@@ -41,9 +41,6 @@ export const amenityGroups = [
 /** House rules and times. Sample values for every hotel until the API gives the real ones. */
 export const hotelPolicy = { checkIn: '14:00', checkOut: '12:00', freeCancelDays: 2 }
 
-/** Number of placeholder frames in the hotel gallery. */
-export const hotelPhotos = 7
-
 export const hotelById = (i: number) => sampleHotels[i]
 
 /* ── Flights: fare families (Rahal corporate app + Expedia/Skyscanner fare step) ── */

@@ -6,7 +6,8 @@
  */
 import Base from '../../../layouts/Base.astro'
 import PageHero from '../../../components/astro/PageHero.astro'
-import Placeholder from '../../../components/astro/Placeholder.astro'
+import SitePhoto from '../../../components/astro/SitePhoto.astro'
+import { PAGE_PHOTOS, SERVICE_PHOTOS } from '../../../data/photos'
 import { Icon } from '../../../components/ui/Icon'
 import { localeParams, localePath, pick, type Locale } from '../../../lib/i18n'
 import { servicesPage } from '../../../i18n/pages/services'
@@ -30,7 +31,7 @@ const services = [
 ---
 
 <Base locale={locale} path="/services" pageId={page} title={t.meta.title} description={t.meta.description}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.services }]} eyebrow={u.nav.services} title={t.hero.title} lead={u.nav.servicesBlurb} mediaLabel={t.image} />
+  <PageHero locale={locale} crumbs={[{ label: u.nav.services }]} eyebrow={u.nav.services} title={t.hero.title} lead={u.nav.servicesBlurb} photo={PAGE_PHOTOS.services} mediaLabel={t.image} />
 
   <!-- The four services -->
   <section class="py-12 lg:py-16" aria-labelledby="list-title">
@@ -42,7 +43,7 @@ const services = [
             <li>
               <a href={L(s.href)} class="card-link group block">
                 <span class="relative block overflow-hidden rounded-card">
-                  <Placeholder class="lift aspect-[16/9] w-full" label={t.image} />
+                  <SitePhoto photo={SERVICE_PHOTOS[s.id]} alt="" sizes="(min-width: 64rem) 38rem, (min-width: 40rem) 46vw, 92vw" width={800} height={450} class="lift aspect-[16/9] w-full" />
                   <span class="absolute start-3 top-3 grid size-12 place-items-center rounded-full bg-paper"><Icon name={s.icon} className="size-6" /></span>
                 </span>
                 <span class="mt-4 flex items-start justify-between gap-4">

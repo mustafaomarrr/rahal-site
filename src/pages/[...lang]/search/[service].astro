@@ -12,6 +12,8 @@ import { monthlyPart, SHOWN_MONTHS } from '../../../lib/aqsati'
 import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
+import SitePhoto from '../../../components/astro/SitePhoto.astro'
+import { hotelGallery } from '../../../data/photos'
 import ResultSkeleton from '../../../components/astro/ResultSkeleton.astro'
 import ResultStates from '../../../components/astro/ResultStates.astro'
 import PriceTrack from '../../../components/astro/PriceTrack.astro'
@@ -575,7 +577,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                           <li class="card-r hotel" data-item data-i={x.i} data-base={x.price} data-tax={x.tax} data-price={x.all} data-cmp-name={`${t.hotels.name} ${num(x.i + 1)}`} data-cmp={JSON.stringify(x.cmp)} data-score={x.score} data-top={x.score} data-rec={x.rec} data-stars={x.stars} data-amen={x.amen.join(' ')} data-opts={[x.free && 'free', x.bf && 'bf'].filter(Boolean).join(' ')} style={`view-transition-name: r${x.i}`}>
                             <div class="gal" data-gallery>
                               <div class="slides" data-slides>
-                                {[0, 1, 2, 3].map((n) => <Placeholder tone={n % 2 ? 'paper' : 'grey'} class="slide" label={`${v.hotels.photo} ${num(n + 1)}`} />)}
+                                {hotelGallery(x.i).slice(0, 4).map((ph) => <SitePhoto photo={ph} sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 45vw, 92vw" class="slide" />)}
                               </div>
                               <button type="button" class="gal-btn gal-prev" data-photo-step="-1" aria-label={v.hotels.prevPhoto}><Icon name="chevronBack" className="size-4" /></button>
                               <button type="button" class="gal-btn gal-next" data-photo-step="1" aria-label={v.hotels.nextPhoto}><Icon name="chevron" className="size-4" /></button>
@@ -653,7 +655,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                       <ul class="minis" data-minis aria-label={v.hotels.mapCards}>
                         {hotels.map((x) => (
                           <li class="mini" data-mini={x.i}>
-                            <Placeholder tone="grey" class="mini-ph" label={v.hotels.photo} />
+                            <SitePhoto photo={hotelGallery(x.i)[0]!} alt="" sizes="5.5rem" widths={[120, 240, 360]} class="mini-ph" />
                             <div class="mini-body">
                               <p class="stars" aria-label={`${x.stars}`}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-3" />)}</p>
                               <p class="mini-name">{t.hotels.name} {num(x.i + 1)}</p>

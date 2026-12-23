@@ -9,6 +9,8 @@ import HomeFinder from '../../../components/astro/HomeFinder.astro'
 import StickyFind from '../../../components/astro/StickyFind.astro'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
+import SitePhoto from '../../../components/astro/SitePhoto.astro'
+import { ESIM_STEP_PHOTOS } from '../../../data/photos'
 import Faq from '../../../components/astro/Faq.astro'
 import EsimChecker from '../../../components/astro/EsimChecker.astro'
 import EsimDataCalc from '../../../components/astro/EsimDataCalc.astro'
@@ -119,7 +121,7 @@ const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: t
                 <p class="mt-1 text-soft">{s.body}</p>
               </div>
               <div class="mt-auto px-6">
-                <Placeholder class="mx-auto aspect-[4/3] w-full rounded-b-none rounded-t-card" label={t.ph.image} />
+                {ESIM_STEP_PHOTOS[i] ? <SitePhoto photo={ESIM_STEP_PHOTOS[i]} alt="" sizes="(min-width: 48rem) 28vw, 80vw" widths={[320, 480, 640, 960]} class="mx-auto aspect-[4/3] w-full rounded-t-card" /> : <Placeholder class="mx-auto aspect-[4/3] w-full rounded-b-none rounded-t-card" label={t.ph.image} />}
               </div>
             </li>
           ))

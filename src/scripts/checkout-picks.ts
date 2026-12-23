@@ -21,7 +21,7 @@ export type Picks = {
   currency: string
   base: string
   names: Record<string, string>
-  hotels: { name: string; price: number; stars: number; free: boolean; bf: boolean; rooms: Record<string, number> }[]
+  hotels: { name: string; price: number; stars: number; free: boolean; bf: boolean; photo: string; rooms: Record<string, number> }[]
   flights: { air: string; name: string; price: number; out: Leg; back: Leg }[]
   fares: Record<string, { add: number; bags: [number, number] }>
   plans: { gb: number; days: number; price: number }[]
@@ -170,6 +170,10 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const nightsTxt = plural(nights, w.nights.one, w.nights.other)
     const roomsTxt = rooms > 1 ? ` · ${plural(rooms, w.guests.room, w.guests.rooms)}` : ''
     setText(root, '[data-h-name]', h.name)
+    root.querySelectorAll<HTMLImageElement>('[data-h-photo] img').forEach((img) => {
+      img.removeAttribute('srcset')
+      img.src = h.photo
+    })
     setText(root, '[data-h-sub]', `${w.roomNames[roomId] ?? roomId}${roomsTxt} · ${nightsTxt} · ${bf ? w.breakfast : w.roomOnly}`)
     setText(root, '[data-h-row]', `${h.name} · ${nightsTxt}`)
     setText(root, '[data-h-price]', f.money(total))

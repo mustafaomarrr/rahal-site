@@ -11,6 +11,8 @@
  */
 import Base from '../../../layouts/Base.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
+import SitePhoto from '../../../components/astro/SitePhoto.astro'
+import { hotelGallery, roomPhoto } from '../../../data/photos'
 import StepBar from '../../../components/astro/StepBar.astro'
 import TripBundle from '../../../components/astro/TripBundle.astro'
 import { Icon } from '../../../components/ui/Icon'
@@ -20,7 +22,7 @@ import { searchCopy } from '../../../i18n/pages/search'
 import { detailCopy } from '../../../i18n/pages/detail'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { sampleHotels } from '../../../data/search-sample'
-import { amenityGroups, hotelPhotos, hotelPolicy, nearbyKm, partScore, reviewParts, roomPrice, sampleRooms } from '../../../data/detail-sample'
+import { amenityGroups, hotelPolicy, nearbyKm, partScore, reviewParts, roomPrice, sampleRooms } from '../../../data/detail-sample'
 import { places, say } from '../../../data/places'
 import { paymentMethods } from '../../../data/payments'
 import { account } from '../../../i18n/pages/account'
@@ -36,6 +38,7 @@ const d = pick(detailCopy, locale, 'detail')
 const f = pick(homeFinder, locale, 'home-finder')
 const h = d.hotel
 const hotel = sampleHotels[i]
+const photos = hotelGallery(i)
 // Payment methods: only the ones checkout offers, in checkout's order (src/data/payments.ts).
 const payNames = paymentMethods(pick(account, locale, 'account').checkout.pay.methods).map((m) => methodName(m.id, locale))
 // Sorani has no Intl list data here, so it joins with its own "or" (یان).
@@ -91,14 +94,14 @@ const cfg = {
       <!-- Gallery: swipe on phones, 1 + 4 grid from tablets -->
       <div class="gallery">
         <div class="g-track" data-g-track data-drag>
-          {Array.from({ length: hotelPhotos }, (_, n) => (
+          {photos.map((ph, n) => (
             <figure class:list={['g-item', `g-${n}`]} data-g-item>
-              <Placeholder tone={n % 2 ? 'paper' : 'grey'} class="g-ph" label={`${h.photo} ${num(n + 1)}`} />
+              <SitePhoto photo={ph} sizes={n ? '(min-width: 48rem) 25vw, 100vw' : '(min-width: 80rem) 38rem, (min-width: 48rem) 50vw, 100vw'} class="g-ph" />
             </figure>
           ))}
         </div>
-        <p class="g-count" aria-hidden="true"><bdi data-g-n>{num(1)} {h.photoOf} {num(hotelPhotos)}</bdi></p>
-        <button type="button" class="btn btn-paper btn-sm g-all" data-photos-open><Icon name="menu" className="size-4" />{h.allPhotos} <bdi>({num(hotelPhotos)})</bdi></button>
+        <p class="g-count" aria-hidden="true"><bdi data-g-n>{num(1)} {h.photoOf} {num(photos.length)}</bdi></p>
+        <button type="button" class="btn btn-paper btn-sm g-all" data-photos-open><Icon name="menu" className="size-4" />{h.allPhotos} <bdi>({num(photos.length)})</bdi></button>
       </div>
 
       <!-- Section tabs (sticky) -->
@@ -130,7 +133,7 @@ const cfg = {
             <ul class="rooms">
               {rooms.map((r) => (
                 <li class="room" data-room={r.id} data-base={r.price} data-name={h.roomNames[r.id]} data-free={String(r.free)}>
-                  <Placeholder tone="grey" class="room-ph" label={h.roomNames[r.id]} icon={true} />
+                  {roomPhoto(r.id, i) ? <SitePhoto photo={roomPhoto(r.id, i)!} sizes="(min-width: 48rem) 13rem, 92vw" class="room-ph" /> : <Placeholder tone="grey" class="room-ph" label={h.roomNames[r.id]} icon={true} />}
                   <div class="room-body">
                     <h3 class="h3">{h.roomNames[r.id]}</h3>
                     <ul class="facts">
@@ -280,7 +283,7 @@ const cfg = {
         <button type="button" class="round" data-photos-close aria-label={s.v2.dates.close}><Icon name="close" className="size-5" /></button>
       </div>
       <div class="photos-grid">
-        {Array.from({ length: hotelPhotos }, (_, n) => <Placeholder tone={n % 2 ? 'grey' : 'mint'} class:list={['p-ph', n % 3 === 0 && 'p-wide']} label={`${h.photo} ${num(n + 1)}`} />)}
+        {photos.map((ph, n) => <SitePhoto photo={ph} sizes={n % 3 === 0 ? '(min-width: 56rem) 54rem, 92vw' : '(min-width: 56rem) 27rem, 46vw'} class={n % 3 === 0 ? 'p-ph p-wide w-full' : 'p-ph w-full'} />)}
       </div>
     </dialog>
   </div>
