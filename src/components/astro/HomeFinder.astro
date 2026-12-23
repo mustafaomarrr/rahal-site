@@ -356,6 +356,22 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .swap.is-spun { transform: rotate(180deg); }
   @media (min-width: 64rem) { .pair > .cell:first-child .field { padding-inline-end: 2rem; } .pair > .cell:last-child .field { padding-inline-start: 2.25rem; } .swap { inset-inline-end: auto; inset-inline-start: 50%; translate: 50% -50%; } .swap :global(svg) { rotate: 0deg; } :global([dir='ltr']) .swap { translate: -50% -50%; } }
 
+  /* Tablets (portrait): two columns instead of a stretched phone stack. From and To share the first row with the
+     swap button on their seam (as on laptops), dates and travellers share the second, the search button spans the width. */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .frame { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .frame > .pair, .frame > .cell-wide, .frame > .go, .frame > .cell-wide + .cell:nth-last-child(2) { grid-column: 1 / -1; }
+    .pair { flex-direction: row; }
+    .pair > .cell:last-child::before { top: 22%; bottom: 22%; inset-inline: auto; inset-inline-start: 0; width: 1px; height: auto; }
+    .pair > .cell:first-child .field { padding-inline-end: 2rem; }
+    .pair > .cell:last-child .field { padding-inline-start: 2.25rem; }
+    .swap { inset-inline-end: auto; inset-inline-start: 50%; translate: 50% -50%; }
+    .swap :global(svg) { rotate: 0deg; }
+    :global([dir='ltr']) .swap { translate: -50% -50%; }
+    /* The second field of the bottom row also gets a side divider. */
+    .frame > .cell-dates + .cell::after { content: ''; position: absolute; z-index: 1; top: 22%; bottom: 22%; inset-inline-start: 0; width: 1px; background: var(--color-grey-200); pointer-events: none; }
+  }
+
   /* Drag one city onto the other to swap: the picked field lifts and follows the pointer, the other one lights up. */
   .pair .field { -webkit-touch-callout: none; user-select: none; }
   .pair > .cell { transition: translate 0.2s var(--ease-out-rahal); }

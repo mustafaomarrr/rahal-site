@@ -22,7 +22,8 @@ type Payload = {
 
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '')
 
-for (const root of document.querySelectorAll<HTMLElement>('[data-esim-data]')) {
+// Not script[data-esim-data]: the phone checker keeps its JSON in a script tag with that same attribute.
+for (const root of document.querySelectorAll<HTMLElement>('[data-esim-data]:not(script)')) {
   const data = JSON.parse(root.querySelector('[data-esim-data-json]')!.textContent!) as Payload
   const nf = new Intl.NumberFormat(data.numberLocale)
   const pr = new Intl.PluralRules(data.plural)

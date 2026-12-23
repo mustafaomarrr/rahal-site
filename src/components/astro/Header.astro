@@ -104,7 +104,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
           ))}
         </ul>
       </details>
-      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class="grid size-12 shrink-0 place-items-center rounded-pill transition-colors duration-200 hover:bg-grey-100" aria-label={myBookings} title={myBookings}><Icon name="ticket" className="size-6" /></a>
+      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class="hdr-bookings grid size-12 shrink-0 place-items-center rounded-pill transition-colors duration-200 hover:bg-grey-100" aria-label={myBookings} title={myBookings}><Icon name="ticket" className="size-6" /></a>
       <a href={L('/sign-in')} class="btn btn-grey btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex" aria-label={t.common.signIn} data-acct-link={acct.href} data-acct-label={acct.label}><Icon name="person" className="size-5" /><span class="lg:max-xl:sr-only" data-acct-text>{t.common.signIn}</span></a>
       <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="header" class="btn btn-primary btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex">
         {t.common.downloadApp}

@@ -33,6 +33,7 @@ const show = STICKY_CTA.on && STICKY_CTA.pages.includes(service)
     inset-block-end: 0;
     z-index: 40;
     padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    transform: translateY(calc(-1 * var(--tabbar-h, 0px)));
     background: var(--color-paper);
     border-block-start: 1px solid var(--color-grey-200);
     translate: 0 100%;
@@ -44,6 +45,9 @@ const show = STICKY_CTA.on && STICKY_CTA.pages.includes(service)
     .sticky-find.is-on { transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
   }
   .sticky-find .btn { max-width: 40rem; margin-inline: auto; }
+  /* Above the bottom menu bar it floats as a button: no white band, no home-bar padding (the bar has it). */
+  :global(:root:has(.tabbar)) .sticky-find { padding-block-end: 0.75rem; background: transparent; border-block-start: 0; pointer-events: none; }
+  :global(:root:has(.tabbar)) .sticky-find .btn { pointer-events: auto; }
   @media (min-width: 64rem) { .sticky-find { display: none; } }
 </style>
 
