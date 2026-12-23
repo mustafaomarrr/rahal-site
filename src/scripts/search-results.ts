@@ -499,7 +499,8 @@ export function initSearchResults() {
   }
 
   /* ── Flexible dates ───────────────────────────────── */
-  const rail = root.querySelector<HTMLElement>('[data-rail]')
+  // Hotels have the price strip; flights change dates from the summary's date button (the price calendar), no strip.
+  const rail = root.querySelector<HTMLElement>('[data-rail]') ?? (cfg.service === 'flights' ? root : null)
   if (rail && cfg.dates) {
     const dates = initDates(rail, {
       kind: cfg.service as 'flights' | 'hotels',

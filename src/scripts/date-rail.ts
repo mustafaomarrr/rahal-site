@@ -51,7 +51,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const wide = matchMedia('(min-width: 48rem)')
 
 export function initDates(root: HTMLElement, o: DatesOpts) {
-  const track = root.querySelector<HTMLElement>('[data-rail-track]')!
+  // No strip on the page (flight results): the strip is built off-page and only the calendar shows.
+  const track = root.querySelector<HTMLElement>('[data-rail-track]') ?? document.createElement('div')
   const monthOut = root.querySelector<HTMLElement>('[data-rail-month]')
   const cheapBtn = root.querySelector<HTMLButtonElement>('[data-rail-cheap]')
   const loc = dateLocale(o.intl)

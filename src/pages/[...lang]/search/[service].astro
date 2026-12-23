@@ -216,15 +216,14 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
     </div>
 
     <div class="container-x page-in">
-      <p class="sample"><Icon name="info" className="size-4" />{t.sample}</p>
-      {service === 'flights' && <a href={L('/explore')} class="chip mt-3 min-h-12"><Icon name="globe" className="size-4" />{pick(explore, locale, 'explore').explore}</a>}
+      {service !== 'flights' && <p class="sample"><Icon name="info" className="size-4" />{t.sample}</p>}
 
       {
-        service !== 'esim' && (
+        service === 'hotels' && (
           <section class="rail" data-rail aria-labelledby="rail-h">
             <div class="rail-head">
               <div class="min-w-0">
-                <h2 id="rail-h" class="rail-h">{service === 'flights' ? v.dates.pickOut : v.dates.pickIn}</h2>
+                <h2 id="rail-h" class="rail-h">{v.dates.pickIn}</h2>
                 <p class="rail-month" data-rail-month>…</p>
               </div>
               <button type="button" class="rail-cheap" data-rail-cheap>
@@ -239,7 +238,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                 <button type="button" class="btn btn-forest btn-sm" data-cal-open aria-haspopup="dialog"><Icon name="calendar" className="size-5" />{v.dates.all}</button>
               </div>
             </div>
-            <div class="rail-track" data-rail-track data-drag role="group" aria-label={service === 'flights' ? v.dates.pickOut : v.dates.pickIn} />
+            <div class="rail-track" data-rail-track data-drag role="group" aria-label={v.dates.pickIn} />
           </section>
         )
       }
@@ -485,10 +484,14 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                   )}
                 </div>
               </div>
-              <p class="count" tabindex="-1" data-count-line><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
+              {/* Flights: one quiet line between the filters and the flights: how many, sample prices, and the price alert switch. */}
+              <div class="count-row">
+                <p class="count" tabindex="-1" data-count-line><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
+                {service === 'flights' && <p class="sample sample-s"><Icon name="info" className="size-4" />{t.sample}</p>}
+                {service === 'flights' && <PriceTrack locale={locale} base={cheapF.price} variant="inline" />}
+              </div>
 
               <ResultStates locale={locale} service={service} part="top" />
-              {service === 'flights' && <div class="mb-4"><PriceTrack locale={locale} base={cheapF.price} /></div>}
               <div class="h-wrap">
                 <div class="results min-w-0" data-results>
                   <ResultSkeleton service={service} />
@@ -582,6 +585,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                       </ol>
                     )
                   }
+                  {service === 'flights' && <a href={L('/explore')} class="more-link"><Icon name="globe" className="size-5" />{pick(explore, locale, 'explore').explore}<Icon name="chevron" className="size-4 more-link-i" /></a>}
 
                   {
                     service === 'hotels' && (
@@ -835,6 +839,14 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   /* The compare tray takes the same spot while it is open. */
   :global(:root:has([data-cmp-tray]:not([hidden]))) .fab-row { display: none; }
   .count { margin-top: 0.85rem; font-size: var(--text-small); color: var(--color-ink-60); }
+  .count-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-block: 0.85rem 0.75rem; }
+  .count-row .count { margin: 0; }
+  .count-row :global(.pt-inline) { margin-inline-start: auto; }
+  .sample-s { padding: 0.2rem 0.6rem; background: transparent; border: 1px solid var(--color-grey-200); }
+  .more-link { display: flex; align-items: center; gap: 0.6rem; min-height: 3.5rem; margin-top: 1rem; padding-inline: 1.1rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); font-weight: 700; font-size: var(--text-small); transition: border-color 0.2s; }
+  .more-link:hover { border-color: var(--color-forest); }
+  .more-link-i { margin-inline-start: auto; }
+  :global([dir='rtl']) .more-link-i { transform: scaleX(-1); }
 
   /* ── Results + skeleton ──────────────────────────────── */
   .results { margin-top: 0.85rem; container-type: inline-size; }

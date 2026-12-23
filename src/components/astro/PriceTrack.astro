@@ -12,7 +12,7 @@ import { localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { priceTrackCopy } from '../../i18n/pages/price-track'
 import { places, say } from '../../data/places'
 
-type Props = { locale: Locale; base: number; variant?: 'compact' | 'full'; id?: string }
+type Props = { locale: Locale; base: number; variant?: 'compact' | 'full' | 'inline'; id?: string }
 const { locale, base, variant = 'compact', id = 'pt' } = Astro.props
 const t = pick(priceTrackCopy, locale, 'priceTrack')
 const cfg = {
@@ -25,6 +25,19 @@ const cfg = {
 }
 ---
 
+{variant === 'inline' ? (
+  /* Inline (flight results): just the switch, in the row above the flights. The price history lives on the flight page. */
+  <div class:list={['pt-inline']} data-ptrack={JSON.stringify(cfg)} hidden>
+    <button type="button" role="switch" aria-checked="false" class="pt-switch pt-switch-s" aria-describedby={`${id}-hint`} data-pt-switch>
+      <Icon name="bell" className="size-4" />
+      <span>{t.title}</span>
+      <span class="pt-track" aria-hidden="true"><span class="pt-knob"><Icon name="check" className="size-3" /></span></span>
+    </button>
+    <span id={`${id}-hint`} class="sr-only">{t.hint} {t.demo}</span>
+    <a href={`${localePath(locale, '/bookings')}?tab=tracked`} class="pt-link pt-link-s" data-pt-done hidden>{t.seeTracked}</a>
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </div>
+) : (
 <section class:list={['pt', `pt-${variant}`]} aria-labelledby={`${id}-h`} data-ptrack={JSON.stringify(cfg)} hidden>
   <div class="pt-head">
     <div class="min-w-0">
@@ -46,6 +59,7 @@ const cfg = {
   </p>
   <p class="sr-only" aria-live="polite" data-live></p>
 </section>
+)}
 
 <style>
   .pt { container-type: inline-size; padding: clamp(1rem, 3vw, 1.25rem); border-radius: 1.25rem; background: var(--color-paper); border: 1px solid var(--color-line); }
@@ -78,6 +92,11 @@ const cfg = {
 
   .pt-hint { margin-block-start: 0.75rem; font-size: var(--text-micro); color: var(--color-ink-60); }
   .pt-done { margin-block-start: 0.5rem; }
+  .pt-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+  .pt-inline[hidden] { display: none; }
+  .pt-switch-s { gap: 0.5rem; padding-inline: 0.85rem 0.45rem; background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .pt-switch-s:hover { background: var(--color-grey-100); }
+  .pt-link-s[hidden] { display: none; }
   .pt-link { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3rem; font-weight: 700; font-size: var(--text-small); text-decoration: underline; text-underline-offset: 0.2em; }
   .pt-link :global(svg) { flex: none; }
 
