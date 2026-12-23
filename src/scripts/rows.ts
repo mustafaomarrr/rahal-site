@@ -1,6 +1,6 @@
 /**
  * Card rows with prev/next buttons (Airbnb pattern): [data-row] > [data-track] + [data-prev] / [data-next].
- * Native scroll-snap does the swiping; buttons page by one view. Works in RTL (scrollLeft is negative there),
+ * Native scroll-snap does the swiping; buttons page by the whole cards that fit in one view. Works in RTL (scrollLeft is negative there),
  * and the buttons dim at the ends. Reduced motion jumps instead of gliding.
  */
 for (const root of document.querySelectorAll<HTMLElement>('[data-row]')) {
@@ -10,9 +10,15 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-row]')) {
   if (!track) continue
   const rtl = () => getComputedStyle(track).direction === 'rtl'
   const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth')
+  // One press moves by as many whole cards as fit in the view, so a row that shows one big banner at a time
+  // moves exactly one banner, and a row of small cards moves a full view of them.
   const page = (dir: 1 | -1) => {
-    const step = track.clientWidth * 0.9 * dir * (rtl() ? -1 : 1)
-    track.scrollBy({ left: step, behavior: smooth() })
+    const first = track.firstElementChild as HTMLElement | null
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
+    const item = first ? first.getBoundingClientRect().width + gap : 0
+    const view = track.clientWidth * 0.9
+    const step = item > 0 ? Math.max(1, Math.floor(view / item)) * item : view
+    track.scrollBy({ left: step * dir * (rtl() ? -1 : 1), behavior: smooth() })
   }
   const update = () => {
     const max = track.scrollWidth - track.clientWidth
