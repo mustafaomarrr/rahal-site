@@ -104,6 +104,12 @@ const items: { href: string; label: string; icon: IconName; on: boolean }[] = [
     .tabbar, .tabbar-space { display: none; }
     :global(:root:has(.tabbar)) { --tabbar-h: 0px; }
   }
+  /* Small phones (360px and under): a little less inset and smaller labels, so all five fit in full. */
+  @media (max-width: 22.5rem) {
+    .tabbar { inset-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right)); padding: 0.25rem; }
+    .tabbar ul { gap: 0; }
+    .tabbar a { font-size: 0.6875rem; padding-inline: 0; }
+  }
   @media print { .tabbar, .tabbar-space { display: none; } }
 </style>
 
