@@ -97,14 +97,16 @@ export function initSearchResults() {
   let rooms = 1
 
   const renderDates = () => {
-    set('[data-meta-dates]', end ? df.formatRange(start, end) : df.format(start))
+    // Flights: a trip over New Year drops the years, so the dates stay on one line on a phone.
+    const short = cfg.service === 'flights' && !!end && end.getFullYear() !== start.getFullYear()
+    set('[data-meta-dates]', !end ? df.format(start) : short ? `${df.format(start)} – ${df.format(end)}` : df.formatRange(start, end))
     set('[data-meta-trip]', oneway ? cfg.oneway : cfg.round)
     root.querySelectorAll<HTMLElement>('[data-leg="back"]').forEach((el) => (el.hidden = oneway))
   }
 
   if (cfg.service === 'flights') {
-    set('[data-from-name]', `${name(from)} (${from})`)
-    set('[data-to-name]', `${name(to)} (${to})`)
+    set('[data-from-name]', name(from))
+    set('[data-to-name]', name(to))
     set('[data-from-code]', from)
     set('[data-to-code]', to)
     // A stop can't be the place you're flying to or from.
@@ -344,6 +346,7 @@ export function initSearchResults() {
       sortBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
       sortBy(b.dataset.sort!)
       const label = (b.querySelector('.font-bold') ?? b).textContent?.trim() ?? ''
+      set('[data-sort-current]', label)
       say(`${label}${listSep()}${countText(visible ? visible.length : items().length)}`)
     })
   }
@@ -461,6 +464,26 @@ export function initSearchResults() {
       badge.hidden = active === 0
       badge.textContent = nf.format(active)
     }
+    // Flights: each filter pill says what is picked ("Direct", "Airlines · 2", "Price up to …").
+    root.querySelectorAll<HTMLElement>('[data-pill]').forEach((el) => {
+      const id = el.dataset.pill!
+      const base = el.dataset.label ?? ''
+      let text = ''
+      if (id === 'price') {
+        if (range && Number(range.value) < Number(range.max)) text = `${range.getAttribute('aria-label') ?? base} ${money(Number(range.value))}`
+      } else {
+        const on = [...form.querySelectorAll<HTMLInputElement>(`[data-group="${id}"] input:checked`)]
+        if (on.length === 1) text = on[0].nextElementSibling?.textContent?.trim() ?? ''
+        else if (on.length > 1) text = `${base} · ${nf.format(on.length)}`
+      }
+      el.textContent = text || base
+      el.closest('button')?.classList.toggle('is-on', !!text)
+    })
+    root.querySelectorAll<HTMLElement>('[data-clear-inline]').forEach((el) => {
+      const lost = !active && el === document.activeElement
+      el.hidden = active === 0
+      if (lost) root.querySelector<HTMLElement>('[data-pop-btn]')?.focus()
+    })
     // Chips mirror the sidebar boxes.
     for (const c of chips) {
       const [g, v] = c.dataset.chip!.split(':')
@@ -528,6 +551,40 @@ export function initSearchResults() {
     pickDay = dates.moveTo
     renderNearby()
   }
+
+  /* ── Filter pills and sort menu (flights) ─────────── */
+  // One open at a time; a tap outside, Escape or tabbing away closes it. Under 64rem the filter panels live in the sheet.
+  const pops = [...root.querySelectorAll<HTMLElement>('[data-pop]')]
+  const setPop = (pop: HTMLElement, open: boolean) => {
+    pop.classList.toggle('is-open', open)
+    pop.querySelector('[data-pop-btn]')?.setAttribute('aria-expanded', String(open))
+  }
+  const closePops = (except?: HTMLElement) => pops.forEach((p) => p !== except && setPop(p, false))
+  for (const pop of pops) {
+    const btn = pop.querySelector<HTMLButtonElement>('[data-pop-btn]')!
+    btn.addEventListener('click', () => {
+      closePops(pop)
+      setPop(pop, !pop.classList.contains('is-open'))
+    })
+    pop.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !pop.classList.contains('is-open')) return
+      setPop(pop, false)
+      btn.focus()
+    })
+    pop.addEventListener('focusout', (e) => {
+      // Pressing a label moves focus to the page around the panel for a moment; that isn't leaving it.
+      const next = e.relatedTarget
+      if (next instanceof Node && !pop.contains(next) && !next.contains(pop)) setPop(pop, false)
+    })
+    // Picking a sort is one choice, so the menu closes; filters stay open to pick more.
+    pop.querySelectorAll('[data-sort]').forEach((b) =>
+      b.addEventListener('click', () => {
+        setPop(pop, false)
+        btn.focus()
+      }),
+    )
+  }
+  if (pops.length) document.addEventListener('pointerdown', (e) => closePops(pops.find((p) => p.contains(e.target as Node))))
 
   /* ── Filters sheet on phones and tablets ──────────── */
   const sheet = root.querySelector<HTMLElement>('[data-filters]')
