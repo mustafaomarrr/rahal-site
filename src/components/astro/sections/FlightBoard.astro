@@ -164,10 +164,11 @@ const pageLabel = (n: number, total: number) => t.page.replace('{n}', formatNumb
   .rows { list-style: none; margin: 0; padding: 0; }
 
   /* Phones: time on the start side, city and flight stacked, status under the city. Laptops: four columns. */
-  .row { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); column-gap: 0.75rem; row-gap: 0.375rem; align-items: center; padding: 0.875rem 1rem; border-top: 1px solid var(--color-grey-150); }
+  .row { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr) auto; grid-template-areas: 'when city status' 'when flight status'; column-gap: 0.75rem; row-gap: 0.25rem; align-items: center; padding: 0.75rem 1rem; border-top: 1px solid var(--color-grey-150); }
+  .when { grid-area: when; } .city { grid-area: city; } .flight { grid-area: flight; } .status { grid-area: status; }
   .rows .row:first-child { border-top: 0; }
   .row.head { display: none; }
-  .when { grid-row: span 3; align-self: start; display: flex; flex-direction: column; line-height: 1.15; }
+  .when { align-self: start; display: flex; flex-direction: column; line-height: 1.15; }
   .clock { font-size: 1.375rem; font-weight: 700; color: var(--color-forest); }
   .half { font-size: var(--text-micro, 0.8125rem); color: var(--color-ink-60); }
   .was { font-size: var(--text-micro, 0.8125rem); color: var(--color-ink-60); margin-top: 0.125rem; }
@@ -176,7 +177,7 @@ const pageLabel = (n: number, total: number) => t.page.replace('{n}', formatNumb
   .logo { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; object-fit: contain; background: var(--color-grey-100); }
   .code { display: block; font-weight: 700; font-size: 0.875rem; direction: ltr; unicode-bidi: isolate; }
   .airline { display: block; font-size: var(--text-micro, 0.8125rem); color: var(--color-ink-60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .status { justify-self: start; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.75rem; border-radius: var(--radius-pill); font-size: var(--text-micro, 0.8125rem); font-weight: 700; white-space: nowrap; }
+  .status { justify-self: end; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.75rem; border-radius: var(--radius-pill); font-size: var(--text-micro, 0.8125rem); font-weight: 700; white-space: nowrap; }
   .is-ok { background: var(--color-success); color: var(--color-success-fg); }
   .is-go { background: var(--color-volt); color: var(--color-forest); }
   .is-warn { background: var(--color-warning); color: var(--color-warning-fg); }
@@ -184,9 +185,9 @@ const pageLabel = (n: number, total: number) => t.page.replace('{n}', formatNumb
   .is-calm { background: var(--color-grey-100); color: var(--color-forest); }
 
   @media (min-width: 48rem) {
-    .row { grid-template-columns: 6.5rem minmax(0, 1.2fr) minmax(0, 1fr) 10rem; row-gap: 0; padding: 0.875rem 1.5rem; min-height: 4.5rem; }
+    .row { grid-template-columns: 6.5rem minmax(0, 1.2fr) minmax(0, 1fr) 10rem; grid-template-areas: 'when city flight status'; row-gap: 0; padding: 0.875rem 1.5rem; min-height: 4.5rem; }
     .row.head { display: grid; min-height: 0; padding-block: 0.75rem; background: var(--color-grey-50); border-top: 0; border-bottom: 1px solid var(--color-grey-150); font-size: var(--text-micro, 0.8125rem); font-weight: 700; color: var(--color-ink-60); }
-    .when { grid-row: auto; align-self: center; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.25rem; }
+    .when { align-self: center; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.25rem; }
     .was { flex-basis: 100%; }
     .status { justify-self: end; }
     .col-status { text-align: end; }
