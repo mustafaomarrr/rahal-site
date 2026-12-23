@@ -56,6 +56,7 @@ const ar = {
     remove: 'احذف',
     removed: 'انحذف من الحجز.',
     tripEmpty: 'حذفت كل شي من الحجز. رجّع عنصر بزر تراجع حتى تكمل.',
+    draft: { kept: 'رجعناك لمسودة {ref} وعبّينا البيانات اللي حفظتها.', same: 'السعر نفسه من حفظتها.', changed: 'السعر تغيّر من حفظتها، كان {was}.' },
     undo: 'تراجع',
     trip: {
       title: 'رحلتك إلى إسطنبول',
@@ -228,6 +229,7 @@ export const account: Localized<typeof ar> = {
       remove: 'Remove',
       removed: 'Removed from your booking.',
       tripEmpty: 'Everything was removed from your booking. Use Undo to bring an item back and continue.',
+      draft: { kept: 'Back to your draft {ref}, with the details you saved filled in.', same: 'The price is the same as when you saved it.', changed: 'The price changed since you saved it; it was {was}.' },
       undo: 'Undo',
       trip: {
         title: 'Your trip to Istanbul',
@@ -391,6 +393,8 @@ export const account: Localized<typeof ar> = {
       remove: 'لابردن',
       removed: 'لە حجزەکەت لابرا.',
       tripEmpty: 'هەموو شتێک لە حجزەکەت لابرا. بە گەڕاندنەوە شتێک بگەڕێنەوە بۆ ئەوەی بەردەوام بیت.',
+      // DRAFT Kurdish
+      draft: { kept: 'گەڕایتەوە بۆ ڕەشنووسی {ref} و ئەو زانیارییانەی پاشەکەوتت کردبوون پڕکرانەوە.', same: 'نرخەکە وەک کاتی پاشەکەوتکردنە.', changed: 'نرخەکە لە کاتی پاشەکەوتکردنەوە گۆڕاوە، پێشتر {was} بوو.' },
       undo: 'گەڕاندنەوە',
       trip: {
         title: 'گەشتەکەت بۆ ئەستەنبوڵ',

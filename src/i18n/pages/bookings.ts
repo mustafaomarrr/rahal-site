@@ -115,6 +115,7 @@ const ar = {
     aeEsim: { title: 'eSIM الإمارات', sub: 'إنترنت فقط', meta: ['5 GB', 'صالح 30 يوم'] },
     doh: { title: 'البصرة إلى الدوحة', sub: 'ذهاب فقط', meta: ['الخميس 4 آذار', 'الخطوط الجوية القطرية', 'مسافر واحد'] },
     geEsim: { title: 'eSIM جورجيا', sub: 'إنترنت فقط', meta: ['10 GB', 'صالح 30 يوم'] },
+    dxbDraft: { title: 'اسم الفندق 3', sub: 'دبي', meta: ['11 – 14 شباط', '3 ليالي · غرفة وحدة'] },
   } as Record<string, Sample>,
 }
 
@@ -226,6 +227,7 @@ export const bookings: Localized<typeof ar> = {
       aeEsim: { title: 'UAE eSIM', sub: 'Data only', meta: ['5 GB', 'Valid 30 days'] },
       doh: { title: 'Basra to Doha', sub: 'One way', meta: ['Thu 4 March', 'Qatar Airways', '1 passenger'] },
       geEsim: { title: 'Georgia eSIM', sub: 'Data only', meta: ['10 GB', 'Valid 30 days'] },
+      dxbDraft: { title: 'Hotel name 3', sub: 'Dubai', meta: ['11 – 14 February', '3 nights · 1 room'] },
     },
   },
   ku: {
@@ -335,6 +337,7 @@ export const bookings: Localized<typeof ar> = {
       aeEsim: { title: 'eSIMی ئیمارات', sub: 'تەنها ئینتەرنێت', meta: ['5 GB', 'بۆ 30 ڕۆژ'] },
       doh: { title: 'بەسرە بۆ دۆحە', sub: 'تەنها چوون', meta: ['پێنجشەممە 4ی ئازار', 'هێڵی ئاسمانی قەتەر', '1 گەشتیار'] },
       geEsim: { title: 'eSIMی جۆرجیا', sub: 'تەنها ئینتەرنێت', meta: ['10 GB', 'بۆ 30 ڕۆژ'] },
+      dxbDraft: { title: 'ناوی هوتێل 3', sub: 'دوبەی', meta: ['11 – 14ی شوبات', '3 شەو · 1 ژوور'] },
     },
   },
 }
