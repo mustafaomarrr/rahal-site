@@ -520,14 +520,15 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
   .m-note { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); font-size: var(--text-small); }
   .m-note[hidden], [data-m-view][hidden], .m-refund[hidden] { display: none; }
   .m-rules { display: grid; gap: 0.6rem; }
-  .m-rules li { display: flex; align-items: flex-start; gap: 0.6rem; font-size: var(--text-small); line-height: 1.6; }
-  .m-rules li::before { content: ''; flex-shrink: 0; width: 0.45rem; height: 0.45rem; margin-top: 0.55rem; border-radius: 50%; background: var(--color-forest); }
+  /* List items below are built by the script, so they carry no scope attribute: reach them with :global. */
+  .m-rules :global(li) { display: flex; align-items: flex-start; gap: 0.6rem; font-size: var(--text-small); line-height: 1.6; }
+  .m-rules :global(li)::before { content: ''; flex-shrink: 0; width: 0.45rem; height: 0.45rem; margin-top: 0.55rem; border-radius: 50%; background: var(--color-forest); }
   .m-acts { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
   .m-acts .btn { justify-content: flex-start; }
   .m-acts .btn[hidden] { display: none; }
   button.view { width: 100%; text-align: start; }
   .rc { display: grid; gap: 0.5rem; font-size: var(--text-small); }
-  .rc > div, .rc-rows li, .rc-total, .m-fee { display: flex; justify-content: space-between; gap: 1rem; }
+  .rc > div, .rc-rows :global(li), .rc-total, .m-fee { display: flex; justify-content: space-between; gap: 1rem; }
   .rc dt { color: var(--color-ink-60); }
   .rc-rows { display: grid; gap: 0.5rem; padding-block: 1rem; border-block: 1px solid var(--color-grey-200); font-size: var(--text-small); }
   .rc-total { margin-top: 1rem; font-weight: 700; font-size: var(--text-h3); }
