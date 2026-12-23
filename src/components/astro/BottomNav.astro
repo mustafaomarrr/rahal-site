@@ -53,7 +53,8 @@ const items: { href: string; label: string; icon: IconName; on: boolean }[] = [
 
 <style>
   /* Floating pill bar (as in current iPhone apps): inset from the edges, above the iPhone home bar.
-     Flat brand style: paper with a grey border, no glass or shadow. --tabbar-h = the room it takes at the bottom. */
+     Glass, as asked on Dec 23 2026: the page shows through, blurred. The one exception to the flat rule, and still no
+     shadow, glow or gradient. The paper tint is strong enough for the labels to read over black photos. --tabbar-h = the room it takes at the bottom. */
   :global(:root:has(.tabbar)) { --tabbar-h: calc(4.75rem + env(safe-area-inset-bottom)); }
   :global(:root.kb-open) { --tabbar-h: 0px; }
   .tabbar-space { height: calc(4.75rem + env(safe-area-inset-bottom)); }
@@ -69,6 +70,19 @@ const items: { href: string; label: string; icon: IconName; on: boolean }[] = [
     background: var(--color-paper);
     border: 1px solid var(--color-grey-300);
   }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .tabbar {
+      background: color-mix(in srgb, var(--color-paper) 62%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(1.7);
+      backdrop-filter: blur(18px) saturate(1.7);
+      /* Two hairlines: a light one that catches the edge over photos, a faint green one that holds it on white pages. */
+      border-color: color-mix(in srgb, var(--color-paper) 75%, transparent);
+      outline: 1px solid color-mix(in srgb, var(--color-forest) 12%, transparent);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .tabbar { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
   .tabbar ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.125rem; }
   .tabbar a {
     display: flex;
@@ -79,7 +93,7 @@ const items: { href: string; label: string; icon: IconName; on: boolean }[] = [
     gap: 0.0625rem;
     padding: 0.25rem 0.125rem;
     border-radius: 999px;
-    color: color-mix(in srgb, var(--color-forest) 64%, transparent);
+    color: var(--color-forest);
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.2;
@@ -92,9 +106,9 @@ const items: { href: string; label: string; icon: IconName; on: boolean }[] = [
   .lb { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .tabbar a[aria-current='page'] { background: var(--color-volt); color: var(--color-forest); font-weight: 700; }
   .tabbar a:active { transform: scale(0.94); }
-  .tabbar a:not([aria-current='page']):active { background: var(--color-grey-100); }
+  .tabbar a:not([aria-current='page']):active { background: color-mix(in srgb, var(--color-forest) 10%, transparent); }
   .tabbar a:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; }
-  @media (hover: hover) { .tabbar a:not([aria-current='page']):hover { background: var(--color-grey-100); } }
+  @media (hover: hover) { .tabbar a:not([aria-current='page']):hover { background: color-mix(in srgb, var(--color-forest) 8%, transparent); } }
   @media (prefers-reduced-motion: no-preference) { .tabbar { transition: translate 0.2s var(--ease-out-rahal); } }
   @media (prefers-reduced-motion: reduce) { .tabbar a { transition: none; } .tabbar a:active { transform: none; } }
   :global(.kb-open) .tabbar { translate: 0 calc(100% + 1rem); }
