@@ -200,7 +200,7 @@ const sections = [
   .avatar, .initials { display: grid; place-items: center; flex-shrink: 0; width: 3rem; height: 3rem; border-radius: var(--radius-pill); background: var(--color-mint); color: var(--color-forest); font-weight: 700; }
   [hidden] { display: none !important; }
 
-  .layout { display: grid; gap: 1.25rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   @media (min-width: 64rem) { .layout { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; gap: 2rem; } }
   .side-list { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.25rem; }
   .side-list::-webkit-scrollbar { display: none; }
