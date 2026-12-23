@@ -111,10 +111,10 @@ const fontCss = hasFont
     <meta name="twitter:image:alt" content={ogAlt} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- Instant page changes (Speculation Rules): a page starts loading when a link is hovered or pressed,
-         so it opens at once. Only this site's own pages; never sign-in, checkout, bookings, search results or the
-         travel guide (its globe and map textures are heavy, so they load only when the guide is really opened). -->
+         so it opens at once. Only this site's own pages; never sign-in, checkout, bookings, search results, explore or the
+         travel guide (their maps and globe textures are heavy, so they load only when the guide is really opened). -->
     <script is:inline type="speculationrules" set:html={JSON.stringify({
-      prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/api/*', '/*sign-in*', '/*checkout*', '/*bookings*', '/*search/*', '/*travel-guide*'] } }, { not: { selector_matches: '[rel~=nofollow], [target=_blank], [download]' } }] }, eagerness: 'moderate' }],
+      prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/api/*', '/*sign-in*', '/*checkout*', '/*bookings*', '/*search/*', '/*travel-guide*', '/*explore*'] } }, { not: { selector_matches: '[rel~=nofollow], [target=_blank], [download]' } }] }, eagerness: 'moderate' }],
     })} />
     {hasFont && <style is:inline set:html={fontCss} />}
     <!-- One font preload (body text), and only on Arabic and Kurdish pages: English text is mostly Latin, which the

@@ -12,14 +12,19 @@ interface Props {
   class?: string
   eager?: boolean
   widths?: number[]
+  /** Intrinsic ratio for the browser to hold space before the photo arrives (the class's aspect-* sets the drawn size). */
+  width?: number
+  height?: number
 }
-const { id, alt, sizes = '(min-width: 64rem) 25vw, 50vw', class: cls, eager = false, widths } = Astro.props
+const { id, alt, sizes = '(min-width: 64rem) 25vw, 50vw', class: cls, eager = false, widths, width = 800, height = 600 } = Astro.props
 ---
 
 <img
   src={photoUrl(id, 800)}
   srcset={photoSet(id, widths)}
   sizes={sizes}
+  width={width}
+  height={height}
   alt={alt}
   loading={eager ? 'eager' : 'lazy'}
   fetchpriority={eager ? 'high' : undefined}

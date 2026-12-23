@@ -19,8 +19,8 @@ import { RECENT_SEARCHES } from '../../data/recent-searches'
 import { localePath, pick, type Locale } from '../../lib/i18n'
 import { homeLayout } from '../../i18n/pages/home-layout'
 import { homeFinder } from '../../i18n/pages/home-finder'
-import { placesFor, places, say } from '../../data/places'
-import { REGIONS, GLOBAL, esimCountries, esimSearchWords } from '../../data/esim-destinations'
+import { placesFor } from '../../data/places'
+import { esimSearchWords } from '../../data/esim-destinations'
 
 interface Props {
   locale: Locale
@@ -43,13 +43,6 @@ const f = pick(homeFinder, locale, 'home-finder')
 const airports = placesFor('airport', locale)
 const cities = placesFor('city', locale)
 const countries = placesFor('esim', locale)
-// Every other eSIM country and bundle: hidden until the person types, so the list stays short but nothing is missing.
-const localLine = say(places.find((p) => p.code === 'TR')!.line, locale)
-const shown = new Set(countries.map((c) => c.code))
-const moreCountries = [
-  ...esimCountries(locale).map((c) => ({ code: c.code, city: c.name, line: c.regions[0] ?? localLine, globe: false })),
-  ...[...REGIONS, GLOBAL].map((r) => ({ code: r.code, city: say(r.name, locale), line: say(r.line, locale), globe: true })),
-].filter((c) => !shown.has(c.code))
 const hayOf = (code: string) => esimSearchWords(code).join(' ')
 const L = (p: string) => localePath(locale, p)
 const intl = locale === 'ar' ? 'ar-IQ-u-nu-latn' : locale === 'ku' ? 'ckb-IQ-u-nu-latn' : 'en-GB'
@@ -260,9 +253,9 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
             <div class="pop-head"><p class="pop-title">{f.esim.country.hint}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
-            <ul class="pop-list" data-list>
+            {/* Every other eSIM country and bundle (~190) loads from a small JSON file on the first search. */}
+            <ul class="pop-list" data-list data-more={`/data/esim-more.${locale}.json`}>
               {countries.map((o) => <li data-hay={hayOf(o.code)}><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="sim" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
-              {moreCountries.map((o) => <li hidden data-extra data-hay={hayOf(o.code)}><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name={o.globe ? 'globe' : 'sim'} className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
             </ul>
             <a href={L('/services/esim/destinations')} class="pop-all">{f.esim.all}<Icon name="chevron" className="size-4" /></a>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
@@ -304,7 +297,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
 
   <div class="scrim" data-scrim hidden></div>
 </section>
-<IconPaths names={['chevronBack', 'chevron']} />
+<IconPaths names={['chevronBack', 'chevron', 'sim', 'globe']} />
 
 <style>
   /* ── Band + service switch ───────────────────────────────── */

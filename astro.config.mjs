@@ -18,7 +18,8 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'auto' },
   integrations: [react()],
   devToolbar: { enabled: false },
-  prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
+  // No Astro prefetch: the speculation rules in Base.astro already load a page when its link is hovered or pressed.
+  prefetch: false,
   vite: {
     plugins: [tailwindcss()],
     // Pre-bundle client deps so dev never serves 'Outdated Optimize Dep' mid-session.

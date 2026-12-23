@@ -211,7 +211,7 @@ const jsonLd = [
             <li class="relative min-w-0" data-item data-more={i >= 12 ? '' : undefined} data-slug={x.slug} data-name={x.names} data-region={x.region} data-styles={x.styles.join(' ')} data-seasons={x.seasons.join(' ')} data-ease={x.ease}>
               <a href={x.href} class="dcard card-link group flex h-full flex-col bg-paper">
                 <span class="block overflow-hidden rounded-card">
-                  <WebPhoto id={x.photo} alt={`${v.photoOf} ${x.city}، ${x.name}`} eager={i < 4} sizes="(min-width: 64rem) 22rem, (min-width: 48rem) 33vw, 50vw" class="lift aspect-[4/3] w-full" />
+                  <WebPhoto id={x.photo} alt={`${v.photoOf} ${x.city}، ${x.name}`} sizes="(min-width: 64rem) 22rem, (min-width: 48rem) 33vw, 50vw" class="lift aspect-[4/3] w-full" />
                 </span>
                 <span class="flex flex-1 flex-col px-1 pb-1 pt-3">
                   <span class="block text-h3 font-bold leading-snug">{x.name}</span>
@@ -242,7 +242,7 @@ const jsonLd = [
         curated.map((x) => (
           <li class="trip-item">
             <a href={x.plan ? `${x.href}#plan` : x.href} class="card-link trip group relative block overflow-hidden rounded-card">
-              <WebPhoto id={x.photo} alt="" sizes="(min-width: 64rem) 30rem, 85vw" class="lift aspect-[16/9] w-full" />
+              <WebPhoto id={x.photo} alt="" width={800} height={450} sizes="(min-width: 64rem) 30rem, 85vw" class="lift aspect-[16/9] w-full" />
               <span class="absolute end-3 top-3 rounded-pill bg-mint px-3 py-1 text-micro font-bold">{x.plan ? v.curated.ready : v.curated.guide}</span>
               <span class="trip-body absolute inset-x-3 bottom-3 rounded-chip bg-paper px-4 py-3">
                 <span class="block text-h3 font-bold">{x.plan ? `${num(x.plan)} ${v.curated.days} ${x.city}` : `${x.city}، ${x.name}`}</span>

@@ -2,7 +2,11 @@
 /**
  * Design check page (not linked, not indexed): shows any page of the site side by side at many screen widths.
  * /dev/frames?u=/en/checkout&w=320,375,430  (defaults: the homepage at phone, tablet and laptop widths).
+ * Built for local work and branch previews only, never for the production site.
  */
+export function getStaticPaths() {
+  return process.env.VERCEL_ENV === 'production' ? [] : [{ params: { frames: 'frames' } }]
+}
 ---
 <!doctype html>
 <html lang="en">

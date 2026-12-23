@@ -5,7 +5,7 @@
  * with the page dimmed behind. Picking a value fills the field and moves on to the next one.
  * Works without JS as a plain form (hidden inputs keep their defaults).
  */
-import { iconPath } from '../lib/icon-client'
+import { iconPath, iconSvg } from '../lib/icon-client'
 import { dateLocale } from '../lib/date-locale'
 import { leadCells, monthDays, pageWeekStart, weekdayNames } from '../lib/calendar'
 const desktop = window.matchMedia('(min-width: 64rem)')
@@ -136,6 +136,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
         filter.value = ''
         runFilter(pop, '')
       }
+      const more = pop.querySelector<HTMLElement>('[data-list][data-more]')
+      if (more) void loadMore(more)
     }
     place()
     const first = desktop.matches ? pop.querySelector<HTMLElement>('[data-filter], [data-option], .cal-day:not(:disabled), [data-dec]') : pop.querySelector<HTMLElement>('[data-close]')
@@ -151,8 +153,56 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   }
 
   /* ── Place lists ─────────────────────────────────── */
+  // The eSIM country list starts with the popular countries only; every other country and bundle (~190) comes
+  // from a small JSON file the first time someone types, so the rows aren't in the HTML of every page.
+  type MoreRow = [code: string, name: string, line: string, globe: 0 | 1, hay: string]
+  const moreLoads = new WeakMap<HTMLElement, Promise<void>>()
+  const loadMore = (list: HTMLElement) => {
+    const url = list.dataset.more
+    if (!url) return null
+    let p = moreLoads.get(list)
+    if (!p) {
+      p = fetch(url)
+        .then((r) => (r.ok ? (r.json() as Promise<MoreRow[]>) : []))
+        .then((rows) => {
+          const model = list.querySelector<HTMLElement>('li')
+          if (!model) return
+          const frag = document.createDocumentFragment()
+          for (const [code, name, line, globe, hay] of rows) {
+            // A copy of a server-made row keeps its markup and scoped-style attributes.
+            const li = model.cloneNode(true) as HTMLElement
+            li.hidden = true
+            li.setAttribute('data-extra', '')
+            li.dataset.hay = hay
+            const opt = li.querySelector<HTMLElement>('[data-option]')!
+            opt.dataset.value = code
+            opt.dataset.label = name
+            opt.removeAttribute('aria-pressed')
+            const tile = li.querySelector('.opt-tile')
+            if (tile) tile.innerHTML = iconSvg(globe ? 'globe' : 'sim')
+            const texts = li.querySelectorAll('.flex-1 > span')
+            if (texts[0]) texts[0].textContent = name
+            if (texts[1]) texts[1].textContent = line
+            frag.append(li)
+          }
+          list.append(frag)
+          delete list.dataset.more
+        })
+        .catch(() => {
+          moreLoads.delete(list)
+        })
+      moreLoads.set(list, p)
+    }
+    return p
+  }
+
   const runFilter = (pop: HTMLElement, q: string) => {
     const k = norm(q)
+    const more = pop.querySelector<HTMLElement>('[data-list][data-more]')
+    if (k && more) void loadMore(more)?.then(() => {
+      const input = pop.querySelector<HTMLInputElement>('[data-filter]')
+      if (input && norm(input.value) === k) runFilter(pop, input.value)
+    })
     let shown = 0
     for (const li of pop.querySelectorAll<HTMLElement>('[data-list] li')) {
       // Extra places (every eSIM country) only show for a search; data-hay adds other languages and nicknames.
