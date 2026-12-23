@@ -1,0 +1,204 @@
+---
+/**
+ * Baghdad airport board: departures and arrivals, a few at a time, with arrows for the rest.
+ * Rebuilt from the board on today's rahal.net in the new site's style (white card, grey lines, flat greens).
+ * Flights come from src/data/flight-board.ts (samples for now, swappable for a real feed); copy from
+ * src/i18n/pages/flight-board.ts. Each status has an icon and words, so it never relies on colour alone.
+ */
+import { getImage } from 'astro:assets'
+import { Icon } from '../../ui/Icon'
+import site from '../../../data/site.json'
+import { FLIGHT_BOARD, FLIGHT_BOARD_SAMPLE, type FlightRow, type FlightStatus } from '../../../data/flight-board'
+import { places, say } from '../../../data/places'
+import { liveImage } from '../../../lib/images'
+import { formatNumber, localePath, pick, type Locale } from '../../../lib/i18n'
+import { flightBoard } from '../../../i18n/pages/flight-board'
+
+interface Props { locale: Locale }
+const { locale } = Astro.props
+const t = pick(flightBoard, locale, 'flight-board')
+const L = (p: string) => localePath(locale, p)
+const intl = locale === 'ar' ? 'ar-IQ-u-nu-latn' : locale === 'ku' ? 'ckb-IQ-u-nu-latn' : 'en-GB'
+
+/** "15:25" -> parts for "3:25" + "PM" in the page's language (Baghdad times, so no zone maths). */
+const timeParts = (hm: string) => {
+  const [h, m] = hm.split(':').map(Number)
+  const parts = new Intl.DateTimeFormat(intl, { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' }).formatToParts(new Date(Date.UTC(2026, 0, 1, h, m)))
+  const clock = parts.filter((p) => p.type === 'hour' || p.type === 'minute' || (p.type === 'literal' && p.value.trim() === ':')).map((p) => p.value).join('')
+  const half = parts.find((p) => p.type === 'dayPeriod')?.value ?? ''
+  return { clock, half }
+}
+
+const airlines = new Map(site.partners.airlines.map((a) => [a.id, a]))
+const logos = new Map<string, string>()
+for (const id of new Set(FLIGHT_BOARD_SAMPLE.map((f) => f.airline))) {
+  const img = liveImage(airlines.get(id)?.image)
+  if (img) logos.set(id, (await getImage({ src: img, width: 80, format: 'webp' })).src)
+}
+const placeName = (code: string) => {
+  const p = places.find((x) => x.code === code)
+  return p ? say(p.name, locale) : code
+}
+
+const STATUS: Record<FlightStatus, { icon: Parameters<typeof Icon>[0]['name']; tone: string }> = {
+  onTime: { icon: 'checkCircle', tone: 'ok' },
+  boarding: { icon: 'ticket', tone: 'go' },
+  delayed: { icon: 'clock', tone: 'warn' },
+  departed: { icon: 'takeoff', tone: 'calm' },
+  landed: { icon: 'landing', tone: 'calm' },
+  baggage: { icon: 'suitcase', tone: 'calm' },
+  cancelled: { icon: 'xCircle', tone: 'stop' },
+}
+
+const lists = (['dep', 'arr'] as const).map((kind) => ({
+  kind,
+  rows: FLIGHT_BOARD_SAMPLE.filter((f) => f.kind === kind).sort((a, b) => a.time.localeCompare(b.time)),
+}))
+const per = Math.max(1, FLIGHT_BOARD.perPage)
+const pages = (rows: FlightRow[]) => Math.max(1, Math.ceil(rows.length / per))
+const pageLabel = (n: number, total: number) => t.page.replace('{n}', formatNumber(n, locale)).replace('{total}', formatNumber(total, locale))
+---
+
+{
+  FLIGHT_BOARD.on && (
+    <section class="board pb-12 lg:pb-16" aria-labelledby="board-title" data-board data-per={per} data-page-label={t.page} data-locale={intl}>
+      <div class="container-x" data-tabs data-reveal>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="board-title" class="text-h2 font-bold lg:text-h1">{t.title}</h2>
+            <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-soft">
+              <span>{t.airport}</span>
+              <span aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1.5">
+                <Icon name="clock" className="size-4" />
+                <span class="sr-only">{t.now}:</span>
+                <time class="tabular-nums font-bold text-forest" data-board-clock>--:--</time>
+              </span>
+              {!FLIGHT_BOARD.sample && <span class="live-badge">{t.live}</span>}
+            </p>
+          </div>
+          <div role="tablist" aria-label={t.title} class="seg relative grid grid-cols-2 rounded-pill bg-grey-100 p-1">
+            <span data-tab-pill aria-hidden="true"></span>
+            {lists.map((l, i) => (
+              <button type="button" role="tab" id={`board-tab-${l.kind}`} aria-controls={`board-${l.kind}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="relative z-[1] inline-flex min-h-11 items-center justify-center gap-2 rounded-pill px-4 text-small font-bold">
+                <Icon name={l.kind === 'dep' ? 'takeoff' : 'landing'} className="size-4" />
+                {t.tabs[l.kind]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {lists.map((l, i) => (
+          <div role="tabpanel" id={`board-${l.kind}`} aria-labelledby={`board-tab-${l.kind}`} class:list={["panel board-card mt-5", i === 0 && "is-active"]} data-board-panel>
+            <div class="row head" aria-hidden="true">
+              <span>{t.cols.time}</span>
+              <span>{t.cols[l.kind]}</span>
+              <span class="col-flight">{t.cols.flight}</span>
+              <span class="col-status">{t.cols.status}</span>
+            </div>
+            <ol class="rows" data-board-rows>
+              {l.rows.map((f, k) => {
+                const s = STATUS[f.status]
+                const sched = timeParts(f.time)
+                const exp = f.expected ? timeParts(f.expected) : null
+                const name = airlines.get(f.airline)?.alt ?? f.airline
+                return (
+                  <li class="row" hidden={k >= per}>
+                    <span class="when">
+                      <span class="clock tabular-nums">{(exp ?? sched).clock}</span>
+                      <span class="half">{(exp ?? sched).half}</span>
+                      {exp && <s class="was tabular-nums"><span class="sr-only">{t.was} </span>{sched.clock}</s>}
+                    </span>
+                    <span class="city">{placeName(f.place)}</span>
+                    <span class="flight">
+                      {logos.get(f.airline) ? <img src={logos.get(f.airline)} alt="" width="28" height="28" loading="lazy" decoding="async" class="logo" /> : <span class="logo" aria-hidden="true" />}
+                      <span class="min-w-0">
+                        <bdi class="code">{f.code}</bdi>
+                        <span class="airline">{name}</span>
+                      </span>
+                    </span>
+                    <span class:list={['status', `is-${s.tone}`]}>
+                      <Icon name={s.icon} className="size-4" />
+                      {t.status[f.status]}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+            <div class="foot">
+              {FLIGHT_BOARD.sample ? (
+                <p class="note"><Icon name="info" className="size-4" />{t.sample}</p>
+              ) : (
+                <p class="note">{t.updated} <time data-board-updated /></p>
+              )}
+              {pages(l.rows) > 1 && (
+                <div class="pager" data-board-pager>
+                  <button type="button" class="pg-btn" data-board-prev aria-label={t.prev} disabled><Icon name="chevron" className="size-5 rotate-180" /></button>
+                  <span class="pg-label tabular-nums" aria-live="polite" data-board-label>{pageLabel(1, pages(l.rows))}</span>
+                  <button type="button" class="pg-btn" data-board-next aria-label={t.next}><Icon name="chevron" className="size-5" /></button>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+
+        <a href={L('/search/flights')} class="mt-4 inline-flex min-h-12 items-center gap-2 text-small font-bold underline-offset-4 hover:underline">
+          {t.search}<Icon name="chevron" className="size-4" />
+        </a>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import '../../../scripts/tabs'
+  import '../../../scripts/flight-board'
+</script>
+
+<style>
+  .seg [role='tab'][aria-selected='true'] { color: var(--color-forest); }
+  .seg [role='tab'][aria-selected='false'] { color: var(--color-ink-60); }
+  .live-badge { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.125rem 0.625rem; border-radius: var(--radius-pill); background: var(--color-mint); color: var(--color-forest); font-size: var(--text-micro, 0.8125rem); font-weight: 700; }
+
+  .board-card { border: 1px solid var(--color-grey-200); border-radius: var(--radius-block, 1.5rem); background: var(--color-paper); overflow: hidden; }
+  .rows { list-style: none; margin: 0; padding: 0; }
+
+  /* Phones: time on the start side, city and flight stacked, status under the city. Laptops: four columns. */
+  .row { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); column-gap: 0.75rem; row-gap: 0.375rem; align-items: center; padding: 0.875rem 1rem; border-top: 1px solid var(--color-grey-150); }
+  .rows .row:first-child { border-top: 0; }
+  .row.head { display: none; }
+  .when { grid-row: span 3; align-self: start; display: flex; flex-direction: column; line-height: 1.15; }
+  .clock { font-size: 1.375rem; font-weight: 700; color: var(--color-forest); }
+  .half { font-size: var(--text-micro, 0.8125rem); color: var(--color-ink-60); }
+  .was { font-size: var(--text-micro, 0.8125rem); color: var(--color-ink-60); margin-top: 0.125rem; }
+  .city { font-weight: 700; font-size: 1.0625rem; color: var(--color-forest); }
+  .flight { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
+  .logo { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; object-fit: contain; background: var(--color-grey-100); }
+  .code { display: block; font-weight: 700; font-size: 0.875rem; direction: ltr; unicode-bidi: isolate; }
+  .airline { display: block; font-size: var(--text-micro, 0.8125rem); color: var(--color-ink-60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status { justify-self: start; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.75rem; border-radius: var(--radius-pill); font-size: var(--text-micro, 0.8125rem); font-weight: 700; white-space: nowrap; }
+  .is-ok { background: var(--color-success); color: var(--color-success-fg); }
+  .is-go { background: var(--color-volt); color: var(--color-forest); }
+  .is-warn { background: var(--color-warning); color: var(--color-warning-fg); }
+  .is-stop { background: var(--color-danger); color: var(--color-danger-fg); }
+  .is-calm { background: var(--color-grey-100); color: var(--color-forest); }
+
+  @media (min-width: 48rem) {
+    .row { grid-template-columns: 6.5rem minmax(0, 1.2fr) minmax(0, 1fr) 10rem; row-gap: 0; padding: 0.875rem 1.5rem; min-height: 4.5rem; }
+    .row.head { display: grid; min-height: 0; padding-block: 0.75rem; background: var(--color-grey-50); border-top: 0; border-bottom: 1px solid var(--color-grey-150); font-size: var(--text-micro, 0.8125rem); font-weight: 700; color: var(--color-ink-60); }
+    .when { grid-row: auto; align-self: center; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.25rem; }
+    .was { flex-basis: 100%; }
+    .status { justify-self: end; }
+    .col-status { text-align: end; }
+  }
+
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid var(--color-grey-150); background: var(--color-grey-50); }
+  @media (min-width: 48rem) { .foot { padding-inline: 1.5rem; } }
+  .note { display: inline-flex; align-items: center; gap: 0.375rem; font-size: var(--text-micro, 0.8125rem); color: var(--color-ink-60); }
+  .pager { display: inline-flex; align-items: center; gap: 0.5rem; margin-inline-start: auto; }
+  .pg-label { font-size: var(--text-micro, 0.8125rem); font-weight: 700; color: var(--color-forest); min-width: 6.5rem; text-align: center; }
+  .pg-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 1.5px solid var(--color-grey-300); background: var(--color-paper); transition: border-color 0.2s; }
+  .pg-btn:hover:not(:disabled) { border-color: var(--color-forest); }
+  .pg-btn:disabled { opacity: 0.35; }
+  .pg-btn:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+</style>
