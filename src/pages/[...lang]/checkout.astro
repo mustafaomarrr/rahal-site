@@ -27,6 +27,9 @@ import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { places, say } from '../../data/places'
 import { sampleFlights, sampleHotels, samplePlans, sampleTrip, tripBundle } from '../../data/search-sample'
+import { accountArea } from '../../i18n/pages/account-area'
+import { NATIONALITIES } from '../../data/account'
+import { countries } from '../../data/glossary'
 import { extraBag, fares, hotelPolicy, paxShare, roomPrice, sampleRooms } from '../../data/detail-sample'
 import site from '../../data/site.json'
 import { methodLine, methodName } from '../../data/glossary'
@@ -72,6 +75,8 @@ const cfg = {
   perMonth: k.perMonth,
 }
 const field = 'fld'
+const saved = pick(accountArea, locale, 'accountArea')
+const savedCfg = { mr: saved.travellers.mr, mrs: saved.travellers.mrs, filled: saved.checkout.filled }
 // Trust pages open in a new tab so the checkout keeps what was filled in (src/data/trust-pages.ts).
 const tp = pick(trustPages, locale, 'trust-pages')
 const aqsatiPath = trustPath('aqsati')
@@ -169,7 +174,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <div class="item-head">
                 <span class="ico"><LineIcon name="flight" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="item-title"><span class="font-bold" data-f-title>{k.trip.flight}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
+                  <p class="item-title"><span class="font-bold" id="it-flight" data-f-title>{k.trip.flight}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
                   <p class="text-small text-ink-60" data-f-sub>{k.trip.airline} · {k.trip.adults}</p>
                 </div>
                 <p class="price" data-f-price>{money(FLIGHT)}</p>
@@ -190,13 +195,13 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                   </div>
                 ))}
               </div>
-              <button type="button" class="rm" data-remove="flight"><Icon name="close" className="size-4" />{k.remove}</button>
+              <button type="button" class="rm" data-remove="flight" id="rm-flight" aria-labelledby="rm-flight-l it-flight"><Icon name="close" className="size-4" /><span id="rm-flight-l">{k.remove}</span></button>
             </li>
             <li class="item" data-item="hotel">
               <div class="item-head">
                 <span class="ico"><LineIcon name="hotel" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="item-title"><span class="font-bold" data-h-name>{k.trip.hotelName}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
+                  <p class="item-title"><span class="font-bold" id="it-hotel" data-h-name>{k.trip.hotelName}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
                   <p class="text-small text-ink-60" data-h-sub>{k.trip.nights}</p>
                 </div>
                 <p class="price" data-h-price>{money(HOTEL)}</p>
@@ -208,20 +213,21 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                   <p class="mt-1 flex items-center gap-1.5 font-medium"><span class="inline-flex" data-h-free-ico><Icon name="check" className="size-4" /></span><span data-h-free-text>{k.trip.free}</span></p>
                 </div>
               </div>
-              <button type="button" class="rm" data-remove="hotel"><Icon name="close" className="size-4" />{k.remove}</button>
+              <button type="button" class="rm" data-remove="hotel" id="rm-hotel" aria-labelledby="rm-hotel-l it-hotel"><Icon name="close" className="size-4" /><span id="rm-hotel-l">{k.remove}</span></button>
             </li>
             <li class="item" data-item="esim" hidden>
               <div class="item-head">
                 <span class="ico"><LineIcon name="esim" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="item-title"><span class="font-bold" data-e-title>eSIM</span><span class="added" data-added hidden>{d.trip.added}</span></p>
-                  <p class="text-small text-ink-60" data-e-sub></p>
+                  <p class="item-title"><span class="font-bold" id="it-esim" data-e-title>eSIM</span><span class="added" data-added hidden>{d.trip.added}</span></p>
+                  <p class="text-small text-ink-60" id="it-esim-sub" data-e-sub></p>
                 </div>
                 <p class="price" data-e-price></p>
               </div>
-              <button type="button" class="rm" data-remove="esim"><Icon name="close" className="size-4" />{k.remove}</button>
+              <button type="button" class="rm" data-remove="esim" id="rm-esim" aria-labelledby="rm-esim-l it-esim it-esim-sub"><Icon name="close" className="size-4" /><span id="rm-esim-l">{k.remove}</span></button>
             </li>
           </ul>
+          <p class="msg bad mt-4" id="trip-empty" data-trip-empty role="status" hidden>{k.tripEmpty}</p>
           <template data-removed-tpl>
             <div class="removed"><span>{k.removed}</span><button type="button" class="link font-bold" data-undo>{k.undo}</button></div>
           </template>
@@ -244,12 +250,20 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <h2 id="h-trav" class="text-h1 font-bold" tabindex="-1">{k.travellers.title}</h2>
               <p class="mt-2 text-ink-60" data-trav-lead>{k.travellers.lead}</p>
             </div>
-            <button type="button" class="btn btn-grey btn-sm" data-sample>{k.travellers.fill}</button>
+            <div class="flex flex-wrap gap-2" data-saved-cfg={JSON.stringify(savedCfg)}>
+              <a href={L('/account#travellers')} class="btn btn-grey btn-sm" data-saved-manage hidden>{saved.checkout.manage}</a>
+              <button type="button" class="btn btn-grey btn-sm" data-sample>{k.travellers.fill}</button>
+            </div>
           </div>
           <div class="mt-6 grid gap-4" data-trav>
             {Array.from({ length: MAX_TRAVELLERS }, (_, i) => (
               <fieldset class="card-box" data-trav-set hidden={i >= PAX} disabled={i >= PAX}>
                 <legend class="flex items-center gap-3 font-bold"><LineIcon name="person" class="size-7" /><span data-trav-name>{i === 0 ? k.travellers.lead1 : `${k.travellers.adult} ${num(i + 1)}`}</span></legend>
+                <div class="saved-row mt-4" data-saved-row hidden>
+                  <label for={`sv${i}`}>{saved.checkout.pick}</label>
+                  <select id={`sv${i}`} class={field} aria-describedby={`sv${i}-msg`}><option value="">{saved.checkout.choose}</option></select>
+                  <p class="saved-msg" id={`sv${i}-msg`} data-saved-msg role="status"></p>
+                </div>
                 <div class="seg mt-4" role="radiogroup" aria-label={k.travellers.title1} data-title-row>
                   <label><input type="radio" name={`t${i}`} value="mr" checked /><span>{k.travellers.mr}</span></label>
                   <label><input type="radio" name={`t${i}`} value="mrs" /><span>{k.travellers.mrs}</span></label>
@@ -279,7 +293,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                   ))}
                   <div class="f" data-doc>
                     <label for={`nat${i}`}>{k.travellers.nationality}</label>
-                    <select id={`nat${i}`} class={field}><option>{k.travellers.iraqi}</option></select>
+                    <select id={`nat${i}`} class={field} data-nat>{NATIONALITIES.map((c) => <option value={c}>{countries[c][locale]}</option>)}</select>
                   </div>
                 </div>
               </fieldset>
@@ -367,7 +381,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         <!-- Desktop step buttons -->
         <div class="step-nav mt-8 hidden items-center justify-between gap-4 lg:flex" data-nav>
           <button type="button" class="btn btn-grey" data-back><Icon name="chevronBack" className="size-5" />{k.back}</button>
-          <button type="button" class="btn btn-forest min-w-[14rem]" data-next>{k.next}</button>
+          <button type="button" class="btn btn-forest min-w-[14rem]" data-next aria-describedby="trip-empty">{k.next}</button>
         </div>
       </div>
 
@@ -403,10 +417,11 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         <span class="block text-micro text-ink-60">{k.total} <Icon name="chevronDown" className="inline size-4 rotate-180" /></span>
         <span class="block text-h3 font-bold tabular-nums" data-total>{money(sampleTotal)}</span>
       </button>
-      <button type="button" class="btn btn-forest flex-1" data-next>{k.next}</button>
+      <button type="button" class="btn btn-forest flex-1" data-next aria-describedby="trip-empty">{k.next}</button>
     </div>
     <div class="scrim" data-scrim hidden aria-hidden="true"></div>
     <p class="sr-only" aria-live="polite" data-live data-label={k.total}></p>
+    <p class="sr-only" aria-live="polite" data-rm-live data-removed={k.removed}></p>
 
     <!-- 5 · Secure payment page (mocked gateway) -->
     <div class="gw" data-gw hidden>
@@ -577,7 +592,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     </div>
   </div>
   <IconPaths names={['chevronBack', 'chevronDown']} />
-  <EsimCheckSheet locale={locale} />
+  <!-- The eSIM phone checker (markup, script and phone list) loads only once the trip has an eSIM. -->
+  <template data-esim-sheet-tpl><EsimCheckSheet locale={locale} /></template>
 </Base>
 
 <style is:global>
@@ -632,10 +648,13 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .dot2 { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--color-forest); }
   .item-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
   .added { display: inline-flex; align-items: center; min-height: 1.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); background: var(--color-mint); color: var(--color-forest); font-size: var(--text-micro); font-weight: 700; }
-  .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
+  .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
   .rm:hover { background: var(--color-grey-100); }
   .item.is-removed > :not(.removed) { display: none; }
   .removed { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: var(--text-small); color: var(--color-grey-700); }
+  .removed .link { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); }
+  .removed .link:hover { background: var(--color-grey-100); }
+  [data-next][aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
   .promo summary { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; font-weight: 500; cursor: pointer; list-style: none; }
   .promo summary::-webkit-details-marker { display: none; }
   .promo[open] :global(.chev) { transform: rotate(180deg); }
@@ -659,6 +678,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .card-box legend + * { clear: both; }
   .form-grid { display: grid; gap: 1rem; }
   @media (min-width: 40rem) { .form-grid { grid-template-columns: 1fr 1fr; } }
+  .saved-row { padding: 0.85rem 1rem 0.6rem; border-radius: var(--radius-chip); background: var(--color-mint); }
+  .saved-row label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
+  .saved-msg { margin-top: 0.4rem; font-size: var(--text-micro); font-weight: 500; }
+  .saved-msg:empty { display: none; }
   .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
   .seg label { position: relative; }
   .seg input { position: absolute; opacity: 0; inset: 0; }
@@ -796,6 +819,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import { instalments, LONGEST_MONTHS, monthlyPart } from '../../lib/aqsati'
   import '../../scripts/date-field'
   import { applyPicks } from '../../scripts/checkout-picks'
+  import { initSavedTravellers } from '../../scripts/checkout-saved'
   import { dateLocale } from '../../lib/date-locale'
   type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
@@ -832,7 +856,12 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       sayT = window.setTimeout(() => { live.textContent = ''; window.setTimeout(() => (live.textContent = `${live.dataset.label} ${money(t)}`), 50) }, 350)
     }
 
-    function render() {
+    // Cloning the template runs its scripts, so the checker costs nothing on trips without an eSIM.
+    const loadEsimSheet = () => {
+      const tpl = document.querySelector<HTMLTemplateElement>('template[data-esim-sheet-tpl]')
+      if (tpl) tpl.replaceWith(document.importNode(tpl.content, true))
+    }
+    const render = () => {
       const t = total()
       sayTotal(t)
       $$('[data-total]').forEach((el) => (el.textContent = money(t)))
@@ -845,16 +874,19 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $<HTMLElement>('[data-row="promo"]').hidden = state.promo === 0
       const last = state.step === cfg.steps.length - 1
       const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? monthlyPart(t, state.plan) : t)}` : cfg.next
+      const empty = !state.flight && !state.hotel && !state.esim
       $$<HTMLButtonElement>('[data-next]').forEach((b) => {
         b.textContent = label
-        b.disabled = !state.flight && !state.hotel && !state.esim
+        b.setAttribute('aria-disabled', String(empty))
       })
+      $('[data-trip-empty]').hidden = !empty
+      if (state.esim || state.extras.has('esim')) loadEsimSheet()
     }
 
     // Steps
     const panels = $$('[data-panel]')
     const stepBtns = $$<HTMLButtonElement>('[data-step-go]')
-    function go(i: number, focus = true) {
+    const go = (i: number, focus = true) => {
       state.step = i
       state.reached = Math.max(state.reached, i)
       panels.forEach((p, k) => (p.hidden = k !== i))
@@ -915,6 +947,9 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       })
       node.querySelector<HTMLButtonElement>('[data-undo]')!.focus()
       render()
+      const rmLive = $('[data-rm-live]')
+      const named = (b.getAttribute('aria-labelledby') ?? '').split(' ').slice(1).map((x) => document.getElementById(x)?.textContent?.trim()).filter(Boolean).join(' · ')
+      rmLive.textContent = `${named}: ${rmLive.dataset.removed}`
     }))
 
     // Promo (design: RAHAL takes 25,000 off)
@@ -942,8 +977,11 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $('[data-done-phone]').textContent = phone
     }
 
+    // Travellers: saved travellers from the account (demo, this browser only)
+    initSavedTravellers(root)
+
     // Travellers: required fields
-    function checkTravellers() {
+    const checkTravellers = () => {
       let first: HTMLInputElement | null = null
       $$('[data-panel="travellers"] [data-req]').filter((f) => !f.closest('[hidden]')).forEach((f) => {
         const input = f.querySelector<HTMLInputElement>('input')!
@@ -1011,6 +1049,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
     // Next
     $$<HTMLButtonElement>('[data-next]').forEach((b) => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-disabled') === 'true') return
       if (state.step === 1 && !checkTravellers()) return
       if (state.step < cfg.steps.length - 1) go(state.step + 1)
       else openGateway()
@@ -1065,7 +1104,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       views.find((v) => !v.hidden)?.querySelector<HTMLElement>('input, button')?.focus()
     }
     let gwTick: number | undefined
-    function openGateway() {
+    const openGateway = () => {
       openSum(false, false)
       chrome.forEach((el) => (el.hidden = true))
       gw.hidden = false
@@ -1083,7 +1122,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       }, 1000)
       window.scrollTo({ top: 0 })
     }
-    function closeGateway() {
+    const closeGateway = () => {
       if (gwTick) clearInterval(gwTick)
       gw.hidden = true
       chrome.forEach((el) => (el.hidden = false))
@@ -1100,7 +1139,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     cc.addEventListener('input', () => { cc.value = cc.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '); ccPay.disabled = !cardOk() })
     exp.addEventListener('input', () => { const d = exp.value.replace(/\D/g, '').slice(0, 4); exp.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; ccPay.disabled = !cardOk() })
     cvv.addEventListener('input', () => { cvv.value = cvv.value.replace(/\D/g, '').slice(0, 4); ccPay.disabled = !cardOk() })
-    function clearCard() { [cc, exp, cvv, $<HTMLInputElement>('#ccname'), $<HTMLInputElement>('[data-gw-otp]')].forEach((i) => (i.value = '')); ccPay.disabled = true }
+    const clearCard = () => { [cc, exp, cvv, $<HTMLInputElement>('#ccname'), $<HTMLInputElement>('[data-gw-otp]')].forEach((i) => (i.value = '')); ccPay.disabled = true }
     $<HTMLFormElement>('[data-gw-view="card"]').addEventListener('submit', (e) => {
       e.preventDefault()
       if (!cardOk()) return
@@ -1111,7 +1150,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     const gwConfirm = $<HTMLButtonElement>('[data-gw-confirm]')
     gwOtp.addEventListener('input', () => { gwOtp.value = gwOtp.value.replace(/\D/g, '').slice(0, 6); gwConfirm.disabled = gwOtp.value.length !== 6 })
     $<HTMLFormElement>('[data-gw-view="otp"]').addEventListener('submit', (e) => { e.preventDefault(); gwOtp.value = ''; finish() })
-    $('[data-gw-approve]').addEventListener('click', finish)
+    $('[data-gw-approve]').addEventListener('click', () => finish())
 
     /* ── Confirmation: receipt, instalments, calendar, share, print ── */
     type CF = { ref: string; copied: string; calendarDone: string; shareCopied: string; shareFail: string; copyFail: string; nth: string; today: string; cal: { out: string; back: string; stay: string }; months: string; brand: string; home: string }
@@ -1127,7 +1166,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     const say = (t: string) => { msg.textContent = ''; window.setTimeout(() => (msg.textContent = t), 50) }
 
     /** Aqsati: the first payment is what the gateway took today; the rest spread evenly and add up to the total (src/lib/aqsati.ts). */
-    function fillReceipt(ref: string, plan: number[]) {
+    const fillReceipt = (ref: string, plan: number[]) => {
       $('[data-rc-ref]').textContent = ref
       $('[data-rc-issued]').textContent = longDay.format(new Date())
       const name = plain(`[data-method-row="${state.method}"] .font-bold`)
@@ -1170,7 +1209,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     })
 
     // Add to calendar: an .ics file with all-day events (flight days, hotel stay); Google, Apple and Outlook open it.
-    function calendarFile(ref: string) {
+    const calendarFile = (ref: string) => {
       const { start, end } = days
       if (!start) return null
       const ymd = (x: Date) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`
@@ -1254,7 +1293,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     $('[data-print]').addEventListener('click', () => window.print())
 
     /** The trip's days for My bookings (Manage booking reads them for its rules, calendar and change form). */
-    function isoDays() {
+    const isoDays = () => {
       const f = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
       const out: Record<string, string> = {}
       if (days.start) out.s = f(days.start)
@@ -1262,7 +1301,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       return out
     }
 
-    function finish() {
+    const finish = () => {
       view('proc')
       window.setTimeout(() => {
         if (gwTick) clearInterval(gwTick)

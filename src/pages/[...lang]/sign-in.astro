@@ -11,11 +11,13 @@ import LineIcon from '../../components/astro/LineIcon.astro'
 import { Icon } from '../../components/ui/Icon'
 import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
+import { accountArea } from '../../i18n/pages/account-area'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const c = pick(account, locale, 'account')
 const t = c.signIn
+const goAccount = pick(accountArea, locale, 'accountArea').goAccount
 const L = (p: string) => localePath(locale, p)
 const countries = [
   { code: 'IQ', dial: '+964' },
@@ -110,6 +112,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
             <p class="mt-2 text-ink-60">{t.doneLead} <bdi class="font-bold text-forest" data-show-phone></bdi></p>
             <div class="mt-8 grid gap-3">
               <a href={L('/checkout')} class="btn btn-primary btn-block" data-done-next>{t.doneNext}</a>
+              <a href={L('/account')} class="btn btn-grey btn-block" data-done-account>{goAccount}</a>
               <a href={L('/')} class="btn btn-grey btn-block">{t.doneHome}</a>
             </div>
           </div>
@@ -274,7 +277,10 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
       try { sessionStorage.setItem('rahal-demo-phone', full) } catch { /* private mode */ }
       const next = new URLSearchParams(location.search).get('next')
       const nextLink = root.querySelector<HTMLAnchorElement>('[data-done-next]')!
-      if (next !== 'checkout') nextLink.hidden = true
+      if (next !== 'checkout') {
+        nextLink.hidden = true
+        root.querySelector<HTMLElement>('[data-done-account]')!.classList.replace('btn-grey', 'btn-primary')
+      }
       show('done')
     })
 

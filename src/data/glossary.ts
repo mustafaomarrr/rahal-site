@@ -76,7 +76,7 @@ export const paymentMethods: Record<string, { name: Names; line: Names }> = {
   },
   aqsati: {
     name: { ar: 'أقساطي', en: 'Aqsati', ku: 'ئەقساتی' },
-    line: { ar: 'قسّط حجزك بدون فوائد', en: 'Spread the cost with no interest', ku: 'حجزەکەت بە قیست و بێ سوود بدە' },
+    line: { ar: 'لرواتب مصرف الرافدين مع كي كارد', en: 'For Rafidain Bank salaries, with a Qi Card', ku: 'بۆ مووچەی بانکی ڕافیدەین، لەگەڵ Qi Card' },
   },
 }
 
