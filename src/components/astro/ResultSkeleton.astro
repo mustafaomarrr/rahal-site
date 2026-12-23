@@ -22,12 +22,11 @@ const rows = Array.from({ length: count }, (_, i) => i)
           <div class="sk-legs">
             {[0, 1].map(() => (
               <div class="sk-leg">
-                <div class="skeleton h-5 w-28" /><div class="skeleton h-4 w-14" />
-                <div class="skeleton h-3 w-16" /><div class="skeleton h-3 w-12" />
+                <div class="skeleton h-9 w-12" /><div class="skeleton h-1 w-full" /><div class="skeleton h-9 w-12" />
               </div>
             ))}
           </div>
-          <div class="sk-price"><div class="skeleton h-6 w-28" /><div class="skeleton h-3 w-24" /></div>
+          <div class="sk-price"><div class="space-y-2"><div class="skeleton h-6 w-28" /><div class="skeleton h-3 w-24" /></div><div class="skeleton sk-pick" /></div>
         </div>
       ))
   }
@@ -72,15 +71,20 @@ const rows = Array.from({ length: count }, (_, i) => i)
   .sk-flight { display: grid; gap: 0.9rem; padding: 1rem; }
   .sk-air { display: flex; align-items: center; gap: 0.65rem; min-height: 2.5rem; }
   .sk-logo { width: 2.5rem; height: 2.5rem; border-radius: 999px; }
-  .sk-legs { display: grid; gap: 0.95rem; }
-  .sk-leg { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; gap: 0.5rem 0.75rem; }
-  .sk-price { display: flex; align-items: center; justify-content: space-between; padding-top: 0.9rem; border-top: 1px solid var(--color-grey-200); }
+  .sk-legs { display: grid; gap: 1.4rem; padding-block: 0.4rem; }
+  .sk-leg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
+  .sk-price { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .sk-pick { width: 6.5rem; height: 3rem; border-radius: 999px; }
   .sk-btn { height: 2.75rem; width: 100%; border-radius: 999px; }
   .sk-btn-sm { width: 7rem; }
   @container (min-width: 44rem) {
-    .sk-flight { grid-template-columns: 11rem minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; padding: 1.1rem 1.25rem; }
-    .sk-leg { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-    .sk-price { display: grid; justify-items: end; gap: 0.5rem; padding: 0; border: 0; }
+    .sk-flight { grid-template-columns: 10.5rem minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; padding: 1.1rem 1.25rem; }
+    .sk-price { display: grid; justify-items: end; gap: 0.6rem; margin-inline-end: 3.5rem; }
+  }
+  @container (min-width: 68rem) {
+    .sk-flight { grid-template-columns: 11.5rem minmax(0, 1fr) auto; min-height: 6.1rem; padding: 0.9rem 1.5rem; }
+    .sk-legs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; padding: 0; }
+    .sk-price { display: flex; }
   }
 
   /* Hotel: photo + body (side by side on wide cards) */

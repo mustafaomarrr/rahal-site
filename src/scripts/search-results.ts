@@ -53,6 +53,7 @@ export function initSearchResults() {
   const nf = new Intl.NumberFormat(cfg.intl)
   const dl = dateLocale(cfg.intl)
   const df = new Intl.DateTimeFormat(dl, { day: 'numeric', month: 'short' })
+  const legDf = new Intl.DateTimeFormat(dl, { weekday: 'long', day: 'numeric', month: 'long' })
   const name = (code: string | null) => (code ? cfg.names[code] ?? code : '')
   const set = (sel: string, text: string) => root.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text))
   const plural = (n: number, w: { one: string; few: string; other: string }) => {
@@ -101,6 +102,9 @@ export function initSearchResults() {
     const short = cfg.service === 'flights' && !!end && end.getFullYear() !== start.getFullYear()
     set('[data-meta-dates]', !end ? df.format(start) : short ? `${df.format(start)} – ${df.format(end)}` : df.formatRange(start, end))
     set('[data-meta-trip]', oneway ? cfg.oneway : cfg.round)
+    // The opened flight names the day of each leg.
+    set('[data-leg-date="out"]', legDf.format(start))
+    if (end) set('[data-leg-date="back"]', legDf.format(end))
     root.querySelectorAll<HTMLElement>('[data-leg="back"]').forEach((el) => (el.hidden = oneway))
   }
 
@@ -112,6 +116,9 @@ export function initSearchResults() {
     // A stop can't be the place you're flying to or from.
     root.querySelectorAll<HTMLElement>('[data-via]').forEach((el) => {
       if (el.dataset.via === to || el.dataset.via === from) el.textContent = to === 'AMM' ? 'DOH' : 'AMM'
+    })
+    root.querySelectorAll<HTMLElement>('[data-via-name]').forEach((el) => {
+      if (el.dataset.viaName === to || el.dataset.viaName === from) el.textContent = name(to === 'AMM' ? 'DOH' : 'AMM')
     })
     const [a = 1, c = 0, i = 0] = (q.get('people') ?? '1').split('-').map(Number)
     travellers = a + c + i
@@ -484,11 +491,34 @@ export function initSearchResults() {
       el.hidden = active === 0
       if (lost) root.querySelector<HTMLElement>('[data-pop-btn]')?.focus()
     })
+    // Flights: every filter option says how many flights it leaves and from what price, counted with the other
+    // filters as they are now. One that would leave nothing can't be picked, so filters never lead to an empty list.
+    if (cfg.service === 'flights') {
+      for (const g of groups) {
+        const pool = items().filter(
+          (el) => Number(el.dataset.price) <= max && groups.every((o) => o === g || !o.on.length || o.on.some((x) => (el.dataset[o.attr] ?? '') === x)),
+        )
+        form.querySelectorAll<HTMLInputElement>(`[data-group="${g.attr}"] input`).forEach((box) => {
+          const hits = pool.filter((el) => (el.dataset[g.attr] ?? '') === box.value)
+          box.disabled = !hits.length && !box.checked
+          const label = box.closest('label')
+          const opt = label?.querySelector<HTMLElement>('[data-opt]')
+          if (opt) {
+            const n = document.createElement('span')
+            n.textContent = `(${nf.format(hits.length)})`
+            const from = document.createElement('b')
+            from.textContent = hits.length ? money(Math.min(...hits.map((el) => Number(el.dataset.price)))) : ''
+            opt.replaceChildren(n, from)
+          } else if (box.nextElementSibling instanceof HTMLElement) box.nextElementSibling.dataset.n = `(${nf.format(hits.length)})`
+        })
+      }
+    }
     // Chips mirror the sidebar boxes.
     for (const c of chips) {
       const [g, v] = c.dataset.chip!.split(':')
       const box = form.querySelector<HTMLInputElement>(`[data-group="${g}"] input[value="${v}"]`)
       c.setAttribute('aria-pressed', String(!!box?.checked))
+      if (cfg.service === 'flights') c.disabled = !!box?.disabled
     }
     // Price graph: bars above the price limit fade out.
     bars.forEach((b) => b.classList.toggle('is-out', Number(b.dataset.from) * priceScale > max))
@@ -639,6 +669,12 @@ export function initSearchResults() {
   }
 
   /* ── Flight details (accordion) ───────────────────── */
+  // The filter bar draws its line only while it is stuck under the header.
+  const mark = root.querySelector<HTMLElement>('[data-fbar-mark]')
+  const bar = root.querySelector<HTMLElement>('[data-fbar]')
+  if (mark && bar && 'IntersectionObserver' in window)
+    new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting && e.boundingClientRect.top < 80), { rootMargin: '-64px 0px 0px 0px' }).observe(mark)
+
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-more]')) {
     b.addEventListener('click', () => {
       const card = b.closest<HTMLElement>('[data-item]')!

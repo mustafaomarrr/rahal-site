@@ -7,7 +7,9 @@
  * Kayak/Navan price graph in the price filter, Tripadvisor/Kayak hotel list + map with price pins,
  * Klook eSIM builder (pick days and data, the best plan is picked for you, sticky price card).
  * Flights, Dec 23 2026: rebuilt after Mindtrip (web) and Skyscanner (iOS): filters are pills that open small panels,
- * each flight is one slim card (times, duration, stops, one price) and everything else opens inside it.
+ * each flight is one slim card and everything else opens inside it. Same day, second pass: departure and arrival
+ * joined by a route line (Booking.com, Klook), a choose button on every card (Booking.com, Kayak), live counts and
+ * prices per filter option (Navan), a filter bar that stays while scrolling (Navan, Perk), a fare box when opened (Perk).
  * Layout is fluid: container queries shape each card by the room it has, not by the screen size.
  */
 import { monthlyPart, SHOWN_MONTHS } from '../../../lib/aqsati'
@@ -74,6 +76,15 @@ const segments = (leg: SampleLeg) => {
   const wait = Math.round((leg.dur * 0.22) / 5) * 5
   return { arr: s + leg.dur, wait, segs: [{ a: s, b: s + f1, from: 'A', to: 'V', len: f1 }, { a: s + f1 + wait, b: s + leg.dur, from: 'V', to: 'B', len: leg.dur - f1 - wait }] }
 }
+/** The opened card's timeline: airports as points, flights and the wait between them. */
+type Point = { k: 'at'; t: number; at: string } | { k: 'fly' | 'wait'; len: number }
+const timeline = (seg: ReturnType<typeof segments>): Point[] =>
+  seg.segs.flatMap((s, n) => [
+    ...(n ? [{ k: 'wait' as const, len: seg.wait }] : []),
+    { k: 'at' as const, t: s.a, at: s.from },
+    { k: 'fly' as const, len: s.len },
+    { k: 'at' as const, t: s.b, at: s.to },
+  ])
 const flights = sampleFlights.map((x, i) => {
   const h = toMin(x.out.dep) / 60
   const slot = h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night'
@@ -410,7 +421,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
               <p class="sr-only" role="status" data-announce></p>
               {
                 service === 'flights' ? (
-                  <div class="fbar">
+                  <span class="fbar-mark" data-fbar-mark aria-hidden="true" />
+                  <div class="fbar" data-fbar>
                     <aside class="filters f-pills" id="filters" aria-label={t.filters} data-filters>
                       <div class="filters-head">
                         <p class="text-h3 font-bold" id="filters-title">{t.filters}</p>
@@ -436,8 +448,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                   <legend>{p.label}</legend>
                                   {p.id === 'stops' && (
                                     <>
-                                      <label class="check"><input type="checkbox" value="0" /><span>{t.flights.direct}</span></label>
-                                      <label class="check"><input type="checkbox" value="1" /><span>{t.flights.stop}</span></label>
+                                      <label class="check"><input type="checkbox" value="0" /><span>{t.flights.direct}</span><span class="opt" data-opt /></label>
+                                      <label class="check"><input type="checkbox" value="1" /><span>{t.flights.stop}</span><span class="opt" data-opt /></label>
                                     </>
                                   )}
                                   {p.id === 'slot' && (
@@ -447,9 +459,9 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                                       ))}
                                     </div>
                                   )}
-                                  {p.id === 'bag' && <label class="check"><input type="checkbox" value="30" /><span>{v.flights.chips.bag30}</span></label>}
+                                  {p.id === 'bag' && <label class="check"><input type="checkbox" value="30" /><span>{v.flights.chips.bag30}</span><span class="opt" data-opt /></label>}
                                   {p.id === 'air' && flightAirlines.map(([id, name]) => (
-                                    <label class="check"><input type="checkbox" value={id} /><span class="ltr-run">{name}</span></label>
+                                    <label class="check"><input type="checkbox" value={id} /><span class="ltr-run">{name}</span><span class="opt" data-opt /></label>
                                   ))}
                                 </fieldset>
                               )}
@@ -562,68 +574,94 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                               <div class="f-legs">
                                 {([['out', x.out, x.out2], ['back', x.back, x.back2]] as const).map(([key, leg, seg]) => (
                                   <div class="fl" data-leg={key}>
-                                    <p class="fl-sub fl-k">{key === 'out' ? v.flights.outbound : v.flights.inbound}</p>
-                                    <p class="fl-time"><bdi>{leg.dep}</bdi> – <bdi>{hm(seg.arr)}{seg.arr >= 1440 && <sup>+1</sup>}</bdi></p>
-                                    <p class="fl-sub fl-codes">{key === 'out' ? <><bdi data-from-code>BGW</bdi> – <bdi data-to-code>IST</bdi></> : <><bdi data-to-code>IST</bdi> – <bdi data-from-code>BGW</bdi></>}</p>
-                                    <p class="fl-stops">{leg.stops === 0 ? t.flights.direct : t.flights.stop}</p>
-                                    <p class="fl-sub fl-dur">{dur(leg.dur)}{leg.stops > 0 && <span class="fl-via-s"> · <bdi data-via={leg.via}>{leg.via}</bdi></span>}</p>
-                                    {leg.stops > 0 && <p class="fl-sub fl-via">{t.flights.via} <bdi data-via={leg.via}>{leg.via}</bdi></p>}
+                                    <p class="fl-k">{key === 'out' ? v.flights.outbound : v.flights.inbound}</p>
+                                    <p class="fl-end">
+                                      <bdi class="fl-t">{leg.dep}</bdi>
+                                      {key === 'out' ? <bdi class="fl-c" data-from-code>BGW</bdi> : <bdi class="fl-c" data-to-code>IST</bdi>}
+                                    </p>
+                                    <p class="fl-mid">
+                                      <span class="fl-d">{dur(leg.dur)}</span>
+                                      <span class="fl-line" aria-hidden="true">{leg.stops > 0 && <i />}</span>
+                                      <span class="fl-s">{leg.stops === 0 ? t.flights.direct : <>{t.flights.stop} · <bdi data-via={leg.via}>{leg.via}</bdi></>}</span>
+                                    </p>
+                                    <p class="fl-end is-arr">
+                                      <bdi class="fl-t">{hm(seg.arr)}{seg.arr >= 1440 && <sup>+1</sup>}</bdi>
+                                      {key === 'out' ? <bdi class="fl-c" data-to-code>IST</bdi> : <bdi class="fl-c" data-from-code>BGW</bdi>}
+                                    </p>
                                   </div>
                                 ))}
                               </div>
                               <div class="f-price">
                                 <p class="price" data-money="one">{money(x.price)}</p>
-                                <p class="fl-sub">{t.flights.perPerson} · {t.pricing.taxIn}</p>
+                                <p class="f-per">{t.flights.perPerson} · {t.pricing.taxIn}</p>
                               </div>
+                              <a href={L(`/flight/${x.i + 1}`)} class="btn f-pick" data-detail aria-label={`${t.select} ${x.name}`}>{t.select}</a>
                               <button type="button" class="f-open" data-more aria-expanded="false" aria-controls={`fd-${x.i}`} data-show={`${v.flights.details} ${x.name}`} data-hide={`${v.flights.hide} ${x.name}`}>
                                 <span class="sr-only" data-more-label>{v.flights.details} {x.name}</span><Icon name="chevronDown" className="more-i size-5" />
                               </button>
                             </div>
-                              <div class="f-detail" id={`fd-${x.i}`} inert>
-                                <div class="f-detail-in">
-                                  <div class="tls">
+                            <div class="f-detail" id={`fd-${x.i}`} inert>
+                              <div class="f-detail-in">
+                                <div class="f-trip">
+                                <div class="tls">
                                   {([['out', x.out, x.out2], ['back', x.back, x.back2]] as const).map(([key, leg, seg]) => (
                                     <div class="tl" data-leg={key}>
-                                      <p class="tl-h">{key === 'out' ? v.flights.outbound : v.flights.inbound} · {dur(leg.dur)}</p>
+                                      <p class="tl-h">
+                                        <Icon name={key === 'out' ? 'takeoff' : 'landing'} className="size-5" />
+                                        <span class="font-bold">{key === 'out' ? v.flights.outbound : v.flights.inbound}</span>
+                                        <span class="tl-date" data-leg-date={key} />
+                                      </p>
                                       <ol class="tl-list">
-                                        {seg.segs.map((s, n) => (
-                                          <>
-                                            {n === 1 && <li class="tl-wait"><Icon name="clock" className="size-4" />{v.flights.layover} <bdi data-via={leg.via}>{leg.via}</bdi> · {dur(seg.wait)}</li>}
-                                            <li class="tl-seg">
-                                              <p><bdi class="font-bold">{hm(s.a)}</bdi> {s.from === 'V' ? <bdi class="tl-code" data-via={leg.via}>{leg.via}</bdi> : key === 'out' ? <bdi class="tl-code" data-from-code>BGW</bdi> : <bdi class="tl-code" data-to-code>IST</bdi>}</p>
-                                              <p class="tl-fly"><Icon name="plane" className="size-4" /><span class="ltr-run">{x.name}</span> · {dur(s.len)}</p>
-                                              <p><bdi class="font-bold">{hm(s.b)}</bdi> {s.to === 'V' ? <bdi class="tl-code" data-via={leg.via}>{leg.via}</bdi> : key === 'out' ? <bdi class="tl-code" data-to-code>IST</bdi> : <bdi class="tl-code" data-from-code>BGW</bdi>}</p>
+                                        {timeline(seg).map((e) =>
+                                          e.k === 'at' ? (
+                                            <li class="tl-at">
+                                              <span class="tl-t"><bdi>{hm(e.t)}{e.t >= 1440 && <sup>+1</sup>}</bdi></span>
+                                              {e.at === 'V' ? (
+                                                <span><span data-via-name={leg.via}>{names[leg.via]}</span> <bdi class="tl-code" data-via={leg.via}>{leg.via}</bdi></span>
+                                              ) : (e.at === 'A') === (key === 'out') ? (
+                                                <span><span data-from-name>{names.BGW}</span> <bdi class="tl-code" data-from-code>BGW</bdi></span>
+                                              ) : (
+                                                <span><span data-to-name>{names.IST}</span> <bdi class="tl-code" data-to-code>IST</bdi></span>
+                                              )}
                                             </li>
-                                          </>
-                                        ))}
+                                          ) : e.k === 'fly' ? (
+                                            <li class="tl-fly"><span class="ltr-run">{x.name}</span> · {dur(e.len)}</li>
+                                          ) : (
+                                            <li class="tl-wait"><Icon name="clock" className="size-4" />{v.flights.layover} <span data-via-name={leg.via}>{names[leg.via]}</span> · {dur(e.len)}</li>
+                                          ),
+                                        )}
                                       </ol>
                                     </div>
                                   ))}
-                                  </div>
-                                  <ul class="incl" aria-label={t.pricing.fareHas}>
-                                    <li><Icon name="bag" className="size-4" />{v.flights.cabinBag} <bdi>{num(x.cabin)} {v.flights.kg}</bdi></li>
-                                    <li><Icon name="suitcase" className="size-4" />{v.flights.checked} <bdi>{num(x.bag)} {v.flights.kg}</bdi></li>
-                                    <li class:list={[x.seat === 'fee' && 'is-off']}><Icon name="person" className="size-4" />{x.seat === 'free' ? t.pricing.seatFree : t.pricing.seatFee}</li>
-                                    <li class:list={[!x.meal && 'is-off']}><Icon name="food" className="size-4" />{x.meal ? t.pricing.meal : t.pricing.noMeal}</li>
+                                </div>
+                                <div class="inc">
+                                  <p class="font-bold">{t.pricing.fareHas}</p>
+                                  <ul class="inc-l">
+                                    <li><Icon name="bag" className="size-5" /><span>{v.flights.cabinBag} {num(x.cabin)} {v.flights.kg}</span></li>
+                                    <li><Icon name="suitcase" className="size-5" /><span>{v.flights.checked} {num(x.bag)} {v.flights.kg}</span></li>
+                                    <li class:list={[x.seat === 'fee' && 'is-off']}><Icon name="person" className="size-5" /><span>{x.seat === 'free' ? t.pricing.seatFree : t.pricing.seatFee}</span></li>
+                                    <li class:list={[!x.meal && 'is-off']}><Icon name="food" className="size-5" /><span>{x.meal ? t.pricing.meal : t.pricing.noMeal}</span></li>
                                   </ul>
-                                  <div class="buy">
-                                    <div class="min-w-0">
-                                      <p>{v.flights.totalFor} <span class="font-bold" data-money="total">{money(x.price)}</span> <span class="text-small text-soft">· <span data-travellers>…</span></span></p>
-                                      <p class="text-small text-soft">{t.instalments} <bdi data-money="inst">{num(SHOWN_MONTHS)} × {num(monthlyPart(x.price))}</bdi> {t.perMonth}</p>
-                                    </div>
-                                    <div class="buy-acts">
-                                      <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${x.name}`} /><span aria-hidden="true">{t.compare.add}</span></label>
-                                      <a href={L(`/flight/${x.i + 1}`)} class="btn btn-primary buy-btn" data-detail aria-label={`${t.select} ${x.name}`}>{t.select}<Icon name="chevron" className="size-4" /></a>
-                                    </div>
+                                </div>
+                                </div>
+                                <div class="fare">
+                                  <div>
+                                    <p class="fare-t">{v.flights.totalFor} · <span data-travellers>…</span></p>
+                                    <p class="fare-p" data-money="total">{money(x.price)}</p>
+                                    <p class="fare-i">{t.instalments} <bdi data-money="inst">{num(SHOWN_MONTHS)} × {num(monthlyPart(x.price))}</bdi> {t.perMonth}</p>
+                                  </div>
+                                  <div class="fare-do">
+                                    <a href={L(`/flight/${x.i + 1}`)} class="btn btn-primary btn-block" data-detail aria-label={`${t.select} ${x.name}`}>{t.select}<Icon name="chevron" className="size-4" /></a>
+                                    <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${x.name}`} /><span aria-hidden="true">{t.compare.add}</span></label>
                                   </div>
                                 </div>
                               </div>
+                            </div>
                           </li>
                         ))}
                       </ol>
                     )
                   }
-                  {service === 'flights' && <a href={L('/explore')} class="more-link"><Icon name="globe" className="size-5" />{pick(explore, locale, 'explore').explore}<Icon name="chevron" className="size-4 more-link-i" /></a>}
 
                   {
                     service === 'hotels' && (
@@ -681,6 +719,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                     )
                   }
                   <ResultStates locale={locale} service={service} />
+                  {service === 'flights' && <a href={L('/explore')} class="more-link"><Icon name="globe" className="size-5" />{pick(explore, locale, 'explore').explore}<Icon name="chevron" className="size-4 more-link-i" /></a>}
                 </div>
 
                 {
@@ -908,7 +947,27 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .is-flights .page-in { padding-block-start: clamp(1rem, 2vw, 1.5rem); }
   .is-flights .layout { display: block; margin-top: 0; }
   .sum-code { color: var(--color-ink-60); font-weight: 500; font-size: 0.7em; }
-  .fbar { display: flex; align-items: center; gap: 0.5rem; }
+  /* Stays at the top while the flights scroll; steps down when the site header slides back in. */
+  .fbar { position: sticky; z-index: 30; top: 0; display: flex; align-items: center; gap: 0.5rem; margin-block: -0.6rem; padding-block: 0.6rem; background: var(--color-grey-50); view-transition-name: fbar; transition: top 0.3s var(--ease-out-rahal), z-index 0s 0.45s; }
+  /* The filter sheet lives in this bar on phones: lift it over the dark layer while the sheet is open, and until it has slid away. */
+  .fbar:has(> .filters.is-open) { z-index: 60; transition: top 0.3s var(--ease-out-rahal), z-index 0s; }
+  :global(body:has(#site-header:not(.is-hidden))) .fbar { top: 4rem; }
+  .fbar-mark { position: absolute; }
+  /* A line under it only while flights slide beneath. */
+  .fbar::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--color-grey-300); opacity: 0; transition: opacity 0.2s; }
+  .fbar.is-stuck::after { opacity: 1; }
+  /* The floating filter button steps aside while reading down (like the site header) and is back on the way up. */
+  .is-flights .fab-row { transition: opacity 0.2s, transform 0.32s var(--ease-out-rahal), visibility 0.2s; }
+  :global(body:has(#site-header.is-hidden)) .is-flights .fab-row:not(:has(:focus-visible)) { opacity: 0; visibility: hidden; transform: translateY(1rem); }
+  /* The count and the price alert are one quiet line, not another box. */
+  .f-head :global(.pt-switch-s) { padding-inline: 0; background: none; border-color: transparent; }
+  .opt { display: flex; align-items: baseline; gap: 0.5rem; margin-inline-start: auto; font-size: var(--text-micro); color: var(--color-ink-60); white-space: nowrap; }
+  .opt :global(b) { min-width: 5.4rem; text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-forest); }
+  .check:has(input:disabled), .tog:has(input:disabled) { cursor: not-allowed; opacity: 0.45; }
+  .is-flights .tog span::after { content: attr(data-n); font-size: var(--text-micro); font-weight: 400; opacity: 0.8; }
+  .is-flights .qchip:disabled { opacity: 0.45; cursor: not-allowed; }
+  @keyframes fp-in { from { opacity: 0; transform: translateY(-6px); } }
+  .fp.is-open > .fp-panel { animation: fp-in 0.2s var(--ease-out-rahal); }
   .fp { position: relative; flex: none; }
   .fp-btn { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 3rem; padding-inline: 1rem 0.8rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-300); font-size: var(--text-small); font-weight: 500; white-space: nowrap; transition: background-color 0.2s, border-color 0.2s; }
   .fp-btn:hover, .fp-btn[aria-expanded="true"] { border-color: var(--color-forest); }
@@ -930,14 +989,16 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
     .f-pills .fp-btn, .fp-clear { display: none; }
     .is-flights .qchip { min-height: 3rem; }
     /* The chip row runs to the screen edge, so a cut chip reads as "more this way". */
-    .fbar { margin-inline-end: -1.25rem; }
+    .fbar { margin-inline: -1.25rem; padding-inline-start: 1.25rem; }
     .fbar .qchips { padding-inline-end: 1.25rem; }
+    /* In the sheet the panels are plain sections. */
+    .f-pills .fp.is-open > .fp-panel { animation: none; }
   }
   @media (min-width: 64rem) {
     .fbar .qchips, .f-pills .filters-head { display: none; }
     .f-pills { position: static; flex: 1; min-width: 0; max-height: none; overflow: visible; }
     .f-pills .filters-body { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-    .f-pills .fp-panel { position: absolute; z-index: 30; inset-block-start: calc(100% + 0.5rem); inset-inline-start: 0; width: 19rem; max-height: min(32rem, 70dvh); overflow-y: auto; padding: 0.75rem 1rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-300); display: none; }
+    .f-pills .fp-panel { position: absolute; z-index: 30; inset-block-start: calc(100% + 0.5rem); inset-inline-start: 0; width: 21rem; max-height: min(32rem, 70dvh); overflow-y: auto; padding: 0.75rem 1rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-300); display: none; }
     .f-pills .fp.is-open > .fp-panel { display: block; }
     .f-pills .group { border: 0; padding: 0; border-radius: 0; }
     .fp-sort > .fp-panel { inset-inline: auto 0; }
@@ -948,79 +1009,141 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .is-flights .results { margin-top: 0.75rem; }
   .is-flights .list { gap: 0.75rem; }
   .is-flights .card-r:hover, .flight.is-open { border-color: var(--color-forest); }
-  .f-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "air open" "legs legs" "price price"; align-items: center; gap: 0.75rem; padding: 1rem; }
+  .f-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 1.5rem; grid-template-areas: "air air open" "legs legs legs" "price pick pick"; align-items: center; gap: 0.75rem; padding: 1rem; }
   .f-air { grid-area: air; display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
   .f-who { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; min-width: 0; }
   .f-name { font-size: var(--text-small); font-weight: 500; line-height: 1.4; }
   .logo { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 99px; background: var(--color-paper); border: 1px solid var(--color-grey-200); overflow: hidden; flex: none; }
-  .ftag { padding: 0.1rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-grey-150); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+  .ftag { padding: 0.1rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-mint); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
   .ftag.is-best { background: var(--color-volt); color: var(--color-forest); }
-  .f-legs { grid-area: legs; display: grid; gap: 0.85rem; min-width: 0; }
-  .fl { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.75rem; }
+
+  /* One leg: leave, the line in between, arrive. A ring on the line is a stop, so direct flights stand out by shape. */
+  .f-legs { grid-area: legs; display: grid; gap: 1rem; min-width: 0; padding-block: 0.25rem; }
+  .fl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; min-width: 0; }
   .fl[hidden], .tl[hidden] { display: none; }
-  .fl-time { font-size: var(--text-h3); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .fl-time sup { margin-inline-start: 0.15rem; font-size: var(--text-micro); font-weight: 500; }
-  .fl-sub { font-size: var(--text-micro); color: var(--color-ink-60); line-height: 1.5; }
-  .fl-stops { font-size: var(--text-small); font-weight: 500; }
-  .fl-via { display: none; }
+  .fl-end { display: grid; min-width: 3.4rem; justify-items: start; }
+  .fl-end.is-arr { min-width: 4rem; justify-items: end; }
+  .fl-t { font-size: var(--text-h3); font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fl-t sup, .tl-t sup { margin-inline-start: 0.1rem; font-size: var(--text-micro); font-weight: 500; line-height: 1; }
+  .fl-c, .fl-d, .f-per { font-size: var(--text-micro); line-height: 1.5; color: var(--color-ink-60); }
+  .fl-mid { display: grid; justify-items: center; gap: 0.3rem; min-width: 0; text-align: center; }
+  .fl-s { font-size: var(--text-micro); font-weight: 500; line-height: 1.5; white-space: nowrap; }
+  .fl-line { position: relative; width: 100%; height: 2px; border-radius: 2px; background: var(--color-grey-300); transition: background-color 0.2s; }
+  .fl-line::before, .fl-line::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 99px; background: var(--color-forest); translate: 0 -50%; }
+  .fl-line::before { inset-inline-start: 0; }
+  .fl-line::after { inset-inline-end: 0; }
+  .fl-line i { position: absolute; top: 50%; left: 50%; width: 11px; height: 11px; border-radius: 99px; background: var(--color-paper); border: 2px solid var(--color-forest); translate: -50% -50%; }
+  .card-r:hover .fl-line, .flight.is-open .fl-line { background: var(--color-forest); }
   /* On narrow cards the order (out, then back) and the airport codes show the direction; the word is for screen readers. */
   .fl-k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .fl > .fl-time { grid-area: 1 / 1; }
-  .fl > .fl-codes { grid-area: 2 / 1; }
-  .fl > .fl-stops { grid-area: 1 / 2; align-self: center; text-align: end; }
-  .fl > .fl-dur { grid-area: 2 / 2; text-align: end; }
-  .f-price { grid-area: price; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--color-grey-200); }
-  .f-price .fl-sub { order: -1; }
-  .f-open { grid-area: open; display: grid; place-items: center; width: 3rem; height: 3rem; margin: -0.5rem; margin-inline-end: -0.75rem; border-radius: 99px; }
+
+  .f-price { grid-area: price; min-width: 0; }
+  .is-flights .price { font-size: var(--text-h2); line-height: 1.3; font-variant-numeric: tabular-nums; }
+  @media (min-width: 64rem) { .is-flights .price { font-size: var(--text-h3); } }
+  /* Above the row's own tap area. The best flight's button is the one bright one on the page. */
+  .f-pick { grid-area: pick; position: relative; z-index: 1; min-width: 6.5rem; background: var(--color-mint); color: var(--color-forest); font-weight: 700; font-size: var(--text-small); }
+  .flight:has(.is-best) .f-pick { background: var(--color-volt); }
+  @media (hover: hover) {
+    .flight:hover .f-pick { background: var(--color-volt); }
+    .flight .f-row .f-pick:hover { background: var(--color-volt-600); }
+  }
+  /* A press anywhere on the row answers at once. */
+  .f-row { border-radius: calc(var(--radius-card) - 1px); transition: background-color 0.12s; }
+  .f-row:has(.f-open:active) { background: var(--color-grey-50); }
+  /* Opened, the button at the end of the fare box takes over. */
+  .flight.is-open .f-pick { visibility: hidden; }
+  .f-open { grid-area: open; justify-self: end; display: grid; place-items: center; width: 3rem; height: 3rem; margin: -0.5rem; margin-inline-end: -0.75rem; border-radius: 99px; }
   /* The whole row opens the details; the arrow is the real button. */
   .f-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
   .f-open:focus-visible { outline: none; }
   .f-open:focus-visible::after { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   .f-open :global(.more-i) { transition: transform 0.32s var(--ease-out-rahal); }
   .f-open[aria-expanded="true"] :global(.more-i) { transform: rotate(180deg); }
+
+  /* Opened: when and where on one side, what the fare has and what it costs on the other. */
   .f-detail { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.36s var(--ease-out-rahal); }
   .flight.is-open .f-detail { grid-template-rows: 1fr; }
-  .f-detail-in { overflow: hidden; min-height: 0; display: grid; gap: 1rem; padding-inline: 1rem; }
+  .f-detail-in { overflow: hidden; min-height: 0; display: grid; gap: 1.25rem; padding-inline: 1rem; }
+  .f-detail-in::before { content: ""; height: 1px; background: var(--color-grey-200); }
   .flight.is-open .f-detail-in { padding-block-end: 1rem; }
-  .tls { display: grid; gap: 0.75rem; }
-  .is-flights .incl { margin: 0; gap: 0.4rem; }
-  .is-flights .incl li { min-height: 2rem; padding-inline: 0.7rem; }
-  .buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
-  .buy-acts { display: flex; flex: 1 1 14rem; align-items: center; justify-content: flex-end; gap: 1rem; }
-  .buy-btn { flex: 1; max-width: 16rem; }
+  .flight.is-open .f-detail-in > * { animation: f-in 0.32s var(--ease-out-rahal) both; }
+  .flight.is-open .f-detail-in > .fare { animation-delay: 70ms; }
+  @keyframes f-in { from { opacity: 0; transform: translateY(8px); } }
+  .f-trip { display: grid; align-content: space-between; gap: 1.5rem; min-width: 0; }
+  .tls { display: grid; gap: 1.5rem; }
+  .tl { display: grid; align-content: start; gap: 0.85rem; min-width: 0; }
+  .tl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.5rem; }
+  .tl-date { font-size: var(--text-small); color: var(--color-ink-60); }
+  .tl-list { display: grid; }
+  .tl-list li { position: relative; padding-inline-start: 5.75rem; font-size: var(--text-small); line-height: 1.6; }
+  /* The line runs through every row; airports get a dot on it. */
+  .tl-list li::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 4.25rem; width: 2px; background: var(--color-forest); }
+  .tl-list li:first-child::before { top: 0.7rem; }
+  .tl-list li:last-child::before { bottom: auto; height: 0.7rem; }
+  .tl-at::after { content: ""; position: absolute; top: 0.45rem; inset-inline-start: calc(4.25rem - 4px); width: 10px; height: 10px; border-radius: 99px; background: var(--color-paper); border: 2px solid var(--color-forest); }
+  .tl-at > span { font-weight: 500; }
+  .tl-t { position: absolute; inset-inline-start: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tl-code { color: var(--color-ink-60); font-weight: 400; }
+  .tl-list .tl-fly { padding-block: 0.35rem 0.6rem; font-size: var(--text-micro); color: var(--color-ink-60); }
+  .tl-list .tl-wait { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.35rem; padding-block: 0.5rem; font-size: var(--text-micro); font-weight: 500; }
+  .tl-list .tl-wait::before { width: 0; background: none; border-inline-start: 2px dotted var(--color-forest); }
+  .inc { display: grid; gap: 0.6rem; }
+  .inc-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem; font-size: var(--text-small); font-weight: 500; }
+  .inc-l li { display: flex; align-items: center; gap: 0.5rem; }
+  .inc-l :global(svg) { flex: none; }
+  .inc-l .is-off { color: var(--color-ink-60); font-weight: 400; }
+  .fare { display: grid; align-content: space-between; gap: 1rem; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-mint); }
+  .fare-t { font-size: var(--text-small); }
+  .fare-p { font-size: var(--text-h2); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fare-i { font-size: var(--text-small); color: var(--color-ink-60); }
+  .fare-do { display: grid; gap: 0.35rem; }
+  .fare .cmp-check { justify-self: center; margin-block-end: -0.6rem; padding-inline: 0.75rem; }
+  .fare .cmp-check input { appearance: none; display: grid; place-items: center; flex: none; width: 1.35rem; height: 1.35rem; border-radius: 0.4rem; border: 2px solid var(--color-ink-60); background: var(--color-paper); }
+  .fare .cmp-check input:checked { background: var(--color-forest); border-color: var(--color-forest); }
+  .fare .cmp-check input:checked::after { content: ""; width: 0.4rem; height: 0.7rem; border: solid var(--color-paper); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+
+  @container (max-width: 43.99rem) {
+    .flight.is-open .f-pick { display: none; }
+  }
   @container (min-width: 44rem) {
-    .f-row { grid-template-columns: 11rem minmax(0, 1fr) auto 2.5rem; grid-template-areas: "air legs price open"; gap: 1.5rem; padding: 1.1rem 1.25rem; }
+    .f-row { grid-template-columns: 10.5rem minmax(0, 1fr) auto 2.5rem; grid-template-areas: "air legs price open" "air legs pick open"; gap: 0.5rem 1.5rem; padding: 1.1rem 1.25rem; }
     .f-who { flex-direction: column; align-items: flex-start; }
-    .fl { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 1.5rem; }
-    .fl > .fl-stops, .fl > .fl-dur { text-align: start; }
-    .f-price { display: block; padding: 0; border: 0; text-align: end; }
+    .f-price { align-self: end; text-align: end; }
+    .f-pick { align-self: start; }
     .f-open { margin: 0; }
-    .f-detail-in { padding-inline: 1.25rem; }
+    .f-detail-in { gap: 1.25rem; padding-inline: 1.25rem; }
+    .tls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+    .fare { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .fare-do { display: flex; flex-direction: row-reverse; align-items: center; gap: 1rem; }
+    .fare-do .btn { width: 11rem; }
+    .fare .cmp-check { margin: 0; }
     .flight.is-open .f-detail-in { padding-block-end: 1.25rem; }
-    .tls { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-    .buy-btn { flex: none; min-width: 11rem; }
   }
-  /* Wide cards: time, duration and stops each get a column. */
-  @container (min-width: 58rem) {
-    .f-row { grid-template-columns: 13rem minmax(0, 1fr) auto 2.5rem; padding-inline: 1.5rem; }
-    .fl { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
-    .fl-k { position: static; width: auto; height: auto; clip-path: none; }
-    .fl > .fl-k { grid-area: 2 / 1; }
-    .fl > .fl-dur { grid-area: 1 / 2; align-self: center; font-size: var(--text-small); font-weight: 500; color: inherit; }
-    .fl > .fl-codes { grid-area: 2 / 2; }
-    .fl > .fl-stops { grid-area: 1 / 3; }
-    .fl > .fl-via { display: block; grid-area: 2 / 3; }
-    .fl-via-s { display: none; }
-    .f-detail-in { padding-inline: 1.5rem; }
+  /* Wide cards: out and back side by side, so the whole trip is one line. */
+  @container (min-width: 68rem) {
+    .f-row { grid-template-columns: 11.5rem minmax(0, 1fr) auto auto 2.5rem; grid-template-areas: "air legs price pick open"; gap: 1.5rem; padding: 0.9rem 1.5rem; }
+    .f-legs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 0; }
+    .fl { grid-template-rows: auto auto; row-gap: 0.1rem; padding-inline: 1.5rem; border-inline-start: 1px solid var(--color-grey-200); }
+    .fl-k { position: static; grid-column: 1 / -1; width: auto; height: auto; clip-path: none; font-size: var(--text-micro); line-height: 1.5; color: var(--color-ink-60); }
+    .f-legs:has(.fl[hidden]) { grid-template-columns: minmax(0, 34rem); justify-content: center; }
+    .f-price, .f-pick { align-self: center; }
+    /* "+1" (next day) hangs outside, so the times themselves stay in one column. */
+    :global([dir='ltr']) .is-arr .fl-t, :global([dir='rtl']) .tl-t bdi { position: relative; }
+    :global([dir='ltr']) .is-arr sup, :global([dir='rtl']) .tl-t sup { position: absolute; left: 100%; top: 0.3em; }
+    .f-price { min-width: 8.5rem; padding-inline-start: 0; }
+    .f-open { margin-inline-start: -0.75rem; }
+    .f-detail-in { grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.25rem 2.5rem; padding-inline: 1.5rem; }
+    .flight.is-open .f-detail-in { padding-block-end: 1.5rem; }
+    .f-detail-in::before { grid-column: 1 / -1; }
+    .fare { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .fare-do { display: grid; gap: 0.35rem; }
+    .fare-do .btn { width: 100%; }
+    .fare .cmp-check { margin-block-end: -0.6rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .f-detail, .f-open :global(.more-i), .fp-btn :global(.fp-i) { transition: none; } }
-  .tl { display: grid; gap: 0.5rem; padding: 0.9rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); }
-  .tl-h { font-weight: 700; font-size: var(--text-small); }
-  .tl-list { display: grid; gap: 0.5rem; }
-  .tl-seg { display: grid; gap: 0.3rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--color-forest); font-size: var(--text-small); }
-  .tl-fly { display: flex; align-items: center; gap: 0.35rem; color: var(--color-ink-60); font-size: var(--text-micro); }
-  .tl-code { color: var(--color-ink-60); }
-  .tl-wait { display: flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px dashed var(--color-grey-300); font-size: var(--text-micro); font-weight: 500; justify-self: start; }
+  @media (prefers-reduced-motion: reduce) {
+    .f-detail, .f-open :global(.more-i), .fp-btn :global(.fp-i), .fl-line, .fbar, .is-flights .fab-row { transition: none; }
+    .flight.is-open .f-detail-in > *, .fp.is-open > .fp-panel { animation: none !important; }
+  }
 
   /* ── Hotel card ──────────────────────────────────────── */
   .hotel { display: flex; flex-direction: column; overflow: hidden; }
