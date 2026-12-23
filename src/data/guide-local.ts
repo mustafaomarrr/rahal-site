@@ -40,7 +40,7 @@ export const EXTRAS: Record<string, GuideExtra> = {
   lebanon: X('1641304009599-e994aba69b5a', '1587572706902-0573be1f210a', { ar: 'بيروت', en: 'Beirut', ku: 'بەیروت' }, [[4, 6], [9, 10]], ['family', 'nature'], 'C, D, G', 'LBP', 'ar'),
   jordan: X('1580834341580-8c17a3a630ca', '1579606032821-4e6161c81bd3', { ar: 'عمّان', en: 'Amman', ku: 'عەممان' }, [[3, 5], [9, 11]], ['family', 'nature', 'budget'], 'C, D, F, G, J', 'JOD', 'ar'),
   'saudi-arabia': X('1784637729389-f24e1d2a8b22', '1694018359679-49465b4c0d61', { ar: 'الرياض', en: 'Riyadh', ku: 'ڕیاز' }, [[11, 2]], ['family', 'shopping'], 'G', 'SAR', 'ar'),
-  qatar: X('1766858667583-4a95a30cac12', '1770308515495-0c30f917cc11', { ar: 'الدوحة', en: 'Doha', ku: 'دۆحە' }, [[11, 3]], ['family', 'shopping'], 'D, G', 'QAR', 'ar'),
+  qatar: X('1685113872064-de4180a0ea93', '1770308515495-0c30f917cc11', { ar: 'الدوحة', en: 'Doha', ku: 'دۆحە' }, [[11, 3]], ['family', 'shopping'], 'D, G', 'QAR', 'ar'),
   bahrain: X('1611331225468-4d1055df92de', '1748066768504-99532da7d1e9', { ar: 'المنامة', en: 'Manama', ku: 'مەنامە' }, [[11, 3]], ['family', 'shopping', 'budget'], 'G', 'BHD', 'ar'),
   syria: X('1580310219243-dbad8c44e576', '1562457764-1daac1f3a4e6', { ar: 'دمشق', en: 'Damascus', ku: 'دیمەشق' }, [[4, 6], [9, 10]], ['budget', 'family', 'shopping'], 'C, E, L', 'SYP', 'ar'),
   iran: X('1794220656546-b390968aab98', '1761919237028-7bdb266f41b6', { ar: 'طهران', en: 'Tehran', ku: 'تاران' }, [[3, 5], [9, 11]], ['budget', 'family', 'shopping'], 'C, F', 'IRR', 'fa'),

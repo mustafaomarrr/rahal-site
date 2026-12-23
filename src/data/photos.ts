@@ -23,7 +23,7 @@ export interface SitePhoto {
   src?: string
   alt: Alt
   /** Which part stays in view when the frame crops the photo. */
-  pos?: 'object-top' | 'object-bottom' | 'object-left' | 'object-right'
+  pos?: 'object-top' | 'object-bottom' | 'object-left' | 'object-right' | 'object-[20%_50%]'
 }
 
 const P = (id: string, ar: string, en: string, ku: string, pos?: SitePhoto['pos']): SitePhoto => ({ id, alt: { ar, en, ku }, pos })
@@ -34,21 +34,31 @@ const own = (src: string, ar: string, en: string, ku: string, pos?: SitePhoto['p
 /** City code (src/data/places.ts) → its travel guide, when the guide's photo shows that same city or place. */
 const CITY_GUIDE: Record<string, string> = {
   IST: 'turkiye', DXB: 'united-arab-emirates', CAI: 'egypt', BEY: 'lebanon', DOH: 'qatar', TBS: 'georgia', GYD: 'azerbaijan',
-  KUL: 'malaysia', DPS: 'indonesia', LHR: 'united-kingdom', IKA: 'iran', BAH: 'bahrain', BKK: 'thailand', MLE: 'maldives',
+  KUL: 'malaysia', DPS: 'indonesia', LHR: 'united-kingdom', BAH: 'bahrain', BKK: 'thailand', MLE: 'maldives',
 }
 
-/** Cities with a photo of their own (Jordan's guide photo is neither Amman nor the Treasury). */
+/** Cities with a photo of their own: their country's guide photo shows another place (Petra from above for Jordan, Isfahan for Iran). */
 const CITY_PHOTOS: Record<string, SitePhoto> = {
   AMM: P('1679781872171-17d2a618f0a6', 'جبل القلعة وعلم الأردن فوق عمّان', 'The Citadel and the Jordanian flag above Amman', 'قەڵا و ئاڵای ئوردن لەسەر عەممان'),
+  IKA: P('1629573649283-837662c759a1', 'برج آزادي وحديقته بطهران', 'The Azadi Tower and its garden in Tehran', 'بورجی ئازادی و باخەکەی لە تاران'),
   AQJ: P('1615811648503-479d06197ff3', 'الخزنة المنحوتة بالصخر في البتراء', 'The Treasury carved into the rock at Petra', 'خەزنەی هەڵکۆڵراو لە بەرد لە پێترا'),
 }
 
 const placeAlt = (city: Alt): Alt => ({ ar: `صورة من ${city.ar}`, en: `Photo of ${city.en}`, ku: `وێنەی ${city.ku ?? city.ar}` })
 
+/** Guide photos that show a place other than the guide's main city. */
+const GUIDE_PLACE: Record<string, Alt> = {
+  jordan: { ar: 'البتراء', en: 'Petra', ku: 'پێترا' },
+  iran: { ar: 'ميدان نقش جهان بأصفهان', en: 'Naqsh-e Jahan Square in Isfahan', ku: 'گۆڕەپانی نەقشی جیهان لە ئەسفەهان' },
+  india: { ar: 'تاج محل بأگرا', en: 'the Taj Mahal in Agra', ku: 'تاج مەحەل لە ئاگرا' },
+  greece: { ar: 'سانتوريني', en: 'Santorini', ku: 'سانتۆرینی' },
+  japan: { ar: 'كيوتو', en: 'Kyoto', ku: 'کیۆتۆ' },
+}
+
 /** Photo of a travel guide's country (slug from src/data/guides.json). */
 export function guidePhoto(slug: string): SitePhoto | undefined {
   const x = EXTRAS[slug]
-  return x && { id: x.photo, alt: placeAlt(x.city) }
+  return x && { id: x.photo, alt: placeAlt(GUIDE_PLACE[slug] ?? x.city) }
 }
 /** Photo of a city (code from src/data/places.ts). */
 export const cityPhoto = (code: string): SitePhoto | undefined => CITY_PHOTOS[code] ?? guidePhoto(CITY_GUIDE[code] ?? '')
@@ -144,9 +154,9 @@ const T = {
   windowSeat: P('1488085061387-422e29b40080', 'السماء من شباك الطيارة وقت الغروب', 'The sky from a plane window at golden hour', 'ئاسمان لە پەنجەرەی فڕۆکەوە لە کاتی خۆرئاوابووندا'),
   planeSunset: P('1542296332-2e4473faf563', 'طيارة واقفة بالمطار وقت الغروب', 'A plane at the airport at sunset', 'فڕۆکەیەک لە فڕۆکەخانە لە کاتی خۆرئاوابووندا'),
   gate: P('1530521954074-e64f6810b32d', 'مسافر وجنطته يباوع على طيارة من صالة المطار', 'A traveller with a suitcase watching a plane from the lounge', 'گەشتیارێک و جانتاکەی لە هۆڵی فڕۆکەخانە سەیری فڕۆکەیەک دەکات'),
-  board: P('1653795163859-9ee39ecc6d62', 'لوحة الرحلات بصالة المطار', 'The flight board in an airport hall', 'تابلۆی گەشتەکان لە هۆڵی فڕۆکەخانە'),
+  board: P('1653795163859-9ee39ecc6d62', 'مسافرين بصالة المطار', 'Travellers in an airport hall', 'گەشتیاران لە هۆڵی فڕۆکەخانە'),
   hall: P('1527007622069-3a0241e1cd8c', 'صالة المغادرة بالمطار', 'An airport departures hall', 'هۆڵی بەڕێکەوتنی فڕۆکەخانە'),
-  phoneSea: P('1748368541691-2b61a45f225f', 'إيد تستعمل موبايل والبحر والمدينة بالخلف', 'Hands on a phone with the sea and a city behind', 'دەستێک تەلەفۆن بەکاردەهێنێت و دەریا و شار لە پشتەوە'),
+  phoneSea: P('1748368541691-2b61a45f225f', 'إيد تستعمل موبايل والبحر والمدينة بالخلف', 'Hands on a phone with the sea and a city behind', 'دەستێک تەلەفۆن بەکاردەهێنێت و دەریا و شار لە پشتەوە', 'object-[20%_50%]'),
   phoneTap: P('1617348016197-bd031e297ce3', 'إيد تضغط على شاشة موبايل', 'A finger tapping a phone screen', 'پەنجەیەک لە شاشەی تەلەفۆن دەدات'),
   phoneCity: P('1546402500-a0a8235ee68b', 'مسافر يستعمل موبايله بشارع بلندن', 'A traveller using a phone on a London street', 'گەشتیارێک لە شەقامێکی لەندەن تەلەفۆن بەکاردەهێنێت'),
   pay: P('1628527304948-06157ee3c8a6', 'إيد تدفع بالبطاقة على جهاز الدفع', 'A hand paying by card at a terminal', 'دەستێک بە کارت پارە دەدات'),
