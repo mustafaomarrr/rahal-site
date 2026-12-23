@@ -306,7 +306,7 @@ html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
 @media (prefers-reduced-motion: reduce) { .enter-rise { animation: none; } }
 
 /* ── Shared v4 pieces (Dec 17): one card style and one swipe row for every page ─────────────────
-   .row-track  a row that lines up with .container-x and bleeds to the screen edge (scrolls inside itself)
+   .row-track  a row that lines up with .container-x: bleeds to the screen edge on phones and tablets, stays inside the column on laptops
    .row-item   2.2 cards per view on phones, 3 on tablets, 4 on laptops
    .card-link  the one card: placeholder image (Placeholder.astro) + bold title + soft line, press feedback
    .lift       image zoom on hover inside a card
@@ -320,7 +320,10 @@ html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
   .is-grabbing { cursor: grabbing; scroll-snap-type: none !important; scroll-behavior: auto !important; user-select: none; -webkit-user-select: none; }
   .is-grabbing a, .is-grabbing button { pointer-events: none; }
   .can-drag img, .can-drag a { -webkit-user-drag: none; }
-  @media (min-width: 64rem) { .row-track { --gutter: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)); gap: 1rem; } }
+  /* Laptops and wider: the row stays inside the page column, in line with the header, so no card shows past it;
+     swipe, drag and the arrows bring in the rest. The 0.25rem inner padding keeps focus rings and press feedback
+     from being cut off. With --gutter 0 the item widths below come to whole cards that fill the column. */
+  @media (min-width: 64rem) { .row-track { --gutter: 0rem; margin-inline: calc(max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem)) - 0.25rem); padding-inline: 0.25rem; scroll-padding-inline: 0.25rem; gap: 1rem; } }
   .row-item { flex-shrink: 0; scroll-snap-align: start; width: 44%; }
   @media (min-width: 48rem) { .row-item { width: calc((100% - 2 * var(--gutter) - 1.5rem) / 3); } }
   @media (min-width: 64rem) { .row-item { width: calc((100% - 2 * var(--gutter) - 3rem) / 4); } }
