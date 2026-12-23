@@ -19,7 +19,7 @@ export interface Place {
   popular?: boolean
   /** ISO country code of a city (links it to the guide, eSIM and blog pages). */
   country?: string
-  /** Photo for cards, from src/assets ('live/...'), and how to crop it. Cards show a placeholder until photos are approved. */
+  /** An older photo from the live site ('live/...') and how to crop it. Cards take their photo from src/data/photos.ts. */
   image?: string
   imagePos?: 'object-left' | 'object-center' | 'object-right'
   /** eSIM countries: the city code people usually fly to there (used to offer flights with an eSIM). */

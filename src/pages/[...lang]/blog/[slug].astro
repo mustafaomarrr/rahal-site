@@ -11,6 +11,7 @@ import Card from '../../../components/astro/Card.astro'
 import RowHead from '../../../components/astro/RowHead.astro'
 import Faq from '../../../components/astro/Faq.astro'
 import Article from './_Article.astro'
+import { postPhoto } from '../../../data/photos'
 import SideCard from './_SideCard.astro'
 import { LOCALES, formatDate, hasLocale, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { plain, postCategory, postsByDate, renderMarkdown, type Post } from '../../../lib/editorial'
@@ -87,7 +88,7 @@ const jsonLd = [
 <Base locale={locale} path={path} pageId={`blog_${post.slug}`} title={title} description={lead} jsonLd={jsonLd} locales={locales} ogType="article" published={post.created} modified={post.updated || post.created}>
   <PageHero locale={locale} crumbs={crumbs} crumbsLd={locales.includes(locale)} eyebrow={t.blog.categories[cat]} title={title} lead={lead} media={false} />
 
-  <Article locale={locale} headings={headings} meta={meta} coverLabel={t.article.cover}>
+  <Article locale={locale} headings={headings} meta={meta} cover={postPhoto(post.slug)} coverLabel={t.article.cover}>
     {fallback && <p class="mt-6 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
     <div class="prose-rahal mt-8 break-words [overflow-wrap:anywhere]" dir={fallback ? 'rtl' : undefined} lang={fallback ? 'ar' : undefined} set:html={html} />
     {
@@ -107,7 +108,7 @@ const jsonLd = [
       {
         more.map((p) => (
           <li class="row-item">
-            <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={t.blog.categories[postCategory(p)]} line={formatDate(p.created, locale)} imageLabel={t.article.image} />
+            <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={t.blog.categories[postCategory(p)]} line={formatDate(p.created, locale)} photo={postPhoto(p.slug)} imageLabel={t.article.image} />
           </li>
         ))
       }

@@ -6,6 +6,7 @@
  */
 import Base from '../../layouts/Base.astro'
 import PageHero from '../../components/astro/PageHero.astro'
+import { PAGE_PHOTOS, SERVICE_PHOTOS } from '../../data/photos'
 import Card from '../../components/astro/Card.astro'
 import Placeholder from '../../components/astro/Placeholder.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
@@ -22,10 +23,10 @@ const u = pick(ui, locale, 'ui')
 const L = (p: string) => localePath(locale, p)
 
 const services = [
-  { href: '/services/flights', title: u.nav.flights },
-  { href: '/services/hotels', title: u.nav.hotels },
-  { href: '/services/esim', title: u.nav.esim },
-  { href: '/services/payments', title: u.nav.payments },
+  { href: '/services/flights', title: u.nav.flights, photo: SERVICE_PHOTOS.flights },
+  { href: '/services/hotels', title: u.nav.hotels, photo: SERVICE_PHOTOS.hotels },
+  { href: '/services/esim', title: u.nav.esim, photo: SERVICE_PHOTOS.esim },
+  { href: '/services/payments', title: u.nav.payments, photo: SERVICE_PHOTOS.payments },
 ]
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'AboutPage', '@id': `${absUrl(locale, '/about')}#page`, url: absUrl(locale, '/about'), name: t.summary.title, description: t.summary.body, inLanguage: inLang(locale), about: { '@id': ORG_ID }, isPartOf: { '@id': WEBSITE_ID } },
@@ -38,7 +39,7 @@ const join = [
 ---
 
 <Base locale={locale} path="/about" pageId="about" title={t.meta.title} description={t.meta.description} jsonLd={jsonLd}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.about }]} eyebrow={u.nav.about} title={t.title} lead={t.lead} mediaLabel={c.ph.team}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.about }]} eyebrow={u.nav.about} title={t.title} lead={t.lead} photo={PAGE_PHOTOS.about} mediaLabel={c.ph.team}>
     <a href={L('/services')} class="btn btn-forest">{u.nav.services}</a>
     <a href="#join-title" class="btn btn-grey">{t.join.title}</a>
   </PageHero>
@@ -90,7 +91,7 @@ const join = [
         {
           services.map((s) => (
             <li class="min-w-0">
-              <Card href={L(s.href)} title={s.title} imageLabel={c.ph.image} />
+              <Card href={L(s.href)} title={s.title} photo={s.photo} imageLabel={c.ph.image} />
             </li>
           ))
         }

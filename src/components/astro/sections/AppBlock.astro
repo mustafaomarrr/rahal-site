@@ -4,7 +4,8 @@
  * buttons (both open Rahal in SuperQi and fall back to the store), a phone placeholder and a QR frame on
  * laptops. Used on the homepage and the travel guide.
  */
-import Placeholder from '../Placeholder.astro'
+import SitePhoto from '../SitePhoto.astro'
+import { HOME_APP_PHOTO } from '../../../data/photos'
 import { Icon } from '../../ui/Icon'
 import { localePath, pick, type Locale } from '../../../lib/i18n'
 import { superQiLink } from '../../../lib/handoff'
@@ -56,7 +57,7 @@ const stores = [
     </div>
 
     <div class="flex items-end justify-center gap-8" data-reveal>
-      <Placeholder class="aspect-[9/16] w-full max-w-[15rem] rounded-block" label={t.ph.image} />
+      <SitePhoto photo={HOME_APP_PHOTO} sizes="15rem" widths={[480, 800, 1200]} class="aspect-[9/16] w-full max-w-[15rem] rounded-block" />
       <div class="hidden flex-col items-center gap-3 text-center lg:flex">
         <div class="grid size-40 place-items-center rounded-card border-2 border-grey-200 bg-paper text-forest/40" aria-hidden="true">
           <Icon name="qr" className="size-16" />

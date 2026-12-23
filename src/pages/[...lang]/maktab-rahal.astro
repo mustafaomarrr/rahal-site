@@ -6,6 +6,7 @@
  */
 import Base from '../../layouts/Base.astro'
 import PageHero from '../../components/astro/PageHero.astro'
+import { PAGE_PHOTOS } from '../../data/photos'
 import Placeholder from '../../components/astro/Placeholder.astro'
 import Faq from '../../components/astro/Faq.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
@@ -23,7 +24,7 @@ const getIcons: IconName[] = ['search', 'globe', 'star', 'person', 'check', 'clo
 ---
 
 <Base locale={locale} path="/maktab-rahal" pageId="maktab" title={t.meta.title} description={t.meta.description}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.about, href: '/about' }, { label: u.nav.maktab }]} title={u.nav.maktab} lead={t.lead} mediaLabel={c.ph.office}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.about, href: '/about' }, { label: u.nav.maktab }]} title={u.nav.maktab} lead={t.lead} photo={PAGE_PHOTOS.maktab} mediaLabel={c.ph.office}>
     <a href="#apply" class="btn btn-forest">{t.applyCta}</a>
   </PageHero>
 

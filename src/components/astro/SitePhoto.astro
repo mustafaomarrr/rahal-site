@@ -1,0 +1,33 @@
+---
+/**
+ * A photo from src/data/photos.ts: an Unsplash photo by id (WebPhoto) or one of Rahal's own pictures (Photo).
+ * Alt text follows the page's language; pass alt="" where the text beside it already says the same.
+ */
+import WebPhoto from './WebPhoto.astro'
+import Photo from './Photo.astro'
+import type { SitePhoto } from '../../data/photos'
+import { tr, type Locale } from '../../lib/i18n'
+
+interface Props {
+  photo: SitePhoto
+  /** Drawn width per screen, so phones download a small file. */
+  sizes: string
+  widths?: number[]
+  alt?: string
+  class?: string
+  /** Intrinsic ratio that holds the space before the photo arrives. */
+  width?: number
+  height?: number
+}
+const { photo, sizes, widths = [240, 360, 480, 640, 960, 1280], alt, class: cls, width, height } = Astro.props
+const locale = (Astro.url.pathname.split('/')[1]?.match(/^(en|ku)$/)?.[0] ?? 'ar') as Locale
+const text = alt ?? tr(photo.alt, locale)
+---
+
+{
+  photo.src ? (
+    <Photo src={photo.src} alt={text} widths={widths} sizes={sizes} class={cls} imgClass={`absolute inset-0 size-full object-cover ${photo.pos ?? ''}`} />
+  ) : (
+    photo.id && <WebPhoto id={photo.id} alt={text} widths={widths} sizes={sizes} width={width} height={height} class={[cls, photo.pos].filter(Boolean).join(' ')} />
+  )
+}

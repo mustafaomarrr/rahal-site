@@ -6,6 +6,7 @@
  */
 import Base from '../../../../layouts/Base.astro'
 import PageHero from '../../../../components/astro/PageHero.astro'
+import { PAGE_PHOTOS, postPhoto } from '../../../../data/photos'
 import Card from '../../../../components/astro/Card.astro'
 import { localeParams, localePath, pick, tr, type Locale } from '../../../../lib/i18n'
 import { editorial } from '../../../../i18n/pages/editorial'
@@ -29,7 +30,7 @@ const line = (o: (typeof offers)[number]) => (o.codes.length ? o.codes.join(' ·
 ---
 
 <Base locale={locale} path="/blog/offers" pageId="offers" title={t.offers.metaTitle} description={t.offers.description}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label: u.nav.offers }]} title={u.nav.offers} lead={t.offers.lead} mediaLabel={t.article.image}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label: u.nav.offers }]} title={u.nav.offers} lead={t.offers.lead} photo={PAGE_PHOTOS.offers} mediaLabel={t.article.image}>
     <a href={L('/services/flights')} class="btn btn-forest">{t.article.side.flights}</a>
     <a href={L('/services/hotels')} class="btn btn-grey">{t.article.side.hotels}</a>
   </PageHero>
@@ -44,7 +45,7 @@ const line = (o: (typeof offers)[number]) => (o.codes.length ? o.codes.join(' ·
         <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4" data-reveal="stagger">
           {g.items.map((o) => (
             <li class="min-w-0">
-              <Card href={L(`/blog/offers/${o.slug}`)} title={tr(o.title, locale)} tag={g.tag} line={line(o)} imageLabel={t.article.image} />
+              <Card href={L(`/blog/offers/${o.slug}`)} title={tr(o.title, locale)} tag={g.tag} line={line(o)} photo={postPhoto(o.slug)} imageLabel={t.article.image} />
             </li>
           ))}
         </ul>

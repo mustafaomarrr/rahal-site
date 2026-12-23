@@ -14,7 +14,8 @@
 import { Image } from 'astro:assets'
 import Base from '../../layouts/Base.astro'
 import PageHero from '../../components/astro/PageHero.astro'
-import Placeholder from '../../components/astro/Placeholder.astro'
+import SitePhoto from '../../components/astro/SitePhoto.astro'
+import { postPhoto } from '../../data/photos'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
 import { liveImage } from '../../lib/images'
@@ -90,7 +91,7 @@ const filters = [{ id: 'all' as const, label: t.all, icon: null }, ...OFFER_SERV
               {c.file ? (
                 <Image src={c.file} alt="" widths={[480, 720, 960]} sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw" class="aspect-[3/1] w-full object-cover" loading="lazy" />
               ) : (
-                <Placeholder class="aspect-[3/1] w-full" label={ed.article.image} />
+                <SitePhoto photo={postPhoto(c.id)} alt="" sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw" width={900} height={300} class="aspect-[3/1] w-full" />
               )}
               <div class="flex flex-1 flex-col p-5">
                 {c.services.length > 0 && (

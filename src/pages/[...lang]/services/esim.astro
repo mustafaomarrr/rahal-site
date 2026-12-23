@@ -9,6 +9,8 @@ import HomeFinder from '../../../components/astro/HomeFinder.astro'
 import StickyFind from '../../../components/astro/StickyFind.astro'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
+import SitePhoto from '../../../components/astro/SitePhoto.astro'
+import { ESIM_STEP_PHOTOS } from '../../../data/photos'
 import Faq from '../../../components/astro/Faq.astro'
 import EsimChecker from '../../../components/astro/EsimChecker.astro'
 import EsimDataCalc from '../../../components/astro/EsimDataCalc.astro'
@@ -17,7 +19,7 @@ import { formatNumber, localeParams, localePath, pick, tr, type Locale } from '.
 import { esimPage } from '../../../i18n/pages/esim-page'
 import { esimCheck } from '../../../i18n/pages/esim-check'
 import { placesFor } from '../../../data/places'
-import { esimCountries } from '../../../data/esim-destinations'
+import { esimCountries, flag } from '../../../data/esim-destinations'
 import { esimDestinations } from '../../../i18n/pages/esim-destinations'
 import { ui } from '../../../i18n/ui'
 import { faqLd, serviceLd } from '../../../lib/seo'
@@ -73,7 +75,7 @@ const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: t
           placesFor('esim', locale).map((c) => (
             <li>
               <a href={L(`/search/esim?country=${c.code}`)} class="plan flex min-h-16 items-center gap-3 rounded-chip border-2 border-transparent bg-grey-50 px-4 py-3">
-                <span class="h-6 w-8 shrink-0 rounded-[0.25rem] bg-mint" aria-hidden="true" />
+                {flag(c.code) ? <img src={flag(c.code)} alt="" width="32" height="32" loading="lazy" decoding="async" class="size-8 shrink-0 rounded-full object-cover" /> : <span class="grid size-8 shrink-0 place-items-center rounded-full bg-mint" aria-hidden="true"><Icon name="globe" className="size-5" /></span>}
                 <span class="min-w-0 flex-1">
                   <span class="block font-bold">{c.city}</span>
                   <span class="block text-small text-soft">{c.line}</span>
@@ -119,7 +121,7 @@ const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: t
                 <p class="mt-1 text-soft">{s.body}</p>
               </div>
               <div class="mt-auto px-6">
-                <Placeholder class="mx-auto aspect-[4/3] w-full rounded-b-none rounded-t-card" label={t.ph.image} />
+                {ESIM_STEP_PHOTOS[i] ? <SitePhoto photo={ESIM_STEP_PHOTOS[i]} alt="" sizes="(min-width: 48rem) 28vw, 80vw" widths={[320, 480, 640, 960]} class="mx-auto aspect-[4/3] w-full rounded-t-card" /> : <Placeholder class="mx-auto aspect-[4/3] w-full rounded-b-none rounded-t-card" label={t.ph.image} />}
               </div>
             </li>
           ))

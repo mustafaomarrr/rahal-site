@@ -7,6 +7,7 @@
  */
 import Base from '../../../layouts/Base.astro'
 import PageHero from '../../../components/astro/PageHero.astro'
+import { PAGE_PHOTOS } from '../../../data/photos'
 import Faq from '../../../components/astro/Faq.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
@@ -37,7 +38,7 @@ const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: t
 ---
 
 <Base locale={locale} path="/services/payments" pageId={page} title={t.meta.title} description={t.meta.description} jsonLd={jsonLd}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.services, href: '/services' }, { label: u.nav.payments }]} eyebrow={u.nav.payments} title={t.hero.title} lead={t.hero.lead} mediaLabel={h.ph.image}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.services, href: '/services' }, { label: u.nav.payments }]} eyebrow={u.nav.payments} title={t.hero.title} lead={t.hero.lead} photo={PAGE_PHOTOS.payments} mediaLabel={h.ph.image}>
     <a href="#plan-title" class="btn btn-forest">{t.hero.cta}<Icon name="arrowDown" className="size-5" /></a>
     <a href="#who-title" class="btn btn-outline">{t.hero.who}</a>
   </PageHero>

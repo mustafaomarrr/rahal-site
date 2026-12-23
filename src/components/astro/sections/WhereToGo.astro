@@ -6,6 +6,7 @@
  */
 import Card from '../Card.astro'
 import RowHead from '../RowHead.astro'
+import { guidePhoto } from '../../../data/photos'
 import guides from '../../../data/guides.json'
 import { WHERE_TO_GO, picksFor } from '../../../data/where-to-go'
 import { formatDate, localePath, pick, tr, type Locale } from '../../../lib/i18n'
@@ -33,7 +34,7 @@ const cards = WHERE_TO_GO.picks
     {
       cards.map(({ p, g }) => (
         <li class="row-item" data-months={p.months.join(',')} hidden={!shown.has(p)}>
-          <Card href={L(`/travel-guide/${g.slug}`)} title={tr(g.country, locale) || g.slug} line={t.why[p.why]} imageLabel={h.ph.image} />
+          <Card href={L(`/travel-guide/${g.slug}`)} title={tr(g.country, locale) || g.slug} line={t.why[p.why]} photo={guidePhoto(g.slug)} imageLabel={h.ph.image} />
         </li>
       ))
     }

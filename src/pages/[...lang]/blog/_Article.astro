@@ -1,11 +1,13 @@
 ---
 /**
  * Shared article frame for blog posts, offers, travel guides and entry requirements (v4, Dec 17).
- * Readable column (44rem) with a wide placeholder cover; on laptops a sticky side column with
+ * Readable column (44rem) with a wide photo on top; on laptops a sticky side column with
  * "in this article" links and the page's CTA card (slot "aside"). On phones the links fold into
  * a <details> above the text. The leading underscore keeps this file out of routing.
  */
 import Placeholder from '../../../components/astro/Placeholder.astro'
+import SitePhoto from '../../../components/astro/SitePhoto.astro'
+import type { SitePhoto as Photo } from '../../../data/photos'
 import { Icon } from '../../../components/ui/Icon'
 import { pick, type Locale } from '../../../lib/i18n'
 import type { Heading } from '../../../lib/editorial'
@@ -17,15 +19,17 @@ interface Props {
   /** Small soft line under the cover (author, date). */
   meta?: string
   coverLabel?: string
+  /** Photo at the top of the article (src/data/photos.ts). */
+  cover?: Photo
 }
-const { locale, headings = [], meta, coverLabel } = Astro.props
+const { locale, headings = [], meta, coverLabel, cover } = Astro.props
 const a = pick(editorial, locale, 'editorial').article
 const toc = headings.length >= 2
 ---
 
 <div class="container-x grid gap-10 py-8 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:gap-16 lg:py-12">
   <article class="min-w-0">
-    <Placeholder class="aspect-[16/9] w-full rounded-block" label={coverLabel ?? a.cover} />
+    {cover ? <SitePhoto photo={cover} sizes="(min-width: 64rem) 44rem, 92vw" width={800} height={450} class="aspect-[16/9] w-full rounded-block" /> : <Placeholder class="aspect-[16/9] w-full rounded-block" label={coverLabel ?? a.cover} />}
     {meta && <p class="mt-4 text-small text-soft">{meta}</p>}
     {
       toc && (

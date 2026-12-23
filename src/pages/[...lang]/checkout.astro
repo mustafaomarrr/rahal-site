@@ -13,7 +13,9 @@ import IconPaths from '../../components/astro/IconPaths.astro'
 import EsimCheckSheet from '../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../components/astro/EsimPhoneCheck.astro'
 import { esimCheck } from '../../i18n/pages/esim-check'
-import Placeholder from '../../components/astro/Placeholder.astro'
+import WebPhoto from '../../components/astro/WebPhoto.astro'
+import { hotelGallery } from '../../data/photos'
+import { photoUrl } from '../../data/guide-local'
 import { Icon } from '../../components/ui/Icon'
 import { starsLabel } from '../../lib/stars'
 import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
@@ -98,7 +100,7 @@ const picks: Picks = {
   currency: c.currency,
   base: L('/').replace(/\/$/, ''),
   names,
-  hotels: sampleHotels.map((h, i) => ({ name: `${s.hotels.name} ${num(i + 1)}`, price: h.price, stars: h.stars, free: h.free, bf: h.bf, rooms: Object.fromEntries(sampleRooms.map((r) => [r.id, roomPrice(h, r)])) })),
+  hotels: sampleHotels.map((h, i) => ({ name: `${s.hotels.name} ${num(i + 1)}`, price: h.price, stars: h.stars, free: h.free, bf: h.bf, photo: photoUrl(hotelGallery(i)[0]?.id ?? '', 360), rooms: Object.fromEntries(sampleRooms.map((r) => [r.id, roomPrice(h, r)])) })),
   flights: sampleFlights.map((x) => ({ air: x.air, name: site.partners.airlines.find((a) => a.id === x.air)?.alt ?? x.air, price: x.price, out: x.out, back: x.back })),
   fares: Object.fromEntries(fares.map((x) => [x.id, { add: x.add, bags: [x.bags[0], x.bags[1]] as [number, number] }])),
   plans: samplePlans,
@@ -207,7 +209,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                 <p class="price" data-h-price>{money(HOTEL)}</p>
               </div>
               <div class="mt-4 flex items-center gap-4">
-                <Placeholder tone="grey" class="h-20 w-28 shrink-0 rounded-chip" />
+                {/* The picked hotel's photo: checkout-picks.ts swaps it when a hotel page sent one along. */}
+                <span class="block h-20 w-28 shrink-0" data-h-photo><WebPhoto id={hotelGallery(1)[0]?.id ?? ''} alt="" sizes="7rem" widths={[120, 240, 360]} class="h-20 w-28 rounded-chip" /></span>
                 <div class="text-small">
                   <p class="flex items-center gap-0.5 text-forest" role="img" aria-label={starsLabel(locale, 4)} data-h-stars>{Array.from({ length: 5 }, (_, n) => <span class="inline-flex" hidden={n >= 4}><Icon name="star" className="size-4" /></span>)}</p>
                   <p class="mt-1 flex items-center gap-1.5 font-medium"><span class="inline-flex" data-h-free-ico><Icon name="check" className="size-4" /></span><span data-h-free-text>{k.trip.free}</span></p>

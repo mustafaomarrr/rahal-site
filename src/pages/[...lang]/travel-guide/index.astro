@@ -13,7 +13,6 @@
  */
 import Base from '../../../layouts/Base.astro'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
-import Placeholder from '../../../components/astro/Placeholder.astro'
 import RowHead from '../../../components/astro/RowHead.astro'
 import WebPhoto from '../../../components/astro/WebPhoto.astro'
 import GuideGlobe, { type GlobeCity } from '../../../components/astro/GuideGlobe.astro'
@@ -22,7 +21,7 @@ import type { IconName } from '../../../lib/icons'
 import { formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { guidesSorted, plain, visaKind } from '../../../lib/editorial'
 import { BAGHDAD, REGIONS, REGION_VIEW, guideRegion, kmFromBaghdad } from '../../../lib/guide-geo'
-import { CURATED, EXTRAS, LOCAL, SEASONS, STYLES, bestLabel, easeOf, seasonsOf, type Ease, type Style } from '../../../data/guide-local'
+import { CURATED, EXTRAS, LOCAL, SEASONS, STYLES, bestLabel, easeOf, photoUrl, seasonsOf, type Ease, type Style } from '../../../data/guide-local'
 import { absUrl, inLang } from '../../../lib/seo'
 import { editorial } from '../../../i18n/pages/editorial'
 import { guideV6 } from '../../../i18n/pages/guide-v6'
@@ -77,7 +76,7 @@ const guides = guidesSorted()
 
 const regions = REGIONS.filter((r) => guides.some((x) => x.region === r))
 const eases: Ease[] = ['free', 'easy', 'needed']
-const tripsData = JSON.stringify(Object.fromEntries(guides.map((x) => [x.slug, { name: x.name, href: x.href, line: `${x.city} · ${x.kmLabel}` }]))).replace(/</g, '\\u003c')
+const tripsData = JSON.stringify(Object.fromEntries(guides.map((x) => [x.slug, { name: x.name, href: x.href, line: `${x.city} · ${x.kmLabel}`, photo: photoUrl(x.photo, 120) }]))).replace(/</g, '\\u003c')
 
 // The globe's eight cities (the user's design). Codes feed the search pages; flight time is an estimate from the
 // distance, and the price is the design's sample until real "from" fares exist.
@@ -342,7 +341,7 @@ const jsonLd = [
         <template data-trips-item>
           <li class="flex items-center gap-2">
             <a class="row flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-chip px-2 py-2">
-              <Placeholder class="size-12 shrink-0 rounded-chip" icon={false} />
+              <img src="data:," alt="" width="48" height="48" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="size-12 shrink-0 rounded-chip bg-mint object-cover" data-photo />
               <span class="min-w-0"><span class="block truncate font-bold" data-name></span><span class="block truncate text-small text-soft" data-line></span></span>
             </a>
             <button type="button" class="grid size-12 shrink-0 place-items-center rounded-full hover:bg-grey-100" data-remove data-label={g.trips.remove}><Icon name="close" className="size-4" /></button>

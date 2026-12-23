@@ -6,6 +6,7 @@
  */
 import Base from '../../../layouts/Base.astro'
 import PageHero from '../../../components/astro/PageHero.astro'
+import { PAGE_PHOTOS, postPhoto } from '../../../data/photos'
 import Card from '../../../components/astro/Card.astro'
 import { formatDate, localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { postCategory, postsByDate, type PostCategory } from '../../../lib/editorial'
@@ -26,7 +27,7 @@ const chips = [{ value: 'all', label: t.blog.all, n: posts.length }, ...order.fi
 ---
 
 <Base locale={locale} path="/blog" pageId="blog" title={t.blog.metaTitle} description={t.blog.description}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.blog }]} title={u.nav.blog} lead={t.blog.lead} mediaLabel={t.article.image}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.blog }]} title={u.nav.blog} lead={t.blog.lead} photo={PAGE_PHOTOS.blog} mediaLabel={t.article.image}>
     <a href={L('/blog/offers')} class="btn btn-forest">{u.nav.offers}</a>
     <a href={L('/travel-guide')} class="btn btn-grey">{u.nav.guide}</a>
   </PageHero>
@@ -49,7 +50,7 @@ const chips = [{ value: 'all', label: t.blog.all, n: posts.length }, ...order.fi
           const cat = postCategory(p)
           return (
             <li data-cat={cat} class="min-w-0">
-              <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={t.blog.categories[cat]} line={formatDate(p.created, locale)} imageLabel={t.article.image} />
+              <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={t.blog.categories[cat]} line={formatDate(p.created, locale)} photo={postPhoto(p.slug)} imageLabel={t.article.image} />
             </li>
           )
         })

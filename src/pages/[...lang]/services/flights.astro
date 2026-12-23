@@ -5,6 +5,7 @@
  * → airline network (placeholder logo tiles) → instalments callout → changes and cancellations → FAQ.
  * Neutral white / grey-50 bands for depth; Rahal green only as accents.
  */
+import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
 import HomeFinder from '../../../components/astro/HomeFinder.astro'
 import StickyFind from '../../../components/astro/StickyFind.astro'
@@ -12,6 +13,7 @@ import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Card from '../../../components/astro/Card.astro'
 import RowHead from '../../../components/astro/RowHead.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
+import SitePhoto from '../../../components/astro/SitePhoto.astro'
 import Faq from '../../../components/astro/Faq.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
@@ -21,6 +23,9 @@ import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
 import { routePages } from '../../../lib/route-pages'
 import faq from '../../../data/faq.json'
+import site from '../../../data/site.json'
+import { liveImage } from '../../../lib/images'
+import { FLIGHT_CHANGES_PHOTO, FLIGHT_STEP_PHOTOS, cityPhoto } from '../../../data/photos'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -32,7 +37,8 @@ const page = 'flights'
 // Route cards open the route landing page when there is one (src/data/route-pages.ts), else the search results.
 const routeHref = (code: string) => L(routePages().find((r) => r.from === 'BGW' && r.to === code)?.path ?? `/search/flights?from=BGW&to=${code}`)
 
-const logos = Array.from({ length: 12 }, (_, i) => i)
+// The same airline logos as the homepage partners row (src/data/site.json).
+const logos = site.partners.airlines.slice(0, 12).map((a) => ({ alt: a.alt, img: liveImage(a.image) }))
 const regionIcons = ['place', 'globe', 'takeoff'] as const
 const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'payments').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) }))
 ---
@@ -49,7 +55,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
       {
         placesFor('city', locale).map((p) => (
           <li class="row-item">
-            <Card href={routeHref(p.code)} title={p.city} line={p.line} price={t.routes.price} tag={`BGW – ${p.code}`} imageLabel={t.image} />
+            <Card href={routeHref(p.code)} title={p.city} line={p.line} price={t.routes.price} tag={`BGW – ${p.code}`} photo={cityPhoto(p.code)} imageLabel={t.image} />
           </li>
         ))
       }
@@ -99,7 +105,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
                 <p class="mt-1 text-small text-soft">{s.body}</p>
               </div>
               <div class="mt-auto bg-grey-50 px-6 pt-5">
-                <Placeholder class="mx-auto aspect-[4/3] w-full rounded-b-none rounded-t-card" label={t.image} />
+                {FLIGHT_STEP_PHOTOS[i] ? <SitePhoto photo={FLIGHT_STEP_PHOTOS[i]} alt="" sizes="(min-width: 64rem) 15rem, (min-width: 40rem) 40vw, 80vw" widths={[320, 480, 640, 960]} class="mx-auto aspect-[4/3] w-full rounded-t-card" /> : <Placeholder class="mx-auto aspect-[4/3] w-full rounded-b-none rounded-t-card" label={t.image} />}
               </div>
             </li>
           ))
@@ -109,7 +115,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
     </div>
   </section>
 
-  <!-- Airline network (placeholder logos) -->
+  <!-- Airline network (real logos, as on the homepage) -->
   <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="network-title">
     <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-start lg:gap-14">
       <div data-reveal>
@@ -131,9 +137,9 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
       </div>
       <ul class="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(4,minmax(0,1fr))]" data-reveal="stagger">
         {
-          logos.map(() => (
-            <li class="rounded-card bg-paper p-3">
-              <Placeholder class="aspect-[3/2] w-full rounded-chip" label={t.network.logo} />
+          logos.map((a) => (
+            <li class="grid aspect-[3/2] place-items-center rounded-card bg-paper p-3">
+              {a.img ? <Image src={a.img} alt={a.alt} width={128} height={128} class="size-14 object-contain lg:size-16" loading="lazy" /> : <Placeholder class="aspect-[3/2] w-full rounded-chip" label={t.network.logo} />}
             </li>
           ))
         }
@@ -167,7 +173,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
           <a href={L('/help#contact-us')} class="btn btn-outline"><Icon name="chat" className="size-5" />{t.changes.contact}</a>
         </div>
       </div>
-      <Placeholder class="aspect-[4/3] w-full rounded-block" label={t.image} />
+      <SitePhoto photo={FLIGHT_CHANGES_PHOTO} sizes="(min-width: 64rem) 32rem, 92vw" class="aspect-[4/3] w-full rounded-block" />
     </div>
   </section>
 
