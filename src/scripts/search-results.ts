@@ -768,8 +768,9 @@ export async function initSearchResults() {
     addEventListener('resize', ask, { passive: true })
     onFiltered.push(() => {
       // Filtered from the bar, far down the list: back to the count and the first result, not the end of a shorter list.
+      // 64 = the site header, 10 = the bar's own padding, so the bar rests where it does before it sticks.
       if (mark && bar.classList.contains('is-past') && innerWidth < 1024)
-        requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: mark.getBoundingClientRect().top + scrollY - 64, behavior: 'instant' })))
+        requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: mark.getBoundingClientRect().top + scrollY - 74, behavior: 'instant' })))
       ask()
     })
     // The bar moves when the site header slides in or out.
