@@ -30,19 +30,23 @@ if (dlg) {
     if (!dlg!.open) dlg!.showModal()
   }
   const look = () => {
-    if (!busy() && welcomeReady(rule, scrollY, innerHeight, (Date.now() - start) / 1000)) open()
+    if (start && !busy() && welcomeReady(rule, scrollY, innerHeight, (Date.now() - start) / 1000)) open()
   }
-  const onScroll = () => { clearTimeout(rest); rest = window.setTimeout(look, 450) }
   let timer = 0
-  function watch() {
-    addEventListener('scroll', onScroll, { passive: true })
-    timer = window.setTimeout(look, rule.seconds * 1000 + 50)
+  const onScroll = () => {
+    // The seconds count from their first scroll, not from when the page opened.
+    if (!start) {
+      start = Date.now()
+      timer = window.setTimeout(() => { if (!rest) look() }, rule.seconds * 1000 + 50)
+    }
+    clearTimeout(rest)
+    rest = window.setTimeout(() => { rest = 0; look() }, 450)
   }
+  const watch = () => addEventListener('scroll', onScroll, { passive: true })
   function stop() { removeEventListener('scroll', onScroll); clearTimeout(rest); clearTimeout(timer) }
   const begin = () => {
-    start = Date.now()
     if (forced) open()
-    else if (welcomeRested(last(), start, rule.againAfterDays)) watch()
+    else if (welcomeRested(last(), Date.now(), rule.againAfterDays)) watch()
   }
   // A page the browser drew ahead of time starts counting when it is really shown.
   if ((document as Document & { prerendering?: boolean }).prerendering) document.addEventListener('prerenderingchange', begin, { once: true })

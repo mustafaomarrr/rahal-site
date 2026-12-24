@@ -6,8 +6,8 @@
  *   saved. Set it to false only once the form really sends (src/scripts/welcome-popup.ts, "Connect here").
  * - `pages`: page ids it may open on, and `prefixes` for families of pages (blog posts, guides). It never opens where
  *   someone is searching, choosing, paying, signing in or looking at their own bookings.
- * - It opens after `screens` screens of scrolling and `seconds` on the page, once the scrolling rests, and not again
- *   for `againAfterDays` days. Add ?welcome to an address to open it at once (for showing it to someone).
+ * - It opens after `screens` screens of scrolling and `seconds` counted from their first scroll, once the scrolling
+ *   rests, and not again for `againAfterDays` days. Add ?welcome to an address to open it at once (for showing it to someone).
  */
 export const WELCOME = {
   on: true,
@@ -15,7 +15,7 @@ export const WELCOME = {
   percent: 25,
   max: 31000,
   screens: 1,
-  seconds: 8,
+  seconds: 12,
   againAfterDays: 30,
   pages: ['home', 'services', 'flights', 'hotels', 'esim', 'payments', 'offers', 'offers_page', 'travel-guide', 'blog', 'about', 'why-rahal', 'app'],
   prefixes: ['blog_', 'guide_', 'offer_'],

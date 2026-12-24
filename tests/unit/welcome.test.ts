@@ -10,6 +10,7 @@ describe('welcome pop-up', () => {
     expect(welcomeReady(r, 1100, 800, 9)).toBe(false)
     expect(welcomeReady(r, 5000, 800, 3)).toBe(false)
   })
+  it('never shows in the first 10 seconds of scrolling', () => expect(WELCOME.seconds).toBeGreaterThanOrEqual(10))
   it('stays away for the days it was asked to', () => {
     const now = 1_800_000_000_000
     expect(welcomeRested(null, now, 30)).toBe(true)
