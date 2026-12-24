@@ -6,9 +6,11 @@
  * and sends nothing. The list needs JS; without it the page shows the empty state.
  */
 import '../../styles/date-field.css'
+import '../../styles/fields.css'
 import Base from '../../layouts/Base.astro'
 import IconPaths from '../../components/astro/IconPaths.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
+import Select from '../../components/astro/Select.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatNumber, localeParams, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
@@ -16,6 +18,7 @@ import { travellersCopy } from '../../i18n/pages/travellers'
 import { ui } from '../../i18n/ui'
 import { countries } from '../../data/glossary'
 import { MAX_SAVED, NATIONALITIES } from '../../data/account'
+import { flag } from '../../data/esim-destinations'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
@@ -87,11 +90,12 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
             <label><input type="radio" name="title" value="mr" checked /><span>{f.mr}</span></label>
             <label><input type="radio" name="title" value="mrs" /><span>{f.mrs}</span></label>
           </div>
-          <div class="grid-2 mt-5">
+          <p class="group-line mt-5" id="tv-name-hint">{f.lead}</p>
+          <div class="grid-2 mt-4">
             {text.map((x) => (
               <div class="f">
                 <label for={`tv-${x.id}`}>{x.label}</label>
-                <input id={`tv-${x.id}`} class="fld" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" data-k={x.id} />
+                <input id={`tv-${x.id}`} class="fld" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" data-k={x.id} aria-describedby="tv-name-hint" />
                 <p class="ferr" id={`tv-${x.id}-err`} hidden></p>
               </div>
             ))}
@@ -102,9 +106,9 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
             </div>
             <div class="f">
               <label for="tv-nat">{f.nationality}</label>
-              <select id="tv-nat" class="fld" data-nat>{NATIONALITIES.map((c) => <option value={c}>{natName[c]}</option>)}</select>
+              <Select locale={locale} id="tv-nat" class="fld" data-nat>{NATIONALITIES.map((c) => <option value={c} data-flag={flag(c)} data-hay={Object.values(countries[c]).join(' ')}>{natName[c]}</option>)}</Select>
             </div>
-            <p class="hint text-small text-ink-60" id="tv-passport-hint">{t.passportHint}</p>
+            <p class="group-line hint" id="tv-passport-hint">{t.passportHint}</p>
             <div class="f">
               <label for="tv-passport">{f.passport}</label>
               <input id="tv-passport" class="fld" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" data-k="passport" aria-describedby="tv-passport-hint" />
@@ -162,17 +166,13 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
     .grid-2 { grid-template-columns: 1fr 1fr; }
   }
   .grid-2 { display: grid; gap: 1rem; }
-  .hint { grid-column: 1 / -1; margin-top: 0.75rem; }
-  .f label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
-  .fld { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 1rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); background: var(--color-paper); font-size: 1rem; outline: none; transition: border-color 0.2s; }
-  .fld:focus { border-color: var(--color-forest); }
-  .fld:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  .fld.is-bad { border-color: var(--color-danger-fg); }
-  .ferr { margin-top: 0.35rem; font-size: var(--text-micro); font-weight: 500; color: var(--color-danger-fg); }
+  /* One line opens each part of the form: the names, then the passport. */
+  .group-line { font-weight: 500; line-height: 1.6; }
+  .hint { grid-column: 1 / -1; margin-top: 0.75rem; padding-top: 1.5rem; border-top: 1px solid var(--color-grey-200); }
   .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
   .seg label { position: relative; }
   .seg input { position: absolute; inset: 0; opacity: 0; }
-  .seg span { display: flex; min-height: 3rem; align-items: center; padding-inline: 1.25rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); font-size: var(--text-small); font-weight: 500; cursor: pointer; }
+  .seg span { display: flex; min-height: 3rem; align-items: center; padding-inline: 1.5rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); font-size: 1rem; font-weight: 500; cursor: pointer; }
   .seg input:checked + span { border-color: var(--color-forest); outline: 1px solid var(--color-forest); outline-offset: -2px; font-weight: 700; }
   .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }
@@ -183,7 +183,7 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
   import { loadTravellers, newId, putTraveller, readTraveller, saveTravellers } from '../../scripts/account-store'
   import { travellerMeta } from '../../scripts/traveller-meta'
   import { savedProblem, type Problem, type SavedField, type TravellerType } from '../../lib/checks'
-  import { cleanPassport } from '../../lib/names'
+  import { cleanPassport, notLatin } from '../../lib/names'
   import { MAX_SAVED, type SavedTraveller } from '../../data/account'
 
   const root = document.querySelector<HTMLElement>('[data-tv]')
@@ -236,7 +236,7 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
       i.classList.toggle('is-bad', !!bad)
       err.hidden = !bad
       err.textContent = bad ? cfg.bad[bad] ?? '' : ''
-      const hint = k === 'passport' ? 'tv-passport-hint' : ''
+      const hint = k === 'passport' ? 'tv-passport-hint' : k === 'first' || k === 'last' ? 'tv-name-hint' : ''
       const by = [bad ? err.id : '', hint].filter(Boolean).join(' ')
       if (by) i.setAttribute('aria-describedby', by)
       else i.removeAttribute('aria-describedby')
@@ -270,7 +270,8 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
     })
     $('[data-close]').addEventListener('click', () => sheet.close())
     sheet.addEventListener('close', () => focusOn(editing))
-    KEYS.forEach((k) => input(k).addEventListener('input', () => mark(k, null)))
+    // Letters a passport doesn't have (an Arabic keyboard left on) are pointed out as they are typed, not only on Save.
+    KEYS.forEach((k) => input(k).addEventListener('input', () => mark(k, ['first', 'last', 'passport'].includes(k) && notLatin(input(k).value) ? (k === 'passport' ? 'passport' : 'name') : null)))
 
     form.addEventListener('submit', (e) => {
       e.preventDefault()

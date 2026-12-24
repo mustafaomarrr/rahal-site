@@ -11,6 +11,7 @@ import { dealAlertCopy } from '../../../i18n/pages/deal-alert'
 import { DEAL_ALERT } from '../../../data/deal-alert'
 import { placesFor } from '../../../data/places'
 import { Icon } from '../../ui/Icon'
+import Select from '../Select.astro'
 
 interface Props {
   locale: Locale
@@ -47,10 +48,10 @@ const id = 'deal-alert'
       </fieldset>
       <div class="grid gap-2">
         <label for={`${id}-where`} class="font-bold">{c.where}</label>
-        <select id={`${id}-where`} class="alert-field min-h-12 w-full rounded-pill border-2 border-grey-500 bg-paper px-5 text-body" data-where>
+        <Select locale={locale} id={`${id}-where`} class="min-h-12 w-full rounded-pill border-2 border-grey-500 bg-paper ps-5 pe-12 text-body font-medium" data-where>
           <option value="">{c.anywhere}</option>
-          {cities.map((p) => <option value={p.code}>{p.city}</option>)}
-        </select>
+          {cities.map((p) => <option value={p.code} data-flag={p.flag} data-hay={p.hay}>{p.city}</option>)}
+        </Select>
       </div>
       <div class="grid gap-2">
         <label for={`${id}-email`} class="font-bold">{c.email}</label>

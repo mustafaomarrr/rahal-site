@@ -8,9 +8,12 @@
  */
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
+import Select from '../../components/astro/Select.astro'
 import { Icon } from '../../components/ui/Icon'
 import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
+import { esimName, esimSearchWords, flag } from '../../data/esim-destinations'
+import { countries as countryNames } from '../../data/glossary'
 import { accountArea } from '../../i18n/pages/account-area'
 
 export const getStaticPaths = localeParams
@@ -57,12 +60,9 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
             <label class="mt-8 block text-small font-medium" for="phone">{t.phone}</label>
             <div class="phone-field mt-2" data-field>
               <label class="sr-only" for="dial">{t.country}</label>
-              <span class="dial">
-                <select id="dial" data-dial dir="ltr">
-                  {countries.map((x) => <option value={x.dial}>{x.code} {x.dial}</option>)}
-                </select>
-                <Icon name="chevronDown" className="size-4" />
-              </span>
+              <Select locale={locale} box="dial" arrow="size-4" id="dial" data-dial dir="ltr">
+                {countries.map((x) => <option value={x.dial} data-flag={flag(x.code)} data-label={countryNames[x.code]?.[locale] ?? esimName(x.code, locale)} data-note={x.dial} data-short={x.dial} data-hay={esimSearchWords(x.code).join(' ')}>{x.code} {x.dial}</option>)}
+              </Select>
               <input id="phone" data-phone type="tel" inputmode="numeric" autocomplete="tel-national" dir="ltr" placeholder={t.phoneHint} maxlength="24" aria-describedby="phone-err" />
             </div>
             <p id="phone-err" class="err" data-phone-err hidden role="alert"></p>
@@ -142,9 +142,9 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
   .phone-field:focus-within { border-color: var(--color-forest); }
   .phone-field:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   .phone-field.is-bad { border-color: var(--color-danger-fg); }
-  .dial { position: relative; display: flex; align-items: center; border-inline-end: 1.5px solid var(--color-grey-200); }
-  .dial select { appearance: none; height: 100%; padding-inline: 1rem 2rem; background: transparent; font-weight: 700; font-size: 1rem; cursor: pointer; }
-  .dial :global(svg) { position: absolute; right: 0.6rem; pointer-events: none; }
+  .phone-field :global(.dial) { display: flex; border-inline-end: 1.5px solid var(--color-grey-200); }
+  .phone-field :global(.dial > :is(select, .rs-btn)) { padding-inline: 1rem 2.25rem; border-radius: calc(var(--radius-chip) - 1.5px) 0 0 calc(var(--radius-chip) - 1.5px); background: transparent; font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+  .phone-field :global(.rs-arrow) { inset-inline-end: 0.75rem; }
   .phone-field input { flex: 1; width: 100%; min-width: 0; padding-inline: 1rem; font-size: 1.125rem; letter-spacing: 0.04em; background: transparent; outline: none; font-variant-numeric: tabular-nums; }
 
   .seg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; }

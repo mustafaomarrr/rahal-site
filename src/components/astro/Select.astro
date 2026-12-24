@@ -1,0 +1,43 @@
+---
+/**
+ * A list to choose from, in Rahal's own look: a sheet from the bottom on phones, a list under the field on wider
+ * screens, with flags, a tick on the chosen row and a search box when the list is long (src/scripts/select.ts).
+ * Built on a real <select>, which keeps the value, works without JavaScript and is what the page's scripts read and set.
+ *
+ *   <Select locale={locale} id="nat" class="fld" data-nat>
+ *     <option value="TR" data-flag="/flags/tr.svg" data-hay="other names to find it by">تركيا</option>
+ *   </Select>
+ *
+ * `class` styles the field itself. An option may also carry data-label (the row's name), data-note (quiet text at the
+ * row's end, such as a dial code) and data-short (what the closed field shows). <optgroup> becomes a heading.
+ */
+import '../../styles/select.css'
+import type { HTMLAttributes } from 'astro/types'
+import IconPaths from './IconPaths.astro'
+import { Icon } from '../ui/Icon'
+import { homeFinder } from '../../i18n/pages/home-finder'
+import { ui } from '../../i18n/ui'
+import { pick, type Locale } from '../../lib/i18n'
+
+interface Props extends HTMLAttributes<'select'> {
+  locale: Locale
+  /** Class of the box around the field and its arrow. */
+  box?: string
+  /** Size of the arrow, as a class. */
+  arrow?: string
+}
+const { locale, box, arrow = 'size-5', ...rest } = Astro.props
+const f = pick(homeFinder, locale, 'home-finder')
+const words = { find: f.type, none: f.noMatch, close: pick(ui, locale, 'ui').a11y.close }
+// The icons the script draws are printed once per page.
+const page = Astro.locals as { selectIcons?: boolean }
+const first = !page.selectIcons
+page.selectIcons = true
+---
+
+<span class:list={['rs', box]} data-rs={JSON.stringify(words)}><select {...rest}><slot /></select><Icon name="chevronDown" className={`rs-arrow ${arrow}`} /></span>
+{first && <IconPaths names={['check', 'close', 'globe']} />}
+
+<script>
+  import '../../scripts/select'
+</script>

@@ -9,10 +9,12 @@
  * Rahal Corporate (thin line icons with mint, calm white space). Aqsati instalments sit with the other methods.
  */
 import '../../styles/date-field.css'
+import '../../styles/fields.css'
 import Loader from '../../components/astro/Loader.astro'
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
 import IconPaths from '../../components/astro/IconPaths.astro'
+import Select from '../../components/astro/Select.astro'
 import EsimCheckSheet from '../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../components/astro/EsimPhoneCheck.astro'
 import { esimCheck } from '../../i18n/pages/esim-check'
@@ -32,7 +34,7 @@ import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { dealAlertCopy } from '../../i18n/pages/deal-alert'
 import { places, say } from '../../data/places'
-import { esimPlaceNames } from '../../data/esim-destinations'
+import { esimPlaceNames, flag } from '../../data/esim-destinations'
 import { regionCounts } from '../../lib/esim-regions'
 import { visaOffers } from '../../data/visa-booking'
 import { hotelName, hotelsIn } from '../../lib/hotels'
@@ -337,7 +339,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                   ))}
                   <div class="f" data-doc>
                     <label for={`nat${i}`}>{k.travellers.nationality}</label>
-                    <select id={`nat${i}`} class={field} data-nat>{NATIONALITIES.map((c) => <option value={c}>{countries[c][locale]}</option>)}</select>
+                    <Select locale={locale} id={`nat${i}`} class={field} data-nat>{NATIONALITIES.map((c) => <option value={c} data-flag={flag(c)} data-hay={Object.values(countries[c]).join(' ')}>{countries[c][locale]}</option>)}</Select>
                   </div>
                 </div>
                 <label class="keep mt-3" data-doc><input type="checkbox" data-save /><span class="tick" aria-hidden="true"><Icon name="check" className="size-4" /></span><span data-save-text>{sc.save}</span></label>
@@ -731,18 +733,9 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .promo .fld { flex: 1; max-width: 16rem; }
   .msg { margin-top: 0.5rem; font-size: var(--text-small); font-weight: 500; }
   .msg[hidden] { display: none; }
-  .msg.bad, .ferr { color: var(--color-danger-fg); }
+  .msg.bad { color: var(--color-danger-fg); }
   .link { text-decoration: underline; text-underline-offset: 3px; }
 
-  /* Fields */
-  .fld { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 1rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); background: var(--color-paper); font-size: 1rem; outline: none; transition: border-color 0.2s; }
-  .fld:focus { border-color: var(--color-forest); }
-  .fld:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  /* Field, radio and error borders reach at least 3:1 against white (WCAG 1.4.11). */
-  .fld.is-bad { border-color: var(--color-danger-fg); }
-  .f label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
-  .ferr { margin-top: 0.35rem; font-size: var(--text-micro); font-weight: 500; }
-  .ferr[hidden] { display: none; }
   .card-box { padding: 1.25rem; border-radius: var(--radius-block); border: 1px solid var(--color-line); }
   @media (min-width: 40rem) { .card-box { padding: 1.5rem; } }
   .card-box legend { float: left; width: 100%; }
@@ -899,6 +892,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import { applyPicks } from '../../scripts/checkout-picks'
   import { fieldProblem, validCardExpiry, validPhone, type Problem, type TravellerType } from '../../lib/checks'
   import { digitsOnly, toLatinDigits } from '../../lib/digits'
+  import { notLatin } from '../../lib/names'
   import { findPromo, promoOff } from '../../lib/promo'
   import { sampleTraveller } from '../../lib/sample-traveller'
   import type { PromoCode } from '../../data/promo-codes'
@@ -1150,6 +1144,17 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       // Digits typed on an Arabic or Kurdish keyboard show as 0-9; the caret stays where it was.
       const v = i.dataset.k === 'phone' || i.dataset.k === 'passport' ? toLatinDigits(i.value) : i.value
       if (v !== i.value) { const at = i.selectionStart; i.value = v; i.setSelectionRange(at, at) }
+      // Letters a passport doesn't have (an Arabic keyboard left on) are pointed out as they are typed.
+      const k = i.dataset.k!
+      if ((k === 'first' || k === 'last' || k === 'passport') && notLatin(i.value)) {
+        const err = i.closest('[data-req]')!.querySelector<HTMLElement>('.ferr')!
+        i.classList.add('is-bad')
+        i.setAttribute('aria-invalid', 'true')
+        i.setAttribute('aria-describedby', err.id)
+        err.textContent = cfg.bad[k === 'passport' ? 'passport' : 'name']
+        err.hidden = false
+        return
+      }
       if (i.value.trim()) { i.classList.remove('is-bad'); i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); i.closest('[data-req]')!.querySelector<HTMLElement>('.ferr')!.hidden = true }
     }))
     $('[data-sample]').addEventListener('click', () => {

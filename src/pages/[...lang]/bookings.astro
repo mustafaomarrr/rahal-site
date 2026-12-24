@@ -15,6 +15,7 @@ import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
 import MyEsims from '../../components/astro/MyEsims.astro'
 import PrintOnly from '../../components/astro/PrintOnly.astro'
+import Select from '../../components/astro/Select.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
@@ -114,13 +115,10 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
       <div class="mx-auto max-w-[48rem]">
         <div class="flex flex-wrap items-center justify-between gap-x-4">
           <h1 class="text-h1 font-bold">{t.title}</h1>
-          <!-- Which list: a small menu, drawn as a word and an arrow over the browser's own select -->
-          <div class="pick">
-            <span aria-hidden="true" data-list-name>{t.tabs.current}</span><Icon name="chevronDown" className="size-4" />
-            <select aria-label={t.tabsLabel} autocomplete="off" data-list>
-              {BOOKING_LISTS.map((id) => <option value={id} data-name={t.tabs[id]}>{t.tabs[id]}{id === 'drafts' && DATA.drafts.length > 0 ? ` (${num(DATA.drafts.length)})` : ''}</option>)}
-            </select>
-          </div>
+          <!-- Which list: a small menu, drawn as a word and an arrow -->
+          <Select locale={locale} box="pick" arrow="size-4" aria-label={t.tabsLabel} autocomplete="off" data-list>
+            {BOOKING_LISTS.map((id) => <option value={id} data-short={t.tabs[id]}>{t.tabs[id]}{id === 'drafts' && DATA.drafts.length > 0 ? ` (${num(DATA.drafts.length)})` : ''}</option>)}
+          </Select>
         </div>
         <p class="mt-2 text-ink-60">{t.lead}</p>
 
@@ -404,10 +402,9 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
 
 <style>
   /* Which list: reads as a word with an arrow; the invisible select on top opens the phone's or browser's own menu. */
-  .pick { position: relative; display: inline-flex; align-items: center; gap: 0.375rem; min-height: 3rem; font-weight: 500; color: var(--color-ink-60); transition: color 0.2s; }
-  .pick:hover { color: var(--color-forest); }
-  .pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 1rem; cursor: pointer; }
-  .pick:has(select:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; border-radius: 4px; }
+  .bk :global(.pick > :is(select, .rs-btn)) { min-height: 3rem; padding-inline-end: 1.375rem; background: transparent; font-weight: 500; color: var(--color-ink-60); transition: color 0.2s; }
+  .bk :global(.pick:hover > :is(select, .rs-btn, .rs-arrow)) { color: var(--color-forest); }
+  .bk :global(.pick > .rs-arrow) { inset-inline-end: 0; color: var(--color-ink-60); }
 
   /* Which kind: small icons and words on one line, the chosen one underlined. */
   .kinds { display: flex; gap: 0.875rem; border-bottom: 1px solid var(--color-grey-200); overflow-x: auto; scrollbar-width: none; }
@@ -539,7 +536,6 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
     const view = readView(location.search)
     const kindTabs = [...root.querySelectorAll<HTMLButtonElement>('[data-kind-tab]')]
     const listMenu = root.querySelector<HTMLSelectElement>('[data-list]')!
-    const listName = root.querySelector<HTMLElement>('[data-list-name]')!
     const esimBox = root.querySelector<HTMLElement>('[data-esim-box]')!
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
     const nf = new Intl.NumberFormat(root.dataset.numLocale)
@@ -549,7 +545,6 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
       const { kind } = view
       kindTabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kindTab === kind)))
       listMenu.value = view.list
-      listName.textContent = listMenu.selectedOptions[0].dataset.name ?? ''
 
       const esims = kind === 'esim' && (view.list === 'current' || view.list === 'past')
       const esimCards = [...esimBox.querySelectorAll<HTMLElement>('[data-me-when]')]
@@ -572,7 +567,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
         }
         if (id === 'drafts') {
           const option = listMenu.querySelector<HTMLOptionElement>('option[value="drafts"]')!
-          option.textContent = `${option.dataset.name}${shown ? ` (${nf.format(shown)})` : ''}`
+          option.textContent = `${option.dataset.short}${shown ? ` (${nf.format(shown)})` : ''}`
         }
         if (id === 'requests') {
           panel.querySelector<HTMLElement>('[data-requests]')!.hidden = !shown

@@ -9,6 +9,7 @@
  */
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import PostItem from './_PostItem.astro'
+import Select from '../../../components/astro/Select.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { localePath, pick, type Locale } from '../../../lib/i18n'
 import type { BlogItem } from '../../../lib/blog'
@@ -57,15 +58,13 @@ const forms = t.blog.results
     </nav>
     {
       topics.length > 1 && (
-        <label class="topic">
-          <Icon name="tune" className="size-5 shrink-0" />
-          <span class="sr-only">{t.blog.topicLabel}</span>
-          <select data-blog-topic autocomplete="off">
+        <div class="topic">
+          <Icon name="tune" className="topic-ico size-5" />
+          <Select locale={locale} arrow="size-4" data-blog-topic aria-label={t.blog.topicLabel} autocomplete="off">
             <option value="">{topicAll ?? t.blog.topicAll}</option>
             {topics.map((x) => <option value={x.value}>{x.label}</option>)}
-          </select>
-          <Icon name="chevronDown" className="size-4 shrink-0" />
-        </label>
+          </Select>
+        </div>
       )
     }
   </div>
@@ -103,11 +102,10 @@ const forms = t.blog.results
   .tab { display: flex; min-height: 3.25rem; flex: none; align-items: center; border-bottom: 3px solid transparent; font-weight: 500; white-space: nowrap; color: var(--color-ink-60); transition: color 0.2s, border-color 0.2s; }
   .tab:hover { color: var(--color-forest); }
   .tab[aria-current] { border-color: var(--color-forest); font-weight: 700; color: var(--color-forest); }
-  .topic { position: relative; display: flex; min-height: 3rem; align-items: center; gap: 0.625rem; margin-top: 1rem; padding-inline: 0.875rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-field); transition: border-color 0.2s; }
-  .topic:hover, .topic:focus-within { border-color: var(--color-forest); }
-  .topic select { position: absolute; inset: 0; width: 100%; appearance: none; background: transparent; border-radius: inherit; padding-inline: 2.875rem 2.5rem; font-size: 1rem; font-weight: 500; cursor: pointer; text-overflow: ellipsis; }
-  .topic > :global(svg:last-child) { margin-inline-start: auto; }
-  .topic > :global(svg) { pointer-events: none; }
+  .topic { position: relative; margin-top: 1rem; }
+  .topic :global(.rs > :is(select, .rs-btn)) { width: 100%; min-height: 3rem; padding-inline: 2.875rem 2.5rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-field); background: var(--color-paper); font-size: 1rem; font-weight: 500; transition: border-color 0.2s; }
+  .topic :global(.rs > :is(select, .rs-btn):is(:hover, :focus, [aria-expanded='true'])) { border-color: var(--color-forest); }
+  .topic > :global(.topic-ico) { position: absolute; z-index: 1; inset-inline-start: 0.875rem; top: 50%; translate: 0 -50%; pointer-events: none; }
   :global(html:not(.js)) .topic { display: none; }
   @media (min-width: 48rem) {
     .bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; border-bottom: 1px solid var(--color-grey-200); }

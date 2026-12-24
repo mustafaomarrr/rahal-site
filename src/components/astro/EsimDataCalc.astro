@@ -10,11 +10,12 @@
  *   before the script runs; the script makes the controls live and reads ?country= & ?days= on the own page.
  */
 import { Icon } from '../ui/Icon'
+import Select from './Select.astro'
 import { formatNumber, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { esimData } from '../../i18n/pages/esim-data'
 import { esimDestinations } from '../../i18n/pages/esim-destinations'
 import { HEADROOM, HOURS, PLAN_SIZES, PRESETS, START_PRESET, TRIP_DAYS, USAGE, type PresetId } from '../../data/esim-data-usage'
-import { esimCountries, esimName, POPULAR, REGIONS, GLOBAL } from '../../data/esim-destinations'
+import { esimCountries, esimName, esimSearchWords, flag, POPULAR, REGIONS, GLOBAL } from '../../data/esim-destinations'
 import { mbPerDay, roundGb, suggestPlan, tripGb } from '../../lib/esim-data'
 
 interface Props {
@@ -32,6 +33,7 @@ const d = pick(esimDestinations, locale, 'esim-destinations')
 const num = (n: number) => formatNumber(n, locale)
 const presetIds = Object.keys(PRESETS) as PresetId[]
 const regions = [...REGIONS, GLOBAL]
+const hay = (code: string) => esimSearchWords(code).join(' ')
 const countries = esimCountries(locale)
 const popular = POPULAR.map((c) => ({ code: c, name: esimName(c, locale) }))
 const names: Record<string, string> = Object.fromEntries([
@@ -85,20 +87,17 @@ const H = heading ?? 'h2'
     <div class:list={['grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[minmax(0,1fr)_auto]', heading && 'mt-6']}>
       <div class="min-w-0">
         <label for={`ed-country-${locale}`} class="mb-2 block text-small font-bold">{t.country.label}</label>
-        <div class="relative">
-          <select id={`ed-country-${locale}`} class="ed-select h-14 w-full rounded-card border-2 border-grey-500 bg-paper ps-5 pe-12 text-body outline-none transition-colors focus:border-forest" data-ed-country>
-            <optgroup label={d.popular}>
-              {popular.map((c) => <option value={c.code} selected={c.code === start}>{c.name}</option>)}
-            </optgroup>
-            <optgroup label={d.tabs.regions}>
-              {regions.map((r) => <option value={r.code} selected={r.code === start && !POPULAR.includes(start as never)}>{names[r.code]}</option>)}
-            </optgroup>
-            <optgroup label={d.all}>
-              {countries.map((c) => <option value={c.code} selected={c.code === start && !POPULAR.includes(start as never)}>{c.name}</option>)}
-            </optgroup>
-          </select>
-          <Icon name="chevronDown" className="pointer-events-none absolute end-4 top-1/2 size-5 -translate-y-1/2" />
-        </div>
+        <Select locale={locale} id={`ed-country-${locale}`} class="h-14 w-full rounded-card border-2 border-grey-500 bg-paper ps-5 pe-12 text-body font-bold" data-ed-country>
+          <optgroup label={d.popular}>
+            {popular.map((c) => <option value={c.code} data-flag={flag(c.code)} data-hay={hay(c.code)} selected={c.code === start}>{c.name}</option>)}
+          </optgroup>
+          <optgroup label={d.tabs.regions}>
+            {regions.map((r) => <option value={r.code} data-hay={hay(r.code)} selected={r.code === start && !POPULAR.includes(start as never)}>{names[r.code]}</option>)}
+          </optgroup>
+          <optgroup label={d.all}>
+            {countries.map((c) => <option value={c.code} data-flag={c.flag} data-hay={hay(c.code)} selected={c.code === start && !POPULAR.includes(start as never)}>{c.name}</option>)}
+          </optgroup>
+        </Select>
       </div>
       <div>
         <span id={`ed-days-l-${locale}`} class="mb-2 block text-small font-bold">{t.days.label}</span>
@@ -185,7 +184,6 @@ const H = heading ?? 'h2'
 <style is:global>
   [data-esim-data] .text-display-sm { font-size: clamp(2rem, 1.6rem + 2vw, 2.75rem); }
   [data-esim-data] .text-mint { color: color-mix(in srgb, var(--color-mint) 86%, transparent); }
-  [data-esim-data] .ed-select { appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
   [data-esim-data] .ed-step { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex: none; border-radius: var(--radius-chip); transition: background-color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
   [data-esim-data] .ed-step:hover { background: var(--color-grey-100); }
   [data-esim-data] .ed-step:active { transform: scale(0.92); }

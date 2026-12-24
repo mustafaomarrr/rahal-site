@@ -1,0 +1,61 @@
+/* Rahal list (src/components/astro/Select.astro, src/scripts/select.ts): a sheet from the bottom on phones, a list under
+   the field on wider screens. Rows follow the search's city lists (PlaceOption.astro). */
+.rs { position: relative; display: block; min-width: 0; }
+.rs-arrow { position: absolute; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; pointer-events: none; }
+.rs > select { appearance: none; -webkit-appearance: none; cursor: pointer; }
+/* The browser's own select stays in the form with the value; people press the button. */
+.rs > select.rs-native { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+.rs-btn { display: flex; align-items: center; gap: 0.625rem; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rs-btn > img { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; object-fit: cover; }
+.rs-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-btn > img, .rs-pic > img { outline: 1px solid color-mix(in srgb, var(--color-forest) 12%, transparent); outline-offset: -1px; }
+
+.rs-pop { position: fixed; inset: auto 0 var(--kb, 0px); width: 100%; max-width: none; height: auto; max-height: min(82dvh, calc(var(--vh, 100dvh) - 1rem)); margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 2rem 2rem 0 0; background: var(--color-paper); color: var(--color-forest); }
+.rs-pop[open] { display: flex; animation: rs-sheet 0.28s var(--ease-out-rahal); }
+.rs-pop::backdrop { background: color-mix(in srgb, var(--color-forest) 45%, transparent); animation: rs-fade 0.2s var(--ease-out-rahal); }
+.rs-pop.is-closing { pointer-events: none; }
+.rs-pop.is-closing::backdrop { opacity: 0; transition: opacity 0.2s; }
+.rs-in { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.rs-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0.75rem 0.5rem; padding-inline: 1.25rem 0.75rem; }
+.rs-title { min-width: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+.rs-x { display: grid; flex: none; width: 3rem; height: 3rem; place-items: center; border-radius: var(--radius-pill); }
+.rs-x:hover { background: var(--color-grey-100); }
+.rs-find { padding: 0 1.25rem 0.5rem; }
+.rs-find input { width: 100%; height: 3.25rem; padding-inline: 1rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); background: var(--color-paper); font-size: 1rem; outline: none; }
+.rs-find input::placeholder { color: var(--color-grey-700); opacity: 1; }
+.rs-find input:focus { border-color: var(--color-forest); }
+.rs-find input::-webkit-search-cancel-button { display: none; }
+.rs-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem 0.75rem calc(1rem + env(safe-area-inset-bottom)); outline: none; }
+.rs-group { padding: 1rem 0.5rem 0.25rem; font-size: 0.875rem; font-weight: 700; color: var(--color-grey-700); }
+.rs-opt { display: flex; min-height: 3.5rem; align-items: center; gap: 0.875rem; padding: 0.5rem; border-radius: 1rem; font-size: 1.125rem; font-weight: 500; line-height: 1.4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rs-opt[aria-selected='true'] { font-weight: 700; }
+.rs-opt:active { background: var(--color-grey-200); }
+/* The row the keyboard is on; a finger doesn't need it. */
+@media (hover: hover) { .rs-opt.is-on { background: var(--color-grey-100); } }
+.rs-pop.is-keys .rs-opt.is-on { background: var(--color-grey-100); outline: 2px solid var(--color-forest); outline-offset: -2px; }
+.rs-pic { display: grid; flex: none; width: 2.5rem; height: 2.5rem; place-items: center; overflow: hidden; border-radius: 0.625rem; background: var(--color-grey-200); }
+.rs-pic > img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.rs-name { flex: 1; min-width: 0; }
+.rs-note { flex: none; font-size: 1rem; font-weight: 500; color: var(--color-grey-700); font-variant-numeric: tabular-nums; }
+.rs-tick { display: grid; flex: none; width: 1.5rem; place-items: center; }
+.rs-none { padding: 0.5rem 1.25rem 1.5rem; color: var(--color-grey-700); }
+
+@media (min-width: 48rem) and (min-height: 30rem) {
+  /* Placed and sized by the script. */
+  .rs-pop { inset: auto; border: 1.5px solid var(--color-grey-300); border-radius: 1.25rem; }
+  .rs-pop[open] { animation: rs-drop 0.18s var(--ease-out-rahal); }
+  .rs-pop::backdrop { background: transparent; }
+  .rs-head { display: none; }
+  .rs-find { padding: 0.75rem 0.75rem 0.25rem; }
+  .rs-find input { height: 3rem; }
+  .rs-list { padding: 0.5rem; }
+  .rs-opt { min-height: 3rem; padding-block: 0.375rem; border-radius: 0.75rem; font-size: 1.0625rem; }
+  .rs-pic { width: 2rem; height: 2rem; border-radius: 0.5rem; }
+  .rs-none { padding: 0.5rem 1.25rem 1.25rem; }
+  /* No dimming here, so the scrollbar's empty place keeps the page's own colour. */
+  html:has(.rs-pop:modal):not(:has(dialog:modal:not(.rs-pop))) { background: var(--color-paper); }
+}
+@keyframes rs-fade { from { opacity: 0; } }
+@keyframes rs-sheet { from { transform: translateY(100%); } }
+@keyframes rs-drop { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .rs-pop[open], .rs-pop::backdrop { animation: none; } .rs-pop.is-closing::backdrop { transition: none; } }

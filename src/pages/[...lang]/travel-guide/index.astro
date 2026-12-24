@@ -24,6 +24,7 @@ import { BAGHDAD, REGIONS, REGION_VIEW, guideRegion, kmFromBaghdad } from '../..
 import { CURATED, EXTRAS, LOCAL, SEASONS, STYLES, bestLabel, easeOf, photoUrl, seasonsOf, type Ease, type Style } from '../../../data/guide-local'
 import { absUrl, inLang } from '../../../lib/seo'
 import { editorial } from '../../../i18n/pages/editorial'
+import Select from '../../../components/astro/Select.astro'
 import { esimRegional } from '../../../i18n/pages/esim-regional'
 import { guideV6 } from '../../../i18n/pages/guide-v6'
 import { guideGlobe } from '../../../i18n/pages/guide-globe'
@@ -293,10 +294,10 @@ const jsonLd = [
       <div class="grid gap-6 overflow-y-auto px-5 py-5">
         <div>
           <label for="s-region" class="flex items-center gap-2 font-bold"><Icon name="place" className="size-5" />{v.filters.region}</label>
-          <select id="s-region" data-s-region class="mt-3 min-h-12 w-full rounded-chip border border-grey-500 bg-paper px-4">
+          <Select locale={locale} box="mt-3" id="s-region" data-s-region class="min-h-13 w-full rounded-chip border-[1.5px] border-grey-500 bg-paper ps-4 pe-12 font-medium">
             <option value="all">{g.regions.all}</option>
             {regions.map((r) => <option value={r} data-lon={REGION_VIEW[r].lon} data-lat={REGION_VIEW[r].lat}>{g.regions[r]}</option>)}
-          </select>
+          </Select>
         </div>
         <fieldset>
           <legend class="flex items-center gap-2 font-bold"><Icon name="bag" className="size-5" />{v.filters.style}</legend>
