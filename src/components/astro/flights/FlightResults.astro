@@ -157,7 +157,9 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
       <p class="tc-price"><b data-tc-price>…</b> <span>{t.currency}</span></p>
       <p class="tc-len" data-tc-len></p>
       <button type="button" class="tc-all" data-tc-all aria-controls="tc-cal" aria-expanded="false"><Icon name="calendar" className="size-5" /><span data-tc-all-t>{v.dates.all}</span></button>
+      <button type="button" class="tc-turn" data-tc-turn="-1" aria-label={v.dates.prev} disabled><Icon name="chevronBack" className="size-5" /></button>
       <div class="tc-cal" id="tc-cal" data-tc-cal></div>
+      <button type="button" class="tc-turn" data-tc-turn="1" aria-label={v.dates.next}><Icon name="chevron" className="size-5" /></button>
       <p class="tc-legend" data-tc-legend hidden>{v.dates.legendFlights}</p>
       <button type="button" class="tc-way" data-tc-way hidden></button>
       <p class="sr-only" aria-live="polite" data-tc-say></p>
@@ -554,9 +556,24 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
   .tc:not(.is-open) .tc-all { grid-row: 1; grid-column: 2; align-self: stretch; padding-inline: 1rem; border-inline-start: 1px solid var(--color-grey-200); }
   .tc:not(.is-open) .tc-cal { overflow-x: auto; scrollbar-width: none; }
   .tc-cal::-webkit-scrollbar { display: none; }
-  .tc-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(5.25rem, 1fr); }
-  @media (min-width: 64rem) { .tc-strip { grid-auto-columns: minmax(4.5rem, 1fr); } }
-  .tc-chip { position: relative; display: grid; min-height: 4rem; align-content: center; justify-items: center; font-size: var(--text-small); line-height: 1.5; transition: background-color 0.2s; }
+  .tc-cal { container-type: inline-size; }
+  .tc-strip { display: flex; width: max-content; }
+  /* Three days and a half on a phone, so it is clear that the row goes on; a whole week from tablets up. */
+  .tc-group > div { display: grid; grid-auto-flow: column; grid-auto-columns: max(5rem, 100cqi / 3.5); }
+  @media (min-width: 48rem) { .tc-group > div { grid-auto-columns: calc(100cqi / 7); } }
+  .tc-group p { padding-top: 0.5rem; font-size: var(--text-micro); line-height: 1.4; color: var(--soft); }
+  .tc-group p span { position: sticky; inset-inline-start: 0; display: inline-block; padding-inline: 1rem; white-space: nowrap; }
+  .tc-group + .tc-group { border-inline-start: 1px solid var(--color-grey-200); }
+  .tc-turn { display: none; }
+  @media (min-width: 64rem) and (hover: hover) {
+    .tc:not(.is-open) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+    .tc:not(.is-open) .tc-all { grid-column: 4; }
+    .tc:not(.is-open) .tc-cal { grid-row: 1; grid-column: 2; }
+    .tc:not(.is-open) .tc-turn { display: grid; grid-row: 1; place-items: center; align-self: stretch; width: 2.75rem; transition: opacity 0.2s; }
+    .tc-turn:disabled { opacity: 0.25; cursor: default; }
+    .tc-turn:not(:disabled):hover { background: var(--color-grey-50); }
+  }
+  .tc-chip { position: relative; display: grid; min-height: 3.5rem; align-content: center; justify-items: center; font-size: var(--text-small); line-height: 1.5; transition: background-color 0.2s; }
   .tc-chip b { font-weight: 500; }
   .tc-chip small { font-size: var(--text-micro); color: var(--soft); }
   .tc-chip::after { content: ''; position: absolute; inset-inline: 0.75rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--ink); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
@@ -565,7 +582,7 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
   .tc-chip[aria-pressed='true']::after { transform: none; }
   .tc-chip.is-low small { padding-inline: 0.35rem; border-radius: var(--radius-tag); background: var(--color-success); color: var(--color-success-fg); font-weight: 700; }
   .tc-chip:disabled { opacity: 0.4; cursor: default; }
-  .tc-chip:focus-visible, .tc-all:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: var(--radius-control); }
+  .tc-chip:focus-visible, .tc-all:focus-visible, .tc-turn:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: var(--radius-control); }
   @media (hover: hover) { .tc-chip:not(:disabled, [aria-pressed='true']):hover, .tc:not(.is-open) .tc-all:hover { background: var(--color-grey-50); } }
   @media (max-width: 47.99rem) { .tc:not(.is-open) .tc-all { width: 3.25rem; padding: 0; } .tc:not(.is-open) .tc-all span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 

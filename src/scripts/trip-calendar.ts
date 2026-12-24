@@ -1,6 +1,7 @@
 /**
  * Trip calendar (flight results): a real calendar on the page, in place of a date pop-up.
- * - Closed: one row of seven days, each with the price of leaving on it. A tap moves the trip and keeps its length.
+ * - Closed: a row of days from today on, each with the price of leaving on it. A tap moves the trip and keeps its
+ *   length. The row has no end: more days join it before the last one comes into view, by finger, mouse or arrow.
  * - Open: whole months, in the same place. The first tap moves the departure (the trip keeps its length), the second one picks the return.
  * - Every price is the whole trip you get by tapping that day, per person.
  * - The day cheaper than the trip is the only coloured mark, and only when there is one.
@@ -42,6 +43,9 @@ export type TripCalendarOpts = {
 const DAY = 86_400_000
 /** Last day that can be picked, counted from today. */
 const LAST = 360
+/** The row of days: how many wait past the picked one (and join each time), and how far around it "cheaper" looks. */
+const MORE = 21
+const NEAR = 5
 type Month = { a: number; b: number }
 
 export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
@@ -56,6 +60,7 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
   const legend = $('[data-tc-legend]')
   const sayOut = $('[data-tc-say]')
   const allLabel = allText.textContent ?? ''
+  const turns = [...root.querySelectorAll<HTMLButtonElement>('[data-tc-turn]')]
 
   const wide = matchMedia('(min-width: 48rem)')
   const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -124,15 +129,8 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
     const two = wide.matches || (e != null && s <= one.b && e > one.b) || one.b - FIRST_WEEK < 21
     return two ? [one, monthAt(anchor + 1)] : [one]
   }
-  // The row stays put while the trip still starts in it, so the days don't jump away under the finger.
-  const ROW = 7
-  let first = 0
-  const row = () => {
-    if (s < first || s > first + ROW - 1 || (first === 0 && s > 3)) first = clamp(s - 3, 0, LAST - ROW + 1)
-    return first
-  }
   const shown = () => {
-    const spans = open ? months() : [{ a: row(), b: row() + ROW - 1 }]
+    const spans = open ? months() : [{ a: s - NEAR, b: s + NEAR }]
     const out: number[] = []
     for (const { a, b } of spans) for (let i = Math.max(0, a); i <= Math.min(LAST, b); i++) out.push(i)
     return out
@@ -191,27 +189,66 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
     })
     return `<div class="tc-open">${parts.join('')}</div>`
   }
-  /** Closed: the row of days. Taps only change what is picked, so the same buttons stay and the line under them moves. */
+  /**
+   * Closed: the row of days, grouped by month so the month's name stays above them. It always starts today and only
+   * grows at the far end, so nothing moves under the finger; taps change what is picked and keep the same buttons.
+   */
   let made = ''
-  const drawRow = (days: number[]) => {
-    const key = `${days[0]}/${len()}/${e == null}`
-    if (key !== made || !cal.querySelector('.tc-strip')) {
-      cal.innerHTML = `<div class="tc-strip">${days
-        .map((i) => {
-          const t = i + len() <= LAST ? fare(i, e == null ? null : i + len()) : null
-          return `<button type="button" class="tc-chip" data-i="${i}"${t == null ? ' disabled' : ''}><b>${fWdS.format(day(i))} ${nf.format(day(i).getDate())}</b><small>${t == null ? '' : nf.format(t)}</small></button>`
-        })
-        .join('')}</div>`
-      made = key
-    }
-    cal.querySelectorAll<HTMLButtonElement>('.tc-chip').forEach((b) => {
-      const i = Number(b.dataset.i)
-      b.setAttribute('aria-pressed', String(i === s))
-      b.classList.toggle('is-low', i === low)
-      b.setAttribute('aria-label', [o.labels.a, fFull.format(day(i)), `${b.querySelector('small')!.textContent} ${o.currency}`, i === low ? o.labels.cheapest : ''].filter(Boolean).join(sep))
-    })
+  let last = -1
+  const label = (b: HTMLElement) => {
+    const i = Number(b.dataset.i)
+    b.setAttribute('aria-label', [o.labels.a, fFull.format(day(i)), `${b.querySelector('small')!.textContent} ${o.currency}`, i === low ? o.labels.cheapest : ''].filter(Boolean).join(sep))
   }
-  /** Phones: the picked day comes to the middle of the row. */
+  const grow = (to: number) => {
+    const strip = cal.querySelector('.tc-strip')!
+    for (; last < Math.min(LAST, to); ) {
+      last++
+      const m = String(monthNo(last))
+      let g = strip.lastElementChild as HTMLElement | null
+      if (g?.dataset.m !== m) {
+        g = document.createElement('div')
+        g.className = 'tc-group'
+        g.dataset.m = m
+        g.innerHTML = `<p aria-hidden="true"><span>${fMonth.format(day(last))}</span></p><div></div>`
+        strip.append(g)
+      }
+      const t = last + len() <= LAST ? fare(last, e == null ? null : last + len()) : null
+      const days = g!.lastElementChild!
+      days.insertAdjacentHTML('beforeend', `<button type="button" class="tc-chip" data-i="${last}" aria-pressed="false"${t == null ? ' disabled' : ''}><b>${fWdS.format(day(last))} ${nf.format(day(last).getDate())}</b><small>${t == null ? '' : nf.format(t)}</small></button>`)
+      label(days.lastElementChild as HTMLElement)
+    }
+  }
+  const drawRow = () => {
+    const key = `${len()}/${e == null}`
+    if (key !== made || !cal.querySelector('.tc-strip')) {
+      const [at, to] = made && cal.querySelector('.tc-strip') ? [cal.scrollLeft, last] : [0, 0]
+      cal.innerHTML = '<div class="tc-strip"></div>'
+      last = -1
+      grow(to)
+      grow(s + MORE)
+      cal.scrollLeft = at
+      made = key
+    } else grow(s + MORE)
+    cal.querySelectorAll<HTMLButtonElement>('.tc-chip[aria-pressed="true"], .tc-chip.is-low').forEach((b) => {
+      b.setAttribute('aria-pressed', 'false')
+      b.classList.remove('is-low')
+      label(b)
+    })
+    cal.querySelector(`.tc-chip[data-i="${s}"]`)?.setAttribute('aria-pressed', 'true')
+    const cheap = low == null ? null : cal.querySelector<HTMLElement>(`.tc-chip[data-i="${low}"]`)
+    if (cheap) {
+      cheap.classList.add('is-low')
+      label(cheap)
+    }
+  }
+  /** Near the end of the row, more days join it; the arrows (mouse only) rest at either end. */
+  const reach = () => {
+    if (open) return
+    const at = Math.abs(cal.scrollLeft)
+    if (cal.scrollWidth - cal.clientWidth - at < cal.clientWidth * 1.5) grow(last + MORE)
+    turns.forEach((b) => (b.disabled = Number(b.dataset.tcTurn) < 0 ? at < 2 : cal.scrollWidth - cal.clientWidth - at < 2))
+  }
+  /** The picked day comes to the middle of the row, so the days after it show too. */
   const centre = (smooth: boolean) => {
     const on = cal.querySelector<HTMLElement>('.tc-chip[aria-pressed="true"]')
     if (!on) return
@@ -233,7 +270,7 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
     if (open) {
       cal.innerHTML = monthsHtml()
       made = ''
-    } else drawRow(days)
+    } else drawRow()
 
     when.textContent = e == null ? fDay.format(day(s)) : `${fDay.format(day(s))} – ${fDay.format(day(e))}`
     lenOut.textContent = e == null ? (o.labels.oneway ?? '') : o.days(len())
@@ -273,7 +310,10 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
     drawnPhase = phase
     draw()
     if (had) cal.querySelector<HTMLElement>(`[data-i="${focusDay}"]`)?.focus({ preventScroll: true })
-    if (!open) centre(strip)
+    if (!open) {
+      centre(strip)
+      reach()
+    }
     if (still.matches || kind === 'now' || !open) return
     const after = spots()
     cal.querySelectorAll<SVGElement>('[data-end]').forEach((el) => {
@@ -364,6 +404,11 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
     const again = cal.querySelector<HTMLElement>(`[data-nav="${n}"]:not(:disabled)`) ?? cal.querySelector<HTMLElement>('.tc-nav:not(:disabled)')
     again?.focus({ preventScroll: true })
   })
+  cal.addEventListener('scroll', reach, { passive: true })
+  turns.forEach((b) => b.addEventListener('click', () => {
+    const by = Number(b.dataset.tcTurn) * (rtl ? -1 : 1) * cal.clientWidth
+    cal.scrollBy({ left: by, behavior: still.matches ? 'instant' : 'smooth' })
+  }))
   all.addEventListener('click', () => setOpen(!open))
   way.addEventListener('click', () => {
     if (e == null) {
