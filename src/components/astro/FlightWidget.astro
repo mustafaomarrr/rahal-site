@@ -114,7 +114,7 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
 
 <style is:global>
   .fw { container: fw / inline-size; position: relative; }
-  .fw-box { display: grid; gap: 0.875rem; padding: 0.875rem 1.25rem 0.875rem; border-radius: var(--radius-block); overflow: hidden; }
+  .fw-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.875rem; padding: 0.875rem 1.25rem 0.875rem; border-radius: var(--radius-block); overflow: hidden; }
   .fw p { margin: 0; }
   .fw-label, .fw-half, .fw-was, .fw-code, .fw-now, .fw-note, .fw-end span { color: color-mix(in srgb, var(--color-mint) 78%, var(--color-forest)); }
   .fw-clock, .fw-now, .fw-was, .fw-big b, .fw-code { font-variant-numeric: tabular-nums; }
@@ -156,7 +156,9 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
   .fw-end { min-width: 0; font-size: var(--text-small); line-height: 1.5; }
   .fw-end strong { display: block; font-size: 1.125rem; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fw-end:last-child { text-align: end; }
+  .fw-end > span { white-space: nowrap; }
   .fw-end .fw-clock { color: var(--color-paper); font-weight: 700; }
+  .fw-route.is-off .fw-clock { text-decoration: line-through; }
   .fw-route.is-off .fw-dots, .fw-route.is-off .fw-done { border-color: var(--color-forest-700); }
   .fw .is-calm { color: color-mix(in srgb, var(--color-mint) 88%, var(--color-forest)); }
   .fw .is-go { color: var(--color-volt); }
@@ -212,6 +214,21 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
     .fw-btn { width: 100%; }
     .fw-rail { grid-area: rail; margin: 0; padding: 0; }
     .fw-note { grid-area: head; align-self: end; max-width: 9.5rem; margin-bottom: 0.375rem; text-align: start; }
+  }
+
+  /* Tight on room (the smallest phones, small laptops): the fare goes under the button's words. */
+  @container fw (max-width: 20rem) {
+    .fw-btn { flex-direction: column; gap: 0; line-height: 1.35; }
+    .fw-kinds { gap: 0.625rem; }
+    .fw-kinds button, .fw-label { font-size: 0.8125rem; }
+    .fw-big b { font-size: 2.375rem; }
+  }
+  @container fw (min-width: 60rem) and (max-width: 73.99rem) {
+    .fw-box { column-gap: 1.5rem; }
+    .fw-lead { column-gap: 1.25rem; }
+    .fw-offer { min-width: 0; }
+    .fw-btn { flex-direction: column; gap: 0; line-height: 1.35; }
+    .fw-btn svg { display: none; }
   }
 
   @media (prefers-reduced-motion: no-preference) {

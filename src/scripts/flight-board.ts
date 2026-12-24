@@ -33,7 +33,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-flights]')) {
   const draw = () => {
     const now = Date.now()
     const isLate = late !== null
-    const rows = boardRows(feedRows ?? sampleRows(sample, base, now), kind, now, max)
+    // Late: forget the moved times too, so the row is in scheduled order.
+    const all = feedRows ?? sampleRows(sample, base, now)
+    const rows = boardRows(isLate ? all.map((f) => ({ ...f, newAt: undefined })) : all, kind, now, max)
     const open = rows.find((f) => flightId(f) === picked) ?? rows[nextFlight(rows, now)]
     const [clock, half] = clockParts(now, ctx.copy)
     const time = $('now') as HTMLTimeElement
