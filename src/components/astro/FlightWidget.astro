@@ -114,7 +114,7 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
 
 <style is:global>
   .fw { container: fw / inline-size; position: relative; }
-  .fw-box { display: grid; gap: 1rem; padding: 1.125rem 1.25rem 1rem; border-radius: var(--radius-block); overflow: hidden; }
+  .fw-box { display: grid; gap: 0.875rem; padding: 0.875rem 1.25rem 0.875rem; border-radius: var(--radius-block); overflow: hidden; }
   .fw p { margin: 0; }
   .fw-label, .fw-half, .fw-was, .fw-code, .fw-now, .fw-note, .fw-end span { color: color-mix(in srgb, var(--color-mint) 78%, var(--color-forest)); }
   .fw-clock, .fw-now, .fw-was, .fw-big b, .fw-code { font-variant-numeric: tabular-nums; }
@@ -126,13 +126,13 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
   .fw-kinds { display: flex; gap: 0.875rem; }
   .fw-kinds button { position: relative; display: inline-flex; align-items: center; gap: 0.375rem; min-height: 3rem; font-size: var(--text-small); font-weight: 700; color: color-mix(in srgb, var(--color-mint) 78%, var(--color-forest)); transition: color 0.2s; }
   .fw-kinds button svg { display: none; }
-  .fw-kinds button::after { content: ''; position: absolute; inset-inline: 0; bottom: 0.5rem; height: 2px; background: var(--color-volt); transform: scaleX(0); transition: transform 0.2s var(--ease-out-rahal); }
+  .fw-kinds button::after { content: ''; position: absolute; inset-inline: 0; bottom: 0.5rem; height: 2px; background: var(--color-paper); transform: scaleX(0); transition: transform 0.2s var(--ease-out-rahal); }
   .fw-kinds button[aria-pressed='true'] { color: var(--color-paper); }
   .fw-kinds button[aria-pressed='true']::after { transform: none; }
   @media (hover: hover) { .fw-kinds button:hover { color: var(--color-paper); } }
 
   /* The open flight: countdown and gate, then the line between the two cities. */
-  .fw-lead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.875rem 1rem; align-items: end; }
+  .fw-lead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.625rem 1rem; align-items: end; }
   .fw-label { font-size: var(--text-small); line-height: 1.4; }
   .fw-big { display: flex; align-items: baseline; gap: 0.375rem; font-size: 1.125rem; font-weight: 700; line-height: 1.1; min-height: 2.75rem; white-space: nowrap; }
   .fw-big b { font-size: 2.75rem; line-height: 1; letter-spacing: 0; }
@@ -140,10 +140,11 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
   .fw-count .fw-big b { color: var(--color-volt); }
   .fw-gate { text-align: end; }
   .fw-gate .fw-big { justify-content: flex-end; }
-  .fw-route { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0.25rem; }
-  .fw-flight { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: var(--text-small); font-weight: 700; min-height: 1.5rem; }
+  .fw-route { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 0.5rem; }
+  .fw-flight { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.125rem; padding-top: 0.125rem; font-size: var(--text-small); font-weight: 700; line-height: 1.4; }
+  .fw-flight > span:first-child { display: inline-flex; align-items: center; gap: 0.375rem; }
   .fw-flight img { width: 1.5rem; height: 1.5rem; border-radius: 999px; object-fit: contain; background: var(--color-paper); }
-  .fw-status { display: inline-flex; align-items: center; gap: 0.25rem; margin-inline-start: 0.25rem; }
+  .fw-status { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 500; white-space: nowrap; }
   .fw-line { grid-column: 1 / -1; position: relative; height: 1.75rem; }
   .fw-dots, .fw-done { position: absolute; top: calc(50% - 1.5px); height: 0; inset-inline: 0.75rem; border-top: 3px dotted var(--color-volt); }
   .fw-done { border-top-style: solid; inset-inline-end: auto; width: calc((100% - 1.5rem) * var(--at)); }
@@ -165,20 +166,21 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
   /* What leaves next: swipe or drag, tap one to open it. The volt line marks the open one. */
   .fw-rail { display: flex; list-style: none; margin: 0 -1.25rem; padding: 0 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; scrollbar-width: none; }
   .fw-rail::-webkit-scrollbar { display: none; }
-  .fw-rail li { flex: 1 0 auto; min-width: 5.75rem; scroll-snap-align: start; }
-  .fw-rail button { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 4.5rem; padding: 0.625rem 0 0; padding-inline-end: 0.875rem; border-top: 1px solid var(--color-line-dark); text-align: start; line-height: 1.45; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
-  .fw-rail button::before { content: ''; position: absolute; top: -1px; inset-inline: 0 0.875rem; height: 3px; background: var(--color-volt); transform: scaleX(0); transform-origin: 0 0; transition: transform 0.26s var(--ease-out-rahal); }
+  .fw-rail li { flex: 1 0 auto; min-width: 5.25rem; scroll-snap-align: start; }
+  .fw-rail button { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 3.5rem; padding: 0.5rem 0 0; padding-inline-end: 1.125rem; border-top: 1px solid var(--color-line-dark); text-align: start; line-height: 1.45; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .fw-rail button::before { content: ''; position: absolute; top: -1px; inset-inline: 0 1.125rem; height: 3px; background: var(--color-volt); transform: scaleX(0); transform-origin: 0 0; transition: transform 0.26s var(--ease-out-rahal); }
   [dir='rtl'] .fw-rail button::before { transform-origin: 100% 0; }
   .fw-rail button[aria-pressed='true']::before { transform: none; }
   .fw-rail .fw-clock { font-weight: 700; }
   .fw-rail .fw-half { font-size: var(--text-micro); }
   .fw-city { font-size: var(--text-small); }
-  .fw-word { font-size: var(--text-micro); font-weight: 500; color: color-mix(in srgb, var(--color-mint) 78%, var(--color-forest)); }
+  .fw-word { font-size: var(--text-micro); font-weight: 500; margin-inline-start: 0.25rem; }
   .fw-rail .is-off .fw-clock { text-decoration: line-through; }
   .fw-rail button:focus-visible { outline-offset: -2px; }
   @media (hover: hover) { .fw-rail button:hover::before { transform: scaleX(0.4); } .fw-rail button[aria-pressed='true']:hover::before { transform: none; } }
 
-  .fw-btn { width: 100%; gap: 0.625rem; font-weight: 700; }
+  .fw-btn { width: 100%; gap: 0.5rem; padding-inline: 1rem; font-size: 0.9375rem; font-weight: 700; white-space: nowrap; }
+  .fw-btn svg { display: none; }
   .fw-fare { font-weight: 500; }
   .fw-note { font-size: var(--text-micro); text-align: center; }
   .fw-note.is-late { color: var(--color-warning-line); }
@@ -191,7 +193,8 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
     .fw-lead { grid-template-columns: 9.5rem minmax(0, 1fr) auto; align-items: center; column-gap: 1.75rem; }
     .fw-gate { order: 3; min-width: 4rem; }
     .fw-route { grid-column: auto; }
-    .fw-btn { width: auto; }
+    .fw-btn { width: auto; padding-inline: 1.5rem; }
+    .fw-btn svg { display: block; }
     .fw-box { grid-template-columns: auto minmax(0, 1fr); }
     .fw-head, .fw-lead, .fw-rail { grid-column: 1 / -1; }
     .fw-note { align-self: center; text-align: end; }
@@ -199,17 +202,16 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
 
   /* Wide: a low strip. Name and tabs on the start side, the open flight, its button, and the row underneath. */
   @container fw (min-width: 60rem) {
-    .fw-box { grid-template-columns: 11.5rem minmax(0, 1fr) auto; grid-template-areas: 'head lead offer' 'head rail rail'; gap: 1.25rem 2rem; padding: 1.5rem 1.75rem 1rem; }
-    .fw-head { grid-area: head; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.75rem; padding-inline-end: 1.5rem; border-inline-end: 1px solid var(--color-line-dark); margin-bottom: 0.5rem; }
+    .fw-box { grid-template-columns: 11.5rem minmax(0, 1fr) auto; grid-template-areas: 'head lead offer' 'head rail rail'; gap: 1rem 2rem; padding: 1.25rem 1.75rem 0.875rem; }
+    .fw-head { grid-area: head; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.25rem; padding-inline-end: 1.5rem; border-inline-end: 1px solid var(--color-line-dark); margin-bottom: 0.375rem; }
     .fw-title { font-size: 1.25rem; }
     .fw-now { font-size: var(--text-small); }
-    .fw-kinds { flex-direction: column; gap: 0; }
-    .fw-kinds button { min-height: 2.75rem; }
-    .fw-kinds button::after { bottom: 0.375rem; }
+    .fw-kinds button svg { display: none; }
     .fw-lead { grid-area: lead; }
-    .fw-offer { grid-area: offer; align-self: center; }
+    .fw-offer { grid-area: offer; align-self: center; min-width: 16.5rem; }
+    .fw-btn { width: 100%; }
     .fw-rail { grid-area: rail; margin: 0; padding: 0; }
-    .fw-note { grid-area: head; align-self: end; max-width: 9.5rem; margin-bottom: 0.5rem; text-align: start; }
+    .fw-note { grid-area: head; align-self: end; max-width: 9.5rem; margin-bottom: 0.375rem; text-align: start; }
   }
 
   @media (prefers-reduced-motion: no-preference) {

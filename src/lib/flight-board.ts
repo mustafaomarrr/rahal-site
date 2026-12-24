@@ -118,10 +118,10 @@ export function leadHtml(f: FlightRow, ctx: BoardCtx, icon: IconFn, now: number,
     <p class="fw-big"><b>${spot ? esc(spot) : '<span aria-hidden="true">–</span>'}</b></p>
   </div>
   <div class="fw-route${f.status === 'cancelled' ? ' is-off' : ''}">
-    <p class="fw-flight">${logo ? `<img src="${esc(logo)}" alt="${esc(airline)}" width="24" height="24" decoding="async">` : ''}<bdi>${esc(f.code)}</bdi>${late ? '' : `<span class="fw-status is-${look.tone}">${icon(look.icon, 'size-4')}${esc(word)}</span>`}</p>
     <div class="fw-line" style="--at:${along.toFixed(3)}" aria-hidden="true"><span class="fw-dots"></span><span class="fw-done"></span><span class="fw-pin"></span><span class="fw-pin"></span><svg class="fw-plane" viewBox="0 0 256 256" fill="currentColor"><path d="${PLANE}"/></svg></div>
-    <p class="fw-end"><strong>${esc(a[0])}</strong><span>${a[1]}</span></p>
-    <p class="fw-end"><strong>${esc(b[0])}</strong><span>${b[1]}</span></p>
+    <p class="fw-end"><strong>${esc(a[0])}</strong> <span>${a[1]}</span></p>
+    <p class="fw-flight"><span>${logo ? `<img src="${esc(logo)}" alt="${esc(airline)}" width="24" height="24" decoding="async">` : ''}<bdi>${esc(f.code)}</bdi></span>${late ? '' : `<span class="fw-status is-${look.tone}">${icon(look.icon, 'size-4')}${esc(word)}</span>`}</p>
+    <p class="fw-end"><strong>${esc(b[0])}</strong> <span>${b[1]}</span></p>
   </div>`
 }
 
@@ -139,7 +139,7 @@ export function railHtml(rows: FlightRow[], open: string, ctx: BoardCtx, late = 
     const id = flightId(f)
     const [clock, half] = clockParts(late ? Date.parse(f.at) : realTime(f), c)
     const tone = STATUS_LOOK[f.status].tone
-    const flag = late || f.status === 'onTime' ? '' : `<span class="fw-word is-${tone}">${esc(c.status[f.status])}</span>`
-    return `<li><button type="button" data-flight="${esc(id)}" aria-pressed="${id === open}"${f.status === 'cancelled' ? ' class="is-off"' : ''}><span class="fw-at"><span class="fw-clock">${esc(clock)}</span> <span class="fw-half">${esc(half)}</span></span><span class="fw-city">${esc(cityOf(f, ctx))}</span>${flag || `<bdi class="fw-word">${esc(f.code)}</bdi>`}</button></li>`
+    const word = late || f.status === 'onTime' ? '' : ` <span class="fw-word is-${tone}">${esc(c.status[f.status])}</span>`
+    return `<li><button type="button" data-flight="${esc(id)}" aria-pressed="${id === open}"${f.status === 'cancelled' ? ' class="is-off"' : ''}><span class="fw-at"><span class="fw-clock">${esc(clock)}</span> <span class="fw-half">${esc(half)}</span></span><span class="fw-city">${esc(cityOf(f, ctx))}${word}</span></button></li>`
   }).join('')
 }
