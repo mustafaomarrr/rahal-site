@@ -271,7 +271,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
 
           <div class="pop pop-place" id="pop-country" role="dialog" aria-label={f.esim.country.label} data-pop hidden>
             <div class="pop-head"><p class="pop-title">{f.esim.country.hint}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
-            <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
+            <div class="relative" data-search-box><input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" /></div>
             <p class="pop-sub">{f.popular}</p>
             {/* Every other eSIM country and bundle (~190) loads from a small JSON file on the first search. */}
             <ul class="pop-list" data-list data-more={`/data/esim-more.${locale}.json`}>

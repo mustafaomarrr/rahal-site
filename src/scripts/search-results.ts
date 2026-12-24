@@ -5,6 +5,7 @@
  * map view, and the eSIM plan builder. Motion: results show at once (no skeleton), cards rise in,
  * re-sorting uses a view transition when the browser has one; all off with reduced motion.
  */
+import { waitIn } from './loader'
 import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
 import { paintLegs, type LegWords } from './flight-legs'
@@ -831,6 +832,7 @@ export async function initSearchResults() {
   const startMap = () => {
     if (glStart || !mapBox) return glStart
     const pins = [...mapBox.querySelectorAll<HTMLElement>('[data-pin]')]
+    const done = waitIn(mapBox)
     glStart = import('./hotel-map')
       .then(({ mountHotelMap }) =>
         mountHotelMap({
@@ -847,6 +849,7 @@ export async function initSearchResults() {
       )
       .catch(() => null)
       .then((m) => {
+        done()
         gl = m
         gl?.fit(shownIds(), false)
         return m

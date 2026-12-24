@@ -9,6 +9,7 @@
  * Rahal Corporate (thin line icons with mint, calm white space). Aqsati instalments sit with the other methods.
  */
 import '../../styles/date-field.css'
+import Loader from '../../components/astro/Loader.astro'
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
 import IconPaths from '../../components/astro/IconPaths.astro'
@@ -542,14 +543,14 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             <p class="mt-1 text-small text-ink-60">{k.gateway.appLead}</p>
             <div class="qr mx-auto mt-6" aria-hidden="true"><Icon name="qr" className="size-24" /></div>
             <p class="mt-2 text-micro text-ink-60">{k.gateway.qrLead}</p>
-            <p class="wait mt-5"><span class="spin" aria-hidden="true"></span>{k.gateway.waiting}</p>
+            <p class="wait mt-5"><Loader kind="letter" />{k.gateway.waiting}</p>
             <button type="button" class="btn btn-primary btn-block mt-6" data-gw-approve>{k.gateway.approved}</button>
             <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
           </div>
 
           <!-- Processing -->
           <div class="gw-view py-10 text-center" data-gw-view="proc" hidden role="status">
-            <span class="spin big mx-auto" aria-hidden="true"></span>
+            <Loader class="mx-auto" />
             <p class="mt-5 font-medium">{k.gateway.processing}</p>
           </div>
         </div>
@@ -850,9 +851,6 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .badge-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; }
   .qr { display: grid; place-items: center; width: 10rem; height: 10rem; border-radius: var(--radius-card); border: 1.5px dashed var(--color-grey-300); color: var(--color-forest); }
   .wait { display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--text-small); font-weight: 500; }
-  .spin { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 999px; border: 2px solid var(--color-grey-200); border-top-color: var(--color-forest); animation: spin 0.8s linear infinite; }
-  .spin.big { display: block; width: 3rem; height: 3rem; border-width: 3px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
   .btn[disabled] { background: var(--color-grey-100); border-color: var(--color-grey-100); color: var(--color-grey-500); pointer-events: none; }
 
   /* Done */

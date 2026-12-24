@@ -6,6 +6,7 @@
  * Works without JS as a plain form (hidden inputs keep their defaults).
  */
 import { iconPath, iconSvg } from '../lib/icon-client'
+import { waitIn } from './loader'
 import { dateLocale } from '../lib/date-locale'
 import { leadCells, monthDays, pageWeekStart, weekdayNames } from '../lib/calendar'
 import { fold as norm } from '../lib/search'
@@ -236,13 +237,19 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   const rowWords = (li: HTMLElement) =>
     norm(['[data-opt-name]', '.opt-code', '[data-opt-line]'].map((sel) => li.querySelector(sel)?.textContent ?? '').concat(li.dataset.hay ?? '').join(' '))
 
-  const runFilter = (pop: HTMLElement, q: string) => {
+  /** `again` is false for the second pass, after the longer list came or failed: a failed one is only asked for on the next letter. */
+  const runFilter = (pop: HTMLElement, q: string, again = true) => {
     const k = norm(q)
     const more = pop.querySelector<HTMLElement>('[data-list][data-more]')
-    if (k && more) void loadMore(more)?.then(() => {
-      const input = pop.querySelector<HTMLInputElement>('[data-filter]')
-      if (input && norm(input.value) === k) runFilter(pop, input.value)
-    })
+    const load = k && more && again ? loadMore(more) : null
+    if (load) {
+      const input = pop.querySelector<HTMLInputElement>('[data-filter]')!
+      const done = waitIn(input.closest<HTMLElement>('[data-search-box]') ?? pop, 'end')
+      void load.then(() => {
+        done()
+        if (norm(input.value) === k) runFilter(pop, input.value, false)
+      })
+    }
     const list = pop.querySelector<HTMLElement>('[data-list]')
     const rows = [...(list?.querySelectorAll<HTMLElement>(':scope > li') ?? [])]
     const rank = new Map<HTMLElement, number>()
@@ -259,7 +266,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     }
     list?.append(...rows.sort((x, y) => rank.get(x)! - rank.get(y)! || homeRow.get(x)! - homeRow.get(y)!))
     const empty = pop.querySelector<HTMLElement>('[data-empty]')
-    if (empty) empty.hidden = shown > 0
+    if (empty) empty.hidden = shown > 0 || !!load
     // "Popular now" only labels the starting list, not search results.
     const sub = pop.querySelector<HTMLElement>('.pop-sub')
     if (sub) sub.hidden = !!k
