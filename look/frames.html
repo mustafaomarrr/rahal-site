@@ -7,7 +7,7 @@ const ps=q.get('p').split(',');let left=ps.length;
 ps.forEach((p,i)=>{const [path,ww]=p.split('@');const W=+(ww||w);const fg=document.createElement('figure'),f=document.createElement('iframe');
 f.width=W;f.height=H||vh;f.style.zoom=z;fg.append(f);G.append(fg);
 f.onload=()=>{if(f.dataset.d)return;f.dataset.d=1;setTimeout(async()=>{const d=f.contentDocument,win=f.contentWindow;
-try{if(q.get('do'))await win.eval('(async()=>{'+q.get('do')+'})()')}catch(e){out.push(path+' do: '+e.message)}
+try{let J=q.get('do');if(J){if(J[0]=='@')J=await(await fetch('t/'+J.slice(1)+'.js?'+q.get('v'))).text();await win.eval('(async()=>{'+J+'\n})()')}}catch(e){out.push(path+' do: '+e.message)}
 await new Promise(r=>setTimeout(r,500));
 const s=d.createElement('style');s.textContent='[data-reveal],[data-reveal]>*{opacity:1!important;transform:none!important;transition:none!important}.cv-auto{content-visibility:visible!important}::-webkit-scrollbar{display:none}html{scrollbar-gutter:auto!important}'+(H?'':'')+(q.get('css')||'');d.head.append(s);
 d.querySelectorAll('img[loading=lazy]').forEach(x=>x.loading='eager');
