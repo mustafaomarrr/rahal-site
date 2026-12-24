@@ -18,7 +18,7 @@ Arabic is the default language at https://rahal.net/ (right-to-left), English is
 
 ## Help and company
 
-- [Help centre](https://rahal.net/en/help): search and topics (flights, hotels, eSIM, payments and Aqsati instalments, my trips, account), and how to reach the Rahal team.
+- [Help centre](https://rahal.net/en/help): search and topics (flights, hotels, eSIM, payments and Aqsati instalments, my bookings, account), and how to reach the Rahal team.
 - [About Rahal](https://rahal.net/en/about): who Rahal is, mission, vision and pillars.
 - [Careers](https://rahal.net/en/careers): open roles on the Rahal team.
 - [Maktab Rahal](https://rahal.net/en/maktab-rahal): Rahal's training programme for young Iraqis.
