@@ -33,6 +33,7 @@ import AppBlock from '../../components/astro/sections/AppBlock.astro'
 import TeamBlock from '../../components/astro/sections/TeamBlock.astro'
 import NewsletterBlock from '../../components/astro/sections/NewsletterBlock.astro'
 import WhereToGo from '../../components/astro/sections/WhereToGo.astro'
+import FlightBoard from '../../components/astro/sections/FlightBoard.astro'
 import HomePersonal from '../../components/astro/sections/HomePersonal.astro'
 import HomeBanners from '../../components/astro/sections/HomeBanners.astro'
 import { Icon } from '../../components/ui/Icon'
@@ -121,6 +122,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </ul>
   </section>
   )}
+
+  <!-- 04b · Baghdad airport board: after ideas of where to go, what is flying from Baghdad today; each departure
+       opens to flights, hotels and eSIM for that city (sample flights; on/off, feed: src/data/flight-board.ts) -->
+  <FlightBoard locale={locale} />
 
   <!-- 05 · Hotels (Tripadvisor "Recently viewed" cards with save) — placeholders until content -->
   <section class="pb-12 lg:pb-20" aria-labelledby="hotels-title" data-row>

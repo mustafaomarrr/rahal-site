@@ -1,0 +1,220 @@
+---
+/**
+ * Baghdad airport board: today's departures and arrivals, built from KAYAK's flight tracker list (one calm list,
+ * the airport and day on top, a row per flight that opens for more). A few flights show first, "More flights"
+ * adds the next few, and the search box finds a city or flight number. A departure opens to its times and the
+ * Rahal pages for that city: flights, hotels and the country's eSIM.
+ *
+ * Rows: src/data/flight-board.ts (samples until a feed is set). Row markup: src/lib/flight-board.ts, shared with
+ * src/scripts/flight-board.ts so a real feed's rows look the same. Copy: src/i18n/pages/flight-board.ts.
+ */
+import { getImage } from 'astro:assets'
+import { Icon } from '../../ui/Icon'
+import IconPaths from '../IconPaths.astro'
+import site from '../../../data/site.json'
+import { FLIGHT_BOARD, FLIGHT_BOARD_SAMPLE } from '../../../data/flight-board'
+import { places, say } from '../../../data/places'
+import { liveImage } from '../../../lib/images'
+import { iconSvg, type IconName } from '../../../lib/icons'
+import { localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
+import { tripFor } from '../../../lib/trip-links'
+import { rowHtml, STATUS_LOOK, type BoardCtx } from '../../../lib/flight-board'
+import { flightBoard } from '../../../i18n/pages/flight-board'
+import { tripLinks } from '../../../i18n/pages/trip-links'
+
+interface Props { locale: Locale }
+const { locale } = Astro.props
+const t = pick(flightBoard, locale, 'flight-board')
+const tl = pick(tripLinks, locale, 'trip-links')
+const intl = numberLocale[locale]
+
+// Logos and names for every airline the site knows, so a feed's rows find theirs too.
+const airlines: BoardCtx['airlines'] = {}
+for (const a of site.partners.airlines) {
+  const img = liveImage(a.image)
+  airlines[a.id] = [a.alt, img ? (await getImage({ src: img, width: 48, format: 'webp' })).src : '']
+}
+const placeNames: BoardCtx['places'] = Object.fromEntries(places.filter((p) => p.kind !== 'esim').map((p) => [p.code, say(p.name, locale)]))
+
+// Under a departure: the Rahal pages for where it's going, in the words the "Plan this trip" box already uses.
+const LINK_ICON: Record<string, IconName> = { flights: 'plane', hotels: 'hotel', esim: 'sim' }
+const links: BoardCtx['links'] = {}
+for (const p of places.filter((x) => x.kind === 'city' && x.country)) {
+  const trip = tripFor(p.country, locale, ['guide'])
+  if (!trip) continue
+  links[p.code] = trip.links.map((l) => [
+    tl[l.kind as 'flights' | 'hotels' | 'esim'].replace('{city}', say(p.name, locale)).replace('{country}', trip.country),
+    localePath(locale, l.path),
+    LINK_ICON[l.kind],
+  ])
+}
+
+const ctx: BoardCtx = {
+  intl,
+  copy: { was: t.was, scheduled: t.scheduled, expected: t.expected, terminal: t.terminal, details: t.details, status: t.status },
+  airlines,
+  places: placeNames,
+  links,
+}
+const kinds = (['dep', 'arr'] as const).map((kind) => ({
+  kind,
+  rows: FLIGHT_BOARD_SAMPLE.filter((f) => f.kind === kind).sort((a, b) => a.time.localeCompare(b.time)),
+}))
+const per = Math.max(1, FLIGHT_BOARD.perPage)
+const today = new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Baghdad' }).format(new Date())
+const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon), 'chevronDown', 'plane', 'hotel', 'sim'] as IconName[])]
+---
+
+{
+  FLIGHT_BOARD.on && (
+    <section
+      class="board pb-12 lg:pb-16"
+      aria-labelledby="board-title"
+      data-board
+      data-per={per}
+      data-intl={intl}
+      data-feed={FLIGHT_BOARD.feed ?? ''}
+      data-stale={FLIGHT_BOARD.staleAfterMin}
+      data-sample={FLIGHT_BOARD.sample ? '1' : ''}
+    >
+      <div class="container-x" data-tabs data-reveal>
+        <h2 id="board-title" class="text-h2 font-bold lg:text-h1">{t.title}</h2>
+        <p class="mt-1 text-soft">
+          {t.airport}<span aria-hidden="true"> · </span><span data-board-day>{today}</span><span aria-hidden="true"> · </span>
+          <span class="sr-only">{t.now}: </span><time class="tabular-nums font-bold text-forest" data-board-clock></time>
+        </p>
+
+        <div class="fb-bar">
+          <div role="tablist" aria-label={t.title} class="fb-tabs">
+            {kinds.map((k, i) => (
+              <button type="button" role="tab" id={`board-tab-${k.kind}`} aria-controls={`board-${k.kind}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+                <Icon name={k.kind === 'dep' ? 'takeoff' : 'landing'} className="size-5" />
+                {t.tabs[k.kind]}
+              </button>
+            ))}
+          </div>
+          <label class="fb-find">
+            <span class="sr-only">{t.find}</span>
+            <Icon name="search" className="size-5 text-soft" />
+            <input type="search" placeholder={t.find} autocomplete="off" enterkeyhint="search" data-board-find />
+          </label>
+        </div>
+
+        <p class="fb-late" role="status" data-board-late hidden>
+          <Icon name="info" className="size-5 shrink-0" />
+          <span data-board-late-text data-template={t.late}></span>
+        </p>
+
+        {kinds.map((k, i) => (
+          <div role="tabpanel" id={`board-${k.kind}`} aria-labelledby={`board-tab-${k.kind}`} class:list={['fb-panel', i === 0 && 'is-active']} data-board-panel={k.kind}>
+            <div class="fb-head" aria-hidden="true">
+              <span>{t.cols.time}</span>
+              <span>{t.cols[k.kind]}</span>
+              <span>{t.cols.flight}</span>
+              <span>{t.cols.status}</span>
+              <span />
+            </div>
+            <ol class="fb-list" data-board-rows set:html={k.rows.map((f, n) => rowHtml(f, ctx, iconSvg, n, n >= per)).join('')} />
+            <p class="fb-none" data-board-none hidden>{t.none}</p>
+            <div class="fb-foot">
+              <p class="fb-note" data-board-note>
+                {FLIGHT_BOARD.sample ? <><Icon name="info" className="size-4" />{t.sample}</> : <>{t.updated} <time data-board-updated /></>}
+              </p>
+              {k.rows.length > per && (
+                <button type="button" class="fb-moreBtn" data-board-more>
+                  {t.more}<Icon name="chevronDown" className="size-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+        <script is:inline type="application/json" data-board-ctx set:html={JSON.stringify(ctx)} />
+      </div>
+      <IconPaths names={clientIcons} />
+    </section>
+  )
+}
+
+<script>
+  import '../../../scripts/tabs'
+  import '../../../scripts/flight-board'
+</script>
+
+<style>
+  /* Title, then one bar: departures/arrivals on the start side, the search box on the end. */
+  .fb-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 1.25rem; border-bottom: 1px solid var(--color-grey-200); }
+  .fb-tabs { display: flex; gap: 1.5rem; }
+  .fb-tabs [role='tab'] { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding-inline: 0.125rem; margin-bottom: -1px; border-bottom: 2px solid transparent; font-weight: 700; color: var(--color-ink-60); transition: color 0.2s, border-color 0.2s; }
+  .fb-tabs [role='tab'][aria-selected='true'] { color: var(--color-forest); border-bottom-color: var(--color-forest); }
+  .fb-tabs [role='tab']:hover { color: var(--color-forest); }
+  .fb-find { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 3rem; margin-bottom: 0.75rem; padding-inline: 1rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-pill); background: var(--color-paper); }
+  .fb-find:focus-within { border-color: var(--color-forest); }
+  .fb-find input { flex: 1; min-width: 0; background: transparent; font-size: 1rem; outline: none; }
+  .fb-find input::-webkit-search-cancel-button { cursor: pointer; }
+  @media (min-width: 48rem) { .fb-find { width: 20rem; margin-bottom: 0.5rem; } }
+
+  .fb-late { display: flex; gap: 0.5rem; margin-top: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-warning); color: var(--color-warning-fg); font-size: var(--text-small); font-weight: 500; }
+
+  .fb-list { list-style: none; margin: 0; padding: 0; }
+
+  /* One list, a hairline between flights. Phones: time | city and airline | status. Laptops: one line each. */
+  .fb-head { display: none; }
+  .fb-panel :global(.fb-row) { border-bottom: 1px solid var(--color-grey-150); }
+  .fb-panel :global(.fb-sum) {
+    display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; grid-template-areas: 'when city status' 'when flight chev';
+    column-gap: 0.75rem; row-gap: 0.25rem; align-items: center; padding-block: 0.875rem; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent;
+  }
+  .fb-panel :global(.fb-sum::-webkit-details-marker) { display: none; }
+  .fb-panel :global(.fb-sum:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; border-radius: 0.5rem; }
+  .fb-panel :global(.fb-when) { grid-area: when; align-self: start; display: flex; flex-direction: column; line-height: 1.15; }
+  .fb-panel :global(.fb-clock) { font-size: 1.25rem; font-weight: 700; color: var(--color-forest); font-variant-numeric: tabular-nums; }
+  .fb-panel :global(.fb-half), .fb-panel :global(.fb-was) { font-size: var(--text-micro); color: var(--color-ink-60); }
+  .fb-panel :global(.fb-was) { font-variant-numeric: tabular-nums; margin-top: 0.125rem; }
+  .fb-panel :global(.fb-city) { grid-area: city; font-weight: 700; font-size: 1.0625rem; color: var(--color-forest); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fb-panel :global(.fb-code) { font-weight: 500; font-size: var(--text-micro); color: var(--color-ink-60); }
+  .fb-panel :global(.fb-flight) { grid-area: flight; display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: var(--text-small); color: var(--color-ink-60); }
+  .fb-panel :global(.fb-logo) { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; object-fit: contain; }
+  .fb-panel :global(span.fb-logo) { background: var(--color-grey-100); }
+  .fb-panel :global(.fb-airline) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fb-panel :global(.fb-num) { flex: none; font-weight: 700; color: var(--color-forest); direction: ltr; unicode-bidi: isolate; }
+  .fb-panel :global(.fb-status) { grid-area: status; justify-self: end; display: inline-flex; align-items: center; gap: 0.375rem; font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
+  .fb-panel :global(.fb-chev) { grid-area: chev; justify-self: end; color: var(--color-ink-60); transition: transform 0.2s var(--ease-out-rahal); }
+  .fb-panel :global(details[open] .fb-chev) { transform: rotate(180deg); }
+  .fb-panel :global(.is-ok) { color: var(--color-success-fg); }
+  .fb-panel :global(.is-go) { color: var(--color-forest); }
+  .fb-panel :global(.is-warn) { color: var(--color-warning-fg); }
+  .fb-panel :global(.is-stop) { color: var(--color-danger-fg); }
+  .fb-panel :global(.is-calm) { color: var(--color-ink-60); }
+  .fb-panel :global(.is-cancelled .fb-clock) { text-decoration: line-through; color: var(--color-ink-60); }
+
+  /* Opened flight: its times, then the Rahal pages for that city as plain links. */
+  .fb-panel :global(.fb-more) { padding: 0 0 1rem 0; padding-inline-start: 4.75rem; }
+  .fb-panel :global(.fb-facts) { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; font-size: var(--text-small); }
+  .fb-panel :global(.fb-facts div) { display: flex; gap: 0.375rem; }
+  .fb-panel :global(.fb-facts dt) { color: var(--color-ink-60); }
+  .fb-panel :global(.fb-facts dd) { font-weight: 700; color: var(--color-forest); font-variant-numeric: tabular-nums; }
+  .fb-panel :global(.fb-links) { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.5rem; list-style: none; padding: 0; }
+  .fb-panel :global(.fb-links a) { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; font-size: var(--text-small); font-weight: 700; color: var(--color-forest); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-grey-300); }
+  .fb-panel :global(.fb-links a:hover) { text-decoration-color: currentColor; }
+
+  /* Feed late: no status words (they may be wrong), times as scheduled. */
+  :global([data-board].is-late) .fb-panel :global(.fb-status) { visibility: hidden; }
+
+  @media (min-width: 48rem) {
+    .fb-head, .fb-panel :global(.fb-sum) { grid-template-columns: 7rem minmax(0, 1.1fr) minmax(0, 1fr) 10rem 1.5rem; grid-template-areas: 'when city flight status chev'; column-gap: 1.5rem; }
+    .fb-head { display: grid; padding-block: 0.75rem; border-bottom: 1px solid var(--color-grey-150); font-size: var(--text-micro); font-weight: 700; color: var(--color-ink-60); }
+    .fb-head > span:nth-child(4) { text-align: end; }
+    .fb-panel :global(.fb-sum) { min-height: 4.25rem; padding-block: 0.75rem; }
+    .fb-panel :global(.fb-when) { align-self: center; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.25rem; }
+    .fb-panel :global(.fb-was) { flex-basis: 100%; }
+    .fb-panel :global(.fb-more) { padding-inline-start: 8.5rem; }
+  }
+
+  .fb-none { padding-block: 1.5rem; color: var(--color-ink-60); }
+  .fb-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-top: 0.75rem; }
+  .fb-note { display: inline-flex; align-items: center; gap: 0.375rem; font-size: var(--text-micro); color: var(--color-ink-60); }
+  .fb-moreBtn { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 3rem; padding-inline: 1.25rem; margin-inline-start: auto; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-pill); font-weight: 700; font-size: var(--text-small); color: var(--color-forest); transition: border-color 0.2s; }
+  .fb-moreBtn:hover { border-color: var(--color-forest); }
+  .fb-moreBtn:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  @media (max-width: 47.99rem) { .fb-moreBtn { width: 100%; justify-content: center; } }
+</style>
