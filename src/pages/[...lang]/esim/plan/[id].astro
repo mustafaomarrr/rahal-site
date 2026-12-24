@@ -9,6 +9,7 @@
  * Content: sample plans (src/data/search-sample.ts); steps and FAQ are the live eSIM page copy.
  */
 import { monthlyPart, SHOWN_MONTHS } from '../../../../lib/aqsati'
+import { payOn } from '../../../../data/payments'
 import Base from '../../../../layouts/Base.astro'
 import StepBar from '../../../../components/astro/StepBar.astro'
 import EsimPhoneCheck from '../../../../components/astro/EsimPhoneCheck.astro'
@@ -120,7 +121,7 @@ const buy = `kind=esim&plan=${i + 1}`
                 </div>
               ))}
             </fieldset>
-            <p class="inst lg:hidden">{s.instalments} <bdi>{num(SHOWN_MONTHS)} × <span data-plan-inst>{num(monthlyPart(plan.price))}</span></bdi> {s.perMonth}</p>
+            {payOn('aqsati') && <p class="inst lg:hidden">{s.instalments} <bdi>{num(SHOWN_MONTHS)} × <span data-plan-inst>{num(monthlyPart(plan.price))}</span></bdi> {s.perMonth}</p>}
           </section>
 
           <!-- Phone check: before money changes hands, without leaving the page -->
@@ -179,7 +180,7 @@ const buy = `kind=esim&plan=${i + 1}`
             <div data-plan-extras hidden><dt>{d.trip.extras}</dt><dd data-plan-extras-sum></dd></div>
           </dl>
           <div class="sum-total"><span>{d.total}</span><b data-plan-total>{money(plan.price)}</b></div>
-          <p class="inst">{s.instalments} <bdi>{num(SHOWN_MONTHS)} × <span data-plan-inst>{num(monthlyPart(plan.price))}</span></bdi> {s.perMonth}</p>
+          {payOn('aqsati') && <p class="inst">{s.instalments} <bdi>{num(SHOWN_MONTHS)} × <span data-plan-inst>{num(monthlyPart(plan.price))}</span></bdi> {s.perMonth}</p>}
           <a href={L('/checkout')} class="btn btn-primary btn-block mt-5" data-buy data-carry={buy}>{t.buy}</a>
         </aside>
       </div>

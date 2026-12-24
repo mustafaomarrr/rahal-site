@@ -7,7 +7,7 @@ import { travellerMeta } from '../../src/scripts/traveller-meta'
 
 const now = new Date(2026, 11, 24)
 const whole = { first: 'ALI', last: 'HASSAN', dob: '1990-04-12', passport: 'A00000001', expiry: '2031-04-12' }
-const words = { nat: { IQ: 'Iraq' }, types: { adult: 'Adult', child: 'Child', infant: 'Infant' }, w: { passport: 'Passport {n}', noPassport: 'No passport', expired: 'Expired' } }
+const words = { types: { adult: 'Adult', child: 'Child', infant: 'Infant' }, w: { expired: 'Expired' } }
 
 describe('saving a traveller', () => {
   it('accepts a whole traveller, and one whose passport comes later', () => {
@@ -47,9 +47,9 @@ describe('the saved list', () => {
     expect(putTraveller(full, t)).toBeNull()
   })
   it('says who they are today', () => {
-    expect(travellerMeta(SAMPLE_TRAVELLERS[0], words, now)).toBe('Adult · Passport \u2066•••001\u2069')
-    expect(travellerMeta({ ...SAMPLE_TRAVELLERS[2], passport: undefined, expiry: undefined }, words, now)).toBe('Child · No passport')
-    expect(travellerMeta({ ...SAMPLE_TRAVELLERS[0], expiry: '2026-01-01' }, words, now)).toContain('Expired')
+    expect(travellerMeta(SAMPLE_TRAVELLERS[0], words, now)).toEqual({ type: 'Adult', born: SAMPLE_TRAVELLERS[0].dob.replaceAll('-', '/'), bad: '' })
+    expect(travellerMeta({ ...SAMPLE_TRAVELLERS[2], passport: undefined, expiry: undefined }, words, now)).toMatchObject({ type: 'Child', bad: '' })
+    expect(travellerMeta({ ...SAMPLE_TRAVELLERS[0], expiry: '2026-01-01' }, words, now).bad).toBe('Expired')
   })
   it('sorts ages into airline types', () => {
     expect([1, 2, 11, 12].map(typeOf)).toEqual(['infant', 'child', 'child', 'adult'])

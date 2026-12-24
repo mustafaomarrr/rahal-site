@@ -8,7 +8,7 @@ import { ageFits, ageOn, fieldProblem, type TravellerType, type TripDays } from 
 import { parseDay } from '../lib/day-price'
 import { cleanPassport } from '../lib/names'
 import { loadTravellers, newId, putTraveller, readTraveller, saveTravellers } from './account-store'
-import { fillPerson } from './traveller-meta'
+import { fillRow } from './traveller-meta'
 
 type Cfg = {
   intl: string
@@ -96,7 +96,8 @@ export function initSavedTravellers(root: HTMLElement, tripDays: (set: Element) 
       b.dataset.id = t.id
       b.setAttribute('aria-checked', String(on))
       b.setAttribute('aria-disabled', String(!on && !slotFor(t)))
-      fillPerson(b, t, cfg, on || anyFit ? undefined : cfg.ageOff)
+      fillRow(b, t, cfg)
+      if (!on && !anyFit) b.querySelector('[data-meta]')!.textContent = cfg.ageOff // why they can't be picked
       return li
     }))
     if (focused) list.querySelector<HTMLElement>(`[data-id="${focused}"]`)?.focus({ preventScroll: true })

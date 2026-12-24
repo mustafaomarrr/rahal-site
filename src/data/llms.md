@@ -1,6 +1,6 @@
 # Rahal (رحّال)
 
-> Rahal (Rahal Tourism & Travel, رحّال للسياحة والسفر) is an Iraqi, IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. On rahal.net, travellers from Iraq book flights and hotels, buy travel eSIM data bundles (190+ countries, activates in minutes, no physical SIM), and pay in Iraqi dinars by card (Visa, Mastercard, Qi Card), SuperQi wallet, ZainCash or First Iraqi Bank (FIB), or in interest-free Aqsati instalments. Rahal has no app of its own in the App Store or Google Play: on a phone it is a mini app inside the SuperQi app.
+> Rahal (Rahal Tourism & Travel, رحّال للسياحة والسفر) is an Iraqi, IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. On rahal.net, travellers from Iraq book flights and hotels, buy travel eSIM data bundles (190+ countries, activates in minutes, no physical SIM), and pay in Iraqi dinars inside SuperQi with a Qi Card or Qi wallet, in full or in interest-free Aqsati instalments. Rahal has no app of its own in the App Store or Google Play: on a phone it is a mini app inside the SuperQi app.
 
 Arabic is the default language at https://rahal.net/ (right-to-left), English is under https://rahal.net/en and Kurdish (Sorani) under https://rahal.net/ku. Every page below exists in all three languages at the same path after the prefix. Contact: +964 780 502 2222, hello@rahal.net.
 
@@ -13,7 +13,7 @@ Arabic is the default language at https://rahal.net/ (right-to-left), English is
 - [How to install a Rahal eSIM](https://rahal.net/en/services/esim/install): step by step on iPhone and Android, by one tap, QR code or entering the code, and fixes for common problems.
 - [Does my phone support eSIM?](https://rahal.net/en/services/esim/check): check a phone model, and how to check on the phone itself.
 - [How much data do I need?](https://rahal.net/en/services/esim/data): a data calculator for a trip and how much an hour of maps, video or calls uses.
-- [Payments and instalments](https://rahal.net/en/services/payments): pay by card, SuperQi wallet, ZainCash or FIB, or split flight and hotel bookings interest-free over 3, 5 or 10 months with Aqsati (Rafidain Bank employees and retirees).
+- [Payments and instalments](https://rahal.net/en/services/payments): pay with a Qi Card or Qi wallet inside SuperQi, or split flight and hotel bookings interest-free over 3, 5 or 10 months with Aqsati (Rafidain Bank employees and retirees).
 - [Rahal inside SuperQi](https://rahal.net/en/app): how to open Rahal inside the SuperQi app.
 
 ## Help and company

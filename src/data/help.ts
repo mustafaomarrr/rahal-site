@@ -14,6 +14,7 @@
  */
 import { BOOKINGS_ICON } from './bookings-name'
 import type { IconName } from '../lib/icons'
+import { payOn } from './payments'
 import type { TrustPageId } from './trust-pages'
 
 export type HelpTopicId = 'flights' | 'hotels' | 'esim' | 'payments' | 'bookings' | 'account'
@@ -28,7 +29,7 @@ export const HELP_TOPICS: { id: HelpTopicId; icon: IconName; page: string | null
   { id: 'account', icon: 'userCircle', page: '/about', trust: ['whyRahal'] },
 ]
 
-export type HelpArticleDef = { slug: string; topic: HelpTopicId } & ({ faq: string } | { copy: HelpCopyId })
+export type HelpArticleDef = { slug: string; topic: HelpTopicId; on?: boolean } & ({ faq: string } | { copy: HelpCopyId })
 
 export const HELP_ARTICLES: HelpArticleDef[] = [
   // Flights
@@ -36,17 +37,17 @@ export const HELP_ARTICLES: HelpArticleDef[] = [
   { slug: 'travel-documents', topic: 'flights', faq: 'bbbbbbbb-0001-0001-0001-000000000006' },
   // Hotels
   { slug: 'choose-a-hotel', topic: 'hotels', copy: 'pickHotel' },
-  { slug: 'hotel-in-instalments', topic: 'hotels', copy: 'hotelInstalments' },
+  { slug: 'hotel-in-instalments', topic: 'hotels', copy: 'hotelInstalments', on: payOn('aqsati') },
   // eSIM (FAQs of the blog post /blog/what-is-rahal-esim)
   { slug: 'buy-a-rahal-esim', topic: 'esim', faq: 'what-is-rahal-esim-1' },
   { slug: 'when-to-activate-esim', topic: 'esim', faq: 'what-is-rahal-esim-2' },
   { slug: 'keep-your-sim-with-esim', topic: 'esim', faq: 'what-is-rahal-esim-0' },
   { slug: 'esim-calls-or-data', topic: 'esim', faq: 'what-is-rahal-esim-3' },
-  // Payments and Aqsati
+  // Payments (the Aqsati ones show while it is on, src/data/payments.ts)
   { slug: 'payment-methods', topic: 'payments', faq: 'bbbbbbbb-0001-0001-0001-000000000007' },
-  { slug: 'how-aqsati-works', topic: 'payments', copy: 'aqsatiHow' },
-  { slug: 'who-can-use-aqsati', topic: 'payments', copy: 'aqsatiWho' },
-  { slug: 'cancel-an-instalment-booking', topic: 'payments', copy: 'aqsatiCancel' },
+  { slug: 'how-aqsati-works', topic: 'payments', copy: 'aqsatiHow', on: payOn('aqsati') },
+  { slug: 'who-can-use-aqsati', topic: 'payments', copy: 'aqsatiWho', on: payOn('aqsati') },
+  { slug: 'cancel-an-instalment-booking', topic: 'payments', copy: 'aqsatiCancel', on: payOn('aqsati') },
   { slug: 'is-my-payment-safe', topic: 'payments', faq: 'bbbbbbbb-0001-0001-0001-000000000008' },
   // My bookings
   { slug: 'change-a-booking', topic: 'bookings', faq: 'bbbbbbbb-0001-0001-0001-000000000005' },

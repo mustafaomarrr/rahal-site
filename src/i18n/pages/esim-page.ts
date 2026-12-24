@@ -25,12 +25,12 @@ const ar = {
     short: 'شريحة eSIM للسفر تعمل في أكثر من 190 دولة وتُفعّل خلال دقائق، بدون شريحة مادية.', // LIVE-META
     body: [
       'الـ eSIM شريحة إلكترونية مدمجة بتلفونك، ما تحتاج قطعة بلاستيكية ولا تطلّع شريحتك الأصلية. رحّال eSIM توفرلك باقات إنترنت للسفر بأكثر من 190 دولة.', // LIVE-SVC + LIVE-POST, edited: data only
-      'تشتري الباقة هنا من موقع رحّال وتدفع بالدينار العراقي بالطريقة اللي تناسبك، ومنها SuperQi. تمسح رمز الـ QR حتى تتثبت الشريحة بجهازك، وأول ما تهبط تفعّلها وتكون عالإنترنت. ورقمك العراقي يبقى شغّال للمكالمات.', // LIVE-POST + LIVE-SVC
+      'تشتري الباقة هنا من موقع رحّال وتدفع بالدينار العراقي من SuperQi. تمسح رمز الـ QR حتى تتثبت الشريحة بجهازك، وأول ما تهبط تفعّلها وتكون عالإنترنت. ورقمك العراقي يبقى شغّال للمكالمات.', // LIVE-POST + LIVE-SVC
     ],
     facts: [
       { label: 'التغطية', value: 'أكثر من 190 دولة' }, // LIVE-META
       { label: 'التفعيل', value: 'خلال دقائق، بدون شريحة مادية' }, // LIVE-META
-      { label: 'الدفع', value: 'بالدينار العراقي، بالبطاقة أو SuperQi أو غيرها' }, // NEW MICROCOPY – review (bought on the site)
+      { label: 'الدفع', value: 'بالدينار العراقي، من SuperQi' }, // NEW MICROCOPY – review (bought on the site)
     ],
   },
   countries: {
@@ -81,12 +81,12 @@ const en: Localized<EsimPageCopy>['en'] = {
     short: 'Travel eSIM that works in 190+ countries and activates in minutes - no physical SIM needed.',
     body: [
       'An eSIM is a digital SIM built into your phone: no piece of plastic, and no need to take out your original SIM. Rahal eSIM gives you travel data plans in 190+ countries.',
-      'You buy the plan right here on Rahal and pay in Iraqi dinars the way that suits you, SuperQi included. Scan the QR code to install it on your phone, then switch it on as soon as you land and you are online. Your Iraqi number keeps working for calls.',
+      'You buy the plan right here on Rahal and pay in Iraqi dinars in SuperQi. Scan the QR code to install it on your phone, then switch it on as soon as you land and you are online. Your Iraqi number keeps working for calls.',
     ],
     facts: [
       { label: 'Coverage', value: '190+ countries' },
       { label: 'Activation', value: 'In minutes, no physical SIM' },
-      { label: 'Payment', value: 'In Iraqi dinars, by card, SuperQi and more' },
+      { label: 'Payment', value: 'In Iraqi dinars, in SuperQi' },
     ],
   },
   countries: { title: 'Global coverage, bundles for every trip', lead: 'Pick a country and see the available bundles.', from: 'From' },
@@ -131,12 +131,12 @@ const ku: Localized<EsimPageCopy>['ku'] = {
     short: 'eSIM ی گەشت کە لە زیاتر لە 190 وڵات کار دەکات و لە چەند خولەکێکدا چالاک دەبێت، بەبێ سیمکارتی پلاستیک.',
     body: [
       'eSIM سیمکارتێکی ئەلیکترۆنییە کە لە ناو مۆبایلەکەت چەسپاوە و پێویستی بە پارچەیەکی پلاستیکی نییە. eSIM ی ڕەحاڵ پاکێجی ئینتەرنێتی گەشتت لە زیاتر لە 190 وڵات بۆ دابین دەکات.',
-      'پاکێجەکە لێرە لە ماڵپەڕی ڕەحاڵ دەکڕیت و بە دیناری عێراقی بەو ڕێگایەی بۆت گونجاوە پارە دەدەیت، SuperQi ـیش لەوانە. کۆدی QR سکان دەکەیت بۆ دامەزراندنی لەسەر مۆبایلەکەت، و کاتی گەیشتن چالاکی دەکەیت. ژمارە عێراقییەکەت بۆ پەیوەندی کار دەکات.',
+      'پاکێجەکە لێرە لە ماڵپەڕی ڕەحاڵ دەکڕیت و بە دیناری عێراقی لە SuperQi پارە دەدەیت. کۆدی QR سکان دەکەیت بۆ دامەزراندنی لەسەر مۆبایلەکەت، و کاتی گەیشتن چالاکی دەکەیت. ژمارە عێراقییەکەت بۆ پەیوەندی کار دەکات.',
     ],
     facts: [
       { label: 'داپۆشین', value: 'زیاتر لە 190 وڵات' },
       { label: 'چالاککردن', value: 'لە چەند خولەکێکدا، بێ سیمکارتی پلاستیک' },
-      { label: 'پارەدان', value: 'بە دیناری عێراقی، بە کارت، SuperQi و هیتر' },
+      { label: 'پارەدان', value: 'بە دیناری عێراقی، لە SuperQi' },
     ],
   },
   countries: { title: 'داپۆشینی جیهانی، پاکێج بۆ هەموو گەشتێک', lead: 'وڵاتێک هەڵبژێرە و پاکێجە بەردەستەکان ببینە.', from: 'لە' },

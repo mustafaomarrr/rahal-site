@@ -254,7 +254,8 @@ export function initExplore() {
       r.li.querySelector('[data-stop]')!.textContent = isDirect ? cfg.w.directTag : cfg.w.stopTag
       r.li.querySelector<HTMLElement>('[data-cheapest]')!.hidden = r !== shown[0]
       r.li.querySelector('[data-price]')!.textContent = f.money(r.price)
-      r.li.querySelector('[data-aqsati]')!.textContent = fill(cfg.w.aqsati, { m: `${f.monthly(r.price)} ${cfg.currency}` })
+      const inst = r.li.querySelector('[data-aqsati]') // only while Aqsati is on (src/data/payments.ts)
+      if (inst) inst.textContent = fill(cfg.w.aqsati, { m: `${f.monthly(r.price)} ${cfg.currency}` })
       r.li.querySelector<HTMLElement>('[data-dates-row]')!.hidden = false
       r.li.querySelector('[data-dates]')!.textContent = f.range(r.out, r.back)
       const link = new URLSearchParams({ from: origin.code, to: r.code, dates: `${isoDay(r.out)}_${isoDay(r.back)}`, people: '1' })

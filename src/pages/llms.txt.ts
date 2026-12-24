@@ -27,7 +27,7 @@ export const GET: APIRoute = () => {
   }
   const trust = [
     [trustPath('aqsati'), 'Aqsati instalments', 'who qualifies (Rafidain Bank salary and an activated Qi Card), 3, 5 or 10 months with 0% instalment fees, a payment calculator and the cancellation terms.'],
-    [trustPath('paymentMethods'), 'Payment methods and security', 'card, SuperQi wallet, ZainCash, First Iraqi Bank (FIB) and Aqsati, all in Iraqi dinars, and how payments are kept safe.'],
+    [trustPath('paymentMethods'), 'Payment methods and security', 'Qi Card or Qi wallet inside SuperQi, in full or in Aqsati instalments, all in Iraqi dinars, and how payments are kept safe.'],
     [trustPath('whyRahal'), 'Why book with Rahal', 'IATA accredited agent, part of the SuperQi ecosystem, flights, hotels and eSIM in one place, 24/7 support on WhatsApp.'],
   ].filter(([path]) => path) as [string, string, string][]
   if (trust.length) {

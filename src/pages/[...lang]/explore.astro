@@ -14,6 +14,7 @@ import { formatNumber, localeParams, localePath, numberLocale, pick, tr, type Lo
 import { explore } from '../../i18n/pages/explore'
 import { EXPLORE_PAGE, exploreDests, exploreOrigins, exploreRules } from '../../data/explore'
 import { placeName, places, say } from '../../data/places'
+import { payOn } from '../../data/payments'
 import guides from '../../data/guides.json'
 
 export const getStaticPaths = localeParams
@@ -146,7 +147,7 @@ const cfg = {
                 <div class="d-price">
                   <p class="amt tabular-nums" data-price>{money(d.fare)}</p>
                   <p class="text-micro text-soft">{t.per}</p>
-                  <p class="text-micro text-soft" data-aqsati></p>
+                  {payOn('aqsati') && <p class="text-micro text-soft" data-aqsati></p>}
                 </div>
                 <div class="d-acts">
                   <a class="btn btn-forest" data-flights href={`${cfg.flights}?from=BGW&to=${d.code}`} aria-label={fill(t.flightsTo, { city: d.city })}>

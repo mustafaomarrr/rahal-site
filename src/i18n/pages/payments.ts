@@ -11,7 +11,7 @@
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
-  meta: { title: 'الدفع والأقساط | رحّال', description: 'ادفع بالبطاقة أو محفظة SuperQi، أو قسّط حجز الطيران والفنادق بدون فوائد على 3 أو 5 أو 10 أشهر لموظفي ومتقاعدي مصرف الرافدين.' },
+  meta: { title: 'الدفع والأقساط | رحّال', description: 'ادفع بكي كارد أو محفظة SuperQi، أو قسّط حجز الطيران والفنادق بدون فوائد على 3 أو 5 أو 10 أشهر لموظفي ومتقاعدي مصرف الرافدين.' },
   hero: {
     title: 'دفع آمن بالدينار العراقي', // LIVE-HOME
     lead: 'ادفع بصورة مباشرة بكل سهولة، أو اختار ميزة الدفع بالأقساط!', // LIVE-HOME (shortened)
@@ -21,7 +21,7 @@ const ar = {
   ways: {
     title: 'ما هي طرق الدفع المتاحة؟', // LIVE-FAQ
     items: [
-      { title: 'بالبطاقة', body: 'دفع مباشر عن طريق البطاقة.' }, // LIVE-FAQ (shortened)
+      { title: 'كي كارد', body: 'دفع مباشر عن طريق بطاقة كي كارد (Qi Card).' }, // LIVE-FAQ (shortened)
       { title: 'محفظة SuperQi', body: 'دفع مباشر من المحفظة في SuperQi، بالدينار العراقي.' }, // LIVE-FAQ + LIVE-HOME
       { title: 'بالأقساط', body: 'للموظفين والمتقاعدين اللي رواتبهم على مصرف الرافدين.' }, // LIVE-FAQ
     ],
@@ -72,12 +72,12 @@ const ar = {
 export type PaymentsCopy = typeof ar
 
 const en: Localized<PaymentsCopy>['en'] = {
-  meta: { title: 'Payments & instalments | Rahal', description: 'Pay by card or SuperQi wallet, or split flight and hotel bookings interest-free over 3, 5 or 10 months for Rafidain Bank employees and retirees.' },
+  meta: { title: 'Payments & instalments | Rahal', description: 'Pay with a Qi Card or your SuperQi wallet, or split flight and hotel bookings interest-free over 3, 5 or 10 months for Rafidain Bank employees and retirees.' },
   hero: { title: 'Secure payment in Iraqi dinars', lead: 'Pay directly with ease, or choose to pay in instalments!', cta: 'See instalments', who: 'Who qualifies?' },
   ways: {
     title: 'What payment methods are available?',
     items: [
-      { title: 'By card', body: 'Pay directly by card.' },
+      { title: 'Qi Card', body: 'Pay directly with your Qi Card.' },
       { title: 'SuperQi wallet', body: 'Pay directly from your SuperQi wallet, in Iraqi dinars.' },
       { title: 'In instalments', body: 'For employees and retirees whose salaries are paid through Rafidain Bank.' },
     ],
@@ -120,12 +120,12 @@ const en: Localized<PaymentsCopy>['en'] = {
 }
 
 const ku: Localized<PaymentsCopy>['ku'] = {
-  meta: { title: 'پارەدان و قیست | ڕەحاڵ', description: 'بە کارت یان جزدانی SuperQi پارە بدە، یان حجزی فڕۆکە و هوتێل بەبێ سوود لە 3، 5 یان 10 مانگدا قیست بکە بۆ کارمەند و خانەنشینانی بانکی ڕافیدەین.' },
+  meta: { title: 'پارەدان و قیست | ڕەحاڵ', description: 'بە Qi Card یان جزدانی SuperQi پارە بدە، یان حجزی فڕۆکە و هوتێل بەبێ سوود لە 3، 5 یان 10 مانگدا قیست بکە بۆ کارمەند و خانەنشینانی بانکی ڕافیدەین.' },
   hero: { title: 'پارەدانی پارێزراو بە دیناری عێراقی', lead: 'ڕاستەوخۆ بە ئاسانی پارە بدە، یان پارەدان بە قیست هەڵبژێرە!', cta: 'قیستەکان ببینە', who: 'کێ دەیگرێتەوە؟' },
   ways: {
     title: 'ڕێگاکانی پارەدان چین؟',
     items: [
-      { title: 'بە کارت', body: 'پارەدانی ڕاستەوخۆ بە کارت.' },
+      { title: 'Qi Card', body: 'پارەدانی ڕاستەوخۆ بە Qi Card.' },
       { title: 'جزدانی SuperQi', body: 'پارەدانی ڕاستەوخۆ لە جزدانی SuperQi، بە دیناری عێراقی.' },
       { title: 'بە قیست', body: 'بۆ کارمەند و خانەنشینانەی مووچەکەیان لە بانکی ڕافیدەینە.' },
     ],

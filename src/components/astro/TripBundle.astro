@@ -9,6 +9,7 @@
  * Script: src/scripts/trip-bundle.ts.
  */
 import { Icon } from '../ui/Icon'
+import { payOn } from '../../data/payments'
 import hotelIcon from '../../assets/app/hotel.svg'
 import esimIcon from '../../assets/app/esim.svg'
 import { formatNumber, numberLocale, pick, type Locale } from '../../lib/i18n'
@@ -142,7 +143,7 @@ const cfg = {
       <div><dt>{w.extras}</dt><dd data-trip-extras>…</dd></div>
       <div class="trip-total"><dt>{w.total}</dt><dd data-trip-total>…</dd></div>
     </dl>
-    <p class="trip-inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi data-trip-inst>…</bdi> {s.perMonth}</p>
+    {payOn('aqsati') && <p class="trip-inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi data-trip-inst>…</bdi> {s.perMonth}</p>}
   </div>
   <p class="trip-note text-micro text-soft"><Icon name="info" className="size-4" />{w.sample}</p>
   <p class="sr-only" aria-live="polite" data-trip-live></p>

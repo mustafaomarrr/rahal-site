@@ -72,14 +72,14 @@ const STATUS: Record<Status, { cls: string; icon: IconName }> = {
 const DATA: Record<BookingList, Booking[]> = {
   current: [
     { id: 'ist', kind: 'flight', status: 'issued', ref: 'RH-7Q4K2M', price: 596000, route: ['BGW', 'IST'], aqsati: { paid: 1, of: 3 }, fare: 'standard', pax: 2, start: '2027-01-14', end: '2027-01-21', method: 'aqsati', booked: '2026-12-02' },
-    { id: 'istHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-3HT8VA', price: 448000, nights: 4, start: '2027-01-14', end: '2027-01-18', method: 'card', booked: '2026-12-02' },
+    { id: 'istHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-3HT8VA', price: 448000, nights: 4, start: '2027-01-14', end: '2027-01-18', method: 'superqi', booked: '2026-12-02' },
     { id: 'trEsim', kind: 'esim', status: 'confirmed', ref: 'RH-E5M2TR', price: 13000, esim: 'tr', method: 'superqi', booked: '2026-12-05' },
     { id: 'dxb', kind: 'flight', status: 'pending', ref: 'RH-9DX4BW', price: 245000, route: ['BGW', 'DXB'], fare: 'light', pax: 1, start: '2027-02-07' },
   ],
   past: [
     { id: 'bey', kind: 'flight', status: 'issued', ref: 'RH-2BY6LN', price: 1170000, route: ['BGW', 'BEY'], aqsati: { paid: 4, of: 5 }, fare: 'flex', pax: 3, start: '2026-10-09', end: '2026-10-16', method: 'aqsati', booked: '2026-09-01' },
-    { id: 'dxbHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-8MR3DB', price: 690000, nights: 3, start: '2026-08-20', end: '2026-08-23', method: 'zaincash', booked: '2026-07-10' },
-    { id: 'aeEsim', kind: 'esim', status: 'cancelled', ref: 'RH-4AE7SM', price: 19000, method: 'fib', booked: '2026-08-01' },
+    { id: 'dxbHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-8MR3DB', price: 690000, nights: 3, start: '2026-08-20', end: '2026-08-23', method: 'superqi', booked: '2026-07-10' },
+    { id: 'aeEsim', kind: 'esim', status: 'cancelled', ref: 'RH-4AE7SM', price: 19000, method: 'superqi', booked: '2026-08-01' },
   ],
   requests: [],
   drafts: [

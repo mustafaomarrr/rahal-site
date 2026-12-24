@@ -4,10 +4,12 @@
  * help centre) go away together. Copy: src/i18n/pages/trust-pages.ts. Facts come from copy that already lives on
  * the site (payments page, about page, app page, payment FAQ); nothing on these pages is new information.
  */
+import { payOn } from './payments'
+
 export type TrustPageId = 'aqsati' | 'paymentMethods' | 'whyRahal'
 
 export const TRUST_PAGES: Record<TrustPageId, { on: boolean; path: string }> = {
-  aqsati: { on: true, path: '/aqsati' },
+  aqsati: { on: payOn('aqsati'), path: '/aqsati' }, // goes with the payment method (src/data/payments.ts)
   paymentMethods: { on: true, path: '/payment-methods' },
   whyRahal: { on: true, path: '/why-rahal' },
 }

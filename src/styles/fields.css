@@ -2,7 +2,7 @@
    way the homepage search does. Loaded only by pages that use it. Markup: .f > label + .fld (+ .ferr). */
 .f { position: relative; min-width: 0; }
 .f > label { position: absolute; z-index: 1; top: 0.625rem; inset-inline: 1.0625rem 3rem; overflow: hidden; font-size: 0.875rem; line-height: 1.5; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; color: var(--color-grey-700); pointer-events: none; }
-.fld { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 1rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); background: var(--color-paper); color: var(--color-forest); font-size: 1.125rem; line-height: 1.5; font-weight: 700; outline: none; transition: border-color 0.2s; }
+.fld { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 1rem; border: 1px solid var(--color-field); border-radius: var(--radius-chip); background: var(--color-paper); color: var(--color-forest); font-size: 1.125rem; line-height: 1.5; font-weight: 700; outline: none; transition: border-color 0.2s; }
 .fld::placeholder { font-weight: 500; color: var(--color-grey-500); opacity: 1; }
 .f .fld { min-height: 4.5rem; padding-block: 2rem 0.625rem; }
 /* Names and numbers are written left to right, but they start under their label like every other value. */

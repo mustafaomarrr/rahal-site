@@ -60,12 +60,3 @@ export function savedProblem(k: SavedField, v: Record<SavedField, string>, now =
   if (k === 'passport') return validPassport(v.passport) ? null : 'passport'
   return (parseDay(v.expiry) ?? day) > day ? null : 'expiry'
 }
-
-/** Card expiry as MM/YY: a real month, not over yet, and not decades away. */
-export function validCardExpiry(raw: string, now = new Date()) {
-  const m = /^(\d{2})\/(\d{2})$/.exec(raw)
-  if (!m) return false
-  const month = Number(m[1])
-  const months = (2000 + Number(m[2]) - now.getFullYear()) * 12 + month - 1 - now.getMonth()
-  return month >= 1 && month <= 12 && months >= 0 && months <= 20 * 12
-}

@@ -60,7 +60,7 @@ function build(def: HelpArticleDef, locale: Locale): HelpArticle | null {
 
 /** Every article in a locale, in data order. */
 export function helpArticles(locale: Locale): HelpArticle[] {
-  return HELP_ARTICLES.map((d) => build(d, locale)).filter((a): a is HelpArticle => Boolean(a))
+  return HELP_ARTICLES.filter((d) => d.on !== false).map((d) => build(d, locale)).filter((a): a is HelpArticle => Boolean(a))
 }
 
 /** Topics with their articles (empty topics left out). */

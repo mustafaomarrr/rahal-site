@@ -25,7 +25,7 @@ import { homeFinder } from '../../../i18n/pages/home-finder'
 import { hotelName, hotels, nearby, placeName } from '../../../lib/hotels'
 import { hotelPolicy, roomPrice, sampleRooms } from '../../../data/detail-sample'
 import { places, say } from '../../../data/places'
-import { paymentMethods } from '../../../data/payments'
+import { paymentMethods, payOn } from '../../../data/payments'
 import { account } from '../../../i18n/pages/account'
 import { methodName } from '../../../data/glossary'
 
@@ -203,7 +203,7 @@ const cfg = {
             <span>{s.hotels.total} · <span data-nights-label>…</span></span>
             <b data-total>…</b>
           </div>
-          <p class="inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi data-inst>…</bdi> {s.perMonth}</p>
+          {payOn('aqsati') && <p class="inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi data-inst>…</bdi> {s.perMonth}</p>}
           <a href={L('/checkout')} class="btn btn-primary btn-block mt-4" data-book-go data-carry={`kind=hotel&hotel=${hotel.n}&dest=${hotel.city}`}><span data-go-label data-pick={h.pickRoom} data-book={h.book}>{h.pickRoom}</span><Icon name="chevron" className="size-4" /></a>
         </aside>
       </div>

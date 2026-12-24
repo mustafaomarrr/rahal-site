@@ -121,9 +121,9 @@
    "ku": "چ شێوازەکانی پارەدان بەردەستن؟"
   },
   "a": {
-   "ar": "تقدر تدفع بالبطاقة (Visa أو Mastercard أو Qi Card)، أو من محفظة Qi داخل SuperQi، أو بزين كاش، أو بالمصرف العراقي الأول FIB، أو بالأقساط عن طريق أقساطي للموظفين اللي رواتبهم على مصرف الرافدين.",
-   "en": "Card (Visa, Mastercard or Qi Card), your Qi wallet in SuperQi, ZainCash, First Iraqi Bank (FIB), or instalments with Aqsati for employees paid through Rafidain Bank.",
-   "ku": "کارت (Visa، Mastercard یان Qi Card)، جزدانی Qi لە SuperQi، زەین کاش، بانکی یەکەمی عێراقی FIB، یان قیست بە ئەقساتی بۆ فەرمانبەرانێک کە مووچەکەیان لە بانکی ڕافیدەینە."
+   "ar": "الدفع من SuperQi، ببطاقة كي كارد (Qi Card) أو من محفظة Qi. تقدر تدفع المبلغ كامل، أو تستخدم أقساطي إذا أنت مشمول بيها، للي رواتبهم على مصرف الرافدين.",
+   "en": "You pay in SuperQi, with your Qi Card or Qi wallet. Pay the full amount, or use Aqsati instalments if you qualify, for salaries paid through Rafidain Bank.",
+   "ku": "لە SuperQi پارە دەدەیت، بە Qi Card یان جزدانی Qi. دەتوانیت بڕەکە بە تەواوی بدەیت، یان ئەگەر دەتگرێتەوە بە ئەقساتی، بۆ ئەوانەی مووچەکەیان لە بانکی ڕافیدەینە."
   },
   "source": "api:/api/faqs"
  },

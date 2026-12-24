@@ -6,7 +6,7 @@
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
-  sub: 'احجز طيرانك وفندقك وeSIM بمكان واحد، وادفع كاش أو بالأقساط.', // LIVE (old hero)
+  sub: 'احجز طيرانك وفندقك وeSIM بمكان واحد، وادفع المبلغ كامل أو بالأقساط.', // LIVE (old hero)
   trip: { label: 'نوع الرحلة', round: 'ذهاب وعودة', oneway: 'ذهاب فقط' },
   swap: 'بدّل بين المدينتين',
   swapTip: 'اسحب مدينة على الثانية حتى تبدّلهن',
@@ -54,7 +54,7 @@ const ar = {
 export const homeFinder: Localized<typeof ar> = {
   ar,
   en: {
-    sub: 'Book flights, hotels and eSIM in one place, and pay in cash or instalments.',
+    sub: 'Book flights, hotels and eSIM in one place, and pay in full or in instalments.',
     trip: { label: 'Trip type', round: 'Round trip', oneway: 'One way' },
     swap: 'Swap cities',
     swapTip: 'Drag one city onto the other to swap them',
@@ -99,7 +99,7 @@ export const homeFinder: Localized<typeof ar> = {
     daysTitle: 'How long is your trip?',
   },
   ku: {
-    sub: 'فڕین، هوتێل و eSIM لە یەک شوێندا حجز بکە، و بە کاش یان قیست پارە بدە.',
+    sub: 'فڕین، هوتێل و eSIM لە یەک شوێندا حجز بکە، و بە تەواوی یان بە قیست پارە بدە.',
     trip: { label: 'جۆری گەشت', round: 'چوون و گەڕانەوە', oneway: 'تەنها چوون' },
     swap: 'شارەکان بگۆڕەوە',
     swapTip: 'شارێک ڕابکێشە سەر ئەوی تر بۆ گۆڕینەوە',

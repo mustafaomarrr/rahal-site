@@ -58,7 +58,7 @@ export const paymentMethods: Record<string, { name: Names; line: Names }> = {
   },
   superqi: {
     name: { ar: 'SuperQi', en: 'SuperQi', ku: 'SuperQi' },
-    line: { ar: 'ادفع من محفظة Qi بالتطبيق', en: 'Pay from your Qi wallet in the app', ku: 'لە جزدانی Qi لە ئەپەکەدا پارە بدە' },
+    line: { ar: 'بكي كارد أو محفظة Qi، من داخل SuperQi', en: 'Qi Card or Qi wallet, inside SuperQi', ku: 'بە کی کارد یان جزدانی Qi، لەناو SuperQi' },
   },
   zaincash: {
     name: { ar: 'زين كاش', en: 'ZainCash', ku: 'زەین کاش' },

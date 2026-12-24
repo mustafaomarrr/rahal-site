@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ageOn, fieldProblem, validCardExpiry, validEmail, validPassport, validPhone, type TravellerType } from '../../src/lib/checks'
+import { ageOn, fieldProblem, validEmail, validPassport, validPhone, type TravellerType } from '../../src/lib/checks'
 import { checkoutReturn } from '../../src/lib/return-path'
 import { sampleTraveller } from '../../src/lib/sample-traveller'
 
@@ -47,10 +47,6 @@ describe('checkout fields', () => {
         for (const k of ['first', 'last', 'dob', 'passport', 'expiry'] as const) expect(fieldProblem(k, s[k], days)).toBe(null)
       }
     }
-  })
-  it('card expiry', () => {
-    for (const x of ['12/26', '01/27', '12/40']) expect(validCardExpiry(x, now)).toBe(true)
-    for (const x of ['99/99', '13/28', '00/28', '11/26', '12/99', '1228', '']) expect(validCardExpiry(x, now)).toBe(false)
   })
 })
 

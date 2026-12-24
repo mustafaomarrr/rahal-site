@@ -40,7 +40,7 @@ const ar = {
     // GEO summary (Dec 17): facts from the live footer (name, IATA, SuperQi, Baghdad), services and contact.
     summary: {
       title: 'شنو هو رحّال؟',
-      body: 'رحّال (رحّال للسياحة والسفر) وكيل سفر عراقي معتمد من IATA، مقرّه بغداد، وجزء من منظومة SuperQi. من داخل تطبيق SuperQi تحجز تذاكر الطيران والفنادق، وتشتري باقات eSIM للسفر، وتدفع بالدينار العراقي بالبطاقة أو المحفظة أو بالأقساط بدون فوائد (0%).',
+      body: 'رحّال (رحّال للسياحة والسفر) وكيل سفر عراقي معتمد من IATA، مقرّه بغداد، وجزء من منظومة SuperQi. من داخل تطبيق SuperQi تحجز تذاكر الطيران والفنادق، وتشتري باقات eSIM للسفر، وتدفع بالدينار العراقي بكي كارد أو المحفظة أو بالأقساط بدون فوائد (0%).',
       facts: [
         { label: 'المقر', value: 'بغداد، العراق' },
         { label: 'الاعتماد', value: 'وكيل معتمد من IATA' },
@@ -280,7 +280,7 @@ const en: Localized<CompanyCopy>['en'] = {
     lead: 'Rahal is your everything travel app inside SuperQi. Everything for your trip — flights, hotels, eSIM — in one place, one tap away.',
     summary: {
       title: 'What is Rahal?',
-      body: 'Rahal (Rahal Tourism & Travel) is an Iraqi, IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars by card or wallet, or in 0% instalments.',
+      body: 'Rahal (Rahal Tourism & Travel) is an Iraqi, IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars with a Qi Card or your wallet, or in 0% instalments.',
       facts: [
         { label: 'Based in', value: 'Baghdad, Iraq' },
         { label: 'Accreditation', value: 'IATA accredited agent' },
@@ -503,7 +503,7 @@ const ku: Localized<CompanyCopy>['ku'] = {
     // Kurdish summary: draft for review (Q20), from the Kurdish footer and services strings.
     summary: {
       title: 'ڕەحاڵ چییە؟',
-      body: 'ڕەحاڵ (ڕەحاڵ بۆ گەشت و گوزار) بریکارێکی گەشتی عێراقیی بڕوانامەدار لە IATA یە، بارەگاکەی لە بەغدایە و بەشێکە لە سیستەمی SuperQi. لە ناو ئەپی SuperQi بلیتی فڕۆکە و هوتێل حجز دەکەیت، پاکێجی eSIM ی گەشت دەکڕیت، و بە دیناری عێراقی بە کارت یان جزدان، یان بێ سوود بە قیست (0%) پارە دەدەیت.',
+      body: 'ڕەحاڵ (ڕەحاڵ بۆ گەشت و گوزار) بریکارێکی گەشتی عێراقیی بڕوانامەدار لە IATA یە، بارەگاکەی لە بەغدایە و بەشێکە لە سیستەمی SuperQi. لە ناو ئەپی SuperQi بلیتی فڕۆکە و هوتێل حجز دەکەیت، پاکێجی eSIM ی گەشت دەکڕیت، و بە دیناری عێراقی بە Qi Card یان جزدان، یان بێ سوود بە قیست (0%) پارە دەدەیت.',
       facts: [
         { label: 'بارەگا', value: 'بەغدا، عێراق' },
         { label: 'بڕوانامە', value: 'بریکاری بڕوانامەدار لە IATA' },

@@ -10,6 +10,7 @@
  */
 import { Image } from 'astro:assets'
 import { monthlyPart, SHOWN_MONTHS } from '../../../lib/aqsati'
+import { payOn } from '../../../data/payments'
 import Placeholder from '../Placeholder.astro'
 import HomeFinder from '../HomeFinder.astro'
 import ServiceIcon from '../ServiceIcon.astro'
@@ -278,7 +279,7 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
                 <p class="sum">
                   <span>{v.flights.totalFor} · <span data-travellers>…</span></span>
                   <b data-money="total">{money(x.price)}</b>
-                  <small>{t.instalments} <bdi data-money="inst">{num(SHOWN_MONTHS)} × {num(monthlyPart(x.price))}</bdi> {t.perMonth}</small>
+                  {payOn('aqsati') && <small>{t.instalments} <bdi data-money="inst">{num(SHOWN_MONTHS)} × {num(monthlyPart(x.price))}</bdi> {t.perMonth}</small>}
                 </p>
               </div>
             </div>

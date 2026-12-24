@@ -1,12 +1,15 @@
 ---
 /**
- * Checkout, design pass Dec 17 2026: two steps (Dec 24): 1) the trip with who is travelling, 2) payment with
- * the extras and promo code under it. Then the secure payment page and the confirmation.
+ * Checkout: 1) the trip, who is travelling and the extras, 2) payment and nothing else: in SuperQi, the whole amount or
+ * Aqsati's months (Dec 25, as Rahal's app has it). On a laptop the code to scan is on the page at once, with the trip
+ * and its total beside it; on a phone the button opens SuperQi. Then the confirmation.
  * Mocked from end to end: sample prices, no payment provider, no charge, and no card or passport data is saved or
  * sent (inputs carry no name, nothing is submitted, the page keeps state in memory only). The one exception is asked
  * for: a traveller ticked "save for next time" stays in this tab's sessionStorage (src/scripts/account-store.ts).
  * Patterns: Booking/Skyscanner (stepper, sticky summary on laptop, total bar on phones), Klook (extras as tiles),
- * Rahal Corporate (thin line icons with mint, calm white space). Aqsati instalments sit with the other methods.
+ * Rahal Corporate (white cards on light grey, total and button in the summary beside the page). Which ways to pay show
+ * is one switch each in src/data/payments.ts.
+ * A card typed here (its form and the bank's code step) was built and left out: patches/payment-card-and-code.patch.
  */
 import '../../styles/date-field.css'
 import '../../styles/fields.css'
@@ -14,7 +17,6 @@ import Loader from '../../components/astro/Loader.astro'
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
 import IconPaths from '../../components/astro/IconPaths.astro'
-import Person from '../../components/astro/Person.astro'
 import Select from '../../components/astro/Select.astro'
 import EsimCheckSheet from '../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../components/astro/EsimPhoneCheck.astro'
@@ -28,7 +30,10 @@ import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale
 import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
 import { ui } from '../../i18n/ui'
-import { INSTALMENT_MONTHS, paymentMethods } from '../../data/payments'
+import { INSTALMENT_MONTHS, paymentMethods, payOn } from '../../data/payments'
+import BrokenCard from '../../assets/app/card-refused.svg'
+import SampleQr from '../../assets/app/sample-qr.svg'
+import DoneMark from '../../assets/app/free.svg'
 import type { LineIconName } from '../../lib/line-icons'
 import { searchCopy } from '../../i18n/pages/search'
 import { detailCopy } from '../../i18n/pages/detail'
@@ -85,6 +90,7 @@ const cfg = {
   extraBase: Object.fromEntries(extras.map((x) => [x.id, { price: x.price, per: x.per }])),
   steps: ['travellers', 'pay'],
   pay: k.pay.payBtn,
+  payNow: k.gateway.payNow,
   next: k.next,
   promoOk: k.trip.promoOk,
   promoBad: k.trip.promoBad,
@@ -93,6 +99,7 @@ const cfg = {
   bad: { required: k.travellers.required, name: saved.badName, phone: c.signIn.badPhone, email: pick(dealAlertCopy, locale, 'deal-alert').badEmail, passport: k.travellers.badPassport, expiry: k.travellers.badExpiry, age: k.travellers.badAge },
   ages: { adult: ages.adults.line, child: ages.children.line, infant: ages.infants.line },
   check: k.travellers.check,
+  ways: Object.fromEntries(methods.map((m) => [m.id, m.name])),
   months: k.pay.months,
   perMonth: k.perMonth,
 }
@@ -168,33 +175,30 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 ---
 
 <Base locale={locale} path="/checkout" pageId="checkout" title={k.title} noindex>
-  <div class="co bg-paper pb-32 lg:pb-20" data-co={JSON.stringify(cfg)} data-picks={JSON.stringify(picks)}>
+  <div class="co bg-grey-50 pb-32 lg:pb-20" data-co={JSON.stringify(cfg)} data-picks={JSON.stringify(picks)}>
     <!-- Stepper -->
     <div class="border-b border-grey-200 bg-paper" data-chrome>
-      <div class="container-x flex items-center gap-4 py-4 lg:py-5">
-        <a href={L('/search/flights')} data-back-link class="grid size-11 shrink-0 place-items-center rounded-full bg-grey-100 transition-colors hover:bg-grey-200" aria-label={k.back}><Icon name="chevronBack" className="size-5" /></a>
-        <h1 class="shrink-0 whitespace-nowrap text-h3 font-bold lg:text-h2">{k.title}</h1>
-        <ol class="stepper ms-auto hidden md:flex" data-stepper>
+      <div class="container-x flex items-center gap-4 py-3">
+        <a href={L('/search/flights')} data-back-link class="back" aria-label={k.back}><Icon name="chevronBack" className="size-5" /></a>
+        <h1 class="sr-only">{k.title}</h1>
+        <ol class="stepper" data-stepper>
           {k.steps.map((s, i) => (
             <li>
               <button type="button" class:list={['step', i === 0 && 'is-now']} data-step-go={cfg.steps[i]} disabled={i > 0}>
-                <span class="dot tabular-nums">{num(i + 1)}</span>
-                <span class="lbl">{s}</span>
+                <Icon name="check" className="size-4" /><span class="dot" aria-hidden="true"></span><span>{s}</span>
               </button>
             </li>
           ))}
         </ol>
-        <p class="ms-auto min-w-0 text-end text-small text-ink-60 md:hidden"><span data-step-num data-of={`${k.stepOf} {n} ${k.of} {t}`}>{k.stepOf} {num(1)} {k.of} {num(2)}</span></p>
       </div>
-      <div class="bar md:hidden" aria-hidden="true"><span data-progress></span></div>
     </div>
 
-    <div class="container-x co-grid mt-6 lg:mt-10">
+    <div class="container-x co-grid mt-6 lg:mt-8">
       <div class="min-w-0">
         <!-- 1 · The trip on top, then who is travelling -->
         <section class="step-panel" data-panel="travellers" aria-labelledby="h-trip h-trav">
           <div class="trip-part" data-trip-part>
-          <h2 id="h-trip" class="text-h1 font-bold" tabindex="-1" data-trip-title>{k.trip.title}</h2>
+          <h2 id="h-trip" class="text-title font-bold" tabindex="-1" data-trip-title>{k.trip.title}</h2>
           <ul class="items mt-6" data-items>
             <li class="item" data-item="flight">
               <div class="item-head">
@@ -290,10 +294,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <h3 class="font-bold" id="h-saved">{sc.pick}</h3>
               <p class="text-small text-ink-60 tabular-nums" data-saved-count role="status"></p>
             </div>
-            <ul class="people mt-5" aria-labelledby="h-saved" data-saved-list></ul>
+            <ul class="saved mt-3" aria-labelledby="h-saved" data-saved-list></ul>
             <template>
               <li>
-                <button type="button" class="person" role="checkbox" aria-checked="false"><Person><span class="person-mark person-tick" aria-hidden="true"><Icon name="check" className="size-4" /></span></Person></button>
+                <button type="button" class="pick" role="checkbox" aria-checked="false"><span class="tick" aria-hidden="true"><Icon name="check" className="size-4" /></span><span class="min-w-0"><bdi dir="ltr" class="pick-name" data-name></bdi><span class="pick-meta" data-meta></span></span></button>
               </li>
             </template>
           </div>
@@ -358,82 +362,116 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             </fieldset>
           </div>
           <p class="msg bad" data-trav-msg hidden role="alert"></p>
+
+          <!-- Optional: gone when nothing in the trip can take an extra -->
+          <div class="more mt-4" data-extras-part>
+            <details class="fold">
+              <summary><span class="min-w-0 flex-1"><span class="block font-bold">{k.extras.title}</span><span class="block text-small text-ink-60">{k.extras.lead}</span></span><Icon name="chevronDown" className="chev size-5" /></summary>
+              <ul class="extras">
+                {extras.map((x) => (
+                  <li>
+                    <button type="button" class="extra" aria-pressed="false" data-extra={x.id}>
+                      <LineIcon name={x.icon} class="size-9" />
+                      <span class="block font-bold">{x.name}</span>
+                      <span class="block text-small text-ink-60">{x.line}</span>
+                      <span class="extra-end">
+                        <span class="text-small"><b class="text-body">{money(x.price)}</b>{x.per && <span class="text-ink-60"> {k.extras.perPerson}</span>}</span>
+                        <span class="tog"><span class="off"><Icon name="plus" className="size-4" />{k.extras.add}</span><span class="on"><Icon name="check" className="size-4" />{k.extras.added}</span></span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <EsimPhoneCheck locale={locale} text={esimNote} tone="line" class="esim-need" />
+            </details>
+          </div>
         </section>
 
-        <!-- 2 · Payment method, then extras and a promo code -->
+        <!-- 2 · Payment. Laptop: scan the code with SuperQi. Phone: the button below opens it. -->
         <section class="step-panel" data-panel="pay" aria-labelledby="h-pay" hidden>
-          <h2 id="h-pay" class="text-h1 font-bold" tabindex="-1">{k.pay.title}</h2>
-          <p class="mt-2 text-ink-60">{k.pay.lead}</p>
-          <p class="msg bad" role="alert" data-pay-msg data-text={k.gateway.timedOut} hidden></p>
-          <div class="methods mt-6" role="radiogroup" aria-labelledby="h-pay">
-            {methods.map((m, i) => (
-              <label class="method" data-method-row={m.id}>
-                <input type="radio" name="method" value={m.id} checked={i === 0} />
-                <span class="ico"><LineIcon name={m.icon} class="size-7" /></span>
-                <span class="min-w-0 flex-1">
-                  <span class="block font-bold">{m.name}</span>
-                  <span class="block text-small text-ink-60">{m.line}</span>
-                </span>
-                <span class="radio" aria-hidden="true"></span>
-              </label>
-            ))}
-          </div>
-          <div class="plans mt-4" data-plans hidden>
-            <p class="font-bold">{k.pay.plans}</p>
-            <div class="mt-3 grid grid-cols-3 gap-2">
-              {PLANS.map((n, i) => (
-                <label class="plan">
-                  <input type="radio" name="plan" value={n} checked={i === 0} />
-                  <span>
-                    <b class="text-h3 tabular-nums">{num(n)}</b> <span class="text-small">{k.pay.months}</span>
-                    <span class="mt-1 block text-micro" data-plan-amt={n}>…</span>
-                  </span>
-                </label>
-              ))}
+          <p class="msg bad mb-4" role="alert" data-pay-msg data-text={k.gateway.timedOut} hidden></p>
+          <div class="pay" data-pay>
+            <div class="pay-in">
+              <div class="pay-say">
+                <h2 id="h-pay" class="text-title font-bold" tabindex="-1">{k.gateway.with}</h2>
+                <p class="mt-1 text-ink-60">{methodLine('superqi', locale)}</p>
+                <div class="ways" role="radiogroup" aria-labelledby="h-pay">
+                  {methods.map((m, i) => (
+                    <div class="way">
+                      <label class="method">
+                        <input type="radio" name="method" value={m.id} checked={i === 0} />
+                        <span class="radio" aria-hidden="true"></span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block font-bold">{m.id === 'superqi' ? k.pay.full : m.name}</span>
+                          <span class="block text-small text-ink-60">{m.id === 'superqi' ? k.pay.fullLine : m.id === 'aqsati' ? k.pay.monthsLine : m.line}</span>
+                        </span>
+                        {m.id === 'aqsati'
+                          ? <span class="way-amt"><b data-plan-now>…</b><span class="block text-small text-ink-60">{k.perMonth}</span></span>
+                          : <b class="way-amt" data-total>{money(sampleTotal)}</b>}
+                      </label>
+                      {m.id === 'aqsati' && (
+                        <div class="months" data-plans hidden>
+                          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label={k.pay.plans}>
+                            {PLANS.map((n, j) => (
+                              <label class="plan">
+                                <input type="radio" name="plan" value={n} checked={j === 0} />
+                                <span><b class="tabular-nums">{num(n)}</b> {k.pay.months}</span>
+                              </label>
+                            ))}
+                          </div>
+                          <p class="text-small text-ink-60">{k.pay.sample} {k.pay.noInterest}.</p>
+                          <p class="text-small text-ink-60">{k.pay.decides}{aqsatiPath && <> <a href={L(aqsatiPath)} target="_blank" rel="noopener" class="link whitespace-nowrap font-medium text-forest">{tp.nav.aqsati}<span class="sr-only"> ({tp.newTab})</span></a></>}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div class="scan" data-scan>
+                <div class="scan-code"><SampleQr role="img" aria-label={k.gateway.code} /></div>
+                <p class="max-w-[16rem] text-center">{k.gateway.scan} <b class="whitespace-nowrap" data-scan-amt>{money(sampleTotal)}</b></p>
+                <p class="scan-left" data-scan-on><Loader small />{k.gateway.waiting} <bdi class="tabular-nums text-ink-60" data-scan-left>10:00</bdi></p>
+                <div class="scan-old" data-scan-old hidden>
+                  <p class="font-bold" role="status">{k.gateway.codeOld}</p>
+                  <button type="button" class="btn btn-forest btn-sm mt-3" data-scan-new>{k.gateway.codeNew}</button>
+                </div>
+              </div>
             </div>
-            <p class="mt-3 flex items-center gap-2 text-small"><Icon name="check" className="size-4" />{k.pay.noInterest} · {k.pay.firstToday}</p>
-            {aqsatiPath && <a href={L(aqsatiPath)} target="_blank" rel="noopener" class="trust-link mt-1 text-small">{tp.nav.aqsati}<span class="sr-only"> ({tp.newTab})</span><Icon name="external" className="size-4" /></a>}
+            <div class="pay-foot">
+              <p>{k.pay.agree}</p>
+              {payPath && <a href={L(payPath)} target="_blank" rel="noopener" class="trust-link"><Icon name="lock" className="size-4" />{tp.nav.paymentMethods}<span class="sr-only"> ({tp.newTab})</span></a>}
+            </div>
           </div>
-          <!-- Extras: optional, after the way to pay, and gone when nothing in the trip can take one -->
-          <section class="mt-10" data-extras-part aria-labelledby="h-ext">
-          <h3 id="h-ext" class="text-h2 font-bold">{k.extras.title}</h3>
-          <p class="mt-1 text-ink-60">{k.extras.lead}</p>
-          <ul class="extras mt-4">
-            {extras.map((x) => (
-              <li>
-                <button type="button" class="extra" aria-pressed="false" data-extra={x.id}>
-                  <LineIcon name={x.icon} class="size-9" />
-                  <span class="block font-bold">{x.name}</span>
-                  <span class="block text-small text-ink-60">{x.line}</span>
-                  <span class="extra-end">
-                    <span class="text-small"><b class="text-body">{money(x.price)}</b>{x.per && <span class="text-ink-60"> {k.extras.perPerson}</span>}</span>
-                    <span class="tog"><span class="off"><Icon name="plus" className="size-4" />{k.extras.add}</span><span class="on"><Icon name="check" className="size-4" />{k.extras.added}</span></span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          </section>
-          <EsimPhoneCheck locale={locale} text={esimNote} tone="line" class="esim-need mt-4" />
-
-          <details class="promo mt-6">
-            <summary>{k.trip.promo}<Icon name="chevronDown" className="chev size-5" /></summary>
-            <form class="mt-3 flex gap-2" data-promo novalidate>
-              <label class="sr-only" for="promo">{k.trip.promoLabel}</label>
-              <input id="promo" class={field} dir="ltr" placeholder="RAHAL" autocomplete="off" />
-              <button type="submit" class="btn btn-grey">{k.trip.apply}</button>
-            </form>
-            <p class="msg" data-promo-msg hidden role="status"></p>
-          </details>
-          {payPath && <a href={L(payPath)} target="_blank" rel="noopener" class="trust-link mt-4 text-small"><Icon name="lock" className="size-4" />{tp.nav.paymentMethods}<span class="sr-only"> ({tp.newTab})</span><Icon name="external" className="size-4" /></a>}
-          <p class="mt-4 text-micro text-ink-60">{k.pay.agree}</p>
+          <div class="max-lg:hidden"><p class="note mt-4"><Icon name="info" className="size-4" /><span>{c.demo} <button type="button" class="link font-bold" data-gw-approve>{k.gateway.approved}</button> · <button type="button" class="link font-bold" data-gw-refuse>{k.gateway.declined}</button></span></p></div>
         </section>
 
-        <!-- Desktop step buttons -->
-        <div class="step-nav mt-8 hidden items-center justify-between gap-4 lg:flex" data-nav>
-          <button type="button" class="btn btn-grey" data-back><Icon name="chevronBack" className="size-5" />{k.back}</button>
-          <button type="button" class="btn btn-forest min-w-[14rem]" data-next aria-describedby="trip-empty">{k.next}</button>
-        </div>
+        <!-- 3 · The approval in SuperQi, and what shows when it is refused (all mocked) -->
+        <section class="gw" data-gw hidden aria-live="off">
+          <div class="gw-card">
+            <div class="gw-view" data-gw-view="app" hidden>
+              <h2 class="text-title font-bold" tabindex="-1">{k.gateway.appTitle}</h2>
+              <p class="mt-1 text-ink-60">{k.gateway.appLead}</p>
+              <p class="gw-amt"><span>{k.gateway.merchant}</span><b data-gw-amt>…</b></p>
+              <p class="wait"><Loader small />{k.gateway.waiting} <bdi class="tabular-nums text-ink-60" data-gw-timer>9:59</bdi></p>
+              <button type="button" class="btn btn-forest btn-block" data-gw-approve>{k.gateway.openApp}</button>
+              <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
+              <p class="note mt-5"><Icon name="info" className="size-4" /><span>{c.demo} <button type="button" class="link font-bold" data-gw-approve>{k.gateway.approved}</button> · <button type="button" class="link font-bold" data-gw-refuse>{k.gateway.declined}</button></span></p>
+            </div>
+
+            <div class="gw-view" data-gw-view="refused" hidden>
+              <BrokenCard class="mark" aria-hidden="true" />
+              <h2 class="mt-5 text-title font-bold" tabindex="-1">{k.gateway.refusedTitle}</h2>
+              <p class="mb-6 mt-1 text-ink-60">{k.gateway.refusedLead}</p>
+              <button type="button" class="btn btn-forest btn-block" data-gw-retry>{k.gateway.retry}</button>
+              <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
+            </div>
+
+            <div class="gw-view py-10 text-center" data-gw-view="proc" hidden role="status">
+              <Loader class="mx-auto" />
+              <p class="mt-5 font-medium">{k.gateway.processing}</p>
+            </div>
+          </div>
+        </section>
       </div>
 
       <!-- Summary: sticky on laptop, a sheet on phones -->
@@ -443,7 +481,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             <h2 id="h-sum" class="text-h3 font-bold">{k.summary}</h2>
             <button type="button" class="grid size-11 place-items-center rounded-full bg-grey-100 lg:hidden" data-sum-close aria-label={pick(ui, locale, 'ui').a11y.close}><Icon name="close" className="size-5" /></button>
           </div>
-          <p class="mt-1 text-small text-ink-60"><span data-sum-dates>{k.trip.outDate} – {k.trip.retDate}</span><span class="block" data-sum-who>{k.trip.adults}</span></p>
+          <div class="glance mt-4">
+            <span class="glance-photo" data-h-photo data-sum-photo><WebPhoto id={hotelGallery(SAMPLE_HOTEL.slot)[0]?.id ?? ''} alt="" sizes="5rem" widths={[120, 240, 360]} class="size-full" /></span>
+            <p class="min-w-0 text-small text-ink-60"><b class="block font-medium text-forest" data-sum-dates>{k.trip.outDate} – {k.trip.retDate}</b><span class="block" data-sum-who>{k.trip.adults}</span></p>
+          </div>
           <dl class="rows mt-5">
             <div data-row="flight"><dt data-f-row>{k.trip.flight}</dt><dd data-f-price>{money(FLIGHT)}</dd></div>
             <div data-row="hotel"><dt data-h-row>{k.trip.hotel} · {k.trip.nights.split('·')[0]}</dt><dd data-h-price>{money(HOTEL)}</dd></div>
@@ -457,7 +498,17 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             <p class="text-h2 font-bold tabular-nums" data-total>{money(sampleTotal)}</p>
           </div>
           <p class="text-micro text-ink-60">{k.taxes}</p>
-          <p class="aq mt-3">{k.orMonthly} <b data-monthly>…</b> {k.perMonth}</p>
+          {payOn('aqsati') && <p class="aq mt-3">{k.orMonthly} <b data-monthly>…</b> {k.perMonth}</p>}
+          <details class="promo mt-3">
+            <summary>{k.trip.promo}</summary>
+            <form class="promo-in" data-promo novalidate>
+              <label class="sr-only" for="promo">{k.trip.promoLabel}</label>
+              <input id="promo" class={field} dir="ltr" placeholder="RAHAL" autocomplete="off" />
+              <button type="submit" class="btn btn-grey">{k.trip.apply}</button>
+              <p class="msg" data-promo-msg hidden role="status"></p>
+            </form>
+          </details>
+          <button type="button" class="btn btn-forest btn-block mt-5 max-lg:hidden" data-next aria-describedby="trip-empty">{k.next}</button>
           <p class="mt-4 flex items-center gap-2 text-micro text-ink-60"><Icon name="lock" className="size-4" />{k.gateway.secure}</p>
         </div>
       </aside>
@@ -475,92 +526,12 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     <p class="sr-only" aria-live="polite" data-live data-label={k.total}></p>
     <p class="sr-only" aria-live="polite" data-rm-live data-removed={k.removed}></p>
 
-    <!-- 5 · Secure payment page (mocked gateway) -->
-    <div class="gw" data-gw hidden>
-      <div class="container-x py-8 lg:py-14">
-        <div class="gw-card mx-auto max-w-[30rem]">
-          <div class="gw-head">
-            <p class="flex items-center gap-2 text-small font-bold"><Icon name="lock" className="size-4" />{k.gateway.title}</p>
-            <p class="text-micro text-ink-60">{k.gateway.expires} <bdi class="tabular-nums font-bold" data-gw-timer>9:59</bdi></p>
-          </div>
-          <div class="gw-amt">
-            <div>
-              <p class="text-micro text-ink-60">{k.gateway.merchant}</p>
-              <p class="mt-1 text-small font-medium" data-gw-method>…</p>
-            </div>
-            <div class="text-end">
-              <p class="text-micro text-ink-60">{k.gateway.amount}</p>
-              <p class="text-h2 font-bold tabular-nums" data-gw-amt>…</p>
-            </div>
-          </div>
-
-          <!-- Card -->
-          <form class="gw-view" data-gw-view="card" novalidate>
-            <div class="f">
-              <label for="cc">{k.gateway.cardNo}</label>
-              <div class="relative">
-                <input id="cc" class={field} dir="ltr" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" data-cc />
-                <span class="cc-ico"><LineIcon name="card" class="size-6" /></span>
-              </div>
-            </div>
-            <div class="f mt-4">
-              <label for="ccname">{k.gateway.cardName}</label>
-              <input id="ccname" class={field} dir="ltr" autocomplete="off" placeholder="ALI HASSAN" />
-            </div>
-            <div class="mt-4 grid grid-cols-2 gap-3">
-              <div class="f">
-                <label for="ccexp">{k.gateway.cardExp}</label>
-                <input id="ccexp" class={field} dir="ltr" inputmode="numeric" autocomplete="off" placeholder="MM/YY" data-exp />
-                <p class="ferr" id="ccexp-err" hidden>{k.gateway.badExp}</p>
-              </div>
-              <div class="f">
-                <label for="cvv">{k.gateway.cvv}</label>
-                <input id="cvv" class={field} dir="ltr" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4" data-cvv />
-              </div>
-            </div>
-            <p class="note mt-4"><Icon name="info" className="size-4" />{k.gateway.noReal}</p>
-            <button type="submit" class="btn btn-primary btn-block mt-6" data-cc-pay disabled>{k.gateway.payNow}</button>
-            <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
-          </form>
-
-          <!-- Bank code (3-D Secure style) -->
-          <form class="gw-view text-center" data-gw-view="otp" hidden novalidate>
-            <span class="badge-icon mx-auto"><LineIcon name="shield" class="size-9" /></span>
-            <p class="mt-4 text-h3 font-bold">{k.gateway.otpTitle}</p>
-            <p class="mt-1 text-small text-ink-60">{k.gateway.otpLead}</p>
-            <input class={`${field} otp-in mt-6`} dir="ltr" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" aria-label={k.gateway.otpTitle} data-gw-otp />
-            <button type="submit" class="btn btn-primary btn-block mt-6" data-gw-confirm disabled>{k.gateway.confirm}</button>
-            <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
-          </form>
-
-          <!-- App approval (SuperQi, ZainCash, FIB) -->
-          <div class="gw-view text-center" data-gw-view="app" hidden>
-            <span class="badge-icon mx-auto"><LineIcon name="phone" class="size-9" /></span>
-            <p class="mt-4 text-h3 font-bold">{k.gateway.appTitle}</p>
-            <p class="mt-1 text-small text-ink-60">{k.gateway.appLead}</p>
-            <div class="qr mx-auto mt-6" aria-hidden="true"><Icon name="qr" className="size-24" /></div>
-            <p class="mt-2 text-micro text-ink-60">{k.gateway.qrLead}</p>
-            <p class="wait mt-5"><Loader small />{k.gateway.waiting}</p>
-            <button type="button" class="btn btn-primary btn-block mt-6" data-gw-approve>{k.gateway.approved}</button>
-            <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
-          </div>
-
-          <!-- Processing -->
-          <div class="gw-view py-10 text-center" data-gw-view="proc" hidden role="status">
-            <Loader class="mx-auto" />
-            <p class="mt-5 font-medium">{k.gateway.processing}</p>
-          </div>
-        </div>
-        <p class="note mx-auto mt-4 max-w-[30rem] justify-center"><Icon name="info" className="size-4" />{c.demo}</p>
-      </div>
-    </div>
-
     <!-- 6 · Confirmed: a clear "you're booked" with the reference, the trip, calendar, share and a printable
          receipt (Booking / Airbnb pattern). Everything is filled from the order by the script below. -->
     <div class="done" data-done hidden data-cf={JSON.stringify(cfJs)}>
       <div class="container-x py-10 lg:py-14">
         <header class="mx-auto max-w-[40rem] text-center">
-          <span class="badge-icon big mx-auto"><LineIcon name="done" class="size-12" /></span>
+          <DoneMark class="mark mx-auto" aria-hidden="true" />
           <h2 class="mt-6 text-display font-bold" tabindex="-1" aria-describedby="done-ref-lbl done-ref" data-done-title>{cf.title}</h2>
           <p class="mt-2 text-lead text-ink-60">{cf.lead} <bdi class="whitespace-nowrap font-bold text-forest" data-done-phone>+964 770 123 4567</bdi></p>
           <div class="ref-pill mt-6">
@@ -661,40 +632,36 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 <style>
   .co-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .co-grid > * { min-width: 0; }
-  @media (min-width: 64rem) { .co-grid { grid-template-columns: minmax(0, 1fr) 22rem; gap: 3rem; align-items: start; } }
+  @media (min-width: 64rem) { .co-grid { grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.5rem; align-items: start; } }
   .step-panel[hidden] { display: none; }
-  .h-trav { font-size: var(--text-h1); }
+  .h-trav { font-size: var(--text-title); line-height: 1.35; }
   /* With the trip above it, the form's title steps down a size. */
   .trip-part { margin-bottom: 2.25rem; }
-  .trip-part ~ div .h-trav { font-size: var(--text-h2); }
+  .trip-part ~ div .h-trav { font-size: var(--text-h3); }
   .step-panel:not([hidden]) { animation: checkout-rise 0.32s var(--ease-out-rahal); }
   @keyframes checkout-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-  /* Stepper */
-  .stepper { gap: 0.25rem; min-width: 0; }
-  .stepper li { display: flex; align-items: center; min-width: 0; }
-  .step .lbl { white-space: nowrap; }
-  /* Tablets: only the current step shows its name, so long Kurdish or Arabic labels never push the bar off screen. */
-  @media (max-width: 79.99rem) {
-    .step:not(.is-now) .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  }
-  .stepper li + li::before { content: ''; width: clamp(0.75rem, 2.5vw, 2rem); height: 1.5px; margin-inline: 0.25rem; background: var(--color-grey-300); }
-  .step { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); color: var(--color-grey-500); }
-  .step:not([disabled]):hover { background: var(--color-grey-100); }
-  .step .dot { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; border: 1.5px solid var(--color-grey-300); font-weight: 700; font-size: var(--text-micro); }
+  /* Step bar: the ticket page's, with the two steps of this page. */
+  .back { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-control); transition: background-color 0.2s; }
+  .back:hover { background: var(--color-grey-50); }
+  .stepper { display: flex; min-width: 0; align-items: center; }
+  .stepper li { display: flex; align-items: center; }
+  .stepper li + li::before { content: ''; width: 1.25rem; height: 1px; background: var(--color-grey-300); }
+  .step { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.4rem; padding-inline: 0.5rem; font-size: var(--text-small); white-space: nowrap; color: var(--color-ink-60); }
+  .step :global(svg), .step .dot { display: none; }
+  .step .dot { width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--color-forest); }
   .step.is-now { color: var(--color-forest); font-weight: 700; }
-  .step.is-now .dot { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
+  .step.is-now .dot { display: block; }
   .step.is-done { color: var(--color-forest); }
-  .step.is-done .dot { border-color: var(--color-forest); }
-  .bar { height: 3px; background: var(--color-grey-200); }
-  .bar span { display: block; height: 100%; width: 50%; background: var(--color-forest); transition: width 0.32s var(--ease-out-rahal); }
+  .step.is-done :global(svg) { display: block; }
+  .step.is-done:hover { text-decoration: underline; text-underline-offset: 4px; }
 
   /* Trip */
   .signin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
   /* One bordered block for the whole trip; a line between its items. */
-  .items { border: 1px solid var(--color-line); border-radius: var(--radius-block); }
+  .items { border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
   .item { position: relative; padding: 1.25rem; }
-  .item:not([hidden]) ~ .item:not([hidden]) { border-top: 1px solid var(--color-line); }
+  .item:not([hidden]) ~ .item:not([hidden]) { border-top: 1px solid var(--color-grey-200); }
   @media (min-width: 40rem) { .item { padding: 1.5rem; } }
   .item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
   .item-head > .min-w-0 { flex: 1 1 10rem; }
@@ -702,7 +669,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   /* An eSIM's name is short: its price stays beside it on phones. */
   [data-item='esim'] .item-head { flex-wrap: nowrap; }
   [data-item='esim'] .item-head > .min-w-0 { flex-basis: 0; }
-  .ico :global(img) { width: 2.25rem; height: 2.25rem; border-radius: 999px; object-fit: cover; outline: 1px solid var(--color-line); outline-offset: -1px; }
+  .ico :global(img) { width: 2.25rem; height: 2.25rem; border-radius: 999px; object-fit: cover; outline: 1px solid var(--color-grey-200); outline-offset: -1px; }
   .signin-text { flex: 1 1 12rem; min-width: 0; }
   .ico { display: grid; place-items: center; flex-shrink: 0; }
   .price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -711,8 +678,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
   .t { display: flex; flex-direction: column; font-weight: 700; font-size: var(--text-h3); line-height: 1.2; font-variant-numeric: tabular-nums; }
   .code { font-size: var(--text-micro); font-weight: 500; color: var(--color-ink-60); }
-  .track { position: relative; flex: 1; height: 1.5px; background: var(--color-grey-300); display: flex; justify-content: space-between; align-items: center; }
-  .dot2 { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--color-forest); }
+  .track { position: relative; flex: 1; height: 1px; background: var(--color-grey-300); display: flex; justify-content: space-between; align-items: center; }
+  .dot2 { width: 0.375rem; height: 0.375rem; border-radius: 999px; background: var(--color-forest); }
   .item-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
   .added { color: var(--color-ink-60); font-size: var(--text-small); }
   .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
@@ -722,26 +689,52 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .removed .link { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); }
   .removed .link:hover { background: var(--color-grey-100); }
   [data-next][aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
-  .promo summary { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; font-weight: 500; cursor: pointer; list-style: none; }
+  /* Extras: a closed row that opens. */
+  .more { border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
+  .fold summary { display: flex; min-height: 4rem; align-items: center; gap: 1rem; padding: 0.9rem 1.25rem; cursor: pointer; list-style: none; }
+  .fold summary::-webkit-details-marker { display: none; }
+  .fold summary:hover { background: var(--color-grey-50); }
+  .fold summary:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -3px; }
+  .fold :global(.chev) { flex: none; transition: transform 0.2s var(--ease-out-rahal); }
+  .fold[open] :global(.chev) { transform: rotate(180deg); }
+  .promo summary { display: inline-flex; min-height: 3rem; align-items: center; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
   .promo summary::-webkit-details-marker { display: none; }
-  .promo[open] :global(.chev) { transform: rotate(180deg); }
-  .promo .fld { flex: 1; max-width: 16rem; }
+  .promo-in { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.25rem; }
+  .promo-in .fld { flex: 1; min-width: 0; }
+  .promo-in .msg { flex-basis: 100%; margin: 0; }
   .msg { margin-top: 0.5rem; font-size: var(--text-small); font-weight: 500; }
   .msg[hidden] { display: none; }
   .msg.bad { color: var(--color-danger-fg); }
+  /* On the light grey page a grey button is white with a line. */
+  .btn-grey { border-color: var(--color-grey-200); background: var(--color-paper); }
+  .btn-grey:hover { border-color: var(--color-grey-300); background: var(--color-grey-50); }
   .link { text-decoration: underline; text-underline-offset: 3px; }
 
-  .card-box { padding: 1.25rem; border-radius: var(--radius-block); border: 1px solid var(--color-line); }
+  .card-box { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   @media (min-width: 40rem) { .card-box { padding: 1.5rem; } }
   .card-box legend { float: left; width: 100%; }
   .card-box legend + * { clear: both; }
   .form-grid { display: grid; gap: 1rem; }
   @media (min-width: 40rem) { .form-grid { grid-template-columns: 1fr 1fr; } }
-  .tick { display: grid; width: 1.5rem; height: 1.5rem; flex-shrink: 0; place-items: center; border: 1.5px solid var(--color-grey-500); border-radius: 0.4rem; color: transparent; transition: background-color 0.2s, color 0.2s; }
+  .tick { display: grid; width: 1.5rem; height: 1.5rem; flex-shrink: 0; place-items: center; border: 1px solid var(--color-field); border-radius: 0.4rem; color: transparent; transition: background-color 0.2s, color 0.2s; }
   .keep input:checked + .tick { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-paper); }
   .keep { position: relative; display: flex; min-height: 3rem; align-items: center; gap: 0.75rem; font-size: var(--text-small); font-weight: 500; cursor: pointer; }
   .keep input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
   .keep input:focus-visible + .tick { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  /* Saved travellers: the same plain list as their own page (travellers.astro), with a tick for who is going. */
+  .saved { padding-inline: 1.25rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
+  .saved > :global(li + li) { border-top: 1px solid var(--color-grey-200); }
+  .pick { display: flex; width: 100%; align-items: center; gap: 1rem; padding-block: 0.875rem; text-align: start; }
+  .pick-name { display: block; overflow-wrap: anywhere; font-weight: 500; line-height: 1.5; }
+  :global([dir='rtl']) .pick-name { text-align: right; }
+  .pick-meta { display: block; font-size: var(--text-small); line-height: 1.6; color: var(--color-grey-700); font-variant-numeric: tabular-nums; }
+  .pick-meta :global(i) { margin-inline: 0.375rem; color: var(--color-field); font-style: normal; }
+  .pick-meta :global(b) { font-weight: 500; color: var(--color-danger-fg); }
+  .pick[aria-checked='true'] .tick { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-paper); }
+  .pick[aria-checked='true'] .pick-name { font-weight: 700; }
+  .pick[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+  .pick:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; border-radius: var(--radius-chip); }
+  @media (hover: hover) { .pick:not([aria-disabled='true']):hover .tick { border-color: var(--color-forest); } }
   /* A form filled from a saved traveller folds to one line until something in it needs a look. */
   .folded { display: none; align-items: center; gap: 1rem; padding-top: 0.9rem; }
   .is-folded > .folded { display: flex; }
@@ -749,23 +742,23 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
   .seg label { position: relative; }
   .seg input { position: absolute; opacity: 0; inset: 0; }
-  .seg span { display: flex; min-height: 3rem; align-items: center; padding-inline: 1.25rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); font-size: var(--text-small); font-weight: 500; cursor: pointer; }
-  .seg input:checked + span { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); font-weight: 700; }
+  .seg span { display: flex; min-height: 3rem; align-items: center; padding-inline: 1.25rem; border-radius: var(--radius-chip); border: 1px solid var(--color-field); font-size: var(--text-small); font-weight: 500; cursor: pointer; }
+  .seg input:checked + span { border-color: var(--color-forest); background: var(--color-tint); font-weight: 700; }
   .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
   /* Extras: one list, a line between rows, the add button at the end of each. */
-  .extras, .methods { border: 1px solid var(--color-line); border-radius: var(--radius-block); overflow: hidden; }
-  .extras > li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--color-line); }
+  .extras { border-top: 1px solid var(--color-grey-200); }
+  .extras > li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--color-grey-200); }
   .extra { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; width: 100%; padding: 1.1rem 1.25rem; text-align: start; }
   .extra:hover { background: var(--color-grey-50); }
   .extra:focus-visible { outline-offset: -3px; }
   .extra > :global(.line-icon) { grid-row: 1 / span 2; width: 2.25rem; height: 2.25rem; }
   .extra > span { grid-column: 2; }
   .extra > .extra-end { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; gap: 1.25rem; }
-  .tog { display: inline-flex; align-items: center; justify-content: center; min-width: 6rem; min-height: 2.75rem; padding-inline: 1rem; border: 1.5px solid var(--color-forest); border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 700; transition: background-color 0.2s, color 0.2s; }
+  .tog { display: inline-flex; align-items: center; justify-content: center; min-width: 6rem; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-control); font-size: var(--text-small); font-weight: 500; transition: background-color 0.2s, color 0.2s; }
   .tog > span { display: inline-flex; align-items: center; gap: 0.3rem; }
   .tog .on { display: none; }
-  .extra[aria-pressed='true'] .tog { background: var(--color-forest); color: var(--color-paper); }
+  .extra[aria-pressed='true'] .tog { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-paper); }
   .extra[aria-pressed='true'] .tog .on { display: inline-flex; }
   .extra[aria-pressed='true'] .tog .off { display: none; }
   @media (max-width: 39.99rem) {
@@ -774,24 +767,54 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   }
 
   /* Methods */
-  .method { position: relative; display: flex; align-items: center; gap: 1rem; min-height: 4.5rem; padding: 0.9rem 1.25rem; cursor: pointer; }
-  .method + .method { border-top: 1px solid var(--color-line); }
-  .method:hover { background: var(--color-grey-50); }
+  .ways { margin-top: 1.25rem; border-top: 1px solid var(--color-grey-200); }
+  .method { position: relative; display: flex; align-items: center; gap: 0.875rem; min-height: 5rem; padding-block: 0.9rem; cursor: pointer; }
+  .way-amt { flex: none; text-align: end; font-variant-numeric: tabular-nums; }
+  :is(.way-amt b, b.way-amt, [data-scan-amt], [data-monthly]) { font-family: var(--font-price); font-weight: 700; }
+  .way + .way { border-top: 1px solid var(--color-grey-200); }
   .method input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .method:has(input:focus-visible) { outline: 3px solid var(--color-forest); outline-offset: -3px; border-radius: var(--radius-block); }
-  .radio { width: 1.375rem; height: 1.375rem; flex-shrink: 0; border-radius: 999px; border: 1.5px solid var(--color-grey-500); background: var(--color-paper); }
-  .method:has(input:checked) .radio { border: 6px solid var(--color-forest); }
-  .plans[hidden] { display: none; }
+  .method:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; border-radius: var(--radius-chip); }
+  .radio { width: 1.5rem; height: 1.5rem; flex-shrink: 0; border-radius: 999px; border: 1.5px solid var(--color-field); background: var(--color-paper); transition: border-width 0.16s var(--ease-out-rahal); }
+  .method:has(input:checked) .radio { border: 7px solid var(--color-forest); }
+  .months { display: grid; gap: 0.875rem; padding-bottom: 1.25rem; }
+  .months[hidden] { display: none; }
+
+  /* Paying: what to do on one side, the code to scan on the other. */
+  .pay { border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
+  .pay-say { padding: 1.5rem 1.25rem 0.25rem; }
+  .pay-foot p { padding-block: 0.5rem; }
+  .pay-foot .trust-link { font-weight: 500; }
+  .pay-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; padding: 0.5rem 1.25rem; border-top: 1px solid var(--color-grey-200); font-size: var(--text-small); color: var(--color-ink-60); }
+  @media (min-width: 64rem) {
+    .pay-in { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; }
+    .pay-say { padding: 2rem 2rem 0.5rem; }
+    .pay-foot { padding-inline: 2rem; }
+    /* The code is the way to pay here, so the summary has no second button. */
+    .sum.is-pay :is([data-next], .aq) { display: none; }
+  }
+  @media (max-width: 63.99rem) { .scan { display: none !important; } }
+  .scan { position: relative; display: grid; align-content: center; justify-items: center; gap: 1rem; padding: 2.5rem 1.5rem 1.75rem; border-inline-start: 1px solid var(--color-grey-200); background: var(--color-tint); }
+  .scan-code { width: 15rem; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); transition: opacity 0.2s; }
+  .scan-code :global(svg) { display: block; width: 100%; height: auto; }
+  .scan-left { display: flex; min-height: 3rem; align-items: center; gap: 0.6rem; font-size: var(--text-small); font-weight: 500; }
+  .scan-left[hidden], .scan-old[hidden] { display: none; }
+  .scan.is-old .scan-code { opacity: 0.12; }
+  .scan-old { min-height: 3rem; text-align: center; }
+  .glance { display: flex; align-items: center; gap: 0.875rem; }
+  .glance-photo { flex: none; width: 4.5rem; height: 4.5rem; overflow: hidden; border-radius: var(--radius-chip); }
+  .glance-photo[hidden] { display: none; }
   .trust-link { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.375rem; font-weight: 700; text-underline-offset: 4px; }
   .trust-link:hover { text-decoration: underline; }
   .plan { position: relative; }
   .plan input { position: absolute; opacity: 0; inset: 0; }
-  .plan > span { display: block; padding: 0.85rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); text-align: center; cursor: pointer; }
-  .plan input:checked + span { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); }
+  .plan > span { display: grid; grid-auto-flow: column; justify-content: center; align-items: center; gap: 0.35rem; min-height: 3rem; border: 1px solid var(--color-field); border-radius: var(--radius-control); font-size: var(--text-small); cursor: pointer; }
+  .plan b { font-size: var(--text-body); }
+  @media (max-width: 22.5rem) { .plan > span { gap: 0.2rem; font-size: var(--text-micro); } .method { gap: 0.625rem; } }
+  .plan input:checked + span { border-color: var(--color-forest); background: var(--color-tint); font-weight: 700; }
   .plan input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
   /* Summary */
-  .sum-in { padding: 1.5rem; border-radius: var(--radius-block); background: var(--color-paper); border: 1px solid var(--color-line); }
+  .sum-in { padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   @media (min-width: 64rem) { .sum { position: sticky; top: 6rem; } }
   .rows { display: grid; gap: 0.6rem; font-size: var(--text-small); }
   .rows > div { display: flex; justify-content: space-between; gap: 1rem; }
@@ -813,24 +836,22 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .scrim { position: fixed; inset: 0; z-index: 40; background: var(--color-shade); }
   .scrim[hidden] { display: none; }
 
-  /* Gateway */
+  /* SuperQi's approval on a phone, a refused payment, the wait after it */
   .gw[hidden], .done[hidden], .gw-view[hidden] { display: none; }
-  .gw-card { padding: 1.5rem; border-radius: var(--radius-block); background: var(--color-paper); border: 1px solid var(--color-line); }
-  @media (min-width: 40rem) { .gw-card { padding: 2rem; } }
-  .gw-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-grey-200); }
-  .gw-amt { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block: 1.25rem 1.5rem; }
+  .gw-card { padding: 1.5rem 1.25rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
+  @media (min-width: 40rem) { .gw-card { padding: 2.5rem; } }
+  .gw-view { max-width: 24rem; margin-inline: auto; }
   .gw-view:not([hidden]) { animation: checkout-rise 0.32s var(--ease-out-rahal); }
-  .cc-ico { position: absolute; inset-block: 0; right: 0.9rem; display: grid; place-items: center; pointer-events: none; }
-  .otp-in { text-align: center; font-size: 1.5rem; letter-spacing: 0.5em; font-weight: 700; }
-  .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
+  .gw-amt { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-block: 1.25rem; padding-block: 0.875rem; border-block: 1px solid var(--color-grey-200); font-size: var(--text-small); }
+  .gw-amt b { font-size: var(--text-h3); white-space: nowrap; }
+  .mark { display: block; width: 3.5rem; height: auto; }
+  .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); line-height: 1.6; color: var(--color-grey-700); }
   .note :global(svg) { margin-top: 0.15rem; flex-shrink: 0; }
-  .badge-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; }
-  .qr { display: grid; place-items: center; width: 10rem; height: 10rem; border-radius: var(--radius-card); border: 1.5px dashed var(--color-grey-300); color: var(--color-forest); }
-  .wait { display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--text-small); font-weight: 500; }
+  .wait { display: flex; min-height: 3.5rem; align-items: center; gap: 0.6rem; font-size: var(--text-small); font-weight: 500; }
   .btn[disabled] { background: var(--color-grey-100); border-color: var(--color-grey-100); color: var(--color-grey-500); pointer-events: none; }
 
   /* Done */
-  .done-card { padding: 1.5rem; border-radius: var(--radius-block); border: 1px solid var(--color-line); }
+  .done-card { padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   .next { display: grid; gap: 0.75rem; font-size: var(--text-small); }
   .next li { display: flex; gap: 0.75rem; }
   .next .n { min-width: 0.9rem; flex-shrink: 0; font-weight: 700; }
@@ -842,7 +863,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 0.625rem; }
   .acts .btn { padding-inline: 1rem; font-size: var(--text-small); }
   .esim-check .btn { min-height: 3rem; }
-  .esim-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
+  .esim-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding-top: 1.25rem; border-top: 1px solid var(--color-grey-200); }
   .done-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
   .rc-list { display: grid; gap: 0.5rem; font-size: var(--text-small); }
   /* The price and instalment rows are built by the script, so they carry no scope attribute: reach them with :global. */
@@ -876,8 +897,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import { instalments, LONGEST_MONTHS, monthlyPart } from '../../lib/aqsati'
   import '../../scripts/date-field'
   import { applyPicks } from '../../scripts/checkout-picks'
-  import { fieldProblem, validCardExpiry, validPhone, type Problem, type TravellerType } from '../../lib/checks'
-  import { digitsOnly, toLatinDigits } from '../../lib/digits'
+  import { fieldProblem, validPhone, type Problem, type TravellerType } from '../../lib/checks'
+  import { toLatinDigits } from '../../lib/digits'
   import { notLatin } from '../../lib/names'
   import { findPromo, promoOff } from '../../lib/promo'
   import { sampleTraveller } from '../../lib/sample-traveller'
@@ -886,7 +907,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import { initSavedTravellers } from '../../scripts/checkout-saved'
   import { dateLocale } from '../../lib/date-locale'
   import { work } from '../../scripts/loader'
-  type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; visa: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; promos: Record<string, PromoCode>; bad: Record<Problem, string>; ages: Record<TravellerType, string>; check: string; months: string; perMonth: string }
+  type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; visa: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; payNow: string; next: string; promoOk: string; promoBad: string; promos: Record<string, PromoCode>; bad: Record<Problem, string>; ages: Record<TravellerType, string>; check: string; ways: Record<string, string>; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
   if (root) {
     const cfg = JSON.parse(root.dataset.co!) as Cfg
@@ -907,7 +928,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $$('[data-x-total]').forEach((el) => (el.textContent = money(cfg.extras[el.dataset.xTotal!])))
     }
 
-    const state = { flight: cfg.flight > 0, hotel: cfg.hotel > 0, esim: cfg.esim > 0, visa: cfg.visa > 0, extras: new Set<string>(), promo: '', step: 0, reached: 0, method: 'card', plan: 3 }
+    const state = { flight: cfg.flight > 0, hotel: cfg.hotel > 0, esim: cfg.esim > 0, visa: cfg.visa > 0, extras: new Set<string>(), promo: '', step: 0, reached: 0, method: $<HTMLInputElement>('input[name="method"]').value, plan: 3 }
     /** What the trip still is after removals (src/scripts/checkout-picks.ts). */
     let live = order?.live
     const isEmpty = () => !state.flight && !state.hotel && !state.esim && !state.visa
@@ -938,8 +959,9 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       const t = total()
       sayTotal(t)
       $$('[data-total]').forEach((el) => (el.textContent = money(t)))
-      $('[data-monthly]').textContent = money(monthlyPart(t, LONGEST_MONTHS))
-      $$('[data-plan-amt]').forEach((el) => (el.textContent = `${money(monthlyPart(t, Number(el.dataset.planAmt)))} / ${cfg.perMonth}`))
+      $$('[data-monthly]').forEach((el) => (el.textContent = money(monthlyPart(t, LONGEST_MONTHS))))
+      $$('[data-plan-now]').forEach((el) => (el.textContent = money(monthlyPart(t, state.plan))))
+      $('[data-scan-amt]').textContent = money(state.method === 'aqsati' ? monthlyPart(t, state.plan) : t)
       $<HTMLElement>('[data-row="flight"]').hidden = !state.flight
       $<HTMLElement>('[data-row="hotel"]').hidden = !state.hotel
       $<HTMLElement>('[data-row="esim"]').hidden = !state.esim
@@ -951,13 +973,15 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $('[data-promo-code]').textContent = state.promo
       $('[data-promo-off]').textContent = `− ${money(discount())}`
       const last = state.step === cfg.steps.length - 1
-      const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? monthlyPart(t, state.plan) : t)}` : cfg.next
+      // The total stands right beside the button; only an instalment, which is less than it, is spelled out.
+      const label = !last ? cfg.next : state.method === 'aqsati' ? `${cfg.pay} ${money(monthlyPart(t, state.plan))}` : cfg.payNow
       const empty = isEmpty()
       $$<HTMLButtonElement>('[data-next]').forEach((b) => {
         b.textContent = label
         b.setAttribute('aria-disabled', String(empty))
       })
       $('[data-trip-empty]').hidden = !empty
+      $('[data-sum-photo]').hidden = !state.hotel
       if (state.esim || on.includes('esim')) loadEsimSheet()
     }
 
@@ -973,9 +997,6 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         if (k === i) b.setAttribute('aria-current', 'step')
         else b.removeAttribute('aria-current')
       })
-      const sn = $('[data-step-num]')
-      sn.textContent = `${sn.dataset.of?.replace('{n}', nf.format(i + 1)).replace('{t}', nf.format(cfg.steps.length))} · ${stepBtns[i]?.querySelector('.lbl')?.textContent ?? ''}`
-      $('[data-progress]').style.width = `${((i + 1) / cfg.steps.length) * 100}%`
     }
     /** `replace` adds no history entry: on load, and when the browser's Back or Forward brought us here. */
     const go = (i: number, { focus = true, replace = false } = {}) => {
@@ -983,7 +1004,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       state.reached = Math.max(state.reached, i)
       panels.forEach((p, k) => (p.hidden = k !== i))
       paintSteps()
-      $<HTMLButtonElement>('[data-back]').style.visibility = i === 0 ? 'hidden' : 'visible'
+      $('[data-sum]').classList.toggle('is-pay', i === cfg.steps.length - 1)
+      scanCode(i === cfg.steps.length - 1)
       if (location.hash.slice(1) !== cfg.steps[i]) history[replace ? 'replaceState' : 'pushState'](null, '', `${location.pathname}${location.search}#${cfg.steps[i]}`)
       render()
       if (focus) {
@@ -1004,15 +1026,21 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       if (to < cfg.steps.length) go(to, opts)
       return true
     }
-    stepBtns.forEach((b, k) => b.addEventListener('click', () => { if (k <= state.step || !isEmpty()) tryGo(k) }))
-    $('[data-back]').addEventListener('click', () => go(Math.max(0, state.step - 1)))
+    stepBtns.forEach((b, k) => b.addEventListener('click', () => { if (!gw.hidden) closeGateway(); else if (k <= state.step || !isEmpty()) tryGo(k) }))
+    // The bar's arrow goes one step back; from the first step it leaves, to where the trip was picked.
+    $<HTMLAnchorElement>('[data-back-link]').addEventListener('click', (e) => {
+      if (state.step === 0) return
+      e.preventDefault()
+      if (gw.hidden) go(state.step - 1)
+      else closeGateway()
+    })
     let booked = false
     window.addEventListener('popstate', () => {
       if (booked) return
       if (!gw.hidden) { hideGateway(); return } // Back from the payment page closes it, nothing beneath it moves
       const id = location.hash.slice(1)
       const i = cfg.steps.indexOf(id)
-      if (i < 0 && id && id !== 'gateway') return
+      if (i < 0 && id && id !== 'confirm') return
       const to = i < 0 ? state.step : Math.min(i, state.reached)
       tryGo(to, { focus: false, replace: true })
     })
@@ -1175,13 +1203,14 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       render()
     }))
 
-    // Payment method + Aqsati plans
+    // The whole amount, or Aqsati: its months open under its name. Each change asks for a new code.
     $$<HTMLInputElement>('input[name="method"]').forEach((r) => r.addEventListener('change', () => {
       state.method = r.value
-      $('[data-plans]').hidden = r.value !== 'aqsati'
+      scanCode(true)
+      root.querySelectorAll<HTMLElement>('[data-plans]').forEach((el) => (el.hidden = r.value !== 'aqsati'))
       render()
     }))
-    $$<HTMLInputElement>('input[name="plan"]').forEach((r) => r.addEventListener('change', () => { state.plan = Number(r.value); render() }))
+    $$<HTMLInputElement>('input[name="plan"]').forEach((r) => r.addEventListener('change', () => { state.plan = Number(r.value); scanCode(true); render() }))
 
     // Next
     $$<HTMLButtonElement>('[data-next]').forEach((b) => b.addEventListener('click', () => {
@@ -1236,100 +1265,101 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
     // Gateway (mocked)
     const gw = $('[data-gw]')
-    const chrome = [$('[data-chrome]'), $('.co-grid'), $('[data-mbar]')]
+    const chrome = [panels[panels.length - 1], $('[data-mbar]'), $('[data-sum] [data-next]')]
     const views = $$('[data-gw-view]')
     const view = (id: string) => {
       views.forEach((v) => (v.hidden = v.dataset.gwView !== id))
-      views.find((v) => !v.hidden)?.querySelector<HTMLElement>('input, button')?.focus()
+      views.find((v) => !v.hidden)?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
     }
     let gwTick: number | undefined
+    const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`
+    /** A laptop pays by scanning, so there the payment step itself is where the approval arrives. */
+    const scans = () => location.hash !== '#confirm'
     let paying: number | undefined
     let leaving = false
     let timedOut = false
     const payMsg = $('[data-pay-msg]')
-    const openGateway = () => {
+    /** `fresh` is false when it is already open and the payment is tried again. */
+    const openGateway = (fresh = true) => {
       payMsg.hidden = true
       leaving = timedOut = false
       // Its own history entry, so the browser's Back closes the payment page and nothing else.
-      history.pushState(null, '', `${location.pathname}${location.search}#gateway`)
+      if (fresh) history.pushState(null, '', `${location.pathname}${location.search}#confirm`)
       openSum(false, false)
       chrome.forEach((el) => (el.hidden = true))
       gw.hidden = false
-      const row = $(`[data-method-row="${state.method}"]`)
-      const name = row.querySelector('.font-bold')!.textContent
       const amt = state.method === 'aqsati' ? monthlyPart(total(), state.plan) : total()
-      $('[data-gw-method]').textContent = state.method === 'aqsati' ? `${name} · ${nf.format(state.plan)} ${cfg.months}` : name
-      $('[data-gw-amt]').textContent = money(amt)
-      view(state.method === 'card' || state.method === 'aqsati' ? 'card' : 'app')
+      $$('[data-gw-amt]').forEach((el) => (el.textContent = money(amt)))
+      clearInterval(gwTick)
+      view('app')
       const ends = Date.now() + 599_000
       const tick = () => {
         const left = Math.max(0, Math.round((ends - Date.now()) / 1000))
-        $('[data-gw-timer]').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
+        $('[data-gw-timer]').textContent = clock(left)
         if (left > 0) return
         clearInterval(gwTick)
         timedOut = true
         closeGateway()
       }
-      clearInterval(gwTick)
       gwTick = window.setInterval(tick, 1000)
       tick()
       window.scrollTo({ top: 0 })
+    }
+    /** Laptop: the code to scan. It lives ten minutes, then a new one is asked for. */
+    let scanTick: number | undefined
+    const scan = $('[data-scan]')
+    const scanCode = (on: boolean) => {
+      clearInterval(scanTick)
+      if (!on) return
+      const old = (is: boolean) => {
+        scan.classList.toggle('is-old', is)
+        $('[data-scan-on]').hidden = is
+        $('[data-scan-old]').hidden = !is
+      }
+      old(false)
+      const ends = Date.now() + 600_000
+      const tick = () => {
+        const left = Math.max(0, Math.round((ends - Date.now()) / 1000))
+        $('[data-scan-left]').textContent = clock(left)
+        if (left > 0) return
+        clearInterval(scanTick)
+        old(true)
+      }
+      scanTick = window.setInterval(tick, 1000)
+      tick()
+    }
+    $('[data-scan-new]').addEventListener('click', () => scanCode(true))
+    /** What comes after the scan (refused, or the wait) takes the place of the code. */
+    const showGateway = (id: string) => {
+      clearInterval(scanTick)
+      chrome.forEach((el) => (el.hidden = true))
+      gw.hidden = false
+      view(id)
     }
     const hideGateway = () => {
       clearInterval(gwTick)
       clearTimeout(paying)
       gw.hidden = true
       chrome.forEach((el) => (el.hidden = false))
-      clearCard()
       go(cfg.steps.length - 1, { replace: true })
       payMsg.textContent = timedOut ? (payMsg.dataset.text ?? '') : ''
       payMsg.hidden = !timedOut
     }
     /** Cancel and the end of the session leave the way Back does: popstate, above, does the closing. */
     const closeGateway = () => {
+      if (scans()) return hideGateway()
       if (leaving) return
       leaving = true
       history.back()
     }
     $$('[data-gw-cancel]').forEach((b) => b.addEventListener('click', closeGateway))
 
-    const cc = $<HTMLInputElement>('[data-cc]')
-    const exp = $<HTMLInputElement>('[data-exp]')
-    const cvv = $<HTMLInputElement>('[data-cvv]')
-    const ccPay = $<HTMLButtonElement>('[data-cc-pay]')
-    const cardOk = () => digitsOnly(cc.value).length === 16 && validCardExpiry(exp.value) && digitsOnly(cvv.value).length >= 3
-    cc.addEventListener('input', () => { cc.value = digitsOnly(cc.value).slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '); ccPay.disabled = !cardOk() })
-    const expErr = $('#ccexp-err')
-    exp.addEventListener('input', () => {
-      // A filled-in "12/2028" keeps its month and the year's last two digits.
-      const d = digitsOnly(exp.value).replace(/^(\d{2})20(\d{2})$/, '$1$2').slice(0, 4)
-      exp.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d
-      const bad = d.length === 4 && !validCardExpiry(exp.value)
-      exp.classList.toggle('is-bad', bad)
-      expErr.hidden = !bad
-      if (bad) { exp.setAttribute('aria-invalid', 'true'); exp.setAttribute('aria-describedby', expErr.id) }
-      else { exp.removeAttribute('aria-invalid'); exp.removeAttribute('aria-describedby') }
-      ccPay.disabled = !cardOk()
-    })
-    cvv.addEventListener('input', () => { cvv.value = digitsOnly(cvv.value).slice(0, 4); ccPay.disabled = !cardOk() })
-    const gwOtp = $<HTMLInputElement>('[data-gw-otp]')
-    const gwConfirm = $<HTMLButtonElement>('[data-gw-confirm]')
-    const clearCard = () => {
-      [cc, exp, cvv, $<HTMLInputElement>('#ccname'), gwOtp].forEach((i) => (i.value = ''))
-      exp.dispatchEvent(new Event('input')) // its error goes too, and Pay waits for a new card
-      gwConfirm.disabled = true
-    }
-    $<HTMLFormElement>('[data-gw-view="card"]').addEventListener('submit', (e) => {
-      e.preventDefault()
-      if (!cardOk()) return
-      work(ccPay, () => {
-        clearCard() // the preview never keeps what was typed
-        view('otp')
-      })
-    })
-    gwOtp.addEventListener('input', () => { gwOtp.value = digitsOnly(gwOtp.value).slice(0, 6); gwConfirm.disabled = gwOtp.value.length !== 6 })
-    $<HTMLFormElement>('[data-gw-view="otp"]').addEventListener('submit', (e) => { e.preventDefault(); if (gwOtp.value.length !== 6) return; clearCard(); finish() })
-    $('[data-gw-approve]').addEventListener('click', () => finish())
+    $$<HTMLButtonElement>('[data-gw-approve]').forEach((b) => b.addEventListener('click', () => work(b.classList.contains('btn') ? b : null, finish)))
+    $$('[data-gw-refuse]').forEach((b) => b.addEventListener('click', () => {
+      clearInterval(gwTick)
+      showGateway('refused')
+    }))
+    $('[data-gw-retry]').addEventListener('click', () => (scans() ? hideGateway() : openGateway(false)))
 
     /* ── Confirmation: receipt, instalments, calendar, share, print ── */
     type CF = { ref: string; copied: string; calendarDone: string; shareCopied: string; shareFail: string; copyFail: string; nth: string; today: string; cal: { out: string; back: string; stay: string }; months: string; brand: string; home: string }
@@ -1346,7 +1376,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     const fillReceipt = (ref: string, plan: number[]) => {
       $('[data-rc-ref]').textContent = ref
       $('[data-rc-issued]').textContent = longDay.format(new Date())
-      const name = plain(`[data-method-row="${state.method}"] .font-bold`)
+      const name = cfg.ways[state.method]
       $('[data-rc-method]').textContent = plan.length ? `${name} · ${nf.format(plan.length)} ${cf.months}` : name
       // Read from the page as it stands, so "5 GB" keeps its place inside Arabic.
       $('[data-rc-trip]').textContent = ['[data-done-name]', '[data-done-route]', '[data-done-dates]'].map((sel) => $(sel).textContent?.trim()).filter(Boolean).join(' · ')
@@ -1481,10 +1511,11 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
     const finish = () => {
       clearInterval(gwTick)
-      view('proc')
+      showGateway('proc')
       paying = window.setTimeout(() => {
         booked = true
         gw.hidden = true
+        ;[$('[data-chrome]'), $('.co-grid')].forEach((el) => (el.hidden = true))
         // The number typed at checkout, which a signed-in one only pre-fills.
         $('[data-done-phone]').textContent = $<HTMLInputElement>('[data-contact-phone]').value.trim()
         const aq = state.method === 'aqsati'

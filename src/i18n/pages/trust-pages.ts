@@ -35,7 +35,7 @@ const ar = {
     payMethods: 'كل طرق الدفع',
   },
   pay: {
-    meta: { title: 'طرق الدفع والأمان | رحّال', description: 'شلون تدفع ويا رحّال بالدينار العراقي: بطاقة، SuperQi، زين كاش، FIB أو أقساطي، وشلون نحمي معلوماتك ودفعاتك.' },
+    meta: { title: 'طرق الدفع والأمان | رحّال', description: 'شلون تدفع ويا رحّال بالدينار العراقي: بكي كارد أو محفظة Qi من داخل SuperQi، المبلغ كامل أو بأقساطي، وشلون نحمي معلوماتك ودفعاتك.' },
     crumb: 'طرق الدفع والأمان',
     title: 'طرق الدفع والأمان',
     lead: 'كل طرق الدفع بمكان واحد، وشلون نحافظ على معلوماتك ودفعاتك.',
@@ -86,7 +86,7 @@ const en: Localized<TrustPagesCopy>['en'] = {
     payMethods: 'All payment methods',
   },
   pay: {
-    meta: { title: 'Payment methods and security | Rahal', description: 'How to pay Rahal in Iraqi dinars: card, SuperQi, ZainCash, FIB or Aqsati instalments, and how your details and payments are kept safe.' },
+    meta: { title: 'Payment methods and security | Rahal', description: 'How to pay Rahal in Iraqi dinars: with a Qi Card or Qi wallet inside SuperQi, in full or in Aqsati instalments, and how your details and payments are kept safe.' },
     crumb: 'Payment methods and security',
     title: 'Payment methods and security',
     lead: 'Every way to pay in one place, and how your details and payments are kept safe.',
@@ -135,7 +135,7 @@ const ku: Localized<TrustPagesCopy>['ku'] = {
     payMethods: 'هەموو ڕێگاکانی پارەدان',
   },
   pay: {
-    meta: { title: 'ڕێگاکانی پارەدان و پاراستن | ڕەحاڵ', description: 'چۆن بە دیناری عێراقی پارە بە ڕەحاڵ بدەیت: کارت، SuperQi، ZainCash، FIB یان ئەقساتی، و چۆن زانیاری و پارەدانەکانت پارێزراون.' },
+    meta: { title: 'ڕێگاکانی پارەدان و پاراستن | ڕەحاڵ', description: 'چۆن بە دیناری عێراقی پارە بە ڕەحاڵ بدەیت: بە Qi Card یان جزدانی Qi لەناو SuperQi، بە تەواوی یان بە ئەقساتی، و چۆن زانیاری و پارەدانەکانت پارێزراون.' },
     crumb: 'ڕێگاکانی پارەدان و پاراستن',
     title: 'ڕێگاکانی پارەدان و پاراستن',
     lead: 'هەموو ڕێگاکانی پارەدان لە یەک شوێندا، و چۆن زانیاری و پارەدانەکانت دەپارێزین.',

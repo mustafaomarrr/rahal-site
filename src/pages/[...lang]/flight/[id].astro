@@ -30,6 +30,7 @@ import { sampleFlights } from '../../../data/search-sample'
 import { extraBag, fareFor, fares, paxShare, taxShare } from '../../../data/detail-sample'
 import site from '../../../data/site.json'
 import { places, say } from '../../../data/places'
+import { payOn } from '../../../data/payments'
 
 export function getStaticPaths() {
   return LOCALES.flatMap((l) => sampleFlights.map((_, i) => ({ params: { lang: l === 'ar' ? undefined : l, id: String(i + 1) }, props: { locale: l, i } })))
@@ -186,7 +187,7 @@ const cfg = {
           <span>{d.total}</span>
           <b data-total>…</b>
         </div>
-        <p class="inst">{s.instalments} <bdi data-inst>…</bdi> {s.perMonth}</p>
+        {payOn('aqsati') && <p class="inst">{s.instalments} <bdi data-inst>…</bdi> {s.perMonth}</p>}
         <a href={L('/checkout')} class="btn btn-primary btn-block" data-go data-carry>{d.continue}</a>
       </aside>
     </div>
