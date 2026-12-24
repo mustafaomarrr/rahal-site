@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>frames</title><style>body{margin:0;background:#c9cdcb;font:12px sans-serif}#f{display:flex;gap:16px;align-items:flex-start;padding:12px}figure{margin:0}iframe{border:0;background:#fff;display:block}</style></head><body><div id="f" aria-hidden="true"></div><pre id="r">loading</pre><script>
+/* ?p=search/flights,flight/1&w=390&z=1&h=0 (0 = whole page) &do=js run in each frame after load &t=wait */
+const q=new URLSearchParams(location.search),w=+(q.get('w')||390),z=+(q.get('z')||1),H=+(q.get('h')||0),t=+(q.get('t')||1500),vh=+(q.get('vh')||(w<700?844:900));
+const base=location.pathname.replace(/[^/]*$/,'');const out=[];
+const ps=q.get('p').split(',');let left=ps.length;
+ps.forEach((p,i)=>{const [path,ww]=p.split('@');const W=+(ww||w);const fg=document.createElement('figure'),f=document.createElement('iframe');
+f.width=W;f.height=H||vh;f.style.zoom=z;fg.append(f);document.getElementById('f').append(fg);
+f.onload=()=>{if(f.dataset.d)return;f.dataset.d=1;setTimeout(async()=>{const d=f.contentDocument,win=f.contentWindow;
+try{if(q.get('do'))await win.eval('(async()=>{'+q.get('do')+'})()')}catch(e){out.push(path+' do: '+e.message)}
+await new Promise(r=>setTimeout(r,500));
+const s=d.createElement('style');s.textContent='[data-reveal],[data-reveal]>*{opacity:1!important;transform:none!important;transition:none!important}.cv-auto{content-visibility:visible!important}::-webkit-scrollbar{display:none}html{scrollbar-gutter:auto!important}'+(H?'':'')+(q.get('css')||'');d.head.append(s);
+d.querySelectorAll('img[loading=lazy]').forEach(x=>x.loading='eager');
+await new Promise(r=>setTimeout(r,900));
+const vw=d.documentElement.clientWidth;const bad=[...d.querySelectorAll('main *')].filter(e=>{const b=e.getBoundingClientRect();if(!b.width||!(b.right>vw+1||b.left<-1))return false;for(let x=e;x&&x!==d.body;x=x.parentElement){const c=win.getComputedStyle(x);if(x!==e&&/(auto|scroll|hidden|clip)/.test(c.overflowX))return false;if(c.position==='fixed')return false}return true}).slice(0,4).map(e=>e.tagName+'.'+(e.className.baseVal??e.className).toString().slice(0,50));
+out.push(path+'@'+W+' h='+d.documentElement.scrollHeight+' sw='+d.documentElement.scrollWidth+(bad.length?' OVER '+bad.join(' | '):''));
+if(!H)f.height=Math.min(d.documentElement.scrollHeight,+(q.get('max')||6000));else if(q.get('y'))win.scrollTo(0,+q.get('y'));
+if(!--left){document.getElementById('r').textContent=out.join('\n');document.title='ready'}},t)};
+f.src=base+path;});
+</script></body></html>
