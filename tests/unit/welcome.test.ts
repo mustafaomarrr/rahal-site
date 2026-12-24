@@ -18,9 +18,9 @@ describe('welcome pop-up', () => {
     expect(welcomeRested(String(now - 29 * day), now, 30)).toBe(false)
     expect(welcomeRested(String(now - 30 * day), now, 30)).toBe(true)
   })
-  it('opens on browsing pages only', () => {
-    for (const p of ['home', 'blog_offers', 'guide_turkiye', 'services']) expect(welcomeOn(p)).toBe(WELCOME.on)
-    for (const p of ['checkout', 'bookings', 'sign-in', 'search-flights', 'hotel-detail', 'flight-fare', 'travellers', 'account', 'privacy']) expect(welcomeOn(p)).toBe(false)
+  it('opens on the blog only', () => {
+    for (const p of ['blog', 'blog_news', 'blog_istanbul-tourist-places', 'offers', 'offer_hello27']) expect(welcomeOn(p)).toBe(WELCOME.on)
+    for (const p of ['home', 'services', 'flights', 'esim', 'offers_page', 'travel-guide', 'guide_turkiye', 'about', 'checkout', 'bookings', 'sign-in', 'search-flights', 'hotel-detail', 'flight-fare', 'travellers', 'account', 'privacy']) expect(welcomeOn(p)).toBe(false)
   })
   it('takes a mobile or an email, in any digits', () => {
     expect(contact('phone', '0770 123 4567')).toBe('0770 123 4567')
