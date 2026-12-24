@@ -1,16 +1,16 @@
 ---
 /**
- * Saved travellers (Dec 24 2026), after Trip.com, Booking.com and Skyscanner: the people someone travels with, saved
- * once and picked with a tap at checkout (src/scripts/checkout-saved.ts). People side by side, as in the family and
- * profile pages of Amazon, Kayak and Hulu: a tap on one opens their form, the last place adds someone new.
+ * Saved travellers, after Rahal's own mini app (Dec 25 2026): one plain list in a white card, the name with "adult • birth
+ * date" under it, a menu of three dots on each row (edit, delete) and the button that adds someone under the card. Nobody
+ * saved yet: the app's drawing, a line and one button. Add and edit open the same form; checkout picks from this list
+ * (src/scripts/checkout-saved.ts).
  * Demo only: it starts with made-up people, keeps changes in this tab's sessionStorage (src/scripts/account-store.ts)
- * and sends nothing. The list needs JS; without it the page shows the empty state.
+ * and sends nothing. The list needs JS.
  */
 import '../../styles/date-field.css'
 import '../../styles/fields.css'
 import Base from '../../layouts/Base.astro'
 import IconPaths from '../../components/astro/IconPaths.astro'
-import Person from '../../components/astro/Person.astro'
 import Select from '../../components/astro/Select.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatNumber, localeParams, numberLocale, pick, type Locale } from '../../lib/i18n'
@@ -29,30 +29,32 @@ const close = pick(ui, locale, 'ui').a11y.close
 const natName = Object.fromEntries(NATIONALITIES.map((c) => [c, countries[c][locale]]))
 const cfg = {
   intl: numberLocale[locale],
-  nat: natName,
   types: t.types,
-  w: { passport: t.passport, noPassport: t.noPassport, expired: t.expired, formAdd: t.formAdd, formEdit: t.formEdit, saved: t.saved, removed: t.removed },
+  w: { options: t.options, expired: t.expired, formAdd: t.formAdd, formEdit: t.formEdit, saved: t.saved, removed: t.removed },
   bad: { required: f.required, name: t.badName, passport: f.badPassport, expiry: t.badExpiry, age: t.badDob },
 }
 const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as const
 ---
 
 <Base locale={locale} path="/travellers" pageId="travellers" title={t.title} noindex>
-  <div class="tv pb-12 pt-8 lg:py-14" data-tv={JSON.stringify(cfg)}>
+  <div class="tv pb-10 pt-7 lg:pb-16 lg:pt-12" data-tv={JSON.stringify(cfg)}>
     <div class="container-x">
-      <div class="mx-auto max-w-[46rem]">
-        <h1 class="text-h1 font-bold">{t.title}</h1>
-        <p class="mt-2 max-w-[44ch] text-ink-60">{t.lead}</p>
+      <div class="mx-auto max-w-[40rem]">
+        <h1 class="text-title font-bold">{t.title}</h1>
 
-        <div class="mt-8" data-empty hidden>
-          <p class="font-bold">{t.empty}</p>
-          <p class="mt-1 text-small text-ink-60">{t.emptyLine}</p>
+        <div class="none" data-empty hidden>
+          <img src="/illustrations/travellers-empty.svg" width="230" height="242" alt="" loading="lazy" decoding="async" />
+          <h2 class="mt-6 text-h3 font-bold">{t.empty}</h2>
+          <p class="mt-2 text-ink-60">{t.emptyLine}</p>
+          <button type="button" class="btn btn-primary mt-7" data-add data-first><Icon name="plusCircle" className="size-6" />{t.add}</button>
         </div>
-        <ul class="people mt-8 lg:mt-12" data-list>
-          <li data-add-item><button type="button" class="person" data-add><span class="person-face add"><Icon name="plus" className="size-8" /></span><span class="person-name">{t.add}</span></button></li>
-        </ul>
-        <p class="mt-8 text-small text-ink-60" data-full hidden>{t.full.replace('{n}', formatNumber(MAX_SAVED, locale))}</p>
-        <p class="mt-10 text-small text-ink-60 lg:mt-14">{t.demo}</p>
+
+        <div data-some hidden>
+          <ul class="rows" data-list></ul>
+          <button type="button" class="more" data-add data-another><Icon name="userPlus" className="size-6" />{t.addMore}</button>
+          <p class="mt-5 text-center text-small text-ink-60" data-full hidden>{t.full.replace('{n}', formatNumber(MAX_SAVED, locale))}</p>
+        </div>
+        <p class="demo">{t.demo}</p>
       </div>
     </div>
 
@@ -62,9 +64,18 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
       <button type="button" class="undo" data-undo hidden>{t.undo}</button>
     </div>
 
-    <template data-row-tpl><li><button type="button" class="person" data-edit><Person><span class="person-mark"><Icon name="pencil" className="size-4" /><span class="sr-only">{t.checkout.edit}</span></span></Person></button></li></template>
+    <template data-row-tpl>
+      <li class="row">
+        <button type="button" class="who" data-edit><bdi dir="ltr" class="name" data-name></bdi><span class="meta" data-meta></span></button>
+        <button type="button" class="dots" data-dots aria-haspopup="menu" aria-expanded="false"><Icon name="dotsVertical" className="size-6" /></button>
+        <div class="menu" role="menu" data-menu hidden>
+          <button type="button" role="menuitem" tabindex="-1" data-edit><Icon name="pencil" className="size-5" />{t.checkout.edit}</button>
+          <button type="button" role="menuitem" tabindex="-1" class="del" data-delete><Icon name="trash" className="size-5" />{t.del}</button>
+        </div>
+      </li>
+    </template>
 
-    <!-- Add or edit: a full sheet on phones, a window in the middle on wider screens -->
+    <!-- Add or edit: a sheet from the bottom on phones, as in the app, and a window in the middle on wider screens -->
     <dialog class="sheet" data-sheet aria-labelledby="tv-title">
       <form class="sheet-in" novalidate data-form>
         <div class="sheet-head">
@@ -116,32 +127,56 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
 </Base>
 
 <style>
-  .people > li .add { background: var(--color-volt); color: var(--color-forest); }
+  .tv { min-height: calc(100dvh - var(--hdr)); background: var(--color-grey-100); }
+  /* Soft corners, as on the ticket page. */
+  .tv .btn { border-radius: var(--radius-control); }
+  .rows { margin-top: 1.25rem; padding-inline: 1rem; border-radius: var(--radius-block); background: var(--color-paper); }
+  .row { position: relative; display: flex; align-items: center; gap: 0.5rem; }
+  .row + .row { border-top: 1px solid var(--color-grey-200); }
+  .who { flex: 1; min-width: 0; padding-block: 1rem; text-align: start; }
+  .name { display: block; overflow-wrap: anywhere; font-size: var(--text-h3); line-height: 1.5; font-weight: 500; }
+  :global([dir='rtl']) .name { text-align: right; }
+  .meta { display: block; margin-top: 0.125rem; color: var(--color-grey-700); line-height: 1.6; font-variant-numeric: tabular-nums; }
+  .meta :global(i) { margin-inline: 0.375rem; color: var(--color-field); font-style: normal; }
+  .meta :global(b) { font-weight: 500; color: var(--color-danger-fg); }
+  .dots { display: grid; width: 3rem; height: 3rem; flex: none; place-items: center; margin-inline-end: -0.75rem; border-radius: var(--radius-pill); transition: background-color 0.2s; }
+  .dots[aria-expanded='true'] { background: var(--color-grey-100); }
+  @media (hover: hover) { .dots:hover, .menu button:hover { background: var(--color-grey-100); } .who:hover .name { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; } }
+  .who:focus-visible, .dots:focus-visible { outline-offset: -2px; }
+  .menu { position: absolute; z-index: 5; top: calc(50% + 1.625rem); inset-inline-end: 0; min-width: 11rem; padding: 0.375rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-card); background: var(--color-paper); scroll-margin-block: calc(var(--hdr) + 0.5rem) calc(var(--tabbar-h, 0px) + 1rem); animation: arrive 0.2s var(--ease-out-rahal); }
+  .menu button { display: flex; width: 100%; min-height: 3rem; align-items: center; gap: 0.75rem; padding-inline: 0.875rem; border-radius: var(--radius-control); font-weight: 500; text-align: start; }
+  .menu button:focus-visible { outline-offset: -2px; }
+  .menu .del { color: var(--color-danger-fg); }
+  .more { display: flex; width: fit-content; min-height: 3rem; align-items: center; gap: 0.625rem; margin: 0.75rem auto 0; padding-inline: 1.25rem; border-radius: var(--radius-pill); font-weight: 700; transition: background-color 0.2s; }
+  @media (hover: hover) { .more:hover { background: var(--color-grey-200); } }
+  .none { display: flex; flex-direction: column; align-items: center; padding-top: 1.75rem; text-align: center; }
+  .none img { width: min(14.5rem, 62vw); height: auto; }
+  .demo { margin-top: 2.5rem; text-align: center; text-wrap: balance; font-size: var(--text-small); line-height: 1.6; color: var(--color-ink-60); }
   .is-new { animation: arrive 0.32s var(--ease-out-rahal); }
-  @keyframes arrive { from { opacity: 0; transform: scale(0.9); } }
+  @keyframes arrive { from { opacity: 0; transform: translateY(-8px); } }
 
   .toast { position: fixed; z-index: 45; inset-inline: 0; bottom: calc(var(--tabbar-h, 0px) + 1rem); display: flex; width: fit-content; max-width: calc(100% - 2.5rem); min-height: 3.25rem; align-items: center; gap: 1rem; margin-inline: auto; padding-inline: 1.25rem; border: 1.5px solid var(--color-forest); border-radius: var(--radius-card); background: var(--color-paper); font-weight: 500; transition: opacity 0.2s, transform 0.32s var(--ease-out-rahal), visibility 0.2s; }
   .toast.is-on { transition: opacity 0.2s, transform 0.32s var(--ease-out-rahal); }
   .toast:not(.is-on) { visibility: hidden; opacity: 0; transform: translateY(1rem); }
   .undo, .remove { min-height: 3rem; padding-inline: 0.25rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
   .remove { font-size: var(--text-small); color: var(--color-danger-fg); }
-  @media (min-width: 64rem) { .tv { min-height: 60vh; } .toast { bottom: 2rem; } }
+  @media (min-width: 64rem) { .rows { padding-inline: 1.5rem; } .who { padding-block: 1.25rem; } .toast { bottom: 2rem; } }
 
-  .sheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--color-paper); color: var(--color-forest); }
+  .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: none; height: calc(100dvh - 2.5rem); max-height: none; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-paper); color: var(--color-forest); }
   .sheet::backdrop { background: var(--color-shade); }
   .sheet-in { display: grid; height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; }
-  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 0.75rem 0.75rem 1.25rem; padding-inline: 1.25rem 0.75rem; }
-  .x { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: var(--radius-pill); }
+  /* The title in the middle and the X always on the right, in every language, as in the app. */
+  .sheet-head { position: relative; display: flex; min-height: 4.5rem; align-items: center; justify-content: center; padding-inline: 4rem; text-align: center; }
+  .x { position: absolute; top: 0.75rem; right: 0.75rem; display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: var(--radius-pill); }
   .x:hover { background: var(--color-grey-100); }
   .sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 1.25rem 2rem; }
   .sheet-foot { padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-grey-200); }
   .sheet[open] { animation: sheet-in 0.32s var(--ease-out-rahal); }
   @keyframes sheet-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
   @media (min-width: 48rem) {
-    .sheet { width: 42rem; height: fit-content; max-height: min(92dvh, 52rem); margin: auto; border-radius: var(--radius-sheet); }
+    .sheet { inset: 0; width: 42rem; height: fit-content; max-height: min(92dvh, 52rem); margin: auto; border-radius: var(--radius-sheet); }
     .sheet-in { max-height: min(92dvh, 52rem); }
-    .sheet-head { padding-block-start: 1.25rem; }
-    .sheet-head, .sheet-body, .sheet-foot { padding-inline: 2rem; }
+    .sheet-body, .sheet-foot { padding-inline: 2rem; }
     .grid-2 { grid-template-columns: 1fr 1fr; }
   }
   .grid-2 { display: grid; gap: 1rem; }
@@ -154,13 +189,13 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
   .seg span { display: flex; min-height: 3rem; align-items: center; padding-inline: 1.5rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); font-size: 1rem; font-weight: 500; cursor: pointer; }
   .seg input:checked + span { border-color: var(--color-forest); outline: 1px solid var(--color-forest); outline-offset: -2px; font-weight: 700; }
   .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { .sheet[open], .is-new { animation: none; } .toast, .toast.is-on { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .sheet[open], .is-new, .menu { animation: none; } .toast, .toast.is-on { transition: none; } }
 </style>
 
 <script>
   import '../../scripts/date-field'
   import { loadTravellers, newId, putTraveller, readTraveller, saveTravellers } from '../../scripts/account-store'
-  import { fillPerson } from '../../scripts/traveller-meta'
+  import { fillRow } from '../../scripts/traveller-meta'
   import { savedProblem, type Problem, type SavedField, type TravellerType } from '../../lib/checks'
   import { cleanPassport, notLatin } from '../../lib/names'
   import { MAX_SAVED, type SavedTraveller } from '../../data/account'
@@ -168,8 +203,8 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
 
   const root = document.querySelector<HTMLElement>('[data-tv]')
   if (root) {
-    type Words = Record<'passport' | 'noPassport' | 'expired' | 'formAdd' | 'formEdit' | 'saved' | 'removed', string>
-    const cfg = JSON.parse(root.dataset.tv!) as { intl: string; nat: Record<string, string>; types: Record<TravellerType, string>; w: Words; bad: Partial<Record<Problem, string>> }
+    type Words = Record<'options' | 'expired' | 'formAdd' | 'formEdit' | 'saved' | 'removed', string>
+    const cfg = JSON.parse(root.dataset.tv!) as { intl: string; types: Record<TravellerType, string>; w: Words; bad: Partial<Record<Problem, string>> }
     const w = cfg.w
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!
     const list = $('[data-list]')
@@ -177,8 +212,7 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
     const sheet = $<HTMLDialogElement>('[data-sheet]')
     const form = $<HTMLFormElement>('[data-form]')
     const undoBtn = $<HTMLButtonElement>('[data-undo]')
-    const add = $<HTMLButtonElement>('[data-add]')
-    const addItem = $('[data-add-item]')
+    const add = $<HTMLButtonElement>('[data-another]')
     const toast = $('[data-toast]')
     const KEYS: SavedField[] = ['first', 'last', 'dob', 'passport', 'expiry']
     const input = (k: string) => form.querySelector<HTMLInputElement>(`[data-k="${k}"]`)!
@@ -210,16 +244,49 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
         const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement
         li.dataset.id = t.id
         li.classList.toggle('is-new', t.id === fresh)
-        fillPerson(li, t, cfg)
+        fillRow(li, t, cfg)
+        li.querySelector('[data-dots]')!.setAttribute('aria-label', w.options.replace('{name}', fullName(t)))
         return li
-      }), addItem)
+      }))
       const full = people.length >= MAX_SAVED
       $('[data-empty]').hidden = people.length > 0
+      $('[data-some]').hidden = !people.length
       $('[data-full]').hidden = !full
-      addItem.hidden = full
+      add.hidden = full
     }
-    /** Focus goes back to the person, or to the place that adds one. */
-    const focusOn = (id: string | null) => (list.querySelector<HTMLElement>(`[data-id="${id}"] button`) ?? (addItem.hidden ? list.querySelector<HTMLElement>('button') : add))?.focus()
+    /** Focus goes back to the person, or to the button that adds one. */
+    const focusOn = (id: string | null) => (list.querySelector<HTMLElement>(`[data-id="${id}"] .who`) ?? (!people.length ? $('[data-first]') : add.hidden ? list.querySelector<HTMLElement>('.who') : add))?.focus()
+
+    /** One row's menu at a time. The arrow keys move inside it; Esc, Tab or a press elsewhere closes it. */
+    const menuOf = (li: Element) => ({ dots: li.querySelector<HTMLElement>('[data-dots]')!, menu: li.querySelector<HTMLElement>('[data-menu]')! })
+    const closeMenu = (back = false) => {
+      const li = list.querySelector('[data-dots][aria-expanded="true"]')?.closest('li')
+      if (!li) return
+      const { dots, menu } = menuOf(li)
+      menu.hidden = true
+      dots.setAttribute('aria-expanded', 'false')
+      if (back) dots.focus()
+    }
+    const openMenu = (li: Element) => {
+      closeMenu()
+      const { dots, menu } = menuOf(li)
+      menu.hidden = false
+      dots.setAttribute('aria-expanded', 'true')
+      menu.querySelector<HTMLElement>('button')!.focus({ preventScroll: true })
+      menu.scrollIntoView({ block: 'nearest' })
+    }
+    list.addEventListener('keydown', (e) => {
+      const menu = (e.target as Element).closest<HTMLElement>('[data-menu]')
+      if (!menu) return
+      if (e.key === 'Escape' || e.key === 'Tab') { if (e.key === 'Escape') e.preventDefault(); closeMenu(true); return }
+      const items = [...menu.querySelectorAll<HTMLElement>('button')]
+      const at = items.indexOf(document.activeElement as HTMLElement)
+      const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[e.key]
+      if (to === undefined) return
+      e.preventDefault()
+      items[(to + items.length) % items.length].focus()
+    })
+    document.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-menu], [data-dots]')) closeMenu() })
     const commit = (next: SavedTraveller[], fresh?: string) => { people = next; saveTravellers(people); render(fresh) }
 
     const values = () => Object.fromEntries(KEYS.map((k) => [k, input(k).dataset.iso ?? input(k).value])) as Record<SavedField, string>
@@ -255,11 +322,27 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
       title.focus({ preventScroll: true })
     }
 
-    add.addEventListener('click', () => open())
+    /** Takes someone off the list, with Undo in the note. */
+    const drop = (t: SavedTraveller) => {
+      const before = people
+      commit(people.filter((x) => x !== t))
+      say(w.removed.replace('{name}', fullName(t)), before)
+    }
+
+    root.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => open()))
     list.addEventListener('click', (e) => {
-      const id = (e.target as Element).closest<HTMLElement>('[data-id]')?.dataset.id
-      const t = people.find((x) => x.id === id)
-      if (t) open(t)
+      const at = e.target as Element
+      const li = at.closest<HTMLElement>('[data-id]')
+      const t = people.find((x) => x.id === li?.dataset.id)
+      if (!li || !t) return
+      if (at.closest('[data-dots]')) {
+        if (menuOf(li).menu.hidden) openMenu(li)
+        else closeMenu(true)
+        return
+      }
+      closeMenu()
+      if (at.closest('[data-delete]')) { drop(t); undoBtn.focus() }
+      else if (at.closest('[data-edit]')) open(t)
     })
     $('[data-close]').addEventListener('click', () => sheet.close())
     // After a removal the keyboard lands on Undo.
@@ -290,10 +373,8 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
     $('[data-remove]').addEventListener('click', () => {
       const t = people.find((x) => x.id === editing)
       if (!t) return
-      const before = people
-      commit(people.filter((x) => x !== t))
+      drop(t)
       sheet.close()
-      say(w.removed.replace('{name}', fullName(t)), before)
     })
     undoBtn.addEventListener('click', () => {
       if (!undo) return

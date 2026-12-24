@@ -1,4 +1,4 @@
-/** How a saved traveller is shown (src/components/astro/Person.astro), on the travellers page and at checkout. */
+/** How a saved traveller is shown: a row on the travellers page, a round face (src/components/astro/Person.astro) at checkout. */
 import type { SavedTraveller } from '../data/account'
 import { ageOn, typeOf, type TravellerType } from '../lib/checks'
 import { parseDay } from '../lib/day-price'
@@ -27,4 +27,17 @@ export function fillPerson(el: HTMLElement, t: SavedTraveller, words: Words, lin
   const meta = $('[data-meta]')
   meta.textContent = line ?? travellerMeta(t, words, now)
   meta.classList.toggle('is-bad', !line && over(t, now))
+}
+
+/** One row of the travellers page, as in Rahal's app: the name, then "adult • 1990/04/12". A passport that ran out is said too. */
+export function fillRow(el: HTMLElement, t: SavedTraveller, { types, w }: { types: Words['types']; w: { expired: string } }, now = new Date()) {
+  const born = parseDay(t.dob)
+  const part = (tag: string, text: string) => Object.assign(document.createElement(tag), { textContent: text })
+  const dot = () => { const i = part('i', '•'); i.setAttribute('aria-hidden', 'true'); return i }
+  el.querySelector('[data-name]')!.textContent = `${t.first} ${t.last}`
+  el.querySelector('[data-meta]')!.replaceChildren(
+    ...(born ? [part('span', types[typeOf(ageOn(born, now))]), dot()] : []),
+    part('bdi', t.dob.replaceAll('-', '/')),
+    ...(over(t, now) ? [dot(), part('b', w.expired)] : []),
+  )
 }

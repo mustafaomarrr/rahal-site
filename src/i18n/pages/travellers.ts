@@ -1,16 +1,19 @@
 /**
  * Saved travellers: the page (/travellers), its form, and the picker at checkout. Field names and the passport messages
- * come from account.ts (checkout.travellers), so both forms say the same. NEW MICROCOPY – review.
+ * come from account.ts (checkout.travellers), so both forms say the same. The Arabic title, empty state and add buttons are
+ * the words of Rahal's own app. NEW MICROCOPY – review.
  * Kurdish (ku) is a DRAFT for review.
  */
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
-  title: 'المسافرين',
-  lead: 'احفظ الناس اللي تسافر وياهم مرة وحدة، وبالحجز اختارهم بضغطة.',
-  add: 'أضف مسافر',
-  empty: 'بعدك ما حفظت مسافرين',
-  emptyLine: 'أضف نفسك وعائلتك، وما ترجع تكتب بياناتهم بكل حجز.',
+  title: 'قائمة المسافرين',
+  add: 'إضافة مسافر',
+  addMore: 'إضافة مسافر جديد',
+  options: 'خيارات {name}',
+  del: 'حذف',
+  empty: 'لا يوجد مسافرون!',
+  emptyLine: 'أضف مسافرًا لتجعل حجزك القادم أسرع وأسهل',
   full: 'وصلت الحد: {n} مسافرين.',
   types: { adult: 'بالغ', child: 'طفل', infant: 'رضيع' },
   passport: 'جواز {n}',
@@ -41,10 +44,12 @@ type Copy = typeof ar
 
 const en: Copy = {
   title: 'Travellers',
-  lead: 'Save the people you travel with once, then add them to a booking with a tap.',
   add: 'Add a traveller',
-  empty: 'No saved travellers yet',
-  emptyLine: 'Add yourself and your family, and stop typing their details on every booking.',
+  addMore: 'Add a new traveller',
+  options: 'Options for {name}',
+  del: 'Delete',
+  empty: 'No travellers yet',
+  emptyLine: 'Add a traveller to make your next booking faster and easier',
   full: 'You’ve reached the limit of {n} travellers.',
   types: { adult: 'Adult', child: 'Child', infant: 'Infant' },
   passport: 'Passport {n}',
@@ -74,11 +79,13 @@ const en: Copy = {
 
 // DRAFT – Kurdish (Sorani) for review.
 const ku: Copy = {
-  title: 'گەشتیاران',
-  lead: 'ئەو کەسانەی لەگەڵیان گەشت دەکەیت یەک جار پاشەکەوت بکە، و لە کاتی حجزدا بە یەک دەستلێدان هەڵیانبژێرە.',
+  title: 'لیستی گەشتیاران',
   add: 'گەشتیارێک زیاد بکە',
-  empty: 'هێشتا هیچ گەشتیارێکت پاشەکەوت نەکردووە',
-  emptyLine: 'خۆت و خێزانەکەت زیاد بکە، بۆ ئەوەی لە هەموو حجزێکدا زانیارییەکانیان نەنووسیتەوە.',
+  addMore: 'گەشتیاری نوێ زیاد بکە',
+  options: 'هەڵبژاردەکانی {name}',
+  del: 'سڕینەوە',
+  empty: 'هیچ گەشتیارێک نییە!',
+  emptyLine: 'گەشتیارێک زیاد بکە بۆ ئەوەی حجزی داهاتووت خێراتر و ئاسانتر بێت',
   full: 'گەیشتیتە سنوور: {n} گەشتیار.',
   types: { adult: 'گەورە', child: 'منداڵ', infant: 'ساوا' },
   passport: 'پاسپۆرت {n}',
