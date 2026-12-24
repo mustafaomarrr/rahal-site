@@ -21,7 +21,7 @@ const ar = {
   flights: {
     from: { label: 'من', value: 'بغداد (BGW)', hint: 'من وين؟' },
     to: { label: 'إلى', hint: 'وين رايح؟' },
-    dates: { label: 'المغادرة والعودة', depart: 'المغادرة', ret: 'العودة', hint: 'اختار التاريخ', orOneway: 'أو ذهاب فقط' },
+    dates: { label: 'المغادرة والعودة', depart: 'المغادرة', ret: 'العودة', hint: 'اختار التاريخ', orOneway: 'أو ذهاب فقط', addReturn: 'أضف العودة' },
     people: { label: 'المسافرين والدرجة', one: 'مسافر', many: 'مسافرين' },
     button: 'دوّر على رحلات',
   },
@@ -69,7 +69,7 @@ export const homeFinder: Localized<typeof ar> = {
     flights: {
       from: { label: 'From', value: 'Baghdad (BGW)', hint: 'Where from?' },
       to: { label: 'To', hint: 'Where to?' },
-      dates: { label: 'Depart and return', depart: 'Depart', ret: 'Return', hint: 'Pick a date', orOneway: 'Or one way' },
+      dates: { label: 'Depart and return', depart: 'Depart', ret: 'Return', hint: 'Pick a date', orOneway: 'Or one way', addReturn: 'Add return' },
       people: { label: 'Travellers and class', one: 'traveller', many: 'travellers' },
       button: 'Search flights',
     },
@@ -114,7 +114,7 @@ export const homeFinder: Localized<typeof ar> = {
     flights: {
       from: { label: 'لە', value: 'بەغدا (BGW)', hint: 'لە کوێوە؟' },
       to: { label: 'بۆ', hint: 'بۆ کوێ دەچیت؟' },
-      dates: { label: 'چوون و گەڕانەوە', depart: 'چوون', ret: 'گەڕانەوە', hint: 'ڕێکەوت', orOneway: 'یان تەنها چوون' },
+      dates: { label: 'چوون و گەڕانەوە', depart: 'چوون', ret: 'گەڕانەوە', hint: 'ڕێکەوت', orOneway: 'یان تەنها چوون', addReturn: '+ گەڕانەوە' },
       people: { label: 'گەشتیاران و پلە', one: 'گەشتیار', many: 'گەشتیار' },
       button: 'بگەڕێ بۆ فڕین',
     },

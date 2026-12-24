@@ -130,8 +130,8 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
               <button type="button" class="field has-ret is-empty" data-field="dates" data-next="people" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-fdates" id="fld-fdates">
                 <Icon name="calendar" className="field-icon" />
                 <span class="field-text"><span class="field-label">{f.flights.dates.depart}</span><span class="field-value is-soft" data-display data-hint={f.flights.dates.hint}>{f.flights.dates.hint}</span></span>
-                {/* The way back: its date, or that there is none. It shows the choice; the tabs over the calendar change it. */}
-                <span class="field-text"><span class="field-label">{f.flights.dates.ret}</span><span class="field-value is-soft" data-ret data-or={f.flights.dates.orOneway} data-hint={f.flights.dates.hint} data-oneway={f.trip.oneway}>{f.flights.dates.orOneway}</span></span>
+                {/* The way back: its date, or the other kind of trip in underlined words. Pressing the words picks it and opens the calendar; the tabs there do the same. */}
+                <span class="field-text"><span class="field-label" data-ret-label data-ret-name={f.flights.dates.ret} data-oneway={f.trip.oneway}>{f.flights.dates.ret}</span><span class="field-value is-act" data-ret data-or={f.flights.dates.orOneway} data-add={f.flights.dates.addReturn}>{f.flights.dates.orOneway}</span></span>
               </button>
               <input type="hidden" name="dates" value="" data-input />
             </div>
@@ -431,6 +431,10 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   /* Two long month names: one size smaller, so both dates still read in full. */
   .field-value.is-long { font-size: var(--text-small); line-height: 1.5rem; }
   .field.is-empty:not(.has-ret) .field-value, .field-value.is-soft { font-weight: 500; color: color-mix(in srgb, var(--color-forest) 62%, transparent); }
+  /* The words in the dates that change the kind of trip: underlined, with a taller press area than the text. */
+  .field-value.is-act { position: relative; align-self: flex-start; max-width: 100%; overflow: visible; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .field-value.is-act::after { content: ''; position: absolute; inset: -0.25rem -0.5rem -0.75rem; }
+  @media (hover: hover) { .field-value.is-act:hover { text-decoration-thickness: 2px; } }
   .field.is-set .field-value { animation: value-in 0.24s var(--ease-out-rahal); }
 
   /* Small laptops: the words get the room. No field icons, and the search button is a square with its icon. */

@@ -71,9 +71,12 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     if (!ret) return
     const go = field.querySelector<HTMLElement>('[data-display]')!
     if (st.start) go.textContent = fmtDay.format(st.start)
-    ret.textContent = (one ? ret.dataset.oneway : st.end ? fmtDay.format(st.end) : st.start ? ret.dataset.hint : ret.dataset.or) ?? ''
+    // With no day back, the words offer the other kind of trip.
+    ret.textContent = (one ? ret.dataset.add : st.end ? fmtDay.format(st.end) : ret.dataset.or) ?? ''
+    const name = field.querySelector<HTMLElement>('[data-ret-label]')!
+    name.textContent = (one ? name.dataset.oneway : name.dataset.retName) ?? ''
     go.classList.toggle('is-soft', !st.start)
-    ret.classList.toggle('is-soft', !one && !st.end)
+    ret.classList.toggle('is-act', !st.end)
     // Both days keep one size; where two long month names still don't fit, the months become numbers.
     fit(go, ret)
     if (![go, ret].some(tooLong)) return
@@ -559,6 +562,15 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   root.addEventListener('click', (e) => {
     const t = e.target as HTMLElement
     const hit = t.closest<HTMLButtonElement>('[data-field]')
+    // "or one way" and "add return" in the bar: pick that kind of trip, with the calendar open on it.
+    if (hit && t.closest('[data-ret].is-act')) {
+      const pop = popOf(hit)
+      const other = pop?.querySelector<HTMLInputElement>('[data-trip]:not(:checked)')
+      if (open?.field !== hit) openField(hit)
+      other?.click()
+      if (desktop.matches) other?.focus({ preventScroll: true })
+      return
+    }
     if (hit) return openField(hit)
 
     const swap = t.closest<HTMLButtonElement>('[data-swap]')
@@ -731,7 +743,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   if (form && [...q.keys()].some((k) => form.querySelector(`input[name="${k}"]`))) {
     if (q.get('trip') === 'oneway') {
       const r = form.querySelector<HTMLInputElement>('[data-trip][value="oneway"]')
+      const pop = r && formOf(r).querySelector<HTMLElement>('.pop-dates')
+      const field = r && formOf(r).querySelector<HTMLButtonElement>('[data-field="dates"]')
       if (r) r.checked = true
+      if (pop && field) showDates(pop, field, { offset: 0, start: null, end: null })
     }
     for (const field of fieldsIn(form)) {
       const input = field.parentElement!.querySelector<HTMLInputElement>('[data-input]')
