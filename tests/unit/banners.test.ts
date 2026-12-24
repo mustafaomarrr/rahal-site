@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { bannerFile, bannerRow, sameShape, type BannerPictures } from '../../src/lib/banners'
-import { BANNER_SIZES } from '../../src/data/home-banners'
+import { bannerFile, bannerRow, sameShape, type BannerPictures, type BannerScreen, type BannerSize } from '../../src/lib/banners'
+
+// The rules, tested on fixed shapes, so choosing other sizes in home-banners.ts doesn't touch them.
+const BANNER_SIZES: Record<BannerScreen, BannerSize> = { phone: { width: 1600, height: 800 }, tablet: { width: 1600, height: 800 }, laptop: { width: 2400, height: 800 } }
 
 const wide: BannerPictures = { image: 'a.webp', byLocale: { en: 'a-en.webp' } }
 const full: BannerPictures = { ...wide, phone: { image: 'a-phone.webp', byLocale: { en: 'a-phone-en.webp' } } }

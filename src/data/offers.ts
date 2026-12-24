@@ -10,7 +10,7 @@
  *  - Valid dates: `from` / `until` as 'YYYY-MM-DD' (Baghdad date). Leave them out when Rahal hasn't published them.
  *    A card shows while the offer is running and today is between `from` and `until`. On the day after `until` it
  *    hides by itself, in the browser too, with no rebuild.
- *  - Image: a path under src/assets/live/, drawn 3:1 like the banners. Without one the card shows a placeholder frame.
+ *  - Image: a path under src/assets/live/, drawn 3:1. Without one the card shows a placeholder frame.
  *  - Button (optional, off by default): `on`, the label in each language and where it goes. Without it the card
  *    links to the offer's own page when there is one.
  *
@@ -56,6 +56,8 @@ export const BANNER_OFFERS: BannerOffer[] = [
 ]
 
 export const OFFER_EXTRAS: Record<string, OfferExtra> = {
+  // The card draws its picture 3:1; the homepage banner is 2:1, so the card keeps the 3:1 version.
+  hello27: { image: 'live/banners/hello27-ar.webp', byLocale: { en: 'live/banners/hello27-en.webp' } },
   // The final draw date comes from the offer's own post (see statusNote in offers.json).
   'rahal-november-draw-win-million-dinar': { until: '2026-11-30' },
   // Live in Arabic only. English and Sorani translated from its Arabic title and line (Sorani: DRAFT for Rahal team review).

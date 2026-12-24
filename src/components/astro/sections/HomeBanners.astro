@@ -8,8 +8,8 @@
  *  - native sideways scroll with snap, so it moves like the phone's own scrolling (no scroll-jacking);
  *    swipe on phones, drag with a mouse (scripts/drag-scroll.ts), round arrows next to the title (rows.ts);
  *  - 1 banner per screen: it fills the page column on laptops, and the next one peeks in on phones and tablets;
- *  - each screen has its own shape and picture (3:1 on laptops, 2:1 on phones and tablets: Tripadvisor, Trip.com and
- *    Grab do the same), set in home-banners.ts. A picture is never stretched, and never cropped to another shape;
+ *  - one shape on every screen (2:1), set in home-banners.ts; a screen can still get its own shape and picture there.
+ *    A picture is never stretched, and never cropped to another shape;
  *  - a slim position indicator under the row; optional auto-play (off by default, rahal-ui rule) with a
  *    pause button next to the indicator whenever it is on.
  *
@@ -92,7 +92,7 @@ const plays = autoplay && n > 1
 {
   n > 0 && (
     <section
-      class="offers pb-10 lg:pb-14"
+      class="offers pb-5 lg:pb-8"
       aria-labelledby="banners-title"
       data-row
       data-offers
@@ -146,7 +146,7 @@ const plays = autoplay && n > 1
         ))}
       </ul>
       {n > 1 && (
-        <div class="container-x mt-4 flex items-center justify-center gap-2">
+        <div class="container-x flex items-center justify-center gap-2">
           <div class="flex justify-center" data-dots>
             {banners.map((_, i) => (
               <button type="button" class="dot-btn grid h-12 min-w-11 place-items-center" aria-label={`${t.banners.goTo} ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>

@@ -5,17 +5,15 @@
  *  - Add a banner: add one entry below. Order on the page = order in this list.
  *  - Hide a banner without deleting it: set `on: false`.
  *  - Change where it goes: edit `link` (a page on this site like '/services/esim', or a full deep link).
- *  - Images are the design team's finished banners (CTA baked in), in TWO shapes (BANNER_SIZES below):
- *      laptop           3:1, export 2400 × 800 → `image`. Same shape as the SuperQi app banner (2997 × 999), so that
- *                       file can be used as it is.
- *      phone + tablet   2:1, export 1600 × 800 → `phone: { image }`. Same shape as the in-app homepage banner.
- *    Both are 800 tall, so the phone version is the laptop one with 400 cut from each side and the words moved in.
- *    Keep words, logo and button inside the safe area: 120 from the sides and 80 from top and bottom on the laptop
- *    version, 80 from every edge on the phone version. Smallest words: 32 tall on laptop, 64 on phone.
- *    Aim for 250 KB or less (WebP or JPG); the site makes the smaller copies each screen downloads.
- *    Put the files in src/assets/live/banners/ and write their paths. The build stops if a file has the wrong shape.
- *    `image` is used for every language; add `byLocale` for a language that has its own version (also inside `phone`).
- *  - No phone picture yet: BANNER_SETTINGS.missingArt decides what phones and tablets show.
+ *  - Images are the design team's finished banners (CTA baked in), in ONE size for phones, tablets and laptops:
+ *      2:1, export 2400 × 1200 → `image` (picked Dec 25 2026).
+ *    Keep words, logo and button 120 from every edge. Smallest words: 100 tall type, because a phone draws the banner
+ *    about 350 wide, where 100 becomes 14 to 15. Aim for 250 KB or less (WebP or JPG); the site makes the smaller copies
+ *    each screen downloads. Put the files in src/assets/live/banners/ and write their paths. The build stops if a file
+ *    has the wrong shape (the SuperQi app banner, 3:1, needs its own 2:1 version here).
+ *    `image` is used for every language; add `byLocale` for a language that has its own version.
+ *  - A banner can still have its own picture for one screen (`phone` or `tablet`: { image }), in that screen's shape
+ *    in BANNER_SIZES. BANNER_SETTINGS.missingArt decides what a screen shows while a picture in its shape is missing.
  *  - `image: null` shows an empty placeholder frame in `tone` (design phase).
  *  - Button (optional, off by default): most banners already have their button drawn in the image, so
  *    this stays `on: false`. Turn it on for a banner whose image has no button, and the site draws a real,
@@ -25,7 +23,8 @@
  *    usually links to '/offers#offer-<id>'. The build stops if a code written in `alt` has no running offer.
  *  - How the whole row behaves is in BANNER_SETTINGS just below (banners per screen, auto-play).
  *
- * Current images come from the Rahal AI Brand Kit (SuperQi app banners, December 2026).
+ * Current images (banners/2x1/) are stand-ins, cut and extended from the Rahal AI Brand Kit's 3:1 SuperQi banners
+ * (December 2026), until the design team's own 2400 × 1200 versions are in.
  */
 import type { Locale } from '../lib/i18n'
 import type { BannerPictures, BannerScreen, BannerSize, MissingArt } from '../lib/banners'
@@ -33,12 +32,12 @@ import type { BannerPictures, BannerScreen, BannerSize, MissingArt } from '../li
 /**
  * The banner's shape on each screen, and the size to export it at (twice the size it is drawn at, so it stays sharp).
  * Phones: under 768px. Tablets: 768 to 1023px. Laptops: 1024px and wider.
- * Tablets have the same shape as phones, so they use the phone picture unless a banner has its own `tablet` one.
+ * All three share one shape, so every banner needs only its `image`.
  */
 export const BANNER_SIZES: Record<BannerScreen, BannerSize> = {
-  phone: { width: 1600, height: 800 },
-  tablet: { width: 1600, height: 800 },
-  laptop: { width: 2400, height: 800 },
+  phone: { width: 2400, height: 1200 },
+  tablet: { width: 2400, height: 1200 },
+  laptop: { width: 2400, height: 1200 },
 }
 /** Widths made for each banner picture; the browser downloads the one that fits the slot on that screen. */
 export const BANNER_WIDTHS = [480, 720, 960, 1200, 1600, 2400] as const
@@ -63,7 +62,6 @@ export const BANNER_SETTINGS: {
   perView: { phone: 1, tablet: 1, laptop: 1 },
   autoplay: false,
   autoplaySeconds: 6,
-  // Dec 24 2026: 'wide', so phones show the real deals until the phone pictures (1600x800) are here.
   missingArt: 'wide',
 }
 
@@ -99,8 +97,8 @@ export const homeBanners: HomeBanner[] = [
     on: true,
     link: '/services/esim',
     alt: { ar: 'eSIM رحّال: أكثر من 190 دولة', en: 'Rahal eSIM: 190+ countries', ku: 'eSIMی ڕەحاڵ: زیاتر لە 190 وڵات' },
-    image: 'live/banners/esim-ar.webp',
-    byLocale: { en: 'live/banners/esim-en.webp', ku: 'live/banners/esim-ku.webp' },
+    image: 'live/banners/2x1/esim-ar.webp',
+    byLocale: { en: 'live/banners/2x1/esim-en.webp', ku: 'live/banners/2x1/esim-ku.webp' },
     button: { on: false, label: { ar: 'شوف الباقات', en: 'See plans', ku: 'پاکێجەکان ببینە' }, position: 'bottom-start', style: 'volt' },
   },
   {
@@ -108,7 +106,7 @@ export const homeBanners: HomeBanner[] = [
     on: true,
     link: '/services/payments',
     alt: { ar: 'سافر بالأقساط بدون فوائد', en: 'Travel in instalments with 0% interest', ku: 'بە قیست گەشت بکە بەبێ سوود' },
-    image: 'live/banners/aqsati-ar.webp',
+    image: 'live/banners/2x1/aqsati-ar.webp',
     button: { on: false, label: { ar: 'اعرف أكثر', en: 'Learn more', ku: 'زیاتر بزانە' }, position: 'bottom-start', style: 'forest' },
   },
   {
@@ -117,7 +115,7 @@ export const homeBanners: HomeBanner[] = [
     link: '/offers#offer-hello27',
     offer: 'hello27',
     alt: { ar: 'ودّع 2026 بسفرة متنسي: خصم لحد 35 ألف بكود HELLO27', en: 'End 2026 somewhere new: up to 35K IQD off with code HELLO27', ku: 'داشکانی تا 35 هەزار دینار بە کۆدی HELLO27' },
-    image: 'live/banners/hello27-ar.webp',
-    byLocale: { en: 'live/banners/hello27-en.webp' },
+    image: 'live/banners/2x1/hello27-ar.webp',
+    byLocale: { en: 'live/banners/2x1/hello27-en.webp' },
   },
 ]
