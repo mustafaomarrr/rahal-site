@@ -223,13 +223,12 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
           {
             service !== 'esim' && (
               <ul class="sum-meta">
-                <li>
+                {service !== 'flights' && <li>
                   <button type="button" class="meta meta-btn" data-cal-open-outside aria-haspopup="dialog">
                     <Icon name="calendar" className="meta-i size-4" /><span data-meta-dates>…</span>
                   </button>
-                </li>
+                </li>}
                 <li class="meta"><Icon name="person" className="meta-i size-4" /><span data-meta-people>…</span></li>
-                {service === 'flights' && <li class="meta"><Icon name="swap" className="meta-i size-4" /><span data-meta-trip>{t.flights.round}</span></li>}
               </ul>
             )
           }
@@ -262,6 +261,22 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
               </div>
             </div>
             <div class="rail-track" data-rail-track data-drag role="group" aria-label={v.dates.pickIn} />
+          </section>
+        )
+      }
+
+      {
+        service === 'flights' && (
+          <section class="tc" data-trip-cal aria-labelledby="tc-h">
+            <h2 id="tc-h" class="sr-only">{v.dates.titleFlights}</h2>
+            <p class="tc-when" data-tc-when>…</p>
+            <p class="tc-price"><b data-tc-price>…</b> <span>{t.currency}</span></p>
+            <p class="tc-len" data-tc-len />
+            <button type="button" class="tc-all" data-tc-all aria-controls="tc-cal" aria-expanded="false"><span data-tc-all-t>{v.dates.all}</span><svg class="tc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" /></svg></button>
+            <div class="tc-cal" id="tc-cal" data-tc-cal />
+            <p class="tc-legend" data-tc-legend hidden>{v.dates.legendFlights}</p>
+            <button type="button" class="tc-way" data-tc-way hidden />
+            <p class="sr-only" aria-live="polite" data-tc-say />
           </section>
         )
       }
@@ -439,9 +454,9 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                               {p.id === 'price' ? (
                                 <fieldset class="group">
                                   <legend>{t.priceTo}</legend>
-                                  <p class="font-bold" data-range-out>{money(pMax)}</p>
-                                  <div class="hist" data-hist aria-hidden="true">{bins.map((b) => <i data-from={b.from} style={`--h:${b.h.toFixed(2)}`} />)}</div>
+                                  <p class="fp-amount" data-range-out>{money(pMax)}</p>
                                   <input type="range" class="range" min={pMin} max={pMax} step={1000} value={pMax} data-range aria-label={t.priceTo} />
+                                  <p class="fp-ends" aria-hidden="true"><span data-range-min>{num(pMin)}</span><span data-range-max>{num(pMax)}</span></p>
                                 </fieldset>
                               ) : (
                                 <fieldset class="group" data-group={p.id}>
@@ -933,16 +948,15 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .inst { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.4rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
 
   /* ── Flights: filter pills, sort, one line above the list ── */
-  /* Only the date can be tapped here, so only the date looks like a button; the rest is plain text. */
   .is-flights .sum-meta { align-items: center; gap: 0.35rem 0.9rem; }
-  .is-flights .meta:not(.meta-btn) { padding-inline: 0; background: none; }
-  .is-flights .meta-btn, .is-flights .sum-edit { min-height: 3rem; }
+  .is-flights .meta { padding-inline: 0; background: none; }
+  .is-flights .sum-edit { min-height: 3rem; }
   @media (max-width: 47.99rem) {
-    /* Phones: route on one line, dates and travellers on the line under it, full width. */
+    /* Phones: route on one line, travellers on the line under it, full width. */
     .is-flights .summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem 0.75rem; }
     .is-flights .summary > .min-w-0 { display: contents; }
     .is-flights .sum-meta { grid-row: 2; grid-column: 1 / -1; margin: 0; }
-    .is-flights .sum-meta .meta:not(.meta-btn) :global(.meta-i) { display: none; }
+    .is-flights .sum-meta :global(.meta-i) { display: none; }
   }
   .is-flights .page-in { padding-block-start: clamp(1rem, 2vw, 1.5rem); }
   .is-flights .layout { display: block; margin-top: 0; }
@@ -959,6 +973,8 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   /* The floating filter button steps aside while reading down (like the site header) and is back on the way up. */
   .is-flights .fab-row { transition: opacity 0.2s, transform 0.32s var(--ease-out-rahal), visibility 0.2s; }
   :global(body:has(#site-header.is-hidden)) .is-flights .fab-row:not(:has(:focus-visible)) { opacity: 0; visibility: hidden; transform: translateY(1rem); }
+  /* All dates open: the filters step aside, so nothing lies over the days. */
+  :global(body:has(.tc-all[aria-expanded="true"])) .is-flights .fab-row { opacity: 0; visibility: hidden; }
   /* The count and the price alert are one quiet line, not another box. */
   .f-head :global(.pt-switch-s) { padding-inline: 0; background: none; border-color: transparent; }
   .opt { display: flex; align-items: baseline; gap: 0.5rem; margin-inline-start: auto; font-size: var(--text-micro); color: var(--color-ink-60); white-space: nowrap; }
@@ -1005,6 +1021,15 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
     .fp-clear { padding-inline: 0.5rem; }
   }
 
+  /* ── Price filter: one amount, one line, one handle ──── */
+  .fp-amount { font-size: var(--text-h2); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .is-flights .range { --w: 1.5rem; --fill: calc(var(--p, 1) * (100% - var(--w)) + var(--w) / 2); appearance: none; display: block; height: 3rem; margin: 0; border-radius: 0.5rem; cursor: pointer; touch-action: pan-y; background: linear-gradient(to right, var(--color-forest) var(--fill), var(--color-grey-300) var(--fill)) center / 100% 2px no-repeat; }
+  .is-flights .range:dir(rtl) { background-image: linear-gradient(to left, var(--color-forest) var(--fill), var(--color-grey-300) var(--fill)); }
+  .is-flights .range::-webkit-slider-thumb { appearance: none; width: var(--w); height: 2rem; border: 0; border-radius: 0.65rem; background: var(--color-forest); outline: 3px solid var(--color-paper); }
+  .is-flights .range::-moz-range-thumb { width: var(--w); height: 2rem; border: 0; border-radius: 0.65rem; background: var(--color-forest); outline: 3px solid var(--color-paper); }
+  .is-flights .range:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .fp-ends { display: flex; justify-content: space-between; font-size: var(--text-micro); color: var(--color-ink-60); font-variant-numeric: tabular-nums; }
+
   /* ── Flight card: one slim row, the rest opens inside ─── */
   .is-flights .results { margin-top: 0.75rem; }
   .is-flights .list { gap: 0.75rem; }
@@ -1015,7 +1040,6 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
   .f-name { font-size: var(--text-small); font-weight: 500; line-height: 1.4; }
   .logo { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 99px; background: var(--color-paper); border: 1px solid var(--color-grey-200); overflow: hidden; flex: none; }
   .ftag { padding: 0.1rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-mint); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
-  .ftag.is-best { background: var(--color-volt); color: var(--color-forest); }
 
   /* One leg: leave, the line in between, arrive. A ring on the line is a stop, so direct flights stand out by shape. */
   .f-legs { grid-area: legs; display: grid; gap: 1rem; min-width: 0; padding-block: 0.25rem; }
@@ -1466,6 +1490,116 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
     .pc-foot { padding-inline: 1.5rem; }
   }
   @media (prefers-reduced-motion: reduce) { .pc-scrim, .pc-panel { transition: none !important; } }
+</style>
+
+<!-- Trip calendar (flights): the days are made by trip-calendar.ts at runtime, so its styles are global. -->
+<style is:global>
+  .tc {
+    --ink: var(--color-forest);
+    --soft: var(--color-ink-60);
+    --line: var(--color-grey-200);
+    --band: var(--color-mint);
+    --row: 4rem;
+    --win: 2.2rem;
+    --at: 1.5rem; /* the line all numbers sit on, from the top of a week */
+    --mid: 1rem;
+    --edge: 0.625rem;
+    --bleed: 0.625rem; /* the grid lines up with the page; only the trip runs to the screen edge */
+    position: relative; display: grid;
+    margin: calc(-1 * clamp(1rem, 2vw, 1.5rem) - 2px) 0 1.25rem; /* 2px up: hides the summary line, so both read as one surface */
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "when price" "len all" "cal cal" "legend way";
+    align-items: center;
+    padding-block: 0.25rem 0.75rem;
+    color: var(--ink);
+    /* One white surface, edge to edge, that belongs to the search summary above it. Closed by a hairline. */
+    border: 0 solid;
+    border-image: linear-gradient(to top, var(--line) 1px, var(--color-paper) 1px) 0 fill / 0 / 0 100vw;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* The trip, said once */
+  .tc-when { grid-area: when; font-size: var(--mid); font-weight: 700; line-height: 2rem; white-space: nowrap; }
+  .tc-price { grid-area: price; justify-self: end; font-size: 0.75rem; line-height: 2rem; color: var(--soft); white-space: nowrap; }
+  .tc-price b { display: inline-block; position: relative; font-size: 1.5rem; font-weight: 700; color: var(--ink); }
+  .tc-len { grid-area: len; min-width: 0; height: 1.5rem; font-size: 0.75rem; line-height: 1.5rem; color: var(--soft); white-space: nowrap; }
+  .tc-len b { color: var(--ink); font-weight: 700; }
+
+  /* Calendar */
+  .tc-cal { grid-area: cal; min-height: 10.625rem; position: relative; isolation: isolate; margin-inline: calc(-1 * var(--edge)); padding-top: 0.625rem; }
+  .tc-heads, .tc-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .tc-heads { font-size: 0.75rem; line-height: 2rem; color: var(--soft); text-align: center; }
+  .tc-heads + .tc-heads { display: none; }
+  .tc-week { position: relative; height: var(--row); }
+  .tc-band { position: absolute; z-index: -2; top: calc(var(--at) - 1.125rem); height: 2.25rem; background: var(--band); }
+
+  .tc-day {
+    position: relative; display: block; text-align: center;
+    height: 100%; min-width: 0; padding: 0; background: none; border: 0; color: inherit; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .tc-day b { position: absolute; inset-inline: 0; top: calc(var(--at) - 0.75rem); font-size: 1.0625rem; line-height: 1.5rem; font-weight: 500; }
+  .tc-day small { position: absolute; left: 50%; translate: -50% 0; top: calc(var(--at) + 1.125rem); font-size: 0.75rem; line-height: 1rem; color: var(--soft); transition: opacity 0.2s; }
+  /* Days inside the trip stay clean. Their price shows on hover and focus, and is always in the label. */
+  .tc-day.is-mid:not(.is-low) small, .tc-day.is-end small { opacity: 0; }
+  .tc-day:disabled { cursor: default; }
+  .tc-day:disabled b { opacity: 0.35; }
+  .tc-day.is-mid:focus-visible small { opacity: 1; }
+  .tc-day:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 0.125rem; }
+
+  /* A cheaper day than the trip: the one volt mark, and only when there is one. */
+  .tc-day.is-low small { padding-inline: 0.3125rem; border-radius: 0.25rem; background: var(--color-volt); color: var(--ink); font-weight: 700; }
+
+  /* The two chosen days: the airplane window from the brand kit */
+  .tc-win { position: absolute; z-index: -1; top: var(--at); left: 50%; width: var(--win); aspect-ratio: 236.18 / 321.03; translate: -50% -50%; overflow: visible; }
+  .tc-win path { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  .tc-day.is-end { color: var(--color-paper); }
+  .tc-day.is-end b { font-weight: 700; }
+  /* Not chosen yet: the window is still empty */
+  .tc-day.is-wait { color: var(--ink); }
+  .tc-day.is-wait .tc-win path { fill: var(--color-paper); }
+
+  /* Open */
+  .tc-mt { display: flex; align-items: center; min-height: 3rem; padding-inline: var(--edge); font-size: var(--mid); font-weight: 700; white-space: nowrap; }
+  /* The month's name stands in the empty days before its first. */
+  .tc-week .tc-mt { position: absolute; inset-inline-start: 0; inset-block: 0; min-height: 0; }
+  .tc-mt span { flex: 1; }
+  .tc-nav { display: grid; place-items: center; width: 3rem; height: 3rem; color: var(--ink); cursor: pointer; }
+  .tc-nav:last-child { margin-inline-end: -0.875rem; }
+  .tc-nav:disabled { opacity: 0.3; cursor: default; }
+  .tc-i { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .tc-nav svg { width: 1.25rem; height: 1.25rem; }
+  :root[dir="rtl"] .tc-nav svg { scale: -1 1; }
+
+  .tc-way { grid-area: way; justify-self: end; min-height: 3rem; font-size: 0.875rem; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.35em; cursor: pointer; }
+  .tc-way[hidden] { display: none; }
+  .tc-legend[hidden] { display: none; }
+  .tc-legend { grid-area: legend; padding-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; color: var(--soft); }
+  .tc-all { grid-area: all; display: inline-flex; align-items: center; gap: 0.375rem; justify-self: end; min-height: 3rem; margin-block: -0.75rem; padding-inline-start: 1rem; font-size: 0.875rem; font-weight: 500; color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .tc-all svg { transition: transform 0.2s var(--ease-out-rahal); }
+  .tc-all[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+  @media (hover: hover) {
+    .tc-day:not(:disabled, .is-end):hover b { font-weight: 700; }
+    .tc-day.is-mid:hover small { opacity: 1; }
+    .tc-all:hover span { text-decoration: underline; text-underline-offset: 0.3em; }
+  }
+  @media (max-width: 22rem) { .tc { --win: 2.1rem; } .tc { --mid: 0.9375rem; } .tc-when { font-size: 0.8125rem; } .tc-price b { font-size: 1.25rem; } }
+
+  @media (min-width: 48rem) {
+    .tc { --edge: 0rem; --bleed: 0rem; --row: 4.125rem; --win: 2.4rem; --at: 1.625rem; --mid: 1.125rem; margin-bottom: 1.5rem; }
+    .tc { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "when len price legend way all" "cal cal cal cal cal cal"; column-gap: 1.25rem; align-items: baseline; padding-block: 0.75rem 0.75rem; }
+    .tc-price { justify-self: start; }
+    .tc-cal { min-height: 6.75rem; }
+    .tc-legend { padding: 0; }
+    .tc-len { font-size: 0.875rem; }
+    .tc-all { margin-block: 0; }
+    .tc-closed { display: grid; grid-template-columns: 1fr 1fr; }
+    .tc-closed.is-gap { column-gap: 3rem; } /* a long trip: the weeks between are skipped */
+    .tc-heads + .tc-heads { display: grid; }
+    .tc-open { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tc-all svg { transition: none; } }
 </style>
 
 <script>

@@ -9,6 +9,7 @@ import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
 import { initDates, type DatesLabels } from './date-rail'
+import { initTripCalendar } from './trip-calendar'
 import type { HotelMap } from './hotel-map'
 import { initCompare, type CompareLabels } from './compare'
 import { listSep } from '../lib/sr-join'
@@ -225,6 +226,17 @@ export function initSearchResults() {
 
   const range = root.querySelector<HTMLInputElement>('[data-range]')
   const rangeOut = root.querySelector<HTMLElement>('[data-range-out]')
+  /** The price limit, everywhere it shows: the amount, the filled part of the line, and its two ends. */
+  const showRange = () => {
+    if (!range) return
+    const [v, lo, hi] = [range.value, range.min, range.max].map(Number)
+    const amount = money(v)
+    if (rangeOut) rangeOut.textContent = amount
+    range.setAttribute('aria-valuetext', amount)
+    range.style.setProperty('--p', String((v - lo) / (hi - lo || 1)))
+    set('[data-range-min]', nf.format(lo))
+    set('[data-range-max]', nf.format(hi))
+  }
   const nights = () => (end ? Math.max(1, Math.round((end.getTime() - start.getTime()) / DAY)) : 1)
   let priceScale = 1
 
@@ -325,7 +337,7 @@ export function initSearchResults() {
       range.min = String(min)
       range.max = String(max)
       if (atMax || Number(range.value) > max) range.value = String(max)
-      if (rangeOut) rangeOut.textContent = money(Number(range.value))
+      showRange()
     }
   }
   reprice()
@@ -526,7 +538,7 @@ export function initSearchResults() {
   if (form) {
     form.addEventListener('change', apply)
     range?.addEventListener('input', () => {
-      if (rangeOut) rangeOut.textContent = money(Number(range.value))
+      showRange()
       apply()
     })
     root.querySelectorAll('[data-clear]').forEach((b) =>
@@ -534,7 +546,7 @@ export function initSearchResults() {
         form.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((i) => (i.checked = false))
         if (range) {
           range.value = range.max
-          if (rangeOut) rangeOut.textContent = money(Number(range.max))
+          showRange()
         }
         apply()
       }),
@@ -552,10 +564,37 @@ export function initSearchResults() {
   }
 
   /* ── Flexible dates ───────────────────────────────── */
-  // Hotels have the price strip; flights change dates from the summary's date button (the price calendar), no strip.
-  const rail = root.querySelector<HTMLElement>('[data-rail]') ?? (cfg.service === 'flights' ? root : null)
-  if (rail && cfg.dates) {
-    const dates = initDates(rail, {
+  // Hotels have the price strip and its full calendar; flights have the calendar on the page (trip-calendar.ts).
+  const setDates = (s: Date, e: Date | null, one: boolean) => {
+    start = s
+    end = e
+    oneway = one
+    q.set('dates', end ? `${isoDay(start)}_${isoDay(end)}` : isoDay(start))
+    if (cfg.service === 'flights') q.set('trip', oneway ? 'oneway' : 'round')
+    saveUrl()
+    renderDates()
+    reprice()
+    apply()
+    if (sortKey) sortBy(sortKey, false)
+    reload()
+  }
+  const rail = root.querySelector<HTMLElement>('[data-rail]')
+  const tripCal = root.querySelector<HTMLElement>('[data-trip-cal]')
+  if (cfg.dates && tripCal) {
+    pickDay = initTripCalendar(tripCal, {
+      intl: cfg.intl,
+      seed,
+      base: cfg.base,
+      currency: cfg.currency,
+      start,
+      end: oneway ? null : end,
+      labels: cfg.dates,
+      days: (n) => `${nf.format(n)} ${plural(n, cfg.dayWords)}`,
+      onChange: (s, e) => setDates(s, e, !e),
+    }).moveTo
+    renderNearby()
+  } else if (cfg.dates && rail) {
+    pickDay = initDates(rail, {
       kind: cfg.service as 'flights' | 'hotels',
       intl: cfg.intl,
       seed,
@@ -564,21 +603,8 @@ export function initSearchResults() {
       end,
       oneway,
       labels: cfg.dates,
-      onChange: (s, e, one) => {
-        start = s
-        end = e
-        oneway = one
-        q.set('dates', end ? `${isoDay(start)}_${isoDay(end)}` : isoDay(start))
-        if (cfg.service === 'flights') q.set('trip', oneway ? 'oneway' : 'round')
-        saveUrl()
-        renderDates()
-        reprice()
-        apply()
-        if (sortKey) sortBy(sortKey, false)
-        reload()
-      },
-    })
-    pickDay = dates.moveTo
+      onChange: setDates,
+    }).moveTo
     renderNearby()
   }
 
