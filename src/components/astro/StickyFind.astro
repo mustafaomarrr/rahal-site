@@ -45,9 +45,8 @@ const show = STICKY_CTA.on && STICKY_CTA.pages.includes(service)
     .sticky-find.is-on { transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
   }
   .sticky-find .btn { max-width: 40rem; margin-inline: auto; }
-  /* Above the bottom menu bar it floats as a button: no white band, no home-bar padding (the bar has it). */
-  :global(:root:has(.tabbar)) .sticky-find { padding-block-end: 0.75rem; background: transparent; border-block-start: 0; pointer-events: none; }
-  :global(:root:has(.tabbar)) .sticky-find .btn { pointer-events: auto; }
+  /* Above the phone's menu bar the two read as one white block, and it slides out from behind the menu bar: no home-bar padding here (the menu bar has it). */
+  :global(:root:has(.tabbar)) .sticky-find { z-index: 34; padding-block: 0.5rem; }
   @media (min-width: 64rem) { .sticky-find { display: none; } }
 </style>
 

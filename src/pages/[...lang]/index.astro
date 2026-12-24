@@ -349,9 +349,9 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       <div data-reveal>
         <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
         <p class="mt-1 text-soft">{t.team.lead}</p>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <a href={whatsappLink()} class="btn btn-forest" target="_blank" rel="noopener"><Icon name="whatsapp" className="size-5" />{t.team.title}<span class="sr-only"> ({newTab})</span></a>
-          <a href={L('/help')} class="btn btn-grey">{t.faq.all}</a>
+        <div class="mt-5 grid grid-cols-1 gap-3 min-[23rem]:grid-cols-2 sm:flex">
+          <a href={whatsappLink()} class="btn btn-forest max-sm:px-3" target="_blank" rel="noopener"><Icon name="whatsapp" className="size-5" />{t.team.title}<span class="sr-only"> ({newTab})</span></a>
+          <a href={L('/help')} class="btn btn-grey max-sm:px-3">{t.faq.all}</a>
         </div>
       </div>
       <div data-reveal>
