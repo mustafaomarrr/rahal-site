@@ -103,7 +103,7 @@ const ar = {
     sent: {
       change: 'وصل طلب تغيير الموعد',
       cancel: 'وصل طلب الإلغاء',
-      body: 'فريق رحّال يراجع طلبك ويتواصل وياك. تقدر تتابعه من تبويب الطلبات.',
+      body: 'فريق رحّال يراجع طلبك ويتواصل وياك. تقدر تتابعه من الطلبات.',
       see: 'شوف الطلبات',
       done: 'تم',
     },
@@ -219,7 +219,7 @@ export const bookings: Localized<typeof ar> = {
       sent: {
         change: 'Date change request received',
         cancel: 'Cancellation request received',
-        body: 'The Rahal team will review it and get in touch. You can follow it in the Requests tab.',
+        body: 'The Rahal team will review it and get in touch. You can follow it in Requests.',
         see: 'See requests',
         done: 'Done',
       },

@@ -1,5 +1,5 @@
 /**
- * What My bookings shows: a kind of booking (the big tabs; '' is all of them) and a list (current, past, requests,
+ * What My bookings shows: a kind of booking (the slim row; '' is all of them) and a list (current, past, requests,
  * drafts). It lives in the page's address (?kind=flight&tab=past), so Back, a refresh and the language links keep it.
  */
 export const BOOKING_KINDS = ['flight', 'hotel', 'visa', 'esim'] as const
