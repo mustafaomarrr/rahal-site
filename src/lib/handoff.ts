@@ -62,16 +62,6 @@ export function storeLink(store: keyof typeof STORES, target: HandoffTarget): st
   return `${STORES.playstore}&utm_source=${source}&referrer=${encodeURIComponent(`utm_source=${source}`)}`
 }
 
-/** Reads the target encoded in a link's data attributes (static CTAs in Astro pages). */
-export function targetFromDataset(ds: DOMStringMap, locale: Locale): HandoffTarget {
-  return {
-    page: ds.handoffPage || 'site',
-    placement: ds.handoffPlacement || 'cta',
-    detail: ds.handoffDetail || undefined,
-    locale,
-  }
-}
-
 /** True for any URL that should go through the handoff sheet (live content links included). */
 export function isAppLink(href: string): boolean {
   return /^https:\/\/link\.qi\.iq\/app\/\d+\//.test(href) || /^(https:\/\/(www\.)?rahal\.net)?\/openapp\/rahal/.test(href)

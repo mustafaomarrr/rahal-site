@@ -9,6 +9,8 @@
 @source not "../../api";
 @source not "../../arrival";
 @source not "../../dist";
+@source not "../../.claude";
+@source not "../../*.md";
 
 /* ───────────────────────── Fonts ─────────────────────────
    Graphik Arabic is licensed: put the files in /public/fonts (see public/fonts/README.md).
@@ -132,24 +134,14 @@
   /* Colour blocks (§6.4). Never two identical backgrounds in a row. */
   .surface-forest { --surface: var(--color-forest); background: var(--surface); color: var(--color-paper); }
   .surface-mint { --surface: var(--color-mint); background: var(--surface); color: var(--color-forest); }
-  .surface-volt { --surface: var(--color-volt); background: var(--surface); color: var(--color-forest); }
-  .surface-paper { --surface: var(--color-paper); background: var(--surface); color: var(--color-forest); }
   .surface-forest .text-soft { color: color-mix(in srgb, var(--color-mint) 82%, transparent); }
   .text-soft { color: var(--color-ink-60); }
-  /* Dark card inside a light section: light text without changing --surface (ticket notches keep the section colour). */
-  .on-dark { color: var(--color-paper); }
-  .on-dark .text-soft { color: color-mix(in srgb, var(--color-mint) 82%, transparent); }
   /* Light card inside a dark section: dark text and the normal soft tone. */
   .on-light { color: var(--color-forest); }
   .on-light .text-soft { color: var(--color-ink-60); }
 
   .container-x { margin-inline: auto; width: 100%; max-width: 80rem; padding-inline: 1.25rem; }
   @media (min-width: 64rem) { .container-x { padding-inline: 2.5rem; } }
-  .container-read { margin-inline: auto; width: 100%; max-width: 44rem; padding-inline: 1.25rem; }
-
-  /* The route-line motif (§6.6): a dotted volt line that travels between chapters. */
-  .route-line { border-inline-start: 4px dotted var(--color-volt); width: 0; }
-  .surface-volt .route-line, .surface-mint .route-line, .surface-paper .route-line { border-inline-start-color: var(--color-forest); }
 
   /* The ticket shape (§6.7): two notch circles painted in the surrounding surface colour,
      cut where the stub starts. Flat: no masks, no gradients. --stub sets the stub width. */
@@ -157,7 +149,6 @@
   .ticket > .ticket-notch { position: absolute; inset-inline-end: calc(var(--stub) - var(--notch)); width: calc(var(--notch) * 2); height: calc(var(--notch) * 2); border-radius: 999px; background: var(--surface, var(--color-paper)); z-index: 1; }
   .ticket > .ticket-notch.top { top: calc(var(--notch) * -1); }
   .ticket > .ticket-notch.bottom { bottom: calc(var(--notch) * -1); }
-  .ticket-stub-line { border-inline-start: 2px dashed currentColor; opacity: 0.35; }
 
   /* Photos: optional flat forest duotone as a solid colour layer with a blend mode (not a gradient). */
   .duotone { position: relative; isolation: isolate; overflow: hidden; }
@@ -209,7 +200,6 @@
   .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip.is-active, button.chip[aria-pressed="true"]:hover, a.chip.is-active:hover { background: var(--color-volt); color: var(--color-forest); border-color: var(--color-volt); }
   .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--text-small); font-weight: 700; letter-spacing: 0; }
   .card { border-radius: var(--radius-card); }
-  .link-u { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 }
 
 @layer components {
@@ -219,15 +209,6 @@
   /* Copy-code micro-interaction */
   [data-copy] { transition: transform 0.16s var(--ease-out-rahal), background-color 0.2s; }
   [data-copy].is-copied { transform: scale(1.06); background: var(--color-volt); color: var(--color-forest); }
-  /* Installment chips split */
-  [data-chips] > * { animation: chip-in 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--i, 0) * 60ms); }
-  @keyframes chip-in { from { opacity: 0; transform: translateY(10px) scale(0.92); } }
-  /* Route map: arcs draw when the map enters the viewport */
-  .arc { stroke-dasharray: 1; stroke-dashoffset: 0; }
-  @media (prefers-reduced-motion: no-preference) {
-    html.js [data-routemap] .arc { stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s var(--ease-in-out-rahal); transition-delay: calc(var(--i, 0) * 40ms); }
-    html.js [data-routemap].is-in .arc { stroke-dashoffset: 0; }
-  }
   /* Long pages (Dec 17): the browser skips layout and paint for sections far below the screen until the
      visitor scrolls near them, so the first screen draws sooner and scrolling stays smooth on cheap phones.
      The size hint keeps the scrollbar steady; `auto` remembers the real height once a section was drawn. */
@@ -270,40 +251,6 @@
 
 /* ───────── State rules (unlayered on purpose: they must beat utilities such as .grid / .flex) ───────── */
 html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
-[data-routemap][data-view="list"] [data-map-panel] { display: none; }
-[data-routemap]:not([data-view="list"]) [data-list-panel] { display: none; }
-
-/* ── eSIM explainer stage (EsimStage.astro + scripts/beats.ts) and coded mini screens ── */
-@layer components {
-  .beat-layer { position: absolute; inset: 1.75rem 0.5rem 0.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: translateY(0.75rem) scale(0.96); transition: opacity 0.35s var(--ease-out-rahal), transform 0.45s var(--ease-out-rahal); }
-  .beat-stage[data-beat="0"] [data-layer="0"], .beat-stage[data-beat="1"] [data-layer="1"], .beat-stage[data-beat="2"] [data-layer="2"], .beat-stage[data-beat="3"] [data-layer="3"] { opacity: 1; transform: none; }
-  .beat-sim { transition: opacity 0.4s var(--ease-out-rahal), transform 0.6s var(--ease-out-rahal); transform: rotate(-12deg); }
-  .beat-stage:not([data-beat="0"]) .beat-sim { opacity: 0; transform: translateY(-2rem) rotate(-30deg) scale(0.8); }
-  .beat-plane { opacity: 0; transform: translateY(-1.5rem); transition: opacity 0.4s var(--ease-out-rahal), transform 0.6s var(--ease-out-rahal); }
-  .beat-stage[data-beat="3"] .beat-plane { opacity: 1; transform: none; }
-  .beat-bar { transform-origin: bottom; transform: scaleY(0.15); transition: transform 0.4s var(--ease-out-rahal) calc(var(--n) * 90ms); }
-  .beat-stage[data-beat="3"] .beat-bar { transform: none; }
-  .beat-scan { animation: beat-scan 1.6s ease-in-out infinite alternate; }
-  @keyframes beat-scan { to { transform: translateY(calc(100% - 0.25rem)); } }
-  .beat-dot { transition: transform 0.3s var(--ease-out-rahal), background-color 0.3s; transform-origin: center; }
-  .beat-stage[data-beat="0"] [data-dot="0"], .beat-stage[data-beat="1"] [data-dot="1"], .beat-stage[data-beat="2"] [data-dot="2"], .beat-stage[data-beat="3"] [data-dot="3"] { background: var(--color-volt); transform: scaleX(2.5); }
-  .beat-step { transition: opacity 0.3s var(--ease-out-rahal); }
-  html.js .beat-step:not(.is-active) { opacity: 0.38; }
-
-  .cov-pin { position: absolute; width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--color-mint); opacity: 0.7; transform: translate(-50%, -50%); transition: transform 0.3s var(--ease-out-rahal), background-color 0.3s, opacity 0.3s; }
-  .cov-pin.is-on { background: var(--color-volt); opacity: 1; transform: translate(-50%, -50%) scale(2.4); outline: 2px solid var(--color-forest); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .beat-layer, .beat-sim, .beat-plane, .beat-bar, .beat-dot, .beat-step, .cov-pin { transition: none; }
-  .beat-scan { animation: none; }
-}
-
-/* Enter animation for small island results (CSS instead of motion: keeps light islands free of the motion runtime). */
-@layer components {
-  .enter-rise { animation: enter-rise 0.32s var(--ease-out-rahal) both; }
-  @keyframes enter-rise { from { opacity: 0; transform: translateY(0.75rem); } }
-}
-@media (prefers-reduced-motion: reduce) { .enter-rise { animation: none; } }
 
 /* ── Shared v4 pieces (Dec 17): one card style and one swipe row for every page ─────────────────
    .row-track  a row that lines up with .container-x: bleeds to the screen edge on phones and tablets, stays inside the column on laptops
