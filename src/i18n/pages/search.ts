@@ -51,7 +51,10 @@ const ar = {
     name: 'اسم الفندق',
     area: 'المنطقة',
     night: 'لليلة',
+    /** Arabic counts 3–10 nights take the plural; 1 and 11+ the singular. */
     nights: 'ليالي',
+    nightsOne: 'ليلة',
+    nightsMany: 'ليلة',
     total: 'المجموع',
     free: 'إلغاء مجاني',
     breakfast: 'فطور مشمول',
@@ -281,7 +284,7 @@ const en: Localized<SearchCopy>['en'] = {
   hotels: {
     title: 'Hotels', in: 'Hotels in',
     sort: { rec: 'Recommended', cheap: 'Cheapest', rating: 'Top rated' },
-    name: 'Hotel name', area: 'Area', night: 'night', nights: 'nights', total: 'Total',
+    name: 'Hotel name', area: 'Area', night: 'night', nights: 'nights', nightsOne: 'night', nightsMany: 'nights', total: 'Total',
     free: 'Free cancellation', breakfast: 'Breakfast included', stars: 'Stars',
     rating: ['Excellent', 'Very good', 'Good'], options: 'Options', guests: 'guests',
   },
@@ -431,7 +434,7 @@ const ku: Localized<SearchCopy>['ku'] = {
   hotels: {
     title: 'هوتێل', in: 'هوتێلەکانی',
     sort: { rec: 'پێشنیارکراو', cheap: 'هەرزانترین', rating: 'بەرزترین هەڵسەنگاندن' },
-    name: 'ناوی هوتێل', area: 'ناوچە', night: 'شەو', nights: 'شەو', total: 'کۆی گشتی',
+    name: 'ناوی هوتێل', area: 'ناوچە', night: 'شەو', nights: 'شەو', nightsOne: 'شەو', nightsMany: 'شەو', total: 'کۆی گشتی',
     free: 'هەڵوەشاندنەوەی بەخۆڕایی', breakfast: 'نانی بەیانی لەگەڵە', stars: 'ئەستێرە',
     rating: ['نایاب', 'زۆر باش', 'باش'], options: 'هەڵبژاردەکان', guests: 'میوان',
   },
