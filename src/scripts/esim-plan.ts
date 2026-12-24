@@ -7,14 +7,21 @@ import { announcer, carryQuery, setText, tripBase } from './detail-common'
 export function initEsimPlan() {
   const root = document.querySelector<HTMLElement>('[data-esim-plan]')
   if (!root) return
-  const cfg = JSON.parse(root.dataset.esimPlan!) as { names: Record<string, string>; intl: string; currency: string }
+  const cfg = JSON.parse(root.dataset.esimPlan!) as { names: Record<string, string>; region: string; regions: string[]; intl: string; currency: string }
   const nf = new Intl.NumberFormat(cfg.intl)
   const money = (n: number) => `${nf.format(n)} ${cfg.currency}`
   const say = announcer(root)
 
   /* ── The country, or the bundle (no flag, a globe) ── */
-  const asked = (new URLSearchParams(location.search).get('country') ?? '').toUpperCase()
-  const code = asked in cfg.names ? asked : 'TR'
+  // A regional plan is always its own region; a plan for one country never takes a region's name. The address follows,
+  // so checkout reads the same place.
+  const query = new URLSearchParams(location.search)
+  const asked = (query.get('country') ?? '').toUpperCase()
+  const code = cfg.region || (asked in cfg.names && !cfg.regions.includes(asked) ? asked : 'TR')
+  if (asked !== code) {
+    query.set('country', code)
+    history.replaceState(history.state, '', `${location.pathname}?${query}`)
+  }
   setText(root, '[data-country]', cfg.names[code])
   const img = root.querySelector<HTMLImageElement>('[data-flag]')
   if (img && code !== 'TR') {

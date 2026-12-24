@@ -16,20 +16,23 @@ import EsimCheckSheet from '../../../../components/astro/EsimCheckSheet.astro'
 import TripBundle from '../../../../components/astro/TripBundle.astro'
 import Faq from '../../../../components/astro/Faq.astro'
 import { Icon } from '../../../../components/ui/Icon'
+import '../../../../styles/esim.css'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, tr, type Locale } from '../../../../lib/i18n'
 import { searchCopy } from '../../../../i18n/pages/search'
 import { detailCopy } from '../../../../i18n/pages/detail'
 import { esimPage } from '../../../../i18n/pages/esim-page'
-import { samplePlans } from '../../../../data/search-sample'
+import { esimPlans, regionalPlans } from '../../../../data/search-sample'
 import { esimFacts } from '../../../../data/detail-sample'
 import { esimCheck } from '../../../../i18n/pages/esim-check'
 import faq from '../../../../data/faq.json'
 import { esimPlaceNames, flag } from '../../../../data/esim-destinations'
+import { regionCovers } from '../../../../lib/esim-regions'
+import { esimRegional } from '../../../../i18n/pages/esim-regional'
 import { ESIM_GUIDES, guidePath } from '../../../../data/esim-guides'
 import { esimGuides } from '../../../../i18n/pages/esim-guides'
 
 export function getStaticPaths() {
-  return LOCALES.flatMap((l) => samplePlans.map((_, i) => ({ params: { lang: l === 'ar' ? undefined : l, id: String(i + 1) }, props: { locale: l, i } })))
+  return LOCALES.flatMap((l) => esimPlans.map((_, i) => ({ params: { lang: l === 'ar' ? undefined : l, id: String(i + 1) }, props: { locale: l, i } })))
 }
 
 const { locale, i } = Astro.props as { locale: Locale; i: number }
@@ -37,7 +40,7 @@ const s = pick(searchCopy, locale, 'search')
 const d = pick(detailCopy, locale, 'detail')
 const e = pick(esimPage, locale, 'esim-page')
 const t = d.esim
-const plan = samplePlans[i]
+const plan = esimPlans[i]
 const L = (p: string) => localePath(locale, p)
 const gc = pick(esimGuides, locale, 'esim-guides')
 const num = (n: number) => formatNumber(n, locale)
@@ -50,6 +53,9 @@ const daysText = (n: number) => `${num(n)} ${dayWord(n)}`
 
 /** Every country and bundle an eSIM is sold for, so the page never names the wrong place. */
 const names = esimPlaceNames(locale)
+/** A regional plan keeps its own name and countries, whatever country the address asks for. */
+const place = names[plan.region || 'TR']
+const covers = regionCovers(plan.region, locale)
 
 const included = [
   { icon: 'signal', text: t.speed, latin: esimFacts.speed },
@@ -58,15 +64,15 @@ const included = [
   { icon: 'clock', text: t.instant },
   { icon: 'calendarCheck', text: t.keepNumber },
 ] as const
-/** The plans, grouped by how many days they last. */
-const plans = samplePlans.map((p, n) => ({ ...p, id: n + 1 }))
+/** The plans for the same place (one country, or this plan's region), grouped by how many days they last. */
+const plans = esimPlans.map((p, n) => ({ ...p, id: n + 1 })).filter((p) => p.region === plan.region)
 const lengths = [...new Set(plans.map((p) => p.days))].sort((a, b) => a - b)
 const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) })), ...e.faq.edu]
-const cfg = { names, intl: numberLocale[locale], currency: s.currency }
+const cfg = { names, region: plan.region, regions: Object.keys(regionalPlans), intl: numberLocale[locale], currency: s.currency }
 const buy = `kind=esim&plan=${i + 1}`
 ---
 
-<Base locale={locale} path={`/esim/plan/${i + 1}`} pageId="esim-plan" title={`${t.title} · ${gbText(plan.gb)} · ${daysText(plan.days)}`} noindex>
+<Base locale={locale} path={`/esim/plan/${i + 1}`} pageId="esim-plan" title={`${t.title}${plan.region && ` · ${place}`} · ${gbText(plan.gb)} · ${daysText(plan.days)}`} noindex>
   <div class="dt bg-paper pb-28 lg:pb-20" data-esim-plan={JSON.stringify(cfg)} data-viewed="esim">
     <StepBar locale={locale} back="/search/esim" />
 
@@ -76,11 +82,11 @@ const buy = `kind=esim&plan=${i + 1}`
           <!-- Where, then which plan -->
           <section aria-labelledby="plan-h">
             <div class="head">
-              <img src={flag('TR')} alt="" width="56" height="56" class="flag" data-flag decoding="async" />
-              <span class="flag globe" data-globe hidden aria-hidden="true"><Icon name="globe" className="size-7" /></span>
+              <img src={flag('TR')} alt="" width="56" height="56" class="flag" data-flag hidden={!!plan.region} decoding="async" />
+              <span class="flag globe" data-globe hidden={!plan.region} aria-hidden="true"><Icon name="globe" className="size-7" /></span>
               <div class="min-w-0">
-                <h1 id="plan-h" class="title">{t.title} {t.to} <span data-country>{names.TR}</span></h1>
-                <p class="text-small text-soft">{s.v2.esim.qr} · {s.v2.esim.instant}</p>
+                <h1 id="plan-h" class="title">{t.title} {t.to} <span data-country>{place}</span></h1>
+                <p class="text-small text-soft">{covers && `${covers.count} · `}{s.v2.esim.qr} · {s.v2.esim.instant}</p>
               </div>
             </div>
 
@@ -130,6 +136,12 @@ const buy = `kind=esim&plan=${i + 1}`
                 <li><Icon name={x.icon} className="size-5 shrink-0" /><span>{x.text}{'latin' in x && <> <bdi>{x.latin}</bdi></>}</span></li>
               ))}
             </ul>
+            {covers && covers.names.length > 0 && (
+              <details class="es-fold mt-4">
+                <summary>{pick(esimRegional, locale, 'esim-regional').plans.countries}<Icon name="chevronDown" className="size-5" /></summary>
+                <p class="text-soft">{covers.names.join(' · ')}</p>
+              </details>
+            )}
             <p class="note">{t.networksPh}</p>
           </section>
 
@@ -163,7 +175,7 @@ const buy = `kind=esim&plan=${i + 1}`
         <aside class="sum" aria-labelledby="sum-h">
           <h2 id="sum-h" class="text-h3 font-bold">{s.v2.esim.yourPlan}</h2>
           <dl class="rows">
-            <div><dt><span class="block font-medium text-forest" data-country>{names.TR}</span><span class="block" data-plan-label data-viewed-title><bdi>{gbText(plan.gb)}</bdi> · {daysText(plan.days)}</span></dt><dd data-plan-price>{money(plan.price)}</dd></div>
+            <div><dt><span class="block font-medium text-forest" data-country>{place}</span>{covers && <span class="block">{covers.count}</span>}<span class="block" data-plan-label data-viewed-title><bdi>{gbText(plan.gb)}</bdi> · {daysText(plan.days)}</span></dt><dd data-plan-price>{money(plan.price)}</dd></div>
             <div data-plan-extras hidden><dt>{d.trip.extras}</dt><dd data-plan-extras-sum></dd></div>
           </dl>
           <div class="sum-total"><span>{d.total}</span><b data-plan-total>{money(plan.price)}</b></div>

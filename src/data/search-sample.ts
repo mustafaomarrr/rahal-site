@@ -93,11 +93,33 @@ export const regionalPlans: Record<string, SamplePlan[]> = {
     { gb: 10, days: 30, price: 34000 },
     { gb: 0, days: 15, price: 79000 },
   ],
+  MENA: [
+    { gb: 3, days: 7, price: 17000 },
+    { gb: 5, days: 15, price: 24000 },
+    { gb: 10, days: 30, price: 37000 },
+    { gb: 20, days: 30, price: 57000 },
+  ],
+  CAU: [
+    { gb: 3, days: 7, price: 14000 },
+    { gb: 5, days: 15, price: 20000 },
+    { gb: 10, days: 30, price: 32000 },
+  ],
   ASIA: [
     { gb: 3, days: 7, price: 16000 },
     { gb: 5, days: 15, price: 23000 },
     { gb: 10, days: 30, price: 36000 },
     { gb: 20, days: 30, price: 55000 },
+  ],
+  AFRICA: [
+    { gb: 3, days: 7, price: 20000 },
+    { gb: 5, days: 15, price: 28000 },
+    { gb: 10, days: 30, price: 44000 },
+  ],
+  AMERICAS: [
+    { gb: 3, days: 7, price: 19000 },
+    { gb: 5, days: 15, price: 27000 },
+    { gb: 10, days: 30, price: 42000 },
+    { gb: 20, days: 30, price: 62000 },
   ],
   GLOBAL: [
     { gb: 1, days: 7, price: 15000 },
@@ -105,6 +127,22 @@ export const regionalPlans: Record<string, SamplePlan[]> = {
     { gb: 5, days: 30, price: 45000 },
     { gb: 10, days: 30, price: 69000 },
   ],
+}
+
+/**
+ * Every eSIM plan on sale, in the order of its address (/esim/plan/<n>, plan=<n> at checkout): the plans for one
+ * country first (`region` is ''), then each region's. Results, plan page, checkout and receipt all read this list.
+ */
+export type EsimPlan = SamplePlan & { region: string }
+export const esimPlans: EsimPlan[] = [
+  ...samplePlans.map((p) => ({ ...p, region: '' })),
+  ...Object.entries(regionalPlans).flatMap(([region, plans]) => plans.map((p) => ({ ...p, region }))),
+]
+/** The number in a plan's address. A size that isn't on sale stops the build. */
+export function esimPlanId(region: string, gb: number, days: number): number {
+  const i = esimPlans.findIndex((p) => p.region === region && p.gb === gb && p.days === days)
+  if (i < 0) throw new Error(`No ${gb} GB / ${days} days eSIM plan${region && ` for ${region}`} in search-sample.ts`)
+  return i + 1
 }
 
 /** Data sizes offered in the eSIM builder (0 = unlimited) and how far one day goes. */

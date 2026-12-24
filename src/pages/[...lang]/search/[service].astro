@@ -30,7 +30,8 @@ import { homeFinder } from '../../../i18n/pages/home-finder'
 import { explore } from '../../../i18n/pages/explore'
 import { places, say } from '../../../data/places'
 import { esimCodes, esimName } from '../../../data/esim-destinations'
-import { sampleFlights, sampleHotels, samplePlans, esimDataSteps, esimMaxDays, hotelCityCentres, kmFromCentre, type SampleLeg } from '../../../data/search-sample'
+import { regionCounts } from '../../../lib/esim-regions'
+import { sampleFlights, sampleHotels, samplePlans, esimPlans, esimDataSteps, esimMaxDays, hotelCityCentres, kmFromCentre, type SampleLeg } from '../../../data/search-sample'
 import site from '../../../data/site.json'
 import EsimCheckSheet from '../../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../../components/astro/EsimPhoneCheck.astro'
@@ -141,7 +142,8 @@ const hotels = sampleHotels.map((x, i) => {
 const compact = (n: number) => new Intl.NumberFormat(numberLocale[locale], { notation: 'compact', maximumFractionDigits: 0 }).format(n)
 
 /* ── eSIM ────────────────────────────────────────────── */
-const plans = samplePlans.map((x, i) => {
+/** Plans for one country show first; a region's show when the address asks for it (search-results.ts keeps the right ones). */
+const plans = esimPlans.map((x, i) => {
   const r = t.compare.rows
   const cmp = [
     [r.data, x.gb === 0 ? t.esim.unlimited : `${num(x.gb)} GB`],
@@ -166,7 +168,7 @@ const bins = Array.from({ length: BINS }, (_, b) => {
 })
 
 const titles: Record<Service, string> = { flights: t.flights.title, hotels: t.hotels.title, esim: t.esim.title }
-const count = service === 'flights' ? flights.length : service === 'hotels' ? hotels.length : plans.length
+const count = service === 'flights' ? flights.length : service === 'hotels' ? hotels.length : samplePlans.length
 const dates =
   service === 'flights'
     ? { title: v.dates.titleFlights, legend: v.dates.legendFlights, done: v.dates.done, close: v.dates.close, a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, low: v.dates.low, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth }
@@ -188,6 +190,7 @@ const cfg = {
   resultWords: { one: t.resultsOne ?? t.results, few: t.resultsFew ?? t.results, other: t.results },
   hotelsIn: t.hotels.in,
   esimFor: t.esim.for,
+  covers: service === 'esim' ? regionCounts(locale) : undefined,
   currency: t.currency,
   base: service === 'flights' ? cheapF.price : Math.min(...hotels.map((x) => x.all)),
   dates: service === 'esim' ? undefined : dates,
@@ -220,6 +223,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
               <span data-head class="sum-place">{t.esim.for} {names.TR}</span>
             )}
           </h1>
+          {service === 'esim' && <p class="text-small text-soft" data-covers hidden />}
           {
             service !== 'esim' && (
               <ul class="sum-meta">
@@ -330,7 +334,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
                 <ResultSkeleton service="esim" />
                 <ol class="plans" data-list>
                   {plans.map((x) => (
-                    <li class="card-r plan" data-item data-i={x.i} data-price={x.price} data-cmp-name={x.label} data-cmp={JSON.stringify(x.cmp)} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2" style={`view-transition-name: r${x.i}`}>
+                    <li class="card-r plan" data-item data-region={x.region} hidden={!!x.region} data-i={x.i} data-price={x.price} data-cmp-name={x.label} data-cmp={JSON.stringify(x.cmp)} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2" style={`view-transition-name: r${x.i}`}>
                       <span class="best-tag"><Icon name="sealCheck" className="size-4" />{v.esim.best}</span>
                       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                         <p class="plan-gb">{x.gb === 0 ? t.esim.unlimited : <bdi>{num(x.gb)} GB</bdi>}</p>

@@ -18,9 +18,10 @@ import { esimData } from '../../../../i18n/pages/esim-data'
 import { searchCopy } from '../../../../i18n/pages/search'
 import { ui } from '../../../../i18n/ui'
 import { say } from '../../../../data/places'
-import { GLOBAL, REGIONS, countriesOf, esimCountries, esimName, esimSearchWords, flag } from '../../../../data/esim-destinations'
-import { regionalPlans, samplePlans } from '../../../../data/search-sample'
-import { esimCountryPath } from '../../../../lib/esim-country-pages'
+import { GLOBAL, REGIONS, esimCountries, esimSearchWords, flag } from '../../../../data/esim-destinations'
+import { esimPlanId, regionalPlans, samplePlans } from '../../../../data/search-sample'
+import { esimCountryPath, planPath } from '../../../../lib/esim-country-pages'
+import { regionCovers } from '../../../../lib/esim-regions'
 import type { TripData } from '../../../../lib/esim-trip'
 
 export const getStaticPaths = localeParams
@@ -39,14 +40,12 @@ const dayWord = (n: number) => {
 }
 const daysText = (n: number) => `${num(n)} ${dayWord(n)}`
 const sizeText = (gb: number) => (gb === 0 ? t.plans.unlimited : `${num(gb)} GB`)
-const covers = (n: number) => (locale === 'ar' && n >= 3 && n <= 10 ? t.plans.coversFew : t.plans.covers).replace('{n}', num(n))
-const results = (code: string, q = '') => L(`/search/esim?country=${code}${q}`)
-const coll = new Intl.Collator(locale === 'ku' ? 'ckb' : locale)
+const results = (code: string) => L(`/search/esim?country=${code}`)
 
 const regions = [...REGIONS, GLOBAL]
   .filter((r) => regionalPlans[r.code])
   .map((r) => {
-    const codes = countriesOf(r)
+    const { codes, names, count } = regionCovers(r.code, locale)!
     const plans = [...regionalPlans[r.code]].sort((a, b) => a.price - b.price)
     return {
       code: r.code,
@@ -54,8 +53,8 @@ const regions = [...REGIONS, GLOBAL]
       name: say(r.name, locale),
       line: say(r.line, locale),
       codes,
-      // The global plan lists no countries of its own; its card shows the popular ones and the count.
-      names: r.countries.length ? codes.map((c) => esimName(c, locale)).sort((a, b) => coll.compare(a, b)) : [],
+      names,
+      count,
       plans,
       from: plans[0].price,
     }
@@ -63,7 +62,7 @@ const regions = [...REGIONS, GLOBAL]
 
 const countries = esimCountries(locale)
 /** A sample trip for each card's "Compare for my trip" button. */
-const TRY: Record<string, string> = { EU: 'FR,IT,DE', GCC: 'AE,SA,QA', ASIA: 'TH,MY,SG', GLOBAL: 'TR,AE,TH' }
+const TRY: Record<string, string> = { EU: 'FR,IT,DE', GCC: 'AE,SA,QA', MENA: 'TR,EG,JO', CAU: 'GE,AZ,AM', ASIA: 'TH,MY,SG', AFRICA: 'KE,TZ,UG', AMERICAS: 'US,CA,MX', GLOBAL: 'TR,AE,TH' }
 const DAYS = [7, 15, 30]
 const GBS = [1, 3, 5, 10, 20, 0]
 
@@ -119,7 +118,7 @@ const itemList = {
                   <h3 id={`rg-${r.id}`} class="text-lead font-bold">{r.name}</h3>
                   <p class="text-small text-soft">{r.line}</p>
                 </div>
-                <span class="rg-count">{covers(r.codes.length)}</span>
+                <span class="rg-count">{r.count}</span>
               </div>
               <p class="rg-flags" aria-hidden="true">
                 {(r.code === 'GLOBAL' ? ['TR', 'AE', 'GB', 'TH', 'US', 'EG', 'JP'] : r.codes.slice(0, 7)).map((c) => <img src={flag(c)} alt="" width="24" height="24" loading="lazy" decoding="async" />)}
@@ -129,7 +128,7 @@ const itemList = {
                 {
                   r.plans.map((x) => (
                     <li>
-                      <a href={results(r.code, `&days=${x.days}&gb=${x.gb}`)} class="rg-plan">
+                      <a href={L(planPath(esimPlanId(r.code, x.gb, x.days), r.code))} class="rg-plan">
                         <span class="min-w-0">
                           <span class="font-bold"><bdi>{sizeText(x.gb)}</bdi></span>
                           <span class="text-soft"> · {daysText(x.days)}</span>

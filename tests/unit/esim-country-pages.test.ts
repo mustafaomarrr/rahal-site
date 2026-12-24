@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { countryPlans, esimCountryPages, esimCountryPath, planPath, slugify, switchPath } from '../../src/lib/esim-country-pages'
-import { samplePlans } from '../../src/data/search-sample'
+import { esimPlans } from '../../src/data/search-sample'
 
 describe('eSIM country pages', () => {
   const pages = esimCountryPages()
@@ -31,7 +31,7 @@ describe('eSIM country pages', () => {
   })
 
   it('shows the same plans and prices as the plan page', () => {
-    for (const { id, ...plan } of countryPlans) expect(samplePlans[id - 1]).toEqual(plan)
+    for (const { id, ...plan } of countryPlans) expect(esimPlans[id - 1]).toEqual(plan)
     expect(planPath(3, 'TR')).toBe('/esim/plan/3?country=TR')
   })
 

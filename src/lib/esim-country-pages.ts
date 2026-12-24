@@ -4,7 +4,7 @@
  */
 import { ESIM_COUNTRY_PAGES } from '../data/esim-country-pages'
 import { POPULAR, esimCountries } from '../data/esim-destinations'
-import { samplePlans } from '../data/search-sample'
+import { esimPlanId, esimPlans } from '../data/search-sample'
 import guides from '../data/guides.json'
 import { LOCALES, type Locale } from './i18n'
 import { routePages, type RoutePage } from './route-pages'
@@ -16,9 +16,8 @@ export type EsimCountryPage = { code: string; slug: string; path: string; index:
  * One price list for all of them: src/data/search-sample.ts. A size that isn't sold there stops the build.
  */
 export const countryPlans = ESIM_COUNTRY_PAGES.plans.map((x) => {
-  const i = samplePlans.findIndex((s) => s.gb === x.gb && s.days === x.days)
-  if (i < 0) throw new Error(`eSIM country pages: no ${x.gb} GB / ${x.days} days plan in search-sample.ts`)
-  return { ...samplePlans[i], id: i + 1 }
+  const id = esimPlanId('', x.gb, x.days)
+  return { ...esimPlans[id - 1], id }
 })
 export const planPath = (id: number, country: string) => `/esim/plan/${id}?country=${country}`
 

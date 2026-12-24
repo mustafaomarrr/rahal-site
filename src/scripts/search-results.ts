@@ -31,6 +31,8 @@ type Cfg = {
   resultWords: { one: string; few: string; other: string }
   hotelsIn: string
   esimFor: string
+  /** eSIM: region code -> how many countries its plans cover, in words. */
+  covers?: Record<string, string>
   currency: string
   base: number
   dates?: DatesLabels
@@ -135,6 +137,21 @@ export function initSearchResults() {
   } else {
     set('[data-head]', `${cfg.esimFor} ${name(country)}`)
     set('[data-country]', name(country))
+    // Keep only the plans of the place asked for: a region's own, else the ones for a single country.
+    const covers = cfg.covers?.[country]
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-list] > [data-item]')]
+    cards.forEach((el) => {
+      if (el.dataset.region === (covers ? country : '')) el.hidden = false
+      else el.remove()
+    })
+    const n = root.querySelectorAll('[data-list] > [data-item]').length
+    set('[data-count]', nf.format(n))
+    set('[data-count-word]', plural(n, cfg.resultWords))
+    if (covers) {
+      const line = root.querySelector<HTMLElement>('[data-covers]')!
+      line.textContent = covers
+      line.hidden = false
+    }
   }
   if (cfg.service !== 'esim') renderDates()
 

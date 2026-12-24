@@ -29,8 +29,9 @@ import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { places, say } from '../../data/places'
 import { esimPlaceNames } from '../../data/esim-destinations'
+import { regionCounts } from '../../lib/esim-regions'
 import { visaOffers } from '../../data/visa-booking'
-import { sampleFlights, sampleHotels, samplePlans, sampleTrip, tripBundle } from '../../data/search-sample'
+import { sampleFlights, sampleHotels, esimPlans, sampleTrip, tripBundle } from '../../data/search-sample'
 import { accountArea } from '../../i18n/pages/account-area'
 import { NATIONALITIES } from '../../data/account'
 import { countries } from '../../data/glossary'
@@ -106,7 +107,8 @@ const picks: Picks = {
   hotels: sampleHotels.map((h, i) => ({ name: `${s.hotels.name} ${num(i + 1)}`, price: h.price, stars: h.stars, free: h.free, bf: h.bf, photo: photoUrl(hotelGallery(i)[0]?.id ?? '', 360), rooms: Object.fromEntries(sampleRooms.map((r) => [r.id, roomPrice(h, r)])) })),
   flights: sampleFlights.map((x) => ({ air: x.air, name: site.partners.airlines.find((a) => a.id === x.air)?.alt ?? x.air, price: x.price, out: x.out, back: x.back })),
   fares: Object.fromEntries(fares.map((x) => [x.id, { add: x.add, bags: [x.bags[0], x.bags[1]] as [number, number] }])),
-  plans: samplePlans,
+  plans: esimPlans,
+  covers: regionCounts(locale),
   visas: Object.fromEntries(visaOffers(locale).map((o) => [o.slug, { name: o.name, options: o.options.map((x) => ({ label: x.label, stay: x.stay, price: x.price })) }])),
   pax: paxShare,
   bag: extraBag,

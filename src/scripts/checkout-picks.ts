@@ -26,7 +26,10 @@ export type Picks = {
   hotels: { name: string; price: number; stars: number; free: boolean; bf: boolean; photo: string; rooms: Record<string, number> }[]
   flights: { air: string; name: string; price: number; out: Leg; back: Leg }[]
   fares: Record<string, { add: number; bags: [number, number] }>
-  plans: { gb: number; days: number; price: number }[]
+  /** Every eSIM plan; `region` is '' for a plan that covers one country. */
+  plans: { gb: number; days: number; price: number; region: string }[]
+  /** Region code -> how many countries it covers, in words. */
+  covers: Record<string, string>
   visas: Record<string, { name: string; options: { label: string; stay: string; price: number }[] }>
   pax: Record<Pax, number>
   bag: { price: number; kg: number; max: number }
@@ -307,14 +310,15 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const plan = p.plans[n - 1]
     if (!plan) return null
     const asked = (q.get('country') ?? '').toUpperCase()
-    const country = asked in p.names ? asked : 'TR'
+    const country = plan.region || (asked in p.names && !(asked in p.covers) ? asked : 'TR')
+    const covers = p.covers[country]
     const cname = p.names[country]
     dest = p.hubs[country] ?? ''
-    const size = fillEsim(plan, cname, country)
+    const size = fillEsim(plan, covers ? `${cname} · ${covers}` : cname, country)
     setText(root, '[data-trip-title]', fill(w.esimFor, 'country', cname))
     setText(root, '[data-sum-dates]', cname)
     setText(root, '[data-sum-who]', '')
-    done('eSIM', cname, size)
+    done('eSIM', cname, covers ? `${size} · ${covers}` : size)
     back(`/esim/plan/${n}`)
     parts.push({ kind, price: plan.price, pax: 1, trav: 'none', extras: [] })
   }
