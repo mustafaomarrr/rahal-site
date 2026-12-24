@@ -1,0 +1,90 @@
+---
+/**
+ * Welcome pop-up (Dec 24 2026): the two steps of rahal.net's own, as one small box in the middle on every screen.
+ * One tap first ("booked before?"), then one field. A first-timer sees the discount, someone who has booked "welcome back".
+ * Native <dialog>: focus stays inside, Esc closes.
+ * Offer, pages and timing: src/data/welcome-popup.ts. Behaviour: src/scripts/welcome-popup.ts. Nothing is sent or kept.
+ */
+import '../../styles/fields.css'
+import { formatNumber, localePath, pick, type Locale } from '../../lib/i18n'
+import { welcomePopup } from '../../i18n/pages/welcome-popup'
+import { ui } from '../../i18n/ui'
+import { WELCOME } from '../../data/welcome-popup'
+import { Icon } from '../ui/Icon'
+
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(welcomePopup, locale, 'welcome-popup')
+const u = pick(ui, locale, 'ui')
+const words = {
+  phone: { label: t.phone, hint: t.phoneHint, bad: t.badPhone, other: t.useEmail },
+  email: { label: t.email, hint: t.emailHint, bad: t.badEmail, other: t.usePhone },
+  done: WELCOME.preview ? { new: t.preview, back: t.preview } : { new: t.sentCode, back: t.sentOffers },
+}
+const rule = { screens: WELCOME.screens, seconds: WELCOME.seconds, againAfterDays: WELCOME.againAfterDays }
+---
+
+<dialog class="wp" aria-labelledby="wp-quick wp-question" data-welcome={JSON.stringify(rule)} data-words={JSON.stringify(words)}>
+  <div data-wp-step="question">
+    <h2 id="wp-quick" class="text-h2 font-bold" tabindex="-1" autofocus>{t.quick}</h2>
+    <p id="wp-question" class="mt-1 text-h3 font-medium">{t.question}</p>
+    <div class="mt-5 grid gap-2.5">
+      <button type="button" class="btn btn-primary wp-btn" data-wp-answer="new">{t.no}</button>
+      <button type="button" class="btn btn-grey wp-btn" data-wp-answer="back">{t.yes}</button>
+    </div>
+  </div>
+
+  <form data-wp-step="form" novalidate hidden>
+    <h2 id="wp-offer" class="text-h2 font-bold" tabindex="-1" data-wp-for="new">{t.offer.split('{percent}')[0]}<bdi dir="ltr">{WELCOME.percent}%</bdi>{t.offer.split('{percent}')[1]}</h2>
+    <div data-wp-for="back">
+      <h2 id="wp-back" class="text-h2 font-bold" tabindex="-1">{t.back}</h2>
+      <p class="wp-line">{t.backLine}</p>
+    </div>
+    <div class="f mt-5">
+      <label for="wp-contact" data-wp-label>{t.phone}</label>
+      <input id="wp-contact" class="fld" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="80" placeholder={t.phoneHint} aria-describedby="wp-error" data-wp-field />
+    </div>
+    <p id="wp-error" class="ferr" role="alert" data-wp-error></p>
+    <button type="submit" class="btn btn-primary wp-btn mt-2.5 w-full">{t.send}</button>
+    <button type="button" class="wp-switch" data-wp-switch>{t.useEmail}</button>
+    <div class="wp-print">
+      <p data-wp-for="new">{t.cap.replace('{max}', formatNumber(WELCOME.max, locale))}</p>
+      <p>{t.consent} <a href={localePath(locale, '/privacy')} class="link-u">{u.nav.privacy}</a></p>
+    </div>
+  </form>
+
+  <div data-wp-step="done" hidden>
+    <h2 id="wp-done" class="text-h2 font-bold" tabindex="-1">{t.done}</h2>
+    <p class="wp-line wp-said" data-wp-said></p>
+    <button type="button" class="btn btn-primary wp-btn mt-5 w-full" data-wp-close>{t.go}</button>
+  </div>
+
+  <button type="button" class="wp-x" aria-label={u.a11y.close} data-wp-close><Icon name="close" className="size-5" /></button>
+</dialog>
+
+<script>
+  import '../../scripts/welcome-popup'
+</script>
+
+<style is:global>
+  /* A small box in the middle, the same on a phone and a laptop. When a phone's keyboard is up it sits above it. */
+  .wp { position: fixed; inset: 0 0 var(--kb, 0px); width: min(22rem, calc(100% - 2.5rem)); height: fit-content; max-height: calc(100dvh - var(--kb, 0px) - 1.5rem); margin: auto; padding: 2.75rem 1.5rem 1.5rem; border: 0; border-radius: var(--radius-block); background: var(--color-paper); color: var(--color-forest); text-align: center; text-wrap: balance; overflow-y: auto; overscroll-behavior: contain; }
+  .wp::backdrop { background: color-mix(in srgb, var(--color-forest) 55%, transparent); }
+  .wp-line { margin-top: 0.25rem; line-height: 1.6; color: var(--color-ink-60); }
+  .wp-btn { min-height: 3.25rem; font-weight: 700; }
+  .wp-switch { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 0.5rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+  .wp-print { font-size: 0.8125rem; line-height: 1.6; color: var(--color-ink-60); }
+  .wp-said bdi { overflow-wrap: anywhere; }
+  .wp .f, .wp .ferr { text-align: start; }
+  .wp .ferr:empty { display: none; }
+  .wp-x { position: absolute; top: 0.25rem; inset-inline-end: 0.25rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; }
+  .wp-x:hover { background: var(--color-grey-100); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wp[open] { animation: wp-in 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .wp[open]::backdrop { animation: fade-in 0.3s ease-out; }
+    .wp.is-closing { animation: wp-out 0.2s ease-in forwards; }
+    .wp.is-closing::backdrop { animation: fade-out 0.2s ease-in forwards; }
+    .wp [data-wp-step].is-in { animation: wp-in 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+  }
+  @keyframes wp-in { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes wp-out { to { opacity: 0; transform: translateY(8px); } }
+</style>

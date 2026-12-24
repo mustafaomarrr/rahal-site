@@ -11,6 +11,8 @@ import Footer from '../components/astro/Footer.astro'
 import HandoffSheet from '../components/astro/HandoffSheet.astro'
 import BottomNav from '../components/astro/BottomNav.astro'
 import PageLoader from '../components/astro/PageLoader.astro'
+import WelcomePopup from '../components/astro/WelcomePopup.astro'
+import { welcomeOn } from '../data/welcome-popup'
 import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../lib/i18n'
 import { ANALYTICS, SITE_URL } from '../lib/site'
 import { DEFAULT_OG, clipDescription, clipTitle, defaultOgAlt, hasBrandName, siteGraph } from '../lib/seo'
@@ -148,6 +150,7 @@ const fontCss = hasFont
     <Footer locale={locale} path={path} compact={pageId === 'checkout'} />
     <BottomNav locale={locale} path={path} />
     <HandoffSheet locale={locale} />
+    {welcomeOn(pageId) && <WelcomePopup locale={locale} />}
     <script>
       import '../scripts/reveal'
       import '../scripts/drag-scroll'
