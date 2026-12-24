@@ -18,15 +18,15 @@ const rows = Array.from({ length: count }, (_, i) => i)
     service === 'flights' &&
       rows.map(() => (
         <div class="sk-card sk-flight">
-          <div class="sk-air"><div class="skeleton sk-logo" /><div class="skeleton h-4 w-20" /></div>
-          <div class="sk-legs">
+          <div class="sk-body">
+            <div class="sk-air"><div class="skeleton sk-logo" /><div class="skeleton h-4 w-24" /></div>
             {[0, 1].map(() => (
               <div class="sk-leg">
                 <div class="skeleton h-9 w-12" /><div class="skeleton h-1 w-full" /><div class="skeleton h-9 w-12" />
               </div>
             ))}
           </div>
-          <div class="sk-price"><div class="space-y-2"><div class="skeleton h-6 w-28" /><div class="skeleton h-3 w-24" /></div><div class="skeleton sk-pick" /></div>
+          <div class="sk-price"><div class="skeleton h-7 w-28" /><div class="skeleton sk-pick" /></div>
         </div>
       ))
   }
@@ -58,24 +58,20 @@ const rows = Array.from({ length: count }, (_, i) => i)
   .sk-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
   .sk-card { min-width: 0; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); overflow: hidden; }
 
-  /* Flight: airline, two legs, price (one row on wide cards, stacked on narrow ones) */
-  .sk-flight { display: grid; gap: 0.9rem; padding: 1rem; }
-  .sk-air { display: flex; align-items: center; gap: 0.65rem; min-height: 2.5rem; }
-  .sk-logo { width: 2.5rem; height: 2.5rem; border-radius: 999px; }
-  .sk-legs { display: grid; gap: 1.4rem; padding-block: 0.4rem; }
-  .sk-leg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
-  .sk-price { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
-  .sk-pick { width: 6.5rem; height: 3rem; border-radius: 999px; }
-  .sk-btn { height: 2.75rem; width: 100%; border-radius: 999px; }
+  /* Flight: airline and two legs; the price under them, or behind a line on wide cards (FlightResults.astro) */
+  .sk-body { display: grid; gap: 1.1rem; padding: 1rem; }
+  .sk-air { display: flex; align-items: center; gap: 0.65rem; min-height: 2.25rem; }
+  .sk-logo { width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; }
+  .sk-leg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; min-height: 3rem; }
+  .sk-price { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-inline: 1rem; padding-block: 1rem; border-top: 1px solid var(--color-grey-200); }
+  .sk-pick { width: 7rem; height: 2.75rem; border-radius: var(--radius-control); }
+  .sk-btn { height: 2.75rem; width: 100%; border-radius: var(--radius-control); }
   .sk-btn-sm { width: 7rem; }
-  @container (min-width: 44rem) {
-    .sk-flight { grid-template-columns: 10.5rem minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; padding: 1.1rem 1.25rem; }
-    .sk-price { display: grid; justify-items: end; gap: 0.6rem; margin-inline-end: 3.5rem; }
-  }
-  @container (min-width: 68rem) {
-    .sk-flight { grid-template-columns: 11.5rem minmax(0, 1fr) auto; min-height: 6.1rem; padding: 0.9rem 1.5rem; }
-    .sk-legs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; padding: 0; }
-    .sk-price { display: flex; }
+  @container (min-width: 40rem) {
+    .sk-flight { display: grid; grid-template-columns: minmax(0, 1fr) 12.5rem; }
+    .sk-body { padding: 1.25rem 1.5rem; }
+    .sk-price { display: grid; align-content: center; justify-items: center; margin: 1rem 0; padding: 0 1.25rem; border-top: 0; border-inline-start: 1px solid var(--color-grey-200); }
+    .sk-price .sk-pick { width: 100%; }
   }
 
   /* Hotel (HotelRow.astro): photo on top, or beside the text next to the map */

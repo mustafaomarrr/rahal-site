@@ -6,18 +6,12 @@
  * Patterns (Mobbin): Kiwi + Expedia date strip and price calendar, Kiwi/Booking outbound + return legs per card,
  * Kayak/Navan price graph in the price filter, Tripadvisor/Kayak hotel list + map with price pins,
  * Klook eSIM builder (pick days and data, the best plan is picked for you, sticky price card).
- * Flights, Dec 23 2026: rebuilt after Mindtrip (web) and Skyscanner (iOS): filters are pills that open small panels,
- * each flight is one slim card and everything else opens inside it. Same day, second pass: departure and arrival
- * joined by a route line (Booking.com, Klook), a choose button on every card (Booking.com, Kayak), live counts and
- * prices per filter option (Navan), a filter bar that stays while scrolling (Navan, Perk), a fare box when opened (Perk).
- * Hotels, Dec 24 2026: rebuilt to match flights, after Tripadvisor (web): the stay is one field in the summary
+ * Flights, Dec 24 2026: a page of their own, src/components/astro/flights/FlightResults.astro.
+ * Hotels, Dec 24 2026: rebuilt after Tripadvisor (web): the stay is one field in the summary
  * (StayBar.astro), filters are the same pills, hotels are rows without boxes (HotelRow.astro) beside a map that follows them.
  * Layout is fluid: container queries shape each card by the room it has, not by the screen size.
  */
-import { monthlyPart, SHOWN_MONTHS } from '../../../lib/aqsati'
-import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
-import Placeholder from '../../../components/astro/Placeholder.astro'
 import SitePhoto from '../../../components/astro/SitePhoto.astro'
 import { hotelGallery } from '../../../data/photos'
 import StayBar from '../../../components/astro/hotels/StayBar.astro'
@@ -25,21 +19,18 @@ import HotelRow from '../../../components/astro/hotels/HotelRow.astro'
 import { starsLabel } from '../../../lib/stars'
 import ResultSkeleton from '../../../components/astro/ResultSkeleton.astro'
 import ResultStates from '../../../components/astro/ResultStates.astro'
+import FlightResults from '../../../components/astro/flights/FlightResults.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
-import { liveImage } from '../../../lib/images'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
-import { explore } from '../../../i18n/pages/explore'
 import { places, say } from '../../../data/places'
 import { esimCodes, esimName } from '../../../data/esim-destinations'
 import { regionCounts } from '../../../lib/esim-regions'
 import { flatSpots, hotelCard, hotelsIn, type HotelWords } from '../../../lib/hotels'
 import { roomNight } from '../../../lib/price'
-import { planFlight, type LegPlan } from '../../../lib/route-legs'
 import { detailCopy } from '../../../i18n/pages/detail'
 import { sampleFlights, samplePlans, esimPlans, esimDataSteps, esimMaxDays } from '../../../data/search-sample'
-import site from '../../../data/site.json'
 import EsimCheckSheet from '../../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../../components/astro/EsimPhoneCheck.astro'
 import { esimCheck } from '../../../i18n/pages/esim-check'
@@ -63,9 +54,6 @@ const rules = new Intl.PluralRules(pluralTag)
 const dayWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (t.esim.daysOne ?? t.esim.days) : r === 'few' ? (t.esim.daysFew ?? t.esim.days) : t.esim.days }
 const resultWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (t.resultsOne ?? t.results) : r === 'few' ? (t.resultsFew ?? t.results) : t.results }
 const money = (n: number) => `${num(n)} ${t.currency}`
-const dur = (min: number) => `${Math.floor(min / 60)}${t.flights.h} ${min % 60 ? `${min % 60}${t.flights.m}` : ''}`.trim()
-const toMin = (hm: string) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m }
-const hm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
 // City and country names for the codes the finder sends.
 // On the eSIM page that is every country and bundle on the destinations page (?country=FR, ?country=EU).
@@ -74,59 +62,15 @@ const names: Record<string, string> = {
   ...(service === 'esim' ? Object.fromEntries(esimCodes().map((c) => [c, esimName(c, locale)])) : {}),
 }
 
-/* ── Flights ─────────────────────────────────────────── */
-const airlineName = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
-/** The opened card's timeline: airports as points, flights and the wait between them. */
-type Point = { k: 'at'; t: number; at: string } | { k: 'fly' | 'wait'; len: number }
-const timeline = (seg: LegPlan): Point[] =>
-  seg.segs.flatMap((s, n) => [
-    ...(n ? [{ k: 'wait' as const, len: seg.wait }] : []),
-    { k: 'at' as const, t: s.a, at: s.from },
-    { k: 'fly' as const, len: s.len },
-    { k: 'at' as const, t: s.b, at: s.to },
-  ])
-/** Baghdad to Istanbul first; the script redraws the legs for the route in the address (src/scripts/flight-legs.ts). */
-const flights = sampleFlights.map((flight, i) => {
-  const x = { ...flight, ...planFlight(flight, 'BGW', 'IST', new Date(), new Date()) }
-  const h = toMin(x.out.dep) / 60
-  const slot = h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night'
-  const total = x.out.dur + x.back.dur
-  const { out, back } = x
-  const r = t.compare.rows
-  const arr = (m: number) => `${hm(m)}${m >= 1440 ? ' +1' : ''}`
-  const stops = (n: number) => (n === 0 ? t.flights.direct : t.flights.stop)
-  const cmp = [
-    [r.outbound, `${x.out.dep} – ${arr(out.arr)} · ${stops(x.out.stops)}`],
-    [r.inbound, `${x.back.dep} – ${arr(back.arr)} · ${stops(x.back.stops)}`],
-    [r.duration, `${dur(x.out.dur)} / ${dur(x.back.dur)}`],
-    [r.cabin, `${num(x.cabin)} ${v.flights.kg}`],
-    [r.checked, `${num(x.bag)} ${v.flights.kg}`],
-    [r.seat, x.seat === 'free' ? t.pricing.seatFree : t.pricing.seatFee],
-    [r.meal, x.meal ? r.yes : r.no],
-  ]
-  return { ...x, i, slot, total, out2: out, back2: back, name: airlineName(x.air), logo: liveImage(`live/partners/airlines/${x.air}.webp`), best: Math.round(x.price * (1 + total / 1000)), cmp }
-})
 const by = <T,>(arr: T[], k: (x: T) => number) => [...arr].sort((a, b) => k(a) - k(b))[0]
-const cheapF = by(flights, (x) => x.price)
-const fastF = by(flights, (x) => x.total)
-const bestF = by(flights, (x) => x.best)
-const flightAirlines = [...new Map(flights.map((x) => [x.air, x.name])).entries()]
 
 /** Filter pills on laptops; the same groups stack in the bottom sheet on phones and tablets. */
-const flightPills = [
-  { id: 'stops', label: t.flights.stops },
-  { id: 'price', label: v.flights.price },
-  { id: 'slot', label: t.flights.time },
-  { id: 'bag', label: v.flights.checked },
-  { id: 'air', label: t.flights.airlines },
-] as const
 const hotelPills = [
   { id: 'price', label: v.flights.price },
   { id: 'stars', label: t.hotels.stars },
   { id: 'km', label: t.compare.rows.distance },
   { id: 'opts', label: t.hotels.options },
 ] as const
-const flightSorts = [['best', t.flights.sort.best, bestF], ['cheap', t.flights.sort.cheap, cheapF], ['fast', t.flights.sort.fast, fastF]] as const
 
 /* ── Hotels ──────────────────────────────────────────── */
 const listSep = locale === 'en' ? ', ' : '، '
@@ -158,11 +102,11 @@ const plans = esimPlans.map((x, i) => {
 })
 
 /* ── Price filter: its two ends ───────────────────────── */
-const prices = service === 'flights' ? flights.map((x) => x.price) : service === 'hotels' ? hotels.map((x) => x.all) : plans.map((x) => x.price)
+const prices = service === 'hotels' ? hotels.map((x) => x.all) : plans.map((x) => x.price)
 const pMin = Math.min(...prices)
 const pMax = Math.max(...prices)
 const titles: Record<Service, string> = { flights: t.flights.title, hotels: t.hotels.title, esim: t.esim.title }
-const count = service === 'flights' ? flights.length : service === 'hotels' ? hotels.length : samplePlans.length
+const count = service === 'hotels' ? hotels.length : samplePlans.length
 const dates =
   service === 'flights'
     ? { a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, done: v.dates.done, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth }
@@ -186,7 +130,7 @@ const cfg = {
   esimFor: t.esim.for,
   covers: service === 'esim' ? regionCounts(locale) : undefined,
   currency: t.currency,
-  base: service === 'flights' ? cheapF.price : cheapH.all,
+  base: service === 'flights' ? Math.min(...sampleFlights.map((x) => x.price)) : cheapH.all,
   dates,
   unlimited: t.esim.unlimited,
   hotelWords: service === 'hotels' ? { ...hotelWords, rows: Object.fromEntries((['stars', 'distance', 'cancel', 'cancelFree', 'cancelFee', 'breakfast', 'yes', 'no'] as const).map((k) => [k, t.compare.rows[k]])) } : undefined,
@@ -198,6 +142,9 @@ const cfg = {
 ---
 
 <Base locale={locale} path={`/search/${service}`} pageId={`search-${service}`} title={titles[service]} noindex>
+  {service === 'flights' ? (
+    <div class="bg-grey-50 pb-24"><FlightResults locale={locale} names={names} resultWord={resultWord} cfg={cfg} /></div>
+  ) : (
   <div class:list={['results-page bg-grey-50 pb-24', `is-${service}`, service !== 'esim' && 'is-pills']} data-search={JSON.stringify(cfg)}>
     {/* Laptops: the map is open beside the hotels from the first paint, unless the visitor turned it off.
         Another city than the built one: its hotels stay unseen until they are in (hotel-city.ts). */}
@@ -208,24 +155,13 @@ const cfg = {
         <a href={L('/')} class="sum-btn" aria-label={t.back}><Icon name="chevronBack" className="size-5" /></a>
         <div class="min-w-0 flex-1">
           <h1 class="sum-title font-bold">
-            {service === 'flights' ? (
-              <>
-                <span class="sum-place"><span data-from-name>{names.BGW}</span> <bdi class="sum-code" data-from-code>BGW</bdi></span>
-                <Icon name="arrowForward" className="size-4 shrink-0 text-ink-60 lg:size-5" />
-                <span class="sum-place"><span data-to-name>{names.IST}</span> <bdi class="sum-code" data-to-code>IST</bdi></span>
-              </>
-            ) : service === 'hotels' ? (
+            {service === 'hotels' ? (
               <span data-head class="sum-place">{t.hotels.in} {names.IST}</span>
             ) : (
               <span data-head class="sum-place">{t.esim.for} {names.TR}</span>
             )}
           </h1>
           {service === 'esim' && <p class="text-small text-soft" data-covers hidden />}
-          {service === 'flights' && (
-            <ul class="sum-meta">
-              <li class="meta"><Icon name="person" className="meta-i size-4" /><span data-meta-people>…</span></li>
-            </ul>
-          )}
         </div>
         {service === 'hotels' && <StayBar locale={locale} />}
         <a href={L(service === 'esim' ? '/services/esim/destinations' : `/services/${service}`)} class="btn btn-grey btn-sm sum-edit" data-edit={service === 'esim' ? undefined : ''}><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
@@ -234,22 +170,6 @@ const cfg = {
 
     <div class="container-x page-in">
       {service === 'esim' && <p class="sample"><Icon name="info" className="size-4" />{t.sample}</p>}
-
-      {
-        service === 'flights' && (
-          <section class="tc" data-trip-cal aria-labelledby="tc-h">
-            <h2 id="tc-h" class="sr-only">{v.dates.titleFlights}</h2>
-            <p class="tc-when" data-tc-when>…</p>
-            <p class="tc-price"><b data-tc-price>…</b> <span>{t.currency}</span></p>
-            <p class="tc-len" data-tc-len />
-            <button type="button" class="tc-all" data-tc-all aria-controls="tc-cal" aria-expanded="false"><span data-tc-all-t>{v.dates.all}</span><svg class="tc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" /></svg></button>
-            <div class="tc-cal" id="tc-cal" data-tc-cal />
-            <p class="tc-legend" data-tc-legend hidden>{v.dates.legendFlights}</p>
-            <button type="button" class="tc-way" data-tc-way hidden />
-            <p class="sr-only" aria-live="polite" data-tc-say />
-          </section>
-        )
-      }
 
       {
         service === 'esim' ? (
@@ -353,7 +273,7 @@ const cfg = {
             <EsimCheckSheet locale={locale} />
           </div>
         ) : (
-          /* ── Flights and hotels: filters + results ─────────── */
+          /* ── Hotels: filters + results ─────────────────────── */
           <div class="layout">
             <div class="scrim" data-scrim hidden />
             <section class="min-w-0">
@@ -367,7 +287,7 @@ const cfg = {
                     <button type="button" class="sheet-x" aria-label={f.close} data-close-filters><Icon name="close" className="size-5" /></button>
                   </div>
                   <form class="filters-body" data-filter-form onsubmit="return false">
-                    {(service === 'hotels' ? hotelPills : flightPills).map((p) => (
+                    {hotelPills.map((p) => (
                       <div class="fp" data-pop>
                         <button type="button" class="fp-btn" aria-expanded="false" aria-controls={`fp-${p.id}`} data-pop-btn>
                           <span data-pill={p.id} data-label={p.label}>{p.label}</span><Icon name="chevronDown" className="fp-i size-4" />
@@ -401,23 +321,6 @@ const cfg = {
                               {p.id === 'opts' && ([['free', t.hotels.free], ['bf', t.hotels.breakfast]] as const).map(([k, label]) => (
                                 <label class="check"><input type="checkbox" value={k} /><span>{label}</span><span class="opt" data-opt /></label>
                               ))}
-                              {p.id === 'stops' && (
-                                <>
-                                  <label class="check"><input type="checkbox" value="0" /><span>{t.flights.direct}</span><span class="opt" data-opt /></label>
-                                  <label class="check"><input type="checkbox" value="1" /><span>{t.flights.stop}</span><span class="opt" data-opt /></label>
-                                </>
-                              )}
-                              {p.id === 'slot' && (
-                                <div class="tog-grid">
-                                  {(['morning', 'afternoon', 'evening', 'night'] as const).map((s) => (
-                                    <label class="tog"><input type="checkbox" value={s} /><span>{t.flights.slots[s]}</span></label>
-                                  ))}
-                                </div>
-                              )}
-                              {p.id === 'bag' && <label class="check"><input type="checkbox" value="30" /><span>{v.flights.chips.bag30}</span><span class="opt" data-opt /></label>}
-                              {p.id === 'air' && flightAirlines.map(([id, name]) => (
-                                <label class="check"><input type="checkbox" value={id} /><span class="ltr-run">{name}</span><span class="opt" data-opt /></label>
-                              ))}
                             </fieldset>
                           )}
                         </div>
@@ -431,30 +334,20 @@ const cfg = {
                 </aside>
                 <div class="fp fp-sort" data-pop>
                   <button type="button" class="fp-btn" aria-expanded="false" aria-controls="fp-sort" data-pop-btn>
-                    <Icon name="swapVertical" className="size-4" /><span data-sort-current>{service === 'hotels' ? t.hotels.sort.rec : t.flights.sort.best}</span><Icon name="chevronDown" className="fp-i size-4" />
+                    <Icon name="swapVertical" className="size-4" /><span data-sort-current>{t.hotels.sort.rec}</span><Icon name="chevronDown" className="fp-i size-4" />
                   </button>
                   <div class="fp-panel" id="fp-sort" data-pop-panel role="group" aria-label={titles[service]}>
-                    {service === 'hotels' && hotelSorts.map(([k, label, x], i) => (
+                    {hotelSorts.map(([k, label, x], i) => (
                       <button type="button" class="srt" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
                         <span class="font-bold">{label}</span>
                         <span class="srt-p"><span class="text-micro text-soft font-normal">{t.pricing.perNight}</span> <span data-sort-price={k}>{money(x.all)}</span></span>
-                      </button>
-                    ))}
-                    {service === 'flights' && flightSorts.map(([k, label, x], i) => (
-                      <button type="button" class="srt" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
-                        <span class="font-bold">{label}</span>
-                        <span class="srt-p" data-sort-price={k}>{money(x.price)}</span>
-                        <span class="text-micro text-soft" data-sort-dur>{dur(x.out.dur)}</span>
                       </button>
                     ))}
                   </div>
                 </div>
                 {/* Phones and tablets: one-tap filters beside the sort; on laptops the pills already show every filter. */}
                 <div class="qchips" role="group" aria-label={v.flights.quick} data-drag>
-                  {(service === 'hotels'
-                    ? ([['opts:free', v.hotels.chips.free], ['opts:bf', v.hotels.chips.bf], ['stars:5', v.hotels.chips.five]] as const)
-                    : ([['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.chips.morning], ['slot:evening', v.flights.chips.evening], ['bag:30', v.flights.chips.bag30]] as const)
-                  ).map(([k, label]) => (
+                  {([['opts:free', v.hotels.chips.free], ['opts:bf', v.hotels.chips.bf], ['stars:5', v.hotels.chips.five]] as const).map(([k, label]) => (
                     <button type="button" class="qchip" data-chip={k} aria-pressed="false"><Icon name="check" className="qchip-i size-4" />{label}</button>
                   ))}
                 </div>
@@ -466,19 +359,7 @@ const cfg = {
                   <button type="button" class="flt flt-i" aria-controls="filters" aria-expanded="false" data-open-filters><span class="sr-only">{t.filters}</span><Icon name="tune" className="size-5" /><span class="badge" data-active hidden /></button>
                 </div>
               </div>
-              {service === 'flights' ? (
-                /* One quiet line above the flights: how many, sample prices, and the filter button (phones and tablets). */
-                <div class="f-head" data-count-head>
-                  <div class="min-w-0">
-                    <h2 class="f-count" tabindex="-1" data-count-line><span data-count>{num(count)}</span> <span data-count-word>{resultWord(count)}</span></h2>
-                    <p class="text-micro text-soft">{t.sample}</p>
-                  </div>
-                  <button type="button" class="flt" aria-controls="filters" aria-expanded="false" data-open-filters>
-                    <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden />
-                  </button>
-                </div>
-              ) : (
-                /* Hotels: the count and the sample note; at the end the filter button (phones and tablets) and the map (a button on phones, a switch from tablets up). */
+              {/* The count and the sample note; at the end the filter button (phones and tablets) and the map (a button on phones, a switch from tablets up). */}
                 <div class="f-head h-head" data-count-head>
                   <div class="h-n">
                     <h2 class="f-count" tabindex="-1" data-count-line><span data-count>{num(count)}</span> <span data-count-word>{resultWord(count)}</span></h2>
@@ -494,117 +375,11 @@ const cfg = {
                     </button>
                   </div>
                 </div>
-              )}
 
               <ResultStates locale={locale} service={service} part="top" />
               <div class="h-wrap">
                 <div class="results min-w-0" data-results>
                   <ResultSkeleton service={service} />
-
-                  {
-                    service === 'flights' && (
-                      <ol class="list" data-list>
-                        {flights.map((x) => (
-                          <li class="card-r flight" data-item data-i={x.i} data-name={x.name} data-dep={x.out.dep} data-arr={`${hm(x.out2.arr)}${x.out2.arr >= 1440 ? ' +1' : ''}`} data-dur-label={dur(x.out.dur)} data-base={x.price} data-price={x.price} data-dur={x.total} data-best={x.best} data-stops={x.out.stops} data-air={x.air} data-slot={x.slot} data-bag={x.bag} data-cmp-name={x.name} data-cmp={JSON.stringify(x.cmp)} style={`view-transition-name: r${x.i}`}>
-                            <div class="f-row">
-                              <div class="f-air">
-                                <span class="logo">{x.logo ? <Image src={x.logo} alt="" width={96} height={96} class="size-8 object-contain" loading="lazy" /> : <Placeholder tone="grey" class="size-8 rounded-full" icon={false} />}</span>
-                                <div class="f-who">
-                                  <h3 class="f-name ltr-run">{x.name}</h3>
-                                  {x.i === bestF.i ? <span class="ftag is-best">{v.flights.tags.best}</span> : x.i === cheapF.i ? <span class="ftag">{v.flights.tags.cheap}</span> : x.i === fastF.i ? <span class="ftag">{v.flights.tags.fast}</span> : null}
-                                </div>
-                              </div>
-                              <div class="f-legs">
-                                {([['out', x.out, x.out2], ['back', x.back, x.back2]] as const).map(([key, leg, seg]) => (
-                                  <div class="fl" data-leg={key}>
-                                    <p class="fl-k">{key === 'out' ? v.flights.outbound : v.flights.inbound}</p>
-                                    <p class="fl-end">
-                                      <bdi class="fl-t">{leg.dep}</bdi>
-                                      {key === 'out' ? <bdi class="fl-c" data-from-code>BGW</bdi> : <bdi class="fl-c" data-to-code>IST</bdi>}
-                                    </p>
-                                    <p class="fl-mid">
-                                      <span class="fl-d">{dur(leg.dur)}</span>
-                                      <span class="fl-line" aria-hidden="true">{leg.stops > 0 && <i />}</span>
-                                      <span class="fl-s">{leg.stops === 0 ? t.flights.direct : <>{t.flights.stop} · <bdi data-via={leg.via}>{leg.via}</bdi></>}</span>
-                                    </p>
-                                    <p class="fl-end is-arr">
-                                      <bdi class="fl-t">{hm(seg.arr)}{seg.arr >= 1440 && <sup>+1</sup>}</bdi>
-                                      {key === 'out' ? <bdi class="fl-c" data-to-code>IST</bdi> : <bdi class="fl-c" data-from-code>BGW</bdi>}
-                                    </p>
-                                  </div>
-                                ))}
-                              </div>
-                              <div class="f-price">
-                                <p class="price" data-money="one">{money(x.price)}</p>
-                                <p class="f-per">{t.flights.perPerson} · {t.pricing.taxIn}</p>
-                              </div>
-                              <a href={L(`/flight/${x.i + 1}`)} class="btn f-pick" data-detail aria-label={`${t.select} ${x.name}`}>{t.select}</a>
-                              <button type="button" class="f-open" data-more aria-expanded="false" aria-controls={`fd-${x.i}`} data-show={`${v.flights.details} ${x.name}`} data-hide={`${v.flights.hide} ${x.name}`}>
-                                <span class="sr-only" data-more-label>{v.flights.details} {x.name}</span><Icon name="chevronDown" className="more-i size-5" />
-                              </button>
-                            </div>
-                            <div class="f-detail" id={`fd-${x.i}`} inert>
-                              <div class="f-detail-in">
-                                <div class="f-trip">
-                                <div class="tls">
-                                  {([['out', x.out, x.out2], ['back', x.back, x.back2]] as const).map(([key, leg, seg]) => (
-                                    <div class="tl" data-leg={key}>
-                                      <p class="tl-h">
-                                        <Icon name={key === 'out' ? 'takeoff' : 'landing'} className="size-5" />
-                                        <span class="font-bold">{key === 'out' ? v.flights.outbound : v.flights.inbound}</span>
-                                        <span class="tl-date" data-leg-date={key} />
-                                      </p>
-                                      <ol class="tl-list">
-                                        {timeline(seg).map((e) =>
-                                          e.k === 'at' ? (
-                                            <li class="tl-at">
-                                              <span class="tl-t"><bdi>{hm(e.t)}{e.t >= 1440 && <sup>+1</sup>}</bdi></span>
-                                              {e.at === 'V' ? (
-                                                <span><span data-via-name={leg.via}>{names[leg.via]}</span> <bdi class="tl-code" data-via={leg.via}>{leg.via}</bdi></span>
-                                              ) : (e.at === 'A') === (key === 'out') ? (
-                                                <span><span data-from-name>{names.BGW}</span> <bdi class="tl-code" data-from-code>BGW</bdi></span>
-                                              ) : (
-                                                <span><span data-to-name>{names.IST}</span> <bdi class="tl-code" data-to-code>IST</bdi></span>
-                                              )}
-                                            </li>
-                                          ) : e.k === 'fly' ? (
-                                            <li class="tl-fly"><span class="ltr-run">{x.name}</span> · {dur(e.len)}</li>
-                                          ) : (
-                                            <li class="tl-wait"><Icon name="clock" className="size-4" />{v.flights.layover} <span data-via-name={leg.via}>{names[leg.via]}</span> · {dur(e.len)}</li>
-                                          ),
-                                        )}
-                                      </ol>
-                                    </div>
-                                  ))}
-                                </div>
-                                <div class="inc">
-                                  <p class="font-bold">{t.pricing.fareHas}</p>
-                                  <ul class="inc-l">
-                                    <li><Icon name="bag" className="size-5" /><span>{v.flights.cabinBag} {num(x.cabin)} {v.flights.kg}</span></li>
-                                    <li><Icon name="suitcase" className="size-5" /><span>{v.flights.checked} {num(x.bag)} {v.flights.kg}</span></li>
-                                    <li class:list={[x.seat === 'fee' && 'is-off']}><Icon name="person" className="size-5" /><span>{x.seat === 'free' ? t.pricing.seatFree : t.pricing.seatFee}</span></li>
-                                    <li class:list={[!x.meal && 'is-off']}><Icon name="food" className="size-5" /><span>{x.meal ? t.pricing.meal : t.pricing.noMeal}</span></li>
-                                  </ul>
-                                </div>
-                                </div>
-                                <div class="fare">
-                                  <div>
-                                    <p class="fare-t">{v.flights.totalFor} · <span data-travellers>…</span></p>
-                                    <p class="fare-p" data-money="total">{money(x.price)}</p>
-                                    <p class="fare-i">{t.instalments} <bdi data-money="inst">{num(SHOWN_MONTHS)} × {num(monthlyPart(x.price))}</bdi> {t.perMonth}</p>
-                                  </div>
-                                  <div class="fare-do">
-                                    <a href={L(`/flight/${x.i + 1}`)} class="btn btn-primary btn-block" data-detail aria-label={`${t.select} ${x.name}`}>{t.select}<Icon name="chevron" className="size-4" /></a>
-                                    <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${x.name}`} /><span aria-hidden="true">{t.compare.add}</span></label>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </li>
-                        ))}
-                      </ol>
-                    )
-                  }
 
                   {
                     service === 'hotels' && (
@@ -614,7 +389,6 @@ const cfg = {
                     )
                   }
                   <ResultStates locale={locale} service={service} />
-                  {service === 'flights' && <a href={L('/explore')} class="more-link"><Icon name="globe" className="size-5" />{pick(explore, locale, 'explore').explore}<Icon name="chevron" className="size-4 more-link-i" /></a>}
                 </div>
 
                 {
@@ -685,6 +459,7 @@ const cfg = {
       }
     </div>
   </div>
+  )}
 </Base>
 
 <style>
@@ -778,10 +553,6 @@ const cfg = {
   @media (min-width: 64rem) { .flt { display: none; } }
   @keyframes flt-in { from { opacity: 0; } }
   .count { margin-top: 0.85rem; font-size: var(--text-small); color: var(--color-ink-60); }
-  .more-link { display: flex; align-items: center; gap: 0.6rem; min-height: 3.5rem; margin-top: 1rem; padding-inline: 1.1rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); font-weight: 700; font-size: var(--text-small); transition: border-color 0.2s; }
-  .more-link:hover { border-color: var(--color-forest); }
-  .more-link-i { margin-inline-start: auto; }
-  :global([dir='rtl']) .more-link-i { transform: scaleX(-1); }
 
   /* ── Results + skeleton ──────────────────────────────── */
   .results { margin-top: 0.85rem; container-type: inline-size; }
@@ -802,18 +573,8 @@ const cfg = {
 
 
   /* ── Flights: filter pills, sort, one line above the list ── */
-  .is-flights .sum-meta { align-items: center; gap: 0.35rem 0.9rem; }
-  .is-flights .meta { padding-inline: 0; background: none; }
   .is-pills .sum-edit { min-height: 3rem; }
-  @media (max-width: 47.99rem) {
-    /* Phones: route on one line, travellers on the line under it, full width. */
-    .is-flights .summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem 0.75rem; }
-    .is-flights .summary > .min-w-0 { display: contents; }
-    .is-flights .sum-meta { grid-row: 2; grid-column: 1 / -1; margin: 0; }
-    .is-flights .sum-meta :global(.meta-i) { display: none; }
-  }
   .is-pills .page-in { padding-block-start: clamp(1rem, 2vw, 1.5rem); }
-  .sum-code { color: var(--color-ink-60); font-weight: 500; font-size: 0.7em; }
   /* Stays under the site header while the results scroll. */
   .fbar { position: sticky; z-index: 30; top: var(--hdr); display: flex; align-items: center; gap: 0.5rem; margin-block: -0.6rem; padding-block: 0.6rem; background: var(--color-grey-50); view-transition-name: fbar; transition: z-index 0s 0.45s; }
   /* The filter sheet lives in this bar on phones: lift it over the dark layer while the sheet is open, and until it has slid away. */
@@ -877,145 +638,6 @@ const cfg = {
   .is-pills .range::-moz-range-thumb { width: var(--w); height: 2rem; border: 0; border-radius: 0.65rem; background: var(--color-forest); outline: 3px solid var(--color-paper); }
   .is-pills .range:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   .fp-ends { display: flex; justify-content: space-between; font-size: var(--text-micro); color: var(--color-ink-60); font-variant-numeric: tabular-nums; }
-
-  /* ── Flight card: one slim row, the rest opens inside ─── */
-  .is-flights .results { margin-top: 0.75rem; }
-  .is-flights .list { gap: 0.75rem; }
-  .is-flights .card-r:hover, .flight.is-open { border-color: var(--color-forest); }
-  .f-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 1.5rem; grid-template-areas: "air air open" "legs legs legs" "price pick pick"; align-items: center; gap: 0.75rem; padding: 1rem; }
-  .f-air { grid-area: air; display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
-  .f-who { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; min-width: 0; }
-  .f-name { font-size: var(--text-small); font-weight: 500; line-height: 1.4; }
-  .logo { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 99px; background: var(--color-paper); border: 1px solid var(--color-grey-200); overflow: hidden; flex: none; }
-  .ftag { padding: 0.1rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-mint); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
-
-  /* One leg: leave, the line in between, arrive. A ring on the line is a stop, so direct flights stand out by shape. */
-  .f-legs { grid-area: legs; display: grid; gap: 1rem; min-width: 0; padding-block: 0.25rem; }
-  .fl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; min-width: 0; }
-  .fl[hidden], .tl[hidden] { display: none; }
-  .fl-end { display: grid; min-width: 3.4rem; justify-items: start; }
-  .fl-end.is-arr { min-width: 4rem; justify-items: end; }
-  .fl-t { font-size: var(--text-h3); font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .fl-t sup, .tl-t sup { margin-inline-start: 0.1rem; font-size: var(--text-micro); font-weight: 500; line-height: 1; }
-  .fl-c, .fl-d, .f-per { font-size: var(--text-micro); line-height: 1.5; color: var(--color-ink-60); }
-  .fl-mid { display: grid; justify-items: center; gap: 0.3rem; min-width: 0; text-align: center; }
-  .fl-s { font-size: var(--text-micro); font-weight: 500; line-height: 1.5; white-space: nowrap; }
-  .fl-line { position: relative; width: 100%; height: 2px; border-radius: 2px; background: var(--color-grey-300); transition: background-color 0.2s; }
-  .fl-line::before, .fl-line::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 99px; background: var(--color-forest); translate: 0 -50%; }
-  .fl-line::before { inset-inline-start: 0; }
-  .fl-line::after { inset-inline-end: 0; }
-  .fl-line i { position: absolute; top: 50%; left: 50%; width: 11px; height: 11px; border-radius: 99px; background: var(--color-paper); border: 2px solid var(--color-forest); translate: -50% -50%; }
-  .card-r:hover .fl-line, .flight.is-open .fl-line { background: var(--color-forest); }
-  /* On narrow cards the order (out, then back) and the airport codes show the direction; the word is for screen readers. */
-  .fl-k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-  .f-price { grid-area: price; min-width: 0; }
-  .is-flights .price { font-size: var(--text-h2); line-height: 1.3; font-variant-numeric: tabular-nums; }
-  @media (min-width: 64rem) { .is-flights .price { font-size: var(--text-h3); } }
-  /* Above the row's own tap area. The best flight's button is the one dark one on the page. */
-  .f-pick { grid-area: pick; position: relative; z-index: 1; min-width: 6.5rem; background: var(--color-mint); color: var(--color-forest); font-weight: 700; font-size: var(--text-small); }
-  .flight:has(.is-best) .f-pick { background: var(--color-forest); color: var(--color-paper); }
-  @media (hover: hover) {
-    .flight:hover .f-pick { background: var(--color-forest); color: var(--color-paper); }
-    .flight .f-row .f-pick:hover { background: var(--color-forest-700); }
-  }
-  /* A press anywhere on the row answers at once. */
-  .f-row { border-radius: calc(var(--radius-card) - 1px); transition: background-color 0.12s; }
-  .f-row:has(.f-open:active) { background: var(--color-grey-50); }
-  /* Opened, the button at the end of the fare box takes over. */
-  .flight.is-open .f-pick { visibility: hidden; }
-  .f-open { grid-area: open; justify-self: end; display: grid; place-items: center; width: 3rem; height: 3rem; margin: -0.5rem; margin-inline-end: -0.75rem; border-radius: 99px; }
-  /* The whole row opens the details; the arrow is the real button. */
-  .f-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
-  .f-open:focus-visible { outline: none; }
-  .f-open:focus-visible::after { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  .f-open :global(.more-i) { transition: transform 0.32s var(--ease-out-rahal); }
-  .f-open[aria-expanded="true"] :global(.more-i) { transform: rotate(180deg); }
-
-  /* Opened: when and where on one side, what the fare has and what it costs on the other. */
-  .f-detail { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.36s var(--ease-out-rahal); }
-  .flight.is-open .f-detail { grid-template-rows: 1fr; }
-  .f-detail-in { overflow: hidden; min-height: 0; display: grid; gap: 1.25rem; padding-inline: 1rem; }
-  .f-detail-in::before { content: ""; height: 1px; background: var(--color-grey-200); }
-  .flight.is-open .f-detail-in { padding-block-end: 1rem; }
-  .flight.is-open .f-detail-in > * { animation: f-in 0.32s var(--ease-out-rahal) both; }
-  .flight.is-open .f-detail-in > .fare { animation-delay: 70ms; }
-  @keyframes f-in { from { opacity: 0; transform: translateY(8px); } }
-  .f-trip { display: grid; align-content: space-between; gap: 1.5rem; min-width: 0; }
-  .tls { display: grid; gap: 1.5rem; }
-  .tl { display: grid; align-content: start; gap: 0.85rem; min-width: 0; }
-  .tl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.5rem; }
-  .tl-date { font-size: var(--text-small); color: var(--color-ink-60); }
-  .tl-list { display: grid; }
-  .tl-list li { position: relative; padding-inline-start: 5.75rem; font-size: var(--text-small); line-height: 1.6; }
-  /* The line runs through every row; airports get a dot on it. */
-  .tl-list li::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 4.25rem; width: 2px; background: var(--color-forest); }
-  .tl-list li:first-child::before { top: 0.7rem; }
-  .tl-list li:last-child::before { bottom: auto; height: 0.7rem; }
-  .tl-at::after { content: ""; position: absolute; top: 0.45rem; inset-inline-start: calc(4.25rem - 4px); width: 10px; height: 10px; border-radius: 99px; background: var(--color-paper); border: 2px solid var(--color-forest); }
-  .tl-at > span { font-weight: 500; }
-  .tl-t { position: absolute; inset-inline-start: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .tl-code { color: var(--color-ink-60); font-weight: 400; }
-  .tl-list .tl-fly { padding-block: 0.35rem 0.6rem; font-size: var(--text-micro); color: var(--color-ink-60); }
-  .tl-list .tl-wait { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.35rem; padding-block: 0.5rem; font-size: var(--text-micro); font-weight: 500; }
-  .tl-list .tl-wait::before { width: 0; background: none; border-inline-start: 2px dotted var(--color-forest); }
-  .inc { display: grid; gap: 0.6rem; }
-  .inc-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem; font-size: var(--text-small); font-weight: 500; }
-  .inc-l li { display: flex; align-items: center; gap: 0.5rem; }
-  .inc-l :global(svg) { flex: none; }
-  .inc-l .is-off { color: var(--color-ink-60); font-weight: 400; }
-  .fare { display: grid; align-content: space-between; gap: 1rem; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-mint); }
-  .fare-t { font-size: var(--text-small); }
-  .fare-p { font-size: var(--text-h2); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .fare-i { font-size: var(--text-small); color: var(--color-ink-60); }
-  .fare-do { display: grid; gap: 0.35rem; }
-  .fare .cmp-check { justify-self: center; margin-block-end: -0.6rem; padding-inline: 0.75rem; }
-  .fare .cmp-check input { appearance: none; display: grid; place-items: center; flex: none; width: 1.35rem; height: 1.35rem; border-radius: 0.4rem; border: 2px solid var(--color-ink-60); background: var(--color-paper); }
-  .fare .cmp-check input:checked { background: var(--color-forest); border-color: var(--color-forest); }
-  .fare .cmp-check input:checked::after { content: ""; width: 0.4rem; height: 0.7rem; border: solid var(--color-paper); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
-
-  @container (max-width: 43.99rem) {
-    .flight.is-open .f-pick { display: none; }
-  }
-  @container (min-width: 44rem) {
-    .f-row { grid-template-columns: 10.5rem minmax(0, 1fr) auto 2.5rem; grid-template-areas: "air legs price open" "air legs pick open"; gap: 0.5rem 1.5rem; padding: 1.1rem 1.25rem; }
-    .f-who { flex-direction: column; align-items: flex-start; }
-    .f-price { align-self: end; text-align: end; }
-    .f-pick { align-self: start; }
-    .f-open { margin: 0; }
-    .f-detail-in { gap: 1.25rem; padding-inline: 1.25rem; }
-    .tls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
-    .fare { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-    .fare-do { display: flex; flex-direction: row-reverse; align-items: center; gap: 1rem; }
-    .fare-do .btn { width: 11rem; }
-    .fare .cmp-check { margin: 0; }
-    .flight.is-open .f-detail-in { padding-block-end: 1.25rem; }
-  }
-  /* Wide cards: out and back side by side, so the whole trip is one line. */
-  @container (min-width: 68rem) {
-    .f-row { grid-template-columns: 11.5rem minmax(0, 1fr) auto auto 2.5rem; grid-template-areas: "air legs price pick open"; gap: 1.5rem; padding: 0.9rem 1.5rem; }
-    .f-legs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 0; }
-    .fl { grid-template-rows: auto auto; row-gap: 0.1rem; padding-inline: 1.5rem; border-inline-start: 1px solid var(--color-grey-200); }
-    .fl-k { position: static; grid-column: 1 / -1; width: auto; height: auto; clip-path: none; font-size: var(--text-micro); line-height: 1.5; color: var(--color-ink-60); }
-    .f-legs:has(.fl[hidden]) { grid-template-columns: minmax(0, 34rem); justify-content: center; }
-    .f-price, .f-pick { align-self: center; }
-    /* "+1" (next day) hangs outside, so the times themselves stay in one column. */
-    :global([dir='ltr']) .is-arr .fl-t, :global([dir='rtl']) .tl-t bdi { position: relative; }
-    :global([dir='ltr']) .is-arr sup, :global([dir='rtl']) .tl-t sup { position: absolute; left: 100%; top: 0.3em; }
-    .f-price { min-width: 8.5rem; padding-inline-start: 0; }
-    .f-open { margin-inline-start: -0.75rem; }
-    .f-detail-in { grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.25rem 2.5rem; padding-inline: 1.5rem; }
-    .flight.is-open .f-detail-in { padding-block-end: 1.5rem; }
-    .f-detail-in::before { grid-column: 1 / -1; }
-    .fare { grid-template-columns: minmax(0, 1fr); align-items: start; }
-    .fare-do { display: grid; gap: 0.35rem; }
-    .fare-do .btn { width: 100%; }
-    .fare .cmp-check { margin-block-end: -0.6rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .f-detail, .f-open :global(.more-i), .fp-btn :global(.fp-i), .fl-line, .fbar { transition: none; }
-    .flight.is-open .f-detail-in > *, .fp.is-open > .fp-panel { animation: none !important; }
-  }
 
   /* ── Hotels: one white page, rows without boxes ──────── */
   .is-hotels { background: var(--color-paper); }
@@ -1263,116 +885,6 @@ const cfg = {
   .is-esim { padding-bottom: 7rem; }
 
   ::view-transition-group(*) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-</style>
-
-<!-- Trip calendar (flights): the days are made by trip-calendar.ts at runtime, so its styles are global. -->
-<style is:global>
-  .tc {
-    --ink: var(--color-forest);
-    --soft: var(--color-ink-60);
-    --line: var(--color-grey-200);
-    --band: var(--color-mint);
-    --row: 4rem;
-    --win: 2.2rem;
-    --at: 1.5rem; /* the line all numbers sit on, from the top of a week */
-    --mid: 1rem;
-    --edge: 0.625rem;
-    --bleed: 0.625rem; /* the grid lines up with the page; only the trip runs to the screen edge */
-    position: relative; display: grid;
-    margin: calc(-1 * clamp(1rem, 2vw, 1.5rem) - 2px) 0 1.25rem; /* 2px up: hides the summary line, so both read as one surface */
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "when price" "len all" "cal cal" "legend way";
-    align-items: center;
-    padding-block: 0.25rem 0.75rem;
-    color: var(--ink);
-    /* One white surface, edge to edge, that belongs to the search summary above it. Closed by a hairline. */
-    border: 0 solid;
-    border-image: linear-gradient(to top, var(--line) 1px, var(--color-paper) 1px) 0 fill / 0 / 0 100vw;
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-
-  /* The trip, said once */
-  .tc-when { grid-area: when; font-size: var(--mid); font-weight: 700; line-height: 2rem; white-space: nowrap; }
-  .tc-price { grid-area: price; justify-self: end; font-size: 0.75rem; line-height: 2rem; color: var(--soft); white-space: nowrap; }
-  .tc-price b { display: inline-block; position: relative; font-size: 1.5rem; font-weight: 700; color: var(--ink); }
-  .tc-len { grid-area: len; min-width: 0; height: 1.5rem; font-size: 0.75rem; line-height: 1.5rem; color: var(--soft); white-space: nowrap; }
-  .tc-len b { color: var(--ink); font-weight: 700; }
-
-  /* Calendar */
-  .tc-cal { grid-area: cal; min-height: 10.625rem; position: relative; isolation: isolate; margin-inline: calc(-1 * var(--edge)); padding-top: 0.625rem; }
-  .tc-heads, .tc-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .tc-heads { font-size: 0.75rem; line-height: 2rem; color: var(--soft); text-align: center; }
-  .tc-heads + .tc-heads { display: none; }
-  .tc-week { position: relative; height: var(--row); }
-  .tc-band { position: absolute; z-index: -2; top: calc(var(--at) - 1.125rem); height: 2.25rem; background: var(--band); }
-
-  .tc-day {
-    position: relative; display: block; text-align: center;
-    height: 100%; min-width: 0; padding: 0; background: none; border: 0; color: inherit; cursor: pointer;
-    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  }
-  .tc-day b { position: absolute; inset-inline: 0; top: calc(var(--at) - 0.75rem); font-size: 1.0625rem; line-height: 1.5rem; font-weight: 500; }
-  .tc-day small { position: absolute; left: 50%; translate: -50% 0; top: calc(var(--at) + 1.125rem); font-size: 0.75rem; line-height: 1rem; color: var(--soft); transition: opacity 0.2s; }
-  /* Days inside the trip stay clean. Their price shows on hover and focus, and is always in the label. */
-  .tc-day.is-mid:not(.is-low) small, .tc-day.is-end small { opacity: 0; }
-  .tc-day:disabled { cursor: default; }
-  .tc-day:disabled b { opacity: 0.35; }
-  .tc-day.is-mid:focus-visible small { opacity: 1; }
-  .tc-day:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 0.125rem; }
-
-  /* A cheaper day than the trip: the one volt mark, and only when there is one. */
-  .tc-day.is-low small { padding-inline: 0.3125rem; border-radius: 0.25rem; background: var(--color-volt); color: var(--ink); font-weight: 700; }
-
-  /* The two chosen days: the airplane window from the brand kit */
-  .tc-win { position: absolute; z-index: -1; top: var(--at); left: 50%; width: var(--win); aspect-ratio: 236.18 / 321.03; translate: -50% -50%; overflow: visible; }
-  .tc-win path { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-  .tc-day.is-end { color: var(--color-paper); }
-  .tc-day.is-end b { font-weight: 700; }
-  /* Not chosen yet: the window is still empty */
-  .tc-day.is-wait { color: var(--ink); }
-  .tc-day.is-wait .tc-win path { fill: var(--color-paper); }
-
-  /* Open */
-  .tc-mt { display: flex; align-items: center; min-height: 3rem; padding-inline: var(--edge); font-size: var(--mid); font-weight: 700; white-space: nowrap; }
-  /* The month's name stands in the empty days before its first. */
-  .tc-week .tc-mt { position: absolute; inset-inline-start: 0; inset-block: 0; min-height: 0; }
-  .tc-mt span { flex: 1; }
-  .tc-nav { display: grid; place-items: center; width: 3rem; height: 3rem; color: var(--ink); cursor: pointer; }
-  .tc-nav:last-child { margin-inline-end: -0.875rem; }
-  .tc-nav:disabled { opacity: 0.3; cursor: default; }
-  .tc-i { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .tc-nav svg { width: 1.25rem; height: 1.25rem; }
-  :root[dir="rtl"] .tc-nav svg { scale: -1 1; }
-
-  .tc-way { grid-area: way; justify-self: end; min-height: 3rem; font-size: 0.875rem; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.35em; cursor: pointer; }
-  .tc-way[hidden] { display: none; }
-  .tc-legend[hidden] { display: none; }
-  .tc-legend { grid-area: legend; padding-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; color: var(--soft); }
-  .tc-all { grid-area: all; display: inline-flex; align-items: center; gap: 0.375rem; justify-self: end; min-height: 3rem; margin-block: -0.75rem; padding-inline-start: 1rem; font-size: 0.875rem; font-weight: 500; color: var(--ink); cursor: pointer; white-space: nowrap; }
-  .tc-all svg { transition: transform 0.2s var(--ease-out-rahal); }
-  .tc-all[aria-expanded="true"] svg { transform: rotate(180deg); }
-
-  @media (hover: hover) {
-    .tc-day:not(:disabled, .is-end):hover b { font-weight: 700; }
-    .tc-day.is-mid:hover small { opacity: 1; }
-    .tc-all:hover span { text-decoration: underline; text-underline-offset: 0.3em; }
-  }
-  @media (max-width: 22rem) { .tc { --win: 2.1rem; } .tc { --mid: 0.9375rem; } .tc-when { font-size: 0.8125rem; } .tc-price b { font-size: 1.25rem; } }
-
-  @media (min-width: 48rem) {
-    .tc { --edge: 0rem; --bleed: 0rem; --row: 4.125rem; --win: 2.4rem; --at: 1.625rem; --mid: 1.125rem; margin-bottom: 1.5rem; }
-    .tc { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "when len price legend way all" "cal cal cal cal cal cal"; column-gap: 1.25rem; align-items: baseline; padding-block: 0.75rem 0.75rem; }
-    .tc-price { justify-self: start; }
-    .tc-cal { min-height: 6.75rem; }
-    .tc-legend { padding: 0; }
-    .tc-len { font-size: 0.875rem; }
-    .tc-all { margin-block: 0; }
-    .tc-closed { display: grid; grid-template-columns: 1fr 1fr; }
-    .tc-closed.is-gap { column-gap: 3rem; } /* a long trip: the weeks between are skipped */
-    .tc-heads + .tc-heads { display: grid; }
-    .tc-open { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; align-items: start; }
-  }
-  @media (prefers-reduced-motion: reduce) { .tc-all svg { transition: none; } }
 </style>
 
 <script>

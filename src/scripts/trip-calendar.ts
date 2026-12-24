@@ -1,10 +1,11 @@
 /**
  * Trip calendar (flight results): a real calendar on the page, in place of a date pop-up.
- * - Closed: the two weeks that hold the trip. Open: whole months, in the same place.
- * - The first tap moves the departure (the trip keeps its length), the second one picks the return.
+ * - Closed: one row of seven days, each with the price of leaving on it. A tap moves the trip and keeps its length.
+ * - Open: whole months, in the same place. The first tap moves the departure (the trip keeps its length), the second one picks the return.
  * - Every price is the whole trip you get by tapping that day, per person.
  * - The day cheaper than the trip is the only coloured mark, and only when there is one.
- * References: Google Flights and Almosafer (range on a calendar), Norwegian (price under the day).
+ * References: Expedia, Agoda (one row of days with prices), Google Flights and Almosafer (range on a calendar),
+ * Norwegian (price under the day).
  */
 import { leadCells, pageWeekStart, weekColumn } from '../lib/calendar'
 import { dateLocale } from '../lib/date-locale'
@@ -68,6 +69,7 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
   const fMonth = fmt({ month: 'long', year: 'numeric' })
   const fWd = fmt({ weekday: 'short' })
   const fWdN = fmt({ weekday: 'narrow' })
+  const fWdS = fmt({ weekday: 'short' })
 
   /* ── Days are counted from today: 0 = today ── */
   const now = new Date()
@@ -122,16 +124,15 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
     const two = wide.matches || (e != null && s <= one.b && e > one.b) || one.b - FIRST_WEEK < 21
     return two ? [one, monthAt(anchor + 1)] : [one]
   }
-  // The two weeks stay put while the trip still fits in them, so the days around it don't jump away under the finger.
-  let kept: [number, number] | null = null
-  const weeks = (): [number, number] => {
-    const a = week(s)
-    const b = e == null ? a : week(e)
-    if (kept && kept[1] - kept[0] === 7 && kept.includes(a) && kept.includes(b)) return kept
-    return (kept = b === a ? [a, a + 7] : [a, b])
+  // The row stays put while the trip still starts in it, so the days don't jump away under the finger.
+  const ROW = 7
+  let first = 0
+  const row = () => {
+    if (s < first || s > first + ROW - 1 || (first === 0 && s > 3)) first = clamp(s - 3, 0, LAST - ROW + 1)
+    return first
   }
   const shown = () => {
-    const spans = open ? months() : weeks().map((w) => ({ a: w, b: w + 6 }))
+    const spans = open ? months() : [{ a: row(), b: row() + ROW - 1 }]
     const out: number[] = []
     for (const { a, b } of spans) for (let i = Math.max(0, a); i <= Math.min(LAST, b); i++) out.push(i)
     return out
@@ -190,9 +191,32 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
     })
     return `<div class="tc-open">${parts.join('')}</div>`
   }
-  const weeksHtml = () => {
-    const [a, b] = weeks()
-    return `<div class="tc-closed${b - a > 7 ? ' is-gap' : ''}">${headsHtml()}${headsHtml()}${weekHtml(a)}${weekHtml(b)}</div>`
+  /** Closed: the row of days. Taps only change what is picked, so the same buttons stay and the line under them moves. */
+  let made = ''
+  const drawRow = (days: number[]) => {
+    const key = `${days[0]}/${len()}/${e == null}`
+    if (key !== made || !cal.querySelector('.tc-strip')) {
+      cal.innerHTML = `<div class="tc-strip">${days
+        .map((i) => {
+          const t = i + len() <= LAST ? fare(i, e == null ? null : i + len()) : null
+          return `<button type="button" class="tc-chip" data-i="${i}"${t == null ? ' disabled' : ''}><b>${fWdS.format(day(i))} ${nf.format(day(i).getDate())}</b><small>${t == null ? '' : nf.format(t)}</small></button>`
+        })
+        .join('')}</div>`
+      made = key
+    }
+    cal.querySelectorAll<HTMLButtonElement>('.tc-chip').forEach((b) => {
+      const i = Number(b.dataset.i)
+      b.setAttribute('aria-pressed', String(i === s))
+      b.classList.toggle('is-low', i === low)
+      b.setAttribute('aria-label', [o.labels.a, fFull.format(day(i)), `${b.querySelector('small')!.textContent} ${o.currency}`, i === low ? o.labels.cheapest : ''].filter(Boolean).join(sep))
+    })
+  }
+  /** Phones: the picked day comes to the middle of the row. */
+  const centre = (smooth: boolean) => {
+    const on = cal.querySelector<HTMLElement>('.tc-chip[aria-pressed="true"]')
+    if (!on) return
+    const [c, r] = [cal.getBoundingClientRect(), on.getBoundingClientRect()]
+    cal.scrollBy({ left: r.left + r.width / 2 - (c.left + c.width / 2), behavior: smooth && !still.matches ? 'smooth' : 'instant' })
   }
 
   const draw = () => {
@@ -205,7 +229,11 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
       if (p != null && p < best) [best, low] = [p, i]
     }
     if (!days.includes(focusDay)) focusDay = days.includes(s) ? s : days[0]
-    cal.innerHTML = open ? monthsHtml() : weeksHtml()
+    root.classList.toggle('is-open', open)
+    if (open) {
+      cal.innerHTML = monthsHtml()
+      made = ''
+    } else drawRow(days)
 
     when.textContent = e == null ? fDay.format(day(s)) : `${fDay.format(day(s))} – ${fDay.format(day(e))}`
     lenOut.textContent = e == null ? (o.labels.oneway ?? '') : o.days(len())
@@ -222,14 +250,14 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
     all.setAttribute('aria-expanded', String(open))
   }
 
-  /* ── Motion: the two windows travel to their new days; weeks that stay slide to their new place ── */
+  /* ── Motion: the two windows travel to their new days ── */
   const EASE = { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' }
   const spots = () => {
     const box = cal.getBoundingClientRect()
     const m = new Map<string, [number, number]>()
-    cal.querySelectorAll<HTMLElement | SVGElement>('[data-end], .tc-closed .tc-week').forEach((el) => {
+    cal.querySelectorAll<SVGElement>('[data-end]').forEach((el) => {
       const r = el.getBoundingClientRect()
-      m.set((el.dataset.end ?? el.dataset.k)!, [r.left - box.left, r.top - box.top])
+      m.set(el.dataset.end!, [r.left - box.left, r.top - box.top])
     })
     return m
   }
@@ -239,29 +267,19 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
   const render = (kind: 'trip' | 'view' | 'now') => {
     const had = cal.contains(document.activeElement) && document.activeElement!.matches('.tc-day')
     const before = spots()
+    const strip = !open && !!cal.querySelector('.tc-strip')
     const was = priceOut.textContent
     const turned = drawnPhase !== phase
     drawnPhase = phase
     draw()
     if (had) cal.querySelector<HTMLElement>(`[data-i="${focusDay}"]`)?.focus({ preventScroll: true })
-    if (still.matches || kind === 'now') return
+    if (!open) centre(strip)
+    if (still.matches || kind === 'now' || !open) return
     const after = spots()
-    const moved = new Set<Element>()
-    if (kind === 'trip') {
-      cal.querySelectorAll<HTMLElement>('.tc-closed .tc-week').forEach((el) => {
-        const a = before.get(el.dataset.k!)
-        const b = after.get(el.dataset.k!)!
-        if (!a) el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], EASE)
-        else if (a[0] !== b[0] || a[1] !== b[1]) {
-          moved.add(el)
-          slide(el, a, b)
-        }
-      })
-    }
     cal.querySelectorAll<SVGElement>('[data-end]').forEach((el) => {
       const a = before.get(el.dataset.end!)
       const b = after.get(el.dataset.end!)!
-      if (!a || moved.has(el.closest('.tc-week')!) || (a[0] === b[0] && a[1] === b[1])) return
+      if (!a || (a[0] === b[0] && a[1] === b[1])) return
       slide(el.parentElement!, a, b) // the window carries its own number
     })
     if (kind === 'view') fade('.tc-day:not(.is-end), .tc-mt span')
@@ -299,6 +317,14 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
   addEventListener('pagehide', flush)
 
   /* ── Taps ── */
+  /** A day in the row: leave on it, and come back as many days later as before. */
+  const leaveOn = (i: number) => {
+    if (e != null) e = i + len()
+    s = i
+    focusDay = i
+    render('trip')
+    tell()
+  }
   const pick = (i: number) => {
     const n = len()
     if (e != null && (i === s || (i === e && phase === 'out'))) phase = phase === 'out' ? 'back' : 'out' // take hold of the return, or let it go
@@ -320,12 +346,15 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
   const setOpen = (v: boolean) =>
     hold(() => {
       open = v
+      phase = 'out'
       if (v) anchor = monthNo(s)
       render('view')
     })
 
   cal.addEventListener('click', (ev) => {
     const t = ev.target as Element
+    const chip = t.closest<HTMLButtonElement>('.tc-chip')
+    if (chip) return leaveOn(Number(chip.dataset.i))
     const d = t.closest<HTMLButtonElement>('.tc-day')
     if (d) return pick(Number(d.dataset.i))
     const n = t.closest<HTMLElement>('.tc-nav')?.dataset.nav

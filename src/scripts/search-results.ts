@@ -68,7 +68,7 @@ export async function initSearchResults() {
   const df = new Intl.DateTimeFormat(dl, { day: 'numeric', month: 'short' })
   const legDf = new Intl.DateTimeFormat(dl, { weekday: 'long', day: 'numeric', month: 'long' })
   const name = (code: string | null) => (code ? cfg.names[code] ?? code : '')
-  const set = (sel: string, text: string) => root.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text))
+  const set = (sel: string, text: string) => document.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.textContent = text))
   const plural = (n: number, w: { one: string; few: string; other: string }) => {
     const r = new Intl.PluralRules(cfg.plural).select(n)
     return r === 'one' ? w.one : r === 'few' ? w.few : w.other
@@ -172,7 +172,12 @@ export async function initSearchResults() {
       line.hidden = false
     }
   }
+  /** Flight results keep the search card on the page: its dates follow the trip (home-finder.ts listens). */
+  const tellFinder = () => {
+    if (cfg.service === 'flights') document.dispatchEvent(new CustomEvent('finder:dates', { detail: { start, end: oneway ? null : end } }))
+  }
   if (cfg.service !== 'esim') renderDates()
+  tellFinder()
 
   /* ── Results, skeleton and prices ─────────────────── */
   const results = root.querySelector<HTMLElement>('[data-results]')!
@@ -617,6 +622,7 @@ export async function initSearchResults() {
     if (cfg.service === 'flights') q.set('trip', oneway ? 'oneway' : 'round')
     saveUrl()
     renderDates()
+    tellFinder()
     reprice()
     // Hotels change under the open calendar, so they change at once; a moving list would run over it.
     apply(cfg.service === 'flights')

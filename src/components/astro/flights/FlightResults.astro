@@ -1,0 +1,579 @@
+---
+/**
+ * Flight results, Dec 24 2026: rebuilt after Rahal Corporate's own flight page, one page on its own.
+ *  - Corporate: the search stays on the page as one white card; filters are a quiet panel beside the list; each flight is
+ *    one white card whose price stands behind a hairline; one deep green does the work.
+ *  - Mobbin: a slim row of days with prices (Expedia, Agoda, Shopee), Best / Cheapest / Fastest with their price and time
+ *    (Kiwi, Navan), out and back in one card (Kiwi, Booking.com), on phones the trip in one line that opens to edit
+ *    (Agoda, Trip.com).
+ * Behaviour: src/scripts/search-results.ts, started by the page (sort, filters, prices), flight-legs.ts (times for the route in the address),
+ * trip-calendar.ts (the row of days and the months). The search card is HomeFinder's own bar.
+ */
+import { Image } from 'astro:assets'
+import { monthlyPart, SHOWN_MONTHS } from '../../../lib/aqsati'
+import Placeholder from '../Placeholder.astro'
+import HomeFinder from '../HomeFinder.astro'
+import ServiceIcon from '../ServiceIcon.astro'
+import ResultSkeleton from '../ResultSkeleton.astro'
+import ResultStates from '../ResultStates.astro'
+import { Icon } from '../../ui/Icon'
+import { formatNumber, localePath, pick, type Locale } from '../../../lib/i18n'
+import { liveImage } from '../../../lib/images'
+import { searchCopy } from '../../../i18n/pages/search'
+import { homeFinder } from '../../../i18n/pages/home-finder'
+import { planFlight, type LegPlan } from '../../../lib/route-legs'
+import { sampleFlights } from '../../../data/search-sample'
+import site from '../../../data/site.json'
+
+interface Props {
+  locale: Locale
+  names: Record<string, string>
+  resultWord: (n: number) => string
+  /** What the script needs (search-results.ts). */
+  cfg: object
+}
+const { locale, names, resultWord, cfg } = Astro.props
+const t = pick(searchCopy, locale, 'search')
+const v = t.v2
+const f = pick(homeFinder, locale, 'home-finder')
+const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
+const money = (n: number) => `${num(n)} ${t.currency}`
+const dur = (min: number) => `${Math.floor(min / 60)}${t.flights.h} ${min % 60 ? `${min % 60}${t.flights.m}` : ''}`.trim()
+const toMin = (hm: string) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m }
+const hm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
+
+const airlineName = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
+const airlineLogo = (id: string) => liveImage(`live/partners/airlines/${id}.webp`)
+/** The opened card's timeline: airports as points, flights and the wait between them. */
+type Point = { k: 'at'; t: number; at: string } | { k: 'fly' | 'wait'; len: number }
+const timeline = (seg: LegPlan): Point[] =>
+  seg.segs.flatMap((s, n) => [
+    ...(n ? [{ k: 'wait' as const, len: seg.wait }] : []),
+    { k: 'at' as const, t: s.a, at: s.from },
+    { k: 'fly' as const, len: s.len },
+    { k: 'at' as const, t: s.b, at: s.to },
+  ])
+/** Baghdad to Istanbul first; the script redraws the legs for the route in the address (src/scripts/flight-legs.ts). */
+const flights = sampleFlights.map((flight, i) => {
+  const x = { ...flight, ...planFlight(flight, 'BGW', 'IST', new Date(), new Date()) }
+  const h = toMin(x.out.dep) / 60
+  const slot = h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night'
+  const total = x.out.dur + x.back.dur
+  return { ...x, i, slot, total, name: airlineName(x.air), logo: airlineLogo(x.air), best: Math.round(x.price * (1 + total / 1000)) }
+})
+const by = <T,>(arr: T[], k: (x: T) => number) => [...arr].sort((a, b) => k(a) - k(b))[0]!
+const cheapF = by(flights, (x) => x.price)
+const fastF = by(flights, (x) => x.total)
+const bestF = by(flights, (x) => x.best)
+const airlines = [...new Set(flights.map((x) => x.air))].map((id) => ({ id, name: airlineName(id), logo: airlineLogo(id) }))
+const sorts = [['best', t.flights.sort.best, bestF], ['cheap', t.flights.sort.cheap, cheapF], ['fast', t.flights.sort.fast, fastF]] as const
+const prices = flights.map((x) => x.price)
+const pMin = Math.min(...prices)
+const pMax = Math.max(...prices)
+const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.chips.morning], ['slot:evening', v.flights.chips.evening], ['bag:30', v.flights.chips.bag30]] as const
+---
+
+<!-- The search. Laptops: the card itself. Phones: the trip in one line, which opens the card. -->
+<div class="container-x fr-search">
+  <button type="button" class="trip-line" aria-expanded="false" aria-controls="fr-finder" data-trip-line>
+    <span class="tl-text">
+      <span class="tl-route"><span data-from-name>{names.BGW}</span> <Icon name="arrowForward" className="size-4 shrink-0" /> <span data-to-name>{names.IST}</span></span>
+      <span class="tl-meta"><span data-meta-dates>…</span> · <span data-meta-people>…</span></span>
+    </span>
+    <span class="sr-only">{t.edit}</span>
+    <Icon name="pencil" className="size-5 shrink-0" />
+  </button>
+  <div id="fr-finder" class="fr-finder"><HomeFinder locale={locale} service="flights" look="bar" from="BGW" to="IST" quick={false} /></div>
+</div>
+
+<div class="fr container-x" data-search={JSON.stringify(cfg)}>
+  <div class="fr-grid">
+    <div class="scrim" data-scrim hidden></div>
+    <aside class="filters" id="filters" aria-label={t.filters} data-filters>
+      <div class="filters-head">
+        <p id="filters-title"><Icon name="tune" className="size-5" />{t.filters}</p>
+        <button type="button" class="link-btn" data-clear data-clear-inline hidden>{t.clear}</button>
+        <button type="button" class="sheet-x" aria-label={f.close} data-close-filters><Icon name="close" className="size-5" /></button>
+      </div>
+      <form class="filters-body" data-filter-form onsubmit="return false">
+        <fieldset class="group" data-group="stops">
+          <legend>{t.flights.stops}</legend>
+          <label class="check"><input type="checkbox" value="0" /><span>{t.flights.direct}</span><span class="opt" data-opt></span></label>
+          <label class="check"><input type="checkbox" value="1" /><span>{t.flights.stop}</span><span class="opt" data-opt></span></label>
+        </fieldset>
+        <fieldset class="group">
+          <legend>{t.priceTo}</legend>
+          <p class="amount" data-range-out>{money(pMax)}</p>
+          <input type="range" class="range" min={pMin} max={pMax} step={250} value={pMax} data-range aria-label={t.priceTo} />
+          <p class="ends" aria-hidden="true"><span data-range-min>{num(pMin)}</span><span data-range-max>{num(pMax)}</span></p>
+        </fieldset>
+        <fieldset class="group" data-group="slot">
+          <legend>{t.flights.time}</legend>
+          <div class="togs">
+            {(['morning', 'afternoon', 'evening', 'night'] as const).map((s) => (
+              <label class="tog"><input type="checkbox" value={s} /><span>{t.flights.slots[s]}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="group" data-group="bag">
+          <legend>{v.flights.checked}</legend>
+          <label class="check"><input type="checkbox" value="30" /><span>{v.flights.chips.bag30}</span><span class="opt" data-opt></span></label>
+        </fieldset>
+        <fieldset class="group" data-group="air">
+          <legend>{t.flights.airlines}</legend>
+          {airlines.map((a) => (
+            <label class="check"><input type="checkbox" value={a.id} data-name={a.name} />{a.logo && <Image src={a.logo} alt="" width={48} height={48} class="check-logo" loading="lazy" />}<span class="ltr-run">{a.name}</span><span class="opt" data-opt></span></label>
+          ))}
+        </fieldset>
+      </form>
+      <div class="filters-foot">
+        <button type="button" class="btn btn-forest btn-block" data-close-filters><span>{t.show} (<span data-count>{num(flights.length)}</span>)</span></button>
+      </div>
+    </aside>
+
+    <section class="fr-main">
+      <p class="sr-only" role="status" data-announce></p>
+      <div class="fr-head">
+        <ServiceIcon name="flights" class="fr-i" />
+        <h1><span data-from-name>{names.BGW}</span> <Icon name="arrowForward" className="size-4 shrink-0" /> <span data-to-name>{names.IST}</span></h1>
+        <p class="fr-count" tabindex="-1" data-count-line><b data-count>{num(flights.length)}</b> <span data-count-word>{resultWord(flights.length)}</span> · {t.sample}</p>
+      </div>
+
+      <!-- The days around the trip with their price; the button opens whole months in the same card. -->
+      <section class="tc" data-trip-cal aria-labelledby="tc-h">
+        <h2 id="tc-h" class="sr-only">{v.dates.titleFlights}</h2>
+        <p class="tc-when" data-tc-when>…</p>
+        <p class="tc-price"><b data-tc-price>…</b> <span>{t.currency}</span></p>
+        <p class="tc-len" data-tc-len></p>
+        <button type="button" class="tc-all" data-tc-all aria-controls="tc-cal" aria-expanded="false"><Icon name="calendar" className="size-5" /><span data-tc-all-t>{v.dates.all}</span></button>
+        <div class="tc-cal" id="tc-cal" data-tc-cal></div>
+        <p class="tc-legend" data-tc-legend hidden>{v.dates.legendFlights}</p>
+        <button type="button" class="tc-way" data-tc-way hidden></button>
+        <p class="sr-only" aria-live="polite" data-tc-say></p>
+      </section>
+
+      <span class="bar-mark" data-fbar-mark aria-hidden="true"></span>
+      <div class="bar" data-fbar>
+        <button type="button" class="pill flt" aria-controls="filters" aria-expanded="false" data-open-filters>
+          <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden></span>
+        </button>
+        <div class="sort" data-pop>
+          <button type="button" class="pill" aria-expanded="false" aria-controls="fr-sort" data-pop-btn>
+            <Icon name="swapVertical" className="size-4" /><span data-sort-current>{t.flights.sort.best}</span><Icon name="chevronDown" className="size-4 sort-i" />
+          </button>
+          <div class="sort-panel" id="fr-sort" role="group" aria-label={t.flights.title}>
+            {sorts.map(([k, label, x], i) => (
+              <button type="button" class="srt" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span class="srt-t font-bold">{label}</span>
+                <span class="srt-v"><span class="srt-p" data-sort-price={k}>{money(x.price)}</span><span class="srt-d" data-sort-dur>{dur(x.out.dur)}</span></span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="chips" role="group" aria-label={v.flights.quick} data-drag>
+          {quick.map(([k, label]) => <button type="button" class="pill chip-q" data-chip={k} aria-pressed="false">{label}</button>)}
+        </div>
+      </div>
+
+      <ResultStates locale={locale} service="flights" part="top" />
+      <div class="results" data-results>
+        <ResultSkeleton service="flights" />
+        <ol class="list" data-list>
+          {flights.map((x) => (
+            <li class="flight" data-item data-i={x.i} data-name={x.name} data-dep={x.out.dep} data-arr={`${hm(x.out.arr)}${x.out.arr >= 1440 ? ' +1' : ''}`} data-dur-label={dur(x.out.dur)} data-base={x.price} data-price={x.price} data-dur={x.total} data-best={x.best} data-stops={x.out.stops} data-air={x.air} data-slot={x.slot} data-bag={x.bag} style={`view-transition-name: r${x.i}`}>
+              <div class="f-row">
+                <div class="f-body">
+                  <div class="f-top">
+                    <span class="logo">{x.logo ? <Image src={x.logo} alt="" width={96} height={96} class="size-7 object-contain" loading="lazy" /> : <Placeholder tone="grey" class="size-7" icon={false} />}</span>
+                    <div class="f-who">
+                      <h2 class="f-name ltr-run">{x.name}</h2>
+                      {x.i === bestF.i ? <span class="tag-s is-good">{v.flights.tags.best}</span> : x.i === cheapF.i ? <span class="tag-s">{v.flights.tags.cheap}</span> : x.i === fastF.i ? <span class="tag-s">{v.flights.tags.fast}</span> : null}
+                    </div>
+                    <p class="f-bag"><Icon name="suitcase" className="size-4" /><span class="sr-only">{v.flights.checked}</span> {num(x.bag)} {v.flights.kg}</p>
+                  </div>
+                  <div class="f-legs">
+                    {([['out', x.out], ['back', x.back]] as const).map(([key, leg]) => (
+                      <div class="fl" data-leg={key}>
+                        <p class="fl-k">{key === 'out' ? v.flights.outbound : v.flights.inbound}</p>
+                        <p class="fl-end">
+                          <bdi class="fl-t">{leg.dep}</bdi>
+                          {key === 'out' ? <bdi class="fl-c" data-from-code>BGW</bdi> : <bdi class="fl-c" data-to-code>IST</bdi>}
+                        </p>
+                        <p class="fl-mid">
+                          <span class="fl-line" aria-hidden="true">{leg.stops > 0 && <i />}</span>
+                          <span class="fl-d">{dur(leg.dur)}</span>
+                          <span class="fl-s">{leg.stops === 0 ? t.flights.direct : <>{t.flights.stop} · <bdi data-via={leg.via}>{leg.via}</bdi></>}</span>
+                        </p>
+                        <p class="fl-end is-arr">
+                          <bdi class="fl-t">{hm(leg.arr)}{leg.arr >= 1440 && <sup>+1</sup>}</bdi>
+                          {key === 'out' ? <bdi class="fl-c" data-to-code>IST</bdi> : <bdi class="fl-c" data-from-code>BGW</bdi>}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div class="f-side">
+                  <div class="f-price">
+                    <p class="price" data-money="one">{money(x.price)}</p>
+                    <p class="f-per">{t.flights.perPerson} · {t.pricing.taxIn}</p>
+                  </div>
+                  <a href={L(`/flight/${x.i + 1}`)} class="btn btn-forest f-pick" data-detail aria-label={`${t.select} ${x.name}`}>{t.select}</a>
+                  <button type="button" class="f-open" data-more aria-expanded="false" aria-controls={`fd-${x.i}`} data-show={v.flights.details} data-hide={v.flights.hide}>
+                    <span data-more-label>{v.flights.details}</span><span class="sr-only">{x.name}</span><Icon name="chevronDown" className="size-4 more-i" />
+                  </button>
+                </div>
+              </div>
+              <div class="f-detail" id={`fd-${x.i}`} inert>
+                <div class="f-in">
+                  <div class="tls">
+                    {([['out', x.out], ['back', x.back]] as const).map(([key, leg]) => (
+                      <div class="tl" data-leg={key}>
+                        <p class="tl-h">
+                          <Icon name={key === 'out' ? 'takeoff' : 'landing'} className="size-5" />
+                          <span class="font-bold">{key === 'out' ? v.flights.outbound : v.flights.inbound}</span>
+                          <span class="tl-date" data-leg-date={key}></span>
+                        </p>
+                        <ol class="tl-list">
+                          {timeline(leg).map((e) =>
+                            e.k === 'at' ? (
+                              <li class="tl-at">
+                                <span class="tl-t"><bdi>{hm(e.t)}{e.t >= 1440 && <sup>+1</sup>}</bdi></span>
+                                {e.at === 'V' ? (
+                                  <span><span data-via-name={leg.via}>{names[leg.via]}</span> <bdi class="tl-code" data-via={leg.via}>{leg.via}</bdi></span>
+                                ) : (e.at === 'A') === (key === 'out') ? (
+                                  <span><span data-from-name>{names.BGW}</span> <bdi class="tl-code" data-from-code>BGW</bdi></span>
+                                ) : (
+                                  <span><span data-to-name>{names.IST}</span> <bdi class="tl-code" data-to-code>IST</bdi></span>
+                                )}
+                              </li>
+                            ) : e.k === 'fly' ? (
+                              <li class="tl-fly"><span class="ltr-run">{x.name}</span> · {dur(e.len)}</li>
+                            ) : (
+                              <li class="tl-wait"><Icon name="clock" className="size-4" />{v.flights.layover} <span data-via-name={leg.via}>{names[leg.via]}</span> · {dur(e.len)}</li>
+                            ),
+                          )}
+                        </ol>
+                      </div>
+                    ))}
+                  </div>
+                  <ul class="inc" aria-label={t.pricing.fareHas}>
+                    <li><Icon name="bag" className="size-5" />{v.flights.cabinBag} {num(x.cabin)} {v.flights.kg}</li>
+                    <li><Icon name="suitcase" className="size-5" />{v.flights.checked} {num(x.bag)} {v.flights.kg}</li>
+                    <li class:list={[x.seat === 'fee' && 'is-off']}><Icon name="person" className="size-5" />{x.seat === 'free' ? t.pricing.seatFree : t.pricing.seatFee}</li>
+                    <li class:list={[!x.meal && 'is-off']}><Icon name="food" className="size-5" />{x.meal ? t.pricing.meal : t.pricing.noMeal}</li>
+                  </ul>
+                  <p class="sum">
+                    <span>{v.flights.totalFor} · <span data-travellers>…</span></span>
+                    <b data-money="total">{money(x.price)}</b>
+                    <small>{t.instalments} <bdi data-money="inst">{num(SHOWN_MONTHS)} × {num(monthlyPart(x.price))}</bdi> {t.perMonth}</small>
+                  </p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <ResultStates locale={locale} service="flights" />
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .ltr-run { unicode-bidi: isolate; }
+  .fr-search { padding-top: 0.75rem; }
+  .fr { padding-block: 0.75rem 0; }
+  .fr-grid { display: grid; gap: 0.75rem; }
+  .fr-main { min-width: 0; }
+
+  /* ── The search ──────────────────────────────────────── */
+  .trip-line { display: flex; width: 100%; align-items: center; gap: 0.75rem; min-height: 4rem; padding: 0.5rem 1rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); text-align: start; transition: border-color 0.2s; }
+  .trip-line:active, .trip-line[aria-expanded='true'] { border-color: var(--color-forest); }
+  .tl-text { display: grid; flex: 1; min-width: 0; }
+  .tl-route { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.4rem; font-weight: 700; line-height: 1.5; }
+  .tl-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-60); }
+  @media (max-width: 63.99rem) {
+    .fr-finder { display: none; margin-top: 0.5rem; }
+    .trip-line[aria-expanded='true'] + .fr-finder { display: block; }
+  }
+  @media (min-width: 64rem) { .fr-search { padding-top: 1.25rem; } .fr { padding-top: 1.5rem; } .trip-line { display: none; } }
+
+  /* ── Filters: a panel beside the list; on phones and tablets a sheet ── */
+  .filters-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3rem; }
+  .filters-head > p { display: flex; flex: 1; align-items: center; gap: 0.6rem; font-size: var(--text-h3); font-weight: 700; }
+  .link-btn { min-height: 3rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; color: var(--color-grey-700); }
+  .link-btn[hidden] { display: none; }
+  .sheet-x { display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-control); }
+  .group { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding-block: 1rem; }
+  .group + .group { border-top: 1px solid var(--color-grey-200); }
+  .group legend { float: inline-start; width: 100%; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 700; }
+  /* A picked row turns soft green (Rahal Corporate). */
+  .check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; margin-inline: -0.6rem; padding-inline: 0.6rem; border-radius: var(--radius-control); font-size: var(--text-small); cursor: pointer; transition: background-color 0.2s; }
+  .check:has(input:checked) { background: var(--color-tint); }
+  .check > .ltr-run { min-width: 0; overflow: hidden; direction: ltr; text-overflow: ellipsis; white-space: nowrap; }
+  .check input { appearance: none; display: grid; flex: none; place-items: center; width: 1.25rem; height: 1.25rem; border: 1.5px solid var(--color-field); border-radius: 0.35rem; background: var(--color-paper); transition: background-color 0.15s, border-color 0.15s; }
+  .check:hover input:not(:disabled) { border-color: var(--color-forest); }
+  .check input:checked { border-color: var(--color-forest); background: var(--color-forest); }
+  .check input:checked::after { content: ''; width: 0.36rem; height: 0.65rem; border: solid var(--color-paper); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  .check input:checked + span, .check input:checked + :global(img) + span { font-weight: 700; }
+  .check :global(.check-logo) { width: 1.5rem; height: 1.5rem; flex: none; object-fit: contain; border-radius: 99px; }
+  .check:has(input:disabled), .tog:has(input:disabled) { cursor: not-allowed; opacity: 0.45; }
+  .check input:focus-visible, .tog input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .opt { margin-inline-start: auto; font-size: var(--text-micro); color: var(--color-ink-60); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .opt :global(span) { display: none; }
+  .opt :global(b) { font-weight: 400; }
+  .amount { font-size: var(--text-h3); font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .range { --w: 1.25rem; --fill: calc(var(--p, 1) * (100% - var(--w)) + var(--w) / 2); appearance: none; display: block; width: 100%; height: 2.75rem; margin: 0; border-radius: 0.5rem; cursor: pointer; touch-action: pan-y; background: linear-gradient(to right, var(--color-forest) var(--fill), var(--color-grey-300) var(--fill)) center / 100% 3px no-repeat; }
+  .range:dir(rtl) { background-image: linear-gradient(to left, var(--color-forest) var(--fill), var(--color-grey-300) var(--fill)); }
+  .range::-webkit-slider-thumb { appearance: none; width: var(--w); height: var(--w); border: 2px solid var(--color-forest); border-radius: 99px; background: var(--color-paper); }
+  .range::-moz-range-thumb { box-sizing: border-box; width: var(--w); height: var(--w); border: 2px solid var(--color-forest); border-radius: 99px; background: var(--color-paper); }
+  .range:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .ends { display: flex; justify-content: space-between; font-size: var(--text-micro); color: var(--color-ink-60); font-variant-numeric: tabular-nums; }
+  .togs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .tog { position: relative; cursor: pointer; }
+  .tog input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .tog span { display: grid; place-items: center; min-height: 2.75rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-control); font-size: var(--text-small); transition: background-color 0.2s, border-color 0.2s; }
+  .tog:hover span { background: var(--color-grey-50); }
+  .tog input:checked + span { border-color: var(--color-forest); background: var(--color-tint); font-weight: 700; }
+  .scrim { display: none; }
+  @media (max-width: 63.99rem) {
+    .filters { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; display: flex; max-height: 88dvh; flex-direction: column; margin-inline: auto; padding: 1rem 1.25rem 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-paper); transform: translateY(105%); visibility: hidden; transition: transform 0.35s var(--ease-out-rahal), visibility 0s 0.35s; }
+    .filters.is-open { transform: none; visibility: visible; transition: transform 0.4s var(--ease-out-rahal); }
+    .filters-body { overflow-y: auto; overscroll-behavior: contain; }
+    .check { min-height: 3rem; }
+    .tog span { min-height: 3rem; }
+    .filters-foot { padding: 0.75rem 0 max(1rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-grey-200); }
+    .scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 55; background: var(--color-shade); }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .filters { max-width: 36rem; } }
+  @media (min-width: 64rem) {
+    .fr-grid { grid-template-columns: 18.5rem minmax(0, 1fr); align-items: start; gap: 1.5rem; }
+    .filters { padding: 0.5rem 1.1rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
+    .sheet-x, .filters-foot { display: none; }
+  }
+
+  /* ── The trip, said once ─────────────────────────────── */
+  .fr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.6rem; margin-bottom: 0.75rem; }
+  .fr-head :global(.fr-i) { --tone: color-mix(in srgb, var(--color-volt) 60%, var(--color-mint)); width: 1.75rem; height: 1.75rem; }
+  h1 { display: flex; align-items: center; gap: 0.5rem; font-size: var(--text-title); font-weight: 700; line-height: 1.4; }
+  .fr-count { margin-inline-start: auto; font-size: var(--text-small); color: var(--color-ink-60); }
+  .fr-count b { color: var(--color-forest); }
+  .fr-count:focus { outline: none; }
+  @media (max-width: 63.99rem) {
+    /* Phones: the line on top already says the trip; here only how many. It comes after the filters. */
+    .fr-main { display: flex; flex-direction: column; }
+    .fr-head { order: 1; margin: 0.75rem 0 0; }
+    .fr-head > :global(.fr-i) { display: none; }
+    h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .fr-count { margin: 0; }
+    .results, .fr-main > :global(*) { order: 2; }
+    .fr-main > .tc, .fr-main > .bar-mark, .fr-main > .bar { order: 0; }
+    .fr-main > .fr-head { order: 1; }
+  }
+
+  /* ── Sort: three answers with their price and time; on phones one button in the filter row ── */
+  .bar-mark { display: block; }
+  .pill { display: inline-flex; flex: none; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding-inline: 0.9rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-control); background: var(--color-paper); font-size: var(--text-small); font-weight: 500; white-space: nowrap; touch-action: manipulation; transition: background-color 0.2s, border-color 0.2s; }
+  .pill:active { background: var(--color-grey-100); }
+  .flt:has(.badge:not([hidden])), .chip-q[aria-pressed='true'] { border-color: var(--color-forest); background: var(--color-tint); }
+  .chip-q:disabled { opacity: 0.45; }
+  .badge { display: inline-grid; min-width: 1.3rem; height: 1.3rem; padding-inline: 0.3rem; place-items: center; border-radius: 99px; background: var(--color-forest); color: var(--color-paper); font-size: var(--text-micro); }
+  .badge[hidden] { display: none; }
+  .srt { position: relative; text-align: start; transition: background-color 0.2s; }
+  .srt-v { display: flex; align-items: baseline; gap: 0.5rem; }
+  .srt-p { font-size: var(--text-small); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .srt-d { font-size: var(--text-micro); color: var(--color-ink-60); white-space: nowrap; }
+  @media (max-width: 63.99rem) {
+    .bar { position: sticky; z-index: 30; top: var(--hdr); display: flex; align-items: center; gap: 0.5rem; margin-inline: -1.25rem; padding: 0.6rem 0 0.6rem; padding-inline-start: 1.25rem; background: var(--color-grey-50); }
+    .bar::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--color-grey-300); opacity: 0; transition: opacity 0.2s; }
+    .bar.is-stuck::after { opacity: 1; }
+    .sort { position: relative; flex: none; }
+    .sort-panel { position: absolute; z-index: 30; inset-block-start: calc(100% + 0.5rem); inset-inline-start: 0; display: none; width: 18rem; padding: 0.35rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-card); background: var(--color-paper); }
+    .sort.is-open > .sort-panel { display: grid; }
+    .sort :global(.sort-i) { transition: transform 0.2s var(--ease-out-rahal); }
+    .sort.is-open :global(.sort-i) { transform: rotate(180deg); }
+    .srt { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.25rem; padding-inline: 0.8rem; border-radius: var(--radius-control); }
+    .srt[aria-pressed='true'] { background: var(--color-tint); }
+    .srt-v { flex-direction: row-reverse; }
+    .chips { display: flex; flex: 1; min-width: 0; gap: 0.5rem; overflow-x: auto; padding-inline-end: 1.25rem; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+  }
+  @media (min-width: 64rem) {
+    .bar { margin-top: 0.75rem; }
+    .flt, .chips, .sort > .pill { display: none; }
+    .sort-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
+    .srt { display: grid; gap: 0.1rem; padding: 0.75rem 1.25rem 0.85rem; cursor: pointer; }
+    .srt + .srt { border-inline-start: 1px solid var(--color-grey-200); }
+    .srt::after { content: ''; position: absolute; inset-inline: 1.25rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--color-forest); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
+    .srt[aria-pressed='true'] { background: var(--color-page-top); }
+    .srt[aria-pressed='true']::after { transform: none; }
+    .srt[aria-pressed='false']:hover { background: var(--color-grey-50); }
+    .srt[aria-pressed='false'] .srt-t { font-weight: 500; }
+    .srt:focus-visible { outline-offset: -3px; }
+  }
+
+  /* ── The flights ─────────────────────────────────────── */
+  .results { margin-top: 0.75rem; container-type: inline-size; }
+  .results.is-loading .list, .results.is-failed .list { display: none; }
+  .results:not(.is-loading) :global(.sk-list), .results.is-loading :global([data-empty]), .results.is-loading :global([data-error]) { display: none; }
+  .list { display: grid; gap: 0.75rem; }
+  .flight { border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); transition: border-color 0.2s; animation: rise 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--n, 0) * 45ms); }
+  .flight[hidden] { display: none; }
+  .flight:hover, .flight.is-open { border-color: var(--color-grey-500); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  .f-body { display: grid; gap: 0.9rem; min-width: 0; padding: 1rem; }
+  .f-top { display: flex; align-items: center; gap: 0.65rem; }
+  .logo { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; overflow: hidden; border: 1px solid var(--color-grey-200); border-radius: 0.6rem; }
+  .f-who { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; min-width: 0; }
+  .f-name { font-size: var(--text-small); font-weight: 500; line-height: 1.5; }
+  .f-bag { display: flex; flex: none; align-items: center; gap: 0.35rem; font-size: var(--text-micro); color: var(--color-grey-700); white-space: nowrap; }
+
+  /* One leg: leave, the line in between with how long it takes on it, arrive. A ring is a stop. */
+  .f-legs { display: grid; gap: 0.9rem; }
+  .fl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0.75rem; }
+  .fl[hidden], .tl[hidden] { display: none; }
+  .fl-k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fl-end { display: grid; min-width: 3.4rem; justify-items: start; }
+  .fl-end.is-arr { justify-items: end; min-width: 4.1rem; }
+  .fl-t { font-size: 1.125rem; font-weight: 700; line-height: 1.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fl-t sup, .tl-t sup { margin-inline-start: 0.1rem; font-size: var(--text-micro); font-weight: 500; line-height: 1; }
+  .fl-c { font-size: var(--text-micro); line-height: 1.25rem; color: var(--color-ink-60); }
+  .fl-mid { position: relative; display: grid; justify-items: center; min-width: 0; text-align: center; }
+  .fl-d { position: relative; padding-inline: 0.6rem; background: var(--color-paper); font-size: var(--text-micro); line-height: 1.75rem; color: var(--color-grey-700); white-space: nowrap; }
+  .fl-s { font-size: var(--text-micro); line-height: 1.25rem; color: var(--color-ink-60); white-space: nowrap; }
+  .fl-line { position: absolute; top: 0.875rem; inset-inline: 0; height: 1px; background: var(--color-grey-300); }
+  .fl-line::before, .fl-line::after { content: ''; position: absolute; top: 50%; width: 5px; height: 5px; border-radius: 99px; background: var(--color-forest); translate: 0 -50%; }
+  .fl-line::before { inset-inline-start: 0; }
+  .fl-line::after { inset-inline-end: 0; }
+  .fl-line i { position: absolute; top: 50%; inset-inline-start: 18%; width: 9px; height: 9px; border: 2px solid var(--color-forest); border-radius: 99px; background: var(--color-paper); translate: 0 -50%; }
+
+  /* The price, behind a hairline */
+  .f-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.75rem; margin-inline: 1rem; padding-block: 0.75rem 0; border-top: 1px solid var(--color-grey-200); }
+  .price { font-size: var(--text-h2); font-weight: 700; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .f-per { font-size: var(--text-micro); line-height: 1.5; color: var(--color-ink-60); }
+  .f-pick { min-width: 7rem; min-height: 2.75rem; font-size: var(--text-small); }
+  .f-open { display: inline-flex; grid-column: 1 / -1; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2.75rem; font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); cursor: pointer; }
+  .f-open:hover { color: var(--color-forest); text-decoration: underline; text-underline-offset: 4px; }
+  .f-open :global(.more-i) { transition: transform 0.32s var(--ease-out-rahal); }
+  .f-open[aria-expanded='true'] :global(.more-i) { transform: rotate(180deg); }
+  @container (min-width: 40rem) {
+    .f-row { display: grid; grid-template-columns: minmax(0, 1fr) 12.5rem; }
+    .f-body { gap: 1rem; padding: 1.25rem 1.5rem; }
+    /* Both legs share their columns, so out and back line up in every language. */
+    .f-legs { grid-template-columns: max-content auto minmax(0, 1fr) auto; column-gap: 1rem; }
+    .fl { grid-column: 1 / -1; grid-template-columns: subgrid; }
+    .fl-k { position: static; width: auto; height: auto; clip-path: none; font-size: var(--text-small); line-height: 1.75rem; color: var(--color-ink-60); }
+    .f-side { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0.75rem; margin: 1rem 0; padding: 0 1.25rem; border-top: 0; border-inline-start: 1px solid var(--color-grey-200); text-align: center; }
+    .f-pick { width: 100%; }
+    .f-open { grid-column: auto; margin-block: -0.5rem -0.75rem; }
+  }
+
+  /* Opened: when and where, then what the ticket has, then the total. Lines, no boxes. */
+  .f-detail { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.36s var(--ease-out-rahal); }
+  .flight.is-open .f-detail { grid-template-rows: 1fr; }
+  .f-in { min-height: 0; overflow: hidden; padding-inline: 1rem; }
+  .tls { display: grid; gap: 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--color-grey-200); }
+  .tl { display: grid; align-content: start; gap: 0.85rem; min-width: 0; }
+  .tl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.5rem; }
+  .tl-date { font-size: var(--text-small); color: var(--color-ink-60); }
+  .tl-list li { position: relative; padding-inline-start: 5.75rem; font-size: var(--text-small); line-height: 1.6; }
+  .tl-list li::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 4.25rem; width: 1px; background: var(--color-grey-300); }
+  .tl-list li:first-child::before { top: 0.7rem; }
+  .tl-list li:last-child::before { bottom: auto; height: 0.7rem; }
+  .tl-at::after { content: ''; position: absolute; top: 0.5rem; inset-inline-start: calc(4.25rem - 4px); width: 9px; height: 9px; border: 2px solid var(--color-forest); border-radius: 99px; background: var(--color-paper); }
+  .tl-at > span { font-weight: 500; }
+  .tl-t { position: absolute; inset-inline-start: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tl-code { font-weight: 400; color: var(--color-ink-60); }
+  .tl-list .tl-fly { padding-block: 0.35rem 0.6rem; font-size: var(--text-micro); color: var(--color-ink-60); }
+  .tl-list .tl-wait { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.35rem; padding-block: 0.5rem; font-size: var(--text-micro); font-weight: 500; }
+  .tl-list .tl-wait::before { width: 0; background: none; border-inline-start: 2px dotted var(--color-forest); }
+  .inc { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem 1rem; padding-block: 1rem; border-top: 1px solid var(--color-grey-200); font-size: var(--text-small); }
+  .inc li { display: flex; align-items: center; gap: 0.5rem; }
+  .inc :global(svg) { flex: none; color: var(--color-grey-700); }
+  .inc .is-off { color: var(--color-ink-60); }
+  .sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; padding-block: 1rem 1.1rem; border-top: 1px solid var(--color-grey-200); font-size: var(--text-small); }
+  .sum b { font-size: var(--text-h3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sum small { font-size: var(--text-small); color: var(--color-ink-60); }
+  @container (min-width: 40rem) {
+    .f-in { padding-inline: 1.5rem; }
+    .tls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+    .sum small { margin-inline-start: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .flight { animation: none; } .f-detail, .srt::after, .f-open :global(.more-i) { transition: none; } }
+</style>
+
+<!-- The days are made by trip-calendar.ts at runtime, so their styles are global. -->
+<style is:global>
+  .tc { --ink: var(--color-forest); --soft: var(--color-ink-60); --row: 3.75rem; --at: 1.375rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+  .tc-i { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  :root[dir='rtl'] .tc-nav svg { scale: -1 1; }
+  .tc button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .tc [hidden] { display: none; }
+  .tc-all { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: var(--text-small); font-weight: 500; white-space: nowrap; }
+
+  /* Closed: one row of days, each with the price of the whole trip on it. */
+  .tc:not(.is-open) > :is(.tc-when, .tc-price, .tc-len) { display: none; }
+  .tc:not(.is-open) .tc-all { grid-row: 1; grid-column: 2; align-self: stretch; padding-inline: 1rem; border-inline-start: 1px solid var(--color-grey-200); }
+  .tc:not(.is-open) .tc-cal { overflow-x: auto; scrollbar-width: none; }
+  .tc-cal::-webkit-scrollbar { display: none; }
+  .tc-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(5.25rem, 1fr); }
+  @media (min-width: 64rem) { .tc-strip { grid-auto-columns: minmax(4.5rem, 1fr); } }
+  .tc-chip { position: relative; display: grid; min-height: 4rem; align-content: center; justify-items: center; font-size: var(--text-small); line-height: 1.5; transition: background-color 0.2s; }
+  .tc-chip b { font-weight: 500; }
+  .tc-chip small { font-size: var(--text-micro); color: var(--soft); }
+  .tc-chip::after { content: ''; position: absolute; inset-inline: 0.75rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--ink); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
+  .tc-chip[aria-pressed='true'] b { font-weight: 700; }
+  .tc-chip[aria-pressed='true'] small { color: var(--ink); font-weight: 700; }
+  .tc-chip[aria-pressed='true']::after { transform: none; }
+  .tc-chip.is-low small { padding-inline: 0.35rem; border-radius: var(--radius-tag); background: var(--color-success); color: var(--color-success-fg); font-weight: 700; }
+  .tc-chip:disabled { opacity: 0.4; cursor: default; }
+  .tc-chip:focus-visible, .tc-all:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: var(--radius-control); }
+  @media (hover: hover) { .tc-chip:not(:disabled, [aria-pressed='true']):hover, .tc:not(.is-open) .tc-all:hover { background: var(--color-grey-50); } }
+  @media (max-width: 47.99rem) { .tc:not(.is-open) .tc-all { width: 3.25rem; padding: 0; } .tc:not(.is-open) .tc-all span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+  /* Open: whole months */
+  .tc.is-open { padding: 1rem; column-gap: 1rem; }
+  .tc.is-open .tc-when { grid-row: 1; font-weight: 700; line-height: 1.6; }
+  .tc.is-open .tc-len { grid-row: 2; font-size: var(--text-small); color: var(--soft); }
+  .tc.is-open .tc-len b { color: var(--ink); }
+  .tc.is-open .tc-price { grid-row: 3; font-size: var(--text-small); color: var(--soft); }
+  .tc.is-open .tc-price b { font-size: var(--text-h3); color: var(--ink); }
+  .tc.is-open .tc-all { grid-row: 1 / span 2; grid-column: 2; min-height: 2.75rem; padding-inline: 1.25rem; border-radius: var(--radius-control); background: var(--ink); color: var(--color-paper); }
+  .tc.is-open .tc-all svg { display: none; }
+  .tc.is-open .tc-cal { grid-column: 1 / -1; margin-top: 0.75rem; }
+  .tc-legend { font-size: var(--text-micro); color: var(--soft); }
+  .tc-way { justify-self: end; min-height: 2.75rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 0.35em; }
+  .tc-heads, .tc-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .tc-heads { font-size: var(--text-micro); line-height: 2rem; color: var(--soft); text-align: center; }
+  .tc-week { position: relative; isolation: isolate; height: var(--row); }
+  .tc-band { position: absolute; z-index: -2; top: calc(var(--at) - 1.125rem); height: 2.25rem; background: var(--color-tint); }
+  .tc { --bleed: 0rem; }
+  .tc-day { position: relative; height: 100%; min-width: 0; text-align: center; }
+  .tc-day b { position: absolute; inset-inline: 0; top: calc(var(--at) - 0.75rem); font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+  .tc-day small { position: absolute; left: 50%; top: calc(var(--at) + 1rem); translate: -50% 0; font-size: 0.6875rem; line-height: 1rem; color: var(--soft); }
+  .tc-day.is-mid:not(.is-low) small, .tc-day.is-end small { opacity: 0; }
+  .tc-day.is-low small { padding-inline: 0.3rem; border-radius: 0.25rem; background: var(--color-success); color: var(--color-success-fg); font-weight: 700; }
+  .tc-day:disabled { cursor: default; }
+  .tc-day:disabled b { opacity: 0.35; }
+  .tc-day:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 0.25rem; }
+  .tc-win { position: absolute; z-index: -1; top: var(--at); left: 50%; width: 2.1rem; aspect-ratio: 236.18 / 321.03; translate: -50% -50%; overflow: visible; }
+  .tc-win path { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  .tc-day.is-end { color: var(--color-paper); }
+  .tc-day.is-end b { font-weight: 700; }
+  .tc-day.is-wait { color: var(--ink); }
+  .tc-day.is-wait .tc-win path { fill: var(--color-paper); }
+  .tc-mt { display: flex; align-items: center; min-height: 3rem; padding-inline: 0.5rem; font-weight: 700; white-space: nowrap; }
+  .tc-week .tc-mt { position: absolute; inset-inline-start: 0; inset-block: 0; min-height: 0; }
+  .tc-mt span { flex: 1; }
+  .tc-nav { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+  .tc-nav:disabled { opacity: 0.3; cursor: default; }
+  @media (hover: hover) { .tc-day:not(:disabled, .is-end):hover b { font-weight: 700; } .tc-day.is-mid:hover small { opacity: 1; } }
+  @media (min-width: 48rem) { .tc.is-open { padding: 1.25rem 1.5rem; } .tc-open { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; align-items: start; } }
+  @media (prefers-reduced-motion: reduce) { .tc-chip::after { transition: none; } }
+</style>
+
+<script>
+  // Phones: the trip line opens the search under it, filled with this trip.
+  const line = document.querySelector<HTMLButtonElement>('[data-trip-line]')
+  line?.addEventListener('click', () => line.setAttribute('aria-expanded', String(line.getAttribute('aria-expanded') !== 'true')))
+</script>

@@ -14,6 +14,7 @@
  * - popular chips under the frame; the offers row follows.
  * - look="plain" (homepage, Dec 24 2026): no photo. The headline, then the services and their fields
  *   in one white card on a light page, the way Rahal Corporate's home opens. Service pages keep the photo band.
+ * - look="bar" (flight results): the card alone, with the fields of one service, so a search can be changed in place.
  * Behaviour: src/scripts/home-finder.ts. Tabs: src/scripts/tabs.ts.
  */
 import { getImage } from 'astro:assets'
@@ -46,8 +47,8 @@ interface Props {
   sub?: string
   /** Shorter band for inner pages (service pages), with an optional breadcrumb slot above the headline. */
   compact?: boolean
-  /** 'photo' = the band with a travel photo; 'plain' = light zone with the services as cards (homepage). */
-  look?: 'photo' | 'plain'
+  /** 'photo' = the band with a travel photo; 'plain' = light zone with the services as cards (homepage); 'bar' = only the fields (results). */
+  look?: 'photo' | 'plain' | 'bar'
   /** The popular places under the search. Off on the homepage: To already opens with the same list. */
   quick?: boolean
   /** Plain look only: the soft picture behind the headline and the card (src/data/home.ts, HERO_PHOTO). */
@@ -57,7 +58,11 @@ interface Props {
   to?: string
 }
 const { locale, service: start = 'flights', title, sub, compact = false, look = 'photo', quick = true, photo = null, from: fromCode, to: toCode } = Astro.props
-const plain = look === 'plain'
+const plain = look !== 'photo'
+/** Results pages: the fields of one service and nothing around them. */
+const bar = look === 'bar'
+const has = (id: string) => !bar || start === id
+const panelProps = (id: string) => (bar ? { 'aria-label': t.search.label } : { role: 'tabpanel' as const, 'aria-labelledby': `svc-tab-${id}` })
 // One wide crop for laptops and one tall crop for phones; the browser loads only the one it shows.
 const wide = plain ? liveImage(photo && `live/hero/${photo}-laptop.webp`) : undefined
 const tall = plain ? liveImage(photo && `live/hero/${photo}-phone.webp`) : undefined
@@ -100,7 +105,7 @@ const services = [
 const SHOW_RECENT = `(function () { var b = document.currentScript && document.currentScript.previousElementSibling; if (!b) return; try { var v = JSON.parse(localStorage.getItem(b.getAttribute('data-key') + ':' + (document.documentElement.lang || 'ar')) || '[]'); if (Array.isArray(v) && v.length) b.hidden = false } catch (e) {} })()`
 ---
 
-<section class:list={['finder', compact && 'is-compact', plain && 'is-plain', scene && 'has-scene']} aria-labelledby="home-title" data-finder data-service={start} data-intl={intl}>
+<section class:list={['finder', compact && 'is-compact', plain && 'is-plain', bar && 'is-bar', scene && 'has-scene']} aria-labelledby={bar ? undefined : 'home-title'} aria-label={bar ? t.search.label : undefined} data-finder data-service={start} data-intl={intl}>
   <div class:list={['hero', !plain && 'surface-forest']}>
     {scene && (
       <picture class="scene">
@@ -111,17 +116,17 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
     )}
     {!plain && <Photo src="live/misc/mountain-hero.webp" alt="" widths={[640, 1024, 1600]} sizes="100vw" priority class="hero-photo" imgClass="absolute inset-0 size-full object-cover" />}
     {!plain && <div class="hero-veil" aria-hidden="true"></div>}
-    <div class:list={['container-x relative', plain ? (scene ? 'pt-6 pb-10 lg:pt-16 lg:pb-24' : 'pt-6 pb-6 lg:pt-16 lg:pb-16') : ['pb-0', compact ? 'pt-4 lg:pt-8' : 'pt-10 lg:pt-24']]}>
+    <div class:list={[bar ? 'relative' : 'container-x relative', bar ? '' : plain ? (scene ? 'pt-6 pb-10 lg:pt-16 lg:pb-24' : 'pt-6 pb-6 lg:pt-16 lg:pb-16') : ['pb-0', compact ? 'pt-4 lg:pt-8' : 'pt-10 lg:pt-24']]}>
       {Astro.slots.has('crumbs') && <div class="crumbs mb-2"><slot name="crumbs" /></div>}
-      <div class:list={['max-w-[44rem]', plain && 'mx-auto text-center']}>
+      {!bar && <div class:list={['max-w-[44rem]', plain && 'mx-auto text-center']}>
         <h1 id="home-title" class:list={['font-bold', !plain && 'text-paper', plain ? 'text-[1.625rem] leading-[1.35] sm:text-h1 lg:text-[3rem] lg:leading-[1.2]' : compact ? 'text-[1.75rem] leading-[1.3] sm:text-h1 lg:text-[3rem] lg:leading-[1.2]' : 'text-[2rem] leading-[1.25] sm:text-h1 lg:text-[3.75rem] lg:leading-[1.15]']}>
           {title ?? `${t.heading.lead} ${t.heading.accent}`}
         </h1>
         <p class:list={[plain ? 'mt-1.5 text-body leading-[1.6] lg:mt-3 lg:text-lead' : 'mt-3 text-body text-paper sm:text-lead', plain && (scene ? 'text-forest' : 'text-soft')]}>{sub ?? f.sub}</p>
-      </div>
+      </div>}
 
-      <div class:list={[plain ? ['box', scene ? 'mt-16 lg:mt-24' : 'mt-5 lg:mt-9'] : 'flow-root mt-7 lg:mt-9']} data-tabs>
-        <div role="tablist" aria-label={t.search.label} class:list={plain ? 'cards' : 'svc relative flex w-full rounded-pill bg-shade p-1 sm:inline-flex sm:w-auto'}>
+      <div class:list={[plain ? ['box', bar ? '' : scene ? 'mt-16 lg:mt-24' : 'mt-5 lg:mt-9'] : 'flow-root mt-7 lg:mt-9']} data-tabs>
+        {!bar && <div role="tablist" aria-label={t.search.label} class:list={plain ? 'cards' : 'svc relative flex w-full rounded-pill bg-shade p-1 sm:inline-flex sm:w-auto'}>
           {!plain && <span data-tab-pill aria-hidden="true"></span>}
           {
             services.map((s) => (
@@ -131,10 +136,10 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
               </button>
             ))
           }
-        </div>
+        </div>}
 
         <!-- Flights -->
-        <form role="tabpanel" id="svc-flights" aria-labelledby="svc-tab-flights" action={L('/search/flights')} method="get" class:list={['panel mt-4', start === 'flights' && 'is-active']} data-form>
+        {has('flights') && <form id="svc-flights" {...panelProps('flights')} action={L('/search/flights')} method="get" class:list={['panel mt-4', start === 'flights' && 'is-active']} data-form>
           <div class="frame" data-fields="4">
             <div class="pair">
               <div class="cell">
@@ -221,10 +226,10 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
             </div>
             <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
           </div>
-        </form>
+        </form>}
 
         <!-- Hotels -->
-        <form role="tabpanel" id="svc-hotels" aria-labelledby="svc-tab-hotels" action={L('/search/hotels')} method="get" class:list={['panel mt-4', start === 'hotels' && 'is-active']} data-form>
+        {has('hotels') && <form id="svc-hotels" {...panelProps('hotels')} action={L('/search/hotels')} method="get" class:list={['panel mt-4', start === 'hotels' && 'is-active']} data-form>
           <div class="frame" data-fields="3">
             <div class="cell">
               <button type="button" class="field is-empty" data-field="place" data-next="dates" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-dest" id="fld-dest">
@@ -278,10 +283,10 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
             }
             <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
           </div>
-        </form>
+        </form>}
 
         <!-- eSIM -->
-        <form role="tabpanel" id="svc-esim" aria-labelledby="svc-tab-esim" action={L('/search/esim')} method="get" class:list={['panel mt-4', start === 'esim' && 'is-active']} data-form>
+        {has('esim') && <form id="svc-esim" {...panelProps('esim')} action={L('/search/esim')} method="get" class:list={['panel mt-4', start === 'esim' && 'is-active']} data-form>
           <div class="frame" data-fields="2">
             <div class="cell">
               <button type="button" class="field is-empty" data-field="place" data-next="days" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-country" id="fld-country">
@@ -317,11 +322,11 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
               {f.days.map((d) => <button type="button" class="day-opt" data-option data-value={d.replace(/\D/g, '')} data-label={d}>{d}</button>)}
             </div>
           </div>
-        </form>
+        </form>}
 
         <!-- Visas: country and travellers; sends the person to that country's page (home-finder.ts) -->
-        {VISA_BOOKING.on && (
-        <form role="tabpanel" id="svc-visa" aria-labelledby="svc-tab-visa" action={L('/visa')} method="get" class:list={['panel mt-4', start === 'visa' && 'is-active']} data-form data-path={L('/visa')}>
+        {VISA_BOOKING.on && has('visa') && (
+        <form id="svc-visa" {...panelProps('visa')} action={L('/visa')} method="get" class:list={['panel mt-4', start === 'visa' && 'is-active']} data-form data-path={L('/visa')}>
           <div class="frame" data-fields="2">
             <div class="cell">
               <button type="button" class="field is-empty" data-field="place" data-next="people" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-visa" id="fld-visa">
@@ -378,7 +383,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   </div>}
 
   <!-- Your recent searches (saved in this browser only): src/scripts/recent-searches.ts, settings in src/data/recent-searches.ts -->
-  {RECENT_SEARCHES.on && (
+  {RECENT_SEARCHES.on && !bar && (
     <>
     <div class:list={['container-x recent flex flex-wrap items-center gap-2', quick ? '-mt-4 pb-8 lg:-mt-6 lg:pb-10' : 'pt-5 lg:justify-center lg:pt-7']} data-recent data-max={RECENT_SEARCHES.max} data-key={RECENT_SEARCHES.storageKey} data-again={rs.again} hidden>
       <span id="recent-title" class="me-1 inline-flex items-center gap-1.5 text-small font-bold text-soft"><Icon name="history" className="size-4" />{rs.title}</span>
@@ -391,7 +396,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
     <script is:inline set:html={SHOW_RECENT} />
     </>
   )}
-  {RECENT_SEARCHES.on && <p class="sr-only" role="status" data-recent-said={rs.cleared}></p>}
+  {RECENT_SEARCHES.on && !bar && <p class="sr-only" role="status" data-recent-said={rs.cleared}></p>}
 
   <div class="scrim" data-scrim hidden></div>
 </section>
@@ -433,6 +438,13 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .is-plain .panel { margin-top: 0; }
   .is-plain .frame { margin-bottom: 0; box-shadow: none; border-radius: 0 0 var(--r) var(--r); }
   @media (min-width: 64rem) { .is-plain .panel { padding: 0.75rem; } .is-plain .frame { border-radius: var(--r); } }
+
+  /* ── Bar look: the card alone (flight results). Phones open it under the trip line. ── */
+  .is-bar .hero { background: none; }
+  .is-bar .box { border-radius: var(--radius-card); }
+  .is-bar .panel { padding: 0; }
+  .is-bar .frame { --r: var(--radius-card); border-radius: var(--r); }
+  @media (min-width: 64rem) { .is-bar .panel { padding: 0.25rem; } .is-bar .frame { --r: 0.8rem; } .is-bar .go { min-height: 3rem; margin: 0.6rem; border-radius: var(--radius-control); } }
 
   /* ── The frame: one white bar on one grid, sits on the band edge ── */
   .frame { --pad: 1.25rem; --r: 1.5rem; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: var(--r); background: var(--color-paper); box-shadow: 0 0 0 1px var(--color-grey-200); margin-bottom: -2.75rem; transition: background-color 0.2s; }

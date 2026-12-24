@@ -779,6 +779,19 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     }
   }
 
+  // The results page moved the trip (its row of days): the dates here follow, so the next search starts from them.
+  document.addEventListener('finder:dates', (e) => {
+    const { start, end } = (e as CustomEvent<{ start: Date; end: Date | null }>).detail
+    const pop = root.querySelector<HTMLElement>('#pop-fdates')
+    const field = root.querySelector<HTMLButtonElement>('#fld-fdates')
+    if (!pop || !field) return
+    const radio = formOf(pop).querySelector<HTMLInputElement>(`[data-trip][value="${end ? 'round' : 'oneway'}"]`)
+    if (radio) radio.checked = true
+    const st: Stay = { offset: Math.max(0, Math.min(10, (start.getFullYear() - today.getFullYear()) * 12 + start.getMonth() - today.getMonth())), start, end }
+    cal.set(pop, st)
+    showDates(pop, field, st)
+  })
+
   window.addEventListener('resize', place, { passive: true })
   desktop.addEventListener('change', () => close())
 }
