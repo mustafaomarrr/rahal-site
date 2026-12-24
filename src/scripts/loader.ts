@@ -2,14 +2,14 @@
  * Loading, everywhere on the site. Three rules: the loader shows only when something really takes time (never on a
  * page that opens at once), it never holds anything back to be seen, and it always ends.
  *
- *  - Opening a page or a search: the pressed button shows the letter after 0.15s, the whole page the name after 0.5s.
+ *  - Opening a page or a search: the pressed button shows the logo after 0.15s, the whole page after 0.5s.
  *    Both end when the next page arrives, when the visitor stops it or comes Back, and after 30s whatever happens.
- *  - waitIn(box): the letter in the middle of a box that waits for its content (a map), or at the end of a field
+ *  - waitIn(box): the logo in the middle of a box that waits for its content (a map), or at the end of a field
  *    (waitIn(box, 'end')). Returns the function that ends it.
- *  - busy(button): the letter inside a button while its action runs. Returns the function that ends it.
+ *  - busy(button): the logo inside a button while its action runs. Returns the function that ends it.
  * For both: `const done = waitIn(box); load().finally(done)`.
  */
-import { LOADER_CLIPS, loaderSvg } from '../lib/loader'
+import { LOADER_CLIPS, LOADER_SVG } from '../lib/loader'
 
 const BUTTON_AFTER = 150
 const BOX_AFTER = 300
@@ -24,11 +24,11 @@ shapes.innerHTML = `<svg width="0" height="0"><defs>${LOADER_CLIPS}</defs></svg>
 document.body.append(shapes)
 document.documentElement.classList.add('rl-ready')
 
-const letter = () => {
+const logo = () => {
   const s = document.createElement('span')
-  s.className = 'rl rl-letter'
+  s.className = 'rl is-small'
   s.setAttribute('aria-hidden', 'true')
-  s.innerHTML = loaderSvg('letter')
+  s.innerHTML = LOADER_SVG
   return s
 }
 
@@ -42,7 +42,7 @@ export function waitIn(box: HTMLElement, at: 'middle' | 'end' = 'middle'): () =>
     if (box.querySelector(':scope > .rl-over')) return
     const el = document.createElement('span')
     el.className = at === 'end' ? 'rl-over is-end' : 'rl-over'
-    el.append(letter())
+    el.append(logo())
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative'
     box.append(el)
   }, BOX_AFTER)
@@ -62,7 +62,7 @@ export function busy(btn: HTMLElement): () => void {
     el = document.createElement('span')
     el.className = 'rl-in'
     el.style.setProperty('--rl-ink', getComputedStyle(btn).color)
-    el.append(letter())
+    el.append(logo())
     if (getComputedStyle(btn).position === 'static') btn.style.position = 'relative'
     btn.append(el)
     btn.classList.add('is-busy')
@@ -81,7 +81,7 @@ export function busy(btn: HTMLElement): () => void {
 /* ── Opening a page ─────────────────────────────────── */
 const veil = document.querySelector<HTMLElement>('[data-page-loader]')
 const mark = document.querySelector<HTMLElement>('[data-page-loader-mark]')
-if (mark) mark.innerHTML = loaderSvg('name')
+if (mark) mark.innerHTML = LOADER_SVG
 const text = document.querySelector<HTMLElement>('[data-page-loader-text]')
 const spoken = document.querySelector<HTMLElement>('[data-page-loader-say]')
 let timers: number[] = []

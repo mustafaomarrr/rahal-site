@@ -543,7 +543,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             <p class="mt-1 text-small text-ink-60">{k.gateway.appLead}</p>
             <div class="qr mx-auto mt-6" aria-hidden="true"><Icon name="qr" className="size-24" /></div>
             <p class="mt-2 text-micro text-ink-60">{k.gateway.qrLead}</p>
-            <p class="wait mt-5"><Loader kind="letter" />{k.gateway.waiting}</p>
+            <p class="wait mt-5"><Loader small />{k.gateway.waiting}</p>
             <button type="button" class="btn btn-primary btn-block mt-6" data-gw-approve>{k.gateway.approved}</button>
             <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
           </div>
