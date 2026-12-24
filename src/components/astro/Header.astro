@@ -32,9 +32,12 @@ const services = [
   { href: '/services/esim', label: t.nav.esim, desc: t.nav.servicesDesc.esim, icon: 'sim' as const },
   { href: '/visa', label: t.nav.visa, desc: t.nav.servicesDesc.visa, icon: 'stamp' as const },
 ]
+/** One "Travel guide" menu: the guide and the blog. */
+const guide = [
+  { href: '/travel-guide', label: t.nav.guide, desc: t.nav.guideDesc.guide, icon: 'globe' as const },
+  { href: '/blog', label: t.nav.blog, desc: t.nav.guideDesc.blog, icon: 'chat' as const },
+]
 const nav = [
-  { href: '/travel-guide', label: t.nav.guide },
-  { href: '/blog', label: t.nav.blog },
   { href: '/help', label: t.nav.help },
   // wide: shown on wide laptops only (1280+); About stays in the menu and footer, so long Kurdish labels fit at 1024.
   { href: '/about', label: t.nav.about, wide: true },
@@ -50,7 +53,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
 
     <nav aria-label={t.nav.services} class="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1">
       <!-- Not `relative`: the panel is placed against the sticky header, so it spans the full width under it. -->
-      <details class="mega group" data-header-menu>
+      <details class="mega group" data-header-menu data-hover-menu>
         <summary class:list={['flex min-h-12 cursor-pointer items-center gap-1 whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100 group-open:bg-grey-100', isCurrent('/services') && 'bg-grey-100']}>
           {t.nav.services}
           <Icon name="chevronDown" className="size-5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
@@ -79,6 +82,25 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
             </a>
           </div>
         </div>
+      </details>
+      <details class="drop group relative" data-header-menu data-hover-menu>
+        <summary class:list={['flex min-h-12 cursor-pointer items-center gap-1 whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100 group-open:bg-grey-100', guide.some((g) => isCurrent(g.href)) && 'bg-grey-100']}>
+          {t.nav.guide}
+          <Icon name="chevronDown" className="size-5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
+        </summary>
+        <ul class="drop-panel absolute start-0 top-full mt-2 w-88 rounded-card border border-grey-200 bg-paper p-2">
+          {guide.map((g) => (
+            <li>
+              <a href={L(g.href)} aria-current={isCurrent(g.href) ? 'page' : undefined} class:list={['flex min-h-12 items-start gap-4 rounded-chip p-3 transition-colors duration-200 hover:bg-grey-50', isCurrent(g.href) && 'bg-grey-50']}>
+                <span class="grid size-12 shrink-0 place-items-center rounded-chip bg-grey-100"><Icon name={g.icon} className="size-6" /></span>
+                <span class="min-w-0 pt-0.5">
+                  <span class="block font-bold">{g.label}</span>
+                  <span class="mt-1 block text-small text-soft">{g.desc}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </details>
       {nav.map((n) => (
         <a href={L(n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined} class:list={['grid min-h-12 place-items-center whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100', isCurrent(n.href) && 'bg-grey-100', n.wide && 'lg:max-xl:hidden']}>
@@ -141,6 +163,19 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
             ))}
           </ul>
         </li>
+        <li>
+          <a href={L(guide[0].href)} class="block py-2 text-h1 font-bold">{t.nav.guide}</a>
+          <ul class="mb-2 grid grid-cols-2 gap-2">
+            {guide.map((g) => (
+              <li>
+                <a href={L(g.href)} class="flex min-h-12 items-center gap-2 rounded-chip border border-line-dark px-3 py-2 text-small font-medium">
+                  <Icon name={g.icon} className="size-5 text-volt" />
+                  {g.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
         {nav.map((n) => (
           <li><a href={L(n.href)} class="block py-2 text-h1 font-bold">{n.label}</a></li>
         ))}
@@ -175,18 +210,18 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
   .site-menu[open] .menu-links > li:nth-child(n + 7) { animation-delay: 0.24s; }
   @keyframes menu-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
   @keyframes menu-link { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-  .mega > summary::-webkit-details-marker, .lang > summary::-webkit-details-marker { display: none; }
-  .mega > summary, .lang > summary { list-style: none; }
+  .mega > summary::-webkit-details-marker, .drop > summary::-webkit-details-marker, .lang > summary::-webkit-details-marker { display: none; }
+  .mega > summary, .drop > summary, .lang > summary { list-style: none; }
   .is-hidden { transform: translateY(-100%); }
 
   /* Desktop menus: flat forest scrim under the header, panel fades and rises 8px. */
   .header-scrim { position: fixed; inset: 0; z-index: 30; background: color-mix(in srgb, var(--color-forest) 40%, transparent); }
   .header-scrim:not([hidden]) { animation: scrim-in 0.2s var(--ease-out-rahal); }
-  .mega[open] .mega-panel, .lang[open] .lang-panel { animation: menu-panel-in 0.2s var(--ease-out-rahal); }
+  .mega[open] .mega-panel, .drop[open] .drop-panel, .lang[open] .lang-panel { animation: menu-panel-in 0.2s var(--ease-out-rahal); }
   @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes menu-panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    .header-scrim:not([hidden]), .mega[open] .mega-panel, .lang[open] .lang-panel { animation: none; }
+    .header-scrim:not([hidden]), .mega[open] .mega-panel, .drop[open] .drop-panel, .lang[open] .lang-panel { animation: none; }
   }
 </style>
 
@@ -215,55 +250,54 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
     if (t === menu || t.closest('[data-menu-close]') || t.closest('a')) menu.close()
   })
 
-  /* Desktop menus (services mega menu + language). Native <details>, so they open without JS too. */
+  /* Desktop menus (services mega menu, travel guide + language). Native <details>, so they open without JS too. */
   const header = document.getElementById('site-header')
   const scrim = document.getElementById('header-scrim')
   const menus = Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-header-menu]'))
-  const mega = document.querySelector<HTMLDetailsElement>('details.mega')
   const anyOpen = () => menus.some((d) => d.open)
   const closeAll = (except?: HTMLDetailsElement) => menus.forEach((d) => { if (d !== except) d.open = false })
   const syncScrim = () => { if (scrim) scrim.hidden = !anyOpen() }
 
-  // Hover intent for the services menu (mouse only); click and keyboard keep the native toggle.
+  // Hover intent for the services and travel guide menus (mouse only); click and keyboard keep the native toggle.
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
-  let openTimer = 0
-  let closeTimer = 0
-  let openedByHover = false
-  const clearTimers = () => { window.clearTimeout(openTimer); window.clearTimeout(closeTimer) }
   const searchOpen = () => !!document.querySelector('[data-pop]:not([hidden])')
 
   menus.forEach((d) => {
     d.addEventListener('toggle', () => {
       if (d.open) closeAll(d) // one menu at a time
-      else if (d === mega) { openedByHover = false; clearTimers() }
       syncScrim()
     })
     // A link inside the menu closes it (and keeps it closed if the page comes back from the back/forward cache).
     d.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) d.open = false })
   })
 
-  if (mega) {
-    mega.addEventListener('pointerenter', (e) => {
+  document.querySelectorAll<HTMLDetailsElement>('details[data-hover-menu]').forEach((menuEl) => {
+    let openTimer = 0
+    let closeTimer = 0
+    let openedByHover = false
+    const clearTimers = () => { window.clearTimeout(openTimer); window.clearTimeout(closeTimer) }
+    menuEl.addEventListener('toggle', () => { if (!menuEl.open) { openedByHover = false; clearTimers() } })
+    menuEl.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse' || !finePointer.matches) return
       window.clearTimeout(closeTimer)
-      if (mega.open || searchOpen()) return
-      openTimer = window.setTimeout(() => { openedByHover = true; mega.open = true }, 120)
+      if (menuEl.open || searchOpen()) return
+      openTimer = window.setTimeout(() => { openedByHover = true; menuEl.open = true }, 120)
     })
-    mega.addEventListener('pointerleave', (e) => {
+    menuEl.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return
       window.clearTimeout(openTimer)
-      if (mega.open && openedByHover) closeTimer = window.setTimeout(() => { mega.open = false }, 200)
+      if (menuEl.open && openedByHover) closeTimer = window.setTimeout(() => { menuEl.open = false }, 200)
     })
     // A click on a menu that hover opened pins it open instead of closing it straight away.
-    mega.querySelector('summary')?.addEventListener('click', (e) => {
+    menuEl.querySelector('summary')?.addEventListener('click', (e) => {
       window.clearTimeout(openTimer)
-      if (mega.open && openedByHover) {
+      if (menuEl.open && openedByHover) {
         e.preventDefault()
         openedByHover = false
         clearTimers()
       }
     })
-  }
+  })
 
   // Close on outside click (the scrim included) and on Esc.
   document.addEventListener('click', (e) => {
