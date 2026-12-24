@@ -6,6 +6,7 @@
  *  - BGW Baghdad: Rahal's own flight feed (the one behind the board on rahal.net). No key.
  *      AIRPORT_FEED_URL / AIRPORT_FEED_KEY (server settings, optional): if that feed moves or asks for a key.
  *  - EBL Erbil: the airport's own public board (eia.krd, renewed there every 5 minutes, with gates and delays). No key.
+ *      In a quiet hour it can go longer without a renewal, so its copy counts as live for longer (`liveMin`).
  *      Ask the airport for its OK before the site goes public.
  *  - NJF, BSR, ISU: AirLabs, once AIRLABS_KEY is set in the server settings. Until then they answer "no_source" and
  *      the page says so; nothing is made up. With the key it also backs up Baghdad and Erbil.
@@ -132,7 +133,7 @@ export function fromErbil(html) {
     })
   }
   if (!out.dep.length && !out.arr.length) throw new Error('empty board')
-  return sides({ updatedAt, flights: out.dep.sort(byTime) }, { updatedAt, flights: out.arr.sort(byTime) })
+  return sides({ updatedAt, liveMin: 45, flights: out.dep.sort(byTime) }, { updatedAt, liveMin: 45, flights: out.arr.sort(byTime) })
 }
 
 const erbil = ({ get }) => async () => fromErbil(await (await get(new URL(ERBIL_URL), { headers: { accept: 'text/html' } })).text())

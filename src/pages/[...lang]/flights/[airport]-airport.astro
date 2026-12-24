@@ -138,7 +138,7 @@ const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as
   .ap-state { display: flex; align-items: center; gap: 0.625rem; margin-top: 0.375rem; min-height: 1.75rem; }
   .ap-live { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; color: var(--color-ink-60); }
   .ap-live b { color: var(--color-forest); }
-  .ap-live.is-now span + span::before { content: '·'; margin-inline-end: 0.5rem; }
+  .ap-live.is-now span:nth-child(2)::after { content: '·'; margin-inline-start: 0.5rem; }
   .ap-beat { flex: none; width: 1.25rem; height: 1.25rem; transform: rotate(-90deg); }
   .ap-beat:not(:has(+ .is-now)) { display: none; }
   .ap-beat circle { fill: none; stroke: var(--color-grey-200); stroke-width: 2; }

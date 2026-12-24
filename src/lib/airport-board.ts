@@ -6,13 +6,14 @@ export type Kind = 'dep' | 'arr'
 export type FeedStatus = 'scheduled' | 'checkIn' | 'gateOpen' | 'boarding' | 'gateClosed' | 'departed' | 'onTheWay' | 'approaching' | 'landed' | 'delayed' | 'cancelled' | 'diverted'
 export type ShownStatus = FeedStatus | 'noUpdate'
 export interface Flight { no: string; airline: string; airlineName: string; place: string; placeName: string; at: number; was?: number; moved?: true; status: FeedStatus }
-export interface FeedSide { updatedAt: number; flights: Flight[] }
+export interface FeedSide { updatedAt: number; liveMin?: number; flights: Flight[] }
 export interface Feed { airport: string; error?: string; dep?: FeedSide | null; arr?: FeedSide | null }
 
 const MIN = 60_000
 /** Older than this and the page stops saying "live" and stops showing statuses. */
 export const LIVE_MIN = 15
-export const isLive = (updatedAt: number, now: number) => now - updatedAt < LIVE_MIN * MIN
+/** `liveMin`: a source that renews less often says so itself. */
+export const isLive = (updatedAt: number, now: number, liveMin = LIVE_MIN) => now - updatedAt < liveMin * MIN
 
 /** A flight whose time has passed while the source still says "scheduled": we don't know, and we say that. */
 export const shownStatus = (f: Flight, now: number): ShownStatus => (f.status === 'scheduled' && now - f.at > 5 * MIN ? 'noUpdate' : f.status)

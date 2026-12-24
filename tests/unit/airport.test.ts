@@ -88,6 +88,8 @@ describe('Erbil airport', () => {
     ))
     const t = (s: string) => Date.parse(`2026-12-24T${s}:00+03:00`)
     expect(dep.updatedAt).toBe(t('13:07'))
+    // A quiet half hour is still live; a board nobody renewed for longer is not.
+    expect([t('13:37'), t('13:53')].map((now) => isLive(dep.updatedAt, now, dep.liveMin))).toEqual([true, false])
     expect(dep.flights.map((f: Flight) => [f.no, f.placeName, f.at, f.was, f.status])).toEqual([
       ['FZ 210', 'Dubai', t('10:46'), t('10:20'), 'gateClosed'],
       ['IA 912', 'Basra', t('13:15'), undefined, 'gateOpen'],

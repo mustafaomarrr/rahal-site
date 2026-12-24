@@ -102,7 +102,7 @@ if (root) {
   /** "Live … last update 3 minutes ago", or what is wrong. Only the text that differs is written, so the ring keeps turning. */
   const line = (now: number) => {
     const side = feed?.[kind] ?? null
-    const isNow = Boolean(side && isLive(side.updatedAt, now))
+    const isNow = Boolean(side && isLive(side.updatedAt, now, side.liveMin))
     const [at, pm] = side ? clock(side.updatedAt) : ['', false]
     const words = !side ? [t.down] : isNow ? [t.live, t.auto, `${t.updated} ${ago(side.updatedAt, now, t.ago)}`]
       : [t.late, `${t.updated} ${at} ${halfOf(pm)}${dayOf(side.updatedAt) === dayOf(now) ? '' : ` · ${dates.format(side.updatedAt)}`}`]
@@ -129,7 +129,7 @@ if (root) {
       return
     }
     const side = feed?.[kind] ?? null
-    const isNow = Boolean(side && isLive(side.updatedAt, now))
+    const isNow = Boolean(side && isLive(side.updatedAt, now, side.liveMin))
     // Nothing yet and nothing wrong: the skeleton stays.
     if (!side && !failed && !feed) return
     line(now)
