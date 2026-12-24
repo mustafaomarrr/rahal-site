@@ -1,0 +1,32 @@
+---
+/**
+ * The Rahal loader, for any place that waits:
+ *   <Loader />                          the name, on its own
+ *   <Loader kind="letter" label="…" row /> the letter with words beside it (end of a list, a status line)
+ * Show it only while something really loads. Where the shape of what's coming is known (result cards, airport rows),
+ * keep the skeleton and put this beside its heading. Scripts: scripts/loader.ts → waitIn(box), busy(button).
+ */
+import { loaderSvg, type LoaderKind } from '../../lib/loader'
+
+interface Props {
+  kind?: LoaderKind
+  /** What is loading. Read out to screen readers; shown too unless `quiet`. */
+  label?: string
+  quiet?: boolean
+  /** Words beside the loader instead of under it. */
+  row?: boolean
+  class?: string
+}
+const { kind = 'name', label, quiet = false, row = false, class: cls } = Astro.props
+---
+
+{
+  label ? (
+    <span class:list={['rl-wait', row && 'is-row', cls]} role="status">
+      <span class:list={['rl', `rl-${kind}`]} set:html={loaderSvg(kind)} />
+      <span class:list={[quiet && 'sr-only']}>{label}</span>
+    </span>
+  ) : (
+    <span class:list={['rl', `rl-${kind}`, cls]} aria-hidden="true" set:html={loaderSvg(kind)} />
+  )
+}

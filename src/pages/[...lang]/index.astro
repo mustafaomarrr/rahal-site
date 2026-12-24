@@ -248,7 +248,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   )}
 
   <!-- 11 · Numbers (live, src/data/site-numbers.ts) -->
-  <section class="pt-12 lg:pt-16 cv-auto" aria-labelledby="numbers-title">
+  <section class="pt-12 lg:pt-16 cv-auto" style="--cv: 112px; --cv-l: 195px" aria-labelledby="numbers-title">
     <div class="container-x">
       <h2 id="numbers-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.numbers.title}</h2>
       <dl class="mt-6 grid grid-cols-3 divide-x divide-line rtl:divide-x-reverse lg:mt-10" data-reveal>
@@ -267,7 +267,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   </section>
 
   <!-- 12 · Airline partners (real logos) -->
-  <section class="py-12 lg:py-16 cv-auto" aria-labelledby="trust-title">
+  <section class="py-12 lg:py-16 cv-auto" style="--cv: 295px; --cv-m: 223px; --cv-l: 144px" aria-labelledby="trust-title">
     <div class="container-x grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-center">
       <div data-reveal>
         <h2 id="trust-title" class="text-h2 font-bold">{t.trust.title}</h2>
@@ -329,7 +329,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   {HOME_SECTIONS.routes && <PopularRoutes locale={locale} />}
 
   <!-- 16 · FAQ (questions and answers from the help page data, unchanged) -->
-  <section class="py-14 lg:py-20 cv-auto" aria-labelledby="faq-title">
+  <section class="py-14 lg:py-20 cv-auto" style="--cv: 481px; --cv-l: 350px" aria-labelledby="faq-title">
     <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
       <div data-reveal>
         <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>

@@ -1,0 +1,75 @@
+/* The Rahal loader (lib/loader.ts draws it). A round lasts 2.6s for the word, 1.2s for the letter alone.
+   The dash lengths are the lengths of the four lines: loop 26.2, base 46.3, road 37.4, lam 45.3. */
+@layer components {
+  .rl { display: inline-block; flex: none; line-height: 0; color: var(--color-forest); }
+  .rl svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .rl-name { width: 5.5rem; }
+  .rl-letter { width: 1.5rem; }
+  .rl-track { fill: var(--rl-track, var(--color-grey-200)); }
+  .rl-letter .rl-track { fill: var(--rl-track, var(--color-grey-300)); }
+  .surface-forest .rl { color: var(--color-volt); --rl-track: var(--color-forest-700); }
+  .rl-run { stroke: var(--rl-ink, currentColor); stroke-width: 5.4; stroke-linejoin: round; animation-duration: 2.6s; animation-timing-function: linear; animation-iteration-count: infinite; }
+  /* Until the script has put the logo shapes on the page, only the grey logo shows. */
+  html:not(.rl-ready) .rl-run { visibility: hidden; }
+  .rl-loop { --l: 26.2; animation-name: rl-loop; }
+  .rl-base { --l: 46.3; animation-name: rl-base; }
+  .rl-road { --l: 37.4; animation-name: rl-road; }
+  .rl-lam { --l: 45.3; animation-name: rl-lam; }
+  .rl-name .rl-run { stroke-dasharray: var(--l) 200; stroke-dashoffset: var(--l); }
+  .rl-letter .rl-run { stroke-dasharray: 20.4 200; stroke-dashoffset: 20.4; animation: rl-letter 1.2s cubic-bezier(0.45, 0.1, 0.6, 0.9) infinite; }
+
+  /* In: the three strokes run left together, the alef hands over to the ل. A short rest with the whole name. Out: the same way. */
+  @keyframes rl-loop {
+    0% { stroke-dashoffset: 26.2; animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+    26%, 62% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+    82%, 100% { stroke-dashoffset: -26.2; }
+  }
+  @keyframes rl-base {
+    0% { stroke-dashoffset: 46.3; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.75); }
+    34%, 62% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.75); }
+    86%, 100% { stroke-dashoffset: -46.3; }
+  }
+  @keyframes rl-road {
+    0%, 5% { stroke-dashoffset: 37.4; animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+    34%, 66% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+    88%, 100% { stroke-dashoffset: -37.4; }
+  }
+  @keyframes rl-lam {
+    0%, 33% { stroke-dashoffset: 45.3; animation-timing-function: cubic-bezier(0.2, 0.35, 0.4, 1); }
+    56%, 85% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.2, 0.35, 0.4, 1); }
+    100% { stroke-dashoffset: -45.3; }
+  }
+  @keyframes rl-letter { from { stroke-dashoffset: 20.4; } to { stroke-dashoffset: -45.3; } }
+
+  /* A place that waits for something: the loader with its words, in the middle. Size it from the outside. */
+  .rl-wait { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: var(--color-ink-60); text-align: center; }
+  .rl-wait.is-row { flex-direction: row; gap: 0.625rem; font-size: var(--text-small); }
+  .rl-over { position: absolute; inset: 0; margin: auto; width: 3.5rem; height: 3.5rem; z-index: 3; display: grid; place-items: center; border-radius: 999px; background: var(--color-paper); pointer-events: none; animation: rl-show 0.2s var(--ease-out-rahal) both; }
+  .rl-over.is-end { inset-inline: auto 0.75rem; margin-block: auto; width: 2.25rem; height: 2.25rem; }
+
+  /* A button that is working keeps its size; its words give their place to the letter. */
+  .is-busy { pointer-events: none; }
+  .is-busy > :not(.rl-in) { visibility: hidden; }
+  .is-busy, .is-busy:hover { color: transparent !important; }
+  .rl-in { position: absolute; inset: 0; display: grid; place-items: center; --rl-track: color-mix(in srgb, var(--rl-ink) 24%, transparent); }
+  .rl-in .rl { width: 1.375rem; color: var(--rl-ink); }
+
+  /* The page loader: white under the header, the name in the middle of the screen. */
+  .page-loader { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 1.25rem; padding: 5rem 1.25rem; background: var(--color-paper); text-align: center; }
+  .page-loader p { min-height: 1.75rem; font-weight: 500; color: var(--color-ink-60); }
+  .page-loader .rl { width: clamp(6rem, 4.5rem + 5vw, 8rem); }
+  @keyframes rl-show { from { opacity: 0; } to { opacity: 1; } }
+}
+/* Unlayered: it has to beat the header's own z-40. */
+html.is-waiting #site-header { z-index: 96; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .page-loader:not([hidden]) { animation: rl-show 0.25s var(--ease-out-rahal) both; }
+}
+/* Reduced motion: nothing travels. The whole logo stays drawn and slowly gets lighter and darker, so it still says "working"
+   (the site-wide rule in index.css stops every other animation). */
+@media (prefers-reduced-motion: reduce) {
+  .rl .rl-run { stroke-dasharray: none; stroke-dashoffset: 0; animation: none !important; }
+  .rl svg { animation: rl-breathe 1.6s ease-in-out infinite alternate !important; animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+}
+@keyframes rl-breathe { from { opacity: 1; } to { opacity: 0.4; } }
+@media print { .page-loader { display: none; } }

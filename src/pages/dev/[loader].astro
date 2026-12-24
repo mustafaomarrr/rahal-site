@@ -1,0 +1,81 @@
+---
+/**
+ * The loader, to look at and press (not linked, not indexed): the three directions, then the chosen one in every place
+ * it is used. Built for local work and branch previews only, never for the production site.
+ */
+import Base from '../../layouts/Base.astro'
+import Loader from '../../components/astro/Loader.astro'
+import Other from '../../components/astro/loader/Other.astro'
+import ResultSkeleton from '../../components/astro/ResultSkeleton.astro'
+import { Icon } from '../../components/ui/Icon'
+import { searchCopy } from '../../i18n/pages/search'
+import { ui } from '../../i18n/ui'
+import { airport } from '../../i18n/pages/airport'
+
+export function getStaticPaths() {
+  return process.env.VERCEL_ENV === 'production' ? [] : [{ params: { loader: 'loader' } }]
+}
+const finding = searchCopy.ar.states.loading
+const more = airport.ar.loading
+---
+<Base locale="ar" path="/dev/loader" pageId="dev" title="Loader" noindex>
+    <div class="container-x py-10 lg:py-14">
+      <h1 class="text-h1 font-bold" dir="ltr">Pick one</h1>
+      <div class="ways mt-6">
+        {([['1', 'Written'], ['2', 'Stroke by stroke'], ['3', 'Fill']] as const).map(([n, name]) => (
+          <section class="way" data-way={n}>
+            <h2 class="text-h3 font-bold" dir="ltr">{n}. {name}</h2>
+            <div class="stage big">{n === '1' ? <Loader /> : <Other way={n === '2' ? 'strokes' : 'fill'} />}</div>
+            <div class="stage surface-forest big">{n === '1' ? <Loader /> : <Other way={n === '2' ? 'strokes' : 'fill'} />}</div>
+            <div class="stage small">
+              {n === '1' ? <Loader kind="letter" /> : <Other way={n === '2' ? 'strokes' : 'fill'} small />}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <h2 class="mt-14 text-h1 font-bold" dir="ltr">Number 1, where people wait</h2>
+      <div class="places mt-6">
+        <section><h3 dir="ltr">Opening a page or a search</h3><button type="button" class="btn btn-forest" data-demo="page"><Icon name="search" className="size-5" />دوّر على رحلات</button></section>
+        <section><h3 dir="ltr">Inside a button</h3>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" class="btn btn-forest" data-demo="btn">دوّر على رحلات</button>
+            <button type="button" class="btn btn-primary" data-demo="btn">{ui.ar.common.startInApp}</button>
+            <button type="button" class="btn btn-grey" data-demo="btn">{ui.ar.common.showAll}</button>
+          </div>
+        </section>
+        <section><h3 dir="ltr">End of a list</h3><p class="flex justify-center py-6"><Loader kind="letter" label={more} row /></p></section>
+        <section><h3 dir="ltr">Results on their way</h3><Loader kind="letter" label={finding} row class="mb-4" /><div class="sk"><ResultSkeleton service="hotels" /></div></section>
+        <section><h3 dir="ltr">A map</h3><div class="mapbox" data-demo-map></div></section>
+      </div>
+    </div>
+</Base>
+    <script>
+      import { busy, waitIn } from '../../scripts/loader'
+      const veil = document.querySelector<HTMLElement>('[data-page-loader]')!
+      const text = veil.querySelector<HTMLElement>('[data-page-loader-text]')!
+      const show = (on: boolean) => {
+        text.textContent = on ? text.dataset.search! : ''
+        document.documentElement.classList.toggle('is-waiting', on)
+        veil.hidden = !on
+      }
+      for (const b of document.querySelectorAll<HTMLElement>('[data-demo]'))
+        b.addEventListener('click', () => {
+          const done = busy(b)
+          if (b.dataset.demo === 'page') setTimeout(() => show(true), 500)
+          setTimeout(() => { done(); if (b.dataset.demo === 'page') show(false) }, 4200)
+        })
+      waitIn(document.querySelector('[data-demo-map]')!)
+      // For the pictures: ?hold=page keeps the page loader on.
+      if (new URLSearchParams(location.search).get('hold') === 'page') show(true)
+    </script>
+<style>
+  .ways { display: grid; gap: 1.5rem; }
+  @media (min-width: 48rem) { .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .stage { display: grid; place-items: center; margin-top: 0.75rem; border-radius: var(--radius-card); }
+  .stage:not(.surface-forest) { border: 1px solid var(--color-grey-200); }
+  .stage.big { height: 11rem; } .stage.big :global(.rl) { width: 7.5rem; } .stage.small { height: 5rem; }
+  .places { display: grid; gap: 2.5rem; } .places h3 { margin-bottom: 0.75rem; font-weight: 700; color: var(--color-ink-60); }
+  @media (min-width: 64rem) { .places { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mapbox { height: 14rem; border-radius: var(--radius-card); background: var(--color-grey-150); }
+</style>

@@ -9,7 +9,8 @@ if ('IntersectionObserver' in window && els.length) {
         io.unobserve(e.target)
       }
     },
-    { rootMargin: '0px 0px -12% 0px', threshold: 0.15 },
+    // From the first pixel: waiting for more of it left empty space on the screen when someone scrolled fast.
+    { threshold: 0 },
   )
   els.forEach((el) => io.observe(el))
 } else els.forEach((el) => el.classList.add('is-in'))

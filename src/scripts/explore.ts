@@ -9,6 +9,7 @@ import { CHEAPEST_FLIGHT, dayFactor, isoDay, round1000 } from '../lib/day-price'
 import { dateLocale } from '../lib/date-locale'
 import { announcer, fmt } from './detail-common'
 import type { ExploreMap } from './explore-map'
+import { waitIn } from './loader'
 
 type Origin = { code: string; at: [number, number]; factor: number; name: string }
 type Cfg = {
@@ -172,8 +173,8 @@ export function initExplore() {
     mapLoading = true
     mapBox.hidden = false
     body.classList.add('has-map')
-    const { mountExploreMap } = await import('./explore-map')
-    map = await mountExploreMap({
+    const done = waitIn(mapBox)
+    map = await import('./explore-map').then(({ mountExploreMap }) => mountExploreMap({
       box: mapBox,
       lang: document.documentElement.lang,
       ui: cfg.map,
@@ -186,7 +187,8 @@ export function initExplore() {
         hot(code)
       },
       onHover: (code) => hot(code),
-    })
+    })).catch(() => null)
+    done()
     mapLoading = false
     if (!map) {
       // No WebGL or the tiles are blocked: the list carries on alone.
