@@ -4,6 +4,7 @@
  * trip total (the page's own total, sent with tripBase(), plus what was added) and the Aqsati monthly amount,
  * and carries the picks to checkout as addHotel / addFlight / addEsim.
  */
+import { flies, planLeg } from '../lib/route-legs'
 import { dayFactor } from '../lib/day-price'
 import { roomNight, ticketTotal } from '../lib/price'
 import { starsLabel } from '../lib/stars'
@@ -28,6 +29,8 @@ type Cfg = {
     days: { one: string; other: string }
     unlimited: string
     light: string
+    direct: string
+    stop: string
     onePhone: string
     add: string
     added: string
@@ -84,8 +87,15 @@ export function initTripBundle() {
   const fits = cfg.plans.map((p, i) => ({ ...p, i })).filter((p) => p.days >= nights && (p.gb === 0 || p.gb >= cfg.rules.esimMinGb))
   const plan = fits.sort((a, b) => a.price - b.price)[0] ?? cfg.plans.map((p, i) => ({ ...p, i })).sort((a, b) => b.days - a.days || a.price - b.price)[0]
 
+  // Iraqi airlines come off where they have no direct flight.
+  const flyable = [...root.querySelectorAll<HTMLElement>('[data-opt]')].filter((el) => {
+    const off = el.dataset.kind === 'flight' && !flies(el.dataset.opt!.split(':')[1], from, dest)
+    if (off) el.remove()
+    return !off
+  })
+
   type Opt = { el: HTMLElement; btn: HTMLButtonElement; kind: Kind; id: string; name: string; price: number }
-  const opts: Opt[] = [...root.querySelectorAll<HTMLElement>('[data-opt]')].map((el) => {
+  const opts: Opt[] = flyable.map((el) => {
     const kind = el.dataset.kind as Kind
     const base = Number(el.dataset.base)
     const set = (sel: string, text: string) => (el.querySelector<HTMLElement>(sel)!.textContent = text)
@@ -99,6 +109,7 @@ export function initTripBundle() {
       const ft = { ...trip, end, oneway: false }
       price = ticketTotal(round1000(base * tripFactor(ft, `${from}-${dest}`, 'flights')), trip)
       set('[data-opt-sub]', `${cfg.w.light} · ${word(people, cfg.w.travellers)}`)
+      set('[data-opt-meta]', planLeg(id, { dep: '08:00', dur: 400, stops: 0, via: '' }, from, dest, trip.start).stops ? cfg.w.stop : cfg.w.direct)
     } else {
       price = plan.price
       id = String(plan.i + 1)

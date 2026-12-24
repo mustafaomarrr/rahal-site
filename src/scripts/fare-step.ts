@@ -3,6 +3,9 @@
  * dates like the results card, adds extra bags, and builds the price breakdown by traveller type. The total
  * and the checkout link update as you pick; checkout gets the trip plus `flight`, `fare` and `bags`.
  */
+import type { SampleFlight } from '../data/search-sample'
+import { planFlight } from '../lib/route-legs'
+import { legDur, setTime } from './flight-legs'
 import { announcer, carryQuery, fmt, readTrip, round1000, setText, tripBase, tripFactor } from './detail-common'
 import { ticketPrice, ticketTotal } from '../lib/price'
 
@@ -17,6 +20,8 @@ type Cfg = {
   pax: { adult: number; child: number; infant: number }
   bag: { price: number; kg: number; max: number }
   fareNames: Record<string, string>
+  legs: { h: string; m: string; direct: string; stop: string; via: string }
+  times: Pick<SampleFlight, 'out' | 'back'>
   paxWords: { adult: string; child: string; infant: string }
 }
 
@@ -35,9 +40,18 @@ export function initFareStep() {
   /* ── The flight: codes, dates, one way ──────────────── */
   root.querySelectorAll<HTMLElement>('[data-code]').forEach((el) => (el.textContent = el.dataset.code === 'from' ? from : to))
   root.querySelectorAll<HTMLElement>('[data-code]').forEach((el) => (el.title = name(el.textContent ?? '')))
-  root.querySelectorAll<HTMLElement>('[data-via]').forEach((el) => {
-    if (el.dataset.via === to || el.dataset.via === from) el.textContent = to === 'AMM' ? 'DOH' : 'AMM'
-  })
+  const plan = planFlight({ air: cfg.air, ...cfg.times }, from, to, trip.start, trip.end)
+  for (const key of ['out', 'back'] as const) {
+    const leg = plan[key]
+    root.querySelectorAll<HTMLElement>(`[data-leg="${key}"]`).forEach((el) => {
+      setText(el, '[data-leg-dur]', legDur(leg.dur, cfg.legs))
+      setTime(el.querySelector('[data-leg-arr]'), leg.arr, 'ms-0.5 text-micro font-medium')
+      el.querySelector<HTMLElement>('[data-leg-stop]')!.hidden = leg.stops === 0
+      const line = el.querySelector<HTMLElement>('[data-leg-line]')!
+      line.className = `text-micro ${leg.stops ? 'text-soft' : 'font-bold'}`
+      line.textContent = leg.stops ? `${cfg.legs.stop} · ${cfg.legs.via} \u2066${leg.via}\u2069` : cfg.legs.direct
+    })
+  }
   setText(root, '[data-leg-date="out"]', f.day(trip.start))
   if (trip.end) setText(root, '[data-leg-date="back"]', f.day(trip.end))
   root.querySelectorAll<HTMLElement>('[data-leg="back"]').forEach((el) => (el.hidden = trip.oneway))
@@ -46,23 +60,10 @@ export function initFareStep() {
   /* ── Fares, bags and the breakdown ──────────────────── */
   const fareEls = [...root.querySelectorAll<HTMLElement>('[data-fare]')]
   const fareOf = (el: HTMLElement) => round1000(base * (1 + Number(el.dataset.add)))
-  const light = fareOf(fareEls[0])
-  for (const el of fareEls) {
-    setText(el, '[data-fare-price]', f.money(fareOf(el)))
-    const diff = fareOf(el) - light
-    setText(el, '[data-fare-diff]', diff > 0 ? `+ ${f.money(diff)}` : '')
-  }
+  for (const el of fareEls) setText(el, '[data-fare-price]', f.money(fareOf(el)))
   const want = q.get('fare')
   const pre = want && fareEls.find((el) => el.dataset.fare === want)
   if (pre) pre.querySelector<HTMLInputElement>('input')!.checked = true
-  // Phones swipe the fares sideways: start with the chosen one in view (RTL-safe, measured not scrollLeft).
-  const fareRow = fareEls[0]?.parentElement
-  const on = fareEls.find((x) => x.querySelector<HTMLInputElement>('input')!.checked)
-  if (fareRow && on && fareRow.scrollWidth > fareRow.clientWidth + 1) {
-    const rr = fareRow.getBoundingClientRect()
-    const br = on.getBoundingClientRect()
-    fareRow.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2) })
-  }
 
   let bags = Math.max(0, Math.min(cfg.bag.max, Number(q.get('bags')) || 0))
   const bagOut = root.querySelector<HTMLOutputElement>('[data-bags]')!

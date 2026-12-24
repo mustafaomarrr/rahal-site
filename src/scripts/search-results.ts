@@ -7,6 +7,7 @@
  */
 import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
+import { paintLegs, type LegWords } from './flight-legs'
 import { dayFactor, isoDay, parseDay } from '../lib/day-price'
 import { roomNight, ticketTotal } from '../lib/price'
 import { hotelPeople, tripPeople } from '../lib/trip-rules'
@@ -45,6 +46,7 @@ type Cfg = {
   hotelWords?: HotelWords
   cmp: CompareLabels & { perNight: string; perPerson: string; total: string }
   /** Hotels: labels inside the live map, and the list separator for the page language. */
+  legs?: LegWords
   mapUi?: { title: string; marker: string; credit: string; feedback: string }
   listSep?: string
 }
@@ -138,13 +140,8 @@ export async function initSearchResults() {
     set('[data-to-name]', name(to))
     set('[data-from-code]', from)
     set('[data-to-code]', to)
-    // A stop can't be the place you're flying to or from.
-    root.querySelectorAll<HTMLElement>('[data-via]').forEach((el) => {
-      if (el.dataset.via === to || el.dataset.via === from) el.textContent = to === 'AMM' ? 'DOH' : 'AMM'
-    })
-    root.querySelectorAll<HTMLElement>('[data-via-name]').forEach((el) => {
-      if (el.dataset.viaName === to || el.dataset.viaName === from) el.textContent = name(to === 'AMM' ? 'DOH' : 'AMM')
-    })
+    // Flight times, stops and landing times for this route, from real airport positions.
+    paintLegs(root, cfg.legs!, from, to, start, oneway ? null : end, name)
     const people = tripPeople(q.get('people'))
     const travellers = people.adults + people.children + people.infants
     set('[data-meta-people]', `${nf.format(travellers)} ${travellers === 1 ? cfg.one : cfg.many} · ${cfg.classes[Number(q.get('cabin')) || 0] ?? cfg.classes[0]}`)

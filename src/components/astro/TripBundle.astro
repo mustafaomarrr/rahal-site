@@ -16,6 +16,7 @@ import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { hotelCities } from '../../data/hotels'
 import { hotelName, hotelsIn, placeName } from '../../lib/hotels'
+import { planLeg } from '../../lib/route-legs'
 import { sampleFlights, samplePlans, tripBundle } from '../../data/search-sample'
 import { places, say } from '../../data/places'
 import site from '../../data/site.json'
@@ -43,7 +44,7 @@ if (cityHotels) {
   const opts = cityHotels.IST!.map((h, i): Opt => ({ key: `hotel:${h.id}`, kind: 'hotel', base: h.price, tax: h.tax, name: h.name, tag: i ? w.lower : s.hotels.sort.near, meta: h.meta, stars: h.stars }))
   groups.push({ kind: 'hotel', head: w.stayIn, opts })
 } else {
-  const fs = sampleFlights.map((x, i) => ({ ...x, i, total: x.out.dur + x.back.dur }))
+  const fs = sampleFlights.map((x, i) => ({ ...x, i, total: planLeg(x.air, x.out, 'BGW', 'IST', new Date()).dur }))
   const cheap = [...fs].sort((a, b) => a.price - b.price)[0]
   const fast = [...fs].filter((x) => x.i !== cheap.i).sort((a, b) => a.total - b.total)[0]
   const air = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
@@ -53,7 +54,7 @@ if (cityHotels) {
     base: x.price,
     name: air(x.air),
     tag,
-    meta: x.out.stops === 0 ? s.flights.direct : s.flights.stop,
+    meta: planLeg(x.air, x.out, 'BGW', 'IST', new Date()).stops === 0 ? s.flights.direct : s.flights.stop,
   })
   groups.push({ kind: 'flight', head: w.flyTo, opts: [flightOpt(cheap, w.cheapest), flightOpt(fast, w.fastest)] })
 }
@@ -75,6 +76,8 @@ const cfg = {
     days: { one: s.esim.daysOne ?? s.esim.days, other: s.esim.days },
     unlimited: s.esim.unlimited,
     light: w.light,
+    direct: s.flights.direct,
+    stop: s.flights.stop,
     onePhone: w.onePhone,
     add: w.add,
     added: w.added,
@@ -85,7 +88,7 @@ const cfg = {
 }
 ---
 
-<section class:list={['trip', page === 'esim' && 'is-plain', cls]} aria-labelledby="trip-h" data-trip={JSON.stringify(cfg)} hidden>
+<section class:list={['trip', page !== 'hotel' && 'is-plain', cls]} aria-labelledby="trip-h" data-trip={JSON.stringify(cfg)} hidden>
   <div class="trip-head">
     <h2 id="trip-h" class="text-h3 font-bold">{w.title}</h2>
     <p class="text-small text-soft">{w.lead}</p>
@@ -179,7 +182,7 @@ const cfg = {
   .trip-inst { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: var(--text-small); color: var(--color-grey-700); }
   .trip-note { display: flex; align-items: center; gap: 0.35rem; }
   .ltr-run { unicode-bidi: isolate; }
-  /* On the eSIM page: plain rows split by lines, no card and no tags. */
+  /* On the eSIM and flight pages: plain rows split by lines, no card and no tags. */
   .trip.is-plain { padding: clamp(1.5rem, 4vw, 2.25rem) 0 0; margin-top: clamp(1.5rem, 4vw, 2.25rem); border: 0; border-top: 1px solid var(--color-line); border-radius: 0; }
   .is-plain .trip-head h2 { font-size: var(--text-h2); }
   .is-plain .trip-opts { gap: 0; }
