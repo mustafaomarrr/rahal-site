@@ -100,7 +100,7 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
       <button type="button" data-kind="arr" aria-pressed="false">{t.tabs.arr}</button>
     </div>
   </header>
-  <ul class="fw-row" data-fw-row style={`--n:${rows.length}`} set:html={rows.map((f) => sliceHtml(f, f === open, ctx, iconSvg, now)).join('')} />
+  <ul class:list={['fw-row', onPhoto && 'is-new']} data-fw-row style={`--n:${rows.length}`} set:html={rows.map((f) => sliceHtml(f, f === open, ctx, iconSvg, now)).join('')} />
   <p class="sr-only" role="status" data-fw-say></p>
   <script is:inline type="application/json" data-fw-ctx set:html={JSON.stringify({ ctx, sample: FLIGHT_BOARD.sample ? FLIGHT_BOARD_SAMPLE : [], late: t.late, none: t.none }).replace(/</g, '\\u003c')} />
   <IconPaths names={clientIcons} />
@@ -171,10 +171,31 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
   /* Without a script nothing opens and the clock can't tick. */
   html:not(.js) .fw-now { display: none; }
 
-  /* Beside the headline there is less height; on narrow columns fewer slim photos fit. */
+  /* Beside the headline there is less height. */
   .fw.is-on-photo { --pic: 11rem; }
-  @container fw (max-width: 26rem) { .fw-slice:nth-child(5):not(.is-open) { display: none; } }
-  @container fw (max-width: 20.5rem) { .fw-slice:nth-child(4):not(.is-open) { display: none; } }
+
+  /* Less width, fewer slim photos: four flights in all, three on phones, two on the smallest. */
+  @container fw (max-width: 30.99rem) {
+    .fw-row { --n: 4 !important; }
+    .fw-slice:nth-child(n + 5):not(.is-open) { display: none; }
+  }
+  /* Phones: the facts stack under the photo, city and time first, then the countdown. */
+  @container fw (max-width: 27.49rem) {
+    .fw-row { --n: 3 !important; --base: 7.75rem; }
+    .fw-slice:nth-child(n + 4):not(.is-open) { display: none; }
+    .fw-info { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-rows: max-content; gap: 0 0.5rem; align-items: baseline; }
+    .fw-main, .fw-when { display: contents; }
+    .fw-place { grid-area: 1 / 1; font-size: 1.375rem; }
+    .fw-when > :last-child { grid-area: 1 / 2; text-align: end; }
+    .fw-when > :first-child { grid-area: 2 / 1; }
+    .fw-when > .fw-big { grid-area: 2 / 2; text-align: end; }
+    .fw-big b { font-size: 1.875rem; }
+    .fw-line { grid-column: 1 / -1; }
+  }
+  @container fw (max-width: 18.49rem) {
+    .fw-row { --n: 2 !important; }
+    .fw-slice:nth-child(n + 3):not(.is-open) { display: none; }
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     .fw-slice { transition: flex-grow 0.5s var(--ease-in-out-rahal); }

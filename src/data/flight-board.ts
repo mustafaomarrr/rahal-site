@@ -24,7 +24,7 @@ export const FLIGHT_BOARD = { on: true, airport: 'BGW', max: 5, sample: true, fe
  * Where the landmark sits across each city's photo (0 = left edge, 1 = right edge), so a slim photo still shows it.
  * The photos themselves are in src/data/photos.ts; a city that isn't here uses the middle.
  */
-export const PHOTO_FOCUS: Record<string, number> = {}
+export const PHOTO_FOCUS: Record<string, number> = { IST: 0.36, DXB: 0.48, CAI: 0.55, BEY: 0.25, AMM: 0.87, DOH: 0.84, TBS: 0.7, GYD: 0.37 }
 
 /** Departures and arrivals have their own statuses, so "baggage" can only ever show on a flight that landed here. */
 export type DepStatus = 'onTime' | 'boarding' | 'gateClosed' | 'delayed' | 'departed' | 'cancelled'
