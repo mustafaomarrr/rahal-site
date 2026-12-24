@@ -238,7 +238,8 @@ const ar = {
   },
   /** Loading, empty and error states on the results pages. */
   states: {
-    loading: 'جاري نجيب أفضل النتائج…',
+    /** Under the loader, after the press of a search. */
+    finding: { flights: 'ندوّرلك على رحلتك', hotels: 'ندوّرلك على فندقك', esim: 'ندوّرلك على باقتك' },
     empty: { flights: 'ما لگينا رحلات بهالتواريخ', hotels: 'ما لگينا فنادق متوفرة بهالتواريخ', esim: 'ما لگينا باقة لهالوجهة' },
     filtered: { flights: 'ما في رحلة تطابق فلاترك', hotels: 'ما في فندق يطابق فلاترك', esim: 'ما في باقة تطابق اختيارك' },
     emptyLead: 'جرّب يوم قبل أو بعد، أو غيّر البحث.',
@@ -387,7 +388,7 @@ const en: Localized<SearchCopy>['en'] = {
     },
   },
   states: {
-    loading: 'Finding the best results…',
+    finding: { flights: 'Finding your flight', hotels: 'Finding your hotel', esim: 'Finding your eSIM' },
     empty: { flights: 'No flights on these dates', hotels: 'No hotels free on these dates', esim: 'No plans for this destination' },
     filtered: { flights: 'No flights match your filters', hotels: 'No hotels match your filters', esim: 'No plans match your choice' },
     emptyLead: 'Try a day earlier or later, or change your search.',
@@ -543,7 +544,8 @@ const ku: Localized<SearchCopy>['ku'] = {
   },
   /* DRAFT SORANI (Dec 17 2026) – states block NEEDS REVIEW by the Rahal team. */
   states: {
-    loading: 'باشترین ئەنجامەکان دەدۆزینەوە…',
+    // DRAFT: for a Sorani speaker's review.
+    finding: { flights: 'گەشتەکەت دەدۆزینەوە', hotels: 'هوتێلەکەت دەدۆزینەوە', esim: 'پاکێجەکەت دەدۆزینەوە' },
     empty: { flights: 'لەم ڕێکەوتانەدا هیچ فڕینێک نییە', hotels: 'لەم ڕێکەوتانەدا هیچ هوتێلێکی بەتاڵ نییە', esim: 'هیچ پاکێجێک بۆ ئەم شوێنە نییە' },
     filtered: { flights: 'هیچ فڕینێک لەگەڵ فلتەرەکانت ناگونجێت', hotels: 'هیچ هوتێلێک لەگەڵ فلتەرەکانت ناگونجێت', esim: 'هیچ پاکێجێک لەگەڵ هەڵبژاردنەکەت ناگونجێت' },
     emptyLead: 'ڕۆژێک پێشتر یان دواتر تاقی بکەرەوە، یان گەڕانەکە بگۆڕە.',

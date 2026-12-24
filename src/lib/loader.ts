@@ -20,7 +20,7 @@ const line = (k: keyof typeof LINES, clip: string) => `<g clip-path="url(#rl-${c
 export const LOADER_CLIPS = `<clipPath id="rl-ha"><path d="${LOGO_HA}"/></clipPath><clipPath id="rl-lam"><path d="${LOGO_LAM}"/></clipPath><clipPath id="rl-road"><path d="${LOGO_ROAD}"/></clipPath>`
 
 /** A search shows the loader until the name has been written once (it is whole at 60% of a round), however fast the results are. */
-export const SEARCH_SHOWS = 1700
+export const SEARCH_SHOWS = 1100
 /** Where the page that sends a search tells the results page when it began (sessionStorage). */
 export const SEARCH_BEGAN = 'rahal-search-began'
 

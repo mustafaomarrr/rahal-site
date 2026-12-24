@@ -11,21 +11,22 @@ import { ui } from '../../i18n/ui'
 import { searchCopy } from '../../i18n/pages/search'
 import { LOADER_CLIPS, LOADER_SVG, SEARCH_BEGAN, SEARCH_SHOWS } from '../../lib/loader'
 
-interface Props { locale: Locale; results?: boolean }
-const { locale, results = false } = Astro.props
-const page = pick(ui, locale, 'ui').common.loading
-const search = pick(searchCopy, locale, 'search').states.loading
+/** `results`: the service, on a results page (flights, hotels or esim). */
+interface Props { locale: Locale; results?: string }
+const { locale, results } = Astro.props
+const page = pick(ui, locale, 'ui').common.moment
+const search = pick(searchCopy, locale, 'search').states.finding
 ---
 
 <div class="page-loader" data-page-loader hidden>
   <span class="rl" data-page-loader-mark set:html={results ? LOADER_SVG : undefined}></span>
-  <p data-page-loader-text data-page={page} data-search={search} aria-hidden="true"></p>
+  <p data-page-loader-text data-page={page} data-flights={search.flights} data-hotels={search.hotels} data-esim={search.esim} aria-hidden="true"></p>
 </div>
 <p class="sr-only" role="status" data-page-loader-say></p>
 {results && <div aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><svg width="0" height="0"><defs set:html={LOADER_CLIPS} /></svg></div>}
 {
   results && (
-    <script is:inline define:vars={{ key: SEARCH_BEGAN, shows: SEARCH_SHOWS }}>
+    <script is:inline define:vars={{ key: SEARCH_BEGAN, shows: SEARCH_SHOWS, results }}>
       // Came from a search on this site: carry on with its loader from the point it had reached. Back, reload and
       // links from outside open the results at once.
       let began = 0
@@ -35,7 +36,7 @@ const search = pick(searchCopy, locale, 'search').states.loading
         const veil = document.querySelector('[data-page-loader]')
         const words = veil.querySelector('[data-page-loader-text]')
         const root = document.documentElement
-        words.textContent = words.dataset.search
+        words.textContent = words.dataset[results]
         veil.style.setProperty('--rl-gone', `-${gone}ms`)
         veil.classList.add('is-going')
         root.classList.add('rl-ready', 'is-waiting')
@@ -48,7 +49,7 @@ const search = pick(searchCopy, locale, 'search').states.loading
             veil.style.removeProperty('--rl-gone')
             words.textContent = ''
             root.classList.remove('is-waiting')
-          }, 200)
+          }, 150)
         }, shows - gone)
       }
     </script>

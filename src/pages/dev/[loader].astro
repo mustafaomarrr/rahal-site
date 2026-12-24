@@ -14,7 +14,7 @@ import { airport } from '../../i18n/pages/airport'
 export function getStaticPaths() {
   return process.env.VERCEL_ENV === 'production' ? [] : [{ params: { loader: 'loader' } }]
 }
-const finding = searchCopy.ar.states.loading
+const finding = searchCopy.ar.states.finding.flights
 const more = airport.ar.loading
 ---
 <Base locale="ar" path="/dev/loader" pageId="dev" title="Loader" noindex>
@@ -47,7 +47,7 @@ const more = airport.ar.loading
       const veil = document.querySelector<HTMLElement>('[data-page-loader]')!
       const text = veil.querySelector<HTMLElement>('[data-page-loader-text]')!
       const show = (on: boolean) => {
-        text.textContent = on ? text.dataset.search! : ''
+        text.textContent = on ? text.dataset.flights! : ''
         document.documentElement.classList.toggle('is-waiting', on)
         veil.hidden = !on
       }

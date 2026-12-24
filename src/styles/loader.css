@@ -1,4 +1,4 @@
-/* The Rahal loader (lib/loader.ts draws it). It is always the whole logo; a round lasts 2.6s.
+/* The Rahal loader (lib/loader.ts draws it). It is always the whole logo; a round lasts 1.7s.
    The dash lengths are the lengths of the four lines: loop 26.2, base 46.3, road 37.4, lam 45.3. */
 @layer components {
   .rl { display: inline-block; flex: none; line-height: 0; color: var(--color-forest); }
@@ -8,7 +8,7 @@
   .rl-track { fill: var(--rl-track, var(--color-grey-200)); }
   .rl.is-small .rl-track { fill: var(--rl-track, var(--color-grey-300)); }
   .surface-forest .rl { color: var(--color-volt); --rl-track: var(--color-forest-700); }
-  .rl-run { stroke: var(--rl-ink, currentColor); stroke-width: 5.4; stroke-linejoin: round; animation-duration: 2.6s; animation-timing-function: linear; animation-iteration-count: infinite; stroke-dasharray: var(--l) 200; stroke-dashoffset: var(--l); }
+  .rl-run { stroke: var(--rl-ink, currentColor); stroke-width: 5.4; stroke-linejoin: round; animation-duration: 1.7s; animation-timing-function: linear; animation-iteration-count: infinite; stroke-dasharray: var(--l) 200; stroke-dashoffset: var(--l); }
   /* Until the script has put the logo shapes on the page, only the grey logo shows. */
   html:not(.rl-ready) .rl-run { visibility: hidden; }
   .rl-loop { --l: 26.2; animation-name: rl-loop; }
@@ -56,11 +56,11 @@
 
   /* The page loader: white under the header, the name in the middle of the screen. */
   .page-loader { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 1.25rem; padding: 5rem 1.25rem; background: var(--color-paper); text-align: center; }
-  .page-loader p { min-height: 1.75rem; font-weight: 500; color: var(--color-ink-60); }
+  .page-loader p { min-height: 2rem; font-size: 1.25rem; line-height: 1.6; font-weight: 700; color: var(--color-forest); }
   .page-loader .rl { width: clamp(6rem, 4.5rem + 5vw, 8rem); }
   /* On the results page the search's loader goes on from where the page before it was, and fades when the name is whole. */
   .page-loader.is-going .rl-run { animation-delay: var(--rl-gone); }
-  .page-loader.is-leaving { opacity: 0; transition: opacity 0.2s var(--ease-out-rahal); }
+  .page-loader.is-leaving { opacity: 0; transition: opacity 0.15s var(--ease-out-rahal); }
   @keyframes rl-show { from { opacity: 0; } to { opacity: 1; } }
 }
 /* Unlayered: it has to beat the header's own z-40. */

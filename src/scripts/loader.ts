@@ -120,7 +120,7 @@ const begin = (to: URL, from: Element | null, how = 'push') => {
   calm()
   const search = isSearch(to, from, how)
   const show = () => {
-    const words = (/\/search\//.test(to.pathname) ? text?.dataset.search : text?.dataset.page) ?? ''
+    const words = text?.dataset[to.pathname.match(/\/search\/(\w+)/)?.[1] ?? 'page'] ?? text?.dataset.page ?? ''
     if (text) text.textContent = words
     if (spoken) spoken.textContent = words
     document.documentElement.classList.add('is-waiting')
