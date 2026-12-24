@@ -1,0 +1,1 @@
+import"./tabs.g9QlLSsh.js";import{n as e}from"./phone-app.CJwi-sHl.js";e(navigator.userAgent,navigator.maxTouchPoints)===`android`&&document.getElementById(`phone-tab-android`)?.click();
