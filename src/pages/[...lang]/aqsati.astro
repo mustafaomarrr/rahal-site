@@ -105,11 +105,11 @@ const cfg = {
         <form class="mt-6 space-y-6" data-aqsati-calc data-cfg={JSON.stringify(cfg)} novalidate>
           <div>
             <label for="aq-amount" class="block font-bold">{a.calc.amount}</label>
-            <div class="amount mt-2 flex min-h-14 items-center gap-3 rounded-chip border-2 border-grey-200 bg-paper px-4 focus-within:border-forest">
+            <div class="amount mt-2 flex min-h-14 items-center gap-3 rounded-chip border-2 border-grey-500 bg-paper px-4 focus-within:border-forest">
               <input id="aq-amount" name="amount" type="text" inputmode="numeric" autocomplete="off" dir="ltr" value={String(AQSATI_EXAMPLE_TOTAL)} aria-describedby="aq-example aq-err" class="min-w-0 flex-1 bg-transparent py-3 text-h3 font-bold tabular-nums outline-none" />
               <span class="shrink-0 text-small font-bold text-soft">{ac.currency}</span>
             </div>
-            <p id="aq-err" class="mt-2 text-small font-bold text-danger" data-err data-invalid={a.calc.invalid} data-too-big={a.calc.tooBig} role="alert" hidden></p>
+            <p id="aq-err" class="mt-2 text-small font-bold text-danger-fg" data-err data-invalid={a.calc.invalid} data-too-big={a.calc.tooBig} role="alert" hidden></p>
             <p id="aq-example" class="mt-2 text-micro text-soft">{a.calc.example}</p>
           </div>
 

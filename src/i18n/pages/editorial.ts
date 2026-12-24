@@ -334,7 +334,7 @@ export const editorial: Localized<Copy> = {
         next: 'شوێنی دواتر',
         close: 'داخستن',
       },
-      regions: { all: 'هەموو ناوچەکان', mideast: 'ڕۆژهەڵاتی ناوەڕاست', europe: 'ئەوروپا', asia: 'ئاسیا', africa: 'ئەفریقا', americas: 'ئەمریکاکان' },
+      regions: { all: 'هەموو ناوچەکان', mideast: 'ڕۆژهەڵاتی ناوەڕاست', europe: 'ئەورووپا', asia: 'ئاسیا', africa: 'ئەفریقا', americas: 'ئەمریکاکان' },
       browse: { title: 'شوێنی مەبەستەکەت هەڵبژێرە', search: 'بەدوای وڵاتێکدا بگەڕێ', visaAny: 'هەموو جۆرەکانی ڤیزا', cards: 'کارت', list: 'لیست', view: 'شێوازی پیشاندان', sort: 'ڕیزکردن', sorts: { featured: 'هەڵبژێردراو', near: 'نزیکترین لە بەغدا', az: 'ئەلفوبێیی' }, shown: 'شوێن', clear: 'سڕینەوەی گەڕان' },
       km: 'کم لە بەغداوە',
       kmUnit: 'کم',

@@ -38,6 +38,7 @@ const u = pick(ui, locale, 'ui')
 const hl = pick(homeLayout, locale, 'home-layout')
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
+const listSep = locale === 'en' ? ', ' : '، '
 
 const styleIcon: Record<Style, IconName> = { family: 'family', honeymoon: 'heartOutline', budget: 'wallet', shopping: 'bag', nature: 'park' }
 const easeIcon: Record<Ease, IconName> = { free: 'check', easy: 'ticket', needed: 'payments' }
@@ -210,7 +211,7 @@ const jsonLd = [
             <li class="relative min-w-0" data-item data-more={i >= 12 ? '' : undefined} data-slug={x.slug} data-name={x.names} data-region={x.region} data-styles={x.styles.join(' ')} data-seasons={x.seasons.join(' ')} data-ease={x.ease}>
               <a href={x.href} class="dcard card-link group flex h-full flex-col bg-paper">
                 <span class="block overflow-hidden rounded-card">
-                  <WebPhoto id={x.photo} alt={`${v.photoOf} ${x.city}، ${x.name}`} sizes="(min-width: 64rem) 22rem, (min-width: 48rem) 33vw, 50vw" class="lift aspect-[4/3] w-full" />
+                  <WebPhoto id={x.photo} alt={`${v.photoOf} ${x.city}${listSep}${x.name}`} sizes="(min-width: 64rem) 22rem, (min-width: 48rem) 33vw, 50vw" class="lift aspect-[4/3] w-full" />
                 </span>
                 <span class="flex flex-1 flex-col px-1 pb-1 pt-3">
                   <span class="block text-h3 font-bold leading-snug">{x.name}</span>
@@ -244,7 +245,7 @@ const jsonLd = [
               <WebPhoto id={x.photo} alt="" width={800} height={450} sizes="(min-width: 64rem) 30rem, 85vw" class="lift aspect-[16/9] w-full" />
               <span class="absolute end-3 top-3 rounded-pill bg-mint px-3 py-1 text-micro font-bold">{x.plan ? v.curated.ready : v.curated.guide}</span>
               <span class="trip-body absolute inset-x-3 bottom-3 rounded-chip bg-paper px-4 py-3">
-                <span class="block text-h3 font-bold">{x.plan ? `${num(x.plan)} ${v.curated.days} ${x.city}` : `${x.city}، ${x.name}`}</span>
+                <span class="block text-h3 font-bold">{x.plan ? `${num(x.plan)} ${v.curated.days} ${x.city}` : `${x.city}${listSep}${x.name}`}</span>
                 <span class="block truncate text-small text-soft">{x.styles.slice(0, 3).map((s) => v.styles[s]).join(' · ')}</span>
               </span>
             </a>
@@ -287,7 +288,7 @@ const jsonLd = [
       <div class="grid gap-6 overflow-y-auto px-5 py-5">
         <div>
           <label for="s-region" class="flex items-center gap-2 font-bold"><Icon name="place" className="size-5" />{v.filters.region}</label>
-          <select id="s-region" data-s-region class="mt-3 min-h-12 w-full rounded-chip border border-grey-300 bg-paper px-4">
+          <select id="s-region" data-s-region class="mt-3 min-h-12 w-full rounded-chip border border-grey-500 bg-paper px-4">
             <option value="all">{g.regions.all}</option>
             {regions.map((r) => <option value={r} data-lon={REGION_VIEW[r].lon} data-lat={REGION_VIEW[r].lat}>{g.regions[r]}</option>)}
           </select>
@@ -353,7 +354,7 @@ const jsonLd = [
         <p class="-mt-1 text-small text-soft">{g.trips.newsLine}</p>
         <label for="trips-email" class="sr-only">{hl.newsletter.label}</label>
         <div class="mt-1 flex gap-2">
-          <input id="trips-email" type="email" required autocomplete="email" inputmode="email" dir="ltr" placeholder={hl.newsletter.placeholder} class="min-h-12 w-full min-w-0 flex-1 rounded-pill border-2 border-grey-200 bg-paper px-4 text-body focus:border-forest focus:outline-none" />
+          <input id="trips-email" type="email" required autocomplete="email" inputmode="email" dir="ltr" placeholder={hl.newsletter.placeholder} class="min-h-12 w-full min-w-0 flex-1 rounded-pill border-2 border-grey-500 bg-paper px-4 text-body focus:border-forest focus:outline-none" />
           <button type="submit" class="btn btn-primary shrink-0 px-4">{g.trips.newsCta}</button>
         </div>
         <p class="min-h-5 text-small font-bold" role="status" data-newsletter-done></p>
@@ -368,18 +369,14 @@ const jsonLd = [
   :global(html:not(.js)) .js-only, :global(html:not(.js)) .tools { display: none !important; }
 
   /* Search bar: one white pill with a grey outline. */
-  .search { min-height: 3.75rem; align-items: center; gap: 0.75rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-pill); background: var(--color-paper); padding-inline: 1.25rem 0.375rem; transition: border-color 0.2s; }
+  .search { min-height: 3.75rem; align-items: center; gap: 0.75rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-pill); background: var(--color-paper); padding-inline: 1.25rem 0.375rem; transition: border-color 0.2s; }
   .search:focus-within { border-color: var(--color-forest); }
   @media (min-width: 64rem) { .search { min-height: 4.25rem; } }
   .search input::-webkit-search-cancel-button { display: none; }
 
-  /* Filters: four select pills and the trip-style chips (pressed = mint with a forest outline). */
+  /* Filters: the trip-style chips (pressed = mint with a forest outline). */
   .chips { scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
-  .fsel { position: relative; display: flex; min-height: 3.25rem; flex-shrink: 0; align-items: center; gap: 0.5rem; border-radius: var(--radius-pill); border: 1px solid var(--color-grey-200); background: var(--color-grey-50); padding-inline: 1rem 0.75rem; font-weight: 500; font-size: var(--text-small); transition: border-color 0.2s, background-color 0.2s; }
-  .fsel:hover, .fsel:focus-within { border-color: var(--color-forest); background: var(--color-paper); }
-  .fsel select { min-width: 0; flex: 1; appearance: none; background: transparent; padding-inline-end: 1.5rem; outline: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%23003E2B'%3E%3Cpath d='M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80A8 8 0 0 1 53.66 90.34L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.25rem; background-position: right center; }
-  :global([dir='rtl']) .fsel select { background-position: left center; }
   .fchip { display: inline-flex; min-height: 3rem; flex-shrink: 0; align-items: center; gap: 0.5rem; padding-inline: 1.25rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-grey-200); background: var(--color-paper); font-weight: 500; font-size: var(--text-small); white-space: nowrap; transition: background-color 0.2s, border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   .fchip:hover { border-color: var(--color-forest); }
   .fchip:active { transform: scale(0.96); }
@@ -414,8 +411,8 @@ const jsonLd = [
 
   /* Phone booking bar. */
   .bookbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid var(--color-grey-200); background: var(--color-paper); padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); }
-  .barbtn { display: grid; min-width: 3.5rem; min-height: 3rem; justify-items: center; gap: 0.1rem; font-size: 0.6875rem; font-weight: 500; }
-  .barcount { position: absolute; top: -0.35rem; inset-inline-end: -0.6rem; min-width: 1.25rem; border-radius: 999px; background: var(--color-forest); color: var(--color-paper); font-size: 0.6875rem; line-height: 1.25rem; text-align: center; }
+  .barbtn { display: grid; min-width: 3.5rem; min-height: 3rem; justify-items: center; gap: 0.1rem; font-size: 0.75rem; font-weight: 500; }
+  .barcount { position: absolute; top: -0.35rem; inset-inline-end: -0.6rem; min-width: 1.25rem; border-radius: 999px; background: var(--color-forest); color: var(--color-paper); font-size: 0.75rem; line-height: 1.25rem; text-align: center; }
 
   /* Filter sheet (phones) and My trips (side sheet). */
   .fsheet { margin: auto 0 0; width: 100vw; max-width: 100vw; max-height: 90dvh; padding: 0; border: 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-paper); }

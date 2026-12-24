@@ -15,7 +15,7 @@ const lang = (document.documentElement.lang || 'ar').split('-')[0]
 const base = lang === 'en' ? 'en-GB' : lang === 'ckb' || lang === 'ku' ? 'ckb-IQ' : 'ar-IQ'
 const loc = dateLocale(base)
 const T = {
-  ar: { pick: 'اختار التاريخ', prev: 'الشهر السابق', next: 'الشهر التالي', month: 'الشهر', year: 'السنة', clear: 'امسح', close: 'إغلاق' },
+  ar: { pick: 'اختار التاريخ', prev: 'الشهر السابق', next: 'الشهر التالي', month: 'الشهر', year: 'السنة', clear: 'امسح', close: 'سكّر' },
   en: { pick: 'Select date', prev: 'Previous month', next: 'Next month', month: 'Month', year: 'Year', clear: 'Clear', close: 'Close' },
   ckb: { pick: 'بەروار هەڵبژێرە', prev: 'مانگی پێشوو', next: 'مانگی داهاتوو', month: 'مانگ', year: 'ساڵ', clear: 'سڕینەوە', close: 'داخستن' },
 }[lang === 'en' ? 'en' : lang === 'ckb' || lang === 'ku' ? 'ckb' : 'ar']!

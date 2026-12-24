@@ -1,16 +1,8 @@
 /**
- * Travel guide geography (Dec 17 2026, build time only): region of each guide, distance from Baghdad,
- * reading time, the dotted land grid the globe on /travel-guide draws,
- * and the map frame the route map on each guide page uses.
- *
- * Nothing here is content: regions are plain geography, distances are great-circle kilometres from Baghdad
- * computed from each guide's own lat/lon (src/data/guides.json), and land comes from world-atlas (Natural Earth
- * 110m, public domain). d3-geo and topojson-client run at build time only; nothing ships to the browser.
+ * Travel guide geography (Dec 17 2026, build time only): region of each guide, distance from Baghdad and
+ * reading time. Nothing here is content: regions are plain geography, distances are great-circle kilometres from
+ * Baghdad computed from each guide's own lat/lon (src/data/guides.json).
  */
-import { geoContains, geoInterpolate } from 'd3-geo'
-import { feature } from 'topojson-client'
-import type { Topology, GeometryCollection } from 'topojson-specification'
-import land110 from 'world-atlas/land-110m.json'
 import type { Guide, BodyItem, BodySection } from './editorial'
 
 export const BAGHDAD = { lat: 33.3152, lon: 44.3661 }
@@ -74,91 +66,4 @@ export function readingMinutes(intro: BodyItem[], sections: BodySection[]): numb
     s.items.forEach(count)
   }
   return Math.max(1, Math.round(n / 200))
-}
-
-// ── Land ────────────────────────────────────────────────────────────────
-const topo = land110 as unknown as Topology<{ land: GeometryCollection }>
-const land = feature(topo, topo.objects.land)
-
-let dotsCache: number[] | null = null
-/**
- * Points on land, about every 2 degrees, spaced evenly on the sphere (the longitude step widens toward the
- * poles). Antarctica is left out. Returned flat: [lat, lon, lat, lon, …] with one decimal.
- */
-export function landDots(step = 2): number[] {
-  if (dotsCache) return dotsCache
-  const out: number[] = []
-  for (let lat = -58; lat <= 82; lat += step) {
-    const lonStep = step / Math.max(0.2, Math.cos(lat * rad))
-    for (let lon = -180; lon < 180; lon += lonStep) {
-      if (geoContains(land, [lon, lat])) out.push(Math.round(lat * 10) / 10, Math.round(lon * 10) / 10)
-    }
-  }
-  dotsCache = out
-  return out
-}
-
-// ── Flat dotted world map (equirectangular) ────────────────────────────
-/** Map frame: 1 unit per degree of longitude, latitudes 84°N to 58°S. */
-export const MAP = { w: 360, h: 142, top: 84 }
-export const mapX = (lon: number) => lon + 180
-export const mapY = (lat: number) => MAP.top - lat
-
-/** Great-circle route from Baghdad to a point, as an SVG path in map units (split if it crosses the date line). */
-export function routePath(to: { lat: number; lon: number }, steps = 48): string {
-  const f = geoInterpolate([BAGHDAD.lon, BAGHDAD.lat], [to.lon, to.lat])
-  let d = ''
-  let prev: [number, number] | null = null
-  for (let i = 0; i <= steps; i++) {
-    const [lon, lat] = f(i / steps)
-    const move = !prev || Math.abs(lon - prev[0]) > 180
-    d += `${move ? 'M' : 'L'}${mapX(lon).toFixed(2)} ${mapY(lat).toFixed(2)}`
-    prev = [lon, lat]
-  }
-  return d
-}
-
-/** A viewBox around Baghdad and the destination, at a fixed ratio, with room around both. */
-export function routeView(to: { lat: number; lon: number }, ratio = 16 / 10): string {
-  const xs = [mapX(BAGHDAD.lon), mapX(to.lon)]
-  const ys = [mapY(BAGHDAD.lat), mapY(to.lat)]
-  // Pull the arc's own bulge in (great circles bow toward the pole).
-  const f = geoInterpolate([BAGHDAD.lon, BAGHDAD.lat], [to.lon, to.lat])
-  const [mlon, mlat] = f(0.5)
-  if (Math.abs(mlon - to.lon) < 180 && Math.abs(mlon - BAGHDAD.lon) < 180) {
-    xs.push(mapX(mlon))
-    ys.push(mapY(mlat))
-  }
-  let x0 = Math.min(...xs)
-  let x1 = Math.max(...xs)
-  let y0 = Math.min(...ys)
-  let y1 = Math.max(...ys)
-  const pad = Math.max(8, (x1 - x0) * 0.18, (y1 - y0) * 0.25)
-  x0 -= pad
-  x1 += pad
-  y0 -= pad
-  y1 += pad
-  // At least a regional view (about 100° wide), so near routes don't blow the dots up.
-  let w = Math.max(x1 - x0, 100)
-  let h = Math.max(y1 - y0, 100 / ratio)
-  if (w / h > ratio) h = w / ratio
-  else w = h * ratio
-  const cx = (x0 + x1) / 2
-  const cy = (y0 + y1) / 2
-  let vx = cx - w / 2
-  let vy = cy - h / 2
-  if (h > MAP.h) {
-    h = MAP.h
-    w = h * ratio
-    vx = cx - w / 2
-    vy = 0
-  }
-  if (w > MAP.w) {
-    w = MAP.w
-    h = w / ratio
-    vx = 0
-  }
-  vx = Math.min(Math.max(vx, 0), MAP.w - w)
-  vy = Math.min(Math.max(vy, 0), MAP.h - h)
-  return `${vx.toFixed(1)} ${vy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`
 }
