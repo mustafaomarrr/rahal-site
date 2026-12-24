@@ -7,5 +7,5 @@
 import type { IconName } from '../lib/icons'
 import type { Locale } from '../lib/i18n'
 
-export const bookingsName: Record<Locale, string> = { ar: 'سفراتي', en: 'My trips', ku: 'سەفەرەکانم' }
-export const BOOKINGS_ICON: IconName = 'suitcase'
+export const bookingsName: Record<Locale, string> = { ar: 'حقيبتي', en: 'My trips', ku: 'سەفەرەکانم' }
+export const BOOKINGS_ICON: IconName = 'bag'
