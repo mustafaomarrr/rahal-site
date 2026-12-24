@@ -1,18 +1,16 @@
 ---
 /**
- * Site footer v4 (Dec 24 2026): two things on one quiet green ground, the logo and a short list of links, and one
- * last line under them. Nothing else: no columns, headings, tiles, badges or lines between things.
- *  - The logo is written once when it comes into view, ر first and then حال, like the loader.
- *  - Links: src/data/footer.ts. Words: src/i18n/pages/footer.ts. The checkout gets the one-line `compact` version.
+ * Site footer v5 (Dec 24 2026): two quiet rows. The logo, as small as in the header, and six links; under them the
+ * company's name and four icons. On phones the icons sit beside the logo and the links stand in two columns.
+ * Links: src/data/footer.ts. Words: src/i18n/pages/footer.ts. The checkout gets the one-line `compact` version.
  */
 import { Icon } from '../ui/Icon'
+import { Logo } from '../ui/Logo'
 import { localePath, pick, type Locale } from '../../lib/i18n'
 import { ui } from '../../i18n/ui'
 import { footer } from '../../i18n/pages/footer'
 import { CONTACT, SOCIALS, whatsappLink } from '../../lib/site'
-import { LOGO_RUNS } from '../../lib/loader'
-import { LOGO_BOX, LOGO_HA, LOGO_LAM, LOGO_ROAD } from '../../lib/logo-paths'
-import { FOOTER_LEGAL, FOOTER_LINKS, type FooterLink } from '../../data/footer'
+import { FOOTER_LINKS } from '../../data/footer'
 
 interface Props {
   locale: Locale
@@ -23,9 +21,7 @@ interface Props {
 const { locale, compact = false } = Astro.props
 const t = pick(ui, locale, 'ui')
 const f = pick(footer, locale, 'footer')
-const row = (list: FooterLink[]) => list.filter((l) => l.on !== false).map((l) => ({ href: l.href.startsWith('http') ? l.href : localePath(locale, l.href), label: f.links[l.label] }))
-const links = row(FOOTER_LINKS)
-const legal = row(FOOTER_LEGAL)
+const links = FOOTER_LINKS.filter((l) => l.on !== false).map((l) => ({ id: l.label, href: l.href.startsWith('http') ? l.href : localePath(locale, l.href), label: f.links[l.label] }))
 const icons = [{ id: 'whatsapp' as const, label: 'WhatsApp', href: whatsappLink() }, ...SOCIALS]
 ---
 
@@ -36,7 +32,7 @@ const icons = [{ id: 'whatsapp' as const, label: 'WhatsApp', href: whatsappLink(
         <ul class="flex flex-wrap items-center gap-x-6">
           <li><a href={CONTACT.phone.href} class="ft-link gap-2"><Icon name="phone" className="size-5 shrink-0" /><bdi dir="ltr">{CONTACT.phone.label}</bdi></a></li>
           <li><a href={whatsappLink()} class="ft-link gap-2" rel="noopener" target="_blank"><Icon name="whatsapp" className="size-5 shrink-0" /><bdi dir="ltr">WhatsApp</bdi></a></li>
-          {legal.map((l) => (
+          {links.filter((l) => l.id === 'privacy').map((l) => (
             <li><a href={l.href} class="ft-link">{l.label}</a></li>
           ))}
         </ul>
@@ -44,30 +40,20 @@ const icons = [{ id: 'whatsapp' as const, label: 'WhatsApp', href: whatsappLink(
       </div>
     </footer>
   ) : (
-    <footer class="ft surface-forest cv-auto" style="--cv: 637px; --cv-m: 340px; --cv-l: 360px" data-footer>
+    <footer class="ft surface-forest cv-auto" style="--cv: 280px; --cv-m: 180px; --cv-l: 180px" data-footer>
       <div class="container-x ft-in">
-        <svg class="ft-word" viewBox={LOGO_BOX} fill="none" aria-hidden="true" focusable="false" data-word>
-          <path class="ft-ink" d={LOGO_ROAD} />
-          <path class="ft-ink" d={LOGO_HA} />
-          <path class="ft-ink" d={LOGO_LAM} />
-          <g class="ft-pen" set:html={LOGO_RUNS} />
-        </svg>
+        <a href={localePath(locale, '/')} aria-label={t.a11y.home} class="ft-logo"><Logo className="h-7 w-16" /></a>
         <ul class="ft-links">
           {links.map((l) => (
             <li><a href={l.href} class="ft-link">{l.label}</a></li>
           ))}
         </ul>
-        <div class="ft-base">
-          <p>{f.rights}</p>
-          {legal.map((l) => (
-            <a href={l.href} class="ft-link">{l.label}</a>
+        <p class="ft-rights">{f.rights}</p>
+        <ul class="ft-icons" aria-label={f.follow}>
+          {icons.map((s) => (
+            <li><a href={s.href} aria-label={s.label} rel="noopener" target="_blank"><Icon name={s.id} className="size-5" /></a></li>
           ))}
-          <ul class="ft-icons" aria-label={f.follow}>
-            {icons.map((s) => (
-              <li><a href={s.href} aria-label={s.label} rel="noopener" target="_blank"><Icon name={s.id} className="size-6" /></a></li>
-            ))}
-          </ul>
-        </div>
+        </ul>
       </div>
     </footer>
   )
@@ -76,68 +62,34 @@ const icons = [{ id: 'whatsapp' as const, label: 'WhatsApp', href: whatsappLink(
 <style>
   .ft-link { display: flex; min-height: 2.75rem; align-items: center; color: inherit; line-height: 1.4; }
 
-  .ft { --ft-quiet: color-mix(in srgb, var(--color-mint) 68%, var(--color-forest)); padding-block: 3.5rem max(0.75rem, env(safe-area-inset-bottom)); }
+  .ft { --ft-quiet: color-mix(in srgb, var(--color-mint) 68%, var(--color-forest)); padding-block: 1.75rem max(0.5rem, env(safe-area-inset-bottom)); }
   /* The room the floating phone bar takes under the page carries the footer's own green, not a white strip. The one
      pixel closes the seam some screens draw between the two. */
   .ft ~ :global(.tabbar-space) { box-sizing: content-box; margin-top: -1px; padding-top: 1px; background: var(--color-forest); }
   /* Pages with their own buy or book bar have no menu bar: the last line stays above that bar too. */
   @media (max-width: 63.99rem) { .ft:not(:has(~ :global(.tabbar-space))) { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); } }
 
-  .ft-word { display: block; width: 100%; max-width: 24rem; height: auto; color: var(--color-volt); overflow: visible; }
-  .ft-ink { fill: currentColor; }
-  .ft-pen { display: none; }
-
-  .ft-links { margin-top: 2.5rem; font-size: 1.25rem; font-weight: 500; }
-  .ft-links .ft-link { min-height: 3rem; }
-
-  .ft-base { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.5rem; margin-top: 2.5rem; font-size: var(--text-small); color: var(--ft-quiet); }
-  .ft-base .ft-link { min-height: 3rem; }
-  .ft-icons { display: flex; margin-inline: -0.75rem; order: -1; flex-basis: 100%; }
+  .ft-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .ft-logo { display: inline-flex; min-height: 3rem; align-items: center; justify-self: start; color: var(--color-volt); }
+  .ft-links { grid-area: 2 / 1 / auto / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; margin-block: 0.75rem; font-weight: 500; }
+  /* May run past its column: the icons keep to the far end of the row. */
+  .ft-rights { grid-area: 3 / 1; padding-block: 0.5rem; white-space: nowrap; font-size: var(--text-small); color: var(--ft-quiet); }
+  .ft-icons { grid-area: 1 / 2; display: flex; justify-self: end; margin-inline-end: -0.875rem; color: var(--ft-quiet); }
   .ft-icons a { display: grid; width: 3rem; height: 3rem; place-items: center; transition: color 0.2s; }
 
   .ft a:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; border-radius: 0.375rem; }
   @media (hover: hover) {
     .ft-link:hover { text-decoration: underline; text-underline-offset: 5px; }
-    .ft-icons a:hover { color: var(--color-volt); }
+    .ft-icons a:hover { color: var(--color-paper); }
   }
 
   @media (min-width: 48rem) {
-    .ft { padding-block: 4.5rem 1.25rem; }
-    .ft-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 3rem; }
-    .ft-word { max-width: 22rem; }
-    .ft-links { display: flex; column-gap: clamp(1.25rem, 3vw, 2.5rem); margin-top: 0; font-size: 1.125rem; white-space: nowrap; }
-    .ft-base { grid-column: 1 / -1; margin-top: 3.5rem; }
-    .ft-icons { order: 0; flex-basis: auto; margin-inline: auto -0.75rem; }
+    .ft { padding-block: 2.5rem 1.5rem; }
+    .ft-in { row-gap: 1.25rem; }
+    .ft-links { grid-area: 1 / 2; display: flex; column-gap: clamp(1.25rem, 2.6vw, 2.25rem); margin-block: 0; white-space: nowrap; }
+    .ft-rights { grid-area: 2 / 1; }
+    .ft-icons { grid-area: 2 / 2; }
   }
 
-  /* Written once, when it comes into view: ر, then the ح and its alef, then the ل. Lengths as in styles/loader.css. */
-  :global(html.rl-ready) .ft-word.is-armed .ft-ink { fill: transparent; }
-  :global(html.rl-ready) .ft-word.is-armed .ft-pen { display: inline; }
-  .ft-pen :global(.rl-run) { animation: none; stroke: currentColor; stroke-dashoffset: var(--l); }
-  .ft-word.is-in .ft-pen :global(.rl-run) { animation: ft-write 0.6s cubic-bezier(0.4, 0, 0.4, 1) forwards; }
-  .ft-word.is-in .ft-pen :global(.rl-loop) { animation-duration: 0.45s; animation-delay: 0.5s; }
-  .ft-word.is-in .ft-pen :global(.rl-base) { animation-duration: 0.6s; animation-delay: 0.5s; }
-  .ft-word.is-in .ft-pen :global(.rl-lam) { animation-duration: 0.6s; animation-delay: 1.05s; }
-  @keyframes ft-write { to { stroke-dashoffset: 0; } }
-  @media print { .ft-word { max-width: 12rem; } }
+  @media (prefers-reduced-motion: reduce) { .ft-icons a { transition: none; } }
 </style>
-
-<script>
-  // The large logo is written the first time it is seen. Without scripts, or with motion off, it is simply there.
-  const word = document.querySelector<SVGElement>('[data-word]')
-  if (word && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    word.classList.add('is-armed')
-    word.addEventListener('animationend', (e) => {
-      if ((e.target as Element).classList.contains('rl-lam')) word.classList.remove('is-armed', 'is-in')
-    })
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return
-        io.disconnect()
-        word.classList.add('is-in')
-      },
-      { threshold: 0.4 },
-    )
-    io.observe(word)
-  }
-</script>

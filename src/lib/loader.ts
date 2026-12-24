@@ -19,7 +19,4 @@ const line = (k: keyof typeof LINES, clip: string) => `<g clip-path="url(#rl-${c
 /** The logo shapes that cut the ribbons. Put on the page once, by scripts/loader.ts. */
 export const LOADER_CLIPS = `<clipPath id="rl-ha"><path d="${LOGO_HA}"/></clipPath><clipPath id="rl-lam"><path d="${LOGO_LAM}"/></clipPath><clipPath id="rl-road"><path d="${LOGO_ROAD}"/></clipPath>`
 
-/** The four ribbons in their places, ready to be run. The footer's large logo writes itself with the same ones. */
-export const LOGO_RUNS = `${line('road', 'road')}${line('loop', 'ha')}${line('base', 'ha')}${line('lam', 'lam')}`
-
-export const LOADER_SVG = `<svg viewBox="${LOGO_BOX}" fill="none" aria-hidden="true" focusable="false"><path class="rl-track" d="${LOGO_HA}${LOGO_LAM}${LOGO_ROAD}"/>${LOGO_RUNS}</svg>`
+export const LOADER_SVG = `<svg viewBox="${LOGO_BOX}" fill="none" aria-hidden="true" focusable="false"><path class="rl-track" d="${LOGO_HA}${LOGO_LAM}${LOGO_ROAD}"/>${line('road', 'road')}${line('loop', 'ha')}${line('base', 'ha')}${line('lam', 'lam')}</svg>`
