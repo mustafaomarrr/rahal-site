@@ -67,8 +67,7 @@ if (root) {
     // A moved flight shows its old time struck through beside the new one, when the source tells us the old one.
     if (f.was && isNow && status !== 'cancelled') {
       const old = el('s', '', clock(f.was)[0])
-      old.prepend(el('span', 'sr-only', `${t.was} `))
-      when.prepend(old)
+      when.prepend(el('span', 'sr-only', `${t.was} `), old)
     }
     if (f.moved && isNow && status !== 'cancelled') when.append(el('em', '', t.moved))
     const flight = el('div', 'ap-flight')
