@@ -15,7 +15,7 @@ export type WherePick = { guide: string; months: number[]; why: WhereWhy }
 export const WHERE_TO_GO = {
   on: true,
   /** How many cards to show for a month. */
-  max: 8,
+  max: 4,
   picks: [
     { guide: 'united-arab-emirates', months: [11, 12, 1, 2, 3], why: 'sun' },
     { guide: 'egypt', months: [10, 11, 12, 1, 2, 3, 4], why: 'sun' },

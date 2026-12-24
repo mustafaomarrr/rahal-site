@@ -40,21 +40,24 @@ const origins = exploreOrigins.map((o) => ({
 const cfg = {
   origins: origins.map((o) => o.code),
   recentKey: RECENT_SEARCHES.on ? RECENT_SEARCHES.storageKey : '',
+  popular: HOME_PERSONAL.popular,
   kinds: { hotel: t.viewed.hotel, esim: t.viewed.esim },
 }
 ---
 
 {
   HOME_PERSONAL.on && (
-    <section class="personal pb-12 lg:pb-16" aria-labelledby="personal-title" data-personal={JSON.stringify(cfg)} hidden>
-      <div class="container-x">
+    <section class="personal pb-12 lg:pb-16" aria-labelledby={HOME_PERSONAL.popular ? 'personal-title' : 'viewed-title'} data-personal={JSON.stringify(cfg)} hidden>
+      {HOME_PERSONAL.popular && (
+      <div class="container-x mb-8">
         <h2 id="personal-title" class="text-h2 font-bold lg:text-h1">{t.title}</h2>
         <p class="mt-1 text-soft">{t.lead}</p>
       </div>
+      )}
 
       <!-- Recently viewed (filled by the script) -->
-      <div class="mt-8" data-row data-viewed-box hidden>
-        <RowHead id="viewed-title" as="h3" title={t.viewed.title} prev={t.prev} next={t.next} />
+      <div data-row data-viewed-box hidden>
+        <RowHead id="viewed-title" as={HOME_PERSONAL.popular ? 'h3' : 'h2'} title={t.viewed.title} prev={t.prev} next={t.next} />
         <ul class="row-track mt-3" aria-labelledby="viewed-title" data-track data-viewed-list></ul>
         <div class="container-x mt-2">
           <button type="button" class="pers-clear" aria-label={t.viewed.clearLabel} data-viewed-clear>{t.viewed.clear}</button>
@@ -66,7 +69,7 @@ const cfg = {
       </div>
 
       <!-- Popular from your city -->
-      <div class="container-x mt-10">
+      {HOME_PERSONAL.popular && <div class="container-x mt-10">
         {origins.map((o) => (
           <h3 class="text-h3 font-bold" id={`pop-title-${o.code}`} data-pop-title={o.code} hidden>{o.title}</h3>
         ))}
@@ -98,7 +101,7 @@ const cfg = {
             </p>
           </div>
         ))}
-      </div>
+      </div>}
     </section>
   )
 }

@@ -16,6 +16,9 @@
  * and a design-only newsletter form (sends nothing). The app block is the one grey band.
  * Dec 24: shortened. How it works, why Rahal, blog, team, partners, routes and the newsletter are switched off in
  * HOME_SECTIONS (src/data/home.ts); switch any back on there.
+ * Dec 24, later: minimal, built around how people book (notes: the customer study of Dec 24). Four parts: the services
+ * and their search, the deals, where to go this month (weather, visa and guide on one card) and the questions people
+ * ask before they pay, with WhatsApp. Everything else is off in HOME_SECTIONS and lives on its own page.
  * Motion (rahal-ui tokens): sliding tab underline, search panel fade, banner auto-advance with a progress pill,
  * dim/scale of off-screen banners, image zoom on hover, card press, scroll reveals. All calm with reduced motion.
  */
@@ -40,7 +43,7 @@ import HomeBanners from '../../components/astro/sections/HomeBanners.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
 import { postCategory, postsByDate } from '../../lib/editorial'
-import { CONTACT, SITE_URL } from '../../lib/site'
+import { CONTACT, SITE_URL, whatsappLink } from '../../lib/site'
 import { faqLd } from '../../lib/seo'
 import { HOME_FAQ_IDS } from '../../data/home-faq'
 import { liveImage } from '../../lib/images'
@@ -52,6 +55,7 @@ import { flag } from '../../data/esim-destinations'
 import { cityHotelCards } from '../../lib/city-hotels'
 import { visaCards } from '../../data/visa-cards'
 import { ui } from '../../i18n/ui'
+import { trustPages } from '../../i18n/pages/trust-pages'
 import { HOME_AIRLINES, HOME_DESTINATIONS, HOME_SECTIONS, HOME_ESIM_CARDS, HOME_HOTEL_CARDS, HOME_WHY_ICONS } from '../../data/home'
 import { HOME_HOTEL_PHOTOS, HOME_STEP_PHOTO, cityPhoto, postPhoto } from '../../data/photos'
 import site from '../../data/site.json'
@@ -81,6 +85,7 @@ const why = HOME_WHY_ICONS.map((icon, i) => ({ icon, label: t.why.points[i] }))
 const stats = SITE_NUMBERS.map((n, i) => ({ value: `${formatNumber(n, locale)}+`, label: t.numbers.labels[i] }))
 const ed = pick(editorial, locale, 'editorial')
 const u = pick(ui, locale, 'ui')
+const newTab = pick(trustPages, locale, 'trustPages').newTab
 const latest = postsByDate().slice(0, 3)
 // FAQ: questions and answers exactly as on /help (src/data/faq.json); which six: src/data/home-faq.ts.
 const faqIds = HOME_FAQ_IDS
@@ -96,14 +101,14 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 
 <Base locale={locale} path="/" pageId={page} title={old.meta.title} description={old.meta.description} jsonLd={jsonLd} share={{ kind: 'home' }}>
   <!-- 01 · Headline + services: forest band, service switch, a framed search per service (Booking/Airbnb/Skyscanner patterns) -->
-  <HomeFinder locale={locale} />
+  <HomeFinder locale={locale} look="plain" quick={HOME_SECTIONS.quickPlaces} />
   <!-- 01b · Trust strip: four facts checked on rahal.net (data: src/data/trust-strip.ts). Off since Dec 23, so the
        banners sit right under the search; switch it back on in HOME_SECTIONS (src/data/home.ts). -->
   {HOME_SECTIONS.trustStrip && <TrustStrip locale={locale} />}
 
   <!-- 02 · Banner row right under the services: everything (banners, layout, per-screen count, auto-play,
        optional buttons) is set in src/data/home-banners.ts. -->
-  <HomeBanners locale={locale} />
+  <div class="pt-9 lg:pt-14"><HomeBanners locale={locale} /></div>
 
   <!-- 02b · Welcome back (returning visitors only: recently viewed, popular from your city). Settings:
        src/data/home-personal.ts. Hidden on a first visit. -->
@@ -127,6 +132,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   )}
 
   <!-- 05 · Hotels by city (Booking, Airbnb): each card opens that city's hotels; the price is that page's lowest -->
+  {HOME_SECTIONS.hotels && (
   <section class="pb-12 lg:pb-20" aria-labelledby="hotels-title" data-row>
     <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} note={u.samplePrices} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
@@ -139,8 +145,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       }
     </ul>
   </section>
+  )}
 
   <!-- 06 · eSIM band (Tripadvisor "Travelers' Choice" tinted band: text + photo with flat shapes), then popular countries (Airalo) -->
+  {HOME_SECTIONS.esim && (
   <section class="surface-mint py-10 lg:py-14" aria-labelledby="esim-title">
     <div class:list={['container-x grid items-center', HOME_SECTIONS.esimPhoto && 'gap-10 lg:grid-cols-2 lg:gap-16']}>
       <div class:list={[!HOME_SECTIONS.esimPhoto && 'flex flex-wrap items-end justify-between gap-x-10 gap-y-5']} data-reveal>
@@ -176,8 +184,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       </ul>
     </div>
   </section>
+  )}
 
   <!-- 07 · Visas: what an Iraqi passport needs per country (src/data/visa-cards.ts); each card opens its guide -->
+  {HOME_SECTIONS.visa && (
   <section class="py-14 lg:py-20" aria-labelledby="visa-title" data-row>
     <RowHead id="visa-title" title={u.nav.visa} lead={ed.visa.lead} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5 lg:mt-8" data-track data-reveal="stagger">
@@ -193,6 +203,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       <a href={L('/visa')} class="btn btn-forest max-sm:w-full">{ed.guide.visaCta}</a>
     </div>
   </section>
+  )}
 
   <!-- 08 · How it works (step cards with the real app screens) -->
   {HOME_SECTIONS.how && (
@@ -248,6 +259,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   )}
 
   <!-- 11 · Numbers (live, src/data/site-numbers.ts) -->
+  {HOME_SECTIONS.numbers && (
   <section class="pt-12 lg:pt-16 cv-auto" style="--cv: 112px; --cv-l: 195px" aria-labelledby="numbers-title">
     <div class="container-x">
       <h2 id="numbers-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.numbers.title}</h2>
@@ -265,8 +277,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       </dl>
     </div>
   </section>
+  )}
 
   <!-- 12 · Airline partners (real logos) -->
+  {HOME_SECTIONS.airlines && (
   <section class="py-12 lg:py-16 cv-auto" style="--cv: 295px; --cv-m: 223px; --cv-l: 144px" aria-labelledby="trust-title">
     <div class="container-x grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-center">
       <div data-reveal>
@@ -284,6 +298,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       </ul>
     </div>
   </section>
+  )}
 
   <!-- 13 · Latest from the blog (3 newest posts, the one Card style; swipe on phones, three across from tablets) -->
   {HOME_SECTIONS.blog && (
@@ -328,12 +343,16 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   <!-- Popular flights from Baghdad: links to the route pages (src/data/popular-routes.ts) -->
   {HOME_SECTIONS.routes && <PopularRoutes locale={locale} />}
 
-  <!-- 16 · FAQ (questions and answers from the help page data, unchanged) -->
-  <section class="py-14 lg:py-20 cv-auto" style="--cv: 481px; --cv-l: 350px" aria-labelledby="faq-title">
+  <!-- 16 · Before you pay: the questions that hold people back (help page data, unchanged), and a person on WhatsApp -->
+  <section class="border-t border-line py-10 lg:py-16 cv-auto" style="--cv: 430px; --cv-l: 300px" aria-labelledby="faq-title">
     <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
       <div data-reveal>
         <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
-        <a href={L('/help')} class="btn btn-grey mt-5">{t.faq.all}</a>
+        <p class="mt-1 text-soft">{t.team.lead}</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href={whatsappLink()} class="btn btn-forest" target="_blank" rel="noopener"><Icon name="whatsapp" className="size-5" />{t.team.title}<span class="sr-only"> ({newTab})</span></a>
+          <a href={L('/help')} class="btn btn-grey">{t.faq.all}</a>
+        </div>
       </div>
       <div data-reveal>
         <Faq items={faqItems} jsonLd={false} />

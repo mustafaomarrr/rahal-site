@@ -63,7 +63,8 @@ export const BANNER_SETTINGS: {
   perView: { phone: 1, tablet: 1, laptop: 1 },
   autoplay: false,
   autoplaySeconds: 6,
-  missingArt: 'placeholder',
+  // Dec 24 2026: 'wide', so phones show the real deals until the phone pictures (1600x800) are here.
+  missingArt: 'wide',
 }
 
 export type BannerButtonPosition = 'bottom-start' | 'bottom-center' | 'bottom-end' | 'middle-start' | 'middle-end'

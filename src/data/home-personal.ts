@@ -10,6 +10,8 @@
  */
 export const HOME_PERSONAL = {
   on: true,
+  /** Popular from your city. Off since Dec 24 2026: the homepage's one row of places does that job. */
+  popular: false,
   /** How many viewed pages to keep and show, newest first. */
   viewedMax: 8,
   /** localStorage keys. Viewed pages: one list per language so titles stay in the visitor's language. */

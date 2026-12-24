@@ -3,20 +3,31 @@
  * "Where to go in {month}" row: travel guides that suit this month (src/data/where-to-go.ts), each opening its
  * guide. The page is built ahead of time, so the row is rendered for the build month and a small script switches
  * to the visitor's month (Baghdad time) if it changed since. Copy: src/i18n/pages/where-to-go.ts.
+ * One card answers what someone without a place yet asks: good weather now? do I need a visa? Two by two on phones,
+ * four across from tablets, nothing to swipe (Dec 24 2026).
  */
 import Card from '../Card.astro'
-import RowHead from '../RowHead.astro'
 import { guidePhoto } from '../../../data/photos'
 import guides from '../../../data/guides.json'
 import { WHERE_TO_GO, picksFor } from '../../../data/where-to-go'
 import { formatDate, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { whereToGo } from '../../../i18n/pages/where-to-go'
+import { editorial } from '../../../i18n/pages/editorial'
+import { ui } from '../../../i18n/ui'
+import { visaKind } from '../../../lib/editorial'
 import { homeLayout } from '../../../i18n/pages/home-layout'
 
 interface Props { locale: Locale }
 const { locale } = Astro.props
 const t = pick(whereToGo, locale, 'where-to-go')
 const h = pick(homeLayout, locale, 'home-layout')
+const e = pick(editorial, locale, 'editorial').guide
+const allGuides = pick(ui, locale, 'ui').nav.guide
+/** The visa for an Iraqi passport, from the country's guide; nothing when the guide has no simple answer. */
+const visaOf = (g: (typeof guides)[number]) => {
+  const k = visaKind(g as Parameters<typeof visaKind>[0])
+  return k === 'custom' ? '' : e.visa[k]
+}
 const L = (p: string) => localePath(locale, p)
 
 const baghdadMonth = (d: Date) => Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Baghdad', month: 'numeric' }).format(d))
@@ -28,17 +39,26 @@ const cards = WHERE_TO_GO.picks
   .filter((c): c is { p: (typeof WHERE_TO_GO.picks)[number]; g: (typeof guides)[number] } => Boolean(c.g))
 ---
 
-<section class="pb-12 lg:pb-16" aria-labelledby="where-title" data-row data-where={JSON.stringify({ titles, max: WHERE_TO_GO.max })}>
-  <RowHead id="where-title" title={titles[month - 1]} lead={t.lead} prev={h.arrows.prev} next={h.arrows.next} />
-  <ul class="row-track mt-5" data-track data-reveal="stagger">
+<section class="pb-12 lg:pb-16" aria-labelledby="where-title" data-where={JSON.stringify({ titles, max: WHERE_TO_GO.max })}>
+  <div class="container-x">
+  <div class="flex items-end justify-between gap-4" data-reveal>
+    <div>
+      <h2 id="where-title" class="text-h2 font-bold lg:text-h1">{titles[month - 1]}</h2>
+      <p class="mt-1 text-soft">{t.lead}</p>
+    </div>
+    <a href={L('/travel-guide')} class="btn btn-grey shrink-0 max-md:hidden">{allGuides}</a>
+  </div>
+  <ul class="mt-5 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 lg:mt-7 lg:gap-x-4" data-reveal="stagger">
     {
       cards.map(({ p, g }) => (
-        <li class="row-item" data-months={p.months.join(',')} hidden={!shown.has(p)}>
-          <Card href={L(`/travel-guide/${g.slug}`)} title={tr(g.country, locale) || g.slug} line={t.why[p.why]} photo={guidePhoto(g.slug)} imageLabel={h.ph.image} />
+        <li class="min-w-0" data-months={p.months.join(',')} hidden={!shown.has(p)}>
+          <Card href={L(`/travel-guide/${g.slug}`)} title={tr(g.country, locale) || g.slug} line={t.why[p.why]} line2={visaOf(g)} photo={guidePhoto(g.slug)} imageLabel={h.ph.image} />
         </li>
       ))
     }
   </ul>
+  <a href={L('/travel-guide')} class="btn btn-grey mt-6 w-full md:hidden">{allGuides}</a>
+  </div>
 </section>
 
 <script>

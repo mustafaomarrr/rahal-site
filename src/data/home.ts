@@ -12,10 +12,21 @@
  *  - how: three booking steps · why: four reasons · blog: three newest posts · team: WhatsApp contacts
  *  - partner: the business line · routes: popular flights from Baghdad · newsletter: the email form (design only)
  *  - esimPhoto: the photo beside the eSIM title.
+ * Off since later on Dec 24, when the homepage became four parts (services, deals, where to go, questions):
+ *  - quickPlaces: popular places under the search (To opens with the same list) · hotels: hotels by city (/services/hotels)
+ *  - esim: the eSIM band and countries (/services/esim) · visa: visas by country (/visa; the visa is now on each
+ *    destination card) · app: the SuperQi block (/app) · numbers: 500,000+ hotels … (/why-rahal, /facts)
+ *  - airlines: partner logos (/services/flights)
  */
 export const HOME_SECTIONS = {
   whereToGo: true,
-  app: true,
+  app: false,
+  quickPlaces: false,
+  hotels: false,
+  esim: false,
+  visa: false,
+  numbers: false,
+  airlines: false,
   trustStrip: false,
   how: false,
   why: false,

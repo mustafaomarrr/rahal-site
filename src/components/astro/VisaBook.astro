@@ -20,7 +20,7 @@ const { locale, offer, part } = Astro.props
 const d = pick(detailCopy, locale, 'detail')
 const f = pick(homeFinder, locale, 'home-finder')
 const u = pick(ui, locale, 'ui')
-const travellers = pick(account, locale, 'account').checkout.steps[1]
+const travellers = pick(account, locale, 'account').checkout.steps[0]
 const currency = pick(searchCopy, locale, 'search').currency
 const first = offer.options[0]
 const money = (n: number) => `${formatNumber(n, locale)} ${currency}`

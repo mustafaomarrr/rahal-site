@@ -4,7 +4,7 @@
  */
 import { cityFromSearches, clearViewed, readHomeCity, readViewed, saveHomeCity, type Viewed } from '../lib/viewed'
 
-type Cfg = { origins: string[]; recentKey: string; kinds: Record<Viewed['kind'], string> }
+type Cfg = { origins: string[]; recentKey: string; popular: boolean; kinds: Record<Viewed['kind'], string> }
 
 export function initHomePersonal() {
   const root = document.querySelector<HTMLElement>('[data-personal]')
@@ -32,7 +32,8 @@ export function initHomePersonal() {
   const viewed = readViewed(store, lang)
   const picked = readHomeCity(store, cfg.origins)
   const searches = recentHrefs()
-  if (!viewed.length && !picked && !searches.length) return // first visit: keep the homepage clean
+  // First visit: keep the homepage clean. With the city list off, only viewed pages are worth a row.
+  if (cfg.popular ? !viewed.length && !picked && !searches.length : !viewed.length) return
 
   root.hidden = false
 
@@ -65,6 +66,7 @@ export function initHomePersonal() {
       return li
     }))
     box.hidden = items.length === 0
+    if (!cfg.popular) root.hidden = box.hidden
     // Let the row's arrows measure the new cards.
     list.dispatchEvent(new Event('scroll'))
   }

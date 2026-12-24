@@ -1,0 +1,13 @@
+---
+/** A service's icon in two flat tones (Phosphor duotone, src/lib/service-icons.ts). The second tone takes --tone. */
+import { SERVICE_ICONS, type ServiceIconName } from '../../lib/service-icons'
+
+interface Props { name: ServiceIconName; class?: string }
+const { name, class: cls = 'size-8' } = Astro.props
+const icon = SERVICE_ICONS[name]
+---
+
+<svg viewBox="0 0 256 256" class:list={['shrink-0', cls]} aria-hidden="true" focusable="false">
+  <path d={icon.tone} fill="var(--tone, var(--color-volt))" />
+  <path d={icon.line} fill="currentColor" />
+</svg>
