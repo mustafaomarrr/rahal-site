@@ -19,7 +19,6 @@ const t = pick(editorial, locale, 'editorial')
 const u = pick(ui, locale, 'ui')
 
 type Tag = keyof typeof t.offers.tags
-const isTag = (s: string): s is Tag => s in t.offers.tags
 const byDate = [...offers].sort((a, b) => b.updated.localeCompare(a.updated))
 const item = (o: (typeof offers)[number]): BlogItem => {
   const foreign = locale !== 'ar' && !hasLocale(o.title, locale)

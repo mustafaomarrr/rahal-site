@@ -15,7 +15,7 @@ import { postCountry } from './trip-links'
 import type { IconName } from './icons'
 
 // ── Text ─────────────────────────────────────────────────────────────────
-const EMOJI = /(?:(?![©®™])[\p{Extended_Pictographic}\p{Regional_Indicator}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3])+[ \t]?/gu
+const EMOJI = /(?:(?![©®™])\p{Extended_Pictographic}|\p{Regional_Indicator}|\p{Emoji_Modifier}|\u200D|\uFE0F|\u20E3)+[ \t]?/gu
 /** Drops emoji (BLOG.emoji), each run with the space after it. Line breaks and indents stay, so it is safe on Markdown. */
 export const calm = (s: string): string => (BLOG.emoji ? s : s.replace(EMOJI, ''))
 const tidy = (s: string): string => calm(plain(s)).replace(/\s+/g, ' ').replace(/ +([!؟?.,،:])/g, '$1').trim()
