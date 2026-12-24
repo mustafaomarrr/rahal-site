@@ -174,6 +174,17 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     else close(true)
   }
 
+  /* ── Pictures of a place list ────────────────────── */
+  // They load when someone reaches for the field, a moment before the list opens. Rows hidden until a search keep
+  // waiting: the browser fetches those as they show.
+  const warm = (field: HTMLButtonElement) => {
+    for (const img of popOf(field)?.querySelectorAll<HTMLImageElement>('[data-list] > li:not([hidden]) img[loading="lazy"]') ?? []) img.loading = 'eager'
+  }
+  for (const field of root.querySelectorAll<HTMLButtonElement>('[data-field="place"]')) {
+    field.addEventListener('pointerenter', () => warm(field), { once: true, passive: true })
+    field.addEventListener('focus', () => warm(field), { once: true })
+  }
+
   /* ── Place lists ─────────────────────────────────── */
   // The eSIM country list starts with the popular countries only; every other country and bundle (~190) comes
   // from a small JSON file the first time someone types, so the rows aren't in the HTML of every page.
@@ -200,11 +211,12 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
             opt.dataset.value = code
             opt.dataset.label = name
             opt.removeAttribute('aria-pressed')
-            const tile = li.querySelector('.opt-tile')
-            if (tile) tile.innerHTML = iconSvg(globe ? 'globe' : 'sim')
-            const texts = li.querySelectorAll('.flex-1 > span')
-            if (texts[0]) texts[0].textContent = name
-            if (texts[1]) texts[1].textContent = line
+            const tile = li.querySelector<HTMLElement>('[data-tile]')
+            if (tile && globe) tile.innerHTML = iconSvg('globe')
+            else tile?.querySelector('img')?.setAttribute('src', `/flags/${code.toLowerCase()}.svg`)
+            const set = (sel: string, text: string) => { const el = li.querySelector(sel); if (el) el.textContent = text }
+            set('[data-opt-name]', name)
+            set('[data-opt-line]', line)
             frag.append(li)
           }
           list.append(frag)
@@ -218,6 +230,12 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     return p
   }
 
+  /** Each row's place in the starting list, to put the list back when the search is cleared. */
+  const homeRow = new Map<HTMLElement, number>()
+  /** What a row is found by, with a space between its parts so the end of one never joins the start of the next. */
+  const rowWords = (li: HTMLElement) =>
+    norm(['[data-opt-name]', '.opt-code', '[data-opt-line]'].map((sel) => li.querySelector(sel)?.textContent ?? '').concat(li.dataset.hay ?? '').join(' '))
+
   const runFilter = (pop: HTMLElement, q: string) => {
     const k = norm(q)
     const more = pop.querySelector<HTMLElement>('[data-list][data-more]')
@@ -225,13 +243,21 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       const input = pop.querySelector<HTMLInputElement>('[data-filter]')
       if (input && norm(input.value) === k) runFilter(pop, input.value)
     })
+    const list = pop.querySelector<HTMLElement>('[data-list]')
+    const rows = [...(list?.querySelectorAll<HTMLElement>(':scope > li') ?? [])]
+    const rank = new Map<HTMLElement, number>()
     let shown = 0
-    for (const li of pop.querySelectorAll<HTMLElement>('[data-list] li')) {
+    for (const li of rows) {
+      if (!homeRow.has(li)) homeRow.set(li, homeRow.size)
       // Extra places (every eSIM country) only show for a search; data-hay adds other languages and nicknames.
-      const hit = k ? norm(`${li.textContent || ''} ${li.dataset.hay ?? ''}`).includes(k) : !li.hasAttribute('data-extra')
+      const words = k ? rowWords(li) : ''
+      const hit = k ? words.includes(k) : !li.hasAttribute('data-extra')
+      // Names that begin with what was typed come first: "ba" gives Baku and Bali before Dubai.
+      rank.set(li, !k || words.startsWith(k) ? 0 : words.includes(` ${k}`) ? 1 : 2)
       li.hidden = !hit
       if (hit) shown++
     }
+    list?.append(...rows.sort((x, y) => rank.get(x)! - rank.get(y)! || homeRow.get(x)! - homeRow.get(y)!))
     const empty = pop.querySelector<HTMLElement>('[data-empty]')
     if (empty) empty.hidden = shown > 0
     // "Popular now" only labels the starting list, not search results.

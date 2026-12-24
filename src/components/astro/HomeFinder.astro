@@ -16,6 +16,7 @@
  */
 import Photo from './Photo.astro'
 import IconPaths from './IconPaths.astro'
+import PlaceOption from './PlaceOption.astro'
 import { Icon } from '../ui/Icon'
 import { recentSearches } from '../../i18n/pages/recent-searches'
 import { RECENT_SEARCHES } from '../../data/recent-searches'
@@ -23,7 +24,8 @@ import { localePath, pick, type Locale } from '../../lib/i18n'
 import { homeLayout } from '../../i18n/pages/home-layout'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { placesFor } from '../../data/places'
-import { esimSearchWords } from '../../data/esim-destinations'
+import { cityPhoto } from '../../data/photos'
+import { esimSearchWords, flag } from '../../data/esim-destinations'
 import { visaCards } from '../../data/visa-cards'
 import { VISA_BOOKING } from '../../data/visa-booking'
 import { editorial } from '../../i18n/pages/editorial'
@@ -152,7 +154,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {fromPlaces.map((o) => <li hidden={o.extra} data-extra={o.extra ? '' : undefined} data-hay={o.hay}><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="plane" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
+              {fromPlaces.map((o) => <li hidden={o.extra} data-extra={o.extra ? '' : undefined} data-hay={o.hay}><PlaceOption value={o.code} label={`${o.city} (${o.code})`} name={o.city} line={o.line} code={o.code} photo={cityPhoto(o.code)} flag={o.flag} /></li>)}
             </ul>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
@@ -161,7 +163,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {toPlaces.map((o) => <li hidden={o.extra} data-extra={o.extra ? '' : undefined} data-hay={o.hay}><button type="button" class="opt" data-option data-value={o.code} data-label={`${o.city} (${o.code})`}><span class="opt-tile"><Icon name="place" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span><bdi class="opt-code">{o.code}</bdi></button></li>)}
+              {toPlaces.map((o) => <li hidden={o.extra} data-extra={o.extra ? '' : undefined} data-hay={o.hay}><PlaceOption value={o.code} label={`${o.city} (${o.code})`} name={o.city} line={o.line} code={o.code} photo={cityPhoto(o.code)} flag={o.flag} /></li>)}
             </ul>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
@@ -222,7 +224,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <p class="pop-sub">{f.popular}</p>
             <ul class="pop-list" data-list>
-              {cities.map((o) => <li data-hay={o.hay}><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="hotel" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
+              {cities.map((o) => <li data-hay={o.hay}><PlaceOption value={o.code} label={o.city} name={o.city} line={o.line} photo={cityPhoto(o.code)} flag={o.flag} /></li>)}
             </ul>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
@@ -273,7 +275,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
             <p class="pop-sub">{f.popular}</p>
             {/* Every other eSIM country and bundle (~190) loads from a small JSON file on the first search. */}
             <ul class="pop-list" data-list data-more={`/data/esim-more.${locale}.json`}>
-              {countries.map((o) => <li data-hay={hayOf(o.code)}><button type="button" class="opt" data-option data-value={o.code} data-label={o.city}><span class="opt-tile"><Icon name="sim" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{o.city}</span><span class="block text-small text-soft">{o.line}</span></span></button></li>)}
+              {countries.map((o) => <li data-hay={hayOf(o.code)}><PlaceOption value={o.code} label={o.city} name={o.city} line={o.line} flag={flag(o.code)} /></li>)}
             </ul>
             <a href={L('/services/esim/destinations')} class="pop-all">{f.esim.all}<Icon name="chevron" className="size-4" /></a>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
@@ -311,7 +313,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
             <div class="pop-head"><p class="pop-title">{f.esim.country.hint}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
             <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
             <ul class="pop-list" data-list>
-              {visas.map((v) => <li><button type="button" class="opt" data-option data-value={v.slug} data-label={v.name}><span class="opt-tile"><Icon name="stamp" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{v.name}</span><span class="block text-small text-soft">{visaWords.visa[v.kind]}</span></span></button></li>)}
+              {visas.map((v) => <li><PlaceOption value={v.slug} label={v.name} name={v.name} line={visaWords.visa[v.kind]} photo={v.photo} /></li>)}
             </ul>
             <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
           </div>
@@ -508,14 +510,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .pop-search:focus { outline: none; border-color: var(--color-forest); }
   .pop-sub { margin-top: 1rem; margin-bottom: 0.375rem; font-size: 0.75rem; font-weight: 700; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
   .pop-list { display: flex; flex-direction: column; }
-  .opt { display: flex; width: calc(100% + 1rem); margin-inline: -0.5rem; min-height: 3.5rem; align-items: center; gap: 0.75rem; padding: 0.5rem; border-radius: 0.75rem; text-align: start; transition: background-color 0.2s; }
-  .opt:hover, .opt:focus-visible { background: var(--color-grey-50); }
-  .opt:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; border-radius: 0.75rem; }
-  .opt, .day-opt, .field, .go, .trip-opt { -webkit-tap-highlight-color: transparent; }
-  .opt:active { background: var(--color-grey-100); }
-  .opt-tile { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 0.75rem; background: var(--color-grey-100); }
-  .opt:hover .opt-tile { background: var(--color-grey-200); }
-  .opt-code { font-size: 0.75rem; font-weight: 700; padding: 0.125rem 0.5rem; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--color-forest) 25%, transparent); }
+  .day-opt, .field, .go, .trip-opt { -webkit-tap-highlight-color: transparent; }
   .pop-empty { padding: 1rem 0.5rem; color: color-mix(in srgb, var(--color-forest) 72%, transparent); }
   .pop-all { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3rem; margin-top: 0.5rem; padding-inline: 0.5rem; border-top: 1px solid var(--color-grey-200); font-weight: 700; font-size: var(--text-small); }
   .pop-all:hover { background: var(--color-grey-50); border-radius: 0.75rem; }

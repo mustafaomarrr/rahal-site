@@ -10,6 +10,11 @@ Every photo that src/data/photos.ts and the travel guide put on the site. To swa
 
 | Unsplash photo | Shows | Photographer |
 |---|---|---|
+| [1737314417275-92a2657112c8](https://images.unsplash.com/photo-1737314417275-92a2657112c8) | The Martyr Monument in Baghdad | Tatiana Mokhova |
+| [1564810253189-5ad91b0b5b57](https://images.unsplash.com/photo-1564810253189-5ad91b0b5b57) | The gate of the Erbil Citadel | Agreen |
+| [1711611490014-985ba5bf209d](https://images.unsplash.com/photo-1711611490014-985ba5bf209d) | A cable-stayed bridge in Basra | حسن (@hasanmajed__) |
+| [1700469520191-005d1eaa5dbb](https://images.unsplash.com/photo-1700469520191-005d1eaa5dbb) | The golden dome and minaret of the Imam Ali Shrine in Najaf | Imam Ali Holy Shrine |
+| [1751656921974-8c34996c5159](https://images.unsplash.com/photo-1751656921974-8c34996c5159) | The dome of the Great Mosque in Sulaymaniyah | Zhiwa Jabar |
 | [1679781872171-17d2a618f0a6](https://images.unsplash.com/photo-1679781872171-17d2a618f0a6) | The Citadel and the Jordanian flag above Amman | Abdularhman Khewani |
 | [1629573649283-837662c759a1](https://images.unsplash.com/photo-1629573649283-837662c759a1) | The Azadi Tower and its garden in Tehran | fatemeh momtaz |
 | [1615811648503-479d06197ff3](https://images.unsplash.com/photo-1615811648503-479d06197ff3) | The Treasury carved into the rock at Petra | Brian Kairuz |
