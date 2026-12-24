@@ -81,8 +81,8 @@ const first = banners[0]?.pics.laptop ?? null
 // How wide one banner is drawn at each screen size (the CSS widths below), so the browser picks the right file.
 const media: Record<BannerScreen, string> = { phone: '(max-width: 47.99rem)', tablet: '(min-width: 48rem) and (max-width: 63.99rem)', laptop: '(min-width: 64rem)' }
 const slot: Record<BannerScreen, string> = {
-  phone: `calc((95vw - 2.5rem) / ${pv.phone})`,
-  tablet: `calc((95vw - 2.5rem) / ${pv.tablet})`,
+  phone: `calc((100vw - 2.5rem) / ${pv.phone})`,
+  tablet: `calc((100vw - 2.5rem) / ${pv.tablet})`,
   laptop: `calc((min(100vw, 80rem) - 5rem) / ${pv.laptop})`,
 }
 const ratio = (s: BannerScreen) => `${rows[s].size.width} / ${rows[s].size.height}`
@@ -183,17 +183,18 @@ const plays = autoplay && n > 1
 
   /* ── Row layout ───────────────────────────────────────────────────────── */
   /* Widths come from the section's own width (container query units), so the row lines up with
-     .container-x at every size: (row width − two gutters − gaps) ÷ banners per screen, minus a peek. */
-  /* --peek: how much of the next banner shows at the side, so the row reads as swipeable. Fluid with the row's width. */
-  .offers { container-type: inline-size; --pv: var(--pv-phone, 1); --ar: var(--ar-phone); --peek: clamp(1rem, 5cqi, 1.75rem); }
-  @media (min-width: 48rem) { .offers { --pv: var(--pv-tablet, 1); --ar: var(--ar-tablet); --peek: clamp(2rem, 5cqi, 3rem); } }
-  @media (min-width: 64rem) { .offers { --pv: var(--pv-laptop, 1); --ar: var(--ar-laptop); --peek: 0rem; } }
+     .container-x at every size: (row width − two gutters − gaps) ÷ banners per screen.
+     Centred on purpose: one banner is exactly as wide as the page column, so it rests in the middle of the screen
+     (first, middle and last alike), in line with the title and the dots, and its neighbours show the same slice on
+     both sides (--gutter − --gap). Taking room for a peek off the banner's width pushes it to one side again. */
+  .offers { container-type: inline-size; --pv: var(--pv-phone, 1); --ar: var(--ar-phone); }
+  @media (min-width: 48rem) { .offers { --pv: var(--pv-tablet, 1); --ar: var(--ar-tablet); } }
+  @media (min-width: 64rem) { .offers { --pv: var(--pv-laptop, 1); --ar: var(--ar-laptop); } }
   /* --col: the width the banners share. Phones and tablets: the screen minus the side gutters (the row bleeds to the
-     edge and the next banner peeks in). Laptops: the page column, which the row is clipped to (index.css). */
-  .offer-track { --gutter: 1.25rem; --gap: 0.75rem; --col: calc(100cqi - 2 * var(--gutter)); gap: var(--gap); scroll-padding-inline: var(--gutter); }
+     edge, so the banners before and after peek in). Laptops: the page column, which the row is clipped to (index.css). */
+  .offer-track { --gutter: 1.25rem; --gap: 0.5rem; --col: calc(100cqi - 2 * var(--gutter)); gap: var(--gap); scroll-padding-inline: var(--gutter); }
   @media (min-width: 64rem) { .offer-track { --gutter: 0rem; --gap: 1.25rem; --col: calc(100cqi - 2 * max(2.5rem, calc((100cqi - 80rem) / 2 + 2.5rem))); scroll-padding-inline: 0.25rem; } }
-  .offer { flex-shrink: 0; scroll-snap-align: start; width: calc((var(--col) - (var(--pv) - 1) * var(--gap)) / var(--pv) - var(--peek)); }
-  /* A single banner needs no peek. */
+  .offer { flex-shrink: 0; scroll-snap-align: start; width: calc((var(--col) - (var(--pv) - 1) * var(--gap)) / var(--pv)); }
   .offer:only-child { width: var(--col); }
   .offer-card { isolation: isolate; background: var(--color-grey-100); }
   @media (hover: hover) {
