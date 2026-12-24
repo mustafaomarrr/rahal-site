@@ -138,7 +138,7 @@ const wide = !cover.src || (liveImage(cover.src)?.width ?? 0) >= 1200
   .h1 { margin-top: 0.5rem; max-width: 24ch; font-weight: 700; font-size: 1.875rem; line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
   .lead { margin-top: 0.75rem; max-width: 60ch; font-size: 1.125rem; line-height: 1.8; color: var(--color-ink-60); text-wrap: pretty; }
   .meta { display: flex; min-width: 0; flex-wrap: wrap; column-gap: 0.5rem; font-size: var(--text-small); }
-  .meta span + span::before { content: '·'; margin-inline-end: 0.5rem; }
+  .meta span:not(:last-child)::after { content: '·'; margin-inline-start: 0.5rem; }
   .share { display: inline-flex; min-width: 3rem; min-height: 3rem; flex: none; align-items: center; justify-content: center; gap: 0.5rem; font-size: var(--text-small); font-weight: 500; transition: transform 0.12s var(--ease-out-rahal); }
   .share:active { transform: scale(0.94); }
   .share:hover span { text-decoration: underline; text-underline-offset: 5px; }
