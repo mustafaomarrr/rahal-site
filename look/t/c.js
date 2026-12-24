@@ -7,6 +7,7 @@ if(!h('one')&&!h('pick')){$('[data-sample]').click();await W(200);vis().click();
 if(h('bad')){vis().click();await W(300)}
 if(h('fold')){$$('.fold,.promo').forEach(d=>d.open=true)}
 const wide=innerWidth>=1024;
+if(h('aq')){$('input[value=aqsati]').click();await W(300)}
 if(h('app')&&!wide){vis().click();await W(1200)}
 if(h('no')){if(!wide){vis().click();await W(1200)}$$('[data-gw-refuse]').find(b=>b.offsetParent).click();await W(300)}
 if(h('old')){$('[data-scan]').classList.add('is-old');$('[data-scan-on]').hidden=true;$('[data-scan-old]').hidden=false}
