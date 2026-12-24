@@ -247,8 +247,9 @@
 @media (prefers-reduced-motion: no-preference) { html.glide { scroll-behavior: smooth; } }
 /* One gap above a section reached by a link: html's scroll-padding. The scroll-mt-* classes came on top of it (11rem in all). */
 [class*='scroll-mt-'] { scroll-margin-top: 0; }
-/* A sheet or window is open: the page behind it stays where it is. */
-html:has(dialog:modal) { overflow: hidden; }
+/* A sheet or window is open: the page behind it stays where it is, and the scrollbar's empty place takes the colour of
+   the dimmed page (the page itself is painted by body). */
+html:has(dialog:modal) { overflow: hidden; background: color-mix(in srgb, var(--color-forest) 52%, white); }
 /* The end of a sideways row is just the end: it doesn't turn into the browser's Back swipe. */
 .row-track, .no-scrollbar, .chips, [data-track], [data-days], [data-drag] { overscroll-behavior-x: contain; }
 /* The scrollbar, for a mouse or trackpad (phones draw their own): a slim grey bar on white, forest while it's held.
