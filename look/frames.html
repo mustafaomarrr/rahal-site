@@ -15,5 +15,5 @@ const vw=d.documentElement.clientWidth;const bad=[...d.querySelectorAll('main *'
 out.push(path+'@'+W+' h='+d.documentElement.scrollHeight+' sw='+d.documentElement.scrollWidth+(bad.length?' OVER '+bad.join(' | '):''));
 if(!H)f.height=Math.min(d.documentElement.scrollHeight,+(q.get('max')||6000));else if(q.get('y'))win.scrollTo(0,+q.get('y'));
 if(!--left){document.getElementById('r').textContent=out.join('\n');document.title='ready'}},t)};
-f.src=base+path;});
+f.src=base+path+(path.includes('?')?'&':'?')+'_v='+(q.get('v')||0);});
 </script></body></html>
