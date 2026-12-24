@@ -1,0 +1,53 @@
+---
+/**
+ * "Plan this trip" on blog posts: a title, one line, the main button, then the other services as plain rows with an
+ * icon. No box around it. `data-plan` lets the phone button (./_post.ts) step aside while this is on screen. The leading underscore keeps this file
+ * out of routing.
+ */
+import { Icon } from '../../../components/ui/Icon'
+import type { PlanLink } from '../../../lib/blog'
+
+interface Props {
+  title: string
+  line?: string
+  /** The first link is the main button. */
+  links: PlanLink[]
+}
+const { title, line, links } = Astro.props
+const [main, ...more] = links
+---
+
+<section class="plan" aria-label={title} data-plan>
+  <p class="text-h2 font-bold leading-[1.4]">{title}</p>
+  {line && <p class="mt-1 text-soft">{line}</p>}
+  {
+    main && (
+      <a href={main.href} rel={main.rel} class="btn btn-primary btn-block mt-4">
+        <Icon name={main.icon} className="size-5" />
+        {main.label}
+      </a>
+    )
+  }
+  {
+    more.length > 0 && (
+      <ul class="mt-2">
+        {more.map((l) => (
+          <li>
+            <a href={l.href} rel={l.rel} class="go">
+              <Icon name={l.icon} className="size-6 shrink-0" />
+              <span class="min-w-0 flex-1">{l.label}</span>
+              <Icon name="chevron" className="size-5 shrink-0" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>
+
+<style>
+  .plan { border-top: 3px solid var(--color-forest); padding-top: 1.25rem; }
+  .go { display: flex; min-height: 3.5rem; align-items: center; gap: 0.75rem; font-weight: 500; }
+  li + li .go { border-top: 1px solid var(--color-grey-200); }
+  @media (hover: hover) { .go:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } }
+</style>

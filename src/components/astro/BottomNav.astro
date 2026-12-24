@@ -19,7 +19,9 @@ const L = (p: string) => localePath(locale, p)
 
 /** Pages that already have their own bottom action bar (or a full-screen layout) get no menu bar. */
 const OWN_BAR = ['/flight/', '/hotel/', '/esim/plan/', '/checkout', '/sign-in', '/search/esim', '/travel-guide', '/dev/']
-const hidden = OWN_BAR.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p))
+/** Blog posts keep the bottom for their own booking button; the blog's list pages keep the menu bar. */
+const blogPost = path.startsWith('/blog/') && !['/blog/travel-tips', '/blog/news', '/blog/offers'].includes(path)
+const hidden = blogPost || OWN_BAR.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p))
 
 const under = (...prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(p + '/') || path.startsWith(p + '?'))
 const items: { href: string; label: string; icon: IconName; on: boolean }[] = [

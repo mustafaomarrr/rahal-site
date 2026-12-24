@@ -1,15 +1,10 @@
 ---
-/**
- * /blog — Rahal Blog (v4 design pass, Dec 17 2026). PageHero, category chips (tiny script; without JS every
- * post shows), grid of the one Card style. Posts come from src/data/posts.json (LIVE titles), newest first;
- * images are placeholder frames in the design phase.
- */
+/** /blog: every post. Layout: ./_List.astro. Posts come from src/data/posts.json, settings from src/data/blog.ts. */
 import Base from '../../../layouts/Base.astro'
-import PageHero from '../../../components/astro/PageHero.astro'
-import { PAGE_PHOTOS, postPhoto } from '../../../data/photos'
-import Card from '../../../components/astro/Card.astro'
-import { formatDate, localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
-import { postCategory, postsByDate, type PostCategory } from '../../../lib/editorial'
+import List from './_List.astro'
+import { localeParams, pick, type Locale } from '../../../lib/i18n'
+import { blogItem, leadPosts, postsFor } from '../../../lib/blog'
+import { BLOG } from '../../../data/blog'
 import { editorial } from '../../../i18n/pages/editorial'
 import { ui } from '../../../i18n/ui'
 
@@ -17,60 +12,16 @@ export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const t = pick(editorial, locale, 'editorial')
 const u = pick(ui, locale, 'ui')
-const L = (p: string) => localePath(locale, p)
+const copy = { categories: t.blog.categories, minutes: t.blog.minutes, ended: t.offers.ended }
 
-const posts = postsByDate()
-const order: PostCategory[] = ['offers', 'travel-tips', 'news', 'other']
-const counts = new Map<PostCategory, number>()
-for (const p of posts) counts.set(postCategory(p), (counts.get(postCategory(p)) ?? 0) + 1)
-const chips = [{ value: 'all', label: t.blog.all, n: posts.length }, ...order.filter((c) => counts.has(c)).map((c) => ({ value: c, label: t.blog.categories[c], n: counts.get(c) ?? 0 }))]
+const posts = postsFor(locale)
+const top = leadPosts(posts, locale)
+const leads = top.map((p) => blogItem(p, locale, copy))
+const rest = posts.filter((p) => !top.includes(p)).map((p) => blogItem(p, locale, copy))
+const used = new Set([...leads, ...rest].flatMap((x) => x.topics))
+const topics = BLOG.topics.filter((k) => used.has(k)).map((k) => ({ value: k, label: t.blog.topics[k] }))
 ---
 
 <Base locale={locale} path="/blog" pageId="blog" title={t.blog.metaTitle} description={t.blog.description}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.blog }]} title={u.nav.blog} lead={t.blog.lead} photo={PAGE_PHOTOS.blog} mediaLabel={t.article.image}>
-    <a href={L('/blog/offers')} class="btn btn-forest">{u.nav.offers}</a>
-    <a href={L('/travel-guide')} class="btn btn-grey">{u.nav.guide}</a>
-  </PageHero>
-
-  <section class="container-x py-8 lg:py-12" data-filter aria-label={u.nav.blog}>
-    <div role="group" aria-label={t.blog.filterLabel} class="chips -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
-      {
-        chips.map((c, i) => (
-          <button type="button" class="chip min-h-12 shrink-0" data-value={c.value} aria-pressed={i === 0 ? 'true' : 'false'}>
-            {c.label}
-            <span class="text-micro tabular-nums opacity-70">{c.n}</span>
-          </button>
-        ))
-      }
-    </div>
-
-    <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:mt-8 lg:grid-cols-4" data-reveal="stagger">
-      {
-        posts.map((p) => {
-          const cat = postCategory(p)
-          return (
-            <li data-cat={cat} class="min-w-0">
-              <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={t.blog.categories[cat]} line={formatDate(p.created, locale)} photo={postPhoto(p.slug)} imageLabel={t.article.image} />
-            </li>
-          )
-        })
-      }
-    </ul>
-    <p class="mt-8 rounded-card bg-grey-50 p-6 text-center text-soft" data-filter-empty hidden>{t.blog.empty}</p>
-  </section>
+  <List locale={locale} path="/blog" title={u.nav.blog} lead={t.blog.lead} crumbs={[{ label: u.nav.blog }]} leads={leads} rest={rest} topics={topics} />
 </Base>
-
-<style>
-  .chips { scrollbar-width: none; }
-  .chips::-webkit-scrollbar { display: none; }
-  :global(html:not(.js)) .chips { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.is-shown) { animation: shown 0.32s var(--ease-out-rahal) both; }
-    @keyframes shown { from { opacity: 0; transform: translateY(8px); } }
-  }
-</style>
-
-<script>
-  import './_filter'
-  import '../../../scripts/reveal'
-</script>

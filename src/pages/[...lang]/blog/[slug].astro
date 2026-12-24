@@ -1,125 +1,192 @@
 ---
 /**
- * /blog/[slug] — blog article (v4 design pass, Dec 17 2026). PageHero without media, then the shared article
- * frame: wide placeholder cover, author and date, the post body (Markdown from src/data/posts.json rendered by
- * src/lib/editorial.ts, images removed), FAQs when the post has them, a side CTA card, and a "more like this"
- * row. A body missing in English or Kurdish falls back to the Arabic text (shown right-to-left with a notice).
+ * /blog/[slug]: a blog post. Page: ./_Post.astro. The text is Markdown from src/data/posts.json rendered by
+ * src/lib/editorial.ts, with the post's own pictures and, for posts that name several places, each place's photo and
+ * links. A text missing in English or Kurdish falls back to Arabic (shown right-to-left with a notice).
  */
+import { getImage } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
-import PageHero from '../../../components/astro/PageHero.astro'
-import Card from '../../../components/astro/Card.astro'
-import RowHead from '../../../components/astro/RowHead.astro'
 import Faq from '../../../components/astro/Faq.astro'
-import Article from './_Article.astro'
+import Post from './_Post.astro'
+import Plan from './_Plan.astro'
 import { postPhoto } from '../../../data/photos'
-import SideCard from './_SideCard.astro'
-import { LOCALES, formatDate, hasLocale, localePath, pick, tr, type Locale } from '../../../lib/i18n'
-import { plain, postCategory, postsByDate, renderMarkdown, type Post } from '../../../lib/editorial'
-import { editorial } from '../../../i18n/pages/editorial'
-import { ui } from '../../../i18n/ui'
-import { articleLd, faqLd, inLang, postLocales } from '../../../lib/seo'
+import { photoSet, photoUrl } from '../../../data/guide-local'
+import { BLOG } from '../../../data/blog'
 import { HOME_FAQ_IDS } from '../../../data/home-faq'
-import { postCountry, tripFor } from '../../../lib/trip-links'
+import { LOCALES, formatDate, hasLocale, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { escapeHtml, postCategory, postsByDate, renderMarkdown, type Post as PostData } from '../../../lib/editorial'
+import { blogItem, calm, countLabel, countWords, leadingPlace, minutesFor, offerState, postLead, postTitle, postTopics, relatedPosts, type NamedPlace, type PlanLink } from '../../../lib/blog'
+import { articleLd, faqLd, inLang, postLocales } from '../../../lib/seo'
+import { shareImage, type ShareFor } from '../../../lib/share'
+import { liveImage } from '../../../lib/images'
+import { SITE_URL } from '../../../lib/site'
+import { postCountry, tripFor, type TripKind } from '../../../lib/trip-links'
+import { editorial } from '../../../i18n/pages/editorial'
 import { tripLinks } from '../../../i18n/pages/trip-links'
+import { ui } from '../../../i18n/ui'
+import type { IconName } from '../../../lib/icons'
 
 export function getStaticPaths() {
   const posts = postsByDate()
   return LOCALES.flatMap((l) => posts.map((p) => ({ params: { lang: l === 'ar' ? undefined : l, slug: p.slug }, props: { locale: l, post: p } })))
 }
 
-const { locale, post } = Astro.props as { locale: Locale; post: Post }
+const { locale, post } = Astro.props as { locale: Locale; post: PostData }
 const t = pick(editorial, locale, 'editorial')
 const u = pick(ui, locale, 'ui')
+const tl = pick(tripLinks, locale, 'trip-links')
 const L = (p: string) => localePath(locale, p)
 
 const cat = postCategory(post)
-const title = plain(tr(post.title, locale))
-const lead = plain(tr(post.excerpt, locale))
+const title = postTitle(post, locale)
+const lead = postLead(post, locale)
 const fallback = locale !== 'ar' && !hasLocale(post.body, locale)
-const titles = [post.title.ar, post.title.en, post.title.ku].filter((s): s is string => Boolean(s))
-const { html, headings } = renderMarkdown(tr(post.body, locale), locale, { dropLead: titles })
+const cover = postPhoto(post.slug)
+const country = postCountry(post)
+const trip = tripFor(country, locale)
+const fill = (s: string, of: typeof trip) => s.replace('{country}', of?.country ?? '').replace('{city}', of?.city ?? '')
+
+// ── The text ──
+const raw = calm(tr(post.body, locale))
+// A post written with level 3 headings only: they are its main headings, so the contents list can use them.
+const body = /^#{1,2}\s/m.test(raw) ? raw : raw.replace(/^###(?=\s)/gm, '##')
+const titles = [post.title.ar, post.title.en, post.title.ku].filter((s): s is string => Boolean(s)).flatMap((s) => [s, calm(s)])
+
+// Pictures inside the text live in src/assets/live/media/posts and are resized at build time.
+const pictures = new Map<string, string>()
+for (const [, src] of body.matchAll(/(\/media\/posts\/[^\s"')]+)/g)) {
+  const file = liveImage(`live${src}`)
+  if (!file || pictures.has(src)) continue
+  const img = await getImage({ src: file, widths: [480, 800, 1200].filter((w) => w <= file.width), format: 'webp' })
+  pictures.set(src, `src="${img.src}" srcset="${img.srcSet.attribute}" sizes="(min-width: 48rem) 42rem, 92vw" width="${file.width}" height="${file.height}"`)
+}
+const picture = (src: string, alt: string) => {
+  const attrs = pictures.get(src)
+  return attrs ? `<img ${attrs} alt="${escapeHtml(alt)}" loading="lazy" decoding="async" />` : ''
+}
+
+// A post that names several places shows each place's photo and links once. A post about one place has its own cover and plan.
+const shown = new Set<string>()
+const usePlaces = BLOG.placePhotos && !country
+const placeImg = (p: NamedPlace, sizes: string) =>
+  p.photo.id && p.photo.id !== cover.id
+    ? `<img src="${photoUrl(p.photo.id, 800)}" srcset="${photoSet(p.photo.id, [360, 640, 960, 1280])}" sizes="${sizes}" width="960" height="540" alt="${escapeHtml(tr(p.photo.alt, locale))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
+    : ''
+const placeGo = (iso: string, kinds: TripKind[]) => {
+  const to = tripFor(iso, locale)
+  const links = (to?.links ?? []).filter((l) => kinds.includes(l.kind))
+  const dir = fallback && locale === 'en' ? ' dir="ltr" lang="en"' : ''
+  return links.length ? `<p class="md-go"${dir}>${links.map((l) => `<a href="${escapeHtml(L(l.path))}"${l.follow ? '' : ' rel="nofollow"'}>${escapeHtml(fill(tl[l.kind], to))}</a>`).join('')}</p>` : ''
+}
+const { html, headings } = renderMarkdown(body, locale, {
+  dropLead: titles,
+  image: picture,
+  underHeading: (text) => {
+    const place = usePlaces ? leadingPlace(text) : null
+    if (!place || shown.has(place.iso)) return ''
+    shown.add(place.iso)
+    const img = placeImg(place, '(min-width: 48rem) 42rem, 92vw')
+    return `${img ? `<div class="md-place">${img}</div>` : ''}${placeGo(place.iso, ['flights', 'guide'])}`
+  },
+  // A list where every line is about another place, with some text each: every place gets its photo beside the text.
+  list: (items) => {
+    if (!usePlaces || items.length < 3 || items.some((i) => i.text.length < 80)) return null
+    const found = items.map((i) => leadingPlace(i.text))
+    if (found.some((p) => !p) || new Set(found.map((p) => p?.iso)).size < items.length) return null
+    return `<ul class="md-places">${items.map((i, n) => `<li>${placeImg(found[n]!, '(min-width: 40rem) 14rem, 92vw')}<div><p>${i.html}</p>${placeGo(found[n]!.iso, ['flights'])}</div></li>`).join('')}</ul>`
+  },
+})
+
 const author = tr(post.author, locale)
-const meta = [author && `${t.article.by} ${author}`, `${t.article.updated} ${formatDate(post.updated || post.created, locale)}`].filter(Boolean).join(' · ')
+const words = countWords(body)
+const minutes = minutesFor(words)
+const meta = [author && `${t.article.by} ${author}`, `${t.article.updated} ${formatDate(post.updated || post.created, locale)}`, countLabel(minutes, t.blog.minutes, locale)].filter((s): s is string => Boolean(s))
 const faqs = post.faqs.map((f, i) => ({ id: `${post.slug}-${i}`, q: tr(f.q, locale), a: tr(f.a, locale) })).filter((f) => f.q && f.a)
 
-const others = postsByDate().filter((p) => p.slug !== post.slug)
-const more = [...others.filter((p) => postCategory(p) === cat), ...others.filter((p) => postCategory(p) !== cat)].slice(0, 8)
+// ── What to do next ──
+const state = offerState(post)
+const icons: Record<TripKind, IconName> = { flights: 'plane', hotels: 'hotel', esim: 'sim', guide: 'globe' }
+// The service the post is about comes first (an eSIM post leads to eSIM plans).
+const only = postTopics(post).length === 1 ? postTopics(post)[0] : null
+const services = [...(['flights', 'hotels', 'esim'] as const)]
+  .sort((a, b) => Number(b === only) - Number(a === only))
+  .map((k): PlanLink => ({ href: L(`/services/${k}`), label: t.article.side[k], icon: icons[k] }))
+const plan: { title: string; line: string; links: PlanLink[] } = trip?.links.length
+  ? { title: fill(tl.title, trip), line: tl.line, links: trip.links.map((l) => ({ href: L(l.path), label: fill(tl[l.kind], trip), icon: icons[l.kind], rel: l.follow ? undefined : 'nofollow' })) }
+  : { title: state === 'active' ? t.offers.sideTitle : t.article.side.title, line: state === 'active' ? t.offers.sideLine : t.article.side.line, links: services }
 
-const catCrumb = cat === 'offers' ? [{ label: u.nav.offers, href: '/blog/offers' }] : cat === 'travel-tips' || cat === 'news' ? [{ label: t.blog.categories[cat], href: `/blog/${cat}` }] : []
-const crumbs = [{ label: u.nav.blog, href: '/blog' }, ...catCrumb, { label: title }]
-// A post about one destination gets a "Plan this trip" box with that place's flights, hotels, eSIM and guide.
-const trip = tripFor(postCountry(post), locale)
-const tl = pick(tripLinks, locale, 'trip-links')
-const fillTrip = (s: string) => s.replace('{country}', trip?.country ?? '').replace('{city}', trip?.city ?? '')
-const side = trip?.links.length
-  ? { title: fillTrip(tl.title), line: tl.line, links: trip.links.map((l) => ({ href: L(l.path), label: fillTrip(tl[l.kind]), rel: l.follow ? undefined : 'nofollow' })) }
-  : {
-      title: t.article.side.title,
-      line: t.article.side.line,
-      links: [
-        { href: L('/services/flights'), label: t.article.side.flights },
-        { href: L('/services/hotels'), label: t.article.side.hotels },
-        { href: L('/services/esim'), label: t.article.side.esim },
-      ],
-    }
+const copy = { categories: t.blog.categories, minutes: t.blog.minutes, ended: t.offers.ended }
+const related = relatedPosts(post, locale).map((p) => blogItem(p, locale, copy))
+
+// ── Search engines ──
 const path = `/blog/${post.slug}`
 const locales = postLocales(post)
-// JSON-LD uses the canonical URL: an Arabic-only post under /en or /ku points at the Arabic page.
+// JSON-LD speaks the canonical page's language: an Arabic-only post under /en or /ku describes the Arabic page.
 const ldLocale: Locale = locales.includes(locale) ? locale : 'ar'
+const share: ShareFor = { kind: 'post', cover: ldLocale === 'ar' ? post.cover : null, coverAlt: postTitle(post, 'ar'), photo: cover }
+const picked = await shareImage(share, locale)
+const ldAuthor = tr(post.author, ldLocale)
 const jsonLd = [
   articleLd({
     locale: ldLocale,
     path,
     type: 'BlogPosting',
-    headline: title,
-    description: lead,
+    headline: postTitle(post, ldLocale),
+    description: postLead(post, ldLocale),
     published: post.created,
     modified: post.updated || post.created,
-    author,
-    lang: fallback ? 'ar' : inLang(locale),
-    section: t.blog.categories[cat],
+    author: ldAuthor,
+    lang: inLang(ldLocale),
+    section: pick(editorial, ldLocale, 'editorial').blog.categories[cat],
+    image: picked ? new URL(picked.src, SITE_URL).href : null,
+    words,
+    minutes,
+    keywords: ldLocale === 'ar' ? post.keywords : undefined,
+    about: tripFor(country, ldLocale)?.country,
   }),
   // FAQ schema once site-wide: not on a language copy whose canonical is the Arabic page, and not for the
   // questions the homepage marks up (src/data/home-faq.ts; faq.json ids are `${slug}-${index}`).
   locales.includes(locale) ? faqLd(faqs.filter((f) => !(HOME_FAQ_IDS as readonly string[]).includes(f.id))) : null,
 ]
+
+const catLink = cat === 'offers' ? { label: u.nav.offers, href: '/blog/offers' } : cat === 'travel-tips' || cat === 'news' ? { label: t.blog.categories[cat], href: `/blog/${cat}` } : null
+const crumbs = [{ label: u.nav.blog, href: '/blog' }, ...(catLink ? [catLink] : []), { label: title }]
 ---
 
-<Base locale={locale} path={path} pageId={`blog_${post.slug}`} title={title} description={lead} jsonLd={jsonLd} locales={locales} ogType="article" published={post.created} modified={post.updated || post.created}>
-  <PageHero locale={locale} crumbs={crumbs} crumbsLd={locales.includes(locale)} eyebrow={t.blog.categories[cat]} title={title} lead={lead} media={false} />
-
-  <Article locale={locale} headings={headings} meta={meta} cover={postPhoto(post.slug)} coverLabel={t.article.cover}>
-    {fallback && <p class="mt-6 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
-    <div class="prose-rahal mt-8 break-words [overflow-wrap:anywhere]" dir={fallback ? 'rtl' : undefined} lang={fallback ? 'ar' : undefined} set:html={html} />
+<Base locale={locale} path={path} pageId={`blog_${post.slug}`} title={title} description={lead} jsonLd={jsonLd} locales={locales} ogType="article" share={share} published={post.created} modified={post.updated || post.created}>
+  <Post
+    locale={locale}
+    crumbs={crumbs}
+    crumbsLd={locales.includes(locale)}
+    title={title}
+    lead={lead}
+    meta={meta}
+    cover={cover}
+    headings={headings}
+    foreign={fallback}
+    bar={plan.links[0]}
+    related={related}
+    relatedTitle={t.blog.more}
+    all={{ href: '/blog', label: t.article.readAll }}
+  >
+    <Fragment slot="intro">
+      {
+        state === 'ended' && (
+          <p class="mb-8 border-s-[3px] border-forest ps-4 font-medium">
+            <a href={L('/offers')} class="link-u">{t.offers.endedNote}</a>
+          </p>
+        )
+      }
+    </Fragment>
+    <div class:list={['post-text', headings.length >= BLOG.contentsFrom && 'mt-8 lg:mt-0']} dir={fallback ? 'rtl' : undefined} lang={fallback ? 'ar' : undefined} set:html={html} />
     {
       faqs.length > 0 && (
-        <section class="mt-12" aria-labelledby="faq-title">
-          <h2 id="faq-title" class="scroll-mt-24 text-h2 font-bold lg:text-h1">{t.article.faq}</h2>
+        <section class="mt-14" aria-labelledby="faq-title">
+          <h2 id="faq-title" class="scroll-mt-24 text-[1.5rem] font-bold leading-[1.45] lg:text-[1.875rem]">{t.article.faq}</h2>
           <Faq items={faqs} jsonLd={false} class="mt-5" />
         </section>
       )
     }
-    <SideCard slot="aside" title={side.title} line={side.line} links={side.links} />
-  </Article>
-
-  <section class="border-t border-grey-200 py-12 lg:py-16" aria-labelledby="more-title" data-row>
-    <RowHead id="more-title" title={t.blog.more} prev={t.article.prev} next={t.article.next} />
-    <ul class="row-track mt-5" data-track>
-      {
-        more.map((p) => (
-          <li class="row-item">
-            <Card href={L(`/blog/${p.slug}`)} title={tr(p.title, locale)} tag={t.blog.categories[postCategory(p)]} line={formatDate(p.created, locale)} photo={postPhoto(p.slug)} imageLabel={t.article.image} />
-          </li>
-        ))
-      }
-    </ul>
-    <div class="container-x mt-6">
-      <a href={L('/blog')} class="btn btn-grey">{t.article.readAll}</a>
-    </div>
-  </section>
+    <Plan slot="aside" title={plan.title} line={plan.line} links={plan.links} />
+  </Post>
 </Base>
-
-<script>
-  import '../../../scripts/rows'
-  import '../../../scripts/reveal'
-</script>
