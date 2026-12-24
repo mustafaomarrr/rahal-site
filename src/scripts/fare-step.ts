@@ -60,23 +60,10 @@ export function initFareStep() {
   /* ── Fares, bags and the breakdown ──────────────────── */
   const fareEls = [...root.querySelectorAll<HTMLElement>('[data-fare]')]
   const fareOf = (el: HTMLElement) => round1000(base * (1 + Number(el.dataset.add)))
-  const light = fareOf(fareEls[0])
-  for (const el of fareEls) {
-    setText(el, '[data-fare-price]', f.money(fareOf(el)))
-    const diff = fareOf(el) - light
-    setText(el, '[data-fare-diff]', diff > 0 ? `+ ${f.money(diff)}` : '')
-  }
+  for (const el of fareEls) setText(el, '[data-fare-price]', f.money(fareOf(el)))
   const want = q.get('fare')
   const pre = want && fareEls.find((el) => el.dataset.fare === want)
   if (pre) pre.querySelector<HTMLInputElement>('input')!.checked = true
-  // Phones swipe the fares sideways: start with the chosen one in view (RTL-safe, measured not scrollLeft).
-  const fareRow = fareEls[0]?.parentElement
-  const on = fareEls.find((x) => x.querySelector<HTMLInputElement>('input')!.checked)
-  if (fareRow && on && fareRow.scrollWidth > fareRow.clientWidth + 1) {
-    const rr = fareRow.getBoundingClientRect()
-    const br = on.getBoundingClientRect()
-    fareRow.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2) })
-  }
 
   let bags = Math.max(0, Math.min(cfg.bag.max, Number(q.get('bags')) || 0))
   const bagOut = root.querySelector<HTMLOutputElement>('[data-bags]')!

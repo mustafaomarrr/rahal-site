@@ -8,8 +8,24 @@
  *  - whereToGo: "Where to go in {month}" guides row (src/data/where-to-go.ts). Off = the fixed destinations row below.
  *  - app: the Rahal in SuperQi app block (QR frame and store buttons, links to /app).
  *  - trustStrip: the four facts under the search (IATA, SuperQi, 0% fees, dinar; src/data/trust-strip.ts).
+ * Off since Dec 24 to keep the homepage short; each has a page of its own or lives in the footer:
+ *  - how: three booking steps · why: four reasons · blog: three newest posts · team: WhatsApp contacts
+ *  - partner: the business line · routes: popular flights from Baghdad · newsletter: the email form (design only)
+ *  - esimPhoto: the photo beside the eSIM title.
  */
-export const HOME_SECTIONS = { whereToGo: true, app: true, trustStrip: false }
+export const HOME_SECTIONS = {
+  whereToGo: true,
+  app: true,
+  trustStrip: false,
+  how: false,
+  why: false,
+  blog: false,
+  team: false,
+  partner: false,
+  routes: false,
+  newsletter: false,
+  esimPhoto: false,
+}
 
 /** Destination cards (used when whereToGo is off), in order: place codes from src/data/places.ts. */
 export const HOME_DESTINATIONS = ['IST', 'DXB', 'CAI', 'DOH', 'BEY', 'AQJ', 'DPS', 'LHR'] as const
