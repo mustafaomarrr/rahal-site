@@ -3,7 +3,7 @@
  * board on rahal.net today. The rest is NEW MICROCOPY – review. Kurdish: DRAFT (Sorani), needs a native speaker.
  */
 import type { Localized } from '../../lib/i18n'
-import type { ShownStatus } from '../../lib/airport-board'
+import type { Ago, ShownStatus } from '../../lib/airport-board'
 
 const ar = {
   meta: { title: '{airport}: المغادرون والقادمون مباشر', description: 'رحلات {airport} مباشر: رقم الرحلة، الوجهة، الوقت المتوقع والحالة، للمغادرين والقادمين.' },
@@ -12,7 +12,9 @@ const ar = {
   link: 'كل الرحلات مباشر',
   tabs: { dep: 'المغادرون', arr: 'القادمون' },
   live: 'مباشر',
+  auto: 'تتحدّث وحدها',
   updated: 'آخر تحديث',
+  ago: { now: 'هسه', one: 'قبل دقيقة', two: 'قبل دقيقتين', few: 'قبل {n} دقايق', many: 'قبل {n} دقيقة' } satisfies Ago,
   loading: 'نجيب الرحلات',
   clock: 'الوقت بالعراق',
   airports: 'المطارات',
@@ -42,7 +44,9 @@ const en: Localized<AirportCopy>['en'] = {
   link: 'All flights, live',
   tabs: { dep: 'Departures', arr: 'Arrivals' },
   live: 'Live',
+  auto: 'Updates by itself',
   updated: 'Last update',
+  ago: { now: 'just now', one: '1 min ago', two: '2 min ago', few: '{n} min ago', many: '{n} min ago' },
   loading: 'Getting the flights',
   clock: 'Time in Iraq',
   airports: 'Airports',
@@ -71,7 +75,9 @@ const ku: Localized<AirportCopy>['ku'] = {
   link: 'هەموو گەشتەکان ڕاستەوخۆ',
   tabs: { dep: 'ڕۆیشتن', arr: 'گەیشتن' },
   live: 'ڕاستەوخۆ',
+  auto: 'خۆی نوێ دەبێتەوە',
   updated: 'دوا نوێکردنەوە',
+  ago: { now: 'هەر ئێستا', one: 'پێش 1 خولەک', two: 'پێش 2 خولەک', few: 'پێش {n} خولەک', many: 'پێش {n} خولەک' },
   loading: 'گەشتەکان دەهێنین',
   clock: 'کات لە عێراق',
   airports: 'فڕۆکەخانەکان',

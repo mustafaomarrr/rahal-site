@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createFeed, fromAirlabs, fromErbil, fromRahal, toStatus } from '../../airport/feed.js'
-import { clock, isLive, matches, shownStatus, upcoming, type Flight } from '../../src/lib/airport-board'
+import { ago, clock, isLive, matches, shownStatus, upcoming, type Flight } from '../../src/lib/airport-board'
 
 const NOW = Date.parse('2026-12-24T10:00:00Z') // 13:00 in Baghdad
 const row = (o = {}) => ({ flight: 'RJ 814', airlineCode: 'RJ', airlineName: 'Royal Jordanian', destAr: 'عمان', destEn: 'Amman', destIata: 'AMM', time: '19:45', revised: false, gate: '', status: 'Expected', timestamp: NOW + 6e6, ...o })
@@ -128,6 +128,12 @@ describe('board', () => {
   it('finds a flight the way people type it', () => {
     for (const q of ['', 'RJ 814', 'rj814', '814', '٨١٤', 'عمان', 'أردنية', 'amm', 'royal jord', 'rj-814']) expect(matches(flight(), q, names), q).toBe(true)
     for (const q of ['RJ 815', 'دبي', '14', 'xyz']) expect(matches(flight(), q, names), q).toBe(false)
+  })
+  it('counts the minutes since the last update, in Arabic forms', () => {
+    const w = { now: 'هسه', one: 'قبل دقيقة', two: 'قبل دقيقتين', few: 'قبل {n} دقايق', many: 'قبل {n} دقيقة' }
+    const at = (min: number) => ago(0, min * 60_000, w)
+    expect([at(0.9), at(1.5), at(2), at(3), at(10), at(11)]).toEqual(['هسه', 'قبل دقيقة', 'قبل دقيقتين', 'قبل 3 دقايق', 'قبل 10 دقايق', 'قبل 11 دقيقة'])
+    expect(ago(60_000, 0, w)).toBe('هسه')
   })
   it('reads the clock in Baghdad', () => {
     expect(clock(NOW)).toEqual(['1:00', true])

@@ -34,6 +34,14 @@ export function clock(ms: number): [string, boolean] {
   return [`${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')}`, h >= 12]
 }
 
+/** "just now", "3 minutes ago" … {n} is the number; Arabic and Kurdish words per plural form. */
+export interface Ago { now: string; one: string; two: string; few: string; many: string }
+export function ago(ms: number, now: number, words: Ago): string {
+  const n = Math.max(0, Math.floor((now - ms) / MIN))
+  const form = n === 0 ? 'now' : n === 1 ? 'one' : n === 2 ? 'two' : n <= 10 ? 'few' : 'many'
+  return words[form].replace('{n}', String(n))
+}
+
 /** Same letters however people type them: Arabic hamzas, taa marbuta, alef maqsura, Kurdish/Persian yeh and kaf, any digits. */
 export const plain = (s: string) =>
   toLatinDigits(s.toLowerCase())
