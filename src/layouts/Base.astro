@@ -146,7 +146,7 @@ const fontCss = hasFont
     <Footer locale={locale} path={path} compact={pageId === 'checkout'} />
     <BottomNav locale={locale} path={path} />
     <HandoffSheet locale={locale} />
-    <PageLoader locale={locale} />
+    <PageLoader locale={locale} results={pageId.startsWith('search-')} />
     <script>
       import '../scripts/reveal'
       import '../scripts/drag-scroll'

@@ -1,6 +1,7 @@
 /**
- * Loading, everywhere on the site. Three rules: the loader shows only when something really takes time (never on a
- * page that opens at once), it never holds anything back to be seen, and it always ends.
+ * Loading, everywhere on the site. The loader shows only when something really takes time (never on a page that opens
+ * at once), and it always ends. A search is the one that always shows it: from the press, until the name has been
+ * written once (PageLoader.astro carries on with it on the results page). A real search takes longer than that anyway.
  *
  *  - Opening a page or a search: the pressed button shows the logo after 0.15s, the whole page after 0.5s.
  *    Both end when the next page arrives, when the visitor stops it or comes Back, and after 30s whatever happens.
@@ -9,7 +10,7 @@
  *  - busy(button): the logo inside a button while its action runs. Returns the function that ends it.
  * For both: `const done = waitIn(box); load().finally(done)`.
  */
-import { LOADER_CLIPS, LOADER_SVG } from '../lib/loader'
+import { LOADER_CLIPS, LOADER_SVG, SEARCH_BEGAN } from '../lib/loader'
 
 const BUTTON_AFTER = 150
 const BOX_AFTER = 300
@@ -17,11 +18,14 @@ const PAGE_AFTER = 500
 const GIVE_UP = 30_000
 
 // The logo shapes that every loader on the page is cut with. Not inside a hidden box: some browsers ignore them there.
-const shapes = document.createElement('div')
-shapes.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'
-shapes.setAttribute('aria-hidden', 'true')
-shapes.innerHTML = `<svg width="0" height="0"><defs>${LOADER_CLIPS}</defs></svg>`
-document.body.append(shapes)
+// (A results page has them in it already.)
+if (!document.getElementById('rl-ha')) {
+  const shapes = document.createElement('div')
+  shapes.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'
+  shapes.setAttribute('aria-hidden', 'true')
+  shapes.innerHTML = `<svg width="0" height="0"><defs>${LOADER_CLIPS}</defs></svg>`
+  document.body.append(shapes)
+}
 document.documentElement.classList.add('rl-ready')
 
 const logo = () => {
@@ -81,7 +85,7 @@ export function busy(btn: HTMLElement): () => void {
 /* ── Opening a page ─────────────────────────────────── */
 const veil = document.querySelector<HTMLElement>('[data-page-loader]')
 const mark = document.querySelector<HTMLElement>('[data-page-loader-mark]')
-if (mark) mark.innerHTML = LOADER_SVG
+if (mark && !mark.firstElementChild) mark.innerHTML = LOADER_SVG
 const text = document.querySelector<HTMLElement>('[data-page-loader-text]')
 const spoken = document.querySelector<HTMLElement>('[data-page-loader-say]')
 let timers: number[] = []
@@ -104,21 +108,37 @@ const end = () => {
   if (text) text.textContent = ''
   if (spoken) spoken.textContent = ''
 }
-const begin = (to: URL, from: Element | null) => {
+/** A new search. Not the way back to one's results (Back, or a link on a detail page), a reload, or the same page in another language. */
+const isSearch = (to: URL, from: Element | null, how: string) =>
+  /\/search\//.test(to.pathname) &&
+  how === 'push' &&
+  !/\/(hotel|flight|esim\/plan)\/|\/checkout/.test(location.pathname) &&
+  !from?.closest('[data-lang-link]')
+
+const begin = (to: URL, from: Element | null, how = 'push') => {
   if (!veil) return
   calm()
+  const search = isSearch(to, from, how)
+  const show = () => {
+    const words = (/\/search\//.test(to.pathname) ? text?.dataset.search : text?.dataset.page) ?? ''
+    if (text) text.textContent = words
+    if (spoken) spoken.textContent = words
+    document.documentElement.classList.add('is-waiting')
+    veil.hidden = false
+  }
+  if (search) {
+    try {
+      sessionStorage.setItem(SEARCH_BEGAN, String(Date.now()))
+    } catch {
+      /* private mode: the loader ends with this page */
+    }
+    show()
+    timers.push(window.setTimeout(end, GIVE_UP))
+    return
+  }
   const btn = from?.closest<HTMLElement>('.btn, button[type="submit"]')
   if (btn) freeButton = busy(btn)
-  timers.push(
-    window.setTimeout(() => {
-      const words = (/\/search\//.test(to.pathname) ? text?.dataset.search : text?.dataset.page) ?? ''
-      if (text) text.textContent = words
-      if (spoken) spoken.textContent = words
-      document.documentElement.classList.add('is-waiting')
-      veil.hidden = false
-    }, PAGE_AFTER),
-    window.setTimeout(end, GIVE_UP),
-  )
+  timers.push(window.setTimeout(show, PAGE_AFTER), window.setTimeout(end, GIVE_UP))
 }
 
 /** Only a move to another page of this site: not a phone number, a file, the app, a new tab, or a place on this page. */
@@ -132,13 +152,21 @@ if (nav) {
   addEventListener('click', (e) => (pressed = { el: e.target as Element, at: e.timeStamp }), true)
   addEventListener('submit', (e) => (pressed = { el: e.submitter ?? (e.target as Element).querySelector('[type="submit"]'), at: e.timeStamp }), true)
   nav.addEventListener('navigate', (ev) => {
-    const e = ev as Event & { hashChange: boolean; downloadRequest: string | null; signal: AbortSignal; destination: { url: string; sameDocument: boolean } }
+    const e = ev as Event & { hashChange: boolean; downloadRequest: string | null; navigationType: string; signal: AbortSignal; destination: { url: string; sameDocument: boolean } }
     if (e.hashChange || e.downloadRequest !== null || e.destination.sameDocument) return
     const to = new URL(e.destination.url)
     if (to.origin !== location.origin || to.pathname.startsWith('/api/')) return
-    begin(to, e.timeStamp - pressed.at < 1000 ? pressed.el : null)
+    begin(to, e.timeStamp - pressed.at < 1000 ? pressed.el : null, e.navigationType)
     const mine = ++opening
-    e.signal.addEventListener('abort', () => mine === opening && end())
+    e.signal.addEventListener('abort', () => {
+      if (mine !== opening) return
+      try {
+        sessionStorage.removeItem(SEARCH_BEGAN)
+      } catch {
+        /* private mode */
+      }
+      end()
+    })
   })
 } else {
   // Older browsers: the links and forms themselves, after the page's own code had its say.

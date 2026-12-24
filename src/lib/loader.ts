@@ -19,4 +19,9 @@ const line = (k: keyof typeof LINES, clip: string) => `<g clip-path="url(#rl-${c
 /** The logo shapes that cut the ribbons. Put on the page once, by scripts/loader.ts. */
 export const LOADER_CLIPS = `<clipPath id="rl-ha"><path d="${LOGO_HA}"/></clipPath><clipPath id="rl-lam"><path d="${LOGO_LAM}"/></clipPath><clipPath id="rl-road"><path d="${LOGO_ROAD}"/></clipPath>`
 
+/** A search shows the loader until the name has been written once (it is whole at 60% of a round), however fast the results are. */
+export const SEARCH_SHOWS = 1700
+/** Where the page that sends a search tells the results page when it began (sessionStorage). */
+export const SEARCH_BEGAN = 'rahal-search-began'
+
 export const LOADER_SVG = `<svg viewBox="${LOGO_BOX}" fill="none" aria-hidden="true" focusable="false"><path class="rl-track" d="${LOGO_HA}${LOGO_LAM}${LOGO_ROAD}"/>${line('road', 'road')}${line('loop', 'ha')}${line('base', 'ha')}${line('lam', 'lam')}</svg>`

@@ -58,12 +58,15 @@
   .page-loader { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 1.25rem; padding: 5rem 1.25rem; background: var(--color-paper); text-align: center; }
   .page-loader p { min-height: 1.75rem; font-weight: 500; color: var(--color-ink-60); }
   .page-loader .rl { width: clamp(6rem, 4.5rem + 5vw, 8rem); }
+  /* On the results page the search's loader goes on from where the page before it was, and fades when the name is whole. */
+  .page-loader.is-going .rl-run { animation-delay: var(--rl-gone); }
+  .page-loader.is-leaving { opacity: 0; transition: opacity 0.2s var(--ease-out-rahal); }
   @keyframes rl-show { from { opacity: 0; } to { opacity: 1; } }
 }
 /* Unlayered: it has to beat the header's own z-40. */
 html.is-waiting #site-header { z-index: 96; }
 @media (prefers-reduced-motion: no-preference) {
-  .page-loader:not([hidden]) { animation: rl-show 0.25s var(--ease-out-rahal) both; }
+  .page-loader:not([hidden], .is-going) { animation: rl-show 0.25s var(--ease-out-rahal) both; }
 }
 /* Reduced motion: nothing travels. The whole logo stays drawn and slowly gets lighter and darker, so it still says "working"
    (the site-wide rule in index.css stops every other animation). */
