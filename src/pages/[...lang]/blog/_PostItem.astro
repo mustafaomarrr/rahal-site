@@ -44,7 +44,7 @@ const text = item.lang ? { lang: item.lang, dir: 'rtl' } : {}
   .exc { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; color: var(--color-ink-60); }
   .meta { display: flex; flex-wrap: wrap; column-gap: 0.5rem; font-size: var(--text-small); line-height: 1.6; color: var(--color-ink-60); }
   .meta b { font-weight: 700; color: var(--color-forest); }
-  .meta span::before { content: '·'; margin-inline-end: 0.5rem; }
+  .meta > :not(:last-child)::after { content: '·'; margin-inline-start: 0.5rem; font-weight: 400; color: var(--color-ink-60); }
   @media (hover: hover) {
     .item:hover .ttl { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
     .item:hover :global(.lift) { transform: scale(1.04); }
