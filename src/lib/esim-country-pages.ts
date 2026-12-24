@@ -3,14 +3,15 @@
  * routes. Settings: src/data/esim-country-pages.ts.
  */
 import { ESIM_COUNTRY_PAGES } from '../data/esim-country-pages'
-import { esimCountries } from '../data/esim-destinations'
+import { POPULAR, esimCountries } from '../data/esim-destinations'
 import guides from '../data/guides.json'
+import { LOCALES, type Locale } from './i18n'
 import { routePages, type RoutePage } from './route-pages'
 
-export type EsimCountryPage = { code: string; slug: string; path: string; index: boolean; guide: string | null; routes: RoutePage[] }
+export type EsimCountryPage = { code: string; slug: string; path: string; index: boolean; locales: readonly Locale[]; guide: string | null; routes: RoutePage[] }
 
 /** Paths under /services/esim that are pages of their own, so no country may take them. */
-const TAKEN = new Set(['check', 'data', 'destinations', 'install'])
+const TAKEN = new Set(['check', 'data', 'destinations', 'help', 'install', 'regional'])
 
 /** "Côte d’Ivoire" → "cote-d-ivoire": ASCII, lower case, words joined by "-". */
 export const slugify = (s: string) =>
@@ -32,6 +33,10 @@ function guideFor(code: string, enName: string): string | null {
   return guideList.find((g) => g.slug === s || slugify(g.country.en ?? '') === s)?.slug ?? null
 }
 
+/** Languages a country's page is built in: Arabic always; English and Kurdish for popular countries (see the settings file). */
+const popular = new Set<string>([...POPULAR, ...ESIM_COUNTRY_PAGES.popular])
+const localesFor = (code: string, linked: boolean): readonly Locale[] => (ESIM_COUNTRY_PAGES.allLanguages || linked || popular.has(code) ? LOCALES : ['ar'])
+
 let cache: EsimCountryPage[] | null = null
 
 export function esimCountryPages(): EsimCountryPage[] {
@@ -44,10 +49,18 @@ export function esimCountryPages(): EsimCountryPage[] {
     const slug = ESIM_COUNTRY_PAGES.slugs[code] ?? guide ?? slugify(name)
     if (!slug || TAKEN.has(slug) || seen.has(slug)) return []
     seen.add(slug)
-    return [{ code, slug, path: `/services/esim/${slug}`, index: ESIM_COUNTRY_PAGES.index.includes(code), guide, routes: routes.filter((r) => r.esim === code) }]
+    const own = routes.filter((r) => r.esim === code)
+    return [{ code, slug, path: `/services/esim/${slug}`, index: ESIM_COUNTRY_PAGES.index.includes(code), locales: localesFor(code, Boolean(guide) || own.length > 0), guide, routes: own }]
   })
   return cache
 }
 
-/** Path of a country's eSIM page, or null when it has none (regions, the global plan, pages turned off). */
-export const esimCountryPath = (code: string): string | null => esimCountryPages().find((p) => p.code === code)?.path ?? null
+/** Path of a country's eSIM page in a language, or null when it has none (regions, the global plan, a language it isn't built in, pages turned off). */
+export const esimCountryPath = (code: string, locale: Locale): string | null => esimCountryPages().find((p) => p.code === code && p.locales.includes(locale))?.path ?? null
+
+/** Where the language switch goes: the same page, or the country's eSIM results when its page isn't built in that language. */
+export function switchPath(locale: Locale, path: string): string {
+  if (!path.startsWith('/services/esim/')) return path
+  const page = esimCountryPages().find((p) => p.path === path)
+  return !page || page.locales.includes(locale) ? path : `/search/esim?country=${page.code}`
+}

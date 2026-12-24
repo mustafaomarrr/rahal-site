@@ -51,7 +51,7 @@ const STATUS: Record<MyEsimStatus, { cls: string; icon: IconName }> = {
 
 const list = MY_ESIMS.map((e) => {
   const name = esimName(e.country, locale)
-  const page = esimCountryPath(e.country)
+  const page = esimCountryPath(e.country, locale)
   const plansHref = page ? L(`${page}#plans`) : L(`/search/esim?country=${e.country}`)
   return { ...e, name, flagSrc: flag(e.country), plansHref, low: isLow(e), left: gbLeft(e), share: shareLeft(e) }
 })

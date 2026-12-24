@@ -23,6 +23,7 @@ import { GLOBAL, POPULAR, esimName, flag, regionsFor } from '../../../../data/es
 import { say } from '../../../../data/places'
 import { esimCountry, inCountry } from '../../../../i18n/pages/esim-country'
 import { esimDestinations } from '../../../../i18n/pages/esim-destinations'
+import { esimRegional } from '../../../../i18n/pages/esim-regional'
 import { esimPage } from '../../../../i18n/pages/esim-page'
 import { esimCheck } from '../../../../i18n/pages/esim-check'
 import { esimData } from '../../../../i18n/pages/esim-data'
@@ -32,7 +33,7 @@ import guides from '../../../../data/guides.json'
 
 export function getStaticPaths() {
   const pages = esimCountryPages()
-  return LOCALES.flatMap((l) => pages.map((p) => ({ params: { lang: l === 'ar' ? undefined : l, country: p.slug }, props: { locale: l, page: p } })))
+  return LOCALES.flatMap((l) => pages.filter((p) => p.locales.includes(l)).map((p) => ({ params: { lang: l === 'ar' ? undefined : l, country: p.slug }, props: { locale: l, page: p } })))
 }
 
 const { locale, page: p } = Astro.props as { locale: Locale; page: EsimCountryPage }
@@ -41,6 +42,7 @@ const ep = pick(esimPage, locale, 'esim-page')
 const ec = pick(esimCheck, locale, 'esim-check')
 const ed = pick(esimData, locale, 'esim-data')
 const dst = pick(esimDestinations, locale, 'esim-destinations')
+const rg = pick(esimRegional, locale, 'esim-regional')
 const u = pick(ui, locale, 'ui')
 const L = (path: string) => localePath(locale, path)
 const num = (n: number) => formatNumber(n, locale)
@@ -74,7 +76,7 @@ const trip = [
 ]
 
 const more = POPULAR.flatMap((c: string) => {
-  const path = c === p.code ? null : esimCountryPath(c)
+  const path = c === p.code ? null : esimCountryPath(c, locale)
   return path ? [{ code: c, path }] : []
 })
   .slice(0, ESIM_COUNTRY_PAGES.related)
@@ -87,7 +89,7 @@ const jsonLd = [serviceLd({ locale, path: p.path, name: heading, serviceType: 'T
 const flagSrc = flag(p.code)
 ---
 
-<Base locale={locale} path={p.path} pageId="esim_country" title={title} description={description} jsonLd={jsonLd} noindex={!p.index} share={{ kind: 'esim-country', guide: p.guide, place: name }}>
+<Base locale={locale} path={p.path} pageId="esim_country" title={title} description={description} jsonLd={jsonLd} noindex={!p.index} locales={p.locales} share={{ kind: 'esim-country', guide: p.guide, place: name }}>
   <PageHero
     locale={locale}
     crumbs={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim, href: '/services/esim' }, { label: dst.crumb, href: '/services/esim/destinations' }, { label: name }]}
@@ -145,6 +147,14 @@ const flagSrc = flag(p.code)
           ))
         }
       </ul>
+      <a href={L(`/services/esim/regional?with=${p.code}#trip`)} class="ec-compare mt-4">
+        <Icon name="swap" className="size-5 shrink-0" />
+        <span class="min-w-0">
+          <span class="block font-bold">{rg.links.compare}</span>
+          <span class="block text-small text-soft">{rg.links.regionalLine}</span>
+        </span>
+        <Icon name="chevron" className="size-5 shrink-0" />
+      </a>
     </div>
   </section>
 
@@ -254,12 +264,14 @@ const flagSrc = flag(p.code)
   .ec-choose { display: inline-flex; align-items: center; gap: 0.25rem; min-block-size: 2.75rem; padding-inline: 1rem; border-radius: 999px; background: var(--color-volt); font-weight: 700; font-size: var(--text-small); }
   .ec-wide { display: flex; align-items: center; gap: 0.75rem; min-block-size: 3.5rem; max-inline-size: 100%; padding-block: 0.5rem; padding-inline: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-grey-100); transition: background-color 0.2s; }
   .ec-wide:hover { background: var(--color-grey-200); }
+  .ec-compare { display: flex; align-items: center; gap: 0.75rem; min-block-size: 3.5rem; max-inline-size: 36rem; padding: 0.5rem 1rem; border-radius: var(--radius-card); border: 2px solid var(--color-grey-200); transition: border-color 0.2s; }
+  .ec-compare:hover { border-color: var(--color-forest); }
   .ec-trip { display: flex; align-items: center; gap: 1rem; min-block-size: 4.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-grey-50); border: 2px solid transparent; transition: border-color 0.2s; }
   .ec-trip:hover { border-color: var(--color-forest); }
   .ec-more { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
   .ec-country { display: flex; align-items: center; gap: 0.75rem; min-block-size: 3rem; padding: 0.5rem 1rem; border-radius: 999px; background: var(--color-grey-100); transition: background-color 0.2s; }
   .ec-country:hover { background: var(--color-grey-200); }
   @media (prefers-reduced-motion: reduce) {
-    .ec-plan, .ec-wide, .ec-trip, .ec-country { transition: none; }
+    .ec-plan, .ec-wide, .ec-compare, .ec-trip, .ec-country { transition: none; }
   }
 </style>

@@ -72,7 +72,7 @@ function entries(): Entry[] {
   for (const a of helpArticles('ar')) list.push({ path: `/help/${a.slug}`, locales: LOCALES.filter((l) => helpArticles(l).some((x) => x.slug === a.slug)) })
   for (const v of visa) list.push({ path: `/visa/${v.slug}`, locales: bodyLocales(v) })
   for (const r of routePages()) if (r.index) list.push({ path: r.path, locales: LOCALES })
-  for (const c of esimCountryPages()) if (c.index) list.push({ path: c.path, locales: LOCALES })
+  for (const c of esimCountryPages()) if (c.index) list.push({ path: c.path, locales: c.locales })
   for (const g of ESIM_GUIDES) list.push({ path: guidePath(g.id), locales: LOCALES })
   for (const h of ESIM_HELP) list.push({ path: helpPath(h.id), locales: LOCALES })
   return list

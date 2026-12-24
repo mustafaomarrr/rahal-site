@@ -22,6 +22,8 @@ import { guideV6 } from '../../../i18n/pages/guide-v6'
 import { articleLd, bodyLocales, inLang } from '../../../lib/seo'
 import { ui } from '../../../i18n/ui'
 import { guideCountry, tripFor, type TripKind } from '../../../lib/trip-links'
+import { esimRegional } from '../../../i18n/pages/esim-regional'
+import { esimCountryPages } from '../../../lib/esim-country-pages'
 
 export function getStaticPaths() {
   const guides = guidesSorted()
@@ -52,6 +54,9 @@ const fallback = locale !== 'ar' && !(local.title && local.sections.length)
 const body = fallback ? guide.body.ar : local
 const dir = fallback && locale === 'en' ? 'rtl' : undefined
 const country = tr(guide.country, locale)
+const rg = pick(esimRegional, locale, 'esim-regional')
+/** The guide's country code, when it has an eSIM page, so the regional picker opens with it ticked. */
+const esimCode = esimCountryPages().find((x) => x.guide === guide.slug)?.code
 const title = body.title || country
 const lead = plain(tr(guide.tagline, locale))
 const kind = visaKind(guide)
@@ -347,6 +352,13 @@ const shareText = `${g.hero.title}: ${place}`
               <a href={bookEsim.href} rel={bookEsim.rel} class="book-row">
                 <span class="book-ico"><Icon name="sim" className="size-5" /></span>
                 <span class="min-w-0 flex-1"><span class="block font-bold"><bdi>eSIM</bdi> {v.book.esim.replace('eSIM', '').trim()} {country}</span><span class="block text-small text-soft">{v.book.esimLine}</span></span>
+                <Icon name="chevron" className="size-5 shrink-0" />
+              </a>
+            </li>
+            <li>
+              <a href={L(`/services/esim/regional${esimCode ? `?with=${esimCode}` : ''}#trip`)} class="book-row">
+                <span class="book-ico"><Icon name="globe" className="size-5" /></span>
+                <span class="min-w-0 flex-1"><span class="block font-bold">{rg.links.regional}</span><span class="block text-small text-soft">{rg.links.regionalLine}</span></span>
                 <Icon name="chevron" className="size-5 shrink-0" />
               </a>
             </li>

@@ -115,8 +115,10 @@ const NAMES: Record<string, Text> = {
   GB: { ar: 'بريطانيا', en: 'United Kingdom', ku: 'بەریتانیا' },
 }
 
+/** Flags with detailed crests are small WebP pictures (256 px); the rest are tiny SVGs. Every file is under 11 KB. */
+const WEBP_FLAGS = new Set('AD AF AL AR BN BO BR BT BZ CY DM DO EC EG ER ES FJ GQ GT HR HT KG KH KI KZ LI LK MD ME MT MW MX NI OM PT PY RS SA SM SV SZ TM UG VA XK ZM ZW'.split(' '))
 /** Round flag picture in public/flags (flag-icons, MIT); '' for regions, the EU plan included. Pictures, not emoji, so Windows shows real flags. */
-export const flag = (code: string) => (code !== 'EU' && /^[A-Z]{2}$/.test(code) ? `/flags/${code.toLowerCase()}.svg` : '')
+export const flag = (code: string) => (code !== 'EU' && /^[A-Z]{2}$/.test(code) ? `/flags/${code.toLowerCase()}.${WEBP_FLAGS.has(code) ? 'webp' : 'svg'}` : '')
 
 const INTL: Record<Locale, string> = { ar: 'ar', en: 'en-GB', ku: 'ckb' }
 const display = new Map<Locale, Intl.DisplayNames>()

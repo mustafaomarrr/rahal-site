@@ -23,7 +23,7 @@ const t = pick(esimDestinations, locale, 'esim-destinations')
 const u = pick(ui, locale, 'ui')
 const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
-const go = (code: string) => L(esimCountryPath(code) ?? `/search/esim?country=${code}`)
+const go = (code: string) => L(esimCountryPath(code, locale) ?? `/search/esim?country=${code}`)
 const count = (n: number) => (locale === 'ar' && n >= 3 && n <= 10 ? t.countriesFew : t.countries).replace('{n}', num(n))
 const lineFor = (code: string) => {
   const r = regionsFor(code)
@@ -49,7 +49,7 @@ const itemList = {
     position: i + 1,
     name: x.name,
     // Only countries with their own page get a url: the results page (/search/esim) is noindex.
-    ...(esimCountryPath(x.code) ? { url: new URL(go(x.code), Astro.site ?? 'https://rahal.net').href } : {}),
+    ...(esimCountryPath(x.code, locale) ? { url: new URL(go(x.code), Astro.site ?? 'https://rahal.net').href } : {}),
   })),
 }
 ---
