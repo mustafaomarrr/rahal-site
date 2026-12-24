@@ -77,6 +77,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
         <div class="rounded-card bg-grey-50 p-5">
           <dt class="text-small text-soft">{c.facts.price}</dt>
           <dd class="mt-1 text-h2 font-bold" data-city-price={`${r.from}-${r.to}`}>{routePrice(r.from, r.to)}</dd>
+          <dd class="mt-0.5 text-small text-soft">{u.samplePrices}</dd>
         </div>
         <div class="rounded-card bg-grey-50 p-5">
           <dt class="text-small text-soft">{c.facts.pay}</dt>
@@ -151,7 +152,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
   {
     others.length > 0 && (
       <section class="bg-grey-50 py-12 lg:py-16" aria-labelledby="others-title" data-row>
-        <RowHead id="others-title" title={fill(c.others.title)} prev={t.arrows.prev} next={t.arrows.next} />
+        <RowHead id="others-title" title={fill(c.others.title)} note={u.samplePrices} prev={t.arrows.prev} next={t.arrows.next} />
         <ul class="row-track mt-5" data-track data-reveal="stagger">
           {others.map((o) => (
             <li class="row-item">

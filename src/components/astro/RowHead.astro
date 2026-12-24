@@ -9,12 +9,14 @@ interface Props {
   id: string
   title: string
   lead?: string
+  /** A quiet line under the lead, e.g. that the prices in the row are samples. */
+  note?: string
   prev: string
   next: string
   tone?: 'paper' | 'mint' | 'forest'
   as?: 'h2' | 'h3' | 'p'
 }
-const { id, title, lead, prev, next, tone = 'paper', as: Tag = 'h2' } = Astro.props
+const { id, title, lead, note, prev, next, tone = 'paper', as: Tag = 'h2' } = Astro.props
 const btn =
   tone === 'forest'
     ? 'border-line-dark hover:bg-forest-700'
@@ -27,6 +29,7 @@ const btn =
   <div>
     <Tag id={id} class:list={[Tag === 'h2' ? 'text-h2 font-bold lg:text-h1' : Tag === 'h3' ? 'text-h3 font-bold' : 'text-small font-bold']}>{title}</Tag>
     {lead && <p class="mt-1 text-soft">{lead}</p>}
+    {note && <p class="mt-1 text-small text-ink-60">{note}</p>}
   </div>
   <div class="hidden shrink-0 gap-2 md:flex">
     <button type="button" data-prev aria-label={prev} class:list={['row-btn grid size-12 place-items-center rounded-full border-2', btn]}>

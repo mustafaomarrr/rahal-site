@@ -55,7 +55,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
 
   <!-- Picked hotels: one card per city -->
   <section class="pb-12 lg:pb-16" aria-labelledby="hotels-title" data-row>
-    <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} prev={t.arrows.prev} next={t.arrows.next} />
+    <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} note={u.samplePrices} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
         cityHotels.map((c, i) => (

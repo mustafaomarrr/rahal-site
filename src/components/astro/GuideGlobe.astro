@@ -31,7 +31,7 @@ export interface GlobeCity {
 interface Props {
   cities: GlobeCity[]
   home: { lat: number; lon: number; label: string }
-  copy: { label: string; close: string; flights: string; hotels: string; esim: string; hint: string }
+  copy: { label: string; close: string; sample: string; flights: string; hotels: string; esim: string; hint: string }
 }
 const { cities, home, copy } = Astro.props
 ---
@@ -69,7 +69,7 @@ const { cities, home, copy } = Astro.props
             <h3 class="text-h3 font-bold leading-tight">{c.city}</h3>
             <p class="gg-line"><LineIcon name="flight" class="size-5" /><span>{c.hours}</span></p>
             <p class="gg-line"><LineIcon name="visa" class="size-5" /><span>{c.visa}</span></p>
-            <p class="gg-line"><LineIcon name="wallet" class="size-5" /><span class="tabular-nums">{c.price}</span></p>
+            <p class="gg-line"><LineIcon name="wallet" class="size-5" /><span class="tabular-nums">{c.price} <span class="text-ink-60">({copy.sample})</span></span></p>
           </div>
           <WebPhoto id={c.photo} alt="" sizes="128px" widths={[200, 400]} class="gg-photo" />
         </div>

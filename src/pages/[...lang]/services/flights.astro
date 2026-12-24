@@ -58,7 +58,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
 
   <!-- Routes from Baghdad (card row) -->
   <section class="py-12 lg:py-16" aria-labelledby="routes-title" data-row>
-    <RowHead id="routes-title" title={t.routes.title} lead={t.routes.lead} prev={t.arrows.prev} next={t.arrows.next} />
+    <RowHead id="routes-title" title={t.routes.title} lead={t.routes.lead} note={u.samplePrices} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
         placesFor('city', locale).map((p) => (
