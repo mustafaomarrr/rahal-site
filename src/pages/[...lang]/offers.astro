@@ -17,7 +17,7 @@ import PageHero from '../../components/astro/PageHero.astro'
 import SitePhoto from '../../components/astro/SitePhoto.astro'
 import { postPhoto } from '../../data/photos'
 import { Icon, type IconName } from '../../components/ui/Icon'
-import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
+import { formatDate, formatNumber, hasLocale, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
 import { liveImage } from '../../lib/images'
 import { plain } from '../../lib/editorial'
 import { offersPage } from '../../i18n/pages/offers-page'
@@ -34,6 +34,8 @@ const u = pick(ui, locale, 'ui')
 const L = (p: string) => localePath(locale, p)
 const href = (link: string) => (link.startsWith('/') ? L(link) : link)
 const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '')
+/** Arabic text shown on another language's page is marked as Arabic (reading order and screen reader voice). */
+const arabicIfMissing = (x: Parameters<typeof hasLocale>[0]) => (hasLocale(x, locale) ? {} : { lang: 'ar', dir: 'rtl' as const })
 const day = (iso: string) => formatDate(iso, locale)
 
 const problems = bannerOfferProblems()
@@ -51,7 +53,9 @@ const cards = OFFERS.filter((o) => o.running).map((o) => {
     ...o,
     file,
     title: plain(tr(o.title, locale)),
+    titleAttrs: arabicIfMissing(o.title),
     summary: o.summary ? plain(tr(o.summary, locale)) : '',
+    summaryAttrs: arabicIfMissing(o.summary),
     dates,
     button,
     live: isLive(o, today),
@@ -105,9 +109,9 @@ const filters = [{ id: 'all' as const, label: t.all, icon: null }, ...OFFER_SERV
                   </ul>
                 )}
                 <h3 id={`offer-${c.id}-title`} class:list={['text-h3 font-bold', c.services.length > 0 && 'mt-3']}>
-                  <bdi>{c.title}</bdi>
+                  <bdi {...c.titleAttrs}>{c.title}</bdi>
                 </h3>
-                {c.summary && <p class="mt-2 line-clamp-3 text-small text-soft"><bdi>{c.summary}</bdi></p>}
+                {c.summary && <p class="mt-2 line-clamp-3 text-small text-soft"><bdi {...c.summaryAttrs}>{c.summary}</bdi></p>}
 
                 {c.codes.length > 0 && (
                   <div class="mt-4">
@@ -162,7 +166,7 @@ const filters = [{ id: 'all' as const, label: t.all, icon: null }, ...OFFER_SERV
                   <div class="mt-auto pt-4">
                     <a href={c.button.href} class="btn btn-grey btn-sm min-h-12">
                       {c.button.label}
-                      <span class="sr-only">: <bdi>{c.title}</bdi></span>
+                      <span class="sr-only">: <bdi {...c.titleAttrs}>{c.title}</bdi></span>
                       <Icon name="chevron" className="size-5" />
                     </a>
                   </div>

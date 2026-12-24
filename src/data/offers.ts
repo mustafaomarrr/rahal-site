@@ -6,6 +6,7 @@
  *     add it to BANNER_OFFERS below and the card takes its title and picture from the banner itself.
  *
  * OFFER_EXTRAS adds what the import doesn't carry, per offer id (the slug in offers.json):
+ *  - Title and short line in English or Kurdish (`title` / `summary`), only for languages the live offer has none in.
  *  - Valid dates: `from` / `until` as 'YYYY-MM-DD' (Baghdad date). Leave them out when Rahal hasn't published them.
  *    A card shows while the offer is running and today is between `from` and `until`. On the day after `until` it
  *    hides by itself, in the browser too, with no rebuild.
@@ -32,6 +33,8 @@ export interface OfferButton {
 }
 
 export interface OfferExtra {
+  title?: Partial<Record<Locale, string>>
+  summary?: Partial<Record<Locale, string>>
   from?: string
   until?: string
   image?: string
@@ -55,6 +58,17 @@ export const BANNER_OFFERS: BannerOffer[] = [
 export const OFFER_EXTRAS: Record<string, OfferExtra> = {
   // The final draw date comes from the offer's own post (see statusNote in offers.json).
   'rahal-november-draw-win-million-dinar': { until: '2026-11-30' },
+  // Live in Arabic only. English and Sorani translated from its Arabic title and line (Sorani: DRAFT for Rahal team review).
+  'rahal-payday40-promo-code': {
+    title: {
+      en: 'Payday offer: up to 40,000 IQD off flights and hotels with codes PAYDAY40 and LOYAL40',
+      ku: 'ئۆفەری مووچە: تا 40 هەزار دینار داشکاندن لەسەر فڕین و هوتێل بە کۆدی PAYDAY40 و LOYAL40',
+    },
+    summary: {
+      en: 'The payday offer from Rahal inside SuperQi: use code PAYDAY40 if you are a new user or LOYAL40 if you are an existing one, and get up to 40,000 IQD off your flight and hotel booking.',
+      ku: 'ئۆفەری مووچە لە ڕەحاڵەوە لە ناو SuperQi: بەکارهێنەری نوێ کۆدی PAYDAY40 و بەکارهێنەری ئێستا کۆدی LOYAL40 بەکاربهێنە، و تا 40 هەزار دینار داشکاندن لەسەر حجزی فڕین و هوتێل وەربگرە.',
+    },
+  },
 }
 
 export interface Offer {
@@ -76,6 +90,8 @@ export interface Offer {
 }
 
 const isService = (s: string): s is OfferService => (OFFER_SERVICES as string[]).includes(s)
+/** The live text, with `extra` filling only the languages it leaves empty. */
+const filled = (live: Text, extra?: Partial<Record<Locale, string>>): Text => ({ ar: live.ar, en: live.en || extra?.en, ku: live.ku || extra?.ku })
 const unique = (xs: string[]) => [...new Set(xs.map((x) => x.trim()).filter(Boolean))]
 
 function fromImport(o: (typeof imported)[number]): Offer {
@@ -83,8 +99,8 @@ function fromImport(o: (typeof imported)[number]): Offer {
   return {
     id: o.slug,
     codes: o.codes,
-    title: o.title as Text,
-    summary: o.excerpt as Text,
+    title: filled(o.title as Text, x.title),
+    summary: filled(o.excerpt as Text, x.summary),
     terms: o.bullets.length ? unique(o.bullets) : null,
     services: o.tags.filter(isService),
     running: o.status === 'active',
