@@ -168,6 +168,8 @@ const uid = `fw-${Astro.url.pathname.length}-${Math.round(Math.random() * 1e6).t
   @container fwside (max-width: 27.5rem) {
     .fw-row { --n: 3 !important; }
     .fw-slice:nth-child(n + 4):not(.is-open) { display: none; }
+    /* The city's name comes before the old time; "delayed" still says it moved. */
+    .fw-time s { display: none; }
   }
   @container fwside (max-width: 18.5rem) {
     .fw-row { --n: 2 !important; }
