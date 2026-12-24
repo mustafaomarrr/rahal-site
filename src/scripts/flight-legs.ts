@@ -114,11 +114,11 @@ export function paintLegs(root: HTMLElement, w: LegWords, from: string, to: stri
   }
 
   // Tags: one card each, best first.
-  list.querySelectorAll('.ftag').forEach((x) => x.remove())
+  list.querySelectorAll('.f-who .tag-s').forEach((x) => x.remove())
   const least = (key: string) => cards.reduce((a, b) => (Number(b.dataset[key]) < Number(a.dataset[key]) ? b : a))
   if (!cards.length) return
-  for (const [key, text, cls] of [['best', w.tags.best, 'ftag is-best'], ['base', w.tags.cheap, 'ftag'], ['dur', w.tags.fast, 'ftag']] as const) {
+  for (const [key, text, cls] of [['best', w.tags.best, 'tag-s is-good'], ['base', w.tags.cheap, 'tag-s'], ['dur', w.tags.fast, 'tag-s']] as const) {
     const who = least(key).querySelector('.f-who')
-    if (who && !who.querySelector('.ftag')) who.append(make('span', cls, text))
+    if (who && !who.querySelector('.tag-s')) who.append(make('span', cls, text))
   }
 }
