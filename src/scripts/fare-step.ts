@@ -45,10 +45,9 @@ export function initFareStep() {
     const leg = plan[key]
     root.querySelectorAll<HTMLElement>(`[data-leg="${key}"]`).forEach((el) => {
       setText(el, '[data-leg-dur]', legDur(leg.dur, cfg.legs))
-      setTime(el.querySelector('[data-leg-arr]'), leg.arr, 'ms-0.5 text-micro font-medium')
+      setTime(el.querySelector('[data-leg-arr]'), leg.arr, '')
       el.querySelector<HTMLElement>('[data-leg-stop]')!.hidden = leg.stops === 0
       const line = el.querySelector<HTMLElement>('[data-leg-line]')!
-      line.className = `text-micro ${leg.stops ? 'text-soft' : 'font-bold'}`
       line.textContent = leg.stops ? `${cfg.legs.stop} · ${cfg.legs.via} \u2066${leg.via}\u2069` : cfg.legs.direct
     })
   }
@@ -60,7 +59,11 @@ export function initFareStep() {
   /* ── Fares, bags and the breakdown ──────────────────── */
   const fareEls = [...root.querySelectorAll<HTMLElement>('[data-fare]')]
   const fareOf = (el: HTMLElement) => round1000(base * (1 + Number(el.dataset.add)))
-  for (const el of fareEls) setText(el, '[data-fare-price]', f.money(fareOf(el)))
+  for (const el of fareEls) {
+    setText(el, '[data-fare-price]', f.money(fareOf(el)))
+    // Each fare says what it adds to the flight picked on the results page.
+    setText(el, '[data-fare-add]', `\u2066+${f.num(fareOf(el) - base)}\u2069 ${cfg.currency}`)
+  }
   const want = q.get('fare')
   const pre = want && fareEls.find((el) => el.dataset.fare === want)
   if (pre) pre.querySelector<HTMLInputElement>('input')!.checked = true

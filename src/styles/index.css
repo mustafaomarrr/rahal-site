@@ -233,7 +233,8 @@
   .tag-s.is-info { border-color: var(--color-info-line); background: var(--color-info); color: var(--color-info-fg); }
   .tag-s.is-off { border-color: var(--color-grey-300); background: var(--color-grey-100); color: var(--color-grey-700); }
   /* Pages rebuilt in the quiet look, one at a time (flight results first): squarer buttons, prices with a small currency. */
-  :is(.fr, .fr-search) .btn { border-width: 1px; border-radius: var(--radius-control); }
+  :is(.fr, .fr-search, .tk) .btn { border-width: 1px; border-radius: var(--radius-control); }
+  .tk :is([data-fare-add], [data-fare-price], [data-total], [data-sum-rows] dd, [data-opt-price], [data-trip-total]),
   .fr :is(.price, .srt-p, .fare-p, [data-money='one'], [data-money='total']) { font-family: var(--font-price); }
   .link-u { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 }
