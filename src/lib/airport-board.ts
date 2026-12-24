@@ -16,7 +16,11 @@ export const LIVE_MIN = 15
 export const isLive = (updatedAt: number, now: number, liveMin = LIVE_MIN) => now - updatedAt < liveMin * MIN
 
 /** A flight whose time has passed while the source still says "scheduled": we don't know, and we say that. */
-export const shownStatus = (f: Flight, now: number): ShownStatus => (f.status === 'scheduled' && now - f.at > 5 * MIN ? 'noUpdate' : f.status)
+export function shownStatus(f: Flight, now: number): ShownStatus {
+  // A page left open can be older than the server and meet a word it doesn't know yet.
+  const status = f.status in STATUS_TONE ? f.status : 'scheduled'
+  return status === 'scheduled' && now - f.at > 5 * MIN ? 'noUpdate' : status
+}
 
 export const STATUS_TONE: Record<ShownStatus, 'calm' | 'go' | 'warn' | 'stop'> = {
   scheduled: 'calm', noUpdate: 'calm', checkIn: 'go', checkInClosed: 'warn', gateOpen: 'go', boarding: 'go', finalCall: 'warn', gateClosed: 'warn', departed: 'go', onTheWay: 'go', approaching: 'go', landed: 'go', delayed: 'warn', cancelled: 'stop', diverted: 'stop',
