@@ -2,6 +2,8 @@
 /**
  * Menu bar along the bottom on phones and tablets (below 64rem), so a traveller's own places are in thumb reach:
  * bookings, saved travellers, help and account. Flights, hotels and eSIMs are not repeated here, the homepage opens with them.
+ * Two looks, chosen in src/data/phone-bar.ts. 'app' is the Rahal app's own bar (rounded, floating, a bubble that slides to the
+ * place you press) with the app's icons. The rest of this note is about 'fixed'.
  * Order and look follow Rahal Corporate's top menu, which it stands in for: solid white, one thin line, grey words, and the
  * page you are on in the soft green box with its icon filled. Same box as the header's own links (--hdr-on there).
  * It is fixed to the edge, as in Booking, Expedia and Trip.com, so nothing shows through or around it.
@@ -15,6 +17,8 @@ import type { IconName } from '../../lib/icons'
 import { localePath, pick, type Locale } from '../../lib/i18n'
 import { tabBar } from '../../i18n/pages/tab-bar'
 import { BOOKINGS_ICON } from '../../data/bookings-name'
+import { PHONE_BAR } from '../../data/phone-bar'
+import { APP_BAR_ICONS } from '../../lib/app-bar-icons'
 
 interface Props { locale: Locale; path: string }
 const { locale, path } = Astro.props
@@ -29,25 +33,32 @@ const blogPost = path.startsWith('/blog/') && !['/blog/travel-tips', '/blog/news
 const hidden = blogPost || OWN_BAR.some((p) => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`))
 
 const under = (...prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(p + '/') || path.startsWith(p + '?'))
-const items: { href: string; label: string; icon: IconName; fill: IconName; on: boolean }[] = [
-  { href: '/', label: t.home, icon: 'home', fill: 'homeFill', on: path === '/' },
-  { href: '/bookings', label: t.trips, icon: BOOKINGS_ICON, fill: 'bagFill', on: under('/bookings') },
-  { href: '/travellers', label: t.travellers, icon: 'users', fill: 'usersFill', on: under('/travellers') },
-  { href: '/help', label: t.help, icon: 'question', fill: 'questionFill', on: under('/help') },
+const items: { href: string; label: string; icon: IconName; fill: IconName; app?: keyof typeof APP_BAR_ICONS; on: boolean }[] = [
+  { href: '/', label: t.home, icon: 'home', fill: 'homeFill', app: 'home', on: path === '/' },
+  { href: '/bookings', label: t.trips, icon: BOOKINGS_ICON, fill: 'bagFill', app: 'bookings', on: under('/bookings') },
+  { href: '/travellers', label: t.travellers, icon: 'users', fill: 'usersFill', app: 'travellers', on: under('/travellers') },
+  { href: '/help', label: t.help, icon: 'question', fill: 'questionFill', app: 'help', on: under('/help') },
   { href: '/account', label: t.account, icon: 'userCircle', fill: 'userCircleFill', on: under('/account') },
 ]
+const app = PHONE_BAR === 'app'
+const at = items.findIndex((i) => i.on)
 ---
 
 {
   !hidden && (
     <>
       <div class="tabbar-space" aria-hidden="true" />
-      <nav class="tabbar" aria-label={t.nav} data-tabbar>
+      <nav class:list={['tabbar', app && 'is-app']} aria-label={t.nav} data-tabbar>
+        {app && at >= 0 && <span class="bubble" style={`--at: ${at}`} aria-hidden="true" data-bubble></span>}
         <ul>
           {items.map((it) => (
             <li>
               <a href={L(it.href)} aria-current={it.on ? 'page' : undefined}>
-                <span class="ic"><Icon name={it.on ? it.fill : it.icon} className="size-6" /></span>
+                <span class="ic">
+                  {app && it.app
+                    ? <svg viewBox="0 0 24 24" class="size-6" fill="currentColor" aria-hidden="true" focusable="false"><path d={APP_BAR_ICONS[it.app][it.on ? 'on' : 'off']} /></svg>
+                    : <Icon name={it.on ? it.fill : it.icon} className="size-6" />}
+                </span>
                 <span class="lb">{it.label}</span>
               </a>
             </li>
@@ -102,6 +113,34 @@ const items: { href: string; label: string; icon: IconName; fill: IconName; on: 
   @media (prefers-reduced-motion: no-preference) { .tabbar { transition: translate 0.2s var(--ease-out-rahal); } }
   @media (prefers-reduced-motion: reduce) { .tabbar a { transition: none; } .tabbar a:active { transform: none; } }
   :global(.kb-open) .tabbar { translate: 0 100%; }
+  /* The Rahal app's bar. Same sizes as in the app (56px places, 4px inside, round ends) and its bubble; a little more solid than
+     there, because our pages have photos behind it. --at = the place the bubble sits on, counted from the start side. */
+  :global(:root:has(.tabbar.is-app)) { --tabbar-h: calc(4.75rem + env(safe-area-inset-bottom)); }
+  :global(:root.kb-open:has(.tabbar.is-app)) { --tabbar-h: 0px; }
+  .tabbar-space:has(+ .is-app) { height: calc(4.75rem + env(safe-area-inset-bottom)); }
+  .is-app {
+    inset-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+    inset-block-end: max(0.5rem, env(safe-area-inset-bottom));
+    max-width: 34rem;
+    margin-inline: auto;
+    padding: 0.25rem;
+    border: 1px solid var(--color-grey-200);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.8);
+    backdrop-filter: blur(12px) saturate(1.8);
+  }
+  .is-app ul { position: relative; max-width: none; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .is-app a { position: relative; border-radius: 999px; padding-inline: 0; gap: 0.125rem; }
+  @media (max-width: 26rem) { .is-app a:lang(en) { font-size: 0.6875rem; } }
+  .is-app a[aria-current='page'] { background: transparent; font-weight: 500; }
+  .is-app a:not([aria-current='page']):active { background: transparent; }
+  .bubble { position: absolute; inset-block: 0.25rem; inset-inline-start: 0.25rem; width: calc((100% - 1.5rem) / 5); border-radius: 999px; background: color-mix(in srgb, #000 6%, transparent); translate: calc(var(--at) * (100% + 0.25rem)); view-transition-name: tab-bubble; }
+  :global([dir='rtl']) .bubble { translate: calc(var(--at) * -1 * (100% + 0.25rem)); }
+  @media (prefers-reduced-motion: no-preference) { .bubble { transition: translate 0.45s cubic-bezier(0.32, 0.72, 0, 1); } }
+  :global(.kb-open) .is-app { translate: 0 calc(100% + 1rem); }
+  @media (prefers-reduced-transparency: reduce) { .is-app { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  @media (hover: hover) { .is-app a:not([aria-current='page']):hover { background: transparent; } }
   @media (min-width: 64rem) {
     .tabbar, .tabbar-space { display: none; }
     :global(:root:has(.tabbar)) { --tabbar-h: 0px; }
@@ -109,7 +148,11 @@ const items: { href: string; label: string; icon: IconName; fill: IconName; on: 
   /* Small phones (360px and under): less space around and between, so all five words fit in full. */
   @media (max-width: 22.5rem) {
     .tabbar { padding-inline: 0.25rem; }
+    .is-app { inset-inline: 0.5rem; }
+    .is-app a:lang(en) { font-size: 0.625rem; }
     .tabbar ul { gap: 0; }
+    .bubble { width: calc((100% - 0.5rem) / 5); translate: calc(var(--at) * 100%); }
+    :global([dir='rtl']) .bubble { translate: calc(var(--at) * -100%); }
     .tabbar a { font-size: 0.6875rem; padding-inline: 0; }
   }
   @media print { .tabbar, .tabbar-space { display: none; } }
@@ -134,4 +177,18 @@ const items: { href: string; label: string; icon: IconName; fill: IconName; on: 
       if (!typing(document.activeElement)) document.documentElement.classList.remove('kb-open')
     }, 120)
   })
+
+  // The app's bar: the bubble leaves for the place you press at once, and swells a little on the way, as in the Rahal app.
+  const bubble = document.querySelector<HTMLElement>('[data-bubble]')
+  const places = [...document.querySelectorAll<HTMLAnchorElement>('[data-tabbar] a')]
+  const home = bubble?.style.getPropertyValue('--at') ?? ''
+  const move = (to: string) => {
+    if (!bubble || bubble.style.getPropertyValue('--at') === to) return
+    bubble.style.setProperty('--at', to)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      bubble.animate([{ scale: '1' }, { offset: 0.4, scale: '1.2 1.15' }, { scale: '1' }], { duration: 450, easing: 'ease-in-out' })
+  }
+  places.forEach((a, i) => a.addEventListener('click', (e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) move(String(i)) }))
+  // Back from another page: the browser may show this one as it was left, so the bubble returns to its own place.
+  addEventListener('pageshow', (e) => { if (e.persisted) bubble?.style.setProperty('--at', home) })
 </script>
