@@ -13,7 +13,8 @@
  */
 import { starsLabel } from '../lib/stars'
 import { fmt, readTrip, round1000, setText, tripFactor } from './detail-common'
-import { hm, toMin } from '../lib/flight-time'
+import { planFlight } from '../lib/route-legs'
+import { setTime } from './flight-legs'
 import { dayFactor } from '../lib/day-price'
 import { roomNight, ticketTotal } from '../lib/price'
 import { freeCancelBy, MAX_TRAVELLERS } from '../lib/trip-rules'
@@ -227,16 +228,15 @@ export function applyPicks(root: HTMLElement, allSteps: string[], sample: Sample
   const fillFlight = (fl: Picks['flights'][number], fareId: string, from: string, to: string, start: Date, end: Date | null, who: string, bags: number, total: number) => {
     const fare = p.fares[fareId]
     const fareName = w.fareNames[fareId] ?? fareId
-    // Same stop-over swap as the fare step: a stop can't be at either end of the trip.
-    const viaOf = (v: string) => (v === to || v === from ? (to === 'AMM' ? 'DOH' : 'AMM') : v)
+    const plan = planFlight(fl, from, to, start, end)
     const bagLine = `${w.checked} ${fill(fill(w.bagsN, 'n', f.num(fare.bags[0])), 'kg', f.num(fare.bags[1]))}${bags ? ` + ${f.num(bags)} ${w.extraBag}` : ''}`
     setText(root, '[data-f-title]', end ? w.flightRound : w.flightOne)
     setText(root, '[data-f-sub]', `${fl.name} · ${fareName} · ${who}`)
     setText(root, '[data-f-row]', `${fl.name} · ${fareName}`)
     setText(root, '[data-f-price]', f.money(total))
     const legs = [
-      { key: 'out', leg: fl.out, a: from, b: to, day: start as Date | null },
-      { key: 'back', leg: fl.back, a: to, b: from, day: end },
+      { key: 'out', leg: plan.out, a: from, b: to, day: start as Date | null },
+      { key: 'back', leg: plan.back, a: to, b: from, day: end },
     ]
     for (const l of legs) {
       root.querySelectorAll<HTMLElement>(`[data-leg="${l.key}"]`).forEach((el) => {
@@ -244,10 +244,10 @@ export function applyPicks(root: HTMLElement, allSteps: string[], sample: Sample
         if (!l.day) return
         setText(el, '[data-l-date]', f.day(l.day))
         setText(el, '[data-l-dep]', l.leg.dep)
-        setText(el, '[data-l-arr]', hm(toMin(l.leg.dep) + l.leg.dur))
+        setTime(el.querySelector('[data-l-arr]'), l.leg.arr, 'ms-0.5 text-micro font-medium')
         setText(el, '[data-l-from]', l.a)
         setText(el, '[data-l-to]', l.b)
-        setText(el, '[data-l-line]', `${l.leg.stops ? `${w.stop} · ${w.via} ${viaOf(l.leg.via)}` : w.direct} · ${bagLine}`)
+        setText(el, '[data-l-line]', `${l.leg.stops ? `${w.stop} · ${w.via} ${l.leg.via}` : w.direct} · ${bagLine}`)
       })
     }
   }

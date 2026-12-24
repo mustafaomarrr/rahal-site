@@ -16,7 +16,8 @@ import PriceTrack from '../../../components/astro/PriceTrack.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
-import { hm, segments } from '../../../lib/flight-time'
+import { hm } from '../../../lib/flight-time'
+import { planFlight } from '../../../lib/route-legs'
 import { searchCopy } from '../../../i18n/pages/search'
 import { detailCopy } from '../../../i18n/pages/detail'
 import { sampleFlights } from '../../../data/search-sample'
@@ -39,7 +40,9 @@ const money = (n: number) => `${num(n)} ${s.currency}`
 const dur = (min: number) => `${Math.floor(min / 60)}${s.flights.h} ${min % 60 ? `${min % 60}${s.flights.m}` : ''}`.trim()
 const airName = site.partners.airlines.find((a) => a.id === fl.air)?.alt ?? fl.air
 const logo = liveImage(`live/partners/airlines/${fl.air}.webp`)
-const legs = ([['out', fl.out], ['back', fl.back]] as const).map(([key, leg]) => ({ key, leg, seg: segments(leg) }))
+/** Baghdad to Istanbul first; fare-step.ts redraws them for the route in the address. */
+const plan = planFlight(fl, 'BGW', 'IST', new Date(), new Date())
+const legs = ([['out', plan.out], ['back', plan.back]] as const).map(([key, leg]) => ({ key, leg, seg: leg }))
 
 /** Place names for every code, from the one list in src/data/places.ts. */
 const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
@@ -67,6 +70,8 @@ const cfg = {
   bag: extraBag,
   fareNames: s.fares.names,
   paxWords: t.pax,
+  legs: { h: s.flights.h, m: s.flights.m, direct: s.flights.direct, stop: s.flights.stop, via: s.flights.via },
+  times: { out: fl.out, back: fl.back },
 }
 ---
 
@@ -103,14 +108,14 @@ const cfg = {
                       <p class="code"><bdi data-code={key === 'out' ? 'from' : 'to'}>{key === 'out' ? 'BGW' : 'IST'}</bdi></p>
                     </div>
                     <div class="line">
-                      <span class="text-micro text-soft">{dur(leg.dur)}</span>
-                      <span class="track" aria-hidden="true"><span class="dot" />{leg.stops > 0 && <span class="stop" />}<span class="dot" /></span>
-                      <span class:list={['text-micro', leg.stops === 0 ? 'font-bold' : 'text-soft']}>
+                      <span class="text-micro text-soft" data-leg-dur>{dur(leg.dur)}</span>
+                      <span class="track" aria-hidden="true"><span class="dot" /><span class="stop" data-leg-stop hidden={leg.stops === 0} /><span class="dot" /></span>
+                      <span class:list={['text-micro', leg.stops === 0 ? 'font-bold' : 'text-soft']} data-leg-line>
                         {leg.stops === 0 ? s.flights.direct : <>{s.flights.stop} · {s.flights.via} <bdi data-via={leg.via}>{leg.via}</bdi></>}
                       </span>
                     </div>
                     <div class="text-end">
-                      <p class="time">{hm(seg.arr)}{seg.arr >= 1440 && <sup class="ms-0.5 text-micro font-medium">+1</sup>}</p>
+                      <p class="time" data-leg-arr>{hm(seg.arr)}{seg.arr >= 1440 && <sup class="ms-0.5 text-micro font-medium">+1</sup>}</p>
                       <p class="code"><bdi data-code={key === 'out' ? 'to' : 'from'}>{key === 'out' ? 'IST' : 'BGW'}</bdi></p>
                     </div>
                   </div>
