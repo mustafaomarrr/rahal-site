@@ -12,6 +12,7 @@
  * - ?phone=<model> opens a result directly (shareable).
  */
 import { Icon } from '../ui/Icon'
+import '../../styles/esim.css'
 import { formatNumber, localePath, pick, type Locale } from '../../lib/i18n'
 import { esimCheck } from '../../i18n/pages/esim-check'
 import { esimPage } from '../../i18n/pages/esim-page'
@@ -99,7 +100,7 @@ const uid = sheet ? `${locale}-sheet` : locale
       <!-- What the browser says (hints only) -->
       <div class="esim-pop mt-3 flex flex-wrap items-center gap-x-4 text-small" hidden data-esim-detect>
         <span class="min-w-0 py-1" data-esim-detect-text></span>
-        <button type="button" class="esim-link" hidden data-esim-detect-go>{t.detect.confirm}</button>
+        <button type="button" class="es-link" hidden data-esim-detect-go>{t.detect.confirm}</button>
       </div>
     </div>
     <noscript><p class="mt-4 text-soft">{t.empty}</p></noscript>
@@ -107,12 +108,12 @@ const uid = sheet ? `${locale}-sheet` : locale
     <!-- Models: search matches, or the picked brand's phones -->
     <div class="mt-6" hidden data-esim-results>
       <div class="flex items-center justify-between gap-4" hidden data-esim-listhead>
-        <p class="text-h3 font-bold" data-esim-listname></p>
-        <button type="button" class="esim-link" data-esim-back>{t.allBrands}</button>
+        <p class="text-h3 font-bold outline-none" tabindex="-1" data-esim-listname></p>
+        <button type="button" class="es-link" data-esim-back>{t.allBrands}</button>
       </div>
       <p class="sr-only" id={`esim-results-label-${uid}`}>{t.results}</p>
       <ul id={`esim-list-${uid}`} role="listbox" aria-labelledby={`esim-results-label-${uid}`} class="esim-rows" data-esim-list></ul>
-      <button type="button" class="esim-link mt-1" hidden data-esim-more></button>
+      <button type="button" class="es-link mt-1" hidden data-esim-more></button>
     </div>
 
     <!-- Answer -->
@@ -150,7 +151,7 @@ const uid = sheet ? `${locale}-sheet` : locale
         </dl>
         <p class="text-micro text-soft">{p.device.note}</p>
         <p class="mt-5">{p.device.dual}</p>
-        <a href={L('/help')} class="esim-link mt-2">{p.device.help}</a>
+        <a href={L('/help')} class="es-link mt-2">{p.device.help}</a>
       </aside>
     )
   }
@@ -159,7 +160,7 @@ const uid = sheet ? `${locale}-sheet` : locale
 <template data-esim-tpl-option>
   <li role="option" aria-selected="false" tabindex="-1" class="esim-opt">
     <span class="min-w-0 flex-1">
-      <bdi class="block font-bold" data-model></bdi>
+      <span class="block font-bold"><bdi data-model></bdi></span>
       <span class="block text-small text-soft" data-brand></span>
     </span>
     <span class="esim-stat" data-stat>
@@ -177,11 +178,11 @@ const uid = sheet ? `${locale}-sheet` : locale
     <Sub class="mt-4 text-h2 font-bold outline-none lg:text-h1" tabindex="-1" data-verdict></Sub>
     <p class="mt-2 max-w-[56ch] text-lead" data-note></p>
     <p class="mt-3 max-w-[56ch] text-soft" data-sure></p>
-    <p class="mt-1" data-guide-row><a class="esim-link" data-guide></a></p>
+    <p class="mt-1" data-guide-row><a class="es-link" data-guide></a></p>
     <p class="text-micro text-soft" data-source></p>
     <div class="esim-actions">
       <a class="btn btn-primary" data-cta></a>
-      <button type="button" class="esim-link" data-again></button>
+      <button type="button" class="es-link" data-again></button>
     </div>
   </article>
 </template>
@@ -222,9 +223,8 @@ const uid = sheet ? `${locale}-sheet` : locale
   .esim-mark[data-status='regional'] { background: var(--color-warning-line); color: var(--color-warning-fg); }
   .esim-mark[data-status='no'] { background: var(--color-danger-line); color: var(--color-danger-fg); }
 
-  .esim-link { display: inline-flex; align-items: center; min-block-size: 3rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
   .esim-actions { display: flex; flex-direction: column; align-items: stretch; gap: 0.25rem; margin-block-start: 1rem; }
-  .esim-actions .esim-link { justify-content: center; }
+  .esim-actions .es-link { justify-content: center; }
   /* After a pick the page scrolls until the answer's button clears the phone tab bar */
   .esim-answer { scroll-margin-block: 6rem calc(var(--tabbar-h, 0px) + 1rem); }
   @media (min-width: 40rem) { .esim-actions { flex-direction: row; align-items: center; gap: 1.5rem; } }

@@ -8,6 +8,7 @@
  * Without JS: the reveal still works (<details>), Top up links to the country page's plans, copy is select-to-copy.
  */
 import { Icon, type IconName } from '../ui/Icon'
+import '../../styles/esim.css'
 import { formatNumber, localePath, pick, type Locale } from '../../lib/i18n'
 import { myEsims } from '../../i18n/pages/my-esims'
 import { LOW_DATA_REMINDER, MY_ESIMS, type MyEsimStatus } from '../../data/my-esims'
@@ -44,9 +45,9 @@ const parts = (tpl: string, vars: Record<string, string>): Part[] =>
 const fill = (tpl: string, vars: Record<string, string>) => parts(tpl, vars).map((p) => p.text).join('')
 
 const STATUS: Record<MyEsimStatus, { cls: string; icon: IconName }> = {
-  notInstalled: { cls: 'bg-info text-info-fg', icon: 'qr' },
-  active: { cls: 'bg-success text-success-fg', icon: 'signal' },
-  expired: { cls: 'bg-grey-150 text-grey-700', icon: 'history' },
+  notInstalled: { cls: '', icon: 'qr' },
+  active: { cls: '', icon: 'signal' },
+  expired: { cls: 'text-soft', icon: 'history' },
 }
 
 const list = MY_ESIMS.map((e) => {
@@ -64,13 +65,12 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
 
   {lowOne && (
     <aside class="me-remind mt-5" aria-labelledby="me-remind-title" data-me-remind>
-      <span class="me-remind-ico" aria-hidden="true"><Icon name="bell" className="size-5" /></span>
       <div class="min-w-0 flex-1">
         <p id="me-remind-title" class="font-bold leading-snug">
           {parts(t.reminder.title, { country: lowOne.name, left: amount(lowOne.left) }).map((p) => (p.value ? <bdi>{p.text}</bdi> : p.text))}
         </p>
         <p class="mt-1 text-small">{t.reminder.body}</p>
-        <p class="mt-2 flex items-start gap-1.5 text-micro text-grey-700"><Icon name="info" className="mt-0.5 size-3.5 shrink-0" />{t.reminder.demo}</p>
+        <p class="mt-1 text-micro text-soft">{t.reminder.demo}</p>
         <a href={lowOne.plansHref} class="btn btn-forest me-btn mt-3" data-topup={lowOne.id}><Icon name="plus" className="size-5" />{t.reminder.cta}<span class="sr-only"> {lowOne.name}</span></a>
       </div>
       <button type="button" class="me-x" aria-label={t.reminder.dismiss} data-me-dismiss><Icon name="close" className="size-5" /></button>
@@ -154,7 +154,7 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
                   <p class="mt-3 text-micro font-bold text-ink-60">{gc.links.guides}</p>
                   <ul class="me-phones">
                     {ESIM_GUIDES.map((g) => (
-                      <li><a href={L(guidePath(g.id))} class="me-phone"><Icon name="smartphone" className="size-4" />{gc.phones[g.id]}</a></li>
+                      <li><a href={L(guidePath(g.id))} class="es-link">{gc.phones[g.id]}</a></li>
                     ))}
                   </ul>
                   <a href={L('/services/esim/install')} class="me-guide"><Icon name="arrowForward" className="size-4" />{t.guide}</a>
@@ -189,7 +189,7 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
                       <span class="block font-bold">{parts(t.plan, { gb: gbLabel(p.gb), n: num(p.days), d: dayWord(p.days) }).map((x) => (x.value ? <bdi>{x.text}</bdi> : x.text))}</span>
                       <span class="block text-small text-ink-60 tabular-nums">{t.price}</span>
                     </span>
-                    <span class="me-choose">{t.choose}<Icon name="chevron" className="size-4" /></span>
+                    <span class="sr-only">{t.choose}</span><Icon name="chevron" className="size-5" />
                   </a>
                 </li>
               ))}
@@ -206,9 +206,7 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
 </div>
 
 <style>
-  .me-remind { display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem; border-radius: var(--radius-card); background: var(--color-warning); border: 1px solid var(--color-warning-line); }
-  @media (min-width: 40rem) { .me-remind { padding: 1.25rem 1.5rem; } }
-  .me-remind-ico { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-warning-fg); }
+  .me-remind { display: flex; align-items: flex-start; gap: 0.75rem; padding-block: 1.25rem; border-block: 1px solid var(--color-grey-200); }
   .me-remind[hidden] { display: none; }
   .me-x { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex-shrink: 0; margin-block-start: -0.5rem; margin-inline-end: -0.5rem; border-radius: var(--radius-pill); transition: background-color 0.2s; }
   .me-x:hover { background: color-mix(in srgb, var(--color-forest) 8%, transparent); }
@@ -219,35 +217,34 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
   .me-card:focus { border-color: var(--color-forest); outline: 3px solid var(--color-forest); outline-offset: 3px; }
   @media (min-width: 40rem) { .me-card { padding: 1.5rem; } }
   .me-flag { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex-shrink: 0; border-radius: var(--radius-pill); border: 1px solid var(--color-grey-200); object-fit: cover; background: var(--color-grey-50); }
-  .me-status { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; min-height: 1.75rem; padding-inline: 0.6rem; border-radius: var(--radius-pill); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+  .me-status { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
 
-  .me-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.75rem; margin-top: 1rem; }
-  .me-stat { min-width: 0; padding: 0.85rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); }
-  .me-bar { display: block; block-size: 0.5rem; margin-top: 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-200); overflow: hidden; }
+  .me-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem 2rem; margin-top: 1.25rem; }
+  .me-stat { min-width: 0; }
+  .me-bar { display: block; block-size: 0.25rem; margin-top: 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-200); overflow: hidden; }
   .me-bar > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-forest); }
   .me-stat.is-low .me-bar > span { background: var(--color-warning-fg); }
   .me-stat.is-off .me-bar > span { background: var(--color-grey-300); }
   .me-low { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.5rem; font-size: var(--text-micro); font-weight: 700; color: var(--color-warning-fg); }
 
-  .me-reveal { margin-top: 1rem; border-radius: var(--radius-chip); border: 1px solid var(--color-grey-200); }
-  .me-reveal summary { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding-inline: 1rem; font-size: var(--text-small); font-weight: 700; cursor: pointer; list-style: none; border-radius: inherit; }
+  .me-reveal { margin-top: 1.25rem; border-block-start: 1px solid var(--color-grey-200); }
+  .me-reveal summary { display: flex; align-items: center; gap: 0.6rem; min-height: 3.25rem; font-size: var(--text-small); font-weight: 700; cursor: pointer; list-style: none; }
   .me-reveal summary::-webkit-details-marker { display: none; }
-  .me-reveal summary:hover { background: var(--color-grey-50); }
   .me-chev { display: inline-flex; transition: transform 0.2s var(--ease-out-rahal); }
   .me-reveal[open] .me-chev { transform: rotate(180deg); }
-  .me-reveal-body { padding: 0.25rem 1rem 1rem; }
+  .me-reveal-body { padding-block: 0.25rem 1rem; }
   .me-steps { display: grid; gap: 0.6rem; font-size: var(--text-small); }
   .me-steps li { display: flex; align-items: flex-start; gap: 0.6rem; }
-  .me-steps .n { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-mint); font-size: var(--text-micro); font-weight: 700; }
+  .me-steps .n { min-inline-size: 1rem; flex-shrink: 0; font-weight: 700; }
 
   .me-codes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; margin-top: 1rem; }
   .me-qr { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; inline-size: 9rem; flex-shrink: 0; margin: 0; text-align: center; }
   .me-qr-box { display: grid; place-items: center; inline-size: 9rem; block-size: 9rem; border-radius: var(--radius-chip); border: 1.5px dashed var(--color-grey-300); color: var(--color-forest); }
   .me-dl { display: grid; gap: 0.75rem; flex: 1 1 14rem; min-width: 0; margin: 0; }
   .me-code dd { display: flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0 0; min-width: 0; }
-  .me-val { flex: 1; min-width: 0; padding: 0.5rem 0.75rem; border-radius: 0.6rem; background: var(--color-grey-50); font-size: var(--text-small); font-weight: 700; overflow-wrap: anywhere; user-select: all; }
-  .me-copy { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 3rem; min-height: 3rem; flex-shrink: 0; padding-inline: 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 700; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .me-copy:hover { background: var(--color-grey-200); }
+  .me-val { flex: 1; min-width: 0; font-size: var(--text-small); font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+  .me-copy { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 3rem; min-height: 3rem; flex-shrink: 0; padding-inline: 0.75rem; border-radius: var(--radius-chip); border: 1px solid var(--color-grey-500); font-size: var(--text-micro); font-weight: 700; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .me-copy:hover { background: var(--color-grey-100); }
   .me-copy:active { transform: scale(0.96); }
   .me-copy .i-done { display: none; }
   .me-copy.is-copied { background: var(--color-mint); }
@@ -257,9 +254,7 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
   .me-once :global(svg) { margin-top: 0.1rem; flex-shrink: 0; }
   .me-guide { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 3rem; font-size: var(--text-small); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
-  .me-phones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
-  .me-phone { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 3rem; padding-inline: 0.875rem; border: 1px solid var(--color-grey-500); border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
-  .me-phone:hover { border-color: var(--color-forest); }
+  .me-phones { display: flex; flex-wrap: wrap; column-gap: 1.25rem; font-size: var(--text-small); }
   .me-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
   .me-btn { flex: 1 1 12rem; font-weight: 700; }
   @media (min-width: 40rem) { .me-acts .me-btn { flex: 0 0 auto; } }
@@ -273,10 +268,9 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
   .me-sheet::backdrop { background: rgb(0 62 43 / 0.45); }
   .me-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.25rem 1rem; border-block-end: 1px solid var(--color-grey-200); }
   .me-sheet-head .me-x { margin-block-start: -0.25rem; }
-  .me-sheet-body { display: grid; gap: 0.6rem; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
-  .me-plan { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.75rem 1rem; border-radius: var(--radius-chip); border: 1px solid var(--color-grey-200); transition: border-color 0.2s, background-color 0.2s; }
-  .me-plan:hover { border-color: var(--color-forest); background: var(--color-grey-50); }
-  .me-choose { display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0; min-height: 2.5rem; padding-inline: 0.9rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-small); font-weight: 700; }
+  .me-sheet-body { display: grid; overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+  .me-plan { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding-block: 0.75rem; border-block-end: 1px solid var(--color-grey-200); transition: border-color 0.2s; }
+  .me-plan:hover { border-color: var(--color-forest); }
   @media (min-width: 48rem) {
     .me-sheet { inset-block: 0; margin: auto; inline-size: min(32rem, calc(100% - 3rem)); max-block-size: min(85dvh, 40rem); border-radius: 1.25rem; }
   }

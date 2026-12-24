@@ -74,10 +74,10 @@ const payload = {
 const H = heading ?? 'h2'
 ---
 
-<div class="calc grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-6" data-esim-data>
+<div class="calc grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-14" data-esim-data>
   <script type="application/json" data-esim-data-json set:html={JSON.stringify(payload)} />
 
-  <div class="min-w-0 rounded-block bg-grey-50 p-3 sm:p-6 lg:p-8">
+  <div class="min-w-0">
     {heading && <H id="esim-data-title" class="text-h2 font-bold lg:text-h1">{t.title}</H>}
     {heading && <p class="mt-1 text-soft">{t.lead}</p>}
 
@@ -86,7 +86,7 @@ const H = heading ?? 'h2'
       <div class="min-w-0">
         <label for={`ed-country-${locale}`} class="mb-2 block text-small font-bold">{t.country.label}</label>
         <div class="relative">
-          <select id={`ed-country-${locale}`} class="ed-select h-14 w-full rounded-pill border-2 border-grey-500 bg-paper ps-5 pe-12 text-body outline-none transition-colors focus:border-forest" data-ed-country>
+          <select id={`ed-country-${locale}`} class="ed-select h-14 w-full rounded-card border-2 border-grey-500 bg-paper ps-5 pe-12 text-body outline-none transition-colors focus:border-forest" data-ed-country>
             <optgroup label={d.popular}>
               {popular.map((c) => <option value={c.code} selected={c.code === start}>{c.name}</option>)}
             </optgroup>
@@ -102,7 +102,7 @@ const H = heading ?? 'h2'
       </div>
       <div>
         <span id={`ed-days-l-${locale}`} class="mb-2 block text-small font-bold">{t.days.label}</span>
-        <div class="flex h-14 items-center justify-between gap-1 rounded-pill border-2 border-grey-500 bg-paper p-1 sm:w-48" role="group" aria-labelledby={`ed-days-l-${locale}`}>
+        <div class="flex h-14 items-center justify-between gap-1 rounded-card border-2 border-grey-500 bg-paper p-1 sm:w-48" role="group" aria-labelledby={`ed-days-l-${locale}`}>
           <button type="button" class="ed-step" aria-label={t.days.less} data-ed-days="-1"><Icon name="minus" className="size-5" /></button>
           <output class="min-w-0 flex-1 text-center font-bold tabular-nums" aria-live="off" data-ed-days-out>{num(days)} {dayWord(days)}</output>
           <button type="button" class="ed-step" aria-label={t.days.more} data-ed-days="1"><Icon name="plus" className="size-5" /></button>
@@ -133,9 +133,7 @@ const H = heading ?? 'h2'
           USAGE.map((a) => (
             <li class="ed-row py-3">
               <div class="flex min-w-0 items-center gap-3">
-                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-paper" aria-hidden="true">
-                  <Icon name={a.icon} className="size-5" />
-                </span>
+                <Icon name={a.icon} className="size-5" />
                 <span class="min-w-0">
                   <span class="block font-bold" id={`ed-${a.id}-${locale}`}>{t.activities[a.id].name}</span>
                   <span class="block truncate text-small text-soft">{t.activities[a.id].apps}</span>
@@ -188,22 +186,23 @@ const H = heading ?? 'h2'
   [data-esim-data] .text-display-sm { font-size: clamp(2rem, 1.6rem + 2vw, 2.75rem); }
   [data-esim-data] .text-mint { color: color-mix(in srgb, var(--color-mint) 86%, transparent); }
   [data-esim-data] .ed-select { appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
-  [data-esim-data] .ed-step { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex: none; border-radius: 999px; transition: background-color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-esim-data] .ed-step { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex: none; border-radius: var(--radius-chip); transition: background-color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
   [data-esim-data] .ed-step:hover { background: var(--color-grey-100); }
   [data-esim-data] .ed-step:active { transform: scale(0.92); }
   [data-esim-data] .ed-step:disabled { opacity: 0.35; pointer-events: none; }
-  [data-esim-data] .ed-preset { min-block-size: 4rem; min-inline-size: 0; padding: 0.625rem 0.5rem; border-radius: var(--radius-chip); border: 2px solid transparent; background: var(--color-paper); text-align: center; overflow-wrap: anywhere; transition: border-color 0.2s, background-color 0.2s, color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-esim-data] .ed-preset { min-block-size: 4rem; min-inline-size: 0; padding: 0.625rem 0.5rem; border-radius: var(--radius-chip); border: 1px solid var(--color-grey-500); background: var(--color-paper); text-align: center; overflow-wrap: anywhere; transition: border-color 0.2s, background-color 0.2s, color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
   [data-esim-data] .ed-preset-hint { color: var(--color-ink-60); line-height: 1.35; margin-top: 0.125rem; }
-  [data-esim-data] .ed-preset:hover { border-color: var(--color-grey-300); }
-  [data-esim-data] .ed-preset[aria-pressed='true'] { border-color: var(--color-forest); background: var(--color-mint); }
+  [data-esim-data] .ed-preset:hover { border-color: var(--color-forest); }
+  [data-esim-data] .ed-preset[aria-pressed='true'] { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-paper); }
+  [data-esim-data] .ed-preset[aria-pressed='true'] .ed-preset-hint { color: inherit; }
   [data-esim-data] .ed-preset:active { transform: scale(0.97); }
   /* Activity row: name on top, hour steps under it on phones; side by side from 40rem */
   [data-esim-data] .ed-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
   @media (min-width: 40rem) { [data-esim-data] .ed-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; } }
-  [data-esim-data] .ed-hours { display: flex; gap: 0.125rem; padding: 0.25rem; border-radius: 999px; background: var(--color-grey-100); }
-  [data-esim-data] .ed-hour { flex: 1 1 0; min-inline-size: 0; min-block-size: 3rem; padding-inline: 0.25rem; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; transition: background-color 0.2s, color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-esim-data] .ed-hours { display: flex; gap: 0.125rem; }
+  [data-esim-data] .ed-hour { flex: 1 1 0; min-inline-size: 0; min-block-size: 3rem; padding-inline: 0.25rem; border-radius: var(--radius-chip); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; transition: background-color 0.2s, color 0.2s, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
   @media (min-width: 40rem) { [data-esim-data] .ed-hour { flex: none; inline-size: 3rem; } }
-  [data-esim-data] .ed-hour:hover { background: var(--color-grey-200); }
+  [data-esim-data] .ed-hour:hover { background: var(--color-grey-100); }
   [data-esim-data] .ed-hour[aria-pressed='true'] { background: var(--color-forest); color: var(--color-paper); }
   [data-esim-data] .ed-hour:active { transform: scale(0.94); }
   [data-esim-data] .ed-meter { block-size: 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--color-mint) 22%, transparent); overflow: hidden; }

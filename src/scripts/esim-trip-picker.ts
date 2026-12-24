@@ -104,7 +104,7 @@ if (root && raw) {
       return `<article class="tp-opt${best ? ' is-best' : ''}">${badges}${head}
         <p class="mt-1 text-small text-soft">${esc(w.regionLine)}</p>
         <p class="mt-2 font-bold"><bdi>${esc(gbText(o.plan.gb))}</bdi> · ${esc(dayText(o.plan.days))}</p>
-        <a class="btn ${best ? 'btn-primary' : 'btn-grey'} btn-sm mt-3 min-h-12" href="${esc(href)}">${esc(w.see)}</a></article>`
+        <a class="btn ${best ? 'btn-primary' : 'btn-outline'} mt-3 w-full" href="${esc(href)}">${esc(w.see)}</a></article>`
     }
     const first = o.picks[0].plan
     const rowsHtml = o.picks

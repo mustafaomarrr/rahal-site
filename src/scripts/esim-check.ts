@@ -147,6 +147,7 @@ function init(root: HTMLElement) {
     items.forEach((d, i) => {
       const li = tplOption.content.firstElementChild!.cloneNode(true) as HTMLLIElement
       li.id = `${list.id}-${i}`
+      if (i === 0) li.tabIndex = 0
       li.querySelector('[data-model]')!.textContent = d.model
       // Under a brand's own heading its name needn't repeat on every row
       li.querySelector('[data-brand]')!.textContent = brand ? '' : brandLabel(d.brand)
@@ -416,7 +417,7 @@ function init(root: HTMLElement) {
     more.hidden = true
   })
   for (const c of brandButtons) {
-    c.addEventListener('click', () => whenReady(() => {
+    c.addEventListener('click', (e) => whenReady(() => {
       const b = c.dataset.esimBrand!
       input.value = ''
       clear.hidden = true
@@ -425,7 +426,9 @@ function init(root: HTMLElement) {
       mode = 'list'
       showBrand(b)
       say(countText(devices.filter((d) => d.brand === b).length))
-      setActive(0)
+      // Keyboard: on to the first model. Mouse or finger: focus the brand's name, so no model looks picked already.
+      if (e.detail === 0) setActive(0)
+      else listName.focus({ preventScroll: true })
     }))
   }
 
