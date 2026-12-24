@@ -28,7 +28,6 @@ const ar = {
     notifications: {
       trip: { name: 'تحديثات الرحلة', line: 'تغيير موعد الرحلة، البوابة وتذكير الدخول للفندق.' },
       deals: { name: 'العروض', line: 'عروض رحّال وخصومات الموسم.' },
-      prices: { name: 'تنبيهات الأسعار', line: 'لمن ينزل سعر رحلة بحثت عنها.' },
     },
     savedNote: 'انحفظت الإعدادات',
   },
@@ -70,7 +69,6 @@ const en: Copy = {
     notifications: {
       trip: { name: 'Trip updates', line: 'Schedule changes, gates and hotel check-in reminders.' },
       deals: { name: 'Offers', line: 'Rahal offers and seasonal discounts.' },
-      prices: { name: 'Price alerts', line: 'When a trip you searched for gets cheaper.' },
     },
     savedNote: 'Settings saved',
   },
@@ -111,7 +109,6 @@ const ku: Copy = {
     notifications: {
       trip: { name: 'نوێکاری گەشت', line: 'گۆڕانی کات، دەروازە و بیرخستنەوەی چوونە ناو هوتێل.' },
       deals: { name: 'ئۆفەرەکان', line: 'ئۆفەرەکانی ڕەحاڵ و داشکاندنی وەرز.' },
-      prices: { name: 'ئاگاداری نرخ', line: 'کاتێک نرخی گەشتێک کە گەڕاویت بۆی دادەبەزێت.' },
     },
     savedNote: 'ڕێکخستنەکان پاشەکەوت کران',
   },

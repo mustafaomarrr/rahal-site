@@ -1,14 +1,12 @@
 /**
  * Deal alert sign-up copy (Dec 17 2026; design phase). NEW MICROCOPY – review.
- * Service names come from home-layout.ts (search.tabs). {from}/{to} = city names on route pages.
+ * Service names come from home-layout.ts (search.tabs).
  */
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
   title: 'خلّي العروض توصلك',
   line: 'اختار شنو يهمك ووين ناوي تسافر، ونبلغك من ينزل عرض أو يقل السعر.',
-  routeTitle: 'تنبيه سعر: {from} – {to}',
-  routeLine: 'نبلغك من يقل سعر هذا الخط.',
   interests: 'شنو يهمك؟',
   where: 'وين؟',
   anywhere: 'أي مكان',
@@ -26,8 +24,6 @@ export type DealAlertCopy = typeof ar
 const en: Localized<DealAlertCopy>['en'] = {
   title: 'Get deal alerts',
   line: 'Pick what you care about and where you want to go, and we’ll let you know when a deal drops or a price falls.',
-  routeTitle: 'Price alert: {from} to {to}',
-  routeLine: 'We’ll let you know when this route gets cheaper.',
   interests: 'What are you after?',
   where: 'Where to?',
   anywhere: 'Anywhere',
@@ -43,8 +39,6 @@ const en: Localized<DealAlertCopy>['en'] = {
 const ku: Localized<DealAlertCopy>['ku'] = {
   title: 'ئاگاداری ئۆفەرەکان وەربگرە',
   line: 'ئەوەی گرنگە بۆت و شوێنی گەشتەکەت هەڵبژێرە، کاتێک ئۆفەرێک دێت یان نرخ دادەبەزێت ئاگادارت دەکەینەوە.',
-  routeTitle: 'ئاگاداری نرخ: {from} بۆ {to}',
-  routeLine: 'کاتێک ئەم هێڵە هەرزانتر بوو ئاگادارت دەکەینەوە.',
   interests: 'چیت دەوێت؟',
   where: 'بۆ کوێ؟',
   anywhere: 'هەر شوێنێک',
