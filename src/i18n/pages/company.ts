@@ -11,7 +11,7 @@ export type CompanyCopy = typeof ar
 
 const ar = {
   // NEW (placeholder frame labels)
-  ph: { image: 'صورة', screen: 'شاشة من التطبيق', team: 'صورة الفريق', office: 'صورة من المكتب' },
+  ph: { image: 'صورة', screen: 'شاشة من رحّال', team: 'صورة الفريق', office: 'صورة من المكتب' },
 
   help: {
     // NEW
@@ -22,7 +22,7 @@ const ar = {
     contact: {
       title: 'تواصل معنا',
       // LIVE (app showcase support line)
-      lead: 'فريقنا متاح 24/7 عبر الواتساب والتطبيق',
+      lead: 'فريقنا متاح 24/7 عبر الواتساب ومن داخل رحّال بـ SuperQi',
       whatsapp: 'واتساب',
       whatsappLine: 'أسرع طريقة توصلنا بيها',
       phone: 'اتصل بينا',
@@ -40,7 +40,7 @@ const ar = {
     // GEO summary (Dec 17): facts from the live footer (name, IATA, SuperQi, Baghdad), services and contact.
     summary: {
       title: 'شنو هو رحّال؟',
-      body: 'رحّال (رحّال للسياحة والسفر) تطبيق سفر عراقي ووكيل سفر معتمد من IATA، مقرّه بغداد، وجزء من منظومة SuperQi. من داخل تطبيق SuperQi تحجز تذاكر الطيران والفنادق، وتشتري باقات eSIM للسفر، وتدفع بالدينار العراقي بالبطاقة أو المحفظة أو بالأقساط بدون فوائد (0%).',
+      body: 'رحّال (رحّال للسياحة والسفر) وكيل سفر عراقي معتمد من IATA، مقرّه بغداد، وجزء من منظومة SuperQi. من داخل تطبيق SuperQi تحجز تذاكر الطيران والفنادق، وتشتري باقات eSIM للسفر، وتدفع بالدينار العراقي بالبطاقة أو المحفظة أو بالأقساط بدون فوائد (0%).',
       facts: [
         { label: 'المقر', value: 'بغداد، العراق' },
         { label: 'الاعتماد', value: 'وكيل معتمد من IATA' },
@@ -93,16 +93,16 @@ const ar = {
   },
 
   app: {
-    meta: { title: 'تطبيق رحّال', description: 'احصل على رحّال داخل تطبيق SuperQi واحجز بأقل من دقيقتين: دفع آمن بالدينار العراقي أو بالأقساط، وكل تفاصيل رحلتك بجيبك دائماً.' },
-    // LIVE
-    title: 'احصل على رحّال داخل تطبيق SuperQi',
-    lead: 'حمل تطبيق رحّال داخل SuperQi وأحجز في اقل من دقيقتين.',
+    meta: { title: 'رحّال داخل SuperQi', description: 'افتح رحّال داخل تطبيق SuperQi واحجز بأقل من دقيقتين: دفع آمن بالدينار العراقي أو بالأقساط، وكل تفاصيل رحلتك بجيبك دائماً.' },
+    // Rahal has no app of its own: it is a mini app inside SuperQi (Mustafa, Dec 25 2026).
+    title: 'افتح رحّال داخل SuperQi',
+    lead: 'رحّال موجود داخل SuperQi، فما تحتاج تنزّل تطبيق ثاني. افتحه واحجز بأقل من دقيقتين.',
     features: {
       title: 'رحلتك بجيبك دائما',
       items: [
         { title: 'دفع آمن بالدينار العراقي', body: 'ادفع بصورة مباشرة من داخل تطبيق SuperQi بكل سهولة. أو اختار ميزة الدفع بالاقساط!' },
         { title: 'تذكرتك بدون طباعة', body: 'معلوماتك تكتبها مرة وحدة وبس' },
-        { title: 'دعم على مدار الساعة', body: 'فريقنا متاح 24/7 عبر الواتساب والتطبيق' },
+        { title: 'دعم على مدار الساعة', body: 'فريقنا متاح 24/7 عبر الواتساب ومن داخل رحّال بـ SuperQi' },
       ],
     },
     // NEW (titles) + BRIEF steps from ui.ts handoff.steps
@@ -110,9 +110,9 @@ const ar = {
       title: 'تبدي بثلاث خطوات',
       lines: ['نزّل تطبيق SuperQi من المتجر إذا ما عندك.', 'افتح رحّال من داخل SuperQi.', 'اختار رحلتك وادفع بالدينار.'],
       // LIVE (/openapp/rahal)
-      note: 'التطبيق يشتغل على التلفون مو على الكومبيوتر. صوّر الرمز بكاميرا تلفونك وراح ينفتح التطبيق مباشرة.',
+      note: 'رحّال داخل SuperQi يشتغل على التلفون مو على الكومبيوتر. صوّر الرمز بكاميرا تلفونك وينفتح رحّال مباشرة.',
     },
-    faqTitle: 'أسئلة عن التطبيق',
+    faqTitle: 'أسئلة عن رحّال داخل SuperQi',
     ctaTitle: 'جاهز تبدي؟',
   },
 
@@ -255,7 +255,7 @@ const ar = {
 }
 
 const en: Localized<CompanyCopy>['en'] = {
-  ph: { image: 'Image', screen: 'App screen', team: 'Team photo', office: 'Office photo' },
+  ph: { image: 'Image', screen: 'Rahal screen', team: 'Team photo', office: 'Office photo' },
 
   help: {
     meta: { title: 'Help and FAQ', description: 'Answers to common questions about booking, payments and eSIM, and how to reach the Rahal team.' },
@@ -264,7 +264,7 @@ const en: Localized<CompanyCopy>['en'] = {
     categories: { booking: 'Booking', payments: 'Payments', esim: 'eSIM', account: 'About Rahal', travel: 'Travel' },
     contact: {
       title: 'Contact us',
-      lead: 'Our team is available 24/7 via WhatsApp and the app',
+      lead: 'Our team is available 24/7 on WhatsApp and in Rahal inside SuperQi',
       whatsapp: 'WhatsApp',
       whatsappLine: 'The fastest way to reach us',
       phone: 'Call us',
@@ -280,7 +280,7 @@ const en: Localized<CompanyCopy>['en'] = {
     lead: 'Rahal is your everything travel app inside SuperQi. Everything for your trip — flights, hotels, eSIM — in one place, one tap away.',
     summary: {
       title: 'What is Rahal?',
-      body: 'Rahal (Rahal Tourism & Travel) is an Iraqi travel app and an IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars by card or wallet, or in 0% instalments.',
+      body: 'Rahal (Rahal Tourism & Travel) is an Iraqi, IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars by card or wallet, or in 0% instalments.',
       facts: [
         { label: 'Based in', value: 'Baghdad, Iraq' },
         { label: 'Accreditation', value: 'IATA accredited agent' },
@@ -329,23 +329,23 @@ const en: Localized<CompanyCopy>['en'] = {
   },
 
   app: {
-    meta: { title: 'Rahal App', description: 'Get Rahal inside the SuperQi app and book in less than two minutes: secure payment in Iraqi dinars or in instalments, and every detail of your trip always in your pocket.' },
-    title: 'Get Rahal inside the SuperQi app',
-    lead: 'Get Rahal inside SuperQi and book in less than two minutes.',
+    meta: { title: 'Rahal inside SuperQi', description: 'Open Rahal inside the SuperQi app and book in less than two minutes: secure payment in Iraqi dinars or in instalments, and every detail of your trip always in your pocket.' },
+    title: 'Open Rahal inside SuperQi',
+    lead: 'Rahal lives inside SuperQi, so there is no second app to download. Open it and book in under two minutes.',
     features: {
       title: 'Your journey always in your pocket',
       items: [
         { title: 'Secure payment in Iraqi dinars', body: 'Pay directly inside the SuperQi app with ease, or choose to pay in instalments.' },
         { title: 'Your ticket, no printing', body: 'You enter your details once, and that is it.' },
-        { title: '24/7 support', body: 'Our team is available 24/7 on WhatsApp and in the app.' },
+        { title: '24/7 support', body: 'Our team is available 24/7 on WhatsApp and in Rahal inside SuperQi.' },
       ],
     },
     steps: {
       title: 'Start in three steps',
       lines: ["Download SuperQi from your store if you don't have it.", 'Open Rahal inside SuperQi.', 'Pick your trip and pay in IQD.'],
-      note: "The app works on your phone, not on a computer. Scan the code with your phone's camera and the app opens straight away.",
+      note: "Rahal inside SuperQi works on your phone, not on a computer. Scan the code with your phone's camera and Rahal opens straight away.",
     },
-    faqTitle: 'Questions about the app',
+    faqTitle: 'Questions about Rahal inside SuperQi',
     ctaTitle: 'Ready to start?',
   },
 
@@ -477,7 +477,7 @@ const en: Localized<CompanyCopy>['en'] = {
 
 /** Kurdish: LIVE where the live /ku site has the text; the rest are drafts for review (Q20). */
 const ku: Localized<CompanyCopy>['ku'] = {
-  ph: { image: 'وێنە', screen: 'شاشەی ئەپ', team: 'وێنەی تیم', office: 'وێنەی ئۆفیس' },
+  ph: { image: 'وێنە', screen: 'شاشەی ڕەحاڵ', team: 'وێنەی تیم', office: 'وێنەی ئۆفیس' },
 
   help: {
     meta: { title: 'یارمەتی و پرسیارە باوەکان', description: 'وەڵامی پرسیارە باوەکان دەربارەی حجز و پارەدان و eSIM، و چۆنیەتی پەیوەندیکردن بە تیمی ڕەحاڵ.' },
@@ -486,7 +486,7 @@ const ku: Localized<CompanyCopy>['ku'] = {
     categories: { booking: 'حجز', payments: 'پارەدان', esim: 'eSIM', account: 'دەربارەی ڕەحاڵ', travel: 'گەشت' },
     contact: {
       title: 'پەیوەندیمان پێوە بکە',
-      lead: 'تیمی ئێمە 24 کاتژمێر لە 7 ڕۆژدا لە ڕێگەی واتساپ و ئەپەکە ئامادەی یارمەتیدانە.',
+      lead: 'تیمی ئێمە 24 کاتژمێر لە 7 ڕۆژدا لە ڕێگەی واتساپ و ڕەحاڵ لە ناو SuperQi ئامادەی یارمەتیدانە.',
       whatsapp: 'واتساپ',
       whatsappLine: 'خێراترین ڕێگا بۆ گەیشتن بە ئێمە',
       phone: 'پەیوەندی بکە',
@@ -503,7 +503,7 @@ const ku: Localized<CompanyCopy>['ku'] = {
     // Kurdish summary: draft for review (Q20), from the Kurdish footer and services strings.
     summary: {
       title: 'ڕەحاڵ چییە؟',
-      body: 'ڕەحاڵ (ڕەحاڵ بۆ گەشت و گوزار) ئەپێکی گەشتی عێراقی و بریکاری گەشتی بڕوانامەدار لە IATA یە، بارەگاکەی لە بەغدایە و بەشێکە لە سیستەمی SuperQi. لە ناو ئەپی SuperQi بلیتی فڕۆکە و هوتێل حجز دەکەیت، پاکێجی eSIM ی گەشت دەکڕیت، و بە دیناری عێراقی بە کارت یان جزدان، یان بێ سوود بە قیست (0%) پارە دەدەیت.',
+      body: 'ڕەحاڵ (ڕەحاڵ بۆ گەشت و گوزار) بریکارێکی گەشتی عێراقیی بڕوانامەدار لە IATA یە، بارەگاکەی لە بەغدایە و بەشێکە لە سیستەمی SuperQi. لە ناو ئەپی SuperQi بلیتی فڕۆکە و هوتێل حجز دەکەیت، پاکێجی eSIM ی گەشت دەکڕیت، و بە دیناری عێراقی بە کارت یان جزدان، یان بێ سوود بە قیست (0%) پارە دەدەیت.',
       facts: [
         { label: 'بارەگا', value: 'بەغدا، عێراق' },
         { label: 'بڕوانامە', value: 'بریکاری بڕوانامەدار لە IATA' },
@@ -552,23 +552,23 @@ const ku: Localized<CompanyCopy>['ku'] = {
   },
 
   app: {
-    meta: { title: 'ئەپی ڕەحاڵ', description: 'ڕەحاڵ لە ناو ئەپی SuperQi بەدەست بهێنە و لە کەمتر لە دوو خولەکدا حجز بکە: پارەدانی پارێزراو بە دیناری عێراقی یان بە قیست، و هەموو وردەکارییەکانی گەشتەکەت هەمیشە لە گیرفانتدان.' },
-    title: 'ڕەحاڵ لەناو ئەپی SuperQi',
-    lead: 'ڕەحاڵ لە ناو SuperQi بەدەست بهێنە و لە ماوەی کەمتر لە دوو خولەکدا گەشتەکەت حجز بکە.',
+    meta: { title: 'ڕەحاڵ لە ناو SuperQi', description: 'ڕەحاڵ لە ناو ئەپی SuperQi بکەرەوە و لە کەمتر لە دوو خولەکدا حجز بکە: پارەدانی پارێزراو بە دیناری عێراقی یان بە قیست، و هەموو وردەکارییەکانی گەشتەکەت هەمیشە لە گیرفانتدان.' },
+    title: 'ڕەحاڵ لە ناو SuperQi بکەرەوە',
+    lead: 'ڕەحاڵ لە ناو SuperQi دایە، پێویست ناکات ئەپێکی تر دابەزێنیت. بیکەرەوە و لە کەمتر لە دوو خولەکدا حجز بکە.',
     features: {
       title: 'گەشتەکەت هەمیشە لە گیرفانتدایە',
       items: [
         { title: 'پارەدانێکی پارێزراو بە دیناری عێراقی', body: 'بە ئاسانی ڕاستەوخۆ لە ناو ئەپی SuperQi پارە بدە، یان پارەدان بە قیست هەڵبژێرە.' },
         { title: 'بلیتەکەت بەبێ چاپکردن', body: 'زانیارییەکانت تەنها یەک جار دەنووسیت.' },
-        { title: 'پشتیوانی 24 کاتژمێر لە 7 ڕۆژدا', body: 'تیمی ئێمە 24 کاتژمێر لە 7 ڕۆژدا لە ڕێگەی واتساپ و ئەپەکە ئامادەی یارمەتیدانە.' },
+        { title: 'پشتیوانی 24 کاتژمێر لە 7 ڕۆژدا', body: 'تیمی ئێمە 24 کاتژمێر لە 7 ڕۆژدا لە ڕێگەی واتساپ و ڕەحاڵ لە ناو SuperQi ئامادەی یارمەتیدانە.' },
       ],
     },
     steps: {
       title: 'بە سێ هەنگاو دەست پێبکە',
       lines: ['ئەگەر SuperQi لەسەر مۆبایلەکەت نییە، لە ستۆرەکە دایبەزێنە.', 'ڕەحاڵ لە ناو SuperQi بکەرەوە.', 'گەشتەکەت هەڵبژێرە و بە دینار پارە بدە.'],
-      note: 'ئەپەکە لەسەر مۆبایل کار دەکات نەک کۆمپیوتەر. کۆدەکە بە کامێرای مۆبایلەکەت سکان بکە و ئەپەکە ڕاستەوخۆ دەکرێتەوە.',
+      note: 'ڕەحاڵ لە ناو SuperQi لەسەر مۆبایل کار دەکات نەک کۆمپیوتەر. کۆدەکە بە کامێرای مۆبایلەکەت سکان بکە و ڕەحاڵ ڕاستەوخۆ دەکرێتەوە.',
     },
-    faqTitle: 'پرسیار دەربارەی ئەپەکە',
+    faqTitle: 'پرسیار دەربارەی ڕەحاڵ لە ناو SuperQi',
     ctaTitle: 'ئامادەیت دەست پێبکەیت؟',
   },
 

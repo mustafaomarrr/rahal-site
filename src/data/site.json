@@ -96,9 +96,9 @@
  },
  "app": {
   "badge": {
-   "ar": "تطبيق رحّال",
-   "en": "Rahal App",
-   "ku": "ئەپی ڕەحاڵ"
+   "ar": "رحّال داخل SuperQi",
+   "en": "Rahal inside SuperQi",
+   "ku": "ڕەحاڵ لە ناو SuperQi"
   },
   "title": {
    "ar": "رحلتك بجيبك دائما",
@@ -106,9 +106,9 @@
    "ku": "گەشتەکەت هەمیشە لە گیرفانتدایە"
   },
   "desc": {
-   "ar": "حمل تطبيق رحّال داخل - SuperQi - وأحجز في اقل من دقيقتين. موسوعة واسعة من خطوط الطيران والفنادق، تنقلك لاي مكان بالعالم بكل سهولة!",
-   "en": "Download the Rahal app and book in less than two minutes. Instant notifications, electronic boarding passes, and real-time trip tracking.",
-   "ku": "ئەپی ڕەحاڵ دابەزێنە و لە ماوەی کەمتر لە دوو خولەکدا گەشتەکەت حجز بکە. ئاگادارکردنەوەی دەستبەجێ، پاسی سواربوونی ئەلیکترۆنی، و شوێنکەوتنی گەشتەکەت بە ڕاستەوخۆ."
+   "ar": "افتح رحّال داخل SuperQi وأحجز في اقل من دقيقتين. موسوعة واسعة من خطوط الطيران والفنادق، تنقلك لاي مكان بالعالم بكل سهولة!",
+   "en": "Open Rahal inside SuperQi and book in less than two minutes. Instant notifications, electronic boarding passes, and real-time trip tracking.",
+   "ku": "ڕەحاڵ لە ناو SuperQi بکەرەوە و لە ماوەی کەمتر لە دوو خولەکدا گەشتەکەت حجز بکە. ئاگادارکردنەوەی دەستبەجێ، پاسی سواربوونی ئەلیکترۆنی، و شوێنکەوتنی گەشتەکەت بە ڕاستەوخۆ."
   },
   "features": [
    {
@@ -1224,11 +1224,11 @@
  },
  "appDownloadCta": {
   "desc_ar": "احجز رحلات الطيران باستخدام جوازك العراقي، وابحث عن فنادق في مختلف الوجهات حول العالم، واحصل على إنترنت eSIM في أكثر من 190 دولة، واستفد من تجارب محلية متنوعة — كل ذلك من خلال تطبيق واحد بسيط ومباشر.",
-  "desc_en": "Download the Rahal app and enjoy a seamless travel experience. Book flights and hotels in seconds.",
-  "desc_ku": "ئەپی ڕەحاڵ دابەزێنە و چێژ لە ئەزموونێکی گەشتی ئاسان و بێ کێشە وەربگرە. فڕۆکە و هۆتێل لە چەند چرکەیەکدا حجز بکە.\n",
-  "title_ar": "استخدم تطبيق رحّال عبر SuperQi بكل سهولة",
-  "title_en": "Start Using Our App Today",
-  "title_ku": "ئەمڕۆ دەست بە بەکارهێنانی ئەپەکەمان بکە."
+  "desc_en": "Open Rahal inside SuperQi and enjoy a seamless travel experience. Book flights and hotels in seconds.",
+  "desc_ku": "ڕەحاڵ لە ناو SuperQi بکەرەوە و چێژ لە ئەزموونێکی گەشتی ئاسان و بێ کێشە وەربگرە. فڕۆکە و هۆتێل لە چەند چرکەیەکدا حجز بکە.\n",
+  "title_ar": "استخدم رحّال داخل SuperQi بكل سهولة",
+  "title_en": "Start using Rahal inside SuperQi today",
+  "title_ku": "ئەمڕۆ دەست بە بەکارهێنانی ڕەحاڵ لە ناو SuperQi بکە."
  },
  "maktab": {
   "seo": {

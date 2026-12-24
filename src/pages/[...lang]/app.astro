@@ -43,13 +43,15 @@ const faqItems = appFaqIds
 
 <Base locale={locale} path="/app" pageId={page} title={t.meta.title} description={t.meta.description}>
   <PageHero locale={locale} crumbs={[{ label: u.nav.app }]} eyebrow={u.nav.app} title={t.title} lead={t.lead} photo={PAGE_PHOTOS.app} mediaLabel={c.ph.screen}>
-    <a href={superQiLink(hero)} data-handoff data-handoff-page={page} data-handoff-placement="app_hero" class="btn btn-forest">{u.handoff.cta}</a>
-    <a href={storeLink('appstore', hero)} class="btn btn-outline" rel="noopener" target="_blank">
-      <span class="text-start leading-tight"><span class="block text-micro">{u.handoff.downloadOn}</span><bdi dir="ltr" class="block font-bold">App Store</bdi></span>
-    </a>
-    <a href={storeLink('playstore', hero)} class="btn btn-outline" rel="noopener" target="_blank">
-      <span class="text-start leading-tight"><span class="block text-micro">{u.handoff.getItOn}</span><bdi dir="ltr" class="block font-bold">Google Play</bdi></span>
-    </a>
+    <a href={superQiLink(hero)} data-handoff data-handoff-page={page} data-handoff-placement="app_hero" class="btn btn-forest w-full sm:w-auto">{u.handoff.cta}</a>
+    <div class="flex flex-wrap gap-3">
+      <a href={storeLink('appstore', hero)} class="btn btn-outline" rel="noopener" target="_blank">
+        <span class="text-start leading-tight"><span class="block text-micro">{u.handoff.downloadOn}</span><bdi dir="ltr" class="block font-bold">App Store</bdi></span>
+      </a>
+      <a href={storeLink('playstore', hero)} class="btn btn-outline" rel="noopener" target="_blank">
+        <span class="text-start leading-tight"><span class="block text-micro">{u.handoff.getItOn}</span><bdi dir="ltr" class="block font-bold">Google Play</bdi></span>
+      </a>
+    </div>
   </PageHero>
 
   <!-- Features with phone screens -->

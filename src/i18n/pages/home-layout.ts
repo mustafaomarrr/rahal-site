@@ -68,11 +68,11 @@ const ar = {
   app: {
     title: 'رحلتك بجيبك دائما', // LIVE
     lead: 'احجز بأقل من دقيقتين من رحّال داخل تطبيق SuperQi.', // LIVE fact (under two minutes)
-    features: ['ادفع بالدينار العراقي', 'تذكرتك بدون طباعة', 'الدعم من داخل التطبيق'],
+    features: ['ادفع بالدينار العراقي', 'تذكرتك بدون طباعة', 'الدعم من داخل رحّال'],
     download: 'حمّل SuperQi من',
     qr: 'رمز QR',
     qrLine: 'امسح الرمز من تلفونك',
-    more: 'اعرف أكثر عن التطبيق', // NEW MICROCOPY – review
+    more: 'شلون تفتح رحّال بـ SuperQi', // NEW MICROCOPY – review
   },
   why: {
     title: 'لماذا رحّال؟', // LIVE
@@ -131,11 +131,11 @@ export const homeLayout: Localized<typeof ar> = {
     app: {
       title: 'Your journey always in your pocket',
       lead: 'Book in under two minutes with Rahal inside the SuperQi app.',
-      features: ['Pay in Iraqi dinar', 'Paperless boarding pass', 'Support inside the app'],
+      features: ['Pay in Iraqi dinar', 'Paperless boarding pass', 'Support inside Rahal'],
       download: 'Get SuperQi on',
       qr: 'QR code',
       qrLine: 'Scan it with your phone',
-      more: 'More about the app',
+      more: 'How to open Rahal in SuperQi',
     },
     why: { title: 'Why Rahal?', points: ['Iraqis serving Iraqis', 'Support all the way through your trip', 'An expert team with decades of experience', 'Modern technology'] },
     numbers: { title: 'Our journey in numbers', labels: ['hotels', 'airlines', 'countries for eSIM'] },
@@ -178,11 +178,11 @@ export const homeLayout: Localized<typeof ar> = {
     app: {
       title: 'گەشتەکەت هەمیشە لە گیرفانتدایە',
       lead: 'لە کەمتر لە دوو خولەکدا لە ڕێگەی ڕەحاڵ لە ناو ئەپی SuperQi حجز بکە.',
-      features: ['بە دیناری عێراقی پارە بدە', 'پاسی سواربوون بەبێ کاغەز', 'پشتگیری لە ناو ئەپەکەدا'],
+      features: ['بە دیناری عێراقی پارە بدە', 'پاسی سواربوون بەبێ کاغەز', 'پشتگیری لە ناو ڕەحاڵدا'],
       download: 'SuperQi دابەزێنە لە',
       qr: 'کۆدی QR',
       qrLine: 'بە مۆبایلەکەت سکانی بکە',
-      more: 'زیاتر دەربارەی ئەپەکە',
+      more: 'چۆن ڕەحاڵ لە SuperQi بکەیتەوە',
     },
     why: { title: 'بۆچی ڕەحاڵ؟', points: ['عێراقی لە خزمەتی عێراقییەکاندا', 'پشتگیری بە درێژایی گەشتەکەت', 'تیمێکی پسپۆڕ بە ئەزموونی چەندین دەیە', 'تەکنەلۆجیای نوێ'] },
     numbers: { title: 'گەشتەکەمان بە ژمارە', labels: ['هوتێل', 'کۆمپانیای فڕۆکەوانی', 'وڵات بۆ eSIM'] },

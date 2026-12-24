@@ -120,7 +120,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
           ))}
         </ul>
       </details>
-      <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="header" class="nav-link is-dark app">{t.common.downloadApp}</a>
+      <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="header" class="nav-link is-dark app">{t.common.openInSuperQi}</a>
       <a href={L('/sign-in')} class="signin in-bar" data-acct-link={acct.href} data-acct-label={acct.label}><span data-acct-text>{t.common.signIn}</span></a>
       <button id="menu-open" type="button" class="-me-3 grid size-12 shrink-0 place-items-center rounded-chip lg:hidden" aria-label={t.a11y.menuOpen} aria-haspopup="dialog" aria-controls="site-menu">
         <Icon name="menu" />
@@ -163,9 +163,9 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
         ))}
       </ul>
     </nav>
-    <div class="container-x grid shrink-0 grid-cols-2 gap-3 border-t border-grey-200 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+    <div class="container-x grid shrink-0 grid-cols-[auto_minmax(0,1fr)] gap-3 border-t border-grey-200 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
       <a href={L('/sign-in')} class="signin is-big" data-acct-link={acct.href} data-acct-label={acct.label}><span data-acct-text>{t.common.signIn}</span></a>
-      <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="menu" class="btn btn-forest !rounded-chip px-3">{t.common.downloadApp}</a>
+      <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="menu" class="btn btn-forest !rounded-chip whitespace-nowrap px-3">{t.common.openInSuperQi}</a>
     </div>
   </div>
 </dialog>

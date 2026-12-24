@@ -6,7 +6,7 @@
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
-  meta: { title: 'رحّال | وكالة سفر عراقية', description: 'احجز رحلاتك من أي مكان مع تطبيق رحّال، الطيران، الفنادق، eSIM والمزيد.' }, // LIVE
+  meta: { title: 'رحّال | وكالة سفر عراقية', description: 'احجز رحلاتك من أي مكان مع رحّال: الطيران، الفنادق، eSIM والمزيد.' }, // LIVE
   hero: {
     chips: 'طيران · فنادق · eSIM', // LIVE
     title: 'من قلب العراق', // LIVE (h1, first line)
@@ -14,7 +14,7 @@ const ar = {
     sub: 'رحلتنا تبدأ بخطوة، تجربة سفر استثنائية مع رحّال', // LIVE
     stripLabel: 'وجهات من دليل السفر',
   },
-  chapters: ['رحّال بثواني', 'شوف التطبيق من جوّه', 'خدماتنا', 'eSIM', 'المغادرون الآن', 'من العراق إلى العالم', 'الدفع والأقساط', 'العروض', 'ليش رحّال', 'فريق الدعم', 'التطبيق'],
+  chapters: ['رحّال بثواني', 'شوف رحّال من جوّه', 'خدماتنا', 'eSIM', 'المغادرون الآن', 'من العراق إلى العالم', 'الدفع والأقساط', 'العروض', 'ليش رحّال', 'فريق الدعم', 'التطبيق'],
   seconds: {
     title: 'رحّال بثواني', // BRIEF
     superqi: { title: 'خدمة السفر الأونلاين داخل Super Qi', body: 'تطبيق واحد للطيران والفنادق والـ eSIM، من داخل SuperQi.', tile: 'رحّال' }, // title LIVE (about)
@@ -22,9 +22,9 @@ const ar = {
     support: { bubble1: 'تغيّرت رحلتي، تگدرون تساعدوني؟', bubble2: 'أكيد! غيّرنالك التذكرة ✓' },
   },
   preview: {
-    eyebrow: 'شوف التطبيق من جوّه', // BRIEF
+    eyebrow: 'شوف رحّال من جوّه', // BRIEF
     caption: 'واجهة توضيحية', // BRIEF
-    steps: ['الرئيسية', 'ابحث عن رحلتك', 'ادفع بالدينار أو بالأقساط', 'بطاقة الصعود بالتطبيق', 'رحّال eSIM'],
+    steps: ['الرئيسية', 'ابحث عن رحلتك', 'ادفع بالدينار أو بالأقساط', 'بطاقة الصعود برحّال', 'رحّال eSIM'],
     pause: 'إيقاف مؤقت',
     play: 'تشغيل',
     cards: { flight: 'في الموعد', iqd: 'دفع بالدينار العراقي', plan: 'أقساط 3 · 5 · 10 أشهر', esim: 'تتبّع استهلاك الإنترنت' },
@@ -102,7 +102,7 @@ const ar = {
     whatsapp: { ahmed: 'هلا احمد، أريد أعرف أحدث العروض', nada: 'هلا ندى، عندي سؤال عن سفرتي' },
   },
   band: {
-    title: 'حمّل رحّال من تطبيق SuperQi', // LIVE (app block, brief appendix)
+    title: 'افتح رحّال داخل SuperQi',
     body: 'احجز في اقل من دقيقتين، وادفع بالدينار أو بالأقساط.', // LIVE (app showcase)
   },
 }
@@ -110,9 +110,9 @@ const ar = {
 export type HomeCopy = typeof ar
 
 const en: Localized<HomeCopy>['en'] = {
-  meta: { title: 'Rahal | Iraqi travel agency', description: 'Book your trips from anywhere with the Rahal app: flights, hotels, eSIM and more.' },
+  meta: { title: 'Rahal | Iraqi travel agency', description: 'Book your trips from anywhere with Rahal: flights, hotels, eSIM and more.' },
   hero: { chips: 'Flights · Hotels · eSIM', title: 'From the Heart of Iraq', accent: 'to the World', sub: 'Our journey begins with a step. An exceptional travel experience with Rahal.', stripLabel: 'Destinations from the travel guide' },
-  chapters: ['Rahal in seconds', 'See the app from inside', 'Our services', 'eSIM', 'Departing now', 'From Iraq to the world', 'Payments & instalments', 'Offers', 'Why Rahal', 'Support team', 'The app'],
+  chapters: ['Rahal in seconds', 'See Rahal from inside', 'Our services', 'eSIM', 'Departing now', 'From Iraq to the world', 'Payments & instalments', 'Offers', 'Why Rahal', 'Support team', 'The app'],
   seconds: {
     title: 'Rahal in seconds',
     superqi: { title: 'The online travel service inside Super Qi', body: 'One app for flights, hotels and eSIM, right inside SuperQi.', tile: 'Rahal' },
@@ -120,8 +120,8 @@ const en: Localized<HomeCopy>['en'] = {
     support: { bubble1: 'My trip changed. Can you help?', bubble2: 'Of course! Your ticket is changed ✓' },
   },
   preview: {
-    eyebrow: 'See the app from inside', caption: 'Illustrative interface',
-    steps: ['Home', 'Search your trip', 'Pay in IQD or instalments', 'Boarding pass in the app', 'Rahal eSIM'],
+    eyebrow: 'See Rahal from inside', caption: 'Illustrative interface',
+    steps: ['Home', 'Search your trip', 'Pay in IQD or instalments', 'Boarding pass in Rahal', 'Rahal eSIM'],
     pause: 'Pause', play: 'Play',
     cards: { flight: 'On time', iqd: 'Pay in Iraqi dinar', plan: 'Instalments 3 · 5 · 10 months', esim: 'Track your data use' },
     boardingTitle: 'Boarding pass', payTitle: 'Payment method', payIqd: 'Pay now in IQD', payPlan: 'Pay in instalments',
@@ -152,13 +152,13 @@ const en: Localized<HomeCopy>['en'] = {
     partners: 'Our Partners', instagram: "We're on Instagram", follow: 'Follow us',
   },
   help: { title: 'Have a Question?', lead: 'Choose a category and find your answer quickly.', placeholder: 'Search the questions, e.g. instalments', whatsapp: { ahmed: 'Hi Ahmed, I want to know the latest deals', nada: 'Hi Nada, I have a question about my trip' } },
-  band: { title: 'Get Rahal inside the SuperQi app', body: 'Book in under two minutes, pay in IQD or in instalments.' },
+  band: { title: 'Open Rahal inside SuperQi', body: 'Book in under two minutes, pay in IQD or in instalments.' },
 }
 
 const ku: Localized<HomeCopy>['ku'] = {
-  meta: { title: 'ڕەحاڵ | ئاژانسی گەشتی عێراقی', description: 'بە ئەپی ڕەحاڵ گەشتەکانت لە هەر شوێنێکەوە حجز بکە: فڕۆکە، هوتێل، eSIM و زیاتر.' },
+  meta: { title: 'ڕەحاڵ | ئاژانسی گەشتی عێراقی', description: 'لەگەڵ ڕەحاڵ گەشتەکانت لە هەر شوێنێکەوە حجز بکە: فڕۆکە، هوتێل، eSIM و زیاتر.' },
   hero: { chips: 'فڕۆکەوانی · هوتێل · eSIM', title: 'لە دڵی عێراقەوە', accent: 'بۆ جیهان', sub: 'گەشتەکەمان بە هەنگاوێک دەست پێدەکات، ئەزموونێکی گەشتی نایاب مەگەڵ ڕەحاڵ', stripLabel: 'شوێنەکان لە ڕێبەری گەشت' },
-  chapters: ['ڕەحاڵ لە چەند چرکەیەکدا', 'ئەپەکە لە ناوەوە ببینە', 'خزمەتگوزارییەکانمان', 'eSIM', 'ئێستا دەڕۆن', 'لە عێراقەوە بۆ جیهان', 'پارەدان و قیست', 'ئۆفەرەکان', 'بۆچی ڕەحاڵ', 'تیمی پشتگیری', 'ئەپەکە'],
+  chapters: ['ڕەحاڵ لە چەند چرکەیەکدا', 'ڕەحاڵ لە ناوەوە ببینە', 'خزمەتگوزارییەکانمان', 'eSIM', 'ئێستا دەڕۆن', 'لە عێراقەوە بۆ جیهان', 'پارەدان و قیست', 'ئۆفەرەکان', 'بۆچی ڕەحاڵ', 'تیمی پشتگیری', 'ئەپەکە'],
   seconds: {
     title: 'ڕەحاڵ لە چەند چرکەیەکدا',
     superqi: { title: 'خزمەتگوزاری گەشتی ئۆنلاین لە ناو Super Qi', body: 'یەک ئەپ بۆ فڕین و هوتێل و eSIM، ڕاستەوخۆ لە ناو SuperQi.', tile: 'ڕەحاڵ' },
@@ -166,8 +166,8 @@ const ku: Localized<HomeCopy>['ku'] = {
     support: { bubble1: 'گەشتەکەم گۆڕا، دەتوانن یارمەتیم بدەن؟', bubble2: 'بێگومان! بلیتەکەت گۆڕدرا ✓' },
   },
   preview: {
-    eyebrow: 'ئەپەکە لە ناوەوە ببینە', caption: 'ڕووکاری ڕوونکەرەوە',
-    steps: ['سەرەکی', 'بەدوای گەشتەکەتدا بگەڕێ', 'بە دینار یان قیست پارە بدە', 'کارتی سواربوون لە ئەپەکە', 'ڕەحاڵ eSIM'],
+    eyebrow: 'ڕەحاڵ لە ناوەوە ببینە', caption: 'ڕووکاری ڕوونکەرەوە',
+    steps: ['سەرەکی', 'بەدوای گەشتەکەتدا بگەڕێ', 'بە دینار یان قیست پارە بدە', 'کارتی سواربوون لە ڕەحاڵ', 'ڕەحاڵ eSIM'],
     pause: 'وەستاندن', play: 'لێدان',
     cards: { flight: 'لە کاتی خۆیدا', iqd: 'پارەدان بە دیناری عێراقی', plan: 'قیست 3 · 5 · 10 مانگ', esim: 'بەکارهێنانی ئینتەرنێت بەدوادا بچۆ' },
     boardingTitle: 'کارتی سواربوون', payTitle: 'شێوازی پارەدان', payIqd: 'پارەدانی ڕاستەوخۆ بە دینار', payPlan: 'پارەدان بە قیست',
@@ -198,7 +198,7 @@ const ku: Localized<HomeCopy>['ku'] = {
     partners: 'تۆڕێکی فراوان لە هاوبەشەکان', instagram: 'ئێمە لەسەر ئینستاگرام', follow: 'فۆڵۆمان بکە',
   },
   help: { title: 'پرسیارت هەیە؟', lead: 'پۆلێنەکە هەڵبژێرە و بە خێرایی وەڵامەکەت بدۆزەوە.', placeholder: 'لە پرسیارەکاندا بگەڕێ، بۆ نموونە: قیست', whatsapp: { ahmed: 'سڵاو احمد، دەمەوێت نوێترین ئۆفەرەکان بزانم', nada: 'سڵاو ندى، پرسیارێکم هەیە دەربارەی گەشتەکەم' } },
-  band: { title: 'ڕەحاڵ لە ناو ئەپی SuperQi دابەزێنە', body: 'لە کەمتر لە دوو خولەکدا حجز بکە، بە دینار یان قیست پارە بدە.' },
+  band: { title: 'ڕەحاڵ لە ناو SuperQi بکەرەوە', body: 'لە کەمتر لە دوو خولەکدا حجز بکە، بە دینار یان قیست پارە بدە.' },
 }
 
 export const home: Localized<HomeCopy> = { ar, en, ku }
