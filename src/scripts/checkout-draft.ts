@@ -16,7 +16,7 @@ export function resumeDraft(root: HTMLElement, steps: string[], total: number, m
   const q = new URLSearchParams(location.search)
   const ref = q.get('draft')
   if (!ref) return -1
-  let d: DraftData | null = null
+  let d: DraftData | null
   try {
     d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null') as DraftData | null
   } catch {
