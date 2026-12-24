@@ -134,7 +134,7 @@ const cfg = {
               <label class="fare" data-fare={x.id} data-add={x.add}>
                 <input type="radio" name="fare" value={x.id} checked={n === 0} class="sr-only" />
                 <span class="fare-top">
-                  <span class="ring" aria-hidden="true" />
+                  <span class="pick-ring" aria-hidden="true" />
                   <span class="fare-name">{s.fares.names[x.id]}</span>
                   {x.popular && <span class="tag-s is-good">{s.fares.popular}</span>}
                 </span>
@@ -265,10 +265,10 @@ const cfg = {
   /* On the card's edge, so the three names stay on one line */
   .fare-top .tag-s { position: absolute; top: 0; inset-inline-end: 1rem; translate: 0 -50%; }
   /* The ring from the Rahal app */
-  .ring { display: grid; flex: none; place-items: center; width: 1.375rem; height: 1.375rem; border: 2px solid var(--color-grey-500); border-radius: 99px; transition: border-color 0.2s; }
-  .ring::after { content: ''; width: 0.625rem; height: 0.625rem; border-radius: 99px; background: var(--color-forest); transform: scale(0); transition: transform 0.2s var(--ease-out-rahal); }
-  .fare:has(input:checked) .ring { border-color: var(--color-forest); }
-  .fare:has(input:checked) .ring::after { transform: none; }
+  .pick-ring { display: grid; flex: none; place-items: center; width: 1.375rem; height: 1.375rem; border: 2px solid var(--color-grey-500); border-radius: 99px; transition: border-color 0.2s; }
+  .pick-ring::after { content: ''; width: 0.625rem; height: 0.625rem; border-radius: 99px; background: var(--color-forest); transform: scale(0); transition: transform 0.2s var(--ease-out-rahal); }
+  .fare:has(input:checked) .pick-ring { border-color: var(--color-forest); }
+  .fare:has(input:checked) .pick-ring::after { transform: none; }
   .fare-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; margin-top: 0.35rem; padding-inline-start: 1.975rem; }
   .fare-price b { font-size: var(--text-h2); line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .fare-price > span { font-size: var(--text-micro); color: var(--color-ink-60); white-space: nowrap; }
@@ -287,7 +287,7 @@ const cfg = {
     .fares { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); gap: 0 0.75rem; }
     .fare { grid-row: span 5; grid-template-rows: subgrid; align-content: stretch; }
     .fare-top { align-items: start; }
-    .ring { margin-top: 0.15rem; }
+    .pick-ring { margin-top: 0.15rem; }
     .fare-price { display: grid; padding-inline-start: 0; }
     .rules, .fare-price + .rules { align-content: start; gap: 0.6rem; margin: 0; padding-block: 0.85rem; border-top: 1px solid var(--color-grey-200); }
     .fare-price + .rules { margin-top: 0.85rem; }
@@ -334,7 +334,7 @@ const cfg = {
   .bar-fixed b { font-size: var(--text-h3); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .bar-fixed .btn { flex: none; min-width: 9rem; }
   @media (min-width: 64rem) { .bar-fixed { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .fare, .ring, .ring::after, .stepper button span { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .fare, .pick-ring, .pick-ring::after, .stepper button span { transition: none; } }
 </style>
 
 <script>
