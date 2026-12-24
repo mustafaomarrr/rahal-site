@@ -1,7 +1,7 @@
 ---
 /**
  * /services/esim/<country> (Dec 17 2026): one eSIM page per country, the way Airalo and Holafly do it, in ar/en/ckb.
- * Header (flag, plans and phone-check buttons) → plans for the country (sample sizes, price placeholders) and the
+ * Header (flag, plans and phone-check buttons) → plans for the country (sample plans and prices) and the
  * wider bundles that include it → "how much data do I need?" helper set to this country → phone check → how to
  * install → flights and travel guide where they exist → questions → other popular countries.
  * Which countries, URL words and search indexing: src/data/esim-country-pages.ts (noindex until real plans).
@@ -16,7 +16,7 @@ import Faq from '../../../../components/astro/Faq.astro'
 import { Icon } from '../../../../components/ui/Icon'
 import '../../../../styles/esim.css'
 import { LOCALES, formatNumber, localePath, pick, tr, type Locale } from '../../../../lib/i18n'
-import { esimCountryPages, esimCountryPath, type EsimCountryPage } from '../../../../lib/esim-country-pages'
+import { countryPlans, esimCountryPages, esimCountryPath, planPath, type EsimCountryPage } from '../../../../lib/esim-country-pages'
 import { cityName } from '../../../../lib/route-pages'
 import { serviceLd } from '../../../../lib/seo'
 import { ESIM_COUNTRY_PAGES } from '../../../../data/esim-country-pages'
@@ -28,6 +28,7 @@ import { esimRegional } from '../../../../i18n/pages/esim-regional'
 import { esimPage } from '../../../../i18n/pages/esim-page'
 import { esimCheck } from '../../../../i18n/pages/esim-check'
 import { esimData } from '../../../../i18n/pages/esim-data'
+import { searchCopy } from '../../../../i18n/pages/search'
 import { ui } from '../../../../i18n/ui'
 import faq from '../../../../data/faq.json'
 import guides from '../../../../data/guides.json'
@@ -44,9 +45,11 @@ const ec = pick(esimCheck, locale, 'esim-check')
 const ed = pick(esimData, locale, 'esim-data')
 const dst = pick(esimDestinations, locale, 'esim-destinations')
 const rg = pick(esimRegional, locale, 'esim-regional')
+const sc = pick(searchCopy, locale, 'search')
 const u = pick(ui, locale, 'ui')
 const L = (path: string) => localePath(locale, path)
 const num = (n: number) => formatNumber(n, locale)
+const money = (n: number) => `${num(n)} ${sc.currency}`
 
 const name = esimName(p.code, locale)
 const fill = (s: string, vars: Record<string, string> = {}) =>
@@ -59,9 +62,9 @@ const dayWord = (n: number) => {
 }
 const daysText = (n: number) => `${num(n)} ${dayWord(n)}`
 const sizeText = (gb: number) => (gb === 0 ? t.plans.unlimited : `${num(gb)} GB`)
-const results = (code: string, q = '') => L(`/search/esim?country=${code}${q}`)
+const results = (code: string) => L(`/search/esim?country=${code}`)
 
-const plans = ESIM_COUNTRY_PAGES.plans.map((x) => ({ ...x, href: results(p.code, `&days=${x.days}&gb=${x.gb}`) }))
+const plans = countryPlans.map((x) => ({ ...x, href: L(planPath(x.id, p.code)) }))
 const wider = [...regionsFor(p.code), GLOBAL].map((r) => ({ code: r.code, name: say(r.name, locale), line: say(r.line, locale) }))
 const regionNames = regionsFor(p.code).map((r) => say(r.name, locale))
 const countryQ = {
@@ -104,7 +107,7 @@ const flagSrc = flag(p.code)
     {flagSrc && <img slot="media" src={flagSrc} alt="" width="160" height="160" class="ec-flag" decoding="async" />}
   </PageHero>
 
-  <!-- Plans for this country (sample sizes; prices are placeholders) and the wider bundles that include it -->
+  <!-- Plans for this country (sample plans and prices, the ones on /esim/plan) and the wider bundles that include it -->
   <section id="plans" class="scroll-mt-24 py-10 lg:py-14" aria-labelledby="plans-title">
     <div class="container-x">
       <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -123,7 +126,7 @@ const flagSrc = flag(p.code)
                   <span class="block text-h3 font-bold"><bdi>{sizeText(x.gb)}</bdi></span>
                   <span class="block text-small text-soft">{fill(t.plans.days, { days: daysText(x.days) })}</span>
                 </span>
-                <span class="font-bold tabular-nums text-soft">{t.plans.price}</span>
+                <span class="shrink-0 font-bold tabular-nums"><bdi>{money(x.price)}</bdi></span>
                 <span class="sr-only">{t.plans.choose}</span>
                 <Icon name="chevron" className="size-5" />
               </a>

@@ -11,10 +11,10 @@ import { Icon, type IconName } from '../ui/Icon'
 import '../../styles/esim.css'
 import { formatNumber, localePath, pick, type Locale } from '../../lib/i18n'
 import { myEsims } from '../../i18n/pages/my-esims'
+import { searchCopy } from '../../i18n/pages/search'
 import { LOW_DATA_REMINDER, MY_ESIMS, type MyEsimStatus } from '../../data/my-esims'
-import { ESIM_COUNTRY_PAGES } from '../../data/esim-country-pages'
 import { esimName, flag } from '../../data/esim-destinations'
-import { esimCountryPath } from '../../lib/esim-country-pages'
+import { countryPlans, esimCountryPath, planPath } from '../../lib/esim-country-pages'
 import { dataAmount, gbLeft, isLow, shareLeft } from '../../lib/my-esims'
 import { ESIM_GUIDES, guidePath, helpPath } from '../../data/esim-guides'
 import { esimGuides } from '../../i18n/pages/esim-guides'
@@ -26,6 +26,7 @@ interface Props {
 }
 const { locale, refLabel } = Astro.props
 const t = pick(myEsims, locale, 'myEsims')
+const sc = pick(searchCopy, locale, 'search')
 const L = (p: string) => localePath(locale, p)
 const gc = pick(esimGuides, locale, 'esim-guides')
 const num = (n: number) => formatNumber(n, locale)
@@ -57,7 +58,6 @@ const list = MY_ESIMS.map((e) => {
   return { ...e, name, flagSrc: flag(e.country), plansHref, low: isLow(e), left: gbLeft(e), share: shareLeft(e) }
 })
 const lowOne = LOW_DATA_REMINDER ? list.find((e) => e.low) : undefined
-const PLANS = ESIM_COUNTRY_PAGES.plans
 ---
 
 <div class="me" data-my-esims data-copied={t.copied}>
@@ -182,12 +182,12 @@ const PLANS = ESIM_COUNTRY_PAGES.plans
               <button type="button" class="me-x" aria-label={t.close} data-me-close><Icon name="close" className="size-5" /></button>
             </div>
             <ul class="me-sheet-body">
-              {PLANS.map((p) => (
+              {countryPlans.map((p) => (
                 <li>
-                  <a href={L(`/search/esim?country=${e.country}&days=${p.days}&gb=${p.gb}`)} class="me-plan">
+                  <a href={L(planPath(p.id, e.country))} class="me-plan">
                     <span class="min-w-0 flex-1">
                       <span class="block font-bold">{parts(t.plan, { gb: gbLabel(p.gb), n: num(p.days), d: dayWord(p.days) }).map((x) => (x.value ? <bdi>{x.text}</bdi> : x.text))}</span>
-                      <span class="block text-small text-ink-60 tabular-nums">{t.price}</span>
+                      <span class="block text-small text-ink-60 tabular-nums"><bdi>{num(p.price)} {sc.currency}</bdi></span>
                     </span>
                     <span class="sr-only">{t.choose}</span><Icon name="chevron" className="size-5" />
                   </a>

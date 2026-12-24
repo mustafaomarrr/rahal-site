@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { esimCountryPages, esimCountryPath, slugify, switchPath } from '../../src/lib/esim-country-pages'
+import { countryPlans, esimCountryPages, esimCountryPath, planPath, slugify, switchPath } from '../../src/lib/esim-country-pages'
+import { samplePlans } from '../../src/data/search-sample'
 
 describe('eSIM country pages', () => {
   const pages = esimCountryPages()
@@ -27,6 +28,11 @@ describe('eSIM country pages', () => {
     expect(switchPath('en', '/services/esim/chad')).toBe('/search/esim?country=TD')
     expect(switchPath('en', '/services/esim/turkiye')).toBe('/services/esim/turkiye')
     expect(switchPath('ku', '/services/esim/check')).toBe('/services/esim/check')
+  })
+
+  it('shows the same plans and prices as the plan page', () => {
+    for (const { id, ...plan } of countryPlans) expect(samplePlans[id - 1]).toEqual(plan)
+    expect(planPath(3, 'TR')).toBe('/esim/plan/3?country=TR')
   })
 
   it('makes ASCII slugs', () => {

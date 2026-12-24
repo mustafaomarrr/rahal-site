@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { bestLocal, bestRegional, cheapest, compareTrip, type TripData } from '../../src/lib/esim-trip'
-import { localPriceFactor, regionalPlans, samplePlans } from '../../src/data/search-sample'
+import { regionalPlans, samplePlans } from '../../src/data/search-sample'
 import { GLOBAL, REGIONS, countriesOf } from '../../src/data/esim-destinations'
 
 const data: TripData = {
   local: samplePlans,
   regional: regionalPlans,
-  factors: localPriceFactor,
   regions: [...REGIONS, GLOBAL].filter((r) => regionalPlans[r.code]).map((r) => ({ code: r.code, countries: countriesOf(r) })),
 }
 

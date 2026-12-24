@@ -4,7 +4,7 @@
  * Airalo's regional plans: Europe, Gulf, Asia and Global cards (sample plans, the countries each covers), then
  * "My trip covers": pick countries, days and data, and see one regional eSIM next to a local eSIM per country,
  * cheaper first. Deep link: ?with=FR,IT (&days=15&gb=5), used by the country pages and the travel guides.
- * Plans: src/data/search-sample.ts (regionalPlans, samplePlans, localPriceFactor). Maths: src/lib/esim-trip.ts.
+ * Plans: src/data/search-sample.ts (regionalPlans, samplePlans). Maths: src/lib/esim-trip.ts.
  * Words: src/i18n/pages/esim-regional.ts. Script: src/scripts/esim-trip-picker.ts.
  */
 import Base from '../../../../layouts/Base.astro'
@@ -19,7 +19,7 @@ import { searchCopy } from '../../../../i18n/pages/search'
 import { ui } from '../../../../i18n/ui'
 import { say } from '../../../../data/places'
 import { GLOBAL, REGIONS, countriesOf, esimCountries, esimName, esimSearchWords, flag } from '../../../../data/esim-destinations'
-import { localPriceFactor, regionalPlans, samplePlans } from '../../../../data/search-sample'
+import { regionalPlans, samplePlans } from '../../../../data/search-sample'
 import { esimCountryPath } from '../../../../lib/esim-country-pages'
 import type { TripData } from '../../../../lib/esim-trip'
 
@@ -70,7 +70,6 @@ const GBS = [1, 3, 5, 10, 20, 0]
 const data: TripData = {
   local: samplePlans,
   regional: regionalPlans,
-  factors: localPriceFactor,
   regions: regions.map((r) => ({ code: r.code, countries: r.code === 'GLOBAL' ? [] : r.codes })),
 }
 const payload = {

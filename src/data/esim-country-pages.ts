@@ -11,7 +11,7 @@
  *   the "most asked for" row (POPULAR in esim-destinations.ts), countries with a travel guide or a flight route page,
  *   and `popular` below. Set it to true to build every country in all three languages. Where a page isn't built, links
  *   and the language switch open the eSIM results for that country instead.
- * - `plans`: the plan cards on each page (sample sizes from the design; prices show as placeholders).
+ * - `plans`: the plan cards on each page (sizes and days; each must be a plan in search-sample.ts, which holds its sample price).
  * - `related`: how many other popular countries to link at the bottom.
  * Copy: src/i18n/pages/esim-country.ts.
  */

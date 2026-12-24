@@ -107,9 +107,6 @@ export const regionalPlans: Record<string, SamplePlan[]> = {
   ],
 }
 
-/** Sample local-plan prices: a country's plan costs samplePlans × the factor of the first region here that has it (else 1). */
-export const localPriceFactor: Record<string, number> = { EU: 1.2, GCC: 1.1, ASIA: 1 }
-
 /** Data sizes offered in the eSIM builder (0 = unlimited) and how far one day goes. */
 export { PLAN_SIZES as esimDataSteps } from './esim-data-usage'
 export const esimMaxDays = 30

@@ -11,8 +11,6 @@ export type TripRegion = { code: string; countries: string[] }
 export type TripData = {
   local: TripPlan[]
   regional: Record<string, TripPlan[]>
-  /** Region code → local price factor; the first region holding a country decides. */
-  factors: Record<string, number>
   /** Regions with plans, GLOBAL last (its `countries` is every country on the list). */
   regions: TripRegion[]
 }
@@ -22,25 +20,16 @@ export type TripOption =
   | { kind: 'region'; region: string; plan: TripPlan; price: number }
   | { kind: 'local'; picks: LocalPick[]; price: number }
 
-/** Prices end in 500 or 000 dinars. */
-const round = (n: number) => Math.round(n / 500) * 500
-
 const fits = (p: TripPlan, days: number, gb: number) => p.days >= days && (gb === 0 ? p.gb === 0 : p.gb === 0 || p.gb >= gb)
 
-/** The cheapest plan that lasts `days` with `gb` of data (0 = unlimited), at `factor` × its price. */
-export function cheapest(plans: TripPlan[], days: number, gb: number, factor = 1): { plan: TripPlan; price: number } | null {
+/** The cheapest plan that lasts `days` with `gb` of data (0 = unlimited). */
+export function cheapest(plans: TripPlan[], days: number, gb: number): { plan: TripPlan; price: number } | null {
   let best: { plan: TripPlan; price: number } | null = null
   for (const plan of plans) {
     if (!fits(plan, days, gb)) continue
-    const price = round(plan.price * factor)
-    if (!best || price < best.price) best = { plan, price }
+    if (!best || plan.price < best.price) best = { plan, price: plan.price }
   }
   return best
-}
-
-export function localFactor(country: string, data: TripData): number {
-  for (const [code, f] of Object.entries(data.factors)) if (data.regions.find((r) => r.code === code)?.countries.includes(country)) return f
-  return 1
 }
 
 /** The best regional plan for these countries: cheapest of the regions covering all of them, else the global plan. */
@@ -65,7 +54,7 @@ export function bestLocal(ask: TripAsk, data: TripData): Extract<TripOption, { k
   const gb = ask.gb === 0 ? 0 : Math.max(1, Math.ceil(ask.gb / n))
   const picks: LocalPick[] = []
   for (const country of ask.countries) {
-    const pick = cheapest(data.local, days, gb, localFactor(country, data))
+    const pick = cheapest(data.local, days, gb)
     if (!pick) return null
     picks.push({ country, ...pick })
   }
