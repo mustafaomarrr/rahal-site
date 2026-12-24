@@ -103,6 +103,14 @@ export function articleLd(o: {
   /** Language of the visible body (Arabic when the page fell back). */
   lang?: string
   section?: string
+  /** Full address of the page's own picture (default: the site's share image). */
+  image?: string | null
+  words?: number
+  /** Reading time in minutes. */
+  minutes?: number
+  keywords?: string[]
+  /** The country the article is about, in the article's language. */
+  about?: string | null
 }) {
   const url = absUrl(o.locale, o.path)
   return {
@@ -119,7 +127,11 @@ export function articleLd(o: {
     publisher: { '@id': ORG_ID },
     isPartOf: { '@id': WEBSITE_ID },
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-    image: SITE_URL + DEFAULT_OG.path,
+    image: o.image ?? SITE_URL + DEFAULT_OG.path,
+    ...(o.words ? { wordCount: o.words } : {}),
+    ...(o.minutes ? { timeRequired: `PT${o.minutes}M` } : {}),
+    ...(o.keywords?.length ? { keywords: o.keywords } : {}),
+    ...(o.about ? { about: { '@type': 'Country', name: o.about } } : {}),
   }
 }
 

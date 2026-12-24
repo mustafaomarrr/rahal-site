@@ -16,6 +16,12 @@ const ar = {
     count: 'مقال',
     empty: 'ماكو مقالات بهذا النوع حالياً.',
     more: 'مقالات ممكن تعجبك',
+    // Topic filter (src/data/blog.ts). Words already used across the site.
+    topicLabel: 'الموضوع',
+    topicAll: 'كل المواضيع',
+    topics: { places: 'وجهات', flights: 'طيران', hotels: 'فنادق', esim: 'eSIM', instalments: 'الدفع بالأقساط' },
+    minutes: { one: 'دقيقة قراءة', two: 'دقيقتين قراءة', few: '{n} دقائق قراءة', other: '{n} دقيقة قراءة' },
+    results: { one: 'مقال واحد', two: 'مقالين', few: '{n} مقالات', other: '{n} مقال' },
     // Category pages /blog/travel-tips and /blog/news (live titles and one-line descriptions, Dec 17).
     categoryPages: {
       'travel-tips': {
@@ -147,6 +153,11 @@ export const editorial: Localized<Copy> = {
       count: 'articles',
       empty: 'No articles of this type yet.',
       more: 'You might also like',
+      topicLabel: 'Topic',
+      topicAll: 'All topics',
+      topics: { places: 'Destinations', flights: 'Flights', hotels: 'Hotels', esim: 'eSIM', instalments: 'Pay in instalments' },
+      minutes: { one: '1 min read', two: '{n} min read', few: '{n} min read', other: '{n} min read' },
+      results: { one: '1 article', two: '{n} articles', few: '{n} articles', other: '{n} articles' },
       categoryPages: {
         'travel-tips': {
           metaTitle: 'Travel Tips',
@@ -271,6 +282,12 @@ export const editorial: Localized<Copy> = {
       count: 'بابەت',
       empty: 'هێشتا هیچ بابەتێک لەم جۆرە نییە.',
       more: 'لەوانەیە ئەمانەشت بەدڵ بێت',
+      // Draft for review.
+      topicLabel: 'بابەت',
+      topicAll: 'هەموو بابەتەکان',
+      topics: { places: 'شوێنەکان', flights: 'فڕین', hotels: 'هوتێل', esim: 'eSIM', instalments: 'پارەدان بە قیست' },
+      minutes: { one: '1 خولەک خوێندنەوە', two: '{n} خولەک خوێندنەوە', few: '{n} خولەک خوێندنەوە', other: '{n} خولەک خوێندنەوە' },
+      results: { one: '1 بابەت', two: '{n} بابەت', few: '{n} بابەت', other: '{n} بابەت' },
       categoryPages: {
         'travel-tips': {
           metaTitle: 'ئامۆژگاری گەشت',

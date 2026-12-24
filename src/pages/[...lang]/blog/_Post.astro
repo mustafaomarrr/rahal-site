@@ -1,0 +1,242 @@
+---
+/**
+ * The article page for blog posts and offers: title block, cover photo, then the text column with the contents list and
+ * the "Plan this trip" links beside it on laptops. Built from what the best travel article pages share on Mobbin:
+ * Tripadvisor (big title, short lead, one line with author, date and reading time, wide photo), GetYourGuide (contents
+ * list beside the text) and Resy (one booking button that stays at the bottom on phones).
+ *
+ * Slots: default = the text; `intro` = something between the title block and the text (an offer's codes); `aside` = the
+ * plan links. Everything stays inside the page column. The leading underscore keeps this file out of routing.
+ */
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import SitePhoto from '../../../components/astro/SitePhoto.astro'
+import PostItem from './_PostItem.astro'
+import { Icon } from '../../../components/ui/Icon'
+import type { SitePhoto as Photo } from '../../../data/photos'
+import type { Heading } from '../../../lib/editorial'
+import type { BlogItem, PlanLink } from '../../../lib/blog'
+import { BLOG } from '../../../data/blog'
+import { liveImage } from '../../../lib/images'
+import { localePath, pick, type Locale } from '../../../lib/i18n'
+import { editorial } from '../../../i18n/pages/editorial'
+
+interface Props {
+  locale: Locale
+  crumbs: { label: string; href?: string }[]
+  crumbsLd?: boolean
+  /** Small bold line over the title (an offer's status). */
+  kicker?: string
+  title: string
+  lead?: string
+  meta: string[]
+  cover: Photo
+  headings: Heading[]
+  /** The text is Arabic on an English or Kurdish page. */
+  foreign?: boolean
+  /** Phones: the button that stays at the bottom while reading. */
+  bar?: PlanLink
+  related: BlogItem[]
+  relatedTitle: string
+  all: { href: string; label: string }
+}
+const { locale, crumbs, crumbsLd = true, kicker, title, lead, meta, cover, headings, foreign = false, bar, related, relatedTitle, all } = Astro.props
+const t = pick(editorial, locale, 'editorial')
+const a = t.article
+const L = (p: string) => localePath(locale, p)
+const contents = headings.length >= BLOG.contentsFrom ? headings : []
+const ar = foreign ? { lang: 'ar', dir: 'rtl' } : {}
+// Rahal's own pictures are crops of 600 to 800 px: too small for the wide frame, so they sit beside the title instead.
+const wide = !cover.src || (liveImage(cover.src)?.width ?? 0) >= 1200
+---
+
+<article class="post">
+  <header class:list={['container-x pt-2 lg:pt-6', !wide && 'split']}>
+    <div class="min-w-0">
+      <div class="crumbs"><Breadcrumbs locale={locale} items={crumbs} ld={crumbsLd} /></div>
+      {kicker && <p class="mt-3 font-bold lg:mt-6">{kicker}</p>}
+      <h1 class="h1" {...ar}>{title}</h1>
+      {lead && <p class="lead" {...ar}>{lead}</p>}
+      <div class="mt-5 flex items-center justify-between gap-4 lg:justify-start lg:gap-6">
+        <p class="meta">{meta.map((m) => <span>{m}</span>)}</p>
+        <button type="button" class="share" data-share data-title={title} data-copied={t.guide.copied}>
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v7.5h14V12" /></svg>
+          <span data-share-label class="max-lg:sr-only">{t.guide.share}</span>
+        </button>
+      </div>
+      {foreign && <p class="mt-4 text-small text-soft">{a.arabicOnly}</p>}
+    </div>
+    <div class:list={['cover', wide && 'is-wide']} data-post-cover>
+      <SitePhoto photo={cover} eager sizes={wide ? '(min-width: 80rem) 75rem, 92vw' : '(min-width: 64rem) 34rem, 92vw'} widths={wide ? [480, 720, 960, 1280, 1600, 2000] : [360, 480, 600, 720]} class="absolute inset-0 size-full" />
+    </div>
+  </header>
+
+  <div class="container-x body">
+    <div class="min-w-0 max-w-[42rem]" data-post-text>
+      <slot name="intro" />
+      {
+        contents.length > 0 && (
+          <details class="toc lg:hidden" data-toc-fold>
+            <summary>
+              {a.onPage}
+              <Icon name="chevronDown" className="chev size-5" />
+            </summary>
+            <ol {...ar}>
+              {contents.map((h) => <li><a href={`#${h.id}`}>{h.text}</a></li>)}
+            </ol>
+          </details>
+        )
+      }
+      <slot />
+    </div>
+
+    <aside class="min-w-0">
+      <div class="lg:sticky lg:top-24">
+        {
+          contents.length > 0 && (
+            <nav aria-label={a.onPage} class="side-toc hidden lg:block" data-toc>
+              <p class="font-bold">{a.onPage}</p>
+              <ol {...ar}>
+                {contents.map((h) => <li><a href={`#${h.id}`}>{h.text}</a></li>)}
+              </ol>
+            </nav>
+          )
+        }
+        <slot name="aside" />
+      </div>
+    </aside>
+  </div>
+</article>
+
+{
+  related.length > 0 && (
+    <section class="container-x pb-14 lg:pb-20" aria-labelledby="more-title">
+      <div class="flex items-center justify-between gap-4 border-t border-grey-200 pt-10 lg:pt-14">
+        <h2 id="more-title" class="text-h2 font-bold lg:text-h1">{relatedTitle}</h2>
+        <a href={L(all.href)} class="link-u inline-flex min-h-12 shrink-0 items-center font-medium">{all.label}</a>
+      </div>
+      <ul class="mt-4 grid gap-5 md:mt-6 md:grid-cols-3 md:gap-6 lg:gap-8">
+        {related.map((item) => <li class="min-w-0"><PostItem item={item} size="side" /></li>)}
+      </ul>
+    </section>
+  )
+}
+
+{
+  bar && (
+    <div class="bar lg:hidden" data-post-bar aria-hidden="true">
+      <a href={bar.href} rel={bar.rel} class="btn btn-primary btn-block" tabindex="-1">
+        <Icon name={bar.icon} className="size-5" />
+        {bar.label}
+      </a>
+    </div>
+  )
+}
+
+<style>
+  /* The title stands right under the trail, so its last step (the title again) stays for screen readers only. */
+  .crumbs :global(li:last-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .h1 { margin-top: 0.5rem; max-width: 24ch; font-weight: 700; font-size: 1.875rem; line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
+  .lead { margin-top: 0.75rem; max-width: 60ch; font-size: 1.125rem; line-height: 1.8; color: var(--color-ink-60); text-wrap: pretty; }
+  .meta { display: flex; min-width: 0; flex-wrap: wrap; column-gap: 0.5rem; font-size: var(--text-small); }
+  .meta span + span::before { content: '·'; margin-inline-end: 0.5rem; }
+  .share { display: inline-flex; min-width: 3rem; min-height: 3rem; flex: none; align-items: center; justify-content: center; gap: 0.5rem; font-size: var(--text-small); font-weight: 500; transition: transform 0.12s var(--ease-out-rahal); }
+  .share:active { transform: scale(0.94); }
+  .share:hover span { text-decoration: underline; text-underline-offset: 5px; }
+  :global(html:not(.js)) .share { display: none; }
+  .cover { position: relative; margin-top: 1.5rem; overflow: hidden; border-radius: var(--radius-block); aspect-ratio: 4 / 3; background: var(--color-grey-100); }
+
+  .body { padding-block: 1.75rem 3rem; }
+  .toc { border-block: 1px solid var(--color-grey-200); }
+  .toc summary { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
+  .toc :global(.chev) { transition: transform 0.2s var(--ease-out-rahal); }
+  .toc[open] :global(.chev) { transform: rotate(180deg); }
+  .toc ol { padding-bottom: 0.75rem; }
+  .toc a { display: flex; min-height: 3rem; align-items: center; padding-block: 0.375rem; line-height: 1.6; }
+  aside { margin-top: 3rem; }
+
+  @media (min-width: 48rem) { .cover { aspect-ratio: 16 / 9; } .h1 { font-size: 2.5rem; line-height: 1.3; } }
+  @media (min-width: 64rem) {
+    .h1 { margin-top: 0.75rem; font-size: 3.25rem; line-height: 1.25; }
+    .lead { margin-top: 1rem; font-size: 1.25rem; }
+    .cover { margin-top: 2.5rem; }
+    .cover.is-wide { aspect-ratio: 21 / 9; }
+    .split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 4rem; }
+    .split .h1 { font-size: 2.75rem; }
+    .split .cover { margin-top: 1rem; aspect-ratio: 1; max-height: 34rem; width: 100%; }
+    .body { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 20rem); justify-content: space-between; gap: 4rem; padding-block: 3.5rem 5rem; }
+    aside { margin-top: 0; }
+    .side-toc { margin-bottom: 2rem; }
+    .side-toc ol { position: relative; max-height: max(12rem, calc(100vh - 34rem)); margin-top: 0.75rem; overflow-y: auto; scrollbar-width: thin; }
+    .side-toc a { display: block; border-inline-start: 2px solid var(--color-grey-200); padding: 0.5rem 1rem; font-size: 0.9375rem; line-height: 1.6; color: var(--color-ink-60); transition: color 0.2s, border-color 0.2s; }
+    .side-toc a:hover { color: var(--color-forest); }
+    .side-toc a[aria-current] { border-color: var(--color-forest); font-weight: 700; color: var(--color-forest); }
+  }
+
+  .bar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 35; padding: 0.625rem 1.25rem calc(0.625rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-grey-200); background: var(--color-paper); translate: 0 100%; visibility: hidden; }
+  .bar.is-on { translate: 0 0; visibility: visible; }
+  .bar .btn { max-width: 40rem; margin-inline: auto; display: flex; }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar { transition: translate 0.28s var(--ease-out-rahal), visibility 0s linear 0.28s; }
+    .bar.is-on { transition: translate 0.28s var(--ease-out-rahal), visibility 0s; }
+  }
+  @media (prefers-reduced-motion: reduce) { .toc :global(.chev) { transition: none; } }
+  @media print { .bar, .share, .toc { display: none; } }
+</style>
+
+<style is:global>
+  /* ── Reading typography ── the post's own text (HTML from src/lib/editorial.ts). Arabic needs more height between
+     lines than Latin; the column holds about 70 letters a line. Boxes from the old site become plain sections. */
+  .post-text { font-size: 1.125rem; line-height: 1.95; overflow-wrap: anywhere; }
+  .post-text:lang(en) { line-height: 1.75; }
+  .post-text > * + * { margin-top: 1.25em; }
+  .post-text p, .post-text li { text-wrap: pretty; }
+  .post-text h2 { margin-top: 2.25em; font-size: 1.5rem; line-height: 1.45; font-weight: 700; text-wrap: balance; scroll-margin-top: 6rem; }
+  .post-text h3 { margin-top: 2em; font-size: 1.25rem; line-height: 1.5; font-weight: 700; text-wrap: balance; }
+  .post-text h4 { margin-top: 1.75em; font-size: 1.125rem; line-height: 1.6; font-weight: 700; }
+  .post-text h2 + *, .post-text h3 + *, .post-text h4 + * { margin-top: 0.75em; }
+  .post-text h2 + h3 { margin-top: 1.25em; }
+  .post-text > :first-child { margin-top: 0; }
+  .post-text strong { font-weight: 700; }
+  .post-text em { font-style: normal; font-weight: 500; }
+  .post-text a:not(.md-cta) { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--color-volt-600); text-underline-offset: 5px; }
+  .post-text a:not(.md-cta):hover { text-decoration-color: currentColor; }
+  .post-text ul:not(.md-places), .post-text ol { padding-inline-start: 1.375em; }
+  .post-text ul:not(.md-places) { list-style: disc; }
+  .post-text ol { list-style: decimal; }
+  .post-text li + li { margin-top: 0.625em; }
+  .post-text li::marker { color: var(--color-forest); font-weight: 700; }
+  .post-text blockquote { border-inline-start: 3px solid var(--color-forest); padding-inline-start: 1.25rem; font-size: 1.25rem; font-weight: 500; }
+  .post-text hr { border-color: var(--color-grey-200); }
+  .post-text .md-box { padding: 1.25rem 0; border-radius: 0; background: transparent; border-block: 1px solid var(--color-grey-200); border-inline: 0; }
+  .post-text .md-note { padding-block: 0.25rem; padding-inline-start: 1.25rem; border-block: 0; border-inline-start: 3px solid var(--color-forest); }
+  .post-text .md-box + .md-box:not(.md-note) { margin-top: 0; border-top: 0; }
+  .post-text .md-cta { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; padding: 0.5rem 1.5rem; border-radius: var(--radius-pill); background: var(--color-forest); color: var(--color-paper); font-size: 1rem; font-weight: 500; line-height: 1.4; text-align: center; }
+  .post-text .md-cta:hover { background: var(--color-forest-700); }
+  .post-text table { width: 100%; font-size: 1rem; }
+
+  /* Pictures from the post: one across, or two side by side when two follow each other. */
+  .post-text .md-photos { display: grid; gap: 0.75rem; margin-block: 2em; }
+  .post-text .md-photos[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .post-text .md-photos img { display: block; width: 100%; height: auto; max-height: 44rem; border-radius: var(--radius-card); object-fit: cover; }
+
+  /* A place the post names: its photo and where to go next, under the heading. */
+  .post-text .md-place img { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-card); background: var(--color-grey-100); object-fit: cover; }
+  .post-text .md-go { display: flex; flex-wrap: wrap; column-gap: 1.5rem; font-size: 1rem; font-weight: 500; }
+  .post-text .md-go a { display: inline-flex; min-height: 3rem; align-items: center; }
+  .post-text .md-places { display: grid; gap: 2rem; }
+  .post-text .md-places li { margin: 0; }
+  .post-text .md-places img { display: block; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 0.875rem; border-radius: var(--radius-card); background: var(--color-grey-100); object-fit: cover; }
+  @media (min-width: 40rem) {
+    .post-text .md-places li { display: grid; grid-template-columns: 14rem minmax(0, 1fr); align-items: start; gap: 1.5rem; }
+    .post-text .md-places img { aspect-ratio: 1; margin: 0.375rem 0 0; }
+  }
+  @media (min-width: 64rem) {
+    .post-text { font-size: 1.1875rem; }
+    .post-text h2 { font-size: 1.875rem; line-height: 1.4; }
+    .post-text h3 { font-size: 1.5rem; }
+  }
+</style>
+
+<script>
+  import './_post'
+</script>

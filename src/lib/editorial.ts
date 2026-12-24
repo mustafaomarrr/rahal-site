@@ -5,7 +5,7 @@
  * (md-card boxes, a CTA link, contact lists, a countdown widget, images). There is no Markdown library in
  * the repo, so this file holds a small renderer for exactly that subset. It ESCAPES all text and never
  * passes raw HTML through: known tags are turned into Markdown first, everything else is dropped.
- * Images are removed (design phase: images are placeholder frames only).
+ * Pictures inside a body are drawn only when the page passes `image` (blog posts do); otherwise they are dropped.
  *
  * Links: old rahal.net paths become local links only when the page exists on this site, otherwise plain
  * text; SuperQi app links (Rahal inside SuperQi) point to /app; tel: and other https sites stay as they are.
@@ -115,12 +115,17 @@ function inline(src: string, locale: Locale): string {
 
 // ── Raw HTML from the CMS → Markdown lines ─────────────────────────────────
 const CTA = '\u0001cta\u0001'
+const IMG = '\u0001img\u0001'
 
-function htmlToMd(src: string): string {
+function htmlToMd(src: string, images = false): string {
   let s = src.replace(/\r\n?/g, '\n')
   // Countdown widget (the live page's JS fills it; here it would only show "--").
   s = s.replace(/<div>\s*(?:<div>\s*<span>[^<]*<\/span>\s*<span>[^<]*<\/span>\s*<\/div>\s*)+<\/div>\s*<div>[^<]*<\/div>/g, '\n')
-  // Images: placeholders only in the design phase.
+  // Pictures: each becomes a line of its own (src, tab, alt), or is dropped.
+  if (images) {
+    s = s.replace(/<img\b([^>]*)>/gi, (_, attrs: string) => `\n\n${IMG}${/src="([^"]*)"/i.exec(attrs)?.[1] ?? ''}\t${/alt="([^"]*)"/i.exec(attrs)?.[1] ?? ''}\n\n`)
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]*)\)/g, (_, alt: string, src: string) => `\n\n${IMG}${src}\t${alt}\n\n`)
+  }
   s = s.replace(/<img\b[^>]*>/gi, '').replace(/^[ \t]*!\[[^\]]*\]\([^)]*\)[ \t]*$/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '')
   // Links (Markdown form keeps them escaped and resolved later).
   s = s.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi, (_, attrs: string, text: string) => {
@@ -157,16 +162,27 @@ function htmlToMd(src: string): string {
 export type Heading = { id: string; text: string }
 
 const CARD_CLASS = {
-  card: 'rounded-block bg-grey-50 p-5 lg:p-6 [&>*+*]:mt-3 [&>:first-child]:mt-0 [&>p:first-child]:font-bold',
-  note: 'rounded-block border-s-4 border-forest bg-grey-50 p-5 lg:p-6 [&>*+*]:mt-3 [&>:first-child]:mt-0',
+  card: 'md-box rounded-block bg-grey-50 p-5 lg:p-6 [&>*+*]:mt-3 [&>:first-child]:mt-0 [&>p:first-child]:font-bold',
+  note: 'md-box md-note rounded-block border-s-4 border-forest bg-grey-50 p-5 lg:p-6 [&>*+*]:mt-3 [&>:first-child]:mt-0',
+}
+
+export interface RenderOptions {
+  dropLead?: string[]
+  idPrefix?: string
+  /** HTML for a picture in the body ('' leaves it out). Pictures that follow each other share one `.md-photos` block. */
+  image?: (src: string, alt: string) => string
+  /** HTML placed under a heading of level 3 or 4, from its text ('' for none). */
+  underHeading?: (text: string) => string
+  /** HTML for a whole bullet list, from its items (raw text and rendered HTML); null draws the normal list. */
+  list?: (items: { text: string; html: string }[]) => string | null
 }
 
 /**
  * Renders a post body. `dropLead` removes a first paragraph that only repeats the title.
  * Returns escaped HTML for `set:html` and the h2 headings for an "in this article" list.
  */
-export function renderMarkdown(md: string, locale: Locale, opts: { dropLead?: string[]; idPrefix?: string } = {}): { html: string; headings: Heading[] } {
-  const lines = htmlToMd(md).split('\n')
+export function renderMarkdown(md: string, locale: Locale, opts: RenderOptions = {}): { html: string; headings: Heading[] } {
+  const lines = htmlToMd(md, Boolean(opts.image)).split('\n')
   const out: string[] = []
   const headings: Heading[] = []
   const prefix = opts.idPrefix ?? 's'
@@ -200,7 +216,9 @@ export function renderMarkdown(md: string, locale: Locale, opts: { dropLead?: st
   }
   const flushList = () => {
     if (!list) return
-    out.push(`<${list.type}>${list.items.map((it) => `<li>${inline(it, locale)}</li>`).join('')}</${list.type}>`)
+    const items = list.items.map((text) => ({ text, html: inline(text, locale) }))
+    const own = list.type === 'ul' ? opts.list?.(items) : null
+    out.push(own ?? `<${list.type}>${items.map((it) => `<li>${it.html}</li>`).join('')}</${list.type}>`)
     list = null
     first = false
   }
@@ -210,7 +228,13 @@ export function renderMarkdown(md: string, locale: Locale, opts: { dropLead?: st
     quote = []
     first = false
   }
+  let photos: string[] = []
+  const flushPhotos = () => {
+    if (photos.length) out.push(`<div class="md-photos" data-n="${photos.length}">${photos.join('')}</div>`)
+    photos = []
+  }
   const flushAll = () => {
+    flushPhotos()
     flushPara()
     flushList()
     flushQuote()
@@ -231,6 +255,17 @@ export function renderMarkdown(md: string, locale: Locale, opts: { dropLead?: st
       }
       continue
     }
+    if (line.startsWith(IMG)) {
+      flushPara()
+      flushList()
+      flushQuote()
+      const [src, alt = ''] = line.slice(IMG.length).split('\t')
+      const html = opts.image?.(src, alt) ?? ''
+      if (html) photos.push(html)
+      first = false
+      continue
+    }
+    flushPhotos()
     const container = /^:::(card|note|end)$/.exec(line)
     if (container) {
       flushAll()
@@ -260,7 +295,7 @@ export function renderMarkdown(md: string, locale: Locale, opts: { dropLead?: st
         const id = `${prefix}-${headings.length + 1}`
         headings.push({ id, text: plain(text) })
         out.push(`<h2 id="${id}" class="scroll-mt-24">${inline(text, locale)}</h2>`)
-      } else out.push(`<h${level}>${inline(text, locale)}</h${level}>`)
+      } else out.push(`<h${level}>${inline(text, locale)}</h${level}>${opts.underHeading?.(plain(text)) ?? ''}`)
       continue
     }
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(line)) {
