@@ -73,7 +73,7 @@ const banners = await Promise.all(
 )
 const n = banners.length
 const tone = { mint: 'bg-mint text-forest/60', forest: 'bg-forest text-mint/80', volt: 'bg-volt text-forest/70', paper: 'bg-grey-100 text-forest/60' }
-const btnStyle = { volt: 'btn-primary', forest: 'btn-forest', paper: 'btn-paper' }
+const btnStyle = { volt: 'btn-volt', forest: 'btn-forest', paper: 'btn-paper' }
 // Every banner waits until it is close (native lazy loading): on phones and tablets the row sits below the search
 // box, so it must not take bandwidth from the first screen. On laptops the row can be in the first screen, so only
 // the first banner is fetched early there, through a preload that applies to laptop widths only.

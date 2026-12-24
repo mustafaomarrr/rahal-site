@@ -912,12 +912,12 @@ const cfg = {
   .f-price { grid-area: price; min-width: 0; }
   .is-flights .price { font-size: var(--text-h2); line-height: 1.3; font-variant-numeric: tabular-nums; }
   @media (min-width: 64rem) { .is-flights .price { font-size: var(--text-h3); } }
-  /* Above the row's own tap area. The best flight's button is the one bright one on the page. */
+  /* Above the row's own tap area. The best flight's button is the one dark one on the page. */
   .f-pick { grid-area: pick; position: relative; z-index: 1; min-width: 6.5rem; background: var(--color-mint); color: var(--color-forest); font-weight: 700; font-size: var(--text-small); }
-  .flight:has(.is-best) .f-pick { background: var(--color-volt); }
+  .flight:has(.is-best) .f-pick { background: var(--color-forest); color: var(--color-paper); }
   @media (hover: hover) {
-    .flight:hover .f-pick { background: var(--color-volt); }
-    .flight .f-row .f-pick:hover { background: var(--color-volt-600); }
+    .flight:hover .f-pick { background: var(--color-forest); color: var(--color-paper); }
+    .flight .f-row .f-pick:hover { background: var(--color-forest-700); }
   }
   /* A press anywhere on the row answers at once. */
   .f-row { border-radius: calc(var(--radius-card) - 1px); transition: background-color 0.12s; }
@@ -1233,7 +1233,7 @@ const cfg = {
   .plan.is-best { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); padding-top: 1.75rem; }
   .best-tag { display: none; position: absolute; top: 0; inset-inline-start: 1rem; translate: 0 -50%; align-items: center; gap: 0.3rem; padding: 0.2rem 0.65rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
   .plan.is-best .best-tag { display: inline-flex; }
-  .plan.is-best .plan-buy { background: var(--color-volt); }
+  .plan.is-best .plan-buy { background: var(--color-forest); color: var(--color-paper); }
   .plans { padding-top: 0.6rem; }
   .plan-gb { font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem); font-weight: 700; line-height: 1.15; white-space: nowrap; }
   .plan-days { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; }

@@ -111,14 +111,14 @@ const photos = hotelGallery(x.slot).slice(0, 4)
   .hm-p { font-size: var(--text-h2); line-height: 1.35; font-weight: 700; color: var(--color-forest); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .hm-t b { font-weight: 700; color: var(--color-forest); white-space: nowrap; }
   .hb { position: relative; z-index: 1; min-width: 7rem; background: var(--color-mint); color: var(--color-forest); font-weight: 700; font-size: var(--text-small); }
-  .hotel.is-first .hb { background: var(--color-volt); }
+  .hotel.is-first .hb { background: var(--color-forest); color: var(--color-paper); }
   .pm-t { display: none; }
   :global(.is-total) .pm-t { display: revert; }
   :global(.is-total) .pm-n { display: none; }
   @media (hover: hover) {
     .hotel:hover .hl { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
-    .hotel:hover .hb { background: var(--color-volt); }
-    .hotel .hb:hover { background: var(--color-volt-600); }
+    .hotel:hover .hb { background: var(--color-forest); color: var(--color-paper); }
+    .hotel .hb:hover { background: var(--color-forest-700); }
     .hp:hover { color: var(--color-forest); text-decoration: underline; text-underline-offset: 0.3em; }
   }
   .cmp-check { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--color-ink-60); cursor: pointer; }

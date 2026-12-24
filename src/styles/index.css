@@ -181,7 +181,7 @@
   .prose-rahal table { width: 100%; border-collapse: collapse; font-size: var(--text-body); }
   .prose-rahal th, .prose-rahal td { border-bottom: 1px solid var(--color-line); padding: 0.6rem 0.5rem; text-align: start; vertical-align: top; }
   .prose-rahal strong { font-weight: 700; }
-  .prose-rahal .md-cta { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: var(--radius-pill); background: var(--color-volt); color: var(--color-forest); font-weight: 700; text-decoration: none; }
+  .prose-rahal .md-cta { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: var(--radius-pill); background: var(--color-forest); color: var(--color-paper); font-weight: 700; text-decoration: none; }
   .prose-rahal p:has(> .md-cta:only-child) { text-align: center; }
 }
 
@@ -189,8 +189,14 @@
   /* Buttons shared by Astro and React. Weights 500/700 only. Outlines are real borders (no box-shadow). */
   .btn { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: var(--radius-pill); font-weight: 500; font-size: var(--text-body); line-height: 1.2; border: 2px solid transparent; transition: background-color 0.2s, color 0.2s, transform 0.12s var(--ease-out-rahal); text-decoration: none; cursor: pointer; }
   .btn:active { transform: scale(0.96); }
-  .btn-primary { background: var(--color-volt); color: var(--color-forest); }
-  .btn-primary:hover { background: var(--color-volt-600); }
+  /* The main action is one dark green on every page (as in Rahal Corporate); on dark green it turns bright so it still shows. */
+  .btn-primary { background: var(--color-forest); color: var(--color-paper); }
+  .btn-primary:hover { background: var(--color-forest-700); }
+  :is(.surface-forest, .bg-forest, #site-header) .btn-primary { background: var(--color-volt); color: var(--color-forest); }
+  :is(.surface-forest, .bg-forest, #site-header) .btn-primary:hover { background: var(--color-volt-600); }
+  /* Bright green: only on the homepage's picture banners, where the art behind can be dark. */
+  .btn-volt { background: var(--color-volt); color: var(--color-forest); }
+  .btn-volt:hover { background: var(--color-volt-600); }
   .btn-forest { background: var(--color-forest); color: var(--color-paper); }
   .btn-forest:hover { background: var(--color-forest-700); }
   .btn-grey { background: var(--color-grey-100); color: var(--color-forest); }
