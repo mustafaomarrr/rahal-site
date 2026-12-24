@@ -26,7 +26,7 @@ const f = pick(homeFinder, locale, 'home-finder')
 const w = d.trip
 const num = (n: number) => formatNumber(n, locale)
 
-type Opt = { key: string; kind: 'hotel' | 'flight' | 'esim'; base: number; name: string; tag?: string; meta: string; stars?: number }
+type Opt = { key: string; kind: 'hotel' | 'flight' | 'esim'; base: number; tax?: number; name: string; tag?: string; meta: string; stars?: number }
 const groups: { kind: Opt['kind']; head: string; opts: Opt[] }[] = []
 
 if (page === 'flight') {
@@ -37,6 +37,7 @@ if (page === 'flight') {
     key: `hotel:${h.i + 1}`,
     kind: 'hotel',
     base: h.price,
+    tax: h.tax,
     name: `${s.hotels.name} ${num(h.i + 1)}`,
     tag,
     meta: `${num(h.score)} · ${h.score >= 9 ? s.hotels.rating[0] : h.score >= 8 ? s.hotels.rating[1] : s.hotels.rating[2]}`,
@@ -99,7 +100,7 @@ const cfg = {
         </p>
         <ul class="trip-opts">
           {g.opts.map((o) => (
-            <li class="trip-opt" data-opt={o.key} data-kind={o.kind} data-base={o.base} data-name={o.name}>
+            <li class="trip-opt" data-opt={o.key} data-kind={o.kind} data-base={o.base} data-tax={o.tax} data-name={o.name}>
               <div class="to-main">
                 {o.tag && <span class="to-tag">{o.tag}</span>}
                 <p class="to-name">

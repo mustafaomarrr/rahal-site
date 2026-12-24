@@ -65,6 +65,9 @@ const cfg = {
   guests: { one: f.hotels.people.one, many: f.hotels.people.many, room: f.hotels.people.room, rooms: f.hotels.people.rooms },
   photoOf: h.photoOf,
   hotel: i + 1,
+  tax: hotel.tax,
+  freeDays: hotelPolicy.freeCancelDays,
+  cancelNo: h.cancelNo,
 }
 ---
 
@@ -242,7 +245,7 @@ const cfg = {
             <dl class="pol">
               <div><dt><Icon name="clock" className="size-5" />{h.checkIn}</dt><dd><bdi>{hotelPolicy.checkIn}</bdi></dd></div>
               <div><dt><Icon name="clock" className="size-5" />{h.checkOut}</dt><dd><bdi>{hotelPolicy.checkOut}</bdi></dd></div>
-              <div><dt><Icon name="calendarCheck" className="size-5" />{h.cancel}</dt><dd {...(hotel.free ? { 'data-free-days': hotelPolicy.freeCancelDays, 'data-free-until': d.checkout.freeUntil } : {})}>{hotel.free ? h.cancelFree.replace('{n}', num(hotelPolicy.freeCancelDays)) : h.cancelNo}</dd></div>
+              <div><dt><Icon name="calendarCheck" className="size-5" />{h.cancel}</dt><dd {...(hotel.free ? { 'data-free-until': d.checkout.freeUntil } : {})}>{hotel.free ? h.cancelFree.replace('{n}', num(hotelPolicy.freeCancelDays)) : h.cancelNo}</dd></div>
               <div><dt><Icon name="payments" className="size-5" />{h.payTitle}</dt><dd>{h.payBody.replace('{methods}', payList)}</dd></div>
             </dl>
           </section>

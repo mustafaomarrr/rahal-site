@@ -5,6 +5,7 @@
  * and carries the picks to checkout as addHotel / addFlight / addEsim.
  */
 import { dayFactor } from '../lib/day-price'
+import { roomNight, ticketTotal } from '../lib/price'
 import { carryQuery, fmt, readTrip, round1000, tripFactor } from './detail-common'
 
 type Plan = { gb: number; days: number; price: number }
@@ -53,7 +54,7 @@ export function initTripBundle() {
   if (!dest) return
   const end = trip.end ?? new Date(trip.start.getTime() + cfg.rules.onewayNights * DAY)
   const nights = trip.end ? trip.nights : cfg.rules.onewayNights
-  const people = trip.adults + trip.children + (cfg.page === 'hotel' ? 0 : trip.infants)
+  const people = trip.adults + trip.children + trip.infants
   const rooms = cfg.page === 'hotel' ? trip.rooms : Math.max(1, Math.ceil((trip.adults + trip.children) / cfg.rules.guestsPerRoom))
   root.querySelectorAll<HTMLElement>('[data-trip-city]').forEach((el) => (el.textContent = cfg.names[dest] ?? dest))
 
@@ -70,11 +71,11 @@ export function initTripBundle() {
     let id = el.dataset.opt!.split(':')[1]
     let name = el.dataset.name ?? ''
     if (kind === 'hotel') {
-      price = round1000(base * dayFactor(trip.start, dest)) * nights * rooms
+      price = roomNight(base, dayFactor(trip.start, dest), Number(el.dataset.tax ?? 0)) * nights * rooms
       set('[data-opt-sub]', word(nights, cfg.w.nights))
     } else if (kind === 'flight') {
       const ft = { ...trip, end, oneway: false }
-      price = round1000(base * tripFactor(ft, `${from}-${dest}`, 'flights')) * people
+      price = ticketTotal(round1000(base * tripFactor(ft, `${from}-${dest}`, 'flights')), trip)
       set('[data-opt-sub]', `${cfg.w.light} · ${word(people, cfg.w.travellers)}`)
     } else {
       price = plan.price

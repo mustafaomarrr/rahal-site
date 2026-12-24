@@ -8,6 +8,8 @@
 import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
+import { ticketTotal } from '../lib/price'
+import { tripPeople } from '../lib/trip-rules'
 import { initDates, type DatesLabels } from './date-rail'
 import { initTripCalendar } from './trip-calendar'
 import type { HotelMap } from './hotel-map'
@@ -321,7 +323,7 @@ export function initSearchResults() {
       el.dataset.price = String(p)
       max = Math.max(max, p)
       min = Math.min(min, p)
-      const total = cfg.service === 'hotels' ? p * nights() * rooms : p * travellers
+      const total = cfg.service === 'hotels' ? p * nights() * rooms : ticketTotal(p, tripPeople(q.get('people')))
       el.querySelectorAll<HTMLElement>('[data-money="one"]').forEach((m) => (m.textContent = money(p)))
       el.querySelectorAll<HTMLElement>('[data-money="inst"]').forEach((m) => (m.textContent = `${nf.format(SHOWN_MONTHS)} × ${nf.format(monthlyPart(total))}`))
       el.querySelectorAll<HTMLElement>('[data-money="total"]').forEach((m) => (m.textContent = money(total)))
