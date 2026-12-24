@@ -25,10 +25,17 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   const fieldsIn = (form: HTMLElement) => [...form.querySelectorAll<HTMLButtonElement>('[data-field]')]
 
   /** A value too long for its field goes one size down before it is ever cut. */
-  const fit = (el: HTMLElement) => {
-    el.classList.remove('is-long')
-    el.classList.toggle('is-long', el.scrollWidth > el.clientWidth)
+  const tooLong = (el: HTMLElement) => el.scrollWidth > el.clientWidth
+  /** The two days of a flight keep one size. */
+  const fit = (...els: HTMLElement[]) => {
+    for (const el of els) el.classList.remove('is-long')
+    if (els.some(tooLong)) for (const el of els) el.classList.add('is-long')
   }
+  const fitAll = () => {
+    for (const field of root.querySelectorAll('[data-form].is-active [data-field]')) fit(...field.querySelectorAll<HTMLElement>('.field-value'))
+  }
+  void document.fonts?.ready.then(fitAll)
+  addEventListener('resize', fitAll, { passive: true })
 
   /* ── Filling a field ─────────────────────────────── */
   const setField = (field: HTMLButtonElement, label: string, value: string) => {
@@ -49,6 +56,34 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     if (input) input.value = ''
     field.classList.remove('is-set')
     field.classList.add('is-empty')
+  }
+
+  /** The dates as they stand. Flights show both days side by side, the way back also when there is none; the search
+   *  only takes them once they are complete. Hotels show one range. */
+  type Stay = { offset: number; start: Date | null; end: Date | null; back?: Date | null }
+  const showDates = (pop: HTMLElement, field: HTMLButtonElement, st: Stay) => {
+    const ret = field.querySelector<HTMLElement>('[data-ret]')
+    const one = oneWay(pop)
+    const value = !st.start ? '' : one ? iso(st.start) : st.end ? `${iso(st.start)}_${iso(st.end)}` : ''
+    if (value) setField(field, ret || !st.end ? fmtDay.format(st.start!) : rangeLabel(st.start!, st.end), value)
+    // A new first day drops the old range, so an unfinished choice never searches with the old dates.
+    else clearField(field)
+    if (!ret) return
+    const go = field.querySelector<HTMLElement>('[data-display]')!
+    if (st.start) go.textContent = fmtDay.format(st.start)
+    // With no day back, the words offer the other kind of trip.
+    ret.textContent = (one ? ret.dataset.add : st.end ? fmtDay.format(st.end) : ret.dataset.or) ?? ''
+    const name = field.querySelector<HTMLElement>('[data-ret-label]')!
+    name.textContent = (one ? name.dataset.oneway : name.dataset.retName) ?? ''
+    go.classList.toggle('is-soft', !st.start)
+    ret.classList.toggle('is-act', !st.end)
+    // Both days keep one size; where two long month names still don't fit, the months become numbers.
+    fit(go, ret)
+    if (![go, ret].some(tooLong)) return
+    const short = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}`
+    if (st.start) go.textContent = short(st.start)
+    if (st.end) ret.textContent = short(st.end)
+    fit(go, ret)
   }
 
   /* ── Opening and closing panels ──────────────────── */
@@ -163,7 +198,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       if (more) void loadMore(more)
     }
     place()
-    const first = desktop.matches ? pop.querySelector<HTMLElement>('[data-filter], [data-option], .cal-day:not(:disabled), [data-dec]') : pop.querySelector<HTMLElement>('[data-close]')
+    const first = desktop.matches ? pop.querySelector<HTMLElement>('[data-filter], [data-option], [data-trip]:checked, .cal-day:not(:disabled), [data-dec]') : pop.querySelector<HTMLElement>('[data-close]')
     first?.focus({ preventScroll: true })
   }
 
@@ -275,7 +310,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   /* ── Calendar ────────────────────────────────────── */
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  const cal = new WeakMap<HTMLElement, { offset: number; start: Date | null; end: Date | null }>()
+  const cal = new WeakMap<HTMLElement, Stay>()
   const fmtDay = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short' })
   const fmtMonth = new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric' })
   const fmtWd = new Intl.DateTimeFormat(intl, { weekday: 'narrow' })
@@ -327,20 +362,19 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       st.start = date
       st.end = null
       renderCal(pop, value)
-      setField(field, fmtDay.format(date), value)
+      showDates(pop, field, st)
       return
     }
     if (!st.start || st.end || date <= st.start) {
       st.start = date
       st.end = null
-      // A new first day drops the old range, so an unfinished choice never searches with the old dates.
-      clearField(field)
+      showDates(pop, field, st)
       renderCal(pop, value)
       return
     }
     st.end = date
     renderCal(pop, value)
-    setField(field, rangeLabel(st.start, date), `${iso(st.start)}_${value}`)
+    showDates(pop, field, st)
     // Stay open so the dates can be checked or changed; Done moves on to travellers.
   }
 
@@ -412,12 +446,15 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       const pop = form.querySelector<HTMLElement>('.pop-dates')
       const field = form.querySelector<HTMLButtonElement>('[data-field="dates"]')
       if (!pop || !field) return
-      const st = cal.get(pop) ?? { offset: 0, start: null, end: null }
+      const st: Stay = cal.get(pop) ?? { offset: 0, start: null, end: null }
       cal.set(pop, st)
-      // One way keeps the day out; a round trip asks for the day back again instead of searching without it.
-      st.end = null
-      if (st.start && oneWay(pop)) setField(field, fmtDay.format(st.start), iso(st.start))
-      else clearField(field)
+      // One way keeps the day out and remembers the day back; a round trip brings it back, or asks for it.
+      if (oneWay(pop)) {
+        st.back = st.end
+        st.end = null
+      } else if (st.start && st.back && st.back > st.start) st.end = st.back
+      showDates(pop, field, st)
+      if (open?.pop === pop) renderCal(pop)
     })
   }
 
@@ -525,6 +562,15 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   root.addEventListener('click', (e) => {
     const t = e.target as HTMLElement
     const hit = t.closest<HTMLButtonElement>('[data-field]')
+    // "or one way" and "add return" in the bar: pick that kind of trip, with the calendar open on it.
+    if (hit && t.closest('[data-ret].is-act')) {
+      const pop = popOf(hit)
+      const other = pop?.querySelector<HTMLInputElement>('[data-trip]:not(:checked)')
+      if (open?.field !== hit) openField(hit)
+      other?.click()
+      if (desktop.matches) other?.focus({ preventScroll: true })
+      return
+    }
     if (hit) return openField(hit)
 
     const swap = t.closest<HTMLButtonElement>('[data-swap]')
@@ -666,7 +712,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     })
     const go = form.querySelector<HTMLElement>('.go')
     if (go) glide(go, old.go)
-    for (const el of form.querySelectorAll<HTMLElement>('.trip, .swap')) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 80, easing: EASE_OUT, fill: 'backwards' })
+    for (const el of form.querySelectorAll<HTMLElement>('.swap')) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 80, easing: EASE_OUT, fill: 'backwards' })
     const svc = root.dataset.service
     root.querySelectorAll<HTMLElement>(`.quick [data-for="${svc}"]`).forEach((chip, i) =>
       chip.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: Math.min(i, 5) * 30, easing: EASE_OUT, fill: 'backwards' }),
@@ -679,6 +725,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       close(false, true)
       root.dataset.service = on.dataset.serviceTab
       const form = activeForm()
+      fitAll()
       if (form) morph(form)
     }
   }
@@ -696,7 +743,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   if (form && [...q.keys()].some((k) => form.querySelector(`input[name="${k}"]`))) {
     if (q.get('trip') === 'oneway') {
       const r = form.querySelector<HTMLInputElement>('[data-trip][value="oneway"]')
+      const pop = r && formOf(r).querySelector<HTMLElement>('.pop-dates')
+      const field = r && formOf(r).querySelector<HTMLButtonElement>('[data-field="dates"]')
       if (r) r.checked = true
+      if (pop && field) showDates(pop, field, { offset: 0, start: null, end: null })
     }
     for (const field of fieldsIn(form)) {
       const input = field.parentElement!.querySelector<HTMLInputElement>('[data-input]')
@@ -708,8 +758,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
         const [start, end] = [day(a), day(b)]
         if (!start || (!end && !oneWay(pop))) continue
         const back = oneWay(pop) ? null : end
-        cal.set(pop, { offset: Math.max(0, Math.min(10, (start.getFullYear() - today.getFullYear()) * 12 + start.getMonth() - today.getMonth())), start, end: back })
-        setField(field, back ? `${fmtDay.format(start)} – ${fmtDay.format(back)}` : fmtDay.format(start), back ? `${iso(start)}_${iso(back)}` : iso(start))
+        const st: Stay = { offset: Math.max(0, Math.min(10, (start.getFullYear() - today.getFullYear()) * 12 + start.getMonth() - today.getMonth())), start, end: back }
+        cal.set(pop, st)
+        showDates(pop, field, st)
       } else if (field.dataset.field === 'people') {
         const n = v.split('-').map(Number)
         pop.querySelectorAll<HTMLElement>('[data-stepper]').forEach((row, i) => {

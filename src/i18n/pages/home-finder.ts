@@ -7,7 +7,7 @@ import type { Localized } from '../../lib/i18n'
 
 const ar = {
   sub: 'احجز طيرانك وفندقك وeSIM بمكان واحد، وادفع كاش أو بالأقساط.', // LIVE (old hero)
-  trip: { round: 'ذهاب وعودة', oneway: 'ذهاب فقط' },
+  trip: { label: 'نوع الرحلة', round: 'ذهاب وعودة', oneway: 'ذهاب فقط' },
   swap: 'بدّل بين المدينتين',
   swapTip: 'اسحب مدينة على الثانية حتى تبدّلهن',
   close: 'سكّر',
@@ -21,7 +21,7 @@ const ar = {
   flights: {
     from: { label: 'من', value: 'بغداد (BGW)', hint: 'من وين؟' },
     to: { label: 'إلى', hint: 'وين رايح؟' },
-    dates: { label: 'المغادرة والعودة', hint: 'اختار التاريخ' },
+    dates: { label: 'المغادرة والعودة', depart: 'المغادرة', ret: 'العودة', hint: 'اختار التاريخ', orOneway: 'أو ذهاب فقط', addReturn: 'أضف العودة' },
     people: { label: 'المسافرين والدرجة', one: 'مسافر', many: 'مسافرين' },
     button: 'دوّر على رحلات',
   },
@@ -55,7 +55,7 @@ export const homeFinder: Localized<typeof ar> = {
   ar,
   en: {
     sub: 'Book flights, hotels and eSIM in one place, and pay in cash or instalments.',
-    trip: { round: 'Round trip', oneway: 'One way' },
+    trip: { label: 'Trip type', round: 'Round trip', oneway: 'One way' },
     swap: 'Swap cities',
     swapTip: 'Drag one city onto the other to swap them',
     close: 'Close',
@@ -69,7 +69,7 @@ export const homeFinder: Localized<typeof ar> = {
     flights: {
       from: { label: 'From', value: 'Baghdad (BGW)', hint: 'Where from?' },
       to: { label: 'To', hint: 'Where to?' },
-      dates: { label: 'Depart and return', hint: 'Pick dates' },
+      dates: { label: 'Depart and return', depart: 'Depart', ret: 'Return', hint: 'Pick a date', orOneway: 'Or one way', addReturn: 'Add return' },
       people: { label: 'Travellers and class', one: 'traveller', many: 'travellers' },
       button: 'Search flights',
     },
@@ -100,7 +100,7 @@ export const homeFinder: Localized<typeof ar> = {
   },
   ku: {
     sub: 'فڕین، هوتێل و eSIM لە یەک شوێندا حجز بکە، و بە کاش یان قیست پارە بدە.',
-    trip: { round: 'چوون و گەڕانەوە', oneway: 'تەنها چوون' },
+    trip: { label: 'جۆری گەشت', round: 'چوون و گەڕانەوە', oneway: 'تەنها چوون' },
     swap: 'شارەکان بگۆڕەوە',
     swapTip: 'شارێک ڕابکێشە سەر ئەوی تر بۆ گۆڕینەوە',
     close: 'داخستن',
@@ -114,7 +114,7 @@ export const homeFinder: Localized<typeof ar> = {
     flights: {
       from: { label: 'لە', value: 'بەغدا (BGW)', hint: 'لە کوێوە؟' },
       to: { label: 'بۆ', hint: 'بۆ کوێ دەچیت؟' },
-      dates: { label: 'چوون و گەڕانەوە', hint: 'ڕێکەوت هەڵبژێرە' },
+      dates: { label: 'چوون و گەڕانەوە', depart: 'چوون', ret: 'گەڕانەوە', hint: 'ڕێکەوت', orOneway: 'یان تەنها چوون', addReturn: '+ گەڕانەوە' },
       people: { label: 'گەشتیاران و پلە', one: 'گەشتیار', many: 'گەشتیار' },
       button: 'بگەڕێ بۆ فڕین',
     },
