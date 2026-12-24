@@ -104,7 +104,8 @@ const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as
   .ap-live { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; margin-top: 0.25rem; min-height: 1.75rem; color: var(--color-ink-60); }
   .ap-live b { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--color-forest); }
   .ap-live b::before { content: ''; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--color-volt-600); }
-  .ap-live.is-late { font-weight: 700; color: var(--color-warning-fg); }
+  .ap-live.is-late { color: var(--color-warning-fg); }
+  .ap-live.is-late span:first-child { font-weight: 700; }
   .ap-clock { flex: none; text-align: end; white-space: nowrap; }
   .ap-now { font-size: clamp(1.75rem, 1rem + 3.4vw, 4rem); line-height: 1.1; font-weight: 700; }
   .ap-now small { font-size: 0.4em; font-weight: 500; }
