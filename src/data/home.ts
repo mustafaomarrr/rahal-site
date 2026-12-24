@@ -52,3 +52,11 @@ export const HOME_AIRLINES = 12
 export const HOME_WHY_ICONS = ['person', 'chat', 'shield', 'smartphone'] as const
 
 // The homepage FAQ list lives in src/data/home-faq.ts.
+
+/**
+ * The soft picture behind the headline and the search on the homepage. Files in src/assets/live/hero/ (a wide one for
+ * laptops, a tall one for phones), already lightened and softened, so the dark green headline reads on them with no
+ * layer on top. null = the plain light zone. Sources and licences: docs/photo-sources.md.
+ *  - baghdad-morning: Baghdad and the Tigris in the morning, a plane in the sky
+ */
+export const HERO_PHOTO: 'baghdad-morning' | null = 'baghdad-morning'

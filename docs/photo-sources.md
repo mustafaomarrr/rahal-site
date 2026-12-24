@@ -125,6 +125,16 @@ First photo = destination cards and the guide's top; second = the guide's "why g
 | live/posts/bali-travel-tips-samar-rahal.webp | Rahal blog cover |
 | live/posts/budget-travel-for-iraqis-2026.webp | Rahal blog cover |
 
+## Behind the homepage headline (src/assets/live/hero/, chosen by HERO_PHOTO in src/data/home.ts)
+
+Real photos, softened, lightened and warmed; nothing in them is generated. Pexels licence: free for commercial use, no credit needed.
+
+| File | From |
+|---|---|
+| baghdad-morning-{laptop,phone}.webp | Baghdad and the Tigris by Muhammad Nabeel (pexels.com/photo/aerial-view-of-baghdad-cityscape-over-tigris-river-33047484), with the sky (and on laptops the plane) of a plane in evening clouds by Eren Arıcı (pexels.com/photo/airplane-soaring-through-pastel-evening-sky-41181460) |
+
+Made from page-size copies (about 1,370 px wide): fine while soft. Use the full-size originals for a sharper version.
+
 ## Still empty on purpose
 
 These need Rahal's own pictures: the team and office photos on /about and /maktab-rahal, the two support faces in the team block, the app screens on /app, and the phone-settings screenshots in the eSIM install guides.
