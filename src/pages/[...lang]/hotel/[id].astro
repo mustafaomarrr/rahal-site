@@ -270,10 +270,9 @@ const cfg = {
   @media (min-width: 40rem) { .sample { display: none; } }
 
   /* ── Tabs ───────────────────────────────────────────── */
-  .tabs { position: sticky; top: 0; z-index: 20; margin-top: 1rem; margin-inline: -1.25rem; padding-inline: 1.25rem; background: var(--color-grey-50); border-bottom: 1px solid var(--color-grey-200); }
-  /* The header slides back in on the way up: the tabs move down with it instead of hiding behind it. */
-  .tabs { transition: top 0.3s var(--ease-out-rahal); }
-  :global(body:has(#site-header:not(.is-hidden))) .tabs { top: 4rem; }
+  .tabs { position: sticky; top: var(--hdr); z-index: 20; margin-top: 1rem; margin-inline: -1.25rem; padding-inline: 1.25rem; background: var(--color-grey-50); border-bottom: 1px solid var(--color-grey-200); }
+  /* A phone held sideways has no room for a second bar. */
+  @media (max-height: 30rem) { .tabs { position: relative; top: 0; } }
   .tabs-track { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
   .tabs-track::-webkit-scrollbar { display: none; }
   .tab { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 0.9rem; font-size: var(--text-small); font-weight: 500; color: var(--color-ink-60); white-space: nowrap; transition: color 0.2s; }
@@ -282,12 +281,12 @@ const cfg = {
   .tab[aria-current="true"] { color: var(--color-forest); font-weight: 700; }
   .tab[aria-current="true"]::after { transform: scaleX(1); }
   @media (min-width: 48rem) { .tabs { margin-inline: 0; padding-inline: 0; } }
-  :global(html) { scroll-padding-top: 4rem; }
+  :global(html) { scroll-padding-top: calc(var(--hdr) + 3rem); }
 
   /* ── Layout ─────────────────────────────────────────── */
   .grid-2 { display: grid; gap: 1.5rem 2rem; margin-top: 1.25rem; }
   @media (min-width: 64rem) { .grid-2 { grid-template-columns: minmax(0, 1fr) clamp(19rem, 28vw, 23rem); align-items: start; } }
-  .card { padding: clamp(1.1rem, 3vw, 1.75rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); scroll-margin-top: 4rem; }
+  .card { padding: clamp(1.1rem, 3vw, 1.75rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); scroll-margin-top: 1rem; }
   .h2 { font-size: var(--text-h2); font-weight: 700; line-height: 1.35; }
   .h3 { font-size: var(--text-h3); font-weight: 700; line-height: 1.4; }
   .h4 { font-weight: 700; margin-bottom: 0.6rem; }
@@ -344,7 +343,7 @@ const cfg = {
   /* ── Booking card + phone bar ───────────────────────── */
   .book { display: none; }
   @media (min-width: 64rem) {
-    .book { display: block; position: sticky; top: 4.5rem; padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+    .book { display: block; position: sticky; top: calc(var(--hdr) + 4rem); padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   }
   .price-xl { font-size: var(--text-h1); font-weight: 700; line-height: 1.2; }
   .book-dl { display: grid; margin-top: 1rem; border-radius: var(--radius-chip); border: 1px solid var(--color-grey-200); }

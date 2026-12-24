@@ -112,8 +112,14 @@
   :root { --text-mega: 5rem; --text-display: 3.25rem; --text-h1: 2.125rem; }
 }
 
+/* The site header's height. It is always in view, so it is lower on phones and tablets, and lower still on a phone held
+   sideways (48px is the least its buttons need). Everything that sticks under it uses this. */
+:root { --hdr: 4rem; }
+@media (max-width: 63.99rem) { :root { --hdr: 3.5rem; } }
+@media (max-height: 30rem) { :root { --hdr: 3rem; } }
+
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; scroll-padding-top: 5rem; overflow-x: clip; background: var(--color-paper); }
+  html { -webkit-tap-highlight-color: transparent; scroll-padding-top: calc(var(--hdr) + 1rem); overflow-x: clip; background: var(--color-paper); }
   body { @apply bg-paper text-forest font-sans text-body antialiased; text-rendering: optimizeLegibility; }
   /* Safety net: nothing may widen the page sideways. Body is the containing block for stray absolute
      elements (e.g. screen-reader text), so they are clipped too, and links or scrolling can never shift the page. */

@@ -5,7 +5,7 @@
 .dp-input { cursor: pointer; padding-inline-end: 3rem; caret-color: transparent; }
 .dp-ico { position: absolute; inset-inline-end: 1rem; top: 50%; translate: 0 -50%; pointer-events: none; color: color-mix(in srgb, var(--color-forest) 60%, transparent); }
 [data-date-field].is-open .dp-input { border-color: var(--color-forest); }
-.dp-panel { position: absolute; z-index: 40; inset-inline: 0; top: calc(100% + 0.25rem); max-width: 22rem; padding: 1rem; border-radius: 1.25rem; background: var(--color-paper); border: 1.5px solid var(--color-grey-300); animation: dp-in 0.2s var(--ease-out-rahal); }
+.dp-panel { position: absolute; z-index: 38; inset-inline: 0; top: calc(100% + 0.25rem); max-width: 22rem; padding: 1rem; border-radius: 1.25rem; background: var(--color-paper); border: 1.5px solid var(--color-grey-300); animation: dp-in 0.2s var(--ease-out-rahal); }
 .dp-panel[hidden] { display: none; }
 @keyframes dp-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dp-panel { animation: none; } }

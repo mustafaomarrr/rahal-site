@@ -247,7 +247,7 @@ const buy = `kind=esim&plan=${i + 1}`
   .link { display: inline-flex; align-items: center; min-height: 3rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 
   .sum { display: none; padding: 1.5rem; border-radius: var(--radius-block); border: 1px solid var(--color-line); }
-  @media (min-width: 64rem) { .sum { display: block; position: sticky; top: 1.5rem; } }
+  @media (min-width: 64rem) { .sum { display: block; position: sticky; top: calc(var(--hdr) + 1.5rem); } }
   .rows { display: grid; gap: 0.75rem; margin-top: 1rem; font-size: var(--text-small); }
   .rows div { display: flex; justify-content: space-between; gap: 1rem; }
   .rows div[hidden] { display: none; }
