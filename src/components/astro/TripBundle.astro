@@ -188,6 +188,8 @@ const cfg = {
   .ltr-run { unicode-bidi: isolate; }
   /* On the ticket page (Dec 25, the Rahal app's service icons): rows split by lines inside the card, quiet buttons. */
   .is-quiet { padding: 1.25rem; }
+  /* What is added goes into the page's own price, so there is one total only. */
+  .is-quiet .trip-sum { display: none; }
   .is-quiet .trip-head h2 { font-size: var(--text-body); }
   .is-quiet .trip-group { gap: 0.35rem; }
   .is-quiet .trip-group + .trip-group { padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }

@@ -85,6 +85,21 @@ export function initFareStep() {
     return div
   }
 
+  /* One total on the page: a hotel or an eSIM added under "Complete your trip" is a line in the price too. */
+  let added: { name: string; price: number }[] = []
+  let own: { rows: HTMLElement[]; total: number } = { rows: [], total: 0 }
+  const paint = () => {
+    const total = own.total + added.reduce((n, x) => n + x.price, 0)
+    rows.replaceChildren(...own.rows, ...added.map((x) => row(x.name, f.money(x.price))))
+    setText(root, '[data-total]', f.money(total))
+    setText(root, '[data-inst]', `${f.parts} × ${f.monthly(total)}`)
+    return total
+  }
+  document.addEventListener('trip:picks', (e) => {
+    added = (e as CustomEvent<typeof added>).detail
+    paint()
+  })
+
   const say = announcer(root)
   const live = root.querySelector<HTMLElement>('[data-live]')
   const render = (speak = true) => {
@@ -102,23 +117,22 @@ export function initFareStep() {
     const list = groups.map(([k, n]) => row(`${cfg.paxWords[k]} × ${f.num(n)}`, f.money(ticketPrice(per, k, cfg.pax) * n)))
     list.push(row(rows.dataset.taxLabel ?? '', f.money(taxes), true))
     if (bagSum) list.push(row(`${rows.dataset.bagLabel} × ${f.num(bags * bagPax)}`, f.money(bagSum)))
-    rows.replaceChildren(...list)
 
     setText(root, '[data-sum-fare]', cfg.fareNames[id] ?? id)
-    setText(root, '[data-total]', f.money(total))
-    setText(root, '[data-inst]', `${f.parts} × ${f.monthly(total)}`)
     bagOut.textContent = f.num(bags)
     // aria-disabled, not disabled: a disabled button drops keyboard focus at 0 or at the maximum.
     bagBtns[0].setAttribute('aria-disabled', String(bags <= 0))
     bagBtns[1].setAttribute('aria-disabled', String(bags >= cfg.bag.max))
-    if (speak) say(`${cfg.fareNames[id] ?? id} · ${rows.dataset.bagLabel} ${f.num(bags)} · ${live?.dataset.label ?? ''} ${f.money(total)}`)
 
     q.set('fare', id)
     q.set('bags', String(bags))
     history.replaceState(null, '', `${location.pathname}?${q}`)
     goLinks.forEach((a) => (a.dataset.carry = `kind=flight&flight=${cfg.air}`))
     carryQuery(root)
+    own = { rows: list, total }
     tripBase(total)
+    const all = paint()
+    if (speak) say(`${cfg.fareNames[id] ?? id} · ${rows.dataset.bagLabel} ${f.num(bags)} · ${live?.dataset.label ?? ''} ${f.money(all)}`)
   }
 
   fareEls.forEach((el) => el.querySelector('input')!.addEventListener('change', () => render()))

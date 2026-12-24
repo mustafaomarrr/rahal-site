@@ -163,6 +163,8 @@ export function initTripBundle() {
     carryQuery(document)
     // For a page that shows the whole total itself (the eSIM plan page).
     if (base) document.dispatchEvent(new CustomEvent('trip:total', { detail: total }))
+    // For a page that lists what was added in its own price (the ticket page), so there is one total only.
+    document.dispatchEvent(new CustomEvent('trip:picks', { detail: [...picked.values()].map((o) => ({ name: o.name, price: o.price })) }))
     return total
   }
 
