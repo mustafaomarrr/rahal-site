@@ -25,10 +25,17 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   const fieldsIn = (form: HTMLElement) => [...form.querySelectorAll<HTMLButtonElement>('[data-field]')]
 
   /** A value too long for its field goes one size down before it is ever cut. */
-  const fit = (el: HTMLElement) => {
-    el.classList.remove('is-long')
-    el.classList.toggle('is-long', el.scrollWidth > el.clientWidth)
+  const tooLong = (el: HTMLElement) => el.scrollWidth > el.clientWidth
+  /** The two days of a flight keep one size. */
+  const fit = (...els: HTMLElement[]) => {
+    for (const el of els) el.classList.remove('is-long')
+    if (els.some(tooLong)) for (const el of els) el.classList.add('is-long')
   }
+  const fitAll = () => {
+    for (const field of root.querySelectorAll('[data-form].is-active [data-field]')) fit(...field.querySelectorAll<HTMLElement>('.field-value'))
+  }
+  void document.fonts?.ready.then(fitAll)
+  addEventListener('resize', fitAll, { passive: true })
 
   /* ── Filling a field ─────────────────────────────── */
   const setField = (field: HTMLButtonElement, label: string, value: string) => {
@@ -67,8 +74,13 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     ret.textContent = (one ? ret.dataset.oneway : st.end ? fmtDay.format(st.end) : st.start ? ret.dataset.hint : ret.dataset.or) ?? ''
     go.classList.toggle('is-soft', !st.start)
     ret.classList.toggle('is-soft', !one && !st.end)
-    fit(go)
-    fit(ret)
+    // Both days keep one size; where two long month names still don't fit, the months become numbers.
+    fit(go, ret)
+    if (![go, ret].some(tooLong)) return
+    const short = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}`
+    if (st.start) go.textContent = short(st.start)
+    if (st.end) ret.textContent = short(st.end)
+    fit(go, ret)
   }
 
   /* ── Opening and closing panels ──────────────────── */
@@ -701,6 +713,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       close(false, true)
       root.dataset.service = on.dataset.serviceTab
       const form = activeForm()
+      fitAll()
       if (form) morph(form)
     }
   }

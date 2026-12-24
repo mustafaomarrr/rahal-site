@@ -114,7 +114,7 @@ export const homeFinder: Localized<typeof ar> = {
     flights: {
       from: { label: 'لە', value: 'بەغدا (BGW)', hint: 'لە کوێوە؟' },
       to: { label: 'بۆ', hint: 'بۆ کوێ دەچیت؟' },
-      dates: { label: 'چوون و گەڕانەوە', depart: 'چوون', ret: 'گەڕانەوە', hint: 'ڕێکەوت هەڵبژێرە', orOneway: 'یان تەنها چوون' },
+      dates: { label: 'چوون و گەڕانەوە', depart: 'چوون', ret: 'گەڕانەوە', hint: 'ڕێکەوت', orOneway: 'یان تەنها چوون' },
       people: { label: 'گەشتیاران و پلە', one: 'گەشتیار', many: 'گەشتیار' },
       button: 'بگەڕێ بۆ فڕین',
     },
