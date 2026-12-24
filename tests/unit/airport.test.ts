@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createFeed, toFlights, toStatus } from '../../airport/feed.js'
+import { createFeed, fromAirlabs, fromErbil, fromRahal, toStatus } from '../../airport/feed.js'
 import { clock, isLive, matches, shownStatus, upcoming, type Flight } from '../../src/lib/airport-board'
 
 const NOW = Date.parse('2026-12-24T10:00:00Z') // 13:00 in Baghdad
@@ -25,10 +25,10 @@ describe('statuses', () => {
 })
 
 describe('feed', () => {
-  const make = (answers: (() => Response)[], env = {}) => {
+  const make = (answers: (() => Response)[], env: Record<string, string> = {}) => {
     const asked: string[] = []
     const queue = { Departure: [...answers], Arrival: [...answers] }
-    const handle = createFeed({
+    const feed = createFeed({
       env, now: () => NOW, wait: async () => {},
       fetch: async (input: URL | RequestInfo) => {
         const url = new URL(String(input))
@@ -37,7 +37,7 @@ describe('feed', () => {
         return (q.length > 1 ? q.shift()! : q[0])()
       },
     })
-    return { handle, asked }
+    return { handle: () => feed('BGW'), asked }
   }
   it('asks again when the source hands out an old copy', async () => {
     const { handle, asked } = make([() => answer(NOW - 19 * 3600_000), () => answer(NOW - 1000)])
@@ -62,9 +62,64 @@ describe('feed', () => {
     expect(bad.headers.get('cache-control')).toBe('no-store')
   })
   it('refuses an answer it does not know, and sorts by time', () => {
-    expect(() => toFlights('dep', { flights: [] })).toThrow()
-    const { flights } = toFlights('dep', { fetchedAt: NOW, rows: [row({ flight: 'B 2', timestamp: NOW + 9 }), row({ flight: 'A 1', timestamp: NOW + 1 }), row({ timestamp: null })] })
+    expect(() => fromRahal('dep', { flights: [] })).toThrow()
+    const { flights } = fromRahal('dep', { fetchedAt: NOW, rows: [row({ flight: 'B 2', timestamp: NOW + 9 }), row({ flight: 'A 1', timestamp: NOW + 1 }), row({ timestamp: null })] })
     expect(flights.map((f: Flight) => f.no)).toEqual(['A 1', 'B 2'])
+  })
+})
+
+describe('Erbil airport', () => {
+  const item = (label: string, route: string, due: string, real: string, no: string, status: string) => `<div class="listingInfos" data-mh="sameHeight">
+    <div class="listingTime col-md-3" data-mobilelabel="Scheduled"> <span class="value">${due}</span> </div>
+    <div class="listingEstimated col-md-3" data-mobilelabel="Estimated"> <span class="value">${real}</span> </div>
+    <div class="listingLogoCode col-md-2" data-mobilelabel="Flight"> <span class="value"> <img alt="x" src="a.png"> <span class="title">${no}</span> </span> </div>
+    <div class="listingDescription col-md-7"> <div class="from" data-mobilelabel="${label}"> <span class="value"> ${route}</span> </div>
+    <div class="airline" data-mobilelabel="Airline"> <span class="value">Some Air </span> </div> <div class="gates" data-mobilelabel="Gate"> <span class="value">204</span> </div>
+    <div class="status" data-mobilelabel="Status"> <span class="value"> <span class="x">${status}</span> </span> </div> </div> </div>`
+  const page = (...items: string[]) => `<b id="UpdatedTime"> 24 Dec,2026 13:07</b> <div class="listingInfos container"><ul></ul></div> ${items.join('')}`
+  it("reads the airport's own board, in Iraq's time", () => {
+    const { dep, arr } = fromErbil(page(
+      item('Departing To', 'Erbil - Dubai', '10:20', '10:46', 'FZ 210', 'Gate Closed'),
+      item('Departing To', 'Erbil - Basra', '13:15', '', 'IA 912', 'Gate Open'),
+      item('Departing To', 'Erbil - Ankara', '23:55', '00:20', 'PC 1705', 'Delayed'),
+      item('Arriving From', 'Hamburg-Fuhlsbuettel - Erbil', '13:15', '', 'EW 7976', 'Delayed'),
+      item('Arriving From', 'Istanbul - Erbil', '10:30', '10:32', 'TK 314', 'Arrived'),
+      item('Arriving From', 'Baghdad - Erbil', '17:00', '', 'IA 947', 'Something new'),
+    ))
+    const t = (s: string) => Date.parse(`2026-12-24T${s}:00+03:00`)
+    expect(dep.updatedAt).toBe(t('13:07'))
+    expect(dep.flights.map((f: Flight) => [f.no, f.placeName, f.at, f.was, f.status])).toEqual([
+      ['FZ 210', 'Dubai', t('10:46'), t('10:20'), 'gateClosed'],
+      ['IA 912', 'Basra', t('13:15'), undefined, 'gateOpen'],
+      ['PC 1705', 'Ankara', t('00:20') + 86_400_000, t('23:55'), 'delayed'],
+    ])
+    expect(arr.flights.map((f: Flight) => [f.no, f.placeName, f.status])).toEqual([['TK 314', 'Istanbul', 'landed'], ['EW 7976', 'Hamburg-Fuhlsbuettel', 'delayed'], ['IA 947', 'Baghdad', 'scheduled']])
+  })
+  it('fails loudly when the page changes, so nothing wrong is shown', () => {
+    expect(() => fromErbil('<html></html>')).toThrow()
+    expect(() => fromErbil('<b id="UpdatedTime"> 24 Dec,2026 13:07</b>')).toThrow()
+  })
+})
+
+describe('airports without a source', () => {
+  it('say so, and never ask anyone', async () => {
+    const feed = createFeed({ env: {}, fetch: async () => { throw new Error('asked') } })
+    expect(await (await feed('NJF')).json()).toEqual({ airport: 'NJF', error: 'no_source' })
+    expect((await feed('XXX')).status).toBe(404)
+  })
+  it('go live once the server has an AirLabs key', async () => {
+    const asked: URL[] = []
+    const feed = createFeed({ env: { AIRLABS_KEY: 'k' }, now: () => NOW, fetch: async (input: URL | RequestInfo) => { asked.push(new URL(String(input))); return new Response(JSON.stringify({ response: [] })) } })
+    const body = await (await feed('NJF')).json()
+    expect(body.dep).toEqual({ updatedAt: NOW, flights: [] })
+    expect(asked.map((u) => [u.host, u.searchParams.get('dep_iata') ?? u.searchParams.get('arr_iata')])).toEqual([['airlabs.co', 'NJF'], ['airlabs.co', 'NJF']])
+    expect(JSON.stringify(body)).not.toContain('api_key')
+  })
+  it("maps AirLabs' answer, without partner numbers", () => {
+    const base = { airline_iata: 'G9', flight_iata: 'G9374', dep_iata: 'NJF', arr_iata: 'SHJ', dep_time_ts: NOW / 1000, arr_time_ts: NOW / 1000 + 7200, status: 'scheduled' }
+    const { flights } = fromAirlabs('dep', { response: [base, { ...base, cs_flight_iata: 'G9374', flight_iata: 'XX1' }, { ...base, flight_iata: 'G9376', dep_estimated_ts: NOW / 1000 + 2400 }] }, NOW)
+    expect(flights.map((f: Flight) => [f.no, f.place, f.at - NOW, f.was, f.status])).toEqual([['G9 374', 'SHJ', 0, undefined, 'scheduled'], ['G9 376', 'SHJ', 2_400_000, NOW, 'delayed']])
+    expect(fromAirlabs('arr', { response: [{ ...base, status: 'active' }] }, NOW).flights[0].status).toBe('onTheWay')
   })
 })
 

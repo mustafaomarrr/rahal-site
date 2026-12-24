@@ -1,13 +1,13 @@
-/** Baghdad airport's live flights: the rules behind /flights/baghdad-airport (script: src/scripts/airport.ts). */
+/** The airports' live flights: the rules behind /flights/baghdad-airport and the rest (script: src/scripts/airport.ts). */
 import { toLatinDigits } from './digits'
 
 export type Kind = 'dep' | 'arr'
 /** What airport/feed.js sends. */
-export type FeedStatus = 'scheduled' | 'checkIn' | 'boarding' | 'gateClosed' | 'departed' | 'onTheWay' | 'approaching' | 'landed' | 'delayed' | 'cancelled' | 'diverted'
+export type FeedStatus = 'scheduled' | 'checkIn' | 'gateOpen' | 'boarding' | 'gateClosed' | 'departed' | 'onTheWay' | 'approaching' | 'landed' | 'delayed' | 'cancelled' | 'diverted'
 export type ShownStatus = FeedStatus | 'noUpdate'
-export interface Flight { no: string; airline: string; airlineName: string; place: string; placeName: string; at: number; moved?: true; status: FeedStatus }
+export interface Flight { no: string; airline: string; airlineName: string; place: string; placeName: string; at: number; was?: number; moved?: true; status: FeedStatus }
 export interface FeedSide { updatedAt: number; flights: Flight[] }
-export interface Feed { airport: string; dep: FeedSide | null; arr: FeedSide | null }
+export interface Feed { airport: string; error?: string; dep?: FeedSide | null; arr?: FeedSide | null }
 
 const MIN = 60_000
 /** Older than this and the page stops saying "live" and stops showing statuses. */
@@ -18,18 +18,18 @@ export const isLive = (updatedAt: number, now: number) => now - updatedAt < LIVE
 export const shownStatus = (f: Flight, now: number): ShownStatus => (f.status === 'scheduled' && now - f.at > 5 * MIN ? 'noUpdate' : f.status)
 
 export const STATUS_TONE: Record<ShownStatus, 'calm' | 'go' | 'warn' | 'stop'> = {
-  scheduled: 'calm', noUpdate: 'calm', checkIn: 'go', boarding: 'go', gateClosed: 'warn', departed: 'go', onTheWay: 'go', approaching: 'go', landed: 'go', delayed: 'warn', cancelled: 'stop', diverted: 'stop',
+  scheduled: 'calm', noUpdate: 'calm', checkIn: 'go', gateOpen: 'go', boarding: 'go', gateClosed: 'warn', departed: 'go', onTheWay: 'go', approaching: 'go', landed: 'go', delayed: 'warn', cancelled: 'stop', diverted: 'stop',
 }
 
 /** Flights stay an hour after their time, then leave the list. */
 export const upcoming = (flights: Flight[], now: number) => flights.filter((f) => f.at > now - 60 * MIN)
 
-/** Baghdad is UTC+3 all year, so no zone data is needed. */
-export const baghdad = (ms: number) => new Date(ms + 180 * MIN)
+/** Iraq is UTC+3 all year, so no zone data is needed. */
+export const iraq = (ms: number) => new Date(ms + 180 * MIN)
 export const dayOf = (ms: number) => Math.floor((ms + 180 * MIN) / 86_400_000)
 /** → ["3:25", true when it is after noon] */
 export function clock(ms: number): [string, boolean] {
-  const d = baghdad(ms)
+  const d = iraq(ms)
   const h = d.getUTCHours()
   return [`${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')}`, h >= 12]
 }

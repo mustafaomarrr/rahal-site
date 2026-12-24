@@ -1,17 +1,20 @@
 /**
- * Baghdad airport, live (/flights/baghdad-airport).
- * - Asks /api/airport-flights every minute while the page is in view, and again as soon as the tab comes back.
+ * An airport's flights, live (/flights/baghdad-airport, /flights/erbil-airport …).
+ * - Asks /api/airport-flights?airport=… every minute while the page is in view, and again as soon as the tab comes back.
  * - "Live" and the time of the last update show only for flights that really are fresh. When the source is late the
  *   page says so and shows scheduled times without statuses; when it can't be reached it says that and keeps trying.
+ * - An airport nobody sends us live flights for says so, with nothing in the list.
  * - A flight whose time or status just changed is tinted for a moment.
  */
 import { STATUS_TONE, clock, dayOf, isLive, matches, shownStatus, upcoming, type Feed, type Flight, type Kind, type ShownStatus } from '../lib/airport-board'
+import { iconSvg } from '../lib/icon-client'
 import { dateLocale } from '../lib/date-locale'
 
 interface Setup {
-  t: { live: string; updated: string; tomorrow: string; none: string; noMatch: string; late: string; down: string; moved: string; am: string; pm: string; status: Record<ShownStatus, string> }
+  airport: string
+  t: { live: string; updated: string; tomorrow: string; none: string; noMatch: string; late: string; down: string; off: string; moved: string; was: string; am: string; pm: string; status: Record<ShownStatus, string> }
   date: string
-  cities: Record<string, [name: string, hay: string]>
+  cities: Record<string, [name: string, hay: string, flag: string]>
   byName: Record<string, string>
   airlines: Record<string, [name: string, hay: string, logo: string]>
 }
@@ -23,7 +26,7 @@ const FIRST = 12
 const root = document.querySelector<HTMLElement>('[data-airport]')
 if (root) {
   const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-ap-${name}]`)!
-  const { t, date, cities, byName, airlines } = JSON.parse($('setup').textContent || '{}') as Setup
+  const { airport, t, date, cities, byName, airlines } = JSON.parse($('setup').textContent || '{}') as Setup
   const list = $('list'), live = $('live'), empty = $('empty'), more = $('more'), q = $<HTMLInputElement>('q'), clear = $('clear')
   const time = $<HTMLTimeElement>('now')
   const params = new URLSearchParams(location.search)
@@ -43,7 +46,7 @@ if (root) {
     e.textContent = text
     return e
   }
-  const placeOf = (f: Flight) => cities[f.place] ?? cities[byName[f.placeName] ?? ''] ?? [f.placeName || f.place, `${f.place} ${f.placeName}`]
+  const placeOf = (f: Flight) => cities[f.place] ?? cities[byName[f.placeName] ?? ''] ?? [f.placeName || f.place, `${f.place} ${f.placeName}`, '']
   const lineOf = (f: Flight) => airlines[f.airline] ?? [f.airlineName || f.airline, f.airlineName, '']
   const halfOf = (pm: boolean) => (pm ? t.pm : t.am)
   const fill = (e: HTMLElement, ms: number) => {
@@ -53,9 +56,16 @@ if (root) {
 
   const rowOf = (f: Flight, now: number, isNow: boolean) => {
     const status = isNow ? shownStatus(f, now) : 'scheduled'
+    // Late data: the time it was due, not a prediction that may be old.
     const li = el('li', `ap-row${status === 'cancelled' ? ' is-off' : ''}`)
     const when = el('p', 'ap-time')
-    fill(when, f.at)
+    fill(when, isNow || !f.was ? f.at : f.was)
+    // A moved flight shows its old time struck through beside the new one, when the source tells us the old one.
+    if (f.was && isNow && status !== 'cancelled') {
+      const old = el('s', '', clock(f.was)[0])
+      old.prepend(el('span', 'sr-only', `${t.was} `))
+      when.prepend(old)
+    }
     if (f.moved && isNow && status !== 'cancelled') when.append(el('em', '', t.moved))
     const flight = el('div', 'ap-flight')
     const [name, , src] = lineOf(f)
@@ -71,7 +81,17 @@ if (root) {
     no.dir = 'ltr'
     id.append(no, el('span', '', name))
     flight.append(logo, id)
-    li.append(when, el('p', 'ap-city', placeOf(f)[0]), flight, el('p', `ap-status is-${STATUS_TONE[status]}`, isNow ? t.status[status] : ''))
+    const [place, , src2] = placeOf(f)
+    const city = el('p', 'ap-city')
+    const badge = el('span', 'ap-flag')
+    badge.setAttribute('aria-hidden', 'true')
+    if (src2) {
+      const img = document.createElement('img')
+      Object.assign(img, { src: src2, alt: '', width: 44, height: 44, decoding: 'async' })
+      badge.append(img)
+    } else badge.innerHTML = iconSvg('place', 'size-5')
+    city.append(badge, el('span', '', place))
+    li.append(city, when, flight, el('p', `ap-status is-${STATUS_TONE[status]}`, isNow ? t.status[status] : ''))
     return li
   }
 
@@ -81,6 +101,14 @@ if (root) {
     time.dateTime = new Date(now).toISOString()
     $('date').textContent = dates.format(now)
 
+    const off = feed?.error === 'no_source'
+    root.classList.toggle('is-none', off)
+    if (off) {
+      empty.hidden = false
+      empty.textContent = t.off
+      more.hidden = true
+      return
+    }
     const side = feed?.[kind] ?? null
     const isNow = Boolean(side && isLive(side.updatedAt, now))
     // Nothing yet and nothing wrong: the skeleton stays.
@@ -127,6 +155,8 @@ if (root) {
   const show = (next: Kind) => {
     kind = next
     root.dataset.show = kind
+    // Another airport opens on the same side.
+    root.querySelectorAll<HTMLAnchorElement>('[data-ap-port]').forEach((a) => { a.search = kind === 'arr' ? '?show=arr' : '' })
     root.querySelectorAll('[data-ap-tab]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.apTab === kind)))
   }
   /** The address follows the view, so it can be sent to whoever is waiting at the airport. */
@@ -161,7 +191,7 @@ if (root) {
     last = Date.now()
     const first = !feed
     try {
-      const res = await fetch('/api/airport-flights', { headers: { accept: 'application/json' } })
+      const res = await fetch(`/api/airport-flights?airport=${airport}`, { headers: { accept: 'application/json' } })
       if (!res.ok) throw new Error(String(res.status))
       const got = (await res.json()) as Feed
       // One side can be missing for a moment: keep the copy already here, with its own time.
@@ -175,6 +205,7 @@ if (root) {
 
   q.value = params.get('q') ?? ''
   show(kind)
+  root.querySelector('[data-ap-port][aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
   draw()
   void load()
   window.setInterval(() => { if (document.visibilityState === 'visible') void load() }, EVERY)

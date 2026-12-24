@@ -12,13 +12,13 @@ import { createFeed } from './airport/feed.js'
  */
 const liveApi = { target: 'https://www.rahal.net', changeOrigin: true, secure: true }
 
-/** Baghdad airport's flights (/api/airport-flights) are a Vercel function; this answers them on a laptop too, ahead of the proxy. */
+/** The airports' live flights (/api/airport-flights) are a Vercel function; this answers them on a laptop too, ahead of the proxy. */
 const airportFlights = () => {
   const handle = createFeed({ env: process.env })
   /** @param {{ middlewares: import('vite').Connect.Server }} server */
   const use = (server) => {
-    server.middlewares.use('/api/airport-flights', async (_req, res) => {
-      const r = await handle()
+    server.middlewares.use('/api/airport-flights', async (req, res) => {
+      const r = await handle(new URL(req.url ?? '/', 'http://localhost').searchParams.get('airport'))
       res.statusCode = r.status
       r.headers.forEach((v, k) => res.setHeader(k, v))
       res.end(await r.text())
