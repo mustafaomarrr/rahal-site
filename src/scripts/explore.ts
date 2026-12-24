@@ -51,12 +51,12 @@ export function initExplore() {
   today.setHours(0, 0, 0, 0)
   const first = new Date(today.getTime() + DAY)
 
-  /* ── Months: the next 12 from today, added beside "Weekends" ── */
+  /* ── Months: the next 12 from tomorrow (the last day of a month has no departures left in it), beside "Weekends" ── */
   const whenBox = root.querySelector<HTMLElement>('[data-when]')!
   const monthFmt = new Intl.DateTimeFormat(dateLocale(cfg.intl), { month: 'long' })
   const monthYearFmt = new Intl.DateTimeFormat(dateLocale(cfg.intl), { month: 'long', year: 'numeric' })
   for (let i = 0; i < cfg.rules.months; i++) {
-    const m = new Date(today.getFullYear(), today.getMonth() + i, 1)
+    const m = new Date(first.getFullYear(), first.getMonth() + i, 1)
     const label = document.createElement('label')
     label.className = 'rchip'
     const input = document.createElement('input')
@@ -88,7 +88,7 @@ export function initExplore() {
   // From the address, else Baghdad and this month (next month in the last week of a month).
   if (!pickRadio('from', q.get('from'))) pickRadio('from', cfg.origins[0].code)
   if (!pickRadio('when', q.get('when'))) {
-    const late = today.getDate() > new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - 7
+    const late = first.getMonth() === today.getMonth() && today.getDate() > new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - 7
     radios('when')[late ? 2 : 1].checked = true
   }
   direct.checked = q.get('direct') === '1'
