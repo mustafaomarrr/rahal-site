@@ -4,7 +4,7 @@
  * One thing at a time: the root's data-view says what shows under the field (start = brands, list, answer).
  * Pick → answer card; the input keeps the model name and ?phone= is written to the URL for sharing.
  */
-import { brandFromQuery, collapse, prepare, search } from '../lib/esim-match'
+import { NOT_PHONE, brandFromQuery, collapse, prepare, search } from '../lib/esim-match'
 import { ESIM_PHONE_KEY } from '../lib/esim-phone'
 import { formatPageNumber } from '../lib/i18n'
 
@@ -191,7 +191,7 @@ function init(root: HTMLElement) {
 
   function showBrand(b: string) {
     // Phones first, newest on top; the brand's tablets and watches after them
-    const other = (d: Device) => Number(/watch|ipad|\btab\b/i.test(d.model))
+    const other = (d: Device) => Number(NOT_PHONE.test(d.model))
     const all = devices.filter((d) => d.brand === b).sort((x, y) => other(x) - other(y) || y.year - x.year)
     const cut = expanded ? all : all.slice(0, BRAND_LIMIT)
     renderList(cut, all.length - cut.length)

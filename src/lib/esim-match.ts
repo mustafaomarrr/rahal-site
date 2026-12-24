@@ -142,10 +142,13 @@ function wordScore(q: string, c: string): number {
   if (c.startsWith(q)) return 2
   if (hasDigit(q) || hasDigit(c)) return 0
   if (q.length < 4) return 0
-  const allowed = q.length >= 7 ? 2 : 1
+  const allowed = q.length >= 8 ? 2 : 1
   const cut = c.slice(0, Math.max(q.length, Math.min(c.length, q.length + 1)))
   return Math.min(editDistance(q, c, allowed), editDistance(q, cut, allowed)) <= allowed ? 1 : 0
 }
+
+/** Tablets and watches: they come after phones unless the person typed one. */
+export const NOT_PHONE = /watch|ipad|\btab\b/i
 
 type Prepared<T> = { item: T; words: string[]; joined: string[]; modelWords: number }
 
@@ -200,6 +203,7 @@ export function search<T extends SearchItem>(list: Prepared<T>[], query: string,
     // Prefer the name that is all the person typed (iPhone 15 before iPhone 15 Pro Max), then newer models.
     score -= Math.max(0, p.modelWords - q.length) * 0.4
     score += (p.item.year - 2000) / 100
+    if (NOT_PHONE.test(p.item.model) && !NOT_PHONE.test(q.join(' '))) score -= 1.5
     scored.push({ item: p.item, score })
   }
   return scored.sort((a, b) => b.score - a.score).slice(0, limit).map((s) => s.item)
