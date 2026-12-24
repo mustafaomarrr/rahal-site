@@ -15,6 +15,8 @@ interface Props {
   title: string
   line?: string
   price?: string
+  /** City code of a "hotels in …" card: src/scripts/city-prices.ts keeps its price the same as the results page's. */
+  priceCity?: string
   /** 0–5 stars (hotels). */
   stars?: number
   /** Small label on the image, e.g. a category or a status. */
@@ -27,7 +29,7 @@ interface Props {
   /** Drawn width of the photo per screen; the default fits the 4-across rows and grids (2 on phones). */
   photoSizes?: string
 }
-const { href, title: rawTitle, line, price, stars, tag, ratio = 'wide', imageLabel, photo, photoSizes = '(min-width: 64rem) 18.5rem, (min-width: 48rem) 31vw, 45vw' } = Astro.props
+const { href, title: rawTitle, line, price, priceCity, stars, tag, ratio = 'wide', imageLabel, photo, photoSizes = '(min-width: 64rem) 18.5rem, (min-width: 48rem) 31vw, 45vw' } = Astro.props
 const frame = ['lift w-full', ratio === 'square' ? 'aspect-square' : 'aspect-[4/3]']
 // The page language from the URL (Arabic has no prefix), for the spoken star rating.
 const locale = Astro.url.pathname.split('/')[1]?.match(/^(en|ku)$/)?.[0] ?? 'ar'
@@ -49,5 +51,5 @@ const title = rawTitle.replace(/\*\*|__/g, '')
     )
   }
   {line && <span class="mt-1 block text-small text-soft">{line}</span>}
-  {price && <span class="mt-1 block text-small font-bold">{price}</span>}
+  {price && <span class="mt-1 block text-small font-bold" data-city-price={priceCity}>{price}</span>}
 </a>

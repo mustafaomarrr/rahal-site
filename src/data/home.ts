@@ -14,7 +14,7 @@ export const HOME_SECTIONS = { whereToGo: true, app: true, trustStrip: false }
 /** Destination cards (used when whereToGo is off), in order: place codes from src/data/places.ts. */
 export const HOME_DESTINATIONS = ['IST', 'DXB', 'CAI', 'DOH', 'BEY', 'AQJ', 'DPS', 'LHR'] as const
 
-/** How many placeholder cards the hotels and eSIM rows show until real ones are ready. */
+/** How many cities the hotels row shows (src/lib/city-hotels.ts) and how many eSIM countries sit under the eSIM band. */
 export const HOME_HOTEL_CARDS = 8
 export const HOME_ESIM_CARDS = 6
 

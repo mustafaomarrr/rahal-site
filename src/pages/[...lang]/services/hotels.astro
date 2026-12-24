@@ -60,7 +60,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
       {
         cityHotels.map((c, i) => (
           <li class="row-item">
-            <Card href={c.href} title={c.title} price={c.price} photo={HOTELS_PAGE_PHOTOS[i]} imageLabel={t.ph.image} />
+            <Card href={c.href} title={c.title} price={c.price} priceCity={c.code} photo={HOTELS_PAGE_PHOTOS[i]} imageLabel={t.ph.image} />
           </li>
         ))
       }
@@ -118,4 +118,5 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
 
 <script>
   import '../../../scripts/rows'
+  import '../../../scripts/city-prices'
 </script>
