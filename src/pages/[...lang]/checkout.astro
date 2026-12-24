@@ -1205,7 +1205,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $('[data-rc-issued]').textContent = longDay.format(new Date())
       const name = plain(`[data-method-row="${state.method}"] .font-bold`)
       $('[data-rc-method]').textContent = plan.length ? `${name} · ${nf.format(plan.length)} ${cf.months}` : name
-      $('[data-rc-trip]').textContent = tripLine()
+      // Read from the page as it stands, so "5 GB" keeps its place inside Arabic.
+      $('[data-rc-trip]').textContent = ['[data-done-name]', '[data-done-route]', '[data-done-dates]'].map((sel) => $(sel).textContent?.trim()).filter(Boolean).join(' · ')
       // The price lines are the ones the summary shows (trip items, extras, promo), so the two always agree.
       $('[data-rc-rows]').replaceChildren(...$$('[data-row]').filter((r) => !r.hidden).map((r) => {
         const div = document.createElement('div')

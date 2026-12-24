@@ -620,7 +620,8 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
       set('[data-just-title]', esim ? txt('r') || txt('n') : txt('n'))
       set('[data-just-route]', esim ? '' : txt('r'))
       just.querySelectorAll<HTMLElement>('[data-just-meta]').forEach((el) => (el.hidden = (el.dataset.justMeta === 'data') !== esim))
-      set('[data-just-dates]', txt('d'))
+      // "5 GB" stays in one piece inside Arabic.
+      set('[data-just-dates]', txt('d').replace(/[\d.]+ GB/, '\u2068$&\u2069'))
       set('[data-just-ref]', ref)
       set('[data-just-price]', Number.isFinite(amount) && amount > 0 ? `${new Intl.NumberFormat(root.dataset.numLocale).format(amount)} ${root.dataset.currency ?? ''}` : '')
       const copy = just.querySelector<HTMLButtonElement>('[data-just-copy]')
