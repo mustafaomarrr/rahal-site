@@ -670,7 +670,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   /* An eSIM's name is short: its price stays beside it on phones. */
   [data-item='esim'] .item-head { flex-wrap: nowrap; }
   [data-item='esim'] .item-head > .min-w-0 { flex-basis: 0; }
-  .ico :global(img) { width: 2.25rem; height: 2.25rem; border-radius: 999px; object-fit: cover; }
+  .ico :global(img) { width: 2.25rem; height: 2.25rem; border-radius: 999px; object-fit: cover; outline: 1px solid var(--color-line); outline-offset: -1px; }
   .signin-text { flex: 1 1 12rem; min-width: 0; }
   .ico { display: grid; place-items: center; flex-shrink: 0; }
   .price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }

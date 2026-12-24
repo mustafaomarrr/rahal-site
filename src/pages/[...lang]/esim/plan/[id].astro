@@ -194,6 +194,7 @@ const buy = `kind=esim&plan=${i + 1}`
 
   .head { display: flex; align-items: center; gap: 1rem; }
   .flag { width: 3.5rem; height: 3.5rem; flex: none; border-radius: 99px; object-fit: cover; }
+  img.flag { outline: 1px solid var(--color-line); outline-offset: -1px; } /* white flags (Georgia, Japan) keep an edge */
   .flag[hidden] { display: none; }
   .globe { display: grid; place-items: center; }
   .title { font-size: clamp(var(--text-h2), 1rem + 1.6vw, var(--text-h1)); font-weight: 700; line-height: 1.3; }
