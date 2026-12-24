@@ -9,6 +9,8 @@
   .rl-letter .rl-track { fill: var(--rl-track, var(--color-grey-300)); }
   .surface-forest .rl { color: var(--color-volt); --rl-track: var(--color-forest-700); }
   .rl-run { stroke: var(--rl-ink, currentColor); stroke-width: 5.4; stroke-linejoin: round; animation: 2.6s linear infinite; }
+  /* Until the script has put the logo shapes on the page, only the grey logo shows. */
+  html:not(.rl-ready) .rl-run { visibility: hidden; }
   .rl-loop { --l: 26.2; animation-name: rl-loop; }
   .rl-base { --l: 46.3; animation-name: rl-base; }
   .rl-road { --l: 37.4; animation-name: rl-road; }

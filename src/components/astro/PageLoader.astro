@@ -2,10 +2,8 @@
 /**
  * The loader for opening a page or a search (in Base.astro, so on every page). It stays hidden until the next page has
  * kept someone waiting for half a second; scripts/loader.ts shows it and takes it away again.
- * Also holds the logo shapes every loader on the page is cut with (outside the hidden box: some browsers ignore
- * shapes inside something hidden).
+ * The script draws it, so the drawing is downloaded once for the whole site and not again in every page.
  */
-import { LOADER_CLIPS, loaderSvg } from '../../lib/loader'
 import { pick, type Locale } from '../../lib/i18n'
 import { ui } from '../../i18n/ui'
 import { searchCopy } from '../../i18n/pages/search'
@@ -16,9 +14,8 @@ const page = pick(ui, locale, 'ui').common.loading
 const search = pick(searchCopy, locale, 'search').states.loading
 ---
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs set:html={LOADER_CLIPS} /></svg>
 <div class="page-loader" data-page-loader hidden>
-  <span class="rl rl-name" set:html={loaderSvg('name')} />
+  <span class="rl rl-name" data-page-loader-mark></span>
   <p data-page-loader-text data-page={page} data-search={search} aria-hidden="true"></p>
 </div>
 <p class="sr-only" role="status" data-page-loader-say></p>

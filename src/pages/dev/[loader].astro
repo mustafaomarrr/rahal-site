@@ -3,14 +3,11 @@
  * The loader, to look at and press (not linked, not indexed): the three directions, then the chosen one in every place
  * it is used. Built for local work and branch previews only, never for the production site.
  */
-import '../../styles/index.css'
-import { readFileSync } from 'node:fs'
+import Base from '../../layouts/Base.astro'
 import Loader from '../../components/astro/Loader.astro'
 import Other from '../../components/astro/loader/Other.astro'
-import PageLoader from '../../components/astro/PageLoader.astro'
 import ResultSkeleton from '../../components/astro/ResultSkeleton.astro'
 import { Icon } from '../../components/ui/Icon'
-import { Logo } from '../../components/ui/Logo'
 import { searchCopy } from '../../i18n/pages/search'
 import { ui } from '../../i18n/ui'
 import { airport } from '../../i18n/pages/airport'
@@ -20,20 +17,9 @@ export function getStaticPaths() {
 }
 const finding = searchCopy.ar.states.loading
 const more = airport.ar.loading
-const font = readFileSync('public/fonts/fonts.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 ---
-<!doctype html>
-<html lang="ar" dir="rtl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Loader</title>
-    <style is:inline set:html={font} />
-  </head>
-  <body>
-    <header id="site-header" class="sticky top-0 z-40 border-b border-line bg-paper"><div class="container-x flex h-16 items-center text-forest"><Logo className="h-7 w-16" /></div></header>
-    <main class="container-x py-10 lg:py-14">
+<Base locale="ar" path="/dev/loader" pageId="dev" title="Loader" noindex>
+    <div class="container-x py-10 lg:py-14">
       <h1 class="text-h1 font-bold" dir="ltr">Pick one</h1>
       <div class="ways mt-6">
         {([['1', 'Written'], ['2', 'Stroke by stroke'], ['3', 'Fill']] as const).map(([n, name]) => (
@@ -62,11 +48,10 @@ const font = readFileSync('public/fonts/fonts.css', 'utf8').replace(/\/\*[\s\S]*
         <section><h3 dir="ltr">Results on their way</h3><Loader kind="letter" label={finding} row class="mb-4" /><div class="sk"><ResultSkeleton service="hotels" /></div></section>
         <section><h3 dir="ltr">A map</h3><div class="mapbox" data-demo-map></div></section>
       </div>
-    </main>
-    <PageLoader locale="ar" />
+    </div>
+</Base>
     <script>
       import { busy, waitIn } from '../../scripts/loader'
-      import '../../scripts/scroll'
       const veil = document.querySelector<HTMLElement>('[data-page-loader]')!
       const text = veil.querySelector<HTMLElement>('[data-page-loader-text]')!
       const show = (on: boolean) => {
@@ -84,8 +69,6 @@ const font = readFileSync('public/fonts/fonts.css', 'utf8').replace(/\/\*[\s\S]*
       // For the pictures: ?hold=page keeps the page loader on.
       if (new URLSearchParams(location.search).get('hold') === 'page') show(true)
     </script>
-  </body>
-</html>
 <style>
   .ways { display: grid; gap: 1.5rem; }
   @media (min-width: 48rem) { .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

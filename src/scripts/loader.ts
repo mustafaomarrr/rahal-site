@@ -9,12 +9,20 @@
  *  - busy(button): the letter inside a button while its action runs. Returns the function that ends it.
  * For both: `const done = waitIn(box); load().finally(done)`.
  */
-import { loaderSvg } from '../lib/loader'
+import { LOADER_CLIPS, loaderSvg } from '../lib/loader'
 
 const BUTTON_AFTER = 150
 const BOX_AFTER = 300
 const PAGE_AFTER = 500
 const GIVE_UP = 30_000
+
+// The logo shapes that every loader on the page is cut with. Not inside a hidden box: some browsers ignore them there.
+const shapes = document.createElement('div')
+shapes.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'
+shapes.setAttribute('aria-hidden', 'true')
+shapes.innerHTML = `<svg width="0" height="0"><defs>${LOADER_CLIPS}</defs></svg>`
+document.body.append(shapes)
+document.documentElement.classList.add('rl-ready')
 
 const letter = () => {
   const s = document.createElement('span')
@@ -64,6 +72,8 @@ export function busy(btn: HTMLElement): () => void {
 
 /* ── Opening a page ─────────────────────────────────── */
 const veil = document.querySelector<HTMLElement>('[data-page-loader]')
+const mark = document.querySelector<HTMLElement>('[data-page-loader-mark]')
+if (mark) mark.innerHTML = loaderSvg('name')
 const text = document.querySelector<HTMLElement>('[data-page-loader-text]')
 const spoken = document.querySelector<HTMLElement>('[data-page-loader-say]')
 let timers: number[] = []

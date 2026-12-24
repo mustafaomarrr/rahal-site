@@ -4,7 +4,7 @@
  *  - 'name'   the whole word, for a page or a search
  *  - 'letter' the last letter alone, for a button, a map or the end of a list (reads at 20 px)
  * The colour runs on lines through the middle of the strokes and is cut by the real logo shapes (clip paths in
- * PageLoader.astro, one set per page), so what shows is always the logo itself, never a redrawn one.
+ * scripts/loader.ts puts one set on the page), so what shows is always the logo itself, never a redrawn one.
  * Colours: --rl-ink (default currentColor) and --rl-track. Motion: styles/loader.css.
  */
 import { LOGO_BOX, LOGO_HA, LOGO_LAM, LOGO_ROAD } from './logo-paths'
@@ -21,7 +21,7 @@ const LINES = {
 const line = (k: keyof typeof LINES, clip: string) => `<g clip-path="url(#rl-${clip})"><path class="rl-run rl-${k}" d="${LINES[k]}"/></g>`
 const svg = (box: string, body: string) => `<svg viewBox="${box}" fill="none" aria-hidden="true" focusable="false">${body}</svg>`
 
-/** The logo shapes that cut the ribbons. Printed once per page, by PageLoader.astro. */
+/** The logo shapes that cut the ribbons. Put on the page once, by scripts/loader.ts. */
 export const LOADER_CLIPS = `<clipPath id="rl-ha"><path d="${LOGO_HA}"/></clipPath><clipPath id="rl-lam"><path d="${LOGO_LAM}"/></clipPath><clipPath id="rl-road"><path d="${LOGO_ROAD}"/></clipPath>`
 
 export const loaderSvg = (kind: LoaderKind) =>
