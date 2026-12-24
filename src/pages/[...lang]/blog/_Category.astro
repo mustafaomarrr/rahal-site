@@ -1,15 +1,14 @@
 ---
 /**
- * One blog category page (/blog/travel-tips, /blog/news; live rahal.net has both). PageHero with the category's
- * live title and line, then the posts of that category in the same Card grid as /blog, newest first, plus a
- * CollectionPage + ItemList JSON-LD. The leading underscore keeps this file out of routing.
+ * One blog category page (/blog/travel-tips, /blog/news; live rahal.net has both). Same layout as /blog (./_List.astro)
+ * with the category's live title and line, plus a CollectionPage + ItemList JSON-LD. A category with only a few posts
+ * is followed by posts from the rest of the blog. The leading underscore keeps this file out of routing.
  */
 import Base from '../../../layouts/Base.astro'
-import PageHero from '../../../components/astro/PageHero.astro'
-import { PAGE_PHOTOS, postPhoto } from '../../../data/photos'
-import Card from '../../../components/astro/Card.astro'
-import { formatDate, localePath, pick, tr, type Locale } from '../../../lib/i18n'
-import { plain, postCategory, postsByDate } from '../../../lib/editorial'
+import List from './_List.astro'
+import { pick, type Locale } from '../../../lib/i18n'
+import { blogItem, leadPosts, offerState, postTitle, postsFor } from '../../../lib/blog'
+import { BLOG } from '../../../data/blog'
 import { WEBSITE_ID, absUrl, inLang, postLocales } from '../../../lib/seo'
 import { editorial } from '../../../i18n/pages/editorial'
 import { ui } from '../../../i18n/ui'
@@ -21,11 +20,19 @@ interface Props {
 const { locale, category } = Astro.props
 const t = pick(editorial, locale, 'editorial')
 const u = pick(ui, locale, 'ui')
-const L = (p: string) => localePath(locale, p)
 const c = t.blog.categoryPages[category]
-const label = t.blog.categories[category]
-const path = `/blog/${category}`
-const posts = postsByDate().filter((p) => postCategory(p) === category)
+const path = `/blog/${category}` as const
+const copy = { categories: t.blog.categories, minutes: t.blog.minutes, ended: t.offers.ended }
+
+const posts = postsFor(locale, category)
+// Fewer than four posts: they all lead the page, and the newest from the rest of the blog follow under their own title.
+const few = posts.length <= BLOG.leadCount
+const top = few ? posts : leadPosts(posts, locale)
+const others = few ? postsFor(locale).filter((p) => !posts.includes(p) && offerState(p) !== 'ended').slice(0, 6) : posts.filter((p) => !top.includes(p))
+const leads = top.map((p) => blogItem(p, locale, copy))
+const rest = others.map((p) => blogItem(p, locale, copy))
+const used = new Set((few ? [] : [...leads, ...rest]).flatMap((x) => x.topics))
+const topics = BLOG.topics.filter((k) => used.has(k)).map((k) => ({ value: k, label: t.blog.topics[k] }))
 
 const jsonLd = [
   {
@@ -39,32 +46,12 @@ const jsonLd = [
     isPartOf: { '@id': WEBSITE_ID },
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl(postLocales(p).includes(locale) ? locale : 'ar', `/blog/${p.slug}`), name: plain(tr(p.title, locale)) })),
+      itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl(postLocales(p).includes(locale) ? locale : 'ar', `/blog/${p.slug}`), name: postTitle(p, locale) })),
     },
   },
 ]
 ---
 
 <Base locale={locale} path={path} pageId={`blog_${category}`} title={c.metaTitle} description={c.description} jsonLd={jsonLd}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label }]} eyebrow={u.nav.blog} title={label} lead={c.lead} photo={PAGE_PHOTOS[category]} mediaLabel={t.article.image}>
-    <a href={L('/blog')} class="btn btn-forest">{t.article.readAll}</a>
-    <a href={L('/blog/offers')} class="btn btn-grey">{u.nav.offers}</a>
-  </PageHero>
-
-  <section class="container-x py-8 lg:py-12" aria-label={label}>
-    <ul class="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4" data-reveal="stagger">
-      {
-        posts.map((p) => (
-          <li class="min-w-0">
-            <Card href={L(`/blog/${p.slug}`)} title={plain(tr(p.title, locale))} tag={label} line={formatDate(p.created, locale)} photo={postPhoto(p.slug)} imageLabel={t.article.image} />
-          </li>
-        ))
-      }
-    </ul>
-    {posts.length === 0 && <p class="mt-8 rounded-card bg-grey-50 p-6 text-center text-soft">{t.blog.empty}</p>}
-  </section>
+  <List locale={locale} path={path} title={t.blog.categories[category]} lead={c.lead} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label: t.blog.categories[category] }]} leads={leads} rest={rest} restTitle={few ? t.blog.more : undefined} topics={topics} />
 </Base>
-
-<script>
-  import '../../../scripts/reveal'
-</script>

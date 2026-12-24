@@ -1,14 +1,14 @@
 ---
 /**
- * /blog/offers — offers and promo codes (v4 design pass, Dec 17 2026). PageHero, then running offers and past
- * offers as two grids of the one Card style, each card tagged with its status. Data: src/data/offers.json
- * (`status` is the checked status: "active" or "ended"; see its statusNote). Images are placeholder frames.
+ * /blog/offers: offers and promo codes in the blog's list layout (../_List.astro). Running offers lead the page, past
+ * ones follow as rows; the filter goes by service. Data: src/data/offers.json (`status` is the checked status; see its
+ * statusNote).
  */
 import Base from '../../../../layouts/Base.astro'
-import PageHero from '../../../../components/astro/PageHero.astro'
-import { PAGE_PHOTOS, postPhoto } from '../../../../data/photos'
-import Card from '../../../../components/astro/Card.astro'
-import { localeParams, localePath, pick, tr, type Locale } from '../../../../lib/i18n'
+import List from '../_List.astro'
+import { postPhoto } from '../../../../data/photos'
+import { LOCALE_META, formatDate, hasLocale, localeParams, localePath, pick, tr, type Locale } from '../../../../lib/i18n'
+import { tidy, type BlogItem } from '../../../../lib/blog'
 import { editorial } from '../../../../i18n/pages/editorial'
 import { ui } from '../../../../i18n/ui'
 import offers from '../../../../data/offers.json'
@@ -17,43 +17,42 @@ export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const t = pick(editorial, locale, 'editorial')
 const u = pick(ui, locale, 'ui')
-const L = (p: string) => localePath(locale, p)
 
 type Tag = keyof typeof t.offers.tags
 const isTag = (s: string): s is Tag => s in t.offers.tags
 const byDate = [...offers].sort((a, b) => b.updated.localeCompare(a.updated))
-const groups = [
-  { id: 'active', title: t.offers.activeTitle, tag: t.offers.active, items: byDate.filter((o) => o.status === 'active') },
-  { id: 'ended', title: t.offers.endedTitle, tag: t.offers.ended, items: byDate.filter((o) => o.status !== 'active') },
-].filter((g) => g.items.length > 0)
-const line = (o: (typeof offers)[number]) => (o.codes.length ? o.codes.join(' · ') : o.tags.filter(isTag).map((k) => t.offers.tags[k]).join(' · '))
+const item = (o: (typeof offers)[number]): BlogItem => {
+  const foreign = locale !== 'ar' && !hasLocale(o.title, locale)
+  return {
+    slug: o.slug,
+    href: localePath(locale, `/blog/offers/${o.slug}`),
+    title: tidy(tr(o.title, locale)),
+    excerpt: tidy(tr(o.excerpt, locale)),
+    photo: postPhoto(o.slug),
+    kicker: o.status === 'active' ? t.offers.active : t.offers.ended,
+    meta: [o.codes.join(', '), formatDate(o.updated, locale), foreign ? LOCALE_META.ar.label : ''].filter(Boolean),
+    topics: o.tags,
+    lang: foreign ? 'ar' : undefined,
+  }
+}
+const active = byDate.filter((o) => o.status === 'active').slice(0, 3).map(item)
+const ended = byDate.filter((o) => !active.some((a) => a.slug === o.slug)).map(item)
+const used = new Set([...active, ...ended].flatMap((x) => x.topics))
+const topics = (Object.keys(t.offers.tags) as Tag[]).filter((k) => used.has(k)).map((k) => ({ value: k, label: t.offers.tags[k] }))
 ---
 
 <Base locale={locale} path="/blog/offers" pageId="offers" title={t.offers.metaTitle} description={t.offers.description}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.blog, href: '/blog' }, { label: u.nav.offers }]} title={u.nav.offers} lead={t.offers.lead} photo={PAGE_PHOTOS.offers} mediaLabel={t.article.image}>
-    <a href={L('/services/flights')} class="btn btn-forest">{t.article.side.flights}</a>
-    <a href={L('/services/hotels')} class="btn btn-grey">{t.article.side.hotels}</a>
-  </PageHero>
-
-  {
-    groups.map((g, gi) => (
-      <section class:list={['container-x', gi === 0 ? 'pt-8 lg:pt-12' : 'pt-12 lg:pt-16', gi === groups.length - 1 && 'pb-12 lg:pb-16']} aria-labelledby={`offers-${g.id}`}>
-        <h2 id={`offers-${g.id}`} class="flex items-center gap-3 text-h2 font-bold lg:text-h1">
-          {g.title}
-          <span class="rounded-pill bg-grey-100 px-3 py-0.5 text-small font-bold tabular-nums">{g.items.length}</span>
-        </h2>
-        <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4" data-reveal="stagger">
-          {g.items.map((o) => (
-            <li class="min-w-0">
-              <Card href={L(`/blog/offers/${o.slug}`)} title={tr(o.title, locale)} tag={g.tag} line={line(o)} photo={postPhoto(o.slug)} imageLabel={t.article.image} />
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
-  }
+  <List
+    locale={locale}
+    path="/blog/offers"
+    title={u.nav.offers}
+    lead={t.offers.lead}
+    crumbs={[{ label: u.nav.blog, href: '/blog' }, { label: u.nav.offers }]}
+    leads={active}
+    rest={ended}
+    leadsTitle={active.length ? t.offers.activeTitle : undefined}
+    restTitle={t.offers.endedTitle}
+    topics={topics}
+    topicAll={t.offers.all}
+  />
 </Base>
-
-<script>
-  import '../../../../scripts/reveal'
-</script>

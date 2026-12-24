@@ -9,7 +9,8 @@ import { EXTRAS } from '../data/guide-local'
 import guides from '../data/guides.json'
 import { share } from '../i18n/pages/share'
 import { liveImage } from './images'
-import { pick, type Locale } from './i18n'
+import { pick, tr, type Locale } from './i18n'
+import type { SitePhoto } from '../data/photos'
 
 /** What the page is, so the right picture can be found. `place` is the city or country name in the page's language. */
 export type ShareFor =
@@ -18,6 +19,8 @@ export type ShareFor =
   | { kind: 'guide'; guide: string; place: string }
   | { kind: 'route'; guide: string; place: string }
   | { kind: 'esim-country'; guide?: string | null; place: string }
+  /** A blog post: Rahal's designed cover (`cover`, Arabic words on it, so Arabic posts only), else the post's photo. */
+  | { kind: 'post'; cover?: string | null; coverAlt?: string; photo: SitePhoto }
 
 export type ShareImage = { src: string; width: number; height: number; alt: string }
 
@@ -51,6 +54,12 @@ export async function shareImage(page: ShareFor | undefined, locale: Locale): Pr
       return local(SHARE.esim[locale], t.esim)
     case 'esim-country':
       return (await guidePhoto(page.guide, t.place.replace('{place}', page.place))) ?? local(SHARE.esim[locale], t.esim)
+    case 'post': {
+      const alt = tr(page.photo.alt, locale)
+      const cover = await local(page.cover, page.coverAlt ?? alt)
+      if (cover) return cover
+      return page.photo.id ? { src: unsplash(page.photo.id), width: SHARE.width, height: SHARE.height, alt } : local(page.photo.src, alt)
+    }
     default:
       return guidePhoto(page.guide, t.place.replace('{place}', page.place))
   }

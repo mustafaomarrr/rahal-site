@@ -1,0 +1,143 @@
+---
+/**
+ * The one layout for the blog's list pages: /blog, /blog/travel-tips, /blog/news and /blog/offers. Page title, the
+ * category tabs (real links, so each category has its own address), a topic filter, the lead stories, then every other
+ * post as a row with a small photo. The leading underscore keeps this file out of routing.
+ *
+ * The leads are in the rows too, hidden until a topic is chosen, so a filtered list holds every match.
+ * Without JavaScript the filter is hidden and every post shows. Data: src/data/blog.ts and src/lib/blog.ts.
+ */
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import PostItem from './_PostItem.astro'
+import { Icon } from '../../../components/ui/Icon'
+import { localePath, pick, type Locale } from '../../../lib/i18n'
+import type { BlogItem } from '../../../lib/blog'
+import { editorial } from '../../../i18n/pages/editorial'
+import { ui } from '../../../i18n/ui'
+
+interface Props {
+  locale: Locale
+  /** Unprefixed address of this page; marks the open tab. */
+  path: '/blog' | '/blog/travel-tips' | '/blog/news' | '/blog/offers'
+  title: string
+  lead: string
+  crumbs: { label: string; href?: string }[]
+  leads: BlogItem[]
+  rest: BlogItem[]
+  /** Visible heading above the leads / the other posts. */
+  leadsTitle?: string
+  restTitle?: string
+  /** Topic filter options found on this page, in order. */
+  topics: { value: string; label: string }[]
+  /** Words of the filter's first option (default "All topics"). */
+  topicAll?: string
+}
+const { locale, path, title, lead, crumbs, leads, rest, leadsTitle, restTitle, topics, topicAll } = Astro.props
+const t = pick(editorial, locale, 'editorial')
+const u = pick(ui, locale, 'ui')
+const tabs = [
+  { href: '/blog', label: t.blog.all },
+  { href: '/blog/travel-tips', label: t.blog.categories['travel-tips'] },
+  { href: '/blog/offers', label: u.nav.offers },
+  { href: '/blog/news', label: t.blog.categories.news },
+]
+const forms = t.blog.results
+---
+
+<div class="container-x pt-2 lg:pt-8">
+  <Breadcrumbs locale={locale} items={crumbs} />
+  <h1 class="mt-3 text-[2rem] font-bold leading-[1.3] lg:mt-5 lg:text-[3.25rem] lg:leading-[1.2]">{title}</h1>
+  <p class="mt-2 max-w-[52ch] text-lead text-soft">{lead}</p>
+</div>
+
+<section class="container-x pb-14 lg:pb-20" data-blog aria-label={title}>
+  <div class="bar">
+    <nav class="tabs no-scrollbar" aria-label={t.blog.filterLabel}>
+      {tabs.map((x) => <a href={localePath(locale, x.href)} class="tab" aria-current={x.href === path ? 'page' : undefined}>{x.label}</a>)}
+    </nav>
+    {
+      topics.length > 1 && (
+        <label class="topic">
+          <Icon name="tune" className="size-5 shrink-0" />
+          <span class="sr-only">{t.blog.topicLabel}</span>
+          <select data-blog-topic autocomplete="off">
+            <option value="">{topicAll ?? t.blog.topicAll}</option>
+            {topics.map((x) => <option value={x.value}>{x.label}</option>)}
+          </select>
+          <Icon name="chevronDown" className="size-4 shrink-0" />
+        </label>
+      )
+    }
+  </div>
+  <p class="sr-only" role="status" data-blog-status data-one={forms.one} data-two={forms.two} data-few={forms.few} data-other={forms.other}></p>
+
+  <div data-blog-leads>
+    {leadsTitle && <h2 class="mt-8 text-h2 font-bold lg:mt-10 lg:text-h1">{leadsTitle}</h2>}
+    <div class:list={['leads', `n${Math.min(leads.length, 3)}`]}>
+      {leads.map((item, i) => <PostItem item={item} size={leads.length < 3 || i === 0 ? 'lead' : 'side'} wide={leads.length === 1} as={leadsTitle ? 'h3' : 'h2'} eager={i === 0} />)}
+    </div>
+  </div>
+
+  {rest.length > 0 && restTitle && <h2 class="mt-12 text-h2 font-bold lg:mt-16 lg:text-h1" data-blog-rest-title>{restTitle}</h2>}
+  <ul class="rows" data-blog-rows>
+    {
+      leads.map((item) => (
+        <li data-topics={item.topics.join(' ')} data-lead hidden>
+          <PostItem item={item} as={restTitle ? 'h3' : 'h2'} />
+        </li>
+      ))
+    }
+    {
+      rest.map((item) => (
+        <li data-topics={item.topics.join(' ')}>
+          <PostItem item={item} as={restTitle ? 'h3' : 'h2'} />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .bar { display: flex; flex-direction: column; margin-top: 1.25rem; }
+  .tabs { display: flex; gap: 1.5rem; overflow-x: auto; margin-inline: -1.25rem; padding-inline: 1.25rem; border-bottom: 1px solid var(--color-grey-200); }
+  .tab { display: flex; min-height: 3.25rem; flex: none; align-items: center; border-bottom: 3px solid transparent; font-weight: 500; white-space: nowrap; color: var(--color-ink-60); transition: color 0.2s, border-color 0.2s; }
+  .tab:hover { color: var(--color-forest); }
+  .tab[aria-current] { border-color: var(--color-forest); font-weight: 700; color: var(--color-forest); }
+  .topic { position: relative; display: flex; min-height: 3rem; align-items: center; gap: 0.625rem; margin-top: 1rem; padding-inline: 0.875rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-field); transition: border-color 0.2s; }
+  .topic:hover, .topic:focus-within { border-color: var(--color-forest); }
+  .topic select { position: absolute; inset: 0; width: 100%; appearance: none; background: transparent; border-radius: inherit; padding-inline: 2.875rem 2.5rem; font-size: 1rem; font-weight: 500; cursor: pointer; text-overflow: ellipsis; }
+  .topic > :global(svg:last-child) { margin-inline-start: auto; }
+  .topic > :global(svg) { pointer-events: none; }
+  :global(html:not(.js)) .topic { display: none; }
+  @media (min-width: 48rem) {
+    .bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; border-bottom: 1px solid var(--color-grey-200); }
+    .tabs { min-width: 0; margin-inline: 0; margin-bottom: -1px; padding-inline: 0; border-bottom: 0; }
+    .topic { width: 15rem; flex: none; margin-block: 0.5rem; }
+  }
+  @media (min-width: 64rem) { .bar { margin-top: 2rem; } .tabs { gap: 2rem; } .tab { font-size: 1.0625rem; min-height: 3.75rem; } }
+
+  .leads { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+  @media (min-width: 48rem) {
+    .leads { gap: 2rem 1.5rem; margin-top: 2rem; }
+    .leads.n2, .leads.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .leads.n3 > :global(:first-child) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 64rem) {
+    .leads { gap: 2rem; }
+    .leads.n3 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .leads.n3 > :global(:first-child) { grid-column: 1; grid-row: 1 / -1; }
+    .leads.n3 > :global(:not(:first-child)) { grid-column: 2; }
+  }
+
+  .rows { display: grid; margin-top: 1.5rem; }
+  .rows > li { min-width: 0; padding-block: 1.25rem; border-top: 1px solid var(--color-grey-200); }
+  @media (min-width: 64rem) { .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; margin-top: 2.5rem; } .rows > li { padding-block: 1.5rem; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .rows > :global(.is-new) { animation: row-in 0.32s var(--ease-out-rahal) both; }
+    @keyframes row-in { from { opacity: 0; transform: translateY(8px); } }
+  }
+</style>
+
+<script>
+  import './_list'
+</script>
