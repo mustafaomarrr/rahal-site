@@ -230,6 +230,12 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     return p
   }
 
+  /** Each row's place in the starting list, to put the list back when the search is cleared. */
+  const place = new Map<HTMLElement, number>()
+  /** What a row is found by, with a space between its parts so the end of one never joins the start of the next. */
+  const rowWords = (li: HTMLElement) =>
+    norm(['[data-opt-name]', '.opt-code', '[data-opt-line]'].map((sel) => li.querySelector(sel)?.textContent ?? '').concat(li.dataset.hay ?? '').join(' '))
+
   const runFilter = (pop: HTMLElement, q: string) => {
     const k = norm(q)
     const more = pop.querySelector<HTMLElement>('[data-list][data-more]')
@@ -237,13 +243,21 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       const input = pop.querySelector<HTMLInputElement>('[data-filter]')
       if (input && norm(input.value) === k) runFilter(pop, input.value)
     })
+    const list = pop.querySelector<HTMLElement>('[data-list]')
+    const rows = [...(list?.querySelectorAll<HTMLElement>(':scope > li') ?? [])]
+    const rank = new Map<HTMLElement, number>()
     let shown = 0
-    for (const li of pop.querySelectorAll<HTMLElement>('[data-list] li')) {
+    for (const li of rows) {
+      if (!place.has(li)) place.set(li, place.size)
       // Extra places (every eSIM country) only show for a search; data-hay adds other languages and nicknames.
-      const hit = k ? norm(`${li.textContent || ''} ${li.dataset.hay ?? ''}`).includes(k) : !li.hasAttribute('data-extra')
+      const words = k ? rowWords(li) : ''
+      const hit = k ? words.includes(k) : !li.hasAttribute('data-extra')
+      // Names that begin with what was typed come first: "ba" gives Baku and Bali before Dubai.
+      rank.set(li, !k || words.startsWith(k) ? 0 : words.includes(` ${k}`) ? 1 : 2)
       li.hidden = !hit
       if (hit) shown++
     }
+    list?.append(...rows.sort((x, y) => rank.get(x)! - rank.get(y)! || place.get(x)! - place.get(y)!))
     const empty = pop.querySelector<HTMLElement>('[data-empty]')
     if (empty) empty.hidden = shown > 0
     // "Popular now" only labels the starting list, not search results.

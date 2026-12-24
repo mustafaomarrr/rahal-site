@@ -55,5 +55,5 @@ const src = photo?.id ? `${photoUrl(photo.id, PX)}&h=${PX}` : own ? (await getIm
   .opt-name { display: block; font-weight: 700; line-height: 1.5; }
   .opt-line { display: flex; align-items: center; gap: 0.375rem; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-60); }
   .opt-line > :global(img) { flex: none; width: 1.125rem; height: 1.125rem; border-radius: 999px; object-fit: cover; }
-  .opt-code { flex: none; min-width: 2.25rem; font-size: var(--text-small); font-weight: 500; text-align: end; color: var(--color-ink-60); }
+  .opt-code { flex: none; font-size: var(--text-small); font-weight: 500; color: var(--color-ink-60); }
 </style>
