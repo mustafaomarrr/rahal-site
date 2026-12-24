@@ -195,7 +195,7 @@ export const ESIM_STEP_PHOTOS: SitePhoto[] = [T.phoneSea, T.phoneTap, T.phoneCit
  */
 const POST_PHOTOS: Record<string, SitePhoto | undefined> = {
   'rahal-november-draw-win-million-dinar': T.wing,
-  'new-year-travel-destinations-iraqis': own('live/cards/new-year-travel-destinations-iraqis.webp', 'ألعاب نارية على برج خليفة بدبي', 'Fireworks on the Burj Khalifa in Dubai', 'یاری ئاگرین لەسەر بورج خەلیفە لە دوبەی'),
+  'new-year-travel-destinations-iraqis': own('live/cards/new-year-travel-destinations-iraqis.webp', 'ألعاب نارية على برج خليفة بدبي', 'Fireworks on the Burj Khalifa in Dubai', 'یاری ئاگرین لەسەر بورج خەلیفە لە دوبەی', 'object-top'),
   'giza-pyramids-secrets': own('live/cards/giza-pyramids-secrets.webp', 'مسافر گاعد گبال أهرامات الجيزة', 'A traveller sitting in front of the Giza pyramids', 'گەشتیارێک لەبەردەم ئەهرامەکانی گیزە دانیشتووە'),
   'cairo-tourist-places': guidePhoto('egypt'),
   'rahal-payday40-promo-code': guidePhoto('azerbaijan'),
