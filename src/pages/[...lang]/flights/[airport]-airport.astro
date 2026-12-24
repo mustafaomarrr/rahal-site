@@ -222,14 +222,11 @@ const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as
   }
   /* Phones: time | city with the flight under it | status. */
   @media (max-width: 43.99rem) {
-    /* The airport's name gets the whole line; live and the clock share the next one. */
-    .ap-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1rem; padding-block: 0.75rem; }
+    /* The airport's name, the clock with the date beside it, then live: a line each. */
+    .ap-head { display: grid; gap: 0.25rem; padding-block: 0.75rem; }
     .ap-name { display: contents; }
-    .ap-head h1 { grid-column: 1 / -1; }
-    .ap-state { margin: 0; align-items: flex-start; font-size: var(--text-small); }
-    .ap-beat { margin-top: 0.125rem; }
-    .ap-live.is-now span + span { flex-basis: 100%; }
-    .ap-live.is-now span + span::before { content: none; }
+    .ap-clock { order: 1; display: flex; align-items: baseline; gap: 0.625rem; }
+    .ap-state { order: 2; margin: 0; font-size: var(--text-small); }
     .ap-now { font-size: 1.625rem; }
     .ap-date { margin-top: 0; font-size: var(--text-small); }
     .ap-bar { flex-direction: column; align-items: stretch; border-bottom: 0; padding-bottom: 0.75rem; }
