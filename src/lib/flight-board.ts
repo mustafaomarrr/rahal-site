@@ -106,7 +106,7 @@ export function infoHtml(f: FlightRow, ctx: BoardCtx, icon: IconFn, now: number,
   const spot = dep ? f.gate : f.terminal
   return `<div class="fw-main">
     <p class="fw-place">${esc(cityOf(f, ctx))}</p>
-    <p class="fw-line">${logo ? `<img src="${esc(logo)}" alt="${esc(airline)}" width="24" height="24" decoding="async">` : ''}<bdi>${esc(f.code)}</bdi>${spot ? `<span class="fw-spot">${esc(dep ? c.gate : c.terminal)} <b>${esc(spot)}</b></span>` : ''}</p>
+    <p class="fw-line">${logo ? `<img src="${esc(logo)}" alt="${esc(airline)}" width="24" height="24" decoding="async">` : ''}<bdi>${esc(f.code)}</bdi>${spot ? ` <span class="fw-spot">${esc(dep ? c.gate : c.terminal)} <b>${esc(spot)}</b></span>` : ''}</p>
     ${late ? '' : `<p class="fw-line is-${look.tone}">${icon(look.icon, 'size-4')}${esc(c.status[f.status])}</p>`}
   </div>
   <div class="fw-when${f.status === 'cancelled' ? ' is-off' : ''}">
