@@ -74,7 +74,7 @@ const more = airport.ar.loading
   @media (min-width: 48rem) { .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .stage { display: grid; place-items: center; margin-top: 0.75rem; border-radius: var(--radius-card); }
   .stage:not(.surface-forest) { border: 1px solid var(--color-grey-200); }
-  .stage.big { height: 11rem; } .stage.small { height: 5rem; }
+  .stage.big { height: 11rem; } .stage.big :global(.rl) { width: 7.5rem; } .stage.small { height: 5rem; }
   .places { display: grid; gap: 2.5rem; } .places h3 { margin-bottom: 0.75rem; font-weight: 700; color: var(--color-ink-60); }
   @media (min-width: 64rem) { .places { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .mapbox { height: 14rem; border-radius: var(--radius-card); background: var(--color-grey-150); }

@@ -8,7 +8,7 @@
   .rl-track { fill: var(--rl-track, var(--color-grey-200)); }
   .rl-letter .rl-track { fill: var(--rl-track, var(--color-grey-300)); }
   .surface-forest .rl { color: var(--color-volt); --rl-track: var(--color-forest-700); }
-  .rl-run { stroke: var(--rl-ink, currentColor); stroke-width: 5.4; stroke-linejoin: round; animation: 2.6s linear infinite; }
+  .rl-run { stroke: var(--rl-ink, currentColor); stroke-width: 5.4; stroke-linejoin: round; animation-duration: 2.6s; animation-timing-function: linear; animation-iteration-count: infinite; }
   /* Until the script has put the logo shapes on the page, only the grey logo shows. */
   html:not(.rl-ready) .rl-run { visibility: hidden; }
   .rl-loop { --l: 26.2; animation-name: rl-loop; }
@@ -58,9 +58,10 @@
   .page-loader { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 1.25rem; padding: 5rem 1.25rem; background: var(--color-paper); text-align: center; }
   .page-loader p { min-height: 1.75rem; font-weight: 500; color: var(--color-ink-60); }
   .page-loader .rl { width: clamp(6rem, 4.5rem + 5vw, 8rem); }
-  html.is-waiting #site-header { z-index: 96; transform: none; }
   @keyframes rl-show { from { opacity: 0; } to { opacity: 1; } }
 }
+/* Unlayered: it has to beat the header's own z-40. */
+html.is-waiting #site-header { z-index: 96; transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   .page-loader:not([hidden]) { animation: rl-show 0.25s var(--ease-out-rahal) both; }
 }
