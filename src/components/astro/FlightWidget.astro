@@ -204,16 +204,16 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
 
   /* Wide: a low strip. Name and tabs on the start side, the open flight, its button, and the row underneath. */
   @container fw (min-width: 60rem) {
-    .fw-box { grid-template-columns: 11.5rem minmax(0, 1fr) auto; grid-template-areas: 'head lead offer' 'head rail rail'; gap: 1rem 2rem; padding: 1.25rem 1.75rem 0.875rem; }
-    .fw-head { grid-area: head; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.25rem; padding-inline-end: 1.5rem; border-inline-end: 1px solid var(--color-line-dark); margin-bottom: 0.375rem; }
-    .fw-title { font-size: 1.25rem; }
+    .fw-box { grid-template-columns: 12.5rem minmax(0, 1fr) auto; grid-template-areas: 'head lead offer' 'head rail rail'; gap: 1rem 2rem; padding: 1.25rem 1.75rem 0.875rem; }
+    .fw-head { grid-area: head; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.25rem; padding-inline-end: 1.25rem; padding-bottom: 2.25rem; border-inline-end: 1px solid var(--color-line-dark); margin-bottom: 0.375rem; }
+    .fw-title { font-size: 1.25rem; white-space: nowrap; }
     .fw-now { font-size: var(--text-small); }
     .fw-kinds button svg { display: none; }
     .fw-lead { grid-area: lead; }
     .fw-offer { grid-area: offer; align-self: center; min-width: 16.5rem; }
     .fw-btn { width: 100%; }
     .fw-rail { grid-area: rail; margin: 0; padding: 0; }
-    .fw-note { grid-area: head; align-self: end; max-width: 9.5rem; margin-bottom: 0.375rem; text-align: start; }
+    .fw-note { grid-area: head; align-self: end; max-width: 11rem; margin-bottom: 0.375rem; text-align: start; }
   }
 
   /* Tight on room (the smallest phones, small laptops): the fare goes under the button's words. */
