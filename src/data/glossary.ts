@@ -47,7 +47,7 @@ export const countries: Record<string, Names> = {
   AZ: { ar: 'أذربيجان', en: 'Azerbaijan', ku: 'ئازەربایجان' },
   MY: { ar: 'ماليزيا', en: 'Malaysia', ku: 'مالیزیا' },
   TH: { ar: 'تايلاند', en: 'Thailand', ku: 'تایلاند' },
-  EU: { ar: 'أوروبا', en: 'Europe', ku: 'ئەوروپا' },
+  EU: { ar: 'أوروبا', en: 'Europe', ku: 'ئەورووپا' },
 }
 
 /** The eSIM countries the search lists, in order (codes from `countries`). */
