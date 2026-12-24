@@ -10,7 +10,20 @@ import { leadCells, pageWeekStart, weekColumn } from '../lib/calendar'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, round1000 } from '../lib/day-price'
 import { listSep } from '../lib/sr-join'
-import type { DatesLabels } from './date-rail'
+import { PLANE_WINDOW } from '../lib/plane-window'
+
+export type DatesLabels = {
+  /** Names of the two ends: departure and return. */
+  a: string
+  b: string
+  pickB: string
+  done: string
+  round?: string
+  oneway?: string
+  cheapest: string
+  prevMonth: string
+  nextMonth: string
+}
 
 export type TripCalendarOpts = {
   intl: string
@@ -28,10 +41,6 @@ export type TripCalendarOpts = {
 const DAY = 86_400_000
 /** Last day that can be picked, counted from today. */
 const LAST = 360
-/** The airplane window from the brand kit: the shape of the two chosen days. */
-const WINDOW =
-  'M57.34,9.03C28.41,20.95,8.12,48.42,2.58,78.85-1.92,105.34,1.02,146.45.21,176.98c.7,27.55-2.75,52.36,5.87,78.39,9.11,29.26,33.22,52.48,62.75,60.64,23.86,6.48,50.62,5.22,75.23,4.1l.47-.04c43-2,80.36-32.79,88.67-75.25,4.11-19.92,2.62-31.16,2.94-54.47,0-20.88,0-46.29,0-65.36.21-32.24.34-52.55-14.64-78.89C204.5,16.55,170.75.78,137.48.44c-8.07-.17-16.24-.44-24.4-.44-19.05,0-38.07,1.46-55.74,9.03'
-
 type Month = { a: number; b: number }
 
 export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
@@ -140,7 +149,7 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
         ? [name]
         : [phase === 'back' && i > s ? o.labels.b : o.labels.a, name, p == null ? '' : `${nf.format(p)} ${o.currency}`, i === low ? o.labels.cheapest : '']
     const cls = ['tc-day', end && 'is-end', i === e && phase === 'back' && 'is-wait', i === low && 'is-low', phase === 'out' && e != null && i > s && i < e && 'is-mid']
-    const win = end ? `<svg class="tc-win" data-end="${i === s ? 'out' : 'back'}" viewBox="0 0 236.18 321.03" aria-hidden="true"><path d="${WINDOW}"/></svg>` : ''
+    const win = end ? `<svg class="tc-win" data-end="${i === s ? 'out' : 'back'}" viewBox="0 0 236.18 321.03" aria-hidden="true"><path d="${PLANE_WINDOW}"/></svg>` : ''
     return `<button type="button" class="${cls.filter(Boolean).join(' ')}" data-i="${i}" tabindex="${i === focusDay ? 0 : -1}" aria-pressed="${end}" aria-label="${label.filter(Boolean).join(sep)}"${off ? ' disabled' : ''}>${win}<b>${nf.format(day(i).getDate())}</b>${p == null ? '' : `<small>${nf.format(Math.round(p / 1000))}</small>`}</button>`
   }
   const weekHtml = (w: number, a = w, b = w + 6, lead = '') => {

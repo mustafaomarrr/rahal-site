@@ -1,15 +1,15 @@
 /**
  * Search results pages v2 (flights, hotels, eSIM). Static site, so everything here is client-side:
- * reads the finder's URL into the summary, runs the flexible dates (date-rail.ts), re-prices the sample cards
- * for the picked dates, sorts, filters (sidebar, quick chips, price graph), flight details, hotel photos and
+ * reads the finder's URL into the summary, runs the dates (trip-calendar.ts, stay-bar.ts), re-prices the sample cards
+ * for the picked dates, sorts, filters (pills, quick chips), flight details, hotel photos and
  * map view, and the eSIM plan builder. Motion: results show at once (no skeleton), cards rise in,
  * re-sorting uses a view transition when the browser has one; all off with reduced motion.
  */
 import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
-import { initDates, type DatesLabels } from './date-rail'
-import { initTripCalendar } from './trip-calendar'
+import { initStayBar } from './stay-bar'
+import { initTripCalendar, type DatesLabels } from './trip-calendar'
 import type { HotelMap } from './hotel-map'
 import { initCompare, type CompareLabels } from './compare'
 import { listSep } from '../lib/sr-join'
@@ -25,7 +25,7 @@ type Cfg = {
   rooms: string
   round: string
   oneway: string
-  nights: string
+  nightWords: { one: string; few: string; other: string }
   dayWords: { one: string; few: string; other: string }
   plural: string
   resultWords: { one: string; few: string; other: string }
@@ -61,6 +61,8 @@ export function initSearchResults() {
     const r = new Intl.PluralRules(cfg.plural).select(n)
     return r === 'one' ? w.one : r === 'few' ? w.few : w.other
   }
+  /** "4 nights"; two takes the few form in Arabic. */
+  const nightsText = (n: number) => `${nf.format(n)} ${n === 2 ? cfg.nightWords.few : plural(n, cfg.nightWords)}`
   const money = (n: number) => `${nf.format(n)} ${cfg.currency}`
   const saveUrl = () => {
     history.replaceState(null, '', `${location.pathname}?${q}`)
@@ -97,6 +99,7 @@ export function initSearchResults() {
   const seed = cfg.service === 'flights' ? `${from}-${to}` : dest
   let travellers = 1
   let rooms = 1
+  let guests = { adults: 2, children: 0, rooms: 1 }
 
   const renderDates = () => {
     // Flights: a trip over New Year drops the years, so the dates stay on one line on a phone.
@@ -129,9 +132,8 @@ export function initSearchResults() {
     set('[data-head]', `${cfg.hotelsIn} ${name(dest)}`)
     set('[data-city]', name(dest))
     const [a = 2, c = 0, r = 1] = (q.get('people') ?? '2').split('-').map(Number)
-    rooms = r
-    const g = a + c
-    set('[data-meta-people]', `${nf.format(g)} ${g === 1 ? cfg.one : cfg.many} · ${nf.format(r)} ${r === 1 ? cfg.room : cfg.rooms}`)
+    guests = { adults: Math.max(1, a || 0), children: c || 0, rooms: Math.max(1, r || 0) }
+    rooms = guests.rooms
   } else {
     set('[data-head]', `${cfg.esimFor} ${name(country)}`)
     set('[data-country]', name(country))
@@ -142,7 +144,13 @@ export function initSearchResults() {
   const results = root.querySelector<HTMLElement>('[data-results]')!
   const list = root.querySelector<HTMLElement>('[data-list]')!
   const items = () => [...list.querySelectorAll<HTMLElement>('[data-item]')]
-  const stagger = () => items().filter((el) => !el.hidden).forEach((el, n) => el.style.setProperty('--n', String(n)))
+  const stagger = () =>
+    items()
+      .filter((el) => !el.hidden)
+      .forEach((el, n) => {
+        el.style.setProperty('--n', String(n))
+        el.classList.toggle('is-first', n === 0)
+      })
   const loadingNote = root.querySelector<HTMLElement>('[data-loading-note]')
   const errorBox = root.querySelector<HTMLElement>('[data-error]')
   const errorLead = root.querySelector<HTMLElement>('[data-error-lead]')
@@ -238,7 +246,6 @@ export function initSearchResults() {
     set('[data-range-max]', nf.format(hi))
   }
   const nights = () => (end ? Math.max(1, Math.round((end.getTime() - start.getTime()) / DAY)) : 1)
-  let priceScale = 1
 
   const keys: Record<string, (el: HTMLElement) => number> = {
     best: (el) => Number(el.dataset.best),
@@ -273,6 +280,11 @@ export function initSearchResults() {
     stayTotal = cfg.service === 'hotels' && localStorage.getItem(PMODE) === 'total'
   } catch {
     /* storage blocked: per night */
+  }
+  /** Hotels: a night's price with taxes and fees in it; flights carry no data-tax, so theirs is the fare. */
+  const nightPrice = (el: HTMLElement, f: number) => {
+    const room = round1000(Number(el.dataset.base) * f)
+    return room + Math.round((room * Number(el.dataset.tax ?? 0)) / 100 / 250) * 250
   }
   /** What a hotel shows as its main price right now (per night or the whole stay). */
   const shownPrice = (card: HTMLElement) => Number(card.dataset.price) * (stayTotal ? nights() * rooms : 1)
@@ -310,14 +322,11 @@ export function initSearchResults() {
   const reprice = () => {
     if (cfg.service === 'esim') return
     const f = cfg.service === 'flights' && end && !oneway ? (dayFactor(start, seed) + dayFactor(end, seed)) / 2 : dayFactor(start, seed)
-    priceScale = f
     let max = 0
     let min = Infinity
     for (const el of items()) {
       // Hotels: taxes and fees are always added to the shown price, never left for checkout.
-      const room = round1000(Number(el.dataset.base) * f)
-      const tax = cfg.service === 'hotels' ? Math.round((room * Number(el.dataset.tax ?? 0)) / 100 / 250) * 250 : 0
-      const p = room + tax
+      const p = nightPrice(el, f)
       el.dataset.price = String(p)
       max = Math.max(max, p)
       min = Math.min(min, p)
@@ -325,12 +334,10 @@ export function initSearchResults() {
       el.querySelectorAll<HTMLElement>('[data-money="one"]').forEach((m) => (m.textContent = money(p)))
       el.querySelectorAll<HTMLElement>('[data-money="inst"]').forEach((m) => (m.textContent = `${nf.format(SHOWN_MONTHS)} × ${nf.format(monthlyPart(total))}`))
       el.querySelectorAll<HTMLElement>('[data-money="total"]').forEach((m) => (m.textContent = money(total)))
-      el.querySelectorAll<HTMLElement>('[data-money="tax-one"]').forEach((m) => (m.textContent = money(tax)))
-      el.querySelectorAll<HTMLElement>('[data-money="tax-total"]').forEach((m) => (m.textContent = money(tax * nights() * rooms)))
     }
     showWinners()
     pinPrices()
-    set('[data-nights-label]', `${nf.format(nights())} ${cfg.nights}`)
+    set('[data-nights-label]', nightsText(nights()))
     set('[data-from-price]', money(min))
     if (range) {
       const atMax = Number(range.value) >= Number(range.max)
@@ -355,7 +362,10 @@ export function initSearchResults() {
     if (!key) return
     sortKey = k
     const sorted = items().sort((a, b) => key(a) - key(b))
-    const run = () => sorted.forEach((el) => list.append(el))
+    const run = () => {
+      sorted.forEach((el) => list.append(el))
+      stagger()
+    }
     if (animate) withTransition(run)
     else run()
   }
@@ -372,7 +382,7 @@ export function initSearchResults() {
 
   /** Set by the hotel map so it can follow the filters. */
   const onFiltered: ((ids: string[]) => void)[] = []
-  /* ── Filters (sidebar + quick chips + price graph) ── */
+  /* ── Filters (pills + quick chips) ────────────────── */
   const form = root.querySelector<HTMLFormElement>('[data-filter-form]')
   const empty = root.querySelector<HTMLElement>('[data-empty]')!
   /** Empty state: 'filtered' when filters hide every card, 'empty' when there is nothing for these dates. */
@@ -431,11 +441,18 @@ export function initSearchResults() {
   })
   const badges = [...root.querySelectorAll<HTMLElement>('[data-active]')]
   const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-chip]')]
-  const bars = [...root.querySelectorAll<HTMLElement>('[data-hist] i')]
   let applied = false
-  const apply = () => {
+  type Group = { attr: string; any: boolean; min: boolean; on: string[] }
+  /** Does a card pass one filter group? min: "9+"; any: every ticked thing must be there; else: one of the ticked. */
+  const passes = (el: HTMLElement, g: Group, on = g.on) => {
+    if (!on.length) return true
+    const v = el.dataset[g.attr] ?? ''
+    if (g.min) return Number(v) >= Math.min(...on.map(Number))
+    return g.any ? on.every((o) => v.split(' ').includes(o)) : on.includes(v)
+  }
+  const apply = (animate = true) => {
     if (!form) return
-    const groups = [...form.querySelectorAll<HTMLFieldSetElement>('[data-group]')].map((g) => ({
+    const groups: Group[] = [...form.querySelectorAll<HTMLFieldSetElement>('[data-group]')].map((g) => ({
       attr: g.dataset.group!,
       any: g.hasAttribute('data-any'),
       min: g.hasAttribute('data-min'),
@@ -445,12 +462,7 @@ export function initSearchResults() {
     const verdicts = items().map((el) => {
       const ok =
         Number(el.dataset.price) <= max &&
-        groups.every((g) => {
-          if (!g.on.length) return true
-          const v = el.dataset[g.attr] ?? ''
-          if (g.min) return Number(v) >= Math.min(...g.on.map(Number))
-          return g.any ? g.on.every((o) => v.split(' ').includes(o)) : g.on.some((o) => v.split(' ').includes(o))
-        })
+        groups.every((g) => passes(el, g))
       return [el, ok] as const
     })
     if (forced === 'empty') verdicts.forEach((v) => ((v as [HTMLElement, boolean])[1] = false))
@@ -461,7 +473,12 @@ export function initSearchResults() {
     const at = document.activeElement
     const losing = at instanceof HTMLElement && (verdicts.some(([el, ok]) => !ok && el.contains(at)) || (shown > 0 && empty.contains(at)))
     showWinners()
-    withTransition(() => verdicts.forEach(([el, ok]) => (el.hidden = !ok)))
+    const show = () => {
+      verdicts.forEach(([el, ok]) => (el.hidden = !ok))
+      stagger()
+    }
+    if (animate) withTransition(show)
+    else show()
     const okIds = new Set(visible.map((el) => el.dataset.i!))
     root.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => (p.hidden = !okIds.has(p.dataset.pin!)))
     root.querySelectorAll<HTMLElement>('[data-mini]').forEach((m) => (m.hidden = !okIds.has(m.dataset.mini!)))
@@ -483,7 +500,7 @@ export function initSearchResults() {
       badge.hidden = active === 0
       badge.textContent = nf.format(active)
     }
-    // Flights: each filter pill says what is picked ("Direct", "Airlines · 2", "Price up to …").
+    // Each filter pill says what is picked ("Direct", "Airlines · 2", "Price up to …").
     root.querySelectorAll<HTMLElement>('[data-pill]').forEach((el) => {
       const id = el.dataset.pill!
       const base = el.dataset.label ?? ''
@@ -492,7 +509,7 @@ export function initSearchResults() {
         if (range && Number(range.value) < Number(range.max)) text = `${range.getAttribute('aria-label') ?? base} ${money(Number(range.value))}`
       } else {
         const on = [...form.querySelectorAll<HTMLInputElement>(`[data-group="${id}"] input:checked`)]
-        if (on.length === 1) text = on[0].nextElementSibling?.textContent?.trim() ?? ''
+        if (on.length === 1) text = on[0].dataset.name ?? on[0].nextElementSibling?.textContent?.trim() ?? ''
         else if (on.length > 1) text = `${base} · ${nf.format(on.length)}`
       }
       el.textContent = text || base
@@ -503,15 +520,13 @@ export function initSearchResults() {
       el.hidden = active === 0
       if (lost) root.querySelector<HTMLElement>('[data-pop-btn]')?.focus()
     })
-    // Flights: every filter option says how many flights it leaves and from what price, counted with the other
-    // filters as they are now. One that would leave nothing can't be picked, so filters never lead to an empty list.
-    if (cfg.service === 'flights') {
+    // Every filter option says how many results it leaves and from what price, counted with the other filters as
+    // they are now. One that would leave nothing can't be picked, so filters never lead to an empty list.
+    {
       for (const g of groups) {
-        const pool = items().filter(
-          (el) => Number(el.dataset.price) <= max && groups.every((o) => o === g || !o.on.length || o.on.some((x) => (el.dataset[o.attr] ?? '') === x)),
-        )
+        const pool = items().filter((el) => Number(el.dataset.price) <= max && groups.every((o) => o === g || passes(el, o)))
         form.querySelectorAll<HTMLInputElement>(`[data-group="${g.attr}"] input`).forEach((box) => {
-          const hits = pool.filter((el) => (el.dataset[g.attr] ?? '') === box.value)
+          const hits = pool.filter((el) => passes(el, g, g.any ? [...new Set([...g.on, box.value])] : [box.value]))
           box.disabled = !hits.length && !box.checked
           const label = box.closest('label')
           const opt = label?.querySelector<HTMLElement>('[data-opt]')
@@ -530,13 +545,11 @@ export function initSearchResults() {
       const [g, v] = c.dataset.chip!.split(':')
       const box = form.querySelector<HTMLInputElement>(`[data-group="${g}"] input[value="${v}"]`)
       c.setAttribute('aria-pressed', String(!!box?.checked))
-      if (cfg.service === 'flights') c.disabled = !!box?.disabled
+      c.disabled = !!box?.disabled
     }
-    // Price graph: bars above the price limit fade out.
-    bars.forEach((b) => b.classList.toggle('is-out', Number(b.dataset.from) * priceScale > max))
   }
   if (form) {
-    form.addEventListener('change', apply)
+    form.addEventListener('change', () => apply())
     range?.addEventListener('input', () => {
       showRange()
       apply()
@@ -564,7 +577,7 @@ export function initSearchResults() {
   }
 
   /* ── Flexible dates ───────────────────────────────── */
-  // Hotels have the price strip and its full calendar; flights have the calendar on the page (trip-calendar.ts).
+  // Flights: the calendar on the page (trip-calendar.ts). Hotels: the stay field in the summary (stay-bar.ts).
   const setDates = (s: Date, e: Date | null, one: boolean) => {
     start = s
     end = e
@@ -574,11 +587,12 @@ export function initSearchResults() {
     saveUrl()
     renderDates()
     reprice()
-    apply()
+    // Hotels change under the open calendar, so they change at once; a moving list would run over it.
+    apply(cfg.service === 'flights')
     if (sortKey) sortBy(sortKey, false)
     reload()
   }
-  const rail = root.querySelector<HTMLElement>('[data-rail]')
+  const stay = root.querySelector<HTMLElement>('[data-stay]')
   const tripCal = root.querySelector<HTMLElement>('[data-trip-cal]')
   if (cfg.dates && tripCal) {
     pickDay = initTripCalendar(tripCal, {
@@ -593,22 +607,32 @@ export function initSearchResults() {
       onChange: (s, e) => setDates(s, e, !e),
     }).moveTo
     renderNearby()
-  } else if (cfg.dates && rail) {
-    pickDay = initDates(rail, {
-      kind: cfg.service as 'flights' | 'hotels',
+  } else if (stay && end) {
+    pickDay = initStayBar(stay, {
       intl: cfg.intl,
-      seed,
-      base: cfg.base,
+      currency: cfg.currency,
       start,
       end,
-      oneway,
-      labels: cfg.dates,
-      onChange: setDates,
+      guests,
+      nights: nightsText,
+      guestText: (n) => `${nf.format(n)} ${n === 1 ? cfg.one : cfg.many}`,
+      roomText: (n) => `${nf.format(n)} ${n === 1 ? cfg.room : cfg.rooms}`,
+      priceFrom: (d) => {
+        const f = dayFactor(d, seed)
+        return Math.min(...items().map((el) => nightPrice(el, f)))
+      },
+      onDates: (a, b) => setDates(a, b, false),
+      onGuests: (g) => {
+        rooms = g.rooms
+        q.set('people', `${g.adults}-${g.children}-${g.rooms}`)
+        saveUrl()
+        reprice()
+      },
     }).moveTo
     renderNearby()
   }
 
-  /* ── Filter pills and sort menu (flights) ─────────── */
+  /* ── Filter pills and sort menu ───────────────────── */
   // One open at a time; a tap outside, Escape or tabbing away closes it. Under 64rem the filter panels live in the sheet.
   const pops = [...root.querySelectorAll<HTMLElement>('[data-pop]')]
   const setPop = (pop: HTMLElement, open: boolean) => {
@@ -738,10 +762,11 @@ export function initSearchResults() {
   }
 
   /* ── Hotels: list / map view ──────────────────────── */
-  // The real map (MapLibre + OpenStreetMap tiles) loads only when someone opens the map view.
+  // The real map (MapLibre + OpenStreetMap tiles) loads only where the map shows.
   // Phones get it full screen with a back button, the count, filters and a swipeable card row;
-  // tablets get it above the list; laptops side by side. If it can't load, the flat sample map stays.
+  // tablets get it above the list; laptops have it open beside the list. If it can't load, the flat sample map stays.
   const viewBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')]
+  const mapSwitch = root.querySelector<HTMLButtonElement>('[data-map-switch]')
   const mapBox = root.querySelector<HTMLElement>('[data-map]')
   const minis = root.querySelector<HTMLElement>('[data-minis]')
   const phone = matchMedia('(max-width: 47.99rem)')
@@ -822,6 +847,7 @@ export function initSearchResults() {
   const setView = (v: string, save = true) => {
     const was = isMap()
     viewBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.view === v)))
+    mapSwitch?.setAttribute('aria-checked', String(v === 'map'))
     withTransition(() => root.classList.toggle('is-map', v === 'map'))
     lock()
     if (v === 'map') {
@@ -841,6 +867,7 @@ export function initSearchResults() {
     }
   }
   viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view!)))
+  mapSwitch?.addEventListener('click', () => setView(isMap() ? 'list' : 'map'))
   mapBox?.querySelector('[data-map-back]')?.addEventListener('click', () => setView('list'))
   // Escape leaves the full-screen map (capture, so an open filters sheet closes first on its own).
   document.addEventListener(
@@ -854,7 +881,18 @@ export function initSearchResults() {
     lock()
     requestAnimationFrame(() => gl?.resize())
   })
-  if (q.get('view') === 'map' && viewBtns.length) setView('map', false)
+  // Laptops start with the map beside the list (the page opens it before paint). It loads once the page is quiet.
+  const beside = matchMedia('(min-width: 80rem)')
+  if (mapBox) {
+    if (q.get('view') === 'map') setView('map', false)
+    else if (isMap()) {
+      mapSwitch?.setAttribute('aria-checked', 'true')
+      const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 600))
+      idle(() => isMap() && void startMap())
+      // It opened by itself, so on a window made narrower it steps aside by itself too.
+      beside.addEventListener('change', (e) => !q.has('view') && setView(e.matches ? 'map' : 'list', false))
+    }
+  }
   const pinOf = (i: string) => root.querySelector<HTMLElement>(`[data-pin="${i}"]`)
   const miniOf = (i: string) => minis?.querySelector<HTMLElement>(`[data-mini="${i}"]`)
   const markOn = (i: string) => {
@@ -998,7 +1036,7 @@ export function initSearchResults() {
     labels: cfg.cmp,
     say,
     priceText: (card) => {
-      if (cfg.service === 'hotels') return `${money(shownPrice(card))} · ${stayTotal ? `${nf.format(nights())} ${cfg.nights}` : cfg.cmp.perNight}`
+      if (cfg.service === 'hotels') return `${money(shownPrice(card))} · ${stayTotal ? nightsText(nights()) : cfg.cmp.perNight}`
       if (cfg.service === 'flights') return `${money(Number(card.dataset.price))} · ${cfg.cmp.perPerson}`
       return money(Number(card.dataset.price))
     },
