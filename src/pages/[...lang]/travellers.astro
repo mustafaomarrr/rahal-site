@@ -8,7 +8,7 @@
  * and sends nothing. The list needs JS.
  */
 import '../../styles/date-field.css'
-import '../../styles/fields.css'
+import '../../styles/form-card.css'
 import Base from '../../layouts/Base.astro'
 import IconPaths from '../../components/astro/IconPaths.astro'
 import Select from '../../components/astro/Select.astro'
@@ -33,7 +33,7 @@ const cfg = {
   w: { options: t.options, expired: t.expired, formAdd: t.formAdd, formEdit: t.formEdit, saved: t.saved, removed: t.removed },
   bad: { required: f.required, name: t.badName, passport: f.badPassport, expiry: t.badExpiry, age: t.badDob },
 }
-const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as const
+const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }, { id: 'last', label: f.last, icon: 'users', hint: t.typeLast }] as const
 ---
 
 <Base locale={locale} path="/travellers" pageId="travellers" title={t.title} noindex>
@@ -79,45 +79,57 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
     <dialog class="sheet" data-sheet aria-labelledby="tv-title">
       <form class="sheet-in" novalidate data-form>
         <div class="sheet-head">
-          <h2 id="tv-title" class="text-h2 font-bold" tabindex="-1" data-form-title>{t.formAdd}</h2>
+          <h2 id="tv-title" class="text-h3 font-bold" tabindex="-1" data-form-title>{t.formAdd}</h2>
           <button type="button" class="x" data-close aria-label={close}><Icon name="close" className="size-5" /></button>
         </div>
         <div class="sheet-body" data-body>
-          <div class="seg" role="radiogroup" aria-label={f.title1}>
-            <label><input type="radio" name="title" value="mr" checked /><span>{f.mr}</span></label>
-            <label><input type="radio" name="title" value="mrs" /><span>{f.mrs}</span></label>
-          </div>
-          <p class="group-line mt-5" id="tv-name-hint">{f.lead}</p>
-          <div class="grid-2 mt-4">
-            {text.map((x) => (
-              <div class="f">
-                <label for={`tv-${x.id}`}>{x.label}</label>
-                <input id={`tv-${x.id}`} class="fld" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" data-k={x.id} aria-describedby="tv-name-hint" />
-                <p class="ferr" id={`tv-${x.id}-err`} hidden></p>
+          <section class="fc" aria-labelledby="tv-me">
+            <div class="fc-top"><h3 id="tv-me">{t.groupMe}</h3><p id="tv-name-hint">{f.lead}</p></div>
+            <div class="fc-rings" role="radiogroup" aria-label={f.title1}>
+              <label><input type="radio" name="title" value="mr" checked /><span>{f.mr}</span></label>
+              <label><input type="radio" name="title" value="mrs" /><span>{f.mrs}</span></label>
+            </div>
+            <div class="fc-rows">
+              {text.map((x) => (
+                <div class="fc-f">
+                  <Icon name={x.icon} className="fc-i" />
+                  <label for={`tv-${x.id}`}>{x.label}</label>
+                  <input id={`tv-${x.id}`} class="fc-in" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder={x.hint} data-k={x.id} aria-describedby="tv-name-hint" />
+                  <p class="fc-err" id={`tv-${x.id}-err`} hidden></p>
+                </div>
+              ))}
+              <div class="fc-f" data-date-field data-range="past">
+                <Icon name="calendar" className="fc-i" />
+                <label for="tv-dob">{f.dob}</label>
+                <input id="tv-dob" class="fc-in dp-input" type="text" autocomplete="off" data-k="dob" data-date-input />
+                <Icon name="chevronDown" className="fc-go" />
+                <p class="fc-err" id="tv-dob-err" hidden></p>
               </div>
-            ))}
-            <div class="f" data-date-field data-range="past">
-              <label for="tv-dob">{f.dob}</label>
-              <div class="dp-wrap"><input id="tv-dob" class="fld dp-input" type="text" autocomplete="off" data-k="dob" data-date-input /><Icon name="calendar" className="dp-ico size-5" /></div>
-              <p class="ferr" id="tv-dob-err" hidden></p>
+              <div class="fc-f">
+                <label for="tv-nat">{f.nationality}</label>
+                <Select locale={locale} id="tv-nat" class="fc-in" arrow="fc-go" data-nat>{NATIONALITIES.map((c) => <option value={c} data-flag={flag(c)} data-hay={Object.values(countries[c]).join(' ')}>{natName[c]}</option>)}</Select>
+              </div>
             </div>
-            <div class="f">
-              <label for="tv-nat">{f.nationality}</label>
-              <Select locale={locale} id="tv-nat" class="fld" data-nat>{NATIONALITIES.map((c) => <option value={c} data-flag={flag(c)} data-hay={Object.values(countries[c]).join(' ')}>{natName[c]}</option>)}</Select>
+          </section>
+          <section class="fc" aria-labelledby="tv-pass">
+            <div class="fc-top"><h3 id="tv-pass">{t.groupPass}</h3><p id="tv-passport-hint">{t.passportHint}</p></div>
+            <div class="fc-rows">
+              <div class="fc-f">
+                <Icon name="idCard" className="fc-i" />
+                <label for="tv-passport">{f.passport}</label>
+                <input id="tv-passport" class="fc-in" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder={t.typePass} data-k="passport" aria-describedby="tv-passport-hint" />
+                <p class="fc-err" id="tv-passport-err" hidden></p>
+              </div>
+              <div class="fc-f" data-date-field data-range="future">
+                <Icon name="calendar" className="fc-i" />
+                <label for="tv-expiry">{f.expiry}</label>
+                <input id="tv-expiry" class="fc-in dp-input" type="text" autocomplete="off" data-k="expiry" data-date-input />
+                <Icon name="chevronDown" className="fc-go" />
+                <p class="fc-err" id="tv-expiry-err" hidden></p>
+              </div>
             </div>
-            <p class="group-line hint" id="tv-passport-hint">{t.passportHint}</p>
-            <div class="f">
-              <label for="tv-passport">{f.passport}</label>
-              <input id="tv-passport" class="fld" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" data-k="passport" aria-describedby="tv-passport-hint" />
-              <p class="ferr" id="tv-passport-err" hidden></p>
-            </div>
-            <div class="f" data-date-field data-range="future">
-              <label for="tv-expiry">{f.expiry}</label>
-              <div class="dp-wrap"><input id="tv-expiry" class="fld dp-input" type="text" autocomplete="off" data-k="expiry" data-date-input /><Icon name="calendar" className="dp-ico size-5" /></div>
-              <p class="ferr" id="tv-expiry-err" hidden></p>
-            </div>
-          </div>
-          <button type="button" class="remove mt-4" data-remove hidden>{t.remove}</button>
+          </section>
+          <button type="button" class="remove" data-remove hidden><Icon name="trash" className="size-5" />{t.remove}</button>
         </div>
         <div class="sheet-foot"><button type="submit" class="btn btn-primary btn-block">{t.save}</button></div>
       </form>
@@ -127,10 +139,11 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
 </Base>
 
 <style>
-  .tv { min-height: calc(100dvh - var(--hdr)); background: var(--color-grey-100); }
+  .tv { min-height: calc(100dvh - var(--hdr)); background: var(--color-grey-50); }
   /* Soft corners, as on the ticket page. */
   .tv .btn { border-radius: var(--radius-control); }
-  .rows { margin-top: 1.25rem; padding-inline: 1rem; border-radius: var(--radius-block); background: var(--color-paper); }
+  /* White cards with a thin line on a light page, as on flight results and the ticket page. */
+  .rows { margin-top: 1.25rem; padding-inline: 1rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
   .row { position: relative; display: flex; align-items: center; gap: 0.5rem; }
   .row + .row { border-top: 1px solid var(--color-grey-200); }
   .who { flex: 1; min-width: 0; padding-block: 1rem; text-align: start; }
@@ -158,37 +171,29 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
   .toast { position: fixed; z-index: 45; inset-inline: 0; bottom: calc(var(--tabbar-h, 0px) + 1rem); display: flex; width: fit-content; max-width: calc(100% - 2.5rem); min-height: 3.25rem; align-items: center; gap: 1rem; margin-inline: auto; padding-inline: 1.25rem; border: 1.5px solid var(--color-forest); border-radius: var(--radius-card); background: var(--color-paper); font-weight: 500; transition: opacity 0.2s, transform 0.32s var(--ease-out-rahal), visibility 0.2s; }
   .toast.is-on { transition: opacity 0.2s, transform 0.32s var(--ease-out-rahal); }
   .toast:not(.is-on) { visibility: hidden; opacity: 0; transform: translateY(1rem); }
-  .undo, .remove { min-height: 3rem; padding-inline: 0.25rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-  .remove { font-size: var(--text-small); color: var(--color-danger-fg); }
+  .undo { min-height: 3rem; padding-inline: 0.25rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .remove { display: flex; width: fit-content; min-height: 3rem; align-items: center; gap: 0.5rem; margin-inline: auto; padding-inline: 1rem; border-radius: var(--radius-control); font-weight: 500; color: var(--color-danger-fg); transition: background-color 0.2s; }
+  .remove[hidden] { display: none; }
+  @media (hover: hover) { .remove:hover { background: var(--color-grey-200); } }
   @media (min-width: 64rem) { .rows { padding-inline: 1.5rem; } .who { padding-block: 1.25rem; } .toast { bottom: 2rem; } }
 
   .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: none; height: calc(100dvh - 2.5rem); max-height: none; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-paper); color: var(--color-forest); }
   .sheet::backdrop { background: var(--color-shade); }
   .sheet-in { display: grid; height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; }
-  /* The title in the middle and the X always on the right, in every language, as in the app. */
-  .sheet-head { position: relative; display: flex; min-height: 4.5rem; align-items: center; justify-content: center; padding-inline: 4rem; text-align: center; }
-  .x { position: absolute; top: 0.75rem; right: 0.75rem; display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: var(--radius-pill); }
-  .x:hover { background: var(--color-grey-100); }
-  .sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 1.25rem 2rem; }
+  /* The title first and the X at the end, as on the site's other sheets (filters, countries). */
+  .sheet-head { display: flex; min-height: 4.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding-inline: 1.25rem; border-bottom: 1px solid var(--color-grey-200); }
+  .x { display: grid; width: 3rem; height: 3rem; flex: none; place-items: center; border: 1px solid var(--color-grey-200); border-radius: var(--radius-control); transition: background-color 0.2s; }
+  .x:hover { background: var(--color-grey-50); }
+  .sheet-body { display: grid; align-content: start; gap: 1rem; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.25rem 1.5rem; background: var(--color-grey-50); }
   .sheet-foot { padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-grey-200); }
   .sheet[open] { animation: sheet-in 0.32s var(--ease-out-rahal); }
   @keyframes sheet-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
   @media (min-width: 48rem) {
     .sheet { inset: 0; width: 42rem; height: fit-content; max-height: min(92dvh, 52rem); margin: auto; border-radius: var(--radius-sheet); }
     .sheet-in { max-height: min(92dvh, 52rem); }
-    .sheet-body, .sheet-foot { padding-inline: 2rem; }
-    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .sheet-head, .sheet-body, .sheet-foot { padding-inline: 1.5rem; }
+    .sheet-body { padding-block: 1.25rem; }
   }
-  .grid-2 { display: grid; gap: 1rem; }
-  /* One line opens each part of the form: the names, then the passport. */
-  .group-line { font-weight: 500; line-height: 1.6; }
-  .hint { grid-column: 1 / -1; margin-top: 0.75rem; padding-top: 1.5rem; border-top: 1px solid var(--color-grey-200); }
-  .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
-  .seg label { position: relative; }
-  .seg input { position: absolute; inset: 0; opacity: 0; }
-  .seg span { display: flex; min-height: 3rem; align-items: center; padding-inline: 1.5rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); font-size: 1rem; font-weight: 500; cursor: pointer; }
-  .seg input:checked + span { border-color: var(--color-forest); outline: 1px solid var(--color-forest); outline-offset: -2px; font-weight: 700; }
-  .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .sheet[open], .is-new, .menu { animation: none; } .toast, .toast.is-on { transition: none; } }
 </style>
 
@@ -293,7 +298,7 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
     const mark = (k: SavedField, bad: Problem | null) => {
       const i = input(k)
       const err = $(`#tv-${k}-err`)
-      i.classList.toggle('is-bad', !!bad)
+      i.closest('.fc-f')!.classList.toggle('is-bad', !!bad)
       err.hidden = !bad
       err.textContent = bad ? cfg.bad[bad] ?? '' : ''
       const hint = k === 'passport' ? 'tv-passport-hint' : k === 'first' || k === 'last' ? 'tv-name-hint' : ''

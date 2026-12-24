@@ -1,0 +1,53 @@
+/* A form as white cards (the travellers form): the fields are rows between thin lines, a small label over a bold value with
+   an icon beside it, the same as the search card on the homepage. From tablets up two fields share a line.
+   Loaded only by pages that use it. Markup: .fc > .fc-top + .fc-rings? + .fc-rows > .fc-f > icon.fc-i + label + .fc-in + icon.fc-go? + .fc-err */
+.fc { min-width: 0; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
+.fc-top { padding: 1rem 1rem 0.75rem; }
+.fc-top h3 { font-size: var(--text-body); line-height: 1.6; font-weight: 700; }
+.fc-top p { font-size: var(--text-small); line-height: 1.6; color: var(--color-ink-60); }
+
+/* The ring from the Rahal app, as on the ticket page */
+.fc-rings { display: flex; flex-wrap: wrap; column-gap: 2rem; padding: 0 1rem 0.5rem; }
+.fc-rings label { position: relative; display: flex; min-height: 3rem; align-items: center; gap: 0.625rem; cursor: pointer; }
+.fc-rings input { appearance: none; display: grid; width: 1.375rem; height: 1.375rem; flex: none; place-items: center; border: 2px solid var(--color-grey-500); border-radius: var(--radius-pill); transition: border-color 0.2s; cursor: pointer; }
+.fc-rings input::after { content: ''; width: 0.625rem; height: 0.625rem; border-radius: var(--radius-pill); background: var(--color-forest); transform: scale(0); transition: transform 0.2s var(--ease-out-rahal); }
+.fc-rings input:checked { border-color: var(--color-forest); }
+.fc-rings input:checked::after { transform: none; }
+.fc-rings input:checked + span { font-weight: 700; }
+.fc-rings input:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
+
+.fc-rows { display: grid; }
+.fc-f { --c: var(--color-forest); position: relative; min-width: 0; }
+.fc-f::before { content: ''; position: absolute; z-index: 1; top: 0; inset-inline: 1rem; height: 1px; background: var(--color-grey-200); pointer-events: none; }
+.fc-f > label { position: absolute; z-index: 1; top: 0.75rem; inset-inline: 3.375rem 1rem; overflow: hidden; font-size: 0.8125rem; line-height: 1.4; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; color: var(--color-ink-60); pointer-events: none; }
+.fc-in { width: 100%; min-width: 0; min-height: 4.5rem; padding: 1.75rem 1rem 0.625rem; padding-inline-start: 3.375rem; border: 0; border-radius: 0.9rem; background: transparent; color: var(--color-forest); font-size: 1rem; line-height: 1.6; font-weight: 700; outline: none; transition: background-color 0.2s; }
+.fc-in::placeholder { font-weight: 500; color: var(--color-ink-60); opacity: 1; }
+/* Names and numbers are written left to right, but they start under their label like every other value. */
+[dir='rtl'] .fc-in[dir='ltr'] { padding-inline: 1rem 3.375rem; text-align: right; }
+@media (hover: hover) { .fc-in:hover { background: var(--color-grey-50); } }
+.fc-in:focus-visible, .rs-btn.fc-in[aria-expanded='true'], .is-open > .fc-in { background: transparent; outline: 2px solid var(--color-forest); outline-offset: -2px; }
+/* The thin lines step aside for the field in use. */
+.fc-f:has(> .fc-in:focus-visible)::before, .fc-f:has(> .fc-in:focus-visible) + .fc-f::before, .fc-f.is-open::before, .fc-f.is-open + .fc-f::before, .fc-f:has(.rs-btn:focus-visible)::before { opacity: 0; }
+.fc-f > .dp-panel { scroll-margin-block: 1rem; }
+.fc-i { position: absolute; z-index: 1; top: 1.5rem; inset-inline-start: 1rem; width: 1.5rem; height: 1.5rem; color: var(--c); pointer-events: none; }
+.fc-f .fc-go { position: absolute; top: 1.625rem; inset-inline-end: 1rem; width: 1.25rem; height: 1.25rem; translate: none; color: var(--color-grey-700); pointer-events: none; }
+.fc-f .dp-input, .rs-btn.fc-in { padding-inline-end: 2.75rem; }
+/* The country's flag takes the icon's place. */
+.rs-btn.fc-in { position: relative; }
+.rs-btn.fc-in > img { position: absolute; top: 1.5rem; inset-inline-start: 1rem; }
+
+.fc-err { margin-top: 0.25rem; padding: 0 1rem 0.75rem; padding-inline-start: 3.375rem; font-size: 0.875rem; line-height: 1.5; font-weight: 500; color: var(--color-danger-fg); }
+.fc-f.is-bad { --c: var(--color-danger-fg); }
+.fc-f.is-bad > label { color: var(--color-danger-fg); }
+.fc-f.is-bad > .fc-in:focus-visible { outline-color: var(--color-danger-fg); }
+
+@media (min-width: 48rem) {
+  .fc-top { padding-top: 1.25rem; }
+  .fc-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc-f:nth-child(odd)::before { inset-inline-end: 0; }
+  .fc-f:nth-child(even)::before { inset-inline-start: 0; }
+  .fc-f:nth-child(even)::after { content: ''; position: absolute; z-index: 1; inset-block: 1.125rem; inset-inline-start: 0; width: 1px; background: var(--color-grey-200); pointer-events: none; }
+  .fc-f > .dp-panel { inset-inline: 0.5rem auto; width: 21rem; }
+  .fc-f:nth-child(even) > .dp-panel { inset-inline: auto 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .fc-rings input, .fc-rings input::after { transition: none; } }
