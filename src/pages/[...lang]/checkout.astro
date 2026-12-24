@@ -1,6 +1,7 @@
 ---
 /**
- * Checkout, design pass Dec 17 2026: trip → travellers → extras → payment method → secure payment page → confirmed.
+ * Checkout, design pass Dec 17 2026: two steps (Dec 24): 1) the trip with who is travelling, 2) payment with
+ * the extras and promo code under it. Then the secure payment page and the confirmation.
  * Mocked from end to end: sample prices, no payment provider, no charge, and no card or passport data is saved or
  * sent (inputs carry no name, nothing is submitted, the page keeps state in memory only).
  * Patterns: Booking/Skyscanner (stepper, sticky summary on laptop, total bar on phones), Klook (extras as tiles),
@@ -73,7 +74,7 @@ const cfg = {
   visa: 0,
   extras: Object.fromEntries(extras.map((x) => [x.id, x.total])),
   extraBase: Object.fromEntries(extras.map((x) => [x.id, { price: x.price, per: x.per }])),
-  steps: ['trip', 'travellers', 'extras', 'pay'],
+  steps: ['travellers', 'pay'],
   pay: k.pay.payBtn,
   next: k.next,
   promoOk: k.trip.promoOk,
@@ -165,24 +166,17 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             </li>
           ))}
         </ol>
-        <p class="ms-auto min-w-0 text-end text-small text-ink-60 md:hidden"><span data-step-num data-of={`${k.stepOf} {n} ${k.of} {t}`}>{k.stepOf} {num(1)} {k.of} {num(4)}</span></p>
+        <p class="ms-auto min-w-0 text-end text-small text-ink-60 md:hidden"><span data-step-num data-of={`${k.stepOf} {n} ${k.of} {t}`}>{k.stepOf} {num(1)} {k.of} {num(2)}</span></p>
       </div>
       <div class="bar md:hidden" aria-hidden="true"><span data-progress></span></div>
     </div>
 
     <div class="container-x co-grid mt-6 lg:mt-10">
       <div class="min-w-0">
-        <!-- 1 · Trip -->
-        <section class="step-panel" data-panel="trip" aria-labelledby="h-trip">
+        <!-- 1 · The trip on top, then who is travelling -->
+        <section class="step-panel" data-panel="travellers" aria-labelledby="h-trip h-trav">
+          <div class="trip-part" data-trip-part>
           <h2 id="h-trip" class="text-h1 font-bold" tabindex="-1" data-trip-title>{k.trip.title}</h2>
-          <p class="mt-2 text-ink-60">{k.trip.lead}</p>
-
-          <div class="signin mt-6" data-signin>
-            <LineIcon name="person" class="size-8" />
-            <p class="signin-text text-small" data-signin-text data-signed={k.trip.signedIn}>{k.trip.signIn}</p>
-            <a href={L('/sign-in') + '?next=checkout'} class="btn btn-outline btn-sm" data-signin-cta>{k.trip.signInCta}</a>
-          </div>
-
           <ul class="items mt-6" data-items>
             <li class="item" data-item="flight">
               <div class="item-head">
@@ -195,8 +189,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               </div>
               <div class="legs">
                 {[
-                  { key: 'out', lbl: k.trip.out, date: k.trip.outDate, a: '07:40', b: '10:45', from: 'BGW', to: 'IST' },
-                  { key: 'back', lbl: k.trip.ret, date: k.trip.retDate, a: '12:30', b: '15:20', from: 'IST', to: 'BGW' },
+                  { key: 'out', lbl: k.trip.out, date: k.trip.outDate, a: '07:40', b: '10:25', from: 'BGW', to: 'IST' },
+                  { key: 'back', lbl: k.trip.ret, date: k.trip.retDate, a: '12:30', b: '15:15', from: 'IST', to: 'BGW' },
                 ].map((l) => (
                   <div class="leg" data-leg={l.key}>
                     <p class="text-micro font-bold text-ink-60">{l.lbl} · <span data-l-date>{l.date}</span></p>
@@ -257,23 +251,15 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
           <template data-removed-tpl>
             <div class="removed"><span>{k.removed}</span><button type="button" class="link font-bold" data-undo>{k.undo}</button></div>
           </template>
-
-          <details class="promo mt-6">
-            <summary>{k.trip.promo}<Icon name="chevronDown" className="chev size-5" /></summary>
-            <form class="mt-3 flex gap-2" data-promo novalidate>
-              <label class="sr-only" for="promo">{k.trip.promoLabel}</label>
-              <input id="promo" class={field} dir="ltr" placeholder="RAHAL" autocomplete="off" />
-              <button type="submit" class="btn btn-grey">{k.trip.apply}</button>
-            </form>
-            <p class="msg" data-promo-msg hidden role="status"></p>
-          </details>
-        </section>
-
-        <!-- 2 · Travellers -->
-        <section class="step-panel" data-panel="travellers" aria-labelledby="h-trav" hidden>
+          <div class="signin mt-5" data-signin>
+            <LineIcon name="person" class="size-8" />
+            <p class="signin-text text-small" data-signin-text data-signed={k.trip.signedIn}>{k.trip.signIn}</p>
+            <a href={L('/sign-in') + '?next=checkout'} class="btn btn-outline btn-sm" data-signin-cta>{k.trip.signInCta}</a>
+          </div>
+          </div>
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="h-trav" class="text-h1 font-bold" tabindex="-1">{k.travellers.title}</h2>
+              <h2 id="h-trav" class="h-trav font-bold" tabindex="-1">{k.travellers.title}</h2>
               <p class="mt-2 text-ink-60" data-trav-lead>{k.travellers.lead}</p>
               <p class="msg mt-3" role="status" data-draft-note={JSON.stringify(k.draft)} hidden></p>
             </div>
@@ -345,34 +331,11 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
           <p class="msg bad" data-trav-msg hidden role="alert"></p>
         </section>
 
-        <!-- 3 · Extras -->
-        <section class="step-panel" data-panel="extras" aria-labelledby="h-ext" hidden>
-          <h2 id="h-ext" class="text-h1 font-bold" tabindex="-1">{k.extras.title}</h2>
-          <p class="mt-2 text-ink-60">{k.extras.lead}</p>
-          <ul class="extras mt-6">
-            {extras.map((x) => (
-              <li>
-                <button type="button" class="extra" aria-pressed="false" data-extra={x.id}>
-                  <LineIcon name={x.icon} class="size-9" />
-                  <span class="block font-bold">{x.name}</span>
-                  <span class="block text-small text-ink-60">{x.line}</span>
-                  <span class="extra-end">
-                    <span class="text-small"><b class="text-body">{money(x.price)}</b>{x.per && <span class="text-ink-60"> {k.extras.perPerson}</span>}</span>
-                    <span class="tog"><span class="off"><Icon name="plus" className="size-4" />{k.extras.add}</span><span class="on"><Icon name="check" className="size-4" />{k.extras.added}</span></span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <EsimPhoneCheck locale={locale} text={esimNote} tone="line" class="esim-need mt-4" />
-        </section>
-
-        <!-- 4 · Payment method -->
+        <!-- 2 · Payment method, then extras and a promo code -->
         <section class="step-panel" data-panel="pay" aria-labelledby="h-pay" hidden>
           <h2 id="h-pay" class="text-h1 font-bold" tabindex="-1">{k.pay.title}</h2>
           <p class="mt-2 text-ink-60">{k.pay.lead}</p>
           <p class="msg bad" role="alert" data-pay-msg data-text={k.gateway.timedOut} hidden></p>
-          <EsimPhoneCheck locale={locale} text={esimNote} tone="line" class="esim-need mt-6" />
           <div class="methods mt-6" role="radiogroup" aria-labelledby="h-pay">
             {methods.map((m, i) => (
               <label class="method" data-method-row={m.id}>
@@ -402,6 +365,37 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             <p class="mt-3 flex items-center gap-2 text-small"><Icon name="check" className="size-4" />{k.pay.noInterest} · {k.pay.firstToday}</p>
             {aqsatiPath && <a href={L(aqsatiPath)} target="_blank" rel="noopener" class="trust-link mt-1 text-small">{tp.nav.aqsati}<span class="sr-only"> ({tp.newTab})</span><Icon name="external" className="size-4" /></a>}
           </div>
+          <!-- Extras: optional, after the way to pay, and gone when nothing in the trip can take one -->
+          <section class="mt-10" data-extras-part aria-labelledby="h-ext">
+          <h3 id="h-ext" class="text-h2 font-bold">{k.extras.title}</h3>
+          <p class="mt-1 text-ink-60">{k.extras.lead}</p>
+          <ul class="extras mt-4">
+            {extras.map((x) => (
+              <li>
+                <button type="button" class="extra" aria-pressed="false" data-extra={x.id}>
+                  <LineIcon name={x.icon} class="size-9" />
+                  <span class="block font-bold">{x.name}</span>
+                  <span class="block text-small text-ink-60">{x.line}</span>
+                  <span class="extra-end">
+                    <span class="text-small"><b class="text-body">{money(x.price)}</b>{x.per && <span class="text-ink-60"> {k.extras.perPerson}</span>}</span>
+                    <span class="tog"><span class="off"><Icon name="plus" className="size-4" />{k.extras.add}</span><span class="on"><Icon name="check" className="size-4" />{k.extras.added}</span></span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          </section>
+          <EsimPhoneCheck locale={locale} text={esimNote} tone="line" class="esim-need mt-4" />
+
+          <details class="promo mt-6">
+            <summary>{k.trip.promo}<Icon name="chevronDown" className="chev size-5" /></summary>
+            <form class="mt-3 flex gap-2" data-promo novalidate>
+              <label class="sr-only" for="promo">{k.trip.promoLabel}</label>
+              <input id="promo" class={field} dir="ltr" placeholder="RAHAL" autocomplete="off" />
+              <button type="submit" class="btn btn-grey">{k.trip.apply}</button>
+            </form>
+            <p class="msg" data-promo-msg hidden role="status"></p>
+          </details>
           {payPath && <a href={L(payPath)} target="_blank" rel="noopener" class="trust-link mt-4 text-small"><Icon name="lock" className="size-4" />{tp.nav.paymentMethods}<span class="sr-only"> ({tp.newTab})</span><Icon name="external" className="size-4" /></a>}
           <p class="mt-4 text-micro text-ink-60">{k.pay.agree}</p>
         </section>
@@ -635,7 +629,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .co .esim-need { display: none; padding: 0; border: 0; border-radius: 0; }
   .co .esim-need .esim-prompt-ico { inline-size: 1.5rem; background: none; }
   .co:has([data-extra='esim'][aria-pressed='true']) .esim-need,
-  .co:has([data-item='esim']:not([hidden], .is-removed)) .esim-need:not([data-panel='extras'] *) { display: flex; }
+  .co:has([data-item='esim']:not([hidden], .is-removed)) .esim-need { display: flex; }
 </style>
 
 <style>
@@ -643,6 +637,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .co-grid > * { min-width: 0; }
   @media (min-width: 64rem) { .co-grid { grid-template-columns: minmax(0, 1fr) 22rem; gap: 3rem; align-items: start; } }
   .step-panel[hidden] { display: none; }
+  .h-trav { font-size: var(--text-h1); }
+  /* With the trip above it, the form's title steps down a size. */
+  .trip-part { margin-bottom: 2.25rem; }
+  .trip-part ~ div .h-trav { font-size: var(--text-h2); }
   .step-panel:not([hidden]) { animation: checkout-rise 0.32s var(--ease-out-rahal); }
   @keyframes checkout-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
@@ -663,7 +661,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .step.is-done { color: var(--color-forest); }
   .step.is-done .dot { border-color: var(--color-forest); }
   .bar { height: 3px; background: var(--color-grey-200); }
-  .bar span { display: block; height: 100%; width: 25%; background: var(--color-forest); transition: width 0.32s var(--ease-out-rahal); }
+  .bar span { display: block; height: 100%; width: 50%; background: var(--color-forest); transition: width 0.32s var(--ease-out-rahal); }
 
   /* Trip */
   .signin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
@@ -878,13 +876,12 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
     // What was picked on a detail page (hotel, flight or eSIM). Without it, the sample order stays: its dates are
     // the ones printed in the sample trip (Thu 14 – Mon 18 Jan 2027).
-    const order = applyPicks(root, cfg.steps, { flight: cfg.flight, hotel: cfg.hotel, start: new Date(2027, 0, 14), end: new Date(2027, 0, 18) })
+    const order = applyPicks(root, { flight: cfg.flight, hotel: cfg.hotel, start: new Date(2027, 0, 14), end: new Date(2027, 0, 18) })
     if (order) {
       cfg.flight = order.flight
       cfg.hotel = order.hotel
       cfg.esim = order.esim
       cfg.visa = order.visa
-      cfg.steps = order.steps
       cfg.extras = Object.fromEntries(Object.entries(cfg.extraBase).map(([id, x]) => [id, x.per ? x.price * order.pax : x.price]))
       $$('[data-x-total]').forEach((el) => (el.textContent = money(cfg.extras[el.dataset.xTotal!])))
     }
@@ -946,16 +943,9 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     // Steps
     const panels = $$('[data-panel]')
     const stepBtns = $$<HTMLButtonElement>('[data-step-go]')
-    // Steps in use: Extras steps aside while nothing in the trip can take one.
-    const inUse = () => cfg.steps.map((_, i) => i).filter((i) => cfg.steps[i] !== 'extras' || !live || live.extras.length > 0)
-    const near = (from: number, dir: 1 | -1) => (dir > 0 ? inUse().find((i) => i > from) : inUse().findLast((i) => i < from)) ?? from
     const paintSteps = () => {
       const i = state.step
-      const used = inUse()
-      const at = used.indexOf(i) + 1
       stepBtns.forEach((b, k) => {
-        b.closest('li')!.hidden = !used.includes(k)
-        b.querySelector('.dot')!.textContent = nf.format(used.indexOf(k) + 1)
         b.disabled = k > state.reached
         b.classList.toggle('is-now', k === i)
         b.classList.toggle('is-done', k < i || (k <= state.reached && k !== i))
@@ -963,8 +953,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         else b.removeAttribute('aria-current')
       })
       const sn = $('[data-step-num]')
-      sn.textContent = `${sn.dataset.of?.replace('{n}', nf.format(at)).replace('{t}', nf.format(used.length))} · ${stepBtns[i]?.querySelector('.lbl')?.textContent ?? ''}`
-      $('[data-progress]').style.width = `${(at / used.length) * 100}%`
+      sn.textContent = `${sn.dataset.of?.replace('{n}', nf.format(i + 1)).replace('{t}', nf.format(cfg.steps.length))} · ${stepBtns[i]?.querySelector('.lbl')?.textContent ?? ''}`
+      $('[data-progress]').style.width = `${((i + 1) / cfg.steps.length) * 100}%`
     }
     /** `replace` adds no history entry: on load, and when the browser's Back or Forward brought us here. */
     const go = (i: number, { focus = true, replace = false } = {}) => {
@@ -993,7 +983,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       return true
     }
     stepBtns.forEach((b, k) => b.addEventListener('click', () => { if (k <= state.step || !isEmpty()) tryGo(k) }))
-    $('[data-back]').addEventListener('click', () => go(near(state.step, -1)))
+    $('[data-back]').addEventListener('click', () => go(Math.max(0, state.step - 1)))
     let booked = false
     window.addEventListener('popstate', () => {
       if (booked) return
@@ -1002,7 +992,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       const i = cfg.steps.indexOf(id)
       if (i < 0 && id && id !== 'gateway') return
       const to = i < 0 ? state.step : Math.min(i, state.reached)
-      tryGo(inUse().includes(to) ? to : near(to, -1), { focus: false, replace: true })
+      tryGo(to, { focus: false, replace: true })
     })
 
     // Trip: remove with undo
@@ -1157,7 +1147,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     // Next
     $$<HTMLButtonElement>('[data-next]').forEach((b) => b.addEventListener('click', () => {
       if (b.getAttribute('aria-disabled') === 'true') return
-      if (state.step < cfg.steps.length - 1) tryGo(near(state.step, 1))
+      if (state.step < cfg.steps.length - 1) tryGo(state.step + 1)
       else if (tryGo(cfg.steps.length)) openGateway()
     }))
 

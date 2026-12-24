@@ -35,7 +35,8 @@ import { explore } from '../../../i18n/pages/explore'
 import { places, say } from '../../../data/places'
 import { esimCodes, esimName } from '../../../data/esim-destinations'
 import { regionCounts } from '../../../lib/esim-regions'
-import { sampleFlights, sampleHotels, samplePlans, esimPlans, esimDataSteps, esimMaxDays, hotelCityCentres, kmFromCentre, type SampleLeg } from '../../../data/search-sample'
+import { planFlight, type LegPlan } from '../../../lib/route-legs'
+import { sampleFlights, sampleHotels, samplePlans, esimPlans, esimDataSteps, esimMaxDays, hotelCityCentres, kmFromCentre } from '../../../data/search-sample'
 import site from '../../../data/site.json'
 import EsimCheckSheet from '../../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../../components/astro/EsimPhoneCheck.astro'
@@ -73,29 +74,22 @@ const names: Record<string, string> = {
 
 /* ── Flights ─────────────────────────────────────────── */
 const airlineName = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
-/** One leg split into segments for the details panel (a stop = two flights and a wait). */
-const segments = (leg: SampleLeg) => {
-  const s = toMin(leg.dep)
-  if (!leg.stops) return { arr: s + leg.dur, segs: [{ a: s, b: s + leg.dur, from: 'A', to: 'B', len: leg.dur }], wait: 0 }
-  const f1 = Math.round((leg.dur * 0.4) / 5) * 5
-  const wait = Math.round((leg.dur * 0.22) / 5) * 5
-  return { arr: s + leg.dur, wait, segs: [{ a: s, b: s + f1, from: 'A', to: 'V', len: f1 }, { a: s + f1 + wait, b: s + leg.dur, from: 'V', to: 'B', len: leg.dur - f1 - wait }] }
-}
 /** The opened card's timeline: airports as points, flights and the wait between them. */
 type Point = { k: 'at'; t: number; at: string } | { k: 'fly' | 'wait'; len: number }
-const timeline = (seg: ReturnType<typeof segments>): Point[] =>
+const timeline = (seg: LegPlan): Point[] =>
   seg.segs.flatMap((s, n) => [
     ...(n ? [{ k: 'wait' as const, len: seg.wait }] : []),
     { k: 'at' as const, t: s.a, at: s.from },
     { k: 'fly' as const, len: s.len },
     { k: 'at' as const, t: s.b, at: s.to },
   ])
-const flights = sampleFlights.map((x, i) => {
+/** Baghdad to Istanbul first; the script redraws the legs for the route in the address (src/scripts/flight-legs.ts). */
+const flights = sampleFlights.map((flight, i) => {
+  const x = { ...flight, ...planFlight(flight, 'BGW', 'IST', new Date(), new Date()) }
   const h = toMin(x.out.dep) / 60
   const slot = h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night'
   const total = x.out.dur + x.back.dur
-  const out = segments(x.out)
-  const back = segments(x.back)
+  const { out, back } = x
   const r = t.compare.rows
   const arr = (m: number) => `${hm(m)}${m >= 1440 ? ' +1' : ''}`
   const stops = (n: number) => (n === 0 ? t.flights.direct : t.flights.stop)
@@ -203,6 +197,7 @@ const cfg = {
   unlimited: t.esim.unlimited,
   centres: service === 'hotels' ? hotelCityCentres : undefined,
   cmp: { ...t.compare, price: t.compare.rows.price, perNight: t.pricing.perNight, total: t.pricing.total, perPerson: t.flights.perPerson, select: t.select },
+  legs: service === 'flights' ? { h: t.flights.h, m: t.flights.m, direct: t.flights.direct, stop: t.flights.stop, layover: v.flights.layover, tags: v.flights.tags } : undefined,
   mapUi: { ...v.hotels.mapUi, title: v.hotels.map },
   listSep,
 }
