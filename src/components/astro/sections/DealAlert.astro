@@ -3,7 +3,7 @@
  * Deal alert sign-up (design only, Dec 17 2026; Skyscanner price alerts / Airalo deals pattern).
  * Service chips (toggle) + "Where to?" + email → "Turn on alerts" → a confirmation that sums up the choice.
  * Sends nothing: the browser checks the fields and shows the confirmation (and the preview note while
- * src/data/deal-alert.ts says so). With `route`, it becomes a price alert for that one route (flights only).
+ * src/data/deal-alert.ts says so).
  */
 import { pick, type Locale } from '../../../lib/i18n'
 import { homeLayout } from '../../../i18n/pages/home-layout'
@@ -14,55 +14,44 @@ import { Icon } from '../../ui/Icon'
 
 interface Props {
   locale: Locale
-  /** Price alert for one route: airport codes and the city names to show. */
-  route?: { from: string; to: string; fromName: string; toName: string }
   class?: string
 }
-const { locale, route, class: cls = 'bg-grey-50' } = Astro.props
+const { locale, class: cls = 'bg-grey-50' } = Astro.props
 const c = pick(dealAlertCopy, locale, 'deal-alert')
 const tabs = pick(homeLayout, locale, 'home-layout').search.tabs
 const cities = placesFor('city', locale)
 const icons = { flights: 'plane', hotels: 'hotel', esim: 'sim' } as const
-const fill = (s: string) => (route ? s.replace('{from}', route.fromName).replace('{to}', route.toName) : s)
-const id = route ? `alert-${route.from}-${route.to}`.toLowerCase() : 'deal-alert'
+const id = 'deal-alert'
 ---
 
 <section class:list={['py-14 lg:py-20', cls]} aria-labelledby={`${id}-title`}>
   <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16">
     <div data-reveal>
       <span class="grid size-12 place-items-center rounded-full bg-volt"><Icon name="bell" className="size-6" /></span>
-      <h2 id={`${id}-title`} class="mt-4 text-h2 font-bold lg:text-h1">{fill(route ? c.routeTitle : c.title)}</h2>
-      <p class="mt-2 max-w-[44ch] text-soft">{route ? c.routeLine : c.line}</p>
+      <h2 id={`${id}-title`} class="mt-4 text-h2 font-bold lg:text-h1">{c.title}</h2>
+      <p class="mt-2 max-w-[44ch] text-soft">{c.line}</p>
     </div>
 
     <form class="alert-card grid gap-5 rounded-block bg-paper p-5 sm:p-7" data-deal-alert data-pick-one={c.pickOne} data-bad-email={c.badEmail} novalidate data-reveal>
-      {
-        !route && (
-          <fieldset class="grid gap-2" data-interests>
-            <legend class="mb-2 font-bold">{c.interests}</legend>
-            <div class="flex flex-wrap gap-2">
-              {DEAL_ALERT.interests.map((s) => (
-                <button type="button" class="chip alert-chip" aria-pressed="true" data-interest={s} data-label={tabs[s]}>
-                  <span class="alert-check" aria-hidden="true"><Icon name="check" className="size-4" /></span>
-                  <Icon name={icons[s]} className="size-5" />
-                  {tabs[s]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )
-      }
-      {
-        !route && (
-          <div class="grid gap-2">
-            <label for={`${id}-where`} class="font-bold">{c.where}</label>
-            <select id={`${id}-where`} class="alert-field min-h-12 w-full rounded-pill border-2 border-grey-500 bg-paper px-5 text-body" data-where>
-              <option value="">{c.anywhere}</option>
-              {cities.map((p) => <option value={p.code}>{p.city}</option>)}
-            </select>
-          </div>
-        )
-      }
+      <fieldset class="grid gap-2" data-interests>
+        <legend class="mb-2 font-bold">{c.interests}</legend>
+        <div class="flex flex-wrap gap-2">
+          {DEAL_ALERT.interests.map((s) => (
+            <button type="button" class="chip alert-chip" aria-pressed="true" data-interest={s} data-label={tabs[s]}>
+              <span class="alert-check" aria-hidden="true"><Icon name="check" className="size-4" /></span>
+              <Icon name={icons[s]} className="size-5" />
+              {tabs[s]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <div class="grid gap-2">
+        <label for={`${id}-where`} class="font-bold">{c.where}</label>
+        <select id={`${id}-where`} class="alert-field min-h-12 w-full rounded-pill border-2 border-grey-500 bg-paper px-5 text-body" data-where>
+          <option value="">{c.anywhere}</option>
+          {cities.map((p) => <option value={p.code}>{p.city}</option>)}
+        </select>
+      </div>
       <div class="grid gap-2">
         <label for={`${id}-email`} class="font-bold">{c.email}</label>
         <div class="flex flex-col gap-3 sm:flex-row">
@@ -77,7 +66,7 @@ const id = route ? `alert-${route.from}-${route.to}`.toLowerCase() : 'deal-alert
         <span class="grid size-8 shrink-0 place-items-center rounded-full bg-volt"><Icon name="check" className="size-4" /></span>
         <span class="min-w-0">
           <span class="block font-bold">{c.done}</span>
-          <span class="mt-0.5 block text-small" data-alert-summary>{route ? `${route.fromName} – ${route.toName}` : ''}</span>
+          <span class="mt-0.5 block text-small" data-alert-summary></span>
           {DEAL_ALERT.previewNote && <span class="mt-1 block text-small text-soft">{c.note}</span>}
         </span>
       </div>
