@@ -21,6 +21,7 @@ import { exploreDests } from '../../data/explore'
 import { places, say } from '../../data/places'
 import { cityPhoto } from '../../data/photos'
 import { photoUrl } from '../../data/guide-local'
+import { routeFromPrice } from '../../lib/city-price'
 import { liveImage } from '../../lib/images'
 import { iconSvg, type IconName } from '../../lib/icons'
 import { formatNumber, localePath, pick, type Locale } from '../../lib/i18n'
@@ -54,7 +55,8 @@ const offers: BoardCtx['offers'] = {}
 const photos: BoardCtx['photos'] = {}
 for (const p of known) {
   const city = say(p.name, locale)
-  const fare = exploreDests.find((d) => d.code === p.code)?.fare
+  // The lowest fare on the results page this button opens; the script keeps it on today's price.
+  const fare = exploreDests.some((d) => d.code === p.code) ? routeFromPrice(`${airport}-${p.code}`) : 0
   const route = p.country ? tripFor(p.country, locale)?.links.find((l) => l.kind === 'flights' && l.path.includes('/flights/')) : null
   offers[p.code] = [
     tl.flights.replace('{city}', city),

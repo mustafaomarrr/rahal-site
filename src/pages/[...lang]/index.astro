@@ -8,7 +8,7 @@
  * (eSIM, like "Travelers' Choice"), instalments, how it works, partners.
  *
  * Content: real Rahal photos from the repo where clean ones exist (destinations, eSIM, app screens, airline
- * logos); hotel cards, prices, plans and banners stay placeholder frames until content is filled in.
+ * logos); hotel prices are the results page's sample prices until the booking API is in.
  * Banners are the design team's images, all set in src/data/home-banners.ts (3:1 on laptops, 2:1 on phones and tablets).
  * Brand: flat (no gradients, shadows or glow), volt only as a fill, white-led page with one mint band.
  * Then the sections the live rahal.net homepage has (Dec 17, facts only from the live site): app (SuperQi), why Rahal,
@@ -48,8 +48,11 @@ import { liveImage } from '../../lib/images'
 import { home } from '../../i18n/pages/home'
 import { homeLayout } from '../../i18n/pages/home-layout'
 import { editorial } from '../../i18n/pages/editorial'
-import { placesByCode } from '../../data/places'
-import { INSTALMENT_MONTHS } from '../../data/payments'
+import { placesByCode, placesFor } from '../../data/places'
+import { flag } from '../../data/esim-destinations'
+import { cityHotelCards } from '../../lib/city-hotels'
+import { visaCards } from '../../data/visa-cards'
+import { ui } from '../../i18n/ui'
 import { HOME_AIRLINES, HOME_DESTINATIONS, HOME_SECTIONS, HOME_ESIM_CARDS, HOME_HOTEL_CARDS, HOME_WHY_ICONS } from '../../data/home'
 import { HOME_HOTEL_PHOTOS, HOME_STEP_PHOTO, cityPhoto, postPhoto } from '../../data/photos'
 import site from '../../data/site.json'
@@ -69,15 +72,16 @@ const destinations = placesByCode(HOME_DESTINATIONS, locale)
 // Step 3's app screen shows an old promo with a code, so it shows a travel photo instead.
 const steps: (string | null)[] = ['live/app/screen-flight-search.webp', 'live/app/screen-hotel-search.webp', null]
 const airlines = site.partners.airlines.slice(0, HOME_AIRLINES).map((a) => ({ alt: a.alt, img: liveImage(a.image) }))
-const eight = Array.from({ length: HOME_HOTEL_CARDS }, (_, i) => i)
-const six = Array.from({ length: HOME_ESIM_CARDS }, (_, i) => i)
-const months = INSTALMENT_MONTHS
+const hotelCities = cityHotelCards(locale, HOME_HOTEL_CARDS)
+// Countries only (they have a flag); regions such as Europe are on the eSIM page.
+const esimPopular = placesFor('esim', locale).filter((p) => flag(p.code)).slice(0, HOME_ESIM_CARDS)
 
 // ── Sections from the live homepage ──
 const why = HOME_WHY_ICONS.map((icon, i) => ({ icon, label: t.why.points[i] }))
 // Live numbers (rahal.net homepage), from src/data/site-numbers.ts.
 const stats = SITE_NUMBERS.map((n, i) => ({ value: `${formatNumber(n, locale)}+`, label: t.numbers.labels[i] }))
 const ed = pick(editorial, locale, 'editorial')
+const u = pick(ui, locale, 'ui')
 const latest = postsByDate().slice(0, 3)
 // FAQ: questions and answers exactly as on /help (src/data/faq.json); which six: src/data/home-faq.ts.
 const faqIds = HOME_FAQ_IDS
@@ -110,21 +114,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
        src/data/home-personal.ts. Hidden on a first visit. -->
   <HomePersonal locale={locale} />
 
-  <!-- 03 · Promo strip card (Tripadvisor's tinted editorial card) -->
-  <section class="pb-12 lg:pb-16">
-    <div class="container-x">
-      <a href="#pay-title" class="strip card-link flex items-center gap-4 rounded-card bg-mint p-3 pe-4 sm:gap-6 sm:p-4 sm:pe-6" data-reveal>
-        <Photo src="live/posts/qimastercard-rahal-campaign-photo.webp" alt="" widths={[240]} sizes="7rem" class="tilt size-20 shrink-0 rounded-chip sm:size-28" imgClass="absolute inset-0 size-full object-cover object-left" />
-        <span class="flex-1">
-          <span class="block text-h3 font-bold">{t.strip.title}</span>
-          <span class="mt-1 hidden text-small text-soft sm:block">{t.strip.line}</span>
-        </span>
-        <span class="btn btn-outline btn-sm shrink-0 max-sm:hidden">{t.strip.cta}</span>
-        <Icon name="chevron" className="size-6 sm:hidden" />
-      </a>
-    </div>
-  </section>
-
   <!-- 04 · Where to go this month (guides that suit the month; src/data/where-to-go.ts), or the fixed
        destinations row when it is off in src/data/home.ts -->
   {HOME_SECTIONS.whereToGo ? <WhereToGo locale={locale} /> : (
@@ -145,18 +134,14 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   <!-- 04b · Baghdad airport widget on phones and tablets, where the headline has no room beside it -->
   {FLIGHT_BOARD.on && <div class="container-x pb-12 lg:hidden" data-reveal><FlightWidget locale={locale} /></div>}
 
-  <!-- 05 · Hotels (Tripadvisor "Recently viewed" cards with save) — placeholders until content -->
+  <!-- 05 · Hotels by city (Booking, Airbnb): each card opens that city's hotels; the price is that page's lowest -->
   <section class="pb-12 lg:pb-20" aria-labelledby="hotels-title" data-row>
     <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
-        eight.map((i) => (
-          <li class="row-item relative">
-            <Card href={L('/search/hotels')} title={t.ph.title} stars={4} line={t.ph.line} price={t.ph.price} photo={HOME_HOTEL_PHOTOS[i % HOME_HOTEL_PHOTOS.length]} imageLabel={t.ph.image} />
-            <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}>
-              <Icon name="heartOutline" className="save-off size-5" />
-              <Icon name="heart" className="save-on size-5" />
-            </button>
+        hotelCities.map((h, i) => (
+          <li class="row-item">
+            <Card href={h.href} title={h.title} price={h.price} priceCity={h.code} photo={HOME_HOTEL_PHOTOS[i % HOME_HOTEL_PHOTOS.length]} imageLabel={t.ph.image} />
           </li>
         ))
       }
@@ -181,18 +166,14 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 
     <div class="container-x mt-14 lg:mt-20">
       <h3 class="text-h3 font-bold">{t.esim.popular}</h3>
-      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
+      <ul class="esim-list mt-4" data-reveal="stagger">
         {
-          six.map(() => (
+          esimPopular.map((c) => (
             <li>
-              <a href={L('/services/esim')} class="plan flex min-h-16 items-center gap-3 rounded-chip border-2 border-transparent bg-paper px-4 py-3">
-                <span class="h-6 w-8 shrink-0 rounded-[0.25rem] bg-mint" aria-hidden="true" />
-                <span class="flex-1 font-bold">{t.ph.plan}</span>
-                <span class="text-end">
-                  <span class="block text-micro text-soft">{t.esim.from}</span>
-                  <span class="skeleton mt-1 block h-4 w-16" aria-hidden="true" />
-                </span>
-                <Icon name="chevron" className="size-5" />
+              <a href={L(`/search/esim?country=${c.code}`)} class="plan flex min-h-16 items-center gap-3 rounded-chip bg-paper px-3 py-3 sm:px-4">
+                <img src={flag(c.code)} alt="" width="32" height="32" loading="lazy" decoding="async" class="size-8 shrink-0 rounded-full object-cover" />
+                <span class="min-w-0 flex-1 truncate font-bold">{c.city}</span>
+                <Icon name="chevron" className="size-5 shrink-0 max-sm:hidden" />
               </a>
             </li>
           ))
@@ -201,49 +182,20 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </div>
   </section>
 
-  <!-- 07 · Instalments (paper; interactive month picker on a mint card) -->
-  <section class="py-14 lg:py-20" aria-labelledby="pay-title">
-    <div class="container-x grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-      <div data-reveal>
-        <h2 id="pay-title" class="scroll-mt-24 text-h1 font-bold lg:text-display">{t.pay.title}</h2>
-        <p class="mt-3 max-w-[38ch] text-lead text-soft">{t.pay.lead}</p>
-        <a href={L('/services/payments')} class="btn btn-forest mt-7">{t.pay.cta}</a>
-      </div>
-
-      <div class="rounded-block bg-mint p-5 lg:p-8" data-tabs data-reveal>
-        <div role="tablist" aria-label={t.pay.title} class="relative grid grid-cols-3 rounded-pill bg-paper p-1">
-          <span data-tab-pill aria-hidden="true"></span>
-          {
-            months.map((m, i) => (
-              <button type="button" role="tab" id={`pay-tab-${m}`} aria-controls={`pay-${m}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="relative z-[1] min-h-12 rounded-pill text-small font-bold">
-                <span class="tabular-nums">{m}</span> {t.pay.months}
-              </button>
-            ))
-          }
-        </div>
-        {
-          months.map((m, i) => (
-            <div role="tabpanel" id={`pay-${m}`} aria-labelledby={`pay-tab-${m}`} class:list={['panel mt-6', i === 0 && 'is-active']}>
-              <p class="text-small text-soft">{t.pay.monthly}</p>
-              <p class="mt-1 flex items-baseline gap-2">
-                <span class="inline-block h-9 w-40 rounded-chip bg-paper" aria-hidden="true" />
-                <span class="text-small font-bold">× <span class="tabular-nums">{m}</span></span>
-              </p>
-              <ol class="mt-6 flex gap-1.5" data-bars>
-                {Array.from({ length: m }, (_, k) => (
-                  <li class="flex flex-1 flex-col items-center gap-2" style={`--i: ${k}`}>
-                    <span class:list={['block h-2 w-full rounded-pill', k === 0 ? 'bg-forest' : 'bg-paper']} />
-                    <span class="text-micro text-soft tabular-nums">{k + 1}</span>
-                  </li>
-                ))}
-              </ol>
-              <p class="mt-4 text-micro text-soft">
-                {t.pay.payment} 1 / <span class="tabular-nums">{m}</span>
-              </p>
-            </div>
-          ))
-        }
-      </div>
+  <!-- 07 · Visas: what an Iraqi passport needs per country (src/data/visa-cards.ts); each card opens its guide -->
+  <section class="py-14 lg:py-20" aria-labelledby="visa-title" data-row>
+    <RowHead id="visa-title" title={u.nav.visa} lead={ed.visa.lead} prev={t.arrows.prev} next={t.arrows.next} />
+    <ul class="row-track mt-5 lg:mt-8" data-track data-reveal="stagger">
+      {
+        visaCards(locale).map((v) => (
+          <li class="row-item">
+            <Card href={L(`/visa/${v.slug}`)} title={v.name} line={ed.guide.visa[v.kind]} photo={v.photo} />
+          </li>
+        ))
+      }
+    </ul>
+    <div class="container-x mt-7">
+      <a href={L('/visa')} class="btn btn-forest max-sm:w-full">{ed.guide.visaCta}</a>
     </div>
   </section>
 
@@ -300,12 +252,12 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   <section class="bg-grey-50 py-14 lg:py-20 cv-auto" aria-labelledby="numbers-title">
     <div class="container-x">
       <h2 id="numbers-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.numbers.title}</h2>
-      <dl class="mt-8 grid gap-3 sm:grid-cols-3 lg:gap-4" data-reveal="stagger">
+      <dl class="mt-6 grid grid-cols-3 divide-x divide-line rtl:divide-x-reverse lg:mt-10" data-reveal>
         {
           stats.map((s) => (
-            <div class="flex flex-col rounded-block bg-paper p-6 lg:p-8">
-              <dt class="order-2 mt-1 text-soft">{s.label}</dt>
-              <dd class="order-1 text-display font-bold tabular-nums">
+            <div class="flex min-w-0 flex-col px-3 first:ps-0 last:pe-0 lg:px-10">
+              <dt class="order-2 mt-1 text-small text-soft lg:text-body">{s.label}</dt>
+              <dd class="order-1 text-h2 font-bold tabular-nums lg:text-display">
                 <bdi dir="ltr">{s.value}</bdi>
               </dd>
             </div>
@@ -396,37 +348,17 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   /* The visa photos carry brand shapes at their edges: crop them out a little. */
   :global(.photo) { transform: scale(1.14); }
 
-  /* Search tabs: Tripadvisor-style underline that slides to the active tab. */
-
-  /* Promo strip: the photo sits slightly turned, and straightens on hover. */
-  .tilt { transform: rotate(-4deg); transition: transform 0.28s var(--ease-out-rahal); }
-  :global([dir='rtl']) .tilt { transform: rotate(4deg); }
-  @media (hover: hover) { .strip:hover .tilt { transform: rotate(0deg); } }
-
-
-  /* eSIM country rows. */
-  .plan { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .plan:hover { border-color: var(--color-forest); }
+  /* eSIM country rows: two across on phones, three on laptops. */
+  .esim-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  @media (min-width: 64rem) { .esim-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .plan { transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .plan:hover { background: var(--color-grey-50); }
   .plan:active { transform: scale(0.98); }
-
-  @media (prefers-reduced-motion: no-preference) {
-    /* One hero moment: headline, then the services rise in on load. */
-    .home-hero-in { animation: home-hero-in 0.3s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 60ms); }
-    @keyframes home-hero-in { from { opacity: 0; transform: translateY(16px); } }
-    :global(html.js) .panel.is-active { animation: home-panel-in 0.28s var(--ease-out-rahal) both; }
-    @keyframes home-panel-in { from { opacity: 0; transform: translateY(8px); } }
-    .panel.is-active [data-bars] li { animation: bar-in 0.28s var(--ease-out-rahal) both; animation-delay: calc(var(--i) * 40ms); }
-    @keyframes bar-in { from { opacity: 0; transform: scaleY(0.4); } }
-  }
 </style>
 
 <script>
   import '../../scripts/tabs'
   import '../../scripts/rows'
   import '../../scripts/reveal'
-
-  // Save toggles (design only).
-  for (const b of document.querySelectorAll<HTMLButtonElement>('.save')) {
-    b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')))
-  }
+  import '../../scripts/city-prices'
 </script>

@@ -7,13 +7,19 @@
  * - `slugs`: the URL word for a country, where the English name doesn't make a good one. A country with a travel
  *   guide uses the guide's slug (src/data/guides.json) so /travel-guide/<x> and /services/esim/<x> match.
  * - `guides`: country code → travel guide slug, for guides whose English name doesn't match the country's.
- * - `plans`: the plan cards on each page (sample sizes from the design; prices show as placeholders).
+ * - `allLanguages`: every country has an Arabic page. English and Kurdish pages are built only for the popular ones:
+ *   the "most asked for" row (POPULAR in esim-destinations.ts), countries with a travel guide or a flight route page,
+ *   and `popular` below. Set it to true to build every country in all three languages. Where a page isn't built, links
+ *   and the language switch open the eSIM results for that country instead.
+ * - `plans`: the plan cards on each page (sizes and days; each must be a plan in search-sample.ts, which holds its sample price).
  * - `related`: how many other popular countries to link at the bottom.
  * Copy: src/i18n/pages/esim-country.ts.
  */
 export const ESIM_COUNTRY_PAGES = {
   on: true,
   index: [] as string[],
+  allLanguages: false,
+  popular: ['US', 'KW', 'OM', 'CN', 'KR', 'SG', 'AM', 'CH', 'AT', 'BE', 'CY', 'TN'] as string[],
   slugs: {
     US: 'usa',
     GB: 'united-kingdom',

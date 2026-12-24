@@ -8,6 +8,7 @@
 import { Logo } from '../ui/Logo'
 import { Icon } from '../ui/Icon'
 import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../../lib/i18n'
+import { switchPath } from '../../lib/esim-country-pages'
 import { superQiLink } from '../../lib/handoff'
 import { ui } from '../../i18n/ui'
 import { bookings } from '../../i18n/pages/bookings'
@@ -30,11 +31,14 @@ const services = [
   { href: '/services/flights', label: t.nav.flights, desc: t.nav.servicesDesc.flights, icon: 'takeoff' as const },
   { href: '/services/hotels', label: t.nav.hotels, desc: t.nav.servicesDesc.hotels, icon: 'hotel' as const },
   { href: '/services/esim', label: t.nav.esim, desc: t.nav.servicesDesc.esim, icon: 'sim' as const },
-  { href: '/services/payments', label: t.nav.payments, desc: t.nav.servicesDesc.payments, icon: 'payments' as const },
+  { href: '/visa', label: t.nav.visa, desc: t.nav.servicesDesc.visa, icon: 'stamp' as const },
+]
+/** One "Travel guide" menu: the guide and the blog. */
+const guide = [
+  { href: '/travel-guide', label: t.nav.guide, desc: t.nav.guideDesc.guide, icon: 'globe' as const },
+  { href: '/blog', label: t.nav.blog, desc: t.nav.guideDesc.blog, icon: 'chat' as const },
 ]
 const nav = [
-  { href: '/travel-guide', label: t.nav.guide },
-  { href: '/blog', label: t.nav.blog },
   { href: '/help', label: t.nav.help },
   // wide: shown on wide laptops only (1280+); About stays in the menu and footer, so long Kurdish labels fit at 1024.
   { href: '/about', label: t.nav.about, wide: true },
@@ -48,9 +52,9 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
       <Logo className="h-7 w-16" />
     </a>
 
-    <nav aria-label={t.nav.services} class="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1">
+    <nav aria-label={t.brand} class="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1">
       <!-- Not `relative`: the panel is placed against the sticky header, so it spans the full width under it. -->
-      <details class="mega group" data-header-menu>
+      <details class="mega group" data-header-menu data-hover-menu>
         <summary class:list={['flex min-h-12 cursor-pointer items-center gap-1 whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100 group-open:bg-grey-100', isCurrent('/services') && 'bg-grey-100']}>
           {t.nav.services}
           <Icon name="chevronDown" className="size-5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
@@ -80,11 +84,35 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
           </div>
         </div>
       </details>
+      <details class="drop group relative" data-header-menu data-hover-menu>
+        <summary class:list={['flex min-h-12 cursor-pointer items-center gap-1 whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100 group-open:bg-grey-100', guide.some((g) => isCurrent(g.href)) && 'bg-grey-100']}>
+          {t.nav.guide}
+          <Icon name="chevronDown" className="size-5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
+        </summary>
+        <ul class="drop-panel absolute start-0 top-full mt-2 w-88 rounded-card border border-grey-200 bg-paper p-2">
+          {guide.map((g) => (
+            <li>
+              <a href={L(g.href)} aria-current={isCurrent(g.href) ? 'page' : undefined} class:list={['flex min-h-12 items-start gap-4 rounded-chip p-3 transition-colors duration-200 hover:bg-grey-50', isCurrent(g.href) && 'bg-grey-50']}>
+                <span class="grid size-12 shrink-0 place-items-center rounded-chip bg-grey-100"><Icon name={g.icon} className="size-6" /></span>
+                <span class="min-w-0 pt-0.5">
+                  <span class="block font-bold">{g.label}</span>
+                  <span class="mt-1 block text-small text-soft">{g.desc}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
       {nav.map((n) => (
         <a href={L(n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined} class:list={['grid min-h-12 place-items-center whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100', isCurrent(n.href) && 'bg-grey-100', n.wide && 'lg:max-xl:hidden']}>
           {n.label}
         </a>
       ))}
+      <!-- My bookings: by name, with its ticket icon (Dec 24), last of the links. Below lg it sits with the buttons. -->
+      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class:list={['flex min-h-12 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100', isCurrent('/bookings') && 'bg-grey-100']}>
+        <Icon name="ticket" className="size-5" />
+        {myBookings}
+      </a>
     </nav>
 
     <div class="flex shrink-0 items-center gap-1">
@@ -96,14 +124,14 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
         <ul class="lang-panel absolute end-0 top-full mt-2 min-w-40 rounded-card border border-grey-200 bg-paper p-2">
           {LOCALES.map((l) => (
             <li>
-              <a href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} aria-current={l === locale ? 'true' : undefined} class:list={['flex min-h-12 items-center rounded-chip px-3 transition-colors duration-200 hover:bg-grey-100', l === locale && 'font-bold']}>
+              <a href={localePath(l, switchPath(l, path))} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} data-lang-link aria-current={l === locale ? 'true' : undefined} class:list={['flex min-h-12 items-center rounded-chip px-3 transition-colors duration-200 hover:bg-grey-100', l === locale && 'font-bold']}>
                 {LOCALE_META[l].label}
               </a>
             </li>
           ))}
         </ul>
       </details>
-      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class="hdr-bookings grid size-12 shrink-0 place-items-center rounded-pill transition-colors duration-200 hover:bg-grey-100" aria-label={myBookings} title={myBookings}><Icon name="ticket" className="size-6" /></a>
+      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class:list={['hdr-bookings flex min-h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 font-medium transition-colors duration-200 hover:bg-grey-100 lg:hidden', isCurrent('/bookings') && 'bg-grey-100']}><Icon name="ticket" className="size-5" />{myBookings}</a>
       <a href={L('/sign-in')} class="btn btn-grey btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex" aria-label={t.common.signIn} data-acct-link={acct.href} data-acct-label={acct.label}><Icon name="person" className="size-5" /><span class="lg:max-xl:sr-only" data-acct-text>{t.common.signIn}</span></a>
       <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="header" class="btn btn-primary btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex">
         {t.common.downloadApp}
@@ -141,15 +169,29 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
             ))}
           </ul>
         </li>
+        <li>
+          <a href={L(guide[0].href)} class="block py-2 text-h1 font-bold">{t.nav.guide}</a>
+          <ul class="mb-2 grid grid-cols-2 gap-2">
+            {guide.map((g) => (
+              <li>
+                <a href={L(g.href)} class="flex min-h-12 items-center gap-2 rounded-chip border border-line-dark px-3 py-2 text-small font-medium">
+                  <Icon name={g.icon} className="size-5 text-volt" />
+                  {g.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
         {nav.map((n) => (
           <li><a href={L(n.href)} class="block py-2 text-h1 font-bold">{n.label}</a></li>
         ))}
+        <li><a href={L('/bookings')} class="flex items-center gap-2 py-2 text-h1 font-bold"><Icon name="ticket" className="size-7 text-volt" />{myBookings}</a></li>
         <li><a href={L('/help') + '#contact-us'} class="block py-2 text-h2 font-bold text-mint">{t.nav.contact}</a></li>
       </ul>
       <ul class="mt-6 flex gap-2" aria-label={t.a11y.language}>
         {LOCALES.map((l) => (
           <li>
-            <a href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} class:list={['chip', l === locale && 'is-active']}>
+            <a href={localePath(l, switchPath(l, path))} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} data-lang-link class:list={['chip', l === locale && 'is-active']}>
               {LOCALE_META[l].label}
             </a>
           </li>
@@ -175,18 +217,18 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
   .site-menu[open] .menu-links > li:nth-child(n + 7) { animation-delay: 0.24s; }
   @keyframes menu-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
   @keyframes menu-link { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-  .mega > summary::-webkit-details-marker, .lang > summary::-webkit-details-marker { display: none; }
-  .mega > summary, .lang > summary { list-style: none; }
+  .mega > summary::-webkit-details-marker, .drop > summary::-webkit-details-marker, .lang > summary::-webkit-details-marker { display: none; }
+  .mega > summary, .drop > summary, .lang > summary { list-style: none; }
   .is-hidden { transform: translateY(-100%); }
 
   /* Desktop menus: flat forest scrim under the header, panel fades and rises 8px. */
   .header-scrim { position: fixed; inset: 0; z-index: 30; background: color-mix(in srgb, var(--color-forest) 40%, transparent); }
   .header-scrim:not([hidden]) { animation: scrim-in 0.2s var(--ease-out-rahal); }
-  .mega[open] .mega-panel, .lang[open] .lang-panel { animation: menu-panel-in 0.2s var(--ease-out-rahal); }
+  .mega[open] .mega-panel, .drop[open] .drop-panel, .lang[open] .lang-panel { animation: menu-panel-in 0.2s var(--ease-out-rahal); }
   @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes menu-panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    .header-scrim:not([hidden]), .mega[open] .mega-panel, .lang[open] .lang-panel { animation: none; }
+    .header-scrim:not([hidden]), .mega[open] .mega-panel, .drop[open] .drop-panel, .lang[open] .lang-panel { animation: none; }
   }
 </style>
 
@@ -207,6 +249,14 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
   syncAccount()
   document.addEventListener('account:change', syncAccount)
 
+  // Language links keep the trip: the page's query (dates, places, plan) goes along to the other language.
+  // Not from the paid confirmation (#done), which belongs to one finished booking.
+  const keepQuery = (e: Event) => {
+    const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[data-lang-link]')
+    if (a) a.search = location.hash === '#done' ? '' : location.search
+  }
+  for (const type of ['pointerdown', 'focusin', 'click']) document.addEventListener(type, keepQuery, true)
+
   const menu = document.getElementById('site-menu') as HTMLDialogElement | null
   const opener = document.getElementById('menu-open')
   opener?.addEventListener('click', () => menu?.showModal())
@@ -215,55 +265,55 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
     if (t === menu || t.closest('[data-menu-close]') || t.closest('a')) menu.close()
   })
 
-  /* Desktop menus (services mega menu + language). Native <details>, so they open without JS too. */
+  /* Desktop menus (services mega menu, travel guide + language). Native <details>, so they open without JS too. */
   const header = document.getElementById('site-header')
   const scrim = document.getElementById('header-scrim')
   const menus = Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-header-menu]'))
-  const mega = document.querySelector<HTMLDetailsElement>('details.mega')
   const anyOpen = () => menus.some((d) => d.open)
   const closeAll = (except?: HTMLDetailsElement) => menus.forEach((d) => { if (d !== except) d.open = false })
   const syncScrim = () => { if (scrim) scrim.hidden = !anyOpen() }
 
-  // Hover intent for the services menu (mouse only); click and keyboard keep the native toggle.
+  // Hover intent for the services and travel guide menus (mouse only); click and keyboard keep the native toggle.
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
-  let openTimer = 0
-  let closeTimer = 0
-  let openedByHover = false
-  const clearTimers = () => { window.clearTimeout(openTimer); window.clearTimeout(closeTimer) }
-  const searchOpen = () => !!document.querySelector('[data-pop]:not([hidden])')
+  // The homepage search box's own popovers (.pop); other pages use [data-pop] for things that are always on the page.
+  const searchOpen = () => !!document.querySelector('.pop[data-pop]:not([hidden])')
 
   menus.forEach((d) => {
     d.addEventListener('toggle', () => {
       if (d.open) closeAll(d) // one menu at a time
-      else if (d === mega) { openedByHover = false; clearTimers() }
       syncScrim()
     })
     // A link inside the menu closes it (and keeps it closed if the page comes back from the back/forward cache).
     d.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) d.open = false })
   })
 
-  if (mega) {
-    mega.addEventListener('pointerenter', (e) => {
+  document.querySelectorAll<HTMLDetailsElement>('details[data-hover-menu]').forEach((menuEl) => {
+    let openTimer = 0
+    let closeTimer = 0
+    let openedByHover = false
+    const clearTimers = () => { window.clearTimeout(openTimer); window.clearTimeout(closeTimer) }
+    menuEl.addEventListener('toggle', () => { if (!menuEl.open) { openedByHover = false; clearTimers() } })
+    menuEl.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse' || !finePointer.matches) return
       window.clearTimeout(closeTimer)
-      if (mega.open || searchOpen()) return
-      openTimer = window.setTimeout(() => { openedByHover = true; mega.open = true }, 120)
+      if (menuEl.open || searchOpen()) return
+      openTimer = window.setTimeout(() => { openedByHover = true; menuEl.open = true }, 120)
     })
-    mega.addEventListener('pointerleave', (e) => {
+    menuEl.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return
       window.clearTimeout(openTimer)
-      if (mega.open && openedByHover) closeTimer = window.setTimeout(() => { mega.open = false }, 200)
+      if (menuEl.open && openedByHover) closeTimer = window.setTimeout(() => { menuEl.open = false }, 200)
     })
     // A click on a menu that hover opened pins it open instead of closing it straight away.
-    mega.querySelector('summary')?.addEventListener('click', (e) => {
+    menuEl.querySelector('summary')?.addEventListener('click', (e) => {
       window.clearTimeout(openTimer)
-      if (mega.open && openedByHover) {
+      if (menuEl.open && openedByHover) {
         e.preventDefault()
         openedByHover = false
         clearTimers()
       }
     })
-  }
+  })
 
   // Close on outside click (the scrim included) and on Esc.
   document.addEventListener('click', (e) => {
@@ -281,13 +331,16 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
   window.addEventListener('pageshow', () => { closeAll(); syncScrim() })
   window.matchMedia('(min-width: 64rem)').addEventListener('change', (e) => { if (!e.matches) closeAll() })
 
-  // Hide on scroll down, show on scroll up (never while a menu is open).
+  // Hide on scroll down, show on scroll up (never while a menu is open or keyboard focus is inside).
+  // Tabbing back into a hidden bar brings it down, so nobody moves through links they can't see.
+  const keyboardInside = () => !!header?.querySelector(':focus-visible')
+  header?.addEventListener('focusin', () => { if (keyboardInside()) header.classList.remove('is-hidden') })
   let last = window.scrollY
   window.addEventListener(
     'scroll',
     () => {
       const y = window.scrollY
-      header?.classList.toggle('is-hidden', y > last && y > 140 && !anyOpen())
+      header?.classList.toggle('is-hidden', y > last && y > 140 && !anyOpen() && !keyboardInside())
       last = y
     },
     { passive: true },

@@ -1,14 +1,14 @@
 ---
 /**
  * /about (v4 look, Dec 17, design phase): PageHero → the story and the name (live) → what we do (service Cards)
- * → mission and vision → four pillars + IATA → placeholder image band → work with us (careers, Maktab Rahal).
+ * → mission and vision → four pillars + IATA → the eight values → placeholder image band → work with us (careers, Maktab Rahal).
  * Copy: src/i18n/pages/company.ts (live about page, shortened). Images are placeholder frames.
  */
 import Base from '../../layouts/Base.astro'
 import PageHero from '../../components/astro/PageHero.astro'
 import { PAGE_PHOTOS, SERVICE_PHOTOS } from '../../data/photos'
+import Values from '../../components/astro/Values.astro'
 import Card from '../../components/astro/Card.astro'
-import Placeholder from '../../components/astro/Placeholder.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
 import { company } from '../../i18n/pages/company'
@@ -26,7 +26,7 @@ const services = [
   { href: '/services/flights', title: u.nav.flights, photo: SERVICE_PHOTOS.flights },
   { href: '/services/hotels', title: u.nav.hotels, photo: SERVICE_PHOTOS.hotels },
   { href: '/services/esim', title: u.nav.esim, photo: SERVICE_PHOTOS.esim },
-  { href: '/services/payments', title: u.nav.payments, photo: SERVICE_PHOTOS.payments },
+  { href: '/visa', title: u.nav.visa, photo: SERVICE_PHOTOS.visa },
 ]
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'AboutPage', '@id': `${absUrl(locale, '/about')}#page`, url: absUrl(locale, '/about'), name: t.summary.title, description: t.summary.body, inLanguage: inLang(locale), about: { '@id': ORG_ID }, isPartOf: { '@id': WEBSITE_ID } },
@@ -143,16 +143,11 @@ const join = [
     </div>
   </section>
 
-  <!-- Placeholder image band -->
-  <section class="py-12 lg:py-16" aria-label={c.ph.team}>
-    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[2fr_1fr] lg:gap-4" data-reveal>
-      <Placeholder class="aspect-[4/3] w-full rounded-block md:aspect-auto md:h-full" label={c.ph.team} />
-      <div class="grid gap-3 max-md:hidden lg:gap-4">
-        <Placeholder class="aspect-[4/3] w-full rounded-block" label={c.ph.office} />
-        <Placeholder class="aspect-[4/3] w-full rounded-block" label={c.ph.office} />
-      </div>
-    </div>
-    <p class="container-x mt-8 text-center text-h2 font-bold" data-reveal>{t.closing}</p>
+  <Values locale={locale} />
+
+  <!-- Closing line. Team and office photos can go above it once Rahal sends them. -->
+  <section class="py-12 lg:py-16">
+    <p class="container-x text-center text-h2 font-bold" data-reveal>{t.closing}</p>
   </section>
 
   <!-- Work with us -->

@@ -7,7 +7,8 @@ import { receiptRows, rulesFor, type BookingFacts } from '../data/booking-rules'
 import { hotelPolicy } from '../data/detail-sample'
 import type { bookings } from '../i18n/pages/bookings'
 
-export type ManageCopy = (typeof bookings)['ar']['manage']
+/** `noRefund` is the hotel page's own sentence for a rate that gives nothing back (detail.ts, hotel.cancelNo). */
+export type ManageCopy = (typeof bookings)['ar']['manage'] & { noRefund: string }
 export type Tab = 'current' | 'past' | 'requests' | 'drafts'
 export type ManageInput = Omit<BookingFacts, 'paid'> & {
   ref: string
@@ -54,14 +55,17 @@ export function manageData(b: ManageInput, m: ManageCopy, f: Fmt): ManageData {
   const v = { fee: f.money(r.cancelFee), refund: f.money(r.refund), date }
   const rules: string[] = []
   // A hotel booking without dates (shouldn't happen) gets no rule lines rather than a sentence with a gap.
-  if (live && !(b.kind === 'hotel' && paid && !r.deadline)) {
+  if (r.cancel === 'noRefund') {
+    if (live) rules.push(m.noRefund)
+  } else if (live && r.cancel !== 'ask' && !(b.kind === 'hotel' && paid && !r.deadline)) {
     if (paid) rules.push(fill(m.change[r.change], { fee: f.money(r.changeFee), date }))
     rules.push(fill(m.cancel[r.cancel], v))
-    if (b.kind === 'hotel') rules.push(fill(m.times, { in: hotelPolicy.checkIn, out: hotelPolicy.checkOut }))
   }
+  if (rules.length && b.kind === 'hotel') rules.push(fill(m.times, { in: hotelPolicy.checkIn, out: hotelPolicy.checkOut }))
 
   const note = b.status === 'cancelled' ? m.cancelledNote : b.tab === 'past' ? m.pastNote : b.status === 'pending' ? m.pendingNote : ''
-  const rows = receiptRows({ ...b, paid }).map(([k, n]): [string, string] => [fill(m.rc.rows[k as keyof ManageCopy['rc']['rows']], { n: f.num(b.nights ?? 1) }), f.money(n)])
+  // A visa has one line, named like its card.
+  const rows = b.kind === 'visa' ? [[b.sub, f.money(b.price)] as [string, string]] : receiptRows({ ...b, kind: b.kind, paid }).map(([k, n]): [string, string] => [fill(m.rc.rows[k as keyof ManageCopy['rc']['rows']], { n: f.num(b.nights ?? 1) }), f.money(n)])
   const receipt = paid && b.status !== 'cancelled'
     ? { rows, total: f.money(b.price), issued: b.booked ? f.date(b.booked) : '', method: b.method ?? '', extra: b.aqsati ?? '' }
     : null
@@ -89,7 +93,7 @@ export function manageData(b: ManageInput, m: ManageCopy, f: Fmt): ManageData {
     start: b.start ?? null,
     end: b.end ?? null,
     changeFee: r.changeFee ? f.money(r.changeFee) : '',
-    refund: live && paid ? { early: f.money(r.refundEarly), late: f.money(r.refund), deadline: r.deadline } : null,
+    refund: live && paid && r.cancel !== 'ask' ? { early: f.money(r.refundEarly), late: f.money(r.refund), deadline: r.deadline } : null,
     receipt,
     cal,
   }

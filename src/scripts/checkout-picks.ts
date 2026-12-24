@@ -4,14 +4,19 @@
  *   kind=hotel&hotel=N&room=ID        (from /hotel/N)
  *   kind=flight&flight=AIRLINE&fare=ID&bags=N   (from /flight/N)
  *   kind=esim&plan=N                  (from /esim/plan/N)
+ *   kind=visa&visa=SLUG&type=N        (from /visa/SLUG)
  * plus anything added from "Complete your trip": addHotel=N, addFlight=AIRLINE, addEsim=N.
  * Prices use the same sample data and date curve as the results cards and detail pages, so the total at
- * checkout is the total the person saw. No `kind` (or an unknown one) keeps the sample flight + hotel order.
+ * checkout is the total the person saw. An eSIM on its own takes two steps, like Airalo and Grab: the plan with the
+ * contact details, then payment. No `kind` (or an unknown one) keeps the sample flight + hotel order.
+ * The confirmation, the title and the extras follow whatever is still in the trip: see `refit`.
  */
 import { starsLabel } from '../lib/stars'
 import { fmt, readTrip, round1000, setText, tripFactor } from './detail-common'
 import { hm, toMin } from '../lib/flight-time'
 import { dayFactor } from '../lib/day-price'
+import { roomNight, ticketTotal } from '../lib/price'
+import { freeCancelBy, MAX_TRAVELLERS } from '../lib/trip-rules'
 
 type Leg = { dep: string; dur: number; stops: 0 | 1; via: string }
 type Pax = 'adult' | 'child' | 'infant'
@@ -21,11 +26,14 @@ export type Picks = {
   currency: string
   base: string
   names: Record<string, string>
-  hotels: { name: string; price: number; stars: number; free: boolean; bf: boolean; photo: string; rooms: Record<string, number> }[]
+  hotels: { name: string; price: number; /** Taxes and fees, % of the room price. */ tax: number; stars: number; free: boolean; bf: boolean; photo: string; rooms: Record<string, number> }[]
   flights: { air: string; name: string; price: number; out: Leg; back: Leg }[]
   fares: Record<string, { add: number; bags: [number, number] }>
-  plans: { gb: number; days: number; price: number }[]
-  pax: Record<Pax, number>
+  /** Every eSIM plan; `region` is '' for a plan that covers one country. */
+  plans: { gb: number; days: number; price: number; region: string }[]
+  /** Region code -> how many countries it covers, in words. */
+  covers: Record<string, string>
+  visas: Record<string, { name: string; options: { label: string; stay: string; price: number }[] }>
   bag: { price: number; kg: number; max: number }
   freeDays: number
   /** eSIM country -> the city people usually fly to there (for an eSIM added beside a flight or hotel). */
@@ -61,66 +69,94 @@ export type Picks = {
     travellerN: string
     hotelLead: string
     esimLead: string
+    yourPlan: string
     contactOnly: string
     guestDetails: string
     guestStep: string
     hotelContact: string
+    visa: string
     doneSteps: { flight: string[]; hotel: string[]; esim: string[] }
   }
 }
 
-type Kind = 'flight' | 'hotel' | 'esim'
+type Kind = 'flight' | 'hotel' | 'esim' | 'visa'
 type Trav = Pax[] | 'lead' | 'none'
+type Part = {
+  kind: Kind
+  price: number
+  /** How many people the extras count for. */
+  pax: number
+  trav: Trav
+  extras: string[]
+  /** How this item reads when it leads the order: the page title, the summary and the confirmation. */
+  title: string
+  dates: string
+  who: string
+  name: string
+  route: string
+  when: string
+  /** What My bookings needs for its rules: fare and travellers (flight), or whether the stay refunds (hotel). */
+  facts: Record<string, string>
+}
+
+/** The order as it stands after an item is removed or put back. */
+export type Live = {
+  /** The extras this trip can still take; a chosen one that isn't here no longer counts. */
+  extras: string[]
+  /** The leading item's facts and its last day (return flight or check-out; null for a one-way flight). */
+  facts: Record<string, string>
+  end: Date | null
+  /** "BGW → IST" while a flight is in the order. */
+  route: string
+}
 
 /**
- * What the checkout script needs back: prices per item, how many people extras are for, steps and extras to
- * show, and `refit`, which sets the traveller forms again when an item is removed or put back.
+ * What the checkout script needs back: prices per item, how many people extras are for, the steps, and `refit`, which
+ * fits the traveller forms, extras, title and confirmation to the items still in the trip.
  */
 export type Order = {
   flight: number
   hotel: number
   esim: number
+  visa: number
   pax: number
   steps: string[]
-  extras: string[]
-  refit: (on: Record<Kind, boolean>) => void
-  /** The trip's days, for the confirmation's calendar file; an eSIM on its own has none. */
+  live: Live
+  refit: (on: Record<Kind, boolean>) => Live
+  /** First day, return flight (null: one way) and hotel check-out; an eSIM or a visa on its own has none. */
   start: Date | null
   end: Date | null
+  stay: Date | null
 }
+/** The sample order's prices, shown when nothing was picked. */
+export type Sample = { flight: number; hotel: number; start: Date; end: Date }
 
 /** The URL keys the "Complete your trip" strip on the detail pages adds (src/scripts/trip-bundle.ts). */
-export const ADD_PARAM: Record<Kind, string> = { hotel: 'addHotel', flight: 'addFlight', esim: 'addEsim' }
+export const ADD_PARAM: Record<Exclude<Kind, 'visa'>, string> = { hotel: 'addHotel', flight: 'addFlight', esim: 'addEsim' }
 
 const DAY = 86_400_000
-const MAX_TRAVELLERS = 9
 const fill = (t: string, key: string, v: string) => t.replace(`{${key}}`, v)
 /** Keeps a Latin run like "5 GB" in one piece inside Arabic text (textContent can't use <bdi>). */
 const iso = (s: string) => `\u2068${s}\u2069`
 
-export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null {
+export function applyPicks(root: HTMLElement, allSteps: string[], sample: Sample): Order | null {
   const raw = root.dataset.picks
   if (!raw) return null
   const p = JSON.parse(raw) as Picks
   const w = p.w
   const q = new URLSearchParams(location.search)
   const kind = q.get('kind') as Kind | null
-  if (kind !== 'flight' && kind !== 'hotel' && kind !== 'esim') return null
   const f = fmt(p.intl, p.currency)
   const plural = (n: number, one: string, many: string) => `${f.num(n)} ${n === 1 ? one : many}`
   const items = (k: Kind) => root.querySelectorAll<HTMLElement>(`[data-item="${k}"], [data-row="${k}"], [data-done-ico="${k}"]`)
-  const show = (on: Kind[]) => (['flight', 'hotel', 'esim'] as Kind[]).forEach((k) => items(k).forEach((el) => (el.hidden = !on.includes(k))))
+  const show = (on: Kind[]) => (['flight', 'hotel', 'esim', 'visa'] as Kind[]).forEach((k) => items(k).forEach((el) => (el.hidden = !on.includes(k))))
   const back = (path: string) => {
     const a = root.querySelector<HTMLAnchorElement>('[data-back-link]')
-    if (a) a.href = `${p.base}${path}?${q}`
-  }
-  const done = (name: string, route: string, when: string) => {
-    setText(root, '[data-done-name]', name)
-    setText(root, '[data-done-route]', route)
-    setText(root, '[data-done-dates]', when)
-    // "What happens next" fits what was booked: tickets, a hotel stay or an eSIM to install.
-    const next = w.doneSteps[kind]
-    root.querySelectorAll<HTMLElement>('[data-done-steps] [data-step-text]').forEach((el, i) => { if (next?.[i]) el.textContent = next[i] })
+    if (!a) return
+    // Read when it's used: an add-on removed here leaves the address, and must not come back with the arrow.
+    const aim = () => (a.href = `${p.base}${path}${location.search}`)
+    aim()
+    for (const e of ['pointerdown', 'click']) a.addEventListener(e, aim)
   }
 
   /* ── Traveller forms: one per person (passport details), one lead guest (hotel) or none (eSIM) ── */
@@ -134,6 +170,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const types = list === 'lead' ? (['adult'] as Pax[]) : list === 'none' ? [] : list.slice(0, MAX_TRAVELLERS)
     sets.forEach((fs, i) => {
       const t = types[i]
+      fs.dataset.pax = t ?? ''
       fs.hidden = !t
       fs.disabled = !t
       if (!t) return
@@ -164,8 +201,10 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     root.querySelectorAll<HTMLElement>('[data-extra]').forEach((b) => (b.closest('li')!.hidden = !ids.includes(b.dataset.extra!)))
 
   /* ── Filling each item card and its summary row ───── */
+  /** Last free-cancellation day for a room, or null when it doesn't refund (or that day has passed). */
+  const freeHotel = (h: Picks['hotels'][number], roomId: string, start: Date) => (h.free && roomId !== 'twin' ? freeCancelBy(start, p.freeDays) : null)
   const fillHotel = (h: Picks['hotels'][number], roomId: string, start: Date, nights: number, rooms: number, total: number) => {
-    const free = h.free && roomId !== 'twin'
+    const freeBy = freeHotel(h, roomId, start)
     const bf = h.bf || roomId === 'family'
     const nightsTxt = plural(nights, w.nights.one, w.nights.other)
     const roomsTxt = rooms > 1 ? ` · ${plural(rooms, w.guests.room, w.guests.rooms)}` : ''
@@ -181,9 +220,8 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
       el.setAttribute('aria-label', starsLabel(document.documentElement.lang, h.stars))
       ;[...el.children].forEach((s, i) => ((s as HTMLElement).hidden = i >= h.stars))
     })
-    const freeBy = new Date(start.getTime() - p.freeDays * DAY)
-    setText(root, '[data-h-free-text]', free ? fill(w.freeUntil, 'date', f.day(freeBy)) : w.noRefund)
-    root.querySelectorAll<HTMLElement>('[data-h-free-ico]').forEach((el) => (el.hidden = !free))
+    setText(root, '[data-h-free-text]', freeBy ? fill(w.freeUntil, 'date', f.day(freeBy)) : w.noRefund)
+    root.querySelectorAll<HTMLElement>('[data-h-free-ico]').forEach((el) => (el.hidden = !freeBy))
   }
 
   const fillFlight = (fl: Picks['flights'][number], fareId: string, from: string, to: string, start: Date, end: Date | null, who: string, bags: number, total: number) => {
@@ -219,8 +257,13 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const dayWord = r === 'one' ? w.days.one : r === 'few' ? w.days.few : w.days.many
     return `${plan.gb === 0 ? w.unlimited : iso(`${f.num(plan.gb)} ${w.gb}`)} · ${f.num(plan.days)} ${dayWord}`
   }
-  const fillEsim = (plan: Picks['plans'][number], place: string) => {
+  const fillEsim = (plan: Picks['plans'][number], place: string, code = '') => {
     const size = planSize(plan)
+    // The country's flag instead of the SIM drawing; bundles like Europe keep the drawing.
+    if (/^[A-Z]{2}$/.test(code) && code !== 'EU') {
+      const img = Object.assign(document.createElement('img'), { src: `/flags/${code.toLowerCase()}.svg`, alt: '', width: 36, height: 36 })
+      root.querySelector('[data-item="esim"] .ico')?.replaceChildren(img)
+    }
     setText(root, '[data-e-title]', size)
     setText(root, '[data-e-sub]', place)
     setText(root, '[data-e-row]', `${iso('eSIM')} · ${size}`)
@@ -228,33 +271,95 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     return size
   }
 
-  type Part = { kind: Kind; price: number; pax: number; trav: Trav; extras: string[] }
   const parts: Part[] = []
   const groupsOf = (a: number, c: number, i: number) => ([['adult', a], ['child', c], ['infant', i]] as const).filter(([, n]) => n > 0)
   const whoOf = (g: ReturnType<typeof groupsOf>) => g.map(([k, n]) => `${w.pax[k]} × ${f.num(n)}`).join(' · ')
   const listOf = (g: ReturnType<typeof groupsOf>): Pax[] => g.flatMap(([k, n]) => Array.from({ length: n }, () => k))
 
+  const hotelPart = (h: Picks['hotels'][number], roomId: string, city: string, start: Date, end: Date | null, guests: number, rooms: number, total: number, extras: string[]): Part => {
+    const dates = f.range(start, end)
+    return {
+      kind: 'hotel', price: total, pax: guests, trav: 'lead', extras,
+      title: fill(w.stayIn, 'city', city), dates, who: `${plural(guests, w.guests.one, w.guests.many)} · ${plural(rooms, w.guests.room, w.guests.rooms)}`,
+      name: h.name, route: city, when: dates, facts: { rf: freeHotel(h, roomId, start) ? '1' : '0' },
+    }
+  }
+  const flightPart = (name: string, fareId: string, from: string, to: string, start: Date, end: Date | null, groups: ReturnType<typeof groupsOf>, total: number, extras: string[]): Part => {
+    const dates = f.range(start, end)
+    const count = (k: Pax) => groups.find(([g]) => g === k)?.[1] ?? 0
+    return {
+      kind: 'flight', price: total, pax: count('adult') + count('child'), trav: listOf(groups), extras,
+      title: fill(w.tripTo, 'city', p.names[to] ?? to), dates, who: whoOf(groups),
+      name, route: `${from} → ${to}`, when: dates, facts: { f: fareId, x: String(groups.reduce((sum, [, n]) => sum + n, 0)) },
+    }
+  }
+  const esimPart = (plan: Picks['plans'][number], place: string, size: string): Part => ({
+    kind: 'esim', price: plan.price, pax: 1, trav: 'none', extras: [],
+    title: fill(w.esimFor, 'country', place), dates: place, who: '', name: 'eSIM', route: place, when: size, facts: {},
+  })
+  const hotelExtras = (to: string) => (to === 'IST' ? ['esim', 'transfer', 'cover'] : ['cover'])
+
+  /* ── Travellers, extras, title and confirmation fit whatever is still in the trip ── */
+  let stay: Date | null = null
+  let flightEnd: Date | null = null
+  const refit = (on: Record<Kind, boolean>): Live => {
+    // Everything removed: nothing to pay for, so the page keeps the words of the first item until one is put back.
+    const live = parts.some((x) => on[x.kind]) ? parts.filter((x) => on[x.kind]) : parts.slice(0, 1)
+    const head = live[0]
+    const list = live.find((x) => Array.isArray(x.trav))
+    travellers(list ? list.trav : live.some((x) => x.trav === 'lead') ? 'lead' : 'none')
+    // The trip has an eSIM already: don't offer a second one as an extra.
+    const extras = [...new Set(live.flatMap((x) => x.extras))].filter((id) => id !== 'esim' || !live.some((x) => x.kind === 'esim'))
+    extrasOnly(extras)
+    setText(root, '[data-trip-title]', head.title)
+    setText(root, '[data-sum-dates]', head.dates)
+    setText(root, '[data-sum-who]', head.who)
+    setText(root, '[data-done-name]', head.name)
+    setText(root, '[data-done-route]', head.route)
+    setText(root, '[data-done-dates]', head.when)
+    root.querySelectorAll<HTMLElement>('[data-done-ico]').forEach((el) => (el.hidden = el.dataset.doneIco !== head.kind))
+    // "What happens next" fits what was booked: tickets, a hotel stay or an eSIM to install.
+    // A visa shares the hotel's first line (the confirmation arrives by text and email); the rest doesn't apply to it.
+    const next = head.kind === 'visa' ? w.doneSteps.hotel.slice(0, 1) : w.doneSteps[head.kind]
+    root.querySelectorAll<HTMLElement>('[data-done-steps] > li').forEach((el, i) => (el.hidden = i >= next.length))
+    root.querySelectorAll<HTMLElement>('[data-done-steps] [data-step-text]').forEach((el, i) => { if (next[i]) el.textContent = next[i] })
+    if (head.kind === 'visa') setText(root, '[data-contact-lead]', w.hotelContact)
+    return { extras, facts: head.facts, end: head.kind === 'flight' ? flightEnd : head.kind === 'hotel' ? stay : null, route: live.find((x) => x.kind === 'flight')?.route ?? '' }
+  }
+  const price = (k: Kind) => parts.find((x) => x.kind === k)?.price ?? 0
+  const all: Record<Kind, boolean> = { flight: true, hotel: true, esim: true, visa: true }
+
+  /** Nothing (or nothing known) was picked: the sample flight + hotel the page is built with. */
+  const sampleOrder = (): Order => {
+    const city = p.names.IST
+    const adults = groupsOf(2, 0, 0)
+    const text = (sel: string) => root.querySelector(sel)?.textContent?.trim() ?? ''
+    const as = { title: text('[data-trip-title]'), dates: text('[data-sum-dates]'), when: text('[data-done-dates]') }
+    stay = flightEnd = sample.end
+    parts.push(
+      { ...flightPart(text('[data-done-name]'), 'standard', 'BGW', 'IST', sample.start, sample.end, adults, sample.flight, ['esim', 'bag', 'seat', 'transfer', 'lounge', 'cover']), ...as, who: text('[data-sum-who]') },
+      { ...hotelPart({ ...p.hotels[0], name: text('[data-h-name]') }, 'standard', city, sample.start, sample.end, 2, 1, sample.hotel, hotelExtras('IST')), dates: as.dates, when: as.when, facts: { rf: '1' } },
+    )
+    return { flight: sample.flight, hotel: sample.hotel, esim: 0, visa: 0, pax: 2, steps: allSteps, live: refit(all), refit, start: sample.start, end: sample.end, stay: sample.end }
+  }
+  if (kind !== 'flight' && kind !== 'hotel' && kind !== 'esim' && kind !== 'visa') return sampleOrder()
+
   /* ── The main pick: hotel ─────────────────────────── */
-  const trip = readTrip(q, kind === 'hotel' ? 'hotels' : 'flights')
+  const trip = readTrip(q, kind === 'hotel' ? 'hotels' : kind === 'visa' ? 'visa' : 'flights')
+  // A one-way flight has no last day of its own; a hotel added beside it runs for the usual number of nights.
+  const end = trip.end ?? new Date(trip.start.getTime() + p.bundle.onewayNights * DAY)
   let dest = ''
   if (kind === 'hotel') {
     const n = Number(q.get('hotel'))
     const h = p.hotels[n - 1]
-    if (!h) return null
+    if (!h) return sampleOrder()
     const roomId = q.get('room') && q.get('room')! in h.rooms ? q.get('room')! : 'standard'
     dest = q.get('dest') || 'IST'
     const city = p.names[dest] ?? dest
-    const night = round1000(h.rooms[roomId] * tripFactor(trip, dest, 'hotels'))
-    const total = night * trip.nights * trip.rooms
-    const guests = trip.adults + trip.children
-    const dates = f.range(trip.start, trip.end)
+    const total = roomNight(h.rooms[roomId], tripFactor(trip, dest, 'hotels'), h.tax) * trip.nights * trip.rooms
     fillHotel(h, roomId, trip.start, trip.nights, trip.rooms, total)
-    setText(root, '[data-trip-title]', fill(w.stayIn, 'city', city))
-    setText(root, '[data-sum-dates]', dates)
-    setText(root, '[data-sum-who]', `${plural(guests, w.guests.one, w.guests.many)} · ${plural(trip.rooms, w.guests.room, w.guests.rooms)}`)
-    done(h.name, city, dates)
     back(`/hotel/${n}`)
-    parts.push({ kind, price: total, pax: guests, trav: 'lead', extras: dest === 'IST' ? ['esim', 'transfer', 'cover'] : ['cover'] })
+    parts.push(hotelPart(h, roomId, city, trip.start, trip.end, trip.adults + trip.children, trip.rooms, total, hotelExtras(dest)))
   }
 
   /* ── The main pick: flight ────────────────────────── */
@@ -262,7 +367,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const key = q.get('flight') ?? ''
     const idx = p.flights.findIndex((x, i) => x.air === key || String(i + 1) === key)
     const fl = p.flights[idx]
-    if (!fl) return null
+    if (!fl) return sampleOrder()
     const from = q.get('from') || 'BGW'
     const to = q.get('to') || 'IST'
     dest = to
@@ -270,51 +375,60 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const base = round1000(fl.price * tripFactor(trip, `${from}-${to}`, 'flights'))
     const per = round1000(base * (1 + p.fares[fareId].add))
     const groups = groupsOf(trip.adults, trip.children, trip.infants)
-    const tickets = groups.reduce((sum, [k, n]) => sum + round1000(per * p.pax[k]) * n, 0)
     const bags = Math.max(0, Math.min(p.bag.max, Number(q.get('bags')) || 0))
     // ?bags= is extra bags per traveller (fare step, max p.bag.max each); infants have no bag allowance.
-    const total = tickets + bags * (trip.adults + trip.children) * p.bag.price
-    const who = whoOf(groups)
-    const end = trip.oneway ? null : trip.end
-    const dates = f.range(trip.start, end)
-    fillFlight(fl, fareId, from, to, trip.start, end, who, bags, total)
-    setText(root, '[data-trip-title]', fill(w.tripTo, 'city', p.names[to] ?? to))
-    setText(root, '[data-sum-dates]', dates)
-    setText(root, '[data-sum-who]', who)
-    done(fl.name, `${from} → ${to}`, dates)
+    const total = ticketTotal(per, trip) + bags * (trip.adults + trip.children) * p.bag.price
+    flightEnd = trip.oneway ? null : trip.end
+    fillFlight(fl, fareId, from, to, trip.start, flightEnd, whoOf(groups), bags, total)
     back(`/flight/${idx + 1}`)
     // Bags were chosen on the fare step; Istanbul and Baghdad extras only where they apply.
     const extras = ['seat', 'cover', ...(to === 'IST' ? ['esim', 'transfer'] : []), ...(from === 'BGW' ? ['lounge'] : [])]
-    parts.push({ kind, price: total, pax: trip.adults + trip.children, trav: listOf(groups), extras })
+    parts.push(flightPart(fl.name, fareId, from, to, trip.start, flightEnd, groups, total, extras))
   }
 
   /* ── The main pick: eSIM ──────────────────────────── */
   if (kind === 'esim') {
     const n = Number(q.get('plan'))
     const plan = p.plans[n - 1]
-    if (!plan) return null
-    const country = q.get('country') || 'TR'
-    const cname = p.names[country] ?? country
+    if (!plan) return sampleOrder()
+    const asked = (q.get('country') ?? '').toUpperCase()
+    const country = plan.region || (asked in p.names && !(asked in p.covers) ? asked : 'TR')
+    const covers = p.covers[country]
+    const cname = p.names[country]
     dest = p.hubs[country] ?? ''
-    const size = fillEsim(plan, cname)
-    setText(root, '[data-trip-title]', fill(w.esimFor, 'country', cname))
-    setText(root, '[data-sum-dates]', cname)
-    setText(root, '[data-sum-who]', size)
-    done('eSIM', cname, size)
+    const size = fillEsim(plan, covers ? `${cname} · ${covers}` : cname, country)
     back(`/esim/plan/${n}`)
-    parts.push({ kind, price: plan.price, pax: 1, trav: 'none', extras: [] })
+    parts.push(esimPart(plan, cname, covers ? `${size} · ${covers}` : size))
+  }
+
+  /* ── The main pick: a visa. One form per traveller, passport details included ── */
+  if (kind === 'visa') {
+    const slug = q.get('visa') ?? ''
+    const v = p.visas[slug]
+    const o = v?.options[Number(q.get('type')) - 1]
+    if (!v || !o) return sampleOrder()
+    const groups = groupsOf(trip.adults, trip.children, trip.infants)
+    const total = o.price * (trip.adults + trip.children + trip.infants)
+    const what = o.stay ? `${o.label} · ${o.stay}` : o.label
+    setText(root, '[data-v-title]', `${w.visa} · ${v.name}`)
+    setText(root, '[data-v-sub]', `${what} · ${whoOf(groups)}`)
+    setText(root, '[data-v-row]', `${w.visa} · ${v.name}`)
+    setText(root, '[data-v-price]', f.money(total))
+    back(`/visa/${slug}`)
+    parts.push({
+      kind, price: total, pax: trip.adults + trip.children, trav: listOf(groups), extras: [],
+      title: `${w.visa} · ${v.name}`, dates: o.label, who: whoOf(groups), name: w.visa, route: v.name, when: what, facts: {},
+    })
   }
 
   /* ── Add-ons from "Complete your trip" (same prices as the detail page showed) ── */
   const r = p.bundle
-  const end = trip.end ?? new Date(trip.start.getTime() + r.onewayNights * DAY)
   const nights = trip.end ? trip.nights : r.onewayNights
   const from = q.get('from') || 'BGW'
-  const people = trip.adults + trip.children + (kind === 'hotel' ? 0 : trip.infants)
   const rooms = kind === 'hotel' ? trip.rooms : Math.max(1, Math.ceil((trip.adults + trip.children) / r.guestsPerRoom))
   const added: Kind[] = []
-  const addOn = (k: Kind, part: Omit<Part, 'kind'>) => {
-    parts.push({ kind: k, ...part })
+  const addOn = (k: Exclude<Kind, 'visa'>, part: Part) => {
+    parts.push(part)
     added.push(k)
     items(k).forEach((el) => (el.dataset.addon = ADD_PARAM[k]))
   }
@@ -322,50 +436,65 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const hotelId = Number(q.get(ADD_PARAM.hotel))
     const h = p.hotels[hotelId - 1]
     if (kind !== 'hotel' && h) {
-      const total = round1000(h.price * dayFactor(trip.start, dest)) * nights * rooms
+      const total = roomNight(h.price, dayFactor(trip.start, dest), h.tax) * nights * rooms
       fillHotel(h, 'standard', trip.start, nights, rooms, total)
-      addOn('hotel', { price: total, pax: trip.adults + trip.children, trav: 'lead', extras: ['cover'] })
+      addOn('hotel', hotelPart(h, 'standard', p.names[dest] ?? dest, trip.start, end, trip.adults + trip.children, rooms, total, hotelExtras(dest)))
     }
     const fl = p.flights.find((x) => x.air === q.get(ADD_PARAM.flight))
     if (kind !== 'flight' && fl && from !== dest) {
       const ft = { ...trip, end, oneway: false }
-      const total = round1000(fl.price * tripFactor(ft, `${from}-${dest}`, 'flights')) * people
-      const groups = groupsOf(trip.adults, trip.children, kind === 'hotel' ? 0 : trip.infants)
+      const total = ticketTotal(round1000(fl.price * tripFactor(ft, `${from}-${dest}`, 'flights')), trip)
+      const groups = groupsOf(trip.adults, trip.children, trip.infants)
       fillFlight(fl, 'light', from, dest, trip.start, end, whoOf(groups), 0, total)
-      addOn('flight', { price: total, pax: trip.adults + trip.children, trav: listOf(groups), extras: ['seat', 'cover'] })
+      flightEnd = end
+      addOn('flight', flightPart(fl.name, 'light', from, dest, trip.start, end, groups, total, ['seat', 'cover']))
     }
     const plan = p.plans[Number(q.get(ADD_PARAM.esim)) - 1]
     if (kind !== 'esim' && plan) {
       // The country whose usual city is this trip's destination, else the city itself.
       const country = Object.keys(p.hubs).find((c) => p.hubs[c] === dest)
-      fillEsim(plan, (country && p.names[country]) ?? p.names[dest] ?? dest)
-      addOn('esim', { price: plan.price, pax: 1, trav: 'none', extras: [] })
+      const place = (country && p.names[country]) ?? p.names[dest] ?? dest
+      addOn('esim', esimPart(plan, place, fillEsim(plan, place, country)))
     }
   }
   root.querySelectorAll<HTMLElement>('[data-added]').forEach((el) => (el.hidden = !added.includes(el.closest<HTMLElement>('[data-item]')?.dataset.item as Kind)))
   show(parts.map((x) => x.kind))
-  // The confirmation's icon (and what it says next) follows the main pick, not the add-ons.
-  root.querySelectorAll<HTMLElement>('[data-done-ico]').forEach((el) => (el.hidden = el.dataset.doneIco !== kind))
-
-  /* ── Travellers and extras fit whatever is still in the trip ── */
-  const refit = (on: Record<Kind, boolean>) => {
-    const live = parts.filter((x) => on[x.kind])
-    const flight = live.find((x) => Array.isArray(x.trav))
-    travellers(flight ? flight.trav : live.some((x) => x.trav === 'lead') ? 'lead' : 'none')
-  }
-  refit({ flight: true, hotel: true, esim: true })
-  const extras = [...new Set(parts.flatMap((x) => x.extras))]
-  extrasOnly(extras)
+  stay = end
+  const live = refit(all)
   let steps = allSteps
-  if (!extras.length) {
-    // An eSIM on its own needs no extras step.
-    root.querySelector('[data-panel="extras"]')?.remove()
-    root.querySelector('[data-step-go="extras"]')?.closest('li')?.remove()
-    root.querySelectorAll<HTMLElement>('[data-step-go] .dot').forEach((el, i) => (el.textContent = f.num(i + 1)))
-    steps = allSteps.filter((s) => s !== 'extras')
+  const dropStep = (id: string) => {
+    root.querySelector(`[data-panel="${id}"]`)?.remove()
+    root.querySelector(`[data-step-go="${id}"]`)?.closest('li')?.remove()
+    steps = steps.filter((x) => x !== id)
   }
-  const price = (k: Kind) => parts.find((x) => x.kind === k)?.price ?? 0
-  const dated = parts.some((x) => x.kind !== 'esim')
-  const lastDay = kind === 'flight' && trip.oneway && !added.length ? null : end
-  return { flight: price('flight'), hotel: price('hotel'), esim: price('esim'), pax: Math.max(...parts.map((x) => x.pax)), steps, extras, refit, start: dated ? trip.start : null, end: dated ? lastDay : null }
+  if (!live.extras.length) dropStep('extras')
+  if (kind === 'esim' && parts.length === 1) {
+    esimOnly(root, w.esimLead, w.yourPlan)
+    dropStep('trip')
+  }
+  root.querySelectorAll<HTMLElement>('[data-step-go] .dot').forEach((el, i) => (el.textContent = f.num(i + 1)))
+  const dated = parts.some((x) => x.kind !== 'esim' && x.kind !== 'visa')
+  return { flight: price('flight'), hotel: price('hotel'), esim: price('esim'), visa: price('visa'), pax: Math.max(...parts.map((x) => x.pax)), steps, live, refit, start: dated ? trip.start : null, end: dated ? flightEnd : null, stay: dated ? stay : null }
+}
+
+/**
+ * An eSIM on its own: the plan, the phone check, the contact details and the promo code share the first step, so
+ * nobody passes a review page with one line on it. The parts move over from the trip step (which then goes).
+ */
+function esimOnly(root: HTMLElement, lead: string, yours: string) {
+  const trip = root.querySelector<HTMLElement>('[data-panel="trip"]')!
+  const panel = root.querySelector<HTMLElement>('[data-panel="travellers"]')!
+  const form = panel.querySelector<HTMLElement>('[data-trav]')!
+  setText(panel, '#h-trav', trip.querySelector('[data-trip-title]')!.textContent ?? '')
+  panel.querySelector<HTMLElement>('[data-trav-lead]')!.hidden = true
+  panel.querySelectorAll<HTMLElement>('[data-contact-head]').forEach((el) => (el.hidden = false))
+  setText(panel, '[data-contact-lead]', lead)
+  // Nothing else is in the order, so there is nothing to remove it from: Back changes the plan.
+  trip.querySelector<HTMLElement>('[data-remove="esim"]')!.hidden = true
+  // The confirmation speaks of a plan, not a trip, and there is no trip to share.
+  setText(root, '[data-yours]', yours)
+  root.querySelector<HTMLElement>('[data-share-trip]')!.hidden = true
+  const check = root.querySelector<HTMLElement>('[data-panel="pay"] .esim-need')
+  form.before(...[trip.querySelector('[data-items]'), check].filter((el) => el !== null))
+  form.after(...['[data-signin]', '[data-trip-empty]', '[data-removed-tpl]', '.promo'].map((sel) => trip.querySelector(sel)).filter((el) => el !== null))
 }

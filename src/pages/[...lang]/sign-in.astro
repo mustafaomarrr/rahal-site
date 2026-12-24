@@ -63,7 +63,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
                 </select>
                 <Icon name="chevronDown" className="size-4" />
               </span>
-              <input id="phone" data-phone type="tel" inputmode="numeric" autocomplete="tel-national" dir="ltr" placeholder={t.phoneHint} maxlength="13" aria-describedby="phone-err" />
+              <input id="phone" data-phone type="tel" inputmode="numeric" autocomplete="tel-national" dir="ltr" placeholder={t.phoneHint} maxlength="24" aria-describedby="phone-err" />
             </div>
             <p id="phone-err" class="err" data-phone-err hidden role="alert"></p>
 
@@ -94,7 +94,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
                 ))}
               </div>
             </fieldset>
-            <p class="err" data-otp-err hidden role="alert"></p>
+            <p id="otp-err" class="err" data-otp-err hidden role="alert"></p>
             <p class="ok" data-otp-ok hidden role="status"></p>
 
             <button type="submit" class="btn btn-forest btn-block mt-8" data-verify disabled>{t.verify}</button>
@@ -138,9 +138,10 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
   @keyframes signin-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-mint); --li-accent: var(--color-paper); }
 
-  .phone-field { display: flex; direction: ltr; min-height: 3.5rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-chip); background: var(--color-paper); transition: border-color 0.2s; }
+  .phone-field { display: flex; direction: ltr; min-height: 3.5rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); background: var(--color-paper); transition: border-color 0.2s; }
   .phone-field:focus-within { border-color: var(--color-forest); }
-  .phone-field.is-bad { border-color: var(--color-status-alert); }
+  .phone-field:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .phone-field.is-bad { border-color: var(--color-danger-fg); }
   .dial { position: relative; display: flex; align-items: center; border-inline-end: 1.5px solid var(--color-grey-200); }
   .dial select { appearance: none; height: 100%; padding-inline: 1rem 2rem; background: transparent; font-weight: 700; font-size: 1rem; cursor: pointer; }
   .dial :global(svg) { position: absolute; right: 0.6rem; pointer-events: none; }
@@ -149,18 +150,19 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
   .seg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; }
   .seg label { position: relative; }
   .seg input { position: absolute; opacity: 0; inset: 0; }
-  .seg span { display: flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-200); font-weight: 500; font-size: var(--text-small); cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+  .seg span { display: flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); font-weight: 500; font-size: var(--text-small); cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
   .seg input:checked + span { border-color: var(--color-forest); background: var(--color-mint); font-weight: 700; }
   .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
   .otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
-  .otp input { width: 100%; aspect-ratio: 1 / 1.15; max-height: 4rem; text-align: center; font-size: 1.5rem; font-weight: 700; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-chip); background: var(--color-paper); outline: none; font-variant-numeric: tabular-nums; transition: border-color 0.2s, background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .otp input { width: 100%; aspect-ratio: 1 / 1.15; max-height: 4rem; text-align: center; font-size: 1.5rem; font-weight: 700; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); background: var(--color-paper); outline: none; font-variant-numeric: tabular-nums; transition: border-color 0.2s, background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   .otp input:focus { border-color: var(--color-forest); }
+  .otp input:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   .otp input.filled { background: var(--color-mint); border-color: var(--color-forest); }
-  .otp.is-bad input { border-color: var(--color-status-alert); background: var(--color-paper); animation: shake 0.32s var(--ease-in-out-rahal); }
+  .otp.is-bad input { border-color: var(--color-danger-fg); background: var(--color-paper); animation: shake 0.32s var(--ease-in-out-rahal); }
   @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
-  .err { margin-top: 0.5rem; font-size: var(--text-small); font-weight: 500; color: #B42318; }
+  .err { margin-top: 0.5rem; font-size: var(--text-small); font-weight: 500; color: var(--color-danger-fg); }
   .ok { margin-top: 0.5rem; font-size: var(--text-small); font-weight: 500; }
   .err[hidden], .ok[hidden] { display: none; }
   .back { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-weight: 500; }
@@ -173,6 +175,9 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
 </style>
 
 <script>
+  import { digitsOnly, nationalNumber } from '../../lib/digits'
+  import { checkoutReturn } from '../../lib/return-path'
+
   const root = document.querySelector<HTMLElement>('[data-auth]')
   if (root) {
     const cfg = JSON.parse(root.dataset.auth!) as { badPhone: string; wrong: string; resent: string; next: string; home: string }
@@ -188,20 +193,24 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
     const field = root.querySelector<HTMLElement>('[data-field]')!
     let full = ''
 
-    // Group the number as 3-3-4 while typing.
+    // Group the number as 3-3-4 while typing. A pasted +964, 00964 or 0770… keeps the national number only.
+    const dials = [...dial.options].map((o) => o.value)
     phone.addEventListener('input', () => {
-      const d = phone.value.replace(/\D/g, '').replace(/^0/, '').slice(0, 10)
+      const { dial: code, digits: d } = nationalNumber(phone.value, dial.value, dials)
+      dial.value = code
       phone.value = [d.slice(0, 3), d.slice(3, 6), d.slice(6)].filter(Boolean).join(' ')
       field.classList.remove('is-bad')
+      phone.removeAttribute('aria-invalid')
       phoneErr.hidden = true
     })
 
     root.querySelector<HTMLFormElement>('[data-screen="phone"]')!.addEventListener('submit', (e) => {
       e.preventDefault()
-      const d = phone.value.replace(/\D/g, '')
+      const d = digitsOnly(phone.value)
       const ok = dial.value === '+964' ? /^7\d{9}$/.test(d) : d.length >= 7
       if (!ok) {
         field.classList.add('is-bad')
+        phone.setAttribute('aria-invalid', 'true')
         phoneErr.textContent = cfg.badPhone
         phoneErr.hidden = false
         phone.focus()
@@ -225,23 +234,30 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
       boxes.forEach((b) => b.classList.toggle('filled', b.value !== ''))
       verify.disabled = code().length !== 6
     }
+    // The error is tied to every box while it shows.
+    function otpBad(on: boolean) {
+      otpWrap.classList.toggle('is-bad', on)
+      otpErr.hidden = !on
+      boxes.forEach((b) => {
+        if (on) { b.setAttribute('aria-invalid', 'true'); b.setAttribute('aria-describedby', otpErr.id) }
+        else { b.removeAttribute('aria-invalid'); b.removeAttribute('aria-describedby') }
+      })
+    }
     function resetOtp() {
       boxes.forEach((b) => (b.value = ''))
-      otpWrap.classList.remove('is-bad')
-      otpErr.hidden = true
+      otpBad(false)
       otpOk.hidden = true
       sync()
     }
     boxes.forEach((b, i) => {
       b.addEventListener('input', () => {
-        const d = b.value.replace(/\D/g, '')
+        const d = digitsOnly(b.value)
         if (d.length > 1) {
           fill(d, i)
           return
         }
         b.value = d
-        otpWrap.classList.remove('is-bad')
-        otpErr.hidden = true
+        otpBad(false)
         if (d && i < 5) boxes[i + 1].focus()
         sync()
         if (code().length === 6) verify.focus()
@@ -253,7 +269,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
       })
       b.addEventListener('paste', (e) => {
         e.preventDefault()
-        fill((e.clipboardData?.getData('text') ?? '').replace(/\D/g, ''), 0)
+        fill(digitsOnly(e.clipboardData?.getData('text') ?? ''), 0)
       })
       b.addEventListener('focus', () => b.select())
     })
@@ -267,9 +283,8 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
       e.preventDefault()
       if (code().length !== 6) return
       if (code() === '000000') {
-        otpWrap.classList.add('is-bad')
         otpErr.textContent = cfg.wrong
-        otpErr.hidden = false
+        otpBad(true)
         otpOk.hidden = true
         return
       }
@@ -277,7 +292,10 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
       try { sessionStorage.setItem('rahal-demo-phone', full) } catch { /* private mode */ }
       const next = new URLSearchParams(location.search).get('next')
       const nextLink = root.querySelector<HTMLAnchorElement>('[data-done-next]')!
-      if (next !== 'checkout') {
+      // Checkout sends its own address, so "Continue booking" opens the same trip.
+      const back = next === 'checkout' ? cfg.next : checkoutReturn(next, location.origin)
+      if (back) nextLink.href = back
+      else {
         nextLink.hidden = true
         root.querySelector<HTMLElement>('[data-done-account]')!.classList.replace('btn-grey', 'btn-primary')
       }

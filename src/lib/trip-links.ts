@@ -57,7 +57,7 @@ export function tripFor(iso: string | null | undefined, locale: Locale, skip: Tr
   }
   if (esimCountries.has(iso)) {
     const own = TRIP_LINKS.esimCountryPath?.(iso.toLowerCase())
-    const page = own ? null : esimCountryPages().find((p) => p.code === iso)
+    const page = own ? null : esimCountryPages().find((p) => p.code === iso && p.locales.includes(locale))
     links.push(own ? { kind: 'esim', path: own, follow: true } : page ? { kind: 'esim', path: page.path, follow: page.index } : { kind: 'esim', path: `/search/esim?country=${iso}`, follow: false })
   }
   if (guide) links.push({ kind: 'guide', path: `/travel-guide/${guide.slug}`, follow: true })

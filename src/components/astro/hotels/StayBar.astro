@@ -1,0 +1,207 @@
+---
+/**
+ * The stay, in the summary of the hotel results: check-in, check-out and guests as one joined field.
+ * Each part opens its own panel: a calendar for both dates at once, or guests and rooms. The panel hangs under
+ * the field from tablets up and is a bottom sheet on phones, with its button in thumb reach.
+ * References (Mobbin): Tripadvisor web (joined fields, two months under them), Booking.com and Klook iOS
+ * (months that scroll, nights on the button). Behaviour: src/scripts/stay-bar.ts.
+ */
+import { Icon } from '../../ui/Icon'
+import { pick, type Locale } from '../../../lib/i18n'
+import { searchCopy } from '../../../i18n/pages/search'
+import { homeFinder } from '../../../i18n/pages/home-finder'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = pick(searchCopy, locale, 'search')
+const f = pick(homeFinder, locale, 'home-finder')
+const d = t.v2.dates
+const steppers = ['adults', 'children', 'rooms'] as const
+---
+
+<div class="stay" data-stay data-prev={d.prevMonth} data-next={d.nextMonth} data-in={d.checkin} data-out={d.checkout} data-pick-out={d.pickCheckout} data-low={d.low} data-done={d.done}>
+  <div class="stay-f" role="group" aria-label={f.hotels.dates.label}>
+    <button type="button" class="sf" data-stay-open="in" aria-haspopup="dialog" aria-expanded="false" aria-controls="stay-dates">
+      <span class="sf-k">{d.checkin}<span class="sf-wd" data-in-wd></span></span>
+      <span class="sf-v" data-in-date>…</span>
+    </button>
+    <span class="sf-n" data-stay-nights aria-hidden="true"></span>
+    <button type="button" class="sf" data-stay-open="out" aria-haspopup="dialog" aria-expanded="false" aria-controls="stay-dates">
+      <span class="sf-k">{d.checkout}<span class="sf-wd" data-out-wd></span></span>
+      <span class="sf-v" data-out-date>…</span>
+    </button>
+    <button type="button" class="sf sf-g" data-stay-open="guests" aria-haspopup="dialog" aria-expanded="false" aria-controls="stay-guests">
+      <span class="sf-k" data-guest-rooms>…</span>
+      <span class="sf-v" data-guest-count>…</span>
+    </button>
+  </div>
+
+  <div class="stay-scrim" data-stay-close hidden></div>
+
+  <div class="sp sp-dates" id="stay-dates" role="dialog" aria-labelledby="stay-dates-h" tabindex="-1" data-panel="dates" hidden>
+    <div class="sp-head">
+      <p class="sp-h" id="stay-dates-h">{d.titleHotels}</p>
+      <button type="button" class="sp-x" data-stay-close aria-label={d.close}><Icon name="close" className="size-5" /></button>
+    </div>
+    <div class="sp-two" aria-hidden="true">
+      <p data-two="in"><span>{d.checkin}</span><b data-two-in>…</b></p>
+      <p data-two="out"><span>{d.checkout}</span><b data-two-out>…</b></p>
+    </div>
+    <div class="sp-heads" data-stay-heads aria-hidden="true"></div>
+    <div class="sp-cal" data-stay-cal></div>
+    <div class="sp-foot">
+      <p class="sp-note" data-stay-note data-legend={d.legendHotels} aria-live="polite">{d.legendHotels}</p>
+      <button type="button" class="btn btn-primary sp-done" data-stay-done>{d.done}</button>
+    </div>
+  </div>
+
+  <div class="sp sp-guests" id="stay-guests" role="dialog" aria-labelledby="stay-guests-h" tabindex="-1" data-panel="guests" hidden>
+    <div class="sp-head">
+      <p class="sp-h" id="stay-guests-h">{f.hotels.people.label}</p>
+      <button type="button" class="sp-x" data-stay-close aria-label={d.close}><Icon name="close" className="size-5" /></button>
+    </div>
+    <div class="sg">
+      {steppers.map((k) => (
+        <div class="sg-row" data-step={k} data-min={k === 'children' ? 0 : 1} data-max="9">
+          <p class="sg-t"><b>{f.people[k].label}</b>{f.people[k].line && <span>{f.people[k].line}</span>}</p>
+          <button type="button" class="sg-b" data-minus aria-label={`${f.people.less} ${f.people[k].label}`}><Icon name="minus" className="size-5" /></button>
+          <output class="sg-n" data-n>1</output>
+          <button type="button" class="sg-b" data-plus aria-label={`${f.people.more} ${f.people[k].label}`}><Icon name="plus" className="size-5" /></button>
+        </div>
+      ))}
+    </div>
+    <div class="sp-foot">
+      <button type="button" class="btn btn-primary sp-done" data-stay-close>{d.done}</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stay { position: relative; min-width: 0; }
+
+  /* One field, three parts, hairlines between them. */
+  .stay-f { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: stretch; border: 1px solid var(--color-grey-300); border-radius: var(--radius-chip); background: var(--color-paper); }
+  .sf { position: relative; display: grid; align-content: center; min-width: 0; min-height: 3.5rem; padding: 0.4rem 0.75rem; text-align: start; border-radius: calc(var(--radius-chip) - 1px); transition: background-color 0.2s; }
+  .sf-k, .sf-v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sf-k { font-size: var(--text-micro); line-height: 1.5; color: var(--color-ink-60); }
+  .sf-v { font-size: var(--text-small); line-height: 1.5; font-weight: 700; }
+  .sf-wd:not(:empty)::before { content: " · "; }
+  .sf-g, .sf[data-stay-open="out"] { border-start-start-radius: 0; border-end-start-radius: 0; }
+  .sf-g::before, .sf[data-stay-open="out"]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 1px; background: var(--color-grey-300); }
+  /* The part being set carries the forest line, so the calendar always says which date the next tap sets. */
+  .sf::after { content: ""; position: absolute; inset-inline: 0.75rem; bottom: -1px; height: 2px; background: var(--color-forest); scale: 0 1; transition: scale 0.24s var(--ease-out-rahal); }
+  .sf.is-now::after { scale: 1 1; }
+  .sf:focus-visible { outline-offset: -3px; }
+  @media (hover: hover) { .sf:hover::after { scale: 1 1; background: var(--color-grey-500); } .sf.is-now:hover::after { background: var(--color-forest); } }
+  /* How long the stay is, on the line between the two dates. */
+  .sf-n { display: none; }
+  @media (min-width: 64rem) {
+    .stay { width: clamp(28.5rem, 44vw, 33rem); }
+    .stay-f { grid-template-columns: minmax(0, 1fr) 0 minmax(0, 1fr) auto; }
+    .sf { padding-inline: 1.1rem; }
+    .sf[data-stay-open="out"] { padding-inline-start: 2.4rem; }
+    .sf-n:not(:empty) { position: relative; z-index: 1; display: block; justify-self: center; align-self: center; padding: 0.15rem 0.35rem; background: var(--color-paper); font-size: var(--text-micro); line-height: 1.4; color: var(--color-ink-60); white-space: nowrap; pointer-events: none; }
+    .sf-g { min-width: 7.5rem; }
+  }
+  /* The smallest phones: both dates still read in full. */
+  @media (max-width: 22.4rem) {
+    .sf { padding-inline: 0.45rem; }
+    .sf-v { font-size: var(--text-micro); line-height: 1.75; }
+    .sf::after { inset-inline: 0.45rem; }
+  }
+
+  .stay-scrim[hidden], .sp[hidden] { display: none !important; }
+  .sp { display: flex; flex-direction: column; background: var(--color-paper); outline: none; }
+  .sp-h { flex: 1; font-size: var(--text-h3); font-weight: 700; }
+  .sp-head { display: flex; align-items: center; gap: 1rem; }
+  .sp-x { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; margin-inline-end: -0.75rem; border-radius: 99px; }
+  .sp-foot { display: flex; align-items: center; gap: 1rem; border-top: 1px solid var(--color-grey-200); }
+  .sp-note { flex: 1; min-width: 0; font-size: var(--text-micro); line-height: 1.5; color: var(--color-ink-60); }
+  .sp-note.is-ask { font-size: var(--text-small); font-weight: 700; color: var(--color-forest); }
+  .sp-done:disabled { background: var(--color-grey-200); cursor: default; }
+
+  /* Phones: a sheet from the bottom, months scroll, the button stays under the thumb. */
+  @media (max-width: 47.99rem) {
+    .stay-scrim { position: fixed; inset: 0; z-index: 89; background: var(--color-shade); animation: sp-fade 0.3s; }
+    .sp { position: fixed; z-index: 90; inset-inline: 0; bottom: 0; max-height: 92dvh; padding-inline: 1.25rem; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; animation: sp-up 0.4s var(--ease-out-rahal); }
+    .sp.is-closing { animation: sp-up 0.22s cubic-bezier(0.4, 0, 1, 1) reverse both; }
+    .sp-head { padding-block: 0.75rem 0.25rem; }
+    .sp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding-bottom: 0.5rem; }
+    .sp-two p { display: grid; padding-bottom: 0.4rem; border-bottom: 2px solid var(--color-grey-200); transition: border-color 0.2s; }
+    .sp-two p.is-now { border-color: var(--color-forest); }
+    .sp-two span { font-size: var(--text-micro); line-height: 1.5; color: var(--color-ink-60); }
+    .sp-two b { font-weight: 700; line-height: 1.5; }
+    .sp-heads { margin-inline: -0.5rem; border-bottom: 1px solid var(--color-grey-200); }
+    .sp-cal { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -1.25rem; padding-inline: 0.75rem; }
+    .sp-foot { flex-direction: column; align-items: stretch; gap: 0.5rem; margin-inline: -1.25rem; padding: 0.6rem 1.25rem max(1rem, env(safe-area-inset-bottom)); }
+    .sp-note { text-align: center; }
+    .sp-done { width: 100%; }
+    .sp-guests .sp-foot { margin-top: 0.5rem; }
+  }
+  /* Tablets and laptops: a panel under the field. */
+  @media (min-width: 48rem) {
+    .stay-scrim { display: none; }
+    .sp { position: absolute; z-index: 45; top: calc(100% + 0.5rem); inset-inline-end: 0; padding: 1.25rem 1.5rem 0; border: 1px solid var(--color-grey-300); border-radius: var(--radius-card); animation: sp-in 0.22s var(--ease-out-rahal); }
+    .sp.is-closing { animation: sp-in 0.14s cubic-bezier(0.4, 0, 1, 1) reverse both; }
+    .sp-dates { width: min(46rem, calc(100vw - 2.5rem)); }
+    .sp-dates .sp-head, .sp-two, .sp-heads { display: none; }
+    .sp-guests { width: 22rem; }
+    .sp-guests .sp-head { display: none; }
+    .sp-guests { padding-top: 0.5rem; }
+    .sp-foot { margin-inline: -1.5rem; margin-top: 0.75rem; padding: 0.85rem 1.5rem; }
+    .sp-done { min-width: 9rem; margin-inline-start: auto; }
+  }
+  @keyframes sp-in { from { opacity: 0; transform: translateY(-6px); } }
+  @keyframes sp-up { from { transform: translateY(100%); } }
+  @keyframes sp-fade { from { opacity: 0; } }
+
+  .sg-row { display: grid; grid-template-columns: minmax(0, 1fr) 3rem 2.25rem 3rem; align-items: center; padding-block: 0.75rem; }
+  .sg-row + .sg-row { border-top: 1px solid var(--color-grey-200); }
+  .sg-t { display: grid; line-height: 1.5; }
+  .sg-t span { font-size: var(--text-micro); color: var(--color-ink-60); }
+  .sg-b { display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-chip); transition: border-color 0.2s; }
+  .sg-b:disabled { opacity: 0.35; cursor: default; }
+  .sg-b:not(:disabled):hover { border-color: var(--color-forest); }
+  .sg-n { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) { .sp, .sp.is-closing, .stay-scrim { animation: none; } .sf::after { transition: none; } }
+</style>
+
+<!-- The days are made by stay-bar.ts at runtime, so their styles are global. -->
+<style is:global>
+  html.stay-lock { overflow: hidden; }
+  .sc-months { display: grid; gap: 1.25rem; padding-bottom: 1rem; }
+  .sc-mt { display: flex; align-items: center; min-height: 3rem; padding-inline: 0.5rem; font-weight: 700; }
+  .sc-mt span { flex: 1; }
+  .sc-nav { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; }
+  .sc-nav:hover:not(:disabled) { background: var(--color-grey-100); }
+  .sc-nav:disabled { opacity: 0.3; cursor: default; }
+  .sc-nav svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  :root[dir="rtl"] .sc-nav svg { scale: -1 1; }
+  .sc-heads, .sc-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .sc-heads { font-size: var(--text-micro); line-height: 2rem; text-align: center; color: var(--color-ink-60); }
+  .sc-week { position: relative; isolation: isolate; height: 3.5rem; }
+  .sc-band { position: absolute; z-index: -2; top: 0.25rem; height: 2.25rem; background: var(--color-mint); }
+  .sc-band.is-maybe { background: var(--color-grey-150); }
+  .sc-day { position: relative; min-width: 0; height: 100%; text-align: center; font-variant-numeric: tabular-nums lining-nums; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .sc-day b { position: absolute; inset-inline: 0; top: 0.625rem; font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+  .sc-day small { position: absolute; left: 50%; bottom: 0; translate: -50% 0; font-size: 0.6875rem; line-height: 1rem; color: var(--color-ink-60); }
+  .sc-day:disabled { cursor: default; }
+  .sc-day:disabled b { font-weight: 400; opacity: 0.38; }
+  .sc-win { position: absolute; z-index: -1; top: 1.375rem; left: 50%; width: 2.1rem; aspect-ratio: 236.18 / 321.03; translate: -50% -50%; fill: var(--color-forest); }
+  .sc-day.is-end { color: var(--color-paper); }
+  .sc-day.is-end b { font-weight: 700; }
+  /* The cheapest night of its month: the one bright mark. */
+  .sc-day.is-low small { padding-inline: 0.3rem; border-radius: 0.25rem; background: var(--color-volt); color: var(--color-forest); font-weight: 700; }
+  .sc-day:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; border-radius: 0.5rem; }
+  @media (hover: hover) { .sc-day:not(:disabled, .is-end):hover b { font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; } }
+  @media (min-width: 48rem) {
+    .sc-months { grid-template-columns: 1fr 1fr; gap: 2.5rem; padding: 0; }
+    .sc-mt { padding-inline: 0; margin-top: -0.5rem; }
+    .sc-mt span { text-align: center; }
+    .sc-mt::before, .sc-mt::after { content: ""; width: 3rem; }
+    .sc-mt:has(.sc-nav:first-child)::before, .sc-mt:has(.sc-nav:last-child)::after { content: none; }
+  }
+</style>

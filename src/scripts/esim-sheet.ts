@@ -26,9 +26,9 @@ function paint(p: Picked | null) {
     const [before] = c.yours.split('{model}')
     text.textContent = before ?? ''
     res.querySelector('[data-esim-prompt-model]')!.textContent = p.model
-    const pill = res.querySelector<HTMLElement>('[data-esim-prompt-pill]')!
-    pill.dataset.status = p.support
-    pill.textContent = c.status[p.support] ?? ''
+    const word = res.querySelector<HTMLElement>('[data-esim-prompt-status]')!
+    word.dataset.status = p.support
+    word.textContent = c.status[p.support] ?? ''
     res.hidden = false
   }
 }

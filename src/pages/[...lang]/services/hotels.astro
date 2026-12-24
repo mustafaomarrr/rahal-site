@@ -1,8 +1,8 @@
 ---
 /**
  * /services/hotels (v4, Dec 17 2026; design phase, placeholders only).
- * Shared search (HomeFinder, hotels tab) → popular destinations (card row) → picked hotels (card row with stars
- * and save, like the homepage) → why book with Rahal (benefit tiles on grey) → instalments callout → FAQ.
+ * Shared search (HomeFinder, hotels tab) → popular destinations (card row) → picked hotels (one card per city with
+ * its lowest price, src/lib/city-hotels.ts) → why book with Rahal (benefit tiles on grey) → instalments callout → FAQ.
  */
 import Base from '../../../layouts/Base.astro'
 import HomeFinder from '../../../components/astro/HomeFinder.astro'
@@ -15,6 +15,7 @@ import { Icon } from '../../../components/ui/Icon'
 import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { hotelsPage } from '../../../i18n/pages/hotels'
 import { placesFor } from '../../../data/places'
+import { cityHotelCards } from '../../../lib/city-hotels'
 import { HOTELS_PAGE_PHOTOS, cityPhoto } from '../../../data/photos'
 import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
@@ -28,7 +29,7 @@ const jsonLd = [serviceLd({ locale, path: '/services/hotels', name: u.nav.hotels
 const L = (p: string) => localePath(locale, p)
 const page = 'hotels'
 
-const eight = Array.from({ length: 8 }, (_, i) => i)
+const cityHotels = cityHotelCards(locale, HOTELS_PAGE_PHOTOS.length)
 const whyIcons = ['place', 'search', 'star', 'chat'] as const
 const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'payments').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) }))
 ---
@@ -52,18 +53,14 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
     </ul>
   </section>
 
-  <!-- Picked hotels (placeholders until content) -->
+  <!-- Picked hotels: one card per city -->
   <section class="pb-12 lg:pb-16" aria-labelledby="hotels-title" data-row>
     <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
-        eight.map((i) => (
-          <li class="row-item relative">
-            <Card href={L('/search/hotels')} title={t.ph.title} stars={4} line={t.ph.line} price={t.ph.price} photo={HOTELS_PAGE_PHOTOS[i % HOTELS_PAGE_PHOTOS.length]} imageLabel={t.ph.image} />
-            <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}>
-              <Icon name="heartOutline" className="save-off size-5" />
-              <Icon name="heart" className="save-on size-5" />
-            </button>
+        cityHotels.map((c, i) => (
+          <li class="row-item">
+            <Card href={c.href} title={c.title} price={c.price} priceCity={c.code} photo={HOTELS_PAGE_PHOTOS[i]} imageLabel={t.ph.image} />
           </li>
         ))
       }
@@ -121,9 +118,5 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
 
 <script>
   import '../../../scripts/rows'
-
-  // Save toggles (design only).
-  for (const b of document.querySelectorAll<HTMLButtonElement>('.save')) {
-    b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')))
-  }
+  import '../../../scripts/city-prices'
 </script>

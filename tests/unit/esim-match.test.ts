@@ -42,6 +42,16 @@ describe('eSIM phone search', () => {
   it('matches Samsung model codes from the browser', () => {
     expect(first('SM-S918B')).toBe('Galaxy S23 Ultra')
   })
+  it('knows the newest iPhones', () => {
+    expect(first('ايفون 18 برو ماكس')).toBe('iPhone 18 Pro Max')
+    expect(first('iphone duo')).toBe('iPhone Duo')
+    expect(first('iphone fold')).toBe('iPhone Duo')
+  })
+  it('shows phones before tablets and watches, and nothing for a made-up name', () => {
+    expect(first('apple')).toMatch(/^iPhone/)
+    expect(first('ipad air')).toMatch(/^iPad Air/)
+    expect(search(list, 'zzphone 9')).toHaveLength(0)
+  })
   it('names the brand when the model is unknown', () => {
     expect(brandFromQuery('تكنو بوب 9', names)).toBe('Tecno')
     expect(brandFromQuery('zzz', names)).toBeUndefined()

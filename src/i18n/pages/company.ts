@@ -187,15 +187,16 @@ const ar = {
     values: {
       title: 'شنو يمثّل رحّال؟',
       lead: 'هاي مو شعارات. هاي الطريقة اللي نشتغل بيها كل يوم.',
+      // The team's eight values (Dec 23, 2026) in Arabic: DRAFT – team review
       items: [
-        { title: 'المسافر همّنا الأول', body: 'قبل أي قرار، نسأل: شنو يفيد المسافر؟' },
-        { title: 'نشتغل كأنها شركتنا', body: 'ماكو عدنا "مو شغلي"... كلنا ناخذ المبادرة ونتحمّل المسؤولية' },
-        { title: 'نخلّيها تصير', body: 'ما نعرف "ما يصير"... نوصّلها للنهاية مهما صار' },
-        { title: 'نحجي بالأرقام، مو بالتخمين', body: 'قراراتنا مبنية على حقائق، مو على "أحس" و"يمكن"' },
-        { title: 'نبتكر ونبسّط', body: 'عدنا أحسن حل هو أبسط حل' },
-        { title: 'كلنا إيد وحدة', body: 'ماكو "قسمي وقسمك"... هدفنا واحد ونوصله سوية' },
-        { title: 'نختار الزين... ونسوّيه أزين', body: 'نعيّن على القيم والقابلية، ونطوّر بلا توقف' },
-        { title: 'نفكّر كفريق، مو كأفراد', body: 'نناقش الفكرة، مو الشخص... وبكل احترام' },
+        { line: 'المسافر أولاً', title: 'نبدي\nمن المسافر' },
+        { line: 'كل واحد بينا مدير تنفيذي', title: 'نشتغل كأنها\nشركتنا' },
+        { line: 'نوصّلها للنهاية', title: 'نخلّيها\nتصير' },
+        { line: 'نعيش بالبيانات', title: 'نتعمّق\nبواقع البيانات' },
+        { line: 'البساطة تغلب الشطارة', title: 'نبتكر\nونبسّط' },
+        { line: 'طاقم واحد يكبر سوية', title: 'فريق واحد،\nبلا حواجز' },
+        { line: 'القيم والقابلية', title: 'نعيّن، وندرّب،\nونرفع المستوى' },
+        { line: 'نناقش الأفكار', title: 'نفكّر\nكفريق' },
       ],
     },
     roles: {
@@ -279,22 +280,22 @@ const en: Localized<CompanyCopy>['en'] = {
     lead: 'Rahal is your everything travel app inside SuperQi. Everything for your trip — flights, hotels, eSIM — in one place, one tap away.',
     summary: {
       title: 'What is Rahal?',
-      body: 'Rahal (Rahal Tourism & Travel) is an Iraqi travel app and an IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars by card or wallet, or in 0% installments.',
+      body: 'Rahal (Rahal Tourism & Travel) is an Iraqi travel app and an IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars by card or wallet, or in 0% instalments.',
       facts: [
         { label: 'Based in', value: 'Baghdad, Iraq' },
         { label: 'Accreditation', value: 'IATA accredited agent' },
         { label: 'Part of', value: 'The SuperQi ecosystem' },
-        { label: 'Services', value: 'Flights, hotels, eSIM, installments' },
+        { label: 'Services', value: 'Flights, hotels, eSIM, instalments' },
       ],
     },
     story: {
       eyebrow: 'The Story',
       title: 'Because the need to move never stops',
       body: [
-        "The need to arrive doesn't stop when the world gets hard. It grows. Everyone tries to help, but nothing was ever built for the Iraqi traveler - with their passport, their context, their language - who simply needs a clear answer and someone who stays beside them until they arrive.",
+        "The need to arrive doesn't stop when the world gets hard. It grows. Everyone tries to help, but nothing was ever built for the Iraqi traveller - with their passport, their context, their language - who simply needs a clear answer and someone who stays beside them until they arrive.",
         'Rahal was built for exactly this: your companion that connects you to the world with one tap, inside SuperQi.',
       ],
-      nameTitle: 'A word that means more than “traveler”',
+      nameTitle: 'A word that means more than “traveller”',
       name: 'A Rahal is someone who made movement a way of life - who goes out into the world not to escape, but to arrive, to learn, and to return changed. We named this platform after all of them.',
     },
     services: { title: 'What we offer', lead: 'Everything for your trip in one place.' },
@@ -414,15 +415,16 @@ const en: Localized<CompanyCopy>['en'] = {
     values: {
       title: 'What does Rahal stand for?',
       lead: "These aren't slogans. They're how we work, every day.",
+      // TEAM wording (Dec 23, 2026): keep exactly as it is
       items: [
-        { title: 'The Traveler Comes First', body: 'Before any decision, we ask: what helps the traveler?' },
-        { title: 'We Work Like Owners', body: 'There\'s no "not my job" here... we all take initiative and own the outcome' },
-        { title: 'Make It Happen', body: 'We don\'t know "can\'t be done"... we take it to the finish line, no matter what' },
-        { title: 'We Talk Numbers, Not Hunches', body: 'Our decisions are built on facts, not "I feel" and "maybe"' },
-        { title: 'Invent and Simplify', body: 'For us, the best solution is the simplest one' },
-        { title: 'One Team, One Goal', body: 'No "my department and yours"... one goal, and we reach it together' },
-        { title: 'Hire the Best, Make Them Better', body: 'We hire for values and potential, and we never stop growing' },
-        { title: 'Think as a Team, Not Individuals', body: 'We debate the idea, not the person... with full respect' },
+        { line: 'Traveller First', title: 'Start with\nthe Traveller' },
+        { line: 'Everyone is a CEO', title: 'Be\nan Owner' },
+        { line: 'Take it to the Finish Line', title: 'Make\nit Happen' },
+        { line: 'We live in the Data', title: 'Dive deep w/\nData Reality' },
+        { line: 'Simple beats Clever', title: 'Invent and\nSimplify' },
+        { line: 'One crew, grows together', title: 'One team,\nNo Silos' },
+        { line: 'Values and Potential', title: 'Hire, Coach, &\nRaise the Bar' },
+        { line: 'Challenge Ideas', title: 'Wear a\nTeam Hat' },
       ],
     },
     roles: {
@@ -439,14 +441,14 @@ const en: Localized<CompanyCopy>['en'] = {
   },
 
   privacy: {
-    meta: { title: 'Privacy Policy', description: 'Rahal privacy policy: how we collect, use, store and protect your data when you use our website, app or services. Designed for Iraqi travelers.' },
+    meta: { title: 'Privacy Policy', description: 'Rahal privacy policy: how we collect, use, store and protect your data when you use our website, app or services. Designed for Iraqi travellers.' },
     eyebrow: 'Privacy First',
-    lead: 'Designed for Iraqi travelers. We protect your privacy to give you peace of mind.',
+    lead: 'Designed for Iraqi travellers. We protect your privacy to give you peace of mind.',
     toc: 'On this page',
     datePending: 'Date to be added',
     sections: [
-      { id: 'commitment', title: 'Our Commitment', body: 'Rahal is committed to protecting your privacy and respecting your personal data. Here we explain how we collect, use, store, and protect your data when you use our website, application, or services. Our services are specifically designed for Iraqi travelers, and we operate according to global best practices for data protection.' },
-      { id: 'collect', title: 'What Do We Collect?', body: 'We may collect data such as name, email, phone number, booking details, traveler data, payment information (via secure service providers), in addition to usage data such as device type and IP address, and correspondence via WhatsApp, email, or within the app.' },
+      { id: 'commitment', title: 'Our Commitment', body: 'Rahal is committed to protecting your privacy and respecting your personal data. Here we explain how we collect, use, store, and protect your data when you use our website, application, or services. Our services are specifically designed for Iraqi travellers, and we operate according to global best practices for data protection.' },
+      { id: 'collect', title: 'What Do We Collect?', body: 'We may collect data such as name, email, phone number, booking details, traveller data, payment information (via secure service providers), in addition to usage data such as device type and IP address, and correspondence via WhatsApp, email, or within the app.' },
       { id: 'use', title: 'How Do We Use Your Data?', body: 'We use this data to manage bookings, provide support, improve your experience, personalize services, send updates and appropriate offers, and ensure the security of the platform and prevent any illegal use.' },
       { id: 'sharing', title: 'Data Sharing', body: 'We may share data with trusted partners such as airlines, hotels, visa service providers, payment providers, and technology partners, only to provide the requested service. We do not sell your data.' },
       { id: 'transfer', title: 'Data Transfer', body: 'Due to the nature of travel services, data may be transferred outside your country of residence, with commitment to appropriate protection procedures according to international standards.' },
@@ -636,15 +638,16 @@ const ku: Localized<CompanyCopy>['ku'] = {
     values: {
       title: 'ڕەحاڵ چی دەنوێنێت؟',
       lead: 'ئەمانە دروشم نین. ئەمە ئەو شێوازەیە کە هەموو ڕۆژێک کاری پێدەکەین.',
+      // The team's eight values (Dec 23, 2026) in Kurdish: DRAFT – team review
       items: [
-        { title: 'گەشتیار یەکەم خەممانە', body: 'پێش هەر بڕیارێک، دەپرسین: چی سوودی بۆ گەشتیار هەیە؟' },
-        { title: 'وەک خاوەن کار دەکەین', body: 'لای ئێمە "کاری من نییە" بوونی نییە... هەموومان دەستپێشخەری دەکەین و بەرپرسیارێتی هەڵدەگرین' },
-        { title: 'دەیهێنینە دی', body: '"نابێت" ناناسین... دەیگەیەنینە کۆتایی هەرچۆنێک بێت' },
-        { title: 'بە ژمارە قسە دەکەین، نەک بە خەمڵاندن', body: 'بڕیارەکانمان لەسەر ڕاستییەکان بنیاتنراون، نەک لەسەر "هەست دەکەم" و "لەوانەیە"' },
-        { title: 'داهێنان دەکەین و سادەی دەکەینەوە', body: 'لای ئێمە باشترین چارەسەر سادەترین چارەسەرە' },
-        { title: 'هەموومان یەک دەستین', body: '"بەشی من و بەشی تۆ" بوونی نییە... ئامانجمان یەکە و پێکەوە پێی دەگەین' },
-        { title: 'باشەکە هەڵدەبژێرین... و باشتری دەکەین', body: 'لەسەر بەها و توانا دادەمەزرێنین، و بێ وچان گەشە پێدەدەین' },
-        { title: 'وەک تیم بیر دەکەینەوە، نەک وەک تاک', body: 'گفتوگۆ لەسەر بیرۆکەکە دەکەین، نەک کەسەکە... و بە ڕێزەوە' },
+        { line: 'گەشتیار یەکەمە', title: 'لە گەشتیارەوە\nدەست پێدەکەین' },
+        { line: 'هەر یەکێکمان بەڕێوەبەری جێبەجێکارە', title: 'وەک خاوەن\nکار دەکەین' },
+        { line: 'دەیگەیەنینە کۆتایی', title: 'دەیهێنینە\nدی' },
+        { line: 'لەناو داتادا دەژین', title: 'بە قووڵی دەچینە\nناو ڕاستیی داتا' },
+        { line: 'سادەیی بەسەر زیرەکیدا زاڵە', title: 'داهێنان دەکەین\nو سادەی دەکەینەوە' },
+        { line: 'یەک ستاف، پێکەوە گەشە دەکات', title: 'یەک تیم،\nبێ بەربەست' },
+        { line: 'بەها و توانا', title: 'دامەزراندن، ڕاهێنان،\nو بەرزکردنەوەی ئاست' },
+        { line: 'گفتوگۆ لەسەر بیرۆکەکان دەکەین', title: 'وەک تیم\nبیر دەکەینەوە' },
       ],
     },
     roles: {

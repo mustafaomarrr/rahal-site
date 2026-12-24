@@ -8,7 +8,7 @@
  */
 import { LOCALES, LOCALE_META, hasLocale, localePath, pick, type Locale } from './i18n'
 import { CONTACT, SITE_URL, SOCIALS } from './site'
-import type { Guide, Post } from './editorial'
+import type { Guide, Post, Visa } from './editorial'
 import { paymentMethods } from '../data/payments'
 import { account } from '../i18n/pages/account'
 import { methodName } from '../data/glossary'
@@ -34,7 +34,7 @@ export const defaultOgAlt: Record<Locale, string> = {
 /** One-line organisation description per locale (live footer tagline + IATA + SuperQi). */
 const orgDescription: Record<Locale, string> = {
   ar: 'رحّال للسياحة والسفر: وكيل سفر معتمد من IATA في بغداد، وجزء من منظومة SuperQi. حجز طيران وفنادق، شرائح eSIM للسفر، والدفع بالدينار العراقي أو بالأقساط.',
-  en: 'Rahal Tourism & Travel: an IATA accredited travel agent in Baghdad, part of the SuperQi ecosystem. Flights, hotels, travel eSIM, and payment in Iraqi dinars or in installments.',
+  en: 'Rahal Tourism & Travel: an IATA accredited travel agent in Baghdad, part of the SuperQi ecosystem. Flights, hotels, travel eSIM, and payment in Iraqi dinars or in instalments.',
   ku: 'ڕەحاڵ بۆ گەشت و گوزار: بریکاری گەشتی بڕوانامەدار لە IATA لە بەغدا، بەشێک لە سیستەمی SuperQi. فڕین، هوتێل، eSIM ی گەشت، و پارەدان بە دیناری عێراقی یان بە قیست.',
 }
 
@@ -61,7 +61,7 @@ export function siteGraph(locale: Locale) {
         areaServed: { '@type': 'Country', name: 'Iraq' },
         contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', telephone: CONTACT.phone.label.replace(/\s/g, ''), email: CONTACT.email.label, availableLanguage: ['ar', 'en', 'ckb'] }],
         sameAs: SOCIALS.map((s) => s.href),
-        knowsAbout: ['Flight booking', 'Hotel booking', 'Travel eSIM', 'Installment payments for travel'],
+        knowsAbout: ['Flight booking', 'Hotel booking', 'Travel eSIM', 'Instalment payments for travel'],
         currenciesAccepted: 'IQD',
         paymentAccepted: methods,
         // What Rahal sells, as a catalogue AI answers and rich results can read (facts from the service pages).
@@ -73,7 +73,6 @@ export function siteGraph(locale: Locale) {
             [u.nav.flights, '/services/flights'],
             [u.nav.hotels, '/services/hotels'],
             [u.nav.esim, '/services/esim'],
-            [u.nav.payments, '/services/payments'],
           ].map(([name, path]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, url: absUrl(locale, path), provider: { '@id': ORG_ID } } })),
         },
         parentOrganization: { '@type': 'Organization', name: 'SuperQi' },
@@ -200,7 +199,7 @@ export const postLocales = (p: Pick<Post, 'title' | 'body'>): Locale[] => LOCALE
 
 type Bodied = { body: Record<Locale, { title?: string | null; sections: unknown[] }> }
 /** Guides fall back to Arabic when a locale has no title or sections. */
-export const bodyLocales = (g: Guide | Bodied): Locale[] => {
+export const bodyLocales = (g: Guide | Visa | Bodied): Locale[] => {
   const b = (g as Bodied).body
   return LOCALES.filter((l) => l === 'ar' || Boolean(b[l]?.title && b[l].sections.length))
 }

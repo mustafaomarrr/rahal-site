@@ -16,11 +16,12 @@ import Placeholder from '../../../components/astro/Placeholder.astro'
 import SitePhoto from '../../../components/astro/SitePhoto.astro'
 import Faq from '../../../components/astro/Faq.astro'
 import { Icon } from '../../../components/ui/Icon'
-import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { flightsPage } from '../../../i18n/pages/flights'
 import { placesFor } from '../../../data/places'
 import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
+import { routeFromPrice } from '../../../lib/city-price'
 import { routePages } from '../../../lib/route-pages'
 import faq from '../../../data/faq.json'
 import site from '../../../data/site.json'
@@ -35,6 +36,8 @@ const jsonLd = [serviceLd({ locale, path: '/services/flights', name: u.nav.fligh
 const L = (p: string) => localePath(locale, p)
 const page = 'flights'
 // Route cards open the route landing page when there is one (src/data/route-pages.ts), else the search results.
+/** The route's lowest sample fare; the browser script keeps it on today's price. */
+const routePrice = (code: string) => t.routes.price.replace('—', formatNumber(routeFromPrice(`BGW-${code}`), locale))
 const routeHref = (code: string) => L(routePages().find((r) => r.from === 'BGW' && r.to === code)?.path ?? `/search/flights?from=BGW&to=${code}`)
 
 // The same airline logos as the homepage partners row (src/data/site.json).
@@ -55,7 +58,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
       {
         placesFor('city', locale).map((p) => (
           <li class="row-item">
-            <Card href={routeHref(p.code)} title={p.city} line={p.line} price={t.routes.price} tag={`BGW – ${p.code}`} photo={cityPhoto(p.code)} imageLabel={t.image} />
+            <Card href={routeHref(p.code)} title={p.city} line={p.line} price={routePrice(p.code)} priceCity={`BGW-${p.code}`} tag={`BGW – ${p.code}`} photo={cityPhoto(p.code)} imageLabel={t.image} />
           </li>
         ))
       }
@@ -184,6 +187,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
         <h2 id="faq-title" class="text-h2 font-bold lg:text-h1">{t.faq.title}</h2>
         <div class="mt-5 flex flex-wrap gap-2">
           <a href={L('/help')} class="btn btn-grey btn-sm">{t.faq.help}</a>
+          <a href={L('/visa')} class="btn btn-grey btn-sm">{t.faq.visa}</a>
         </div>
       </div>
       <Faq items={faqItems} jsonLd={false} />
@@ -202,4 +206,5 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
 
 <script>
   import '../../../scripts/rows'
+  import '../../../scripts/city-prices'
 </script>

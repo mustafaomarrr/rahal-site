@@ -1,0 +1,46 @@
+/* The quiet pieces every eSIM page shares (Dec 24): underlined tabs, link rows on hairlines, numbered steps,
+   plain checks, notes and text links. No boxes in boxes, no pills, no icon circles. Imported by the pages and
+   components that use them. */
+.es-section { border-block-start: 1px solid var(--color-grey-200); }
+
+.es-tabs { display: flex; gap: 1.5rem; overflow-x: auto; scrollbar-width: none; box-shadow: inset 0 -1px 0 var(--color-grey-200); }
+.es-tabs::-webkit-scrollbar { display: none; }
+.es-tab {
+  display: inline-flex; flex: none; align-items: center; min-block-size: 3rem; font-weight: 700; white-space: nowrap; color: var(--color-ink-60);
+  border-block-end: 3px solid transparent; transition: color 0.2s, border-color 0.2s;
+}
+.es-tab[aria-selected='true'], .es-tab[aria-current='page'] { color: var(--color-forest); border-block-end-color: var(--color-forest); }
+.es-tab:focus-visible { outline-offset: -3px; }
+
+/* Link rows: name (and a line) at the start, arrow at the end */
+.es-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--es-min, 16rem)), 1fr)); column-gap: 2rem; }
+.es-row { display: flex; align-items: center; gap: 0.875rem; block-size: 100%; min-block-size: 3.5rem; padding-block: 0.75rem; border-block-end: 1px solid var(--color-grey-200); transition: border-color 0.2s; }
+.es-row > svg:last-child { margin-inline-start: auto; }
+
+.es-link { display: inline-flex; align-items: center; min-block-size: 3rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+.es-steps, .es-checks { display: grid; }
+.es-steps > li, .es-checks > li { display: flex; align-items: flex-start; gap: 0.75rem; padding-block: 0.75rem; line-height: 1.8; }
+.es-steps > li + li { border-block-start: 1px solid var(--color-grey-200); }
+.es-checks > li { padding-block: 0.375rem; }
+.es-checks > li > svg { margin-block-start: 0.35rem; }
+.es-n { flex: none; min-inline-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* A menu name from the phone's own settings: bold, kept in its own reading order */
+.es-key { font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+
+.es-note { display: flex; align-items: flex-start; gap: 0.75rem; }
+.es-note > svg { margin-block-start: 0.2rem; color: var(--color-warning-fg); }
+
+/* Questions and fixes that open in place */
+.es-fold { border-block-end: 1px solid var(--color-grey-200); }
+.es-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 3.5rem; padding-block: 0.75rem; cursor: pointer; list-style: none; font-weight: 700; }
+.es-fold > summary::-webkit-details-marker { display: none; }
+.es-fold > summary > svg { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.es-fold[open] > summary > svg { transform: rotate(180deg); }
+.es-fold > :last-child { padding-block-end: 1rem; }
+
+@media (hover: hover) {
+  .es-tab:hover { color: var(--color-forest); }
+  .es-row:hover { border-block-end-color: var(--color-forest); }
+}
+@media (prefers-reduced-motion: reduce) { .es-tab, .es-row, .es-fold > summary > svg { transition: none; } }

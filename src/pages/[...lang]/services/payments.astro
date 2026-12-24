@@ -3,14 +3,15 @@
  * /services/payments (v4, Dec 17 2026; design phase, placeholders only).
  * PageHero → ways to pay (3 tiles) → instalments month picker (same pattern as the homepage "Aqsati" section,
  * driven by src/scripts/tabs.ts) → who can use instalments (Rafidain salary + Qi Card) + cancellation terms → FAQ.
- * Terms and facts come from the live instalments article (see src/i18n/pages/payments.ts); amounts stay blank.
+ * Terms and facts come from the live instalments article (see src/i18n/pages/payments.ts). The monthly amounts split
+ * the same example total as /aqsati (src/data/trust-pages.ts), and the page says it is an example.
  */
 import Base from '../../../layouts/Base.astro'
 import PageHero from '../../../components/astro/PageHero.astro'
 import { PAGE_PHOTOS } from '../../../data/photos'
 import Faq from '../../../components/astro/Faq.astro'
 import { Icon } from '../../../components/ui/Icon'
-import { localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { paymentsPage } from '../../../i18n/pages/payments'
 import { homeLayout } from '../../../i18n/pages/home-layout'
 import { ui } from '../../../i18n/ui'
@@ -18,17 +19,23 @@ import { serviceLd } from '../../../lib/seo'
 import faq from '../../../data/faq.json'
 import { INSTALMENT_MONTHS } from '../../../data/payments'
 import { trustPages } from '../../../i18n/pages/trust-pages'
-import { trustPath } from '../../../data/trust-pages'
+import { AQSATI_EXAMPLE_TOTAL, trustPath } from '../../../data/trust-pages'
+import { account } from '../../../i18n/pages/account'
+import { monthlyPart } from '../../../lib/aqsati'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const t = pick(paymentsPage, locale, 'payments')
 const h = pick(homeLayout, locale, 'home-layout')
 const u = pick(ui, locale, 'ui')
-const jsonLd = [serviceLd({ locale, path: '/services/payments', name: u.nav.payments, serviceType: 'Travel payments and installment plans', description: t.meta.description })]
+const jsonLd = [serviceLd({ locale, path: '/services/payments', name: u.nav.payments, serviceType: 'Travel payments and instalment plans', description: t.meta.description })]
 const L = (p: string) => localePath(locale, p)
 const page = 'payments'
-const tp = pick(trustPages, locale, 'trust-pages').nav
+const trust = pick(trustPages, locale, 'trust-pages')
+const tp = trust.nav
+const calc = trust.aqsati.calc
+const currency = pick(account, locale, 'account').currency
+const money = (n: number) => `${formatNumber(n, locale)} ${currency}`
 const aqsatiPath = trustPath('aqsati')
 const payPath = trustPath('paymentMethods')
 
@@ -100,7 +107,7 @@ const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: t
             <div role="tabpanel" id={`plan-${m}`} aria-labelledby={`plan-tab-${m}`} class:list={['panel mt-6', i === 0 && 'is-active']}>
               <p class="text-small text-soft">{h.pay.monthly}</p>
               <p class="mt-1 flex items-baseline gap-2">
-                <span class="inline-block h-9 w-40 rounded-chip bg-paper" aria-hidden="true" />
+                <span class="text-h1 font-bold leading-tight tabular-nums">{money(monthlyPart(AQSATI_EXAMPLE_TOTAL, m))}</span>
                 <span class="text-small font-bold">× <span class="tabular-nums">{m}</span></span>
               </p>
               <ol class="mt-6 flex gap-1.5" data-bars>
@@ -117,6 +124,8 @@ const faqItems = faq.filter((q) => q.category === 'payments').map((q) => ({ q: t
             </div>
           ))
         }
+        <p class="mt-5 flex justify-between gap-4 border-t border-forest/20 pt-4 text-small font-bold"><span>{calc.total}</span><span class="tabular-nums">{money(AQSATI_EXAMPLE_TOTAL)}</span></p>
+        <p class="mt-2 text-micro text-soft">{calc.example}</p>
       </div>
     </div>
   </section>

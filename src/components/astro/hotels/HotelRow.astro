@@ -1,0 +1,167 @@
+---
+/**
+ * One hotel in the results list. The photo leads; name, rating and place answer "is it good and where";
+ * the price, what it covers and the button share one corner, so the eye goes down one line from hotel to hotel.
+ * No box: rows are kept apart by space and a hairline. The whole row opens the hotel.
+ * References (Mobbin): Tripadvisor web (price and button in their own column), Klook and Airbnb iOS (no card around it).
+ * Shape follows the room it has (container queries): photo beside the text next to the map and on tablets,
+ * photo on top on phones and, two or three in a row, on laptops without the map (Airbnb).
+ */
+import SitePhoto from '../SitePhoto.astro'
+import { Icon } from '../../ui/Icon'
+import { hotelGallery } from '../../../data/photos'
+import type { SampleHotel } from '../../../data/search-sample'
+import { kmFromCentre } from '../../../data/search-sample'
+import { formatNumber, localePath, pick, type Locale } from '../../../lib/i18n'
+import { starsLabel } from '../../../lib/stars'
+import { searchCopy } from '../../../i18n/pages/search'
+
+interface Props {
+  locale: Locale
+  hotel: SampleHotel & { i: number; word: string; all: number; rec: number; cmp: string[][] }
+}
+const { locale, hotel: x } = Astro.props
+const t = pick(searchCopy, locale, 'search')
+const h = t.v2.hotels
+const num = (n: number) => formatNumber(n, locale)
+const money = (n: number) => `${num(n)} ${t.currency}`
+const name = `${t.hotels.name} ${num(x.i + 1)}`
+const href = localePath(locale, `/hotel/${x.i + 1}`)
+const sep = locale === 'en' ? ', ' : '، '
+const photos = hotelGallery(x.i).slice(0, 4)
+---
+
+<li class="card-r hotel" data-item data-i={x.i} data-base={x.price} data-tax={x.tax} data-price={x.all} data-cmp-name={name} data-cmp={JSON.stringify(x.cmp)} data-score={x.score} data-top={x.score} data-rec={x.rec} data-stars={x.stars} data-amen={x.amen.join(' ')} data-opts={[x.free && 'free', x.bf && 'bf'].filter(Boolean).join(' ')} style={`view-transition-name: r${x.i}`}>
+  <div class="hr">
+    <div class="gal" data-gallery>
+      <a href={href} class="slides" data-slides data-detail tabindex="-1" aria-hidden="true">
+        {photos.map((ph) => <SitePhoto photo={ph} alt="" sizes="(min-width: 80rem) 16rem, (min-width: 40rem) 20rem, 92vw" class="slide" />)}
+      </a>
+      <button type="button" class="gal-btn gal-prev" data-photo-step="-1" aria-label={h.prevPhoto}><Icon name="chevronBack" className="size-4" /></button>
+      <button type="button" class="gal-btn gal-next" data-photo-step="1" aria-label={h.nextPhoto}><Icon name="chevron" className="size-4" /></button>
+      <span class="dots" aria-hidden="true">{photos.map((_, n) => <i data-dot class:list={[n === 0 && 'is-on']} />)}</span>
+      <button type="button" class="save" aria-pressed="false" aria-label={`${t.save} ${name}`}><Icon name="heartOutline" className="save-off size-5" /><Icon name="heart" className="save-on size-5" /></button>
+    </div>
+
+    <div class="hi">
+      <h3 class="hn"><a href={href} class="hl" data-detail>{name}</a></h3>
+      <p class="hs" role="img" aria-label={starsLabel(locale, x.stars)}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-3.5" />)}</p>
+      <p class="hg"><b>{num(x.score)}</b> <b>{x.word}</b> <span>{num(x.reviews)} {h.reviews}</span></p>
+      <button type="button" class="hp" data-show-pin={x.i} aria-label={`${h.showOnMap} ${name}`}>{t.hotels.area} · <bdi>{num(kmFromCentre(x.at))}</bdi> {h.km}</button>
+      <p class="ha">{x.amen.map((a) => h.amen[a]).join(sep)}</p>
+      {(x.free || x.bf) && (
+        <ul class="hk">
+          {x.free && <li><Icon name="check" className="size-4" />{t.hotels.free}</li>}
+          {x.bf && <li><Icon name="check" className="size-4" />{t.hotels.breakfast}</li>}
+        </ul>
+      )}
+      <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${name}`} /><span aria-hidden="true">{t.compare.add}</span></label>
+    </div>
+
+    <div class="hc">
+      <div class="hm">
+        <p class="hm-p"><span class="pm-n" data-money="one">{money(x.all)}</span><span class="pm-t" data-money="total">…</span></p>
+        <p class="hm-u"><span class="pm-n">{t.pricing.perNight}</span><span class="pm-t" data-nights-label>…</span> · {t.pricing.taxIn}</p>
+        <p class="hm-t pm-n">{t.hotels.total} <b data-money="total">…</b> · <span data-nights-label>…</span></p>
+        <p class="hm-t pm-t"><b data-money="one">{money(x.all)}</b> {t.pricing.perNight}</p>
+      </div>
+      <a href={href} class="btn hb" data-detail aria-label={`${t.select} ${name}`}>{t.select}</a>
+    </div>
+  </div>
+</li>
+
+<style>
+  .hotel { border: 0; border-radius: 0; background: none; }
+  .hr { position: relative; display: grid; gap: 0.75rem 1.25rem; padding-bottom: 2rem; }
+
+  /* Photo */
+  .gal { position: relative; z-index: 1; aspect-ratio: 16 / 10; border-radius: var(--radius-card); overflow: hidden; background: var(--color-grey-100); }
+  .slides { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .slides::-webkit-scrollbar { display: none; }
+  .slides :global(.slide) { flex: none; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; scroll-snap-stop: always; }
+  .gal-btn { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 99px; background: var(--color-paper); opacity: 0; transition: opacity 0.2s; }
+  .gal-btn::before { content: ""; position: absolute; inset: -0.4rem; }
+  .gal-prev { inset-inline-start: 0.6rem; }
+  .gal-next { inset-inline-end: 0.6rem; }
+  .gal:hover .gal-btn, .gal-btn:focus-visible { opacity: 1; }
+  @media (hover: none) { .gal-btn { display: none; } }
+  .dots { position: absolute; bottom: 0.7rem; inset-inline: 0; display: flex; justify-content: center; gap: 0.3rem; pointer-events: none; }
+  .dots i { width: 0.375rem; height: 0.375rem; border-radius: 99px; background: var(--color-paper); opacity: 0.6; transition: opacity 0.2s; }
+  .dots i.is-on { opacity: 1; }
+  .save { position: absolute; top: 0.25rem; inset-inline-end: 0.25rem; display: grid; place-items: center; width: 3rem; height: 3rem; isolation: isolate; background: none; color: var(--color-forest); transition: transform 0.12s var(--ease-out-rahal); }
+  .save::before { content: ""; position: absolute; z-index: -1; inset: 0.35rem; border-radius: 99px; background: var(--color-paper); }
+  .save[aria-pressed="true"] { background: none; color: var(--color-forest); }
+  .save:active { transform: scale(0.9); }
+
+  /* What it is */
+  .hi { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; column-gap: 1rem; row-gap: 0.15rem; min-width: 0; font-size: var(--text-small); line-height: 1.6; }
+  .hn { font-size: var(--text-h3); font-weight: 700; line-height: 1.5; min-width: 0; }
+  .hl::after { content: ""; position: absolute; inset: 0; }
+  .hl:focus-visible { outline: none; }
+  .hl:focus-visible::after { outline: 2px solid var(--color-forest); outline-offset: 6px; border-radius: var(--radius-card); }
+  .hs { display: flex; gap: 0.1rem; align-items: center; }
+  .hg { white-space: nowrap; }
+  .hg b { font-weight: 700; }
+  .hg span { color: var(--color-ink-60); }
+  .hp { position: relative; z-index: 1; justify-self: start; text-align: start; color: var(--color-ink-60); }
+  .hp::before { content: ""; position: absolute; inset: -0.75rem -0.5rem; }
+  .ha { grid-column: 1 / -1; color: var(--color-ink-60); }
+  .hk { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; font-weight: 500; }
+  .hk li { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+  /* What it costs */
+  .hc { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0.5rem 1rem; min-width: 0; }
+  .hm { min-width: 0; font-size: var(--text-micro); line-height: 1.6; color: var(--color-ink-60); }
+  .hm-p { font-size: var(--text-h2); line-height: 1.35; font-weight: 700; color: var(--color-forest); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .hm-t b { font-weight: 700; color: var(--color-forest); white-space: nowrap; }
+  .hb { position: relative; z-index: 1; min-width: 7rem; background: var(--color-mint); color: var(--color-forest); font-weight: 700; font-size: var(--text-small); }
+  .hotel.is-first .hb { background: var(--color-volt); }
+  .pm-t { display: none; }
+  :global(.is-total) .pm-t { display: revert; }
+  :global(.is-total) .pm-n { display: none; }
+  @media (hover: hover) {
+    .hotel:hover .hl { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
+    .hotel:hover .hb { background: var(--color-volt); }
+    .hotel .hb:hover { background: var(--color-volt-600); }
+    .hp:hover { color: var(--color-forest); text-decoration: underline; text-underline-offset: 0.3em; }
+  }
+  .cmp-check { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--color-ink-60); cursor: pointer; }
+  .cmp-check::before { content: ""; position: absolute; inset: -0.7rem -0.5rem; }
+  .cmp-check input { appearance: none; display: grid; place-items: center; flex: none; width: 1.25rem; height: 1.25rem; border-radius: 0.35rem; border: 1.5px solid var(--color-grey-500); background: var(--color-paper); }
+  .cmp-check:has(:checked) { color: var(--color-forest); font-weight: 700; }
+  .cmp-check input:checked { background: var(--color-forest); border-color: var(--color-forest); }
+  .cmp-check input:checked::after { content: ""; width: 0.35rem; height: 0.62rem; border: solid var(--color-paper); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+
+  /* Photo on top: the rating sits across from the name, the stars across from the place. */
+  .hr { gap: 0.6rem; }
+  .gal { aspect-ratio: 16 / 9; }
+  .hg { order: 1; }
+  .hg span, .ha { display: none; }
+  .hp { order: 2; }
+  .hg { justify-self: end; }
+  .hs { order: 3; justify-self: end; }
+  .hk { order: 4; grid-column: 1; }
+  .cmp-check { order: 5; grid-column: 2; align-self: start; justify-self: end; }
+  @container (min-width: 30rem) { .gal { aspect-ratio: 21 / 9; } }
+  @container (min-width: 60rem) {
+    .gal { aspect-ratio: 3 / 2; }
+    .hr { padding-bottom: 2.5rem; }
+  }
+
+  /* Photo beside the text, price in its own column. */
+  @container (min-width: 38rem) and (max-width: 59.99rem) {
+    .hr { grid-template-columns: 15.5rem minmax(0, 1fr) auto; gap: 1.25rem; padding-block: 1.25rem; }
+    .hotel:not(.is-first) .hr::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; background: var(--color-grey-200); }
+    .hotel.is-first .hr { padding-top: 0.25rem; }
+    .hotel.is-first .cmp-check { top: 0.4rem; }
+    .gal { aspect-ratio: auto; min-height: 12.5rem; }
+    .hi { grid-template-columns: minmax(0, 1fr); row-gap: 0.25rem; padding-block: 0.15rem; }
+    .hi > * { order: 0; justify-self: start; }
+    .hg span { display: inline; }
+    .ha { display: block; }
+    .hk { margin-top: 0.5rem; }
+    .cmp-check { position: absolute; top: 1.4rem; inset-inline-end: 0; }
+    .hc { grid-template-columns: auto; align-content: end; justify-items: end; text-align: end; gap: 0.75rem; }
+    .hb { width: 100%; }
+  }
+</style>

@@ -23,9 +23,12 @@ import { priceTrackCopy } from '../../i18n/pages/price-track'
 import { places, say } from '../../data/places'
 import type { LineIconName } from '../../lib/line-icons'
 import { dateLocale } from '../../lib/date-locale'
+import { detailCopy } from '../../i18n/pages/detail'
+import { ui } from '../../i18n/ui'
 import { manageData, type Fmt } from '../../lib/manage-view'
 import { methodName } from '../../data/glossary'
 import type { FareId } from '../../data/detail-sample'
+import type { Kind } from '../../data/booking-rules'
 import type { DraftTraveller } from '../../scripts/checkout-draft'
 
 export const getStaticPaths = localeParams
@@ -37,7 +40,8 @@ const L = (p: string) => localePath(locale, p)
 const num = (n: number) => formatNumber(n, locale)
 const money = (n: number) => `${num(n)} ${t.currency}`
 
-type Kind = 'flight' | 'hotel' | 'esim'
+const KINDS: Kind[] = ['flight', 'hotel', 'esim', 'visa']
+const kinds: Record<Kind, string> = { ...t.kinds, visa: pick(ui, locale, 'ui').nav.visa }
 type Status = 'issued' | 'confirmed' | 'pending' | 'cancelled' | 'draft'
 /** start/end are ISO days (end: return flight or hotel check-out); fare, pax and nights feed the change and cancel rules. */
 type Booking = {
@@ -49,8 +53,8 @@ type Booking = {
 type TabId = 'current' | 'esims' | 'past' | 'requests' | 'drafts' | 'tracked'
 type ListTab = Exclude<TabId, 'esims' | 'tracked'>
 
-const KIND_ICON: Record<Kind, LineIconName> = { flight: 'flight', hotel: 'hotel', esim: 'esim' }
-const META_ICONS: Record<Kind, IconName[]> = { flight: ['calendar', 'plane', 'person'], hotel: ['calendar', 'hotel'], esim: ['signal', 'clock'] }
+const KIND_ICON: Record<Kind, LineIconName> = { flight: 'flight', hotel: 'hotel', esim: 'esim', visa: 'visa' }
+const META_ICONS: Record<Kind, IconName[]> = { flight: ['calendar', 'plane', 'person'], hotel: ['calendar', 'hotel'], esim: ['signal', 'clock'], visa: ['stamp'] }
 const STATUS: Record<Status, { cls: string; icon: IconName }> = {
   issued: { cls: 'bg-success text-success-fg', icon: 'ticket' },
   confirmed: { cls: 'bg-info text-info-fg', icon: 'checkCircle' },
@@ -74,7 +78,7 @@ const DATA: Record<ListTab, Booking[]> = {
   requests: [],
   drafts: [
     { id: 'doh', kind: 'flight', status: 'draft', ref: 'RH-6QD2HA', price: 546000, route: ['BSR', 'DOH'], draft: { trip: 'kind=flight&flight=qatar-airways&from=BSR&to=DOH&dates=2027-03-04&people=1-0-0&fare=standard', step: 'travellers', trav: [{ title: 'mr', first: 'ALI', last: 'HASSAN', nat: 'IQ', dob: '1990-04-12' }], phone: '+964 770 123 4567', email: 'ali@example.com' } },
-    { id: 'dxbDraft', kind: 'hotel', status: 'draft', ref: 'RH-3DB7HN', price: 237000, draft: { trip: 'kind=hotel&hotel=3&room=standard&dest=DXB&dates=2027-02-11_2027-02-14&people=2-0-1', step: 'travellers', trav: [{ title: 'mrs', first: 'ZAINAB', last: 'HASSAN', nat: 'IQ' }], phone: '+964 770 123 4567', email: 'zainab@example.com' } },
+    { id: 'dxbDraft', kind: 'hotel', status: 'draft', ref: 'RH-3DB7HN', price: 255750, draft: { trip: 'kind=hotel&hotel=3&room=standard&dest=DXB&dates=2027-02-11_2027-02-14&people=2-0-1', step: 'travellers', trav: [{ title: 'mrs', first: 'ZAINAB', last: 'HASSAN', nat: 'IQ' }], phone: '+964 770 123 4567', email: 'zainab@example.com' } },
     { id: 'geEsim', kind: 'esim', status: 'draft', ref: 'RH-1GE9SM', price: 29000, draft: { trip: 'kind=esim&plan=6&country=GE', step: 'travellers', trav: [], phone: '+964 770 123 4567', email: 'ali@example.com' } },
   ],
 }
@@ -93,7 +97,7 @@ const trackedCfg = {
   w: { level: pt.level, usual: pt.usual, chartLabel: pt.chartLabel, trend: pt.trend, ago: pt.ago, on: pt.on, off: pt.off, route: pt.route, down: pt.down, up: pt.up, same: pt.same, travellers: pt.travellers, oneway: pt.oneway, stopFor: pt.stopFor, seeFor: pt.seeFor },
 }
 const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}', num(a.paid)).replace('{of}', num(a.of))
-const m = t.manage
+const m = { ...t.manage, noRefund: pick(detailCopy, locale, 'detail').hotel.cancelNo }
 const longDate = new Intl.DateTimeFormat(dateLocale(numberLocale[locale]), { day: 'numeric', month: 'long', year: 'numeric' })
 const fmt: Fmt = { money, num, date: (iso) => { const [y, mo, d] = iso.split('-').map(Number); return longDate.format(new Date(y, mo - 1, d)) } }
 const manageJson = (tab: ListTab, b: Booking) => {
@@ -105,7 +109,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
 ---
 
 <Base locale={locale} path="/bookings" pageId="bookings" title={t.title} noindex>
-  <div class="bk bg-grey-50 pb-16 pt-8 lg:pb-24 lg:pt-14" data-bookings data-copied-live={t.copiedLive} data-kinds={JSON.stringify(t.kinds)} data-currency={t.currency} data-num-locale={numberLocale[locale]} data-manage-js={JSON.stringify(manageJs)}>
+  <div class="bk bg-grey-50 pb-16 pt-8 lg:pb-24 lg:pt-14" data-bookings data-copied-live={t.copiedLive} data-kinds={JSON.stringify(kinds)} data-currency={t.currency} data-num-locale={numberLocale[locale]} data-manage-js={JSON.stringify(manageJs)}>
     <div class="container-x">
       <div class="mx-auto max-w-[48rem]">
         <h1 class="text-h1 font-bold">{t.title}</h1>
@@ -198,7 +202,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
                     <article class="bcard is-new" aria-labelledby="bk-just">
                       <div class="flex items-start gap-3">
                         <span class="ico">
-                          {(['flight', 'hotel', 'esim'] as Kind[]).map((k) => <span class="inline-flex" data-just-ico={k} hidden><LineIcon name={KIND_ICON[k]} class="size-7" /></span>)}
+                          {KINDS.map((k) => <span class="inline-flex" data-just-ico={k} hidden><LineIcon name={KIND_ICON[k]} class="size-7" /></span>)}
                         </span>
                         <div class="min-w-0 flex-1">
                           <p class="text-micro font-medium text-ink-60" data-just-kind></p>
@@ -209,7 +213,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
                           <span class={`status ${STATUS[st].cls}`} data-just-status={st} hidden><Icon name={STATUS[st].icon} className="size-4" />{t.status[st]}</span>
                         ))}
                       </div>
-                      <ul class="meta"><li><span class="inline-flex" data-just-meta="dates"><Icon name="calendar" className="size-4" /></span><span class="inline-flex" data-just-meta="data" hidden><Icon name="signal" className="size-4" /></span><span data-just-dates></span></li></ul>
+                      <ul class="meta"><li><span class="inline-flex" data-just-meta="dates"><Icon name="calendar" className="size-4" /></span><span class="inline-flex" data-just-meta="data" hidden><Icon name="signal" className="size-4" /></span><span class="inline-flex" data-just-meta="visa" hidden><Icon name="stamp" className="size-4" /></span><span data-just-dates></span></li></ul>
                       <div class="foot">
                         <div class="ref">
                           <div class="min-w-0">
@@ -240,7 +244,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
                         <div class="flex items-start gap-3">
                           <span class="ico"><LineIcon name={KIND_ICON[b.kind]} class="size-7" /></span>
                           <div class="min-w-0 flex-1">
-                            <p class="text-micro font-medium text-ink-60">{t.kinds[b.kind]} · {s.sub}</p>
+                            <p class="text-micro font-medium text-ink-60">{kinds[b.kind]} · {s.sub}</p>
                             <h2 id={`bk-${b.id}`} class="mt-0.5 font-bold leading-snug">{s.title}</h2>
                             {b.route && (
                               <p class="mt-1 text-small font-bold"><bdi dir="ltr" class="route">{b.route[0]} <span aria-hidden="true">→</span> {b.route[1]}</bdi></p>
@@ -534,15 +538,15 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
   .rc-total { margin-top: 1rem; font-weight: 700; font-size: var(--text-h3); }
   .m-dates { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
   .field { display: grid; gap: 0.4rem; font-size: var(--text-small); font-weight: 500; }
-  .field input, .field textarea { width: 100%; min-height: 3rem; padding: 0.7rem 1rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-200); background: var(--color-paper); font-size: 1rem; font-weight: 400; color: inherit; }
+  .field input, .field textarea { width: 100%; min-height: 3rem; padding: 0.7rem 1rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); background: var(--color-paper); font-size: 1rem; font-weight: 400; color: inherit; }
   .field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 1px; border-color: var(--color-forest); }
-  .field input[aria-invalid='true'] { border-color: var(--color-danger-fg, #b42318); }
+  .field input[aria-invalid='true'] { border-color: var(--color-danger-fg); }
   .m-fee { padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); font-size: var(--text-small); }
   .m-refund { padding: 1rem 1.25rem; border-radius: var(--radius-chip); background: var(--color-mint); }
-  .radio { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding-inline: 1rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-200); cursor: pointer; }
+  .radio { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding-inline: 1rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); cursor: pointer; }
   .radio:has(input:checked) { border-color: var(--color-forest); background: var(--color-grey-50); }
   .radio input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-forest); }
-  .m-err { font-size: var(--text-small); font-weight: 500; color: var(--color-danger-fg, #b42318); }
+  .m-err { font-size: var(--text-small); font-weight: 500; color: var(--color-danger-fg); }
   .m-err:empty { display: none; }
   @media (prefers-reduced-motion: reduce) { .manage[open] { animation: none; } }
 </style>
@@ -601,31 +605,33 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
     const hashed = location.hash.startsWith('#esim-') ? document.getElementById(location.hash.slice(1)) : null
     if (hashed && start > 0) requestAnimationFrame(() => { hashed.scrollIntoView({ block: 'start' }); hashed.focus({ preventScroll: true }) })
 
-    // The booking just made at checkout (?just=flight|hotel|esim plus name, route, dates, amount and reference).
+    // The booking just made at checkout (?just=flight|hotel|esim|visa plus name, route, dates, amount and reference).
     // Only what the confirmation screen showed travels in the link; every value goes in as plain text.
     const q = new URLSearchParams(location.search)
     const kind = q.get('just') ?? ''
     const just = root.querySelector<HTMLElement>('[data-just]')
-    if (just && ['flight', 'hotel', 'esim'].includes(kind)) {
+    const kinds = JSON.parse(root.dataset.kinds ?? '{}') as Record<string, string>
+    if (just && Object.hasOwn(kinds, kind)) {
       const txt = (k: string) => (q.get(k) ?? '').slice(0, 90)
       const set = (sel: string, v: string) => { const el = just.querySelector<HTMLElement>(sel); if (el) el.textContent = v }
-      const kinds = JSON.parse(root.dataset.kinds ?? '{}') as Record<string, string>
       const ref = /^RH-[A-Z0-9]{6}$/.test(txt('ref')) ? txt('ref') : 'RH-000000'
       const amount = Number(txt('p'))
       just.querySelectorAll<HTMLElement>('[data-just-ico]').forEach((el) => (el.hidden = el.dataset.justIco !== kind))
       just.querySelectorAll<HTMLElement>('[data-just-status]').forEach((el) => (el.hidden = el.dataset.justStatus !== (kind === 'flight' ? 'issued' : 'confirmed')))
       set('[data-just-kind]', kinds[kind] ?? '')
-      // An eSIM's name is just "eSIM", so its title is the country and the meta line is the data and days.
-      const esim = kind === 'esim'
-      set('[data-just-title]', esim ? txt('r') || txt('n') : txt('n'))
-      set('[data-just-route]', esim ? '' : txt('r'))
-      just.querySelectorAll<HTMLElement>('[data-just-meta]').forEach((el) => (el.hidden = (el.dataset.justMeta === 'data') !== esim))
-      set('[data-just-dates]', txt('d'))
+      // An eSIM's or a visa's name is just its kind, so the title is the country and the meta line what was bought.
+      const byCountry = kind === 'esim' || kind === 'visa'
+      const meta = kind === 'esim' ? 'data' : kind === 'visa' ? 'visa' : 'dates'
+      set('[data-just-title]', byCountry ? txt('r') || txt('n') : txt('n'))
+      set('[data-just-route]', byCountry ? '' : txt('r'))
+      just.querySelectorAll<HTMLElement>('[data-just-meta]').forEach((el) => (el.hidden = el.dataset.justMeta !== meta))
+      // "5 GB" stays in one piece inside Arabic.
+      set('[data-just-dates]', txt('d').replace(/[\d.]+ GB/, '\u2068$&\u2069'))
       set('[data-just-ref]', ref)
       set('[data-just-price]', Number.isFinite(amount) && amount > 0 ? `${new Intl.NumberFormat(root.dataset.numLocale).format(amount)} ${root.dataset.currency ?? ''}` : '')
       const copy = just.querySelector<HTMLButtonElement>('[data-just-copy]')
       if (copy) { copy.dataset.copyRef = ref; copy.setAttribute('aria-label', `${copy.getAttribute('aria-label') ?? ''} ${ref}`) }
-      just.querySelector<HTMLElement>('[data-just-route]')!.parentElement!.hidden = esim || !txt('r')
+      just.querySelector<HTMLElement>('[data-just-route]')!.parentElement!.hidden = byCountry || !txt('r')
       just.hidden = false
       root.querySelector<HTMLElement>('[data-just-note]')!.hidden = false
       if (start > 0) select(0, false)
@@ -779,7 +785,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
     const justData = (): ManageData | null => {
       const q = new URLSearchParams(location.search)
       const kind = q.get('just') as ManageData['kind']
-      if (!['flight', 'hotel', 'esim'].includes(kind)) return null
+      if (!['flight', 'hotel', 'esim', 'visa'].includes(kind)) return null
       const card = root!.querySelector<HTMLElement>('[data-just]')!
       const text = (sel: string) => card.querySelector(sel)?.textContent?.trim() ?? ''
       const okDay = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined)
@@ -787,10 +793,13 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
       const end = okDay(q.get('e'))
       const nights = kind === 'hotel' && start && end ? Math.max(1, Math.round((day(end).getTime() - day(start).getTime()) / 864e5)) : 1
       const price = Math.max(0, Number(q.get('p')) || 0)
+      // The fare, the travellers and whether the stay refunds, as they were at checkout.
+      const fare = (['light', 'standard', 'flex'] as FareId[]).find((x) => x === q.get('f')) ?? 'standard'
+      const pax = Math.min(9, Math.max(1, Math.floor(Number(q.get('x'))) || 1))
       const nf = new Intl.NumberFormat(js.numLocale)
       const df = new Intl.DateTimeFormat(js.dateLocale, { day: 'numeric', month: 'long', year: 'numeric' })
       return manageData(
-        { kind, price, fare: 'standard' as FareId, pax: 1, nights, start, end: end ?? null, ref: text('[data-just-ref]'), title: text('[data-just-title]'), sub: text('[data-just-kind]'), tab: 'current', status: kind === 'flight' ? 'issued' : 'confirmed', booked: iso(new Date()) },
+        { kind, price, fare, pax, refundable: q.get('rf') !== '0', nights, start, end: end ?? null, ref: text('[data-just-ref]'), title: text('[data-just-title]'), sub: text('[data-just-kind]'), tab: 'current', status: kind === 'flight' ? 'issued' : 'confirmed', booked: iso(new Date()) },
         js.m,
         { money: (n) => `${nf.format(n)} ${js.currency}`, num: (n) => nf.format(n), date: (s) => df.format(day(s)) },
       )

@@ -18,7 +18,7 @@ interface Props {
   /** Intrinsic ratio that holds the space before the photo arrives. */
   width?: number
   height?: number
-  /** Load at once: only for the main photo at the top of a page. */
+  /** The first photo on screen: loads at once instead of waiting for the scroll. */
   eager?: boolean
 }
 const { photo, sizes, widths = [240, 360, 480, 640, 960, 1280], alt, class: cls, width, height, eager = false } = Astro.props
@@ -28,8 +28,8 @@ const text = alt ?? tr(photo.alt, locale)
 
 {
   photo.src ? (
-    <Photo priority={eager} src={photo.src} alt={text} widths={widths} sizes={sizes} class={cls} imgClass={`absolute inset-0 size-full object-cover ${photo.pos ?? ''}`} />
+    <Photo src={photo.src} alt={text} widths={widths} sizes={sizes} priority={eager} class={cls} imgClass={`absolute inset-0 size-full object-cover ${photo.pos ?? ''}`} />
   ) : (
-    photo.id && <WebPhoto eager={eager} id={photo.id} alt={text} widths={widths} sizes={sizes} width={width} height={height} class={[cls, photo.pos].filter(Boolean).join(' ')} />
+    photo.id && <WebPhoto id={photo.id} alt={text} widths={widths} sizes={sizes} width={width} height={height} eager={eager} class={[cls, photo.pos].filter(Boolean).join(' ')} />
   )
 }

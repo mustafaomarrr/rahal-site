@@ -47,14 +47,8 @@ export const countries: Record<string, Names> = {
   AZ: { ar: 'أذربيجان', en: 'Azerbaijan', ku: 'ئازەربایجان' },
   MY: { ar: 'ماليزيا', en: 'Malaysia', ku: 'مالیزیا' },
   TH: { ar: 'تايلاند', en: 'Thailand', ku: 'تایلاند' },
-  EU: { ar: 'أوروبا', en: 'Europe', ku: 'ئەوروپا' },
+  EU: { ar: 'أوروبا', en: 'Europe', ku: 'ئەورووپا' },
 }
-
-/** The eSIM countries the search lists, in order (codes from `countries`). */
-export const esimCountries = ['TR', 'AE', 'EG', 'EU', 'GE', 'TH', 'AZ', 'LB', 'QA', 'MY'] as const
-/** Departure airports and destinations the search lists, in order (codes from `cities`). */
-export const airportCodes = ['BGW', 'EBL', 'BSR', 'NJF', 'ISU'] as const
-export const placeCodes = ['IST', 'DXB', 'CAI', 'BEY', 'AMM', 'DOH', 'TBS', 'GYD', 'KUL'] as const
 
 /** Payment methods (ids match checkout). Wallet and bank brand names stay as the brands write them. */
 export const paymentMethods: Record<string, { name: Names; line: Names }> = {
@@ -92,17 +86,5 @@ export const labels = {
 } satisfies Record<string, Names>
 
 /** One name in one language; unknown codes come back as the code itself. */
-export const nameOf = (map: Record<string, Names>, code: string, locale: Locale) => map[code]?.[locale] ?? code
-export const cityName = (code: string, locale: Locale) => cities[code]?.[locale] ?? code
-export const countryName = (code: string, locale: Locale) => countries[code]?.[locale] ?? code
 export const methodName = (id: string, locale: Locale) => paymentMethods[id]?.name[locale] ?? id
 export const methodLine = (id: string, locale: Locale) => paymentMethods[id]?.line[locale] ?? ''
-
-/** The search's picker lists (code, name, second line) for one language. */
-export function searchLists(locale: Locale) {
-  return {
-    airports: airportCodes.map((code) => ({ code, city: cityName(code, locale), line: cities[code].airport?.[locale] ?? '' })),
-    places: placeCodes.map((code) => ({ code, city: cityName(code, locale), line: countryName(cities[code].country, locale) })),
-    countries: esimCountries.map((code) => ({ code, city: countryName(code, locale), line: (code === 'EU' ? labels.multiCountry : labels.localPlans)[locale] })),
-  }
-}

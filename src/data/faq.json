@@ -186,7 +186,7 @@
   },
   "a": {
    "ar": "رحّال مصمم خصيصاً للمسافر العراقي — يدعم المدفوعات المحلية ويتكامل مع SuperQi.",
-   "en": "Rahal is designed specifically for the Iraqi traveler — supporting local payments and integrating with SuperQi.",
+   "en": "Rahal is designed specifically for the Iraqi traveller — supporting local payments and integrating with SuperQi.",
    "ku": "ڕەحاڵ تایبەت بۆ گەشتیاری عێراقی دیزاین کراوە، پشتگیری لە پارەدانە ناوخۆییەکان دەکات و لەگەڵ SuperQi یەکخراوە."
   },
   "source": "api:/api/faqs"

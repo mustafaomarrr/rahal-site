@@ -54,6 +54,13 @@ export const hotelCityCentres: Record<string, [number, number]> = {
   TBS: [44.8, 41.7],
   GYD: [49.86, 40.38],
   KUL: [101.705, 3.15],
+  AQJ: [35.48, 30.325],
+  DPS: [115.217, -8.655],
+  LHR: [-0.128, 51.512],
+  IKA: [51.39, 35.7],
+  BAH: [50.575, 26.215],
+  BKK: [100.53, 13.745],
+  MLE: [73.51, 4.175],
 }
 
 /** Distance from the city centre in km, rounded to 0.1. */
@@ -73,6 +80,77 @@ export const samplePlans: SamplePlan[] = [
   { gb: 0, days: 15, price: 62000 },
   { gb: 0, days: 30, price: 98000 },
 ]
+
+/**
+ * Regional and multi-country eSIM plans (sample prices in IQD, Dec 18 2026). Keys are region codes from
+ * src/data/esim-destinations.ts (REGIONS, GLOBAL); which countries each covers lives there. A region shows on
+ * /services/esim/regional and in the trip picker only when it has plans here.
+ */
+export const regionalPlans: Record<string, SamplePlan[]> = {
+  EU: [
+    { gb: 3, days: 7, price: 18000 },
+    { gb: 5, days: 15, price: 25000 },
+    { gb: 10, days: 30, price: 39000 },
+    { gb: 20, days: 30, price: 59000 },
+    { gb: 0, days: 15, price: 89000 },
+  ],
+  GCC: [
+    { gb: 3, days: 7, price: 15000 },
+    { gb: 5, days: 15, price: 21000 },
+    { gb: 10, days: 30, price: 34000 },
+    { gb: 0, days: 15, price: 79000 },
+  ],
+  MENA: [
+    { gb: 3, days: 7, price: 17000 },
+    { gb: 5, days: 15, price: 24000 },
+    { gb: 10, days: 30, price: 37000 },
+    { gb: 20, days: 30, price: 57000 },
+  ],
+  CAU: [
+    { gb: 3, days: 7, price: 14000 },
+    { gb: 5, days: 15, price: 20000 },
+    { gb: 10, days: 30, price: 32000 },
+  ],
+  ASIA: [
+    { gb: 3, days: 7, price: 16000 },
+    { gb: 5, days: 15, price: 23000 },
+    { gb: 10, days: 30, price: 36000 },
+    { gb: 20, days: 30, price: 55000 },
+  ],
+  AFRICA: [
+    { gb: 3, days: 7, price: 20000 },
+    { gb: 5, days: 15, price: 28000 },
+    { gb: 10, days: 30, price: 44000 },
+  ],
+  AMERICAS: [
+    { gb: 3, days: 7, price: 19000 },
+    { gb: 5, days: 15, price: 27000 },
+    { gb: 10, days: 30, price: 42000 },
+    { gb: 20, days: 30, price: 62000 },
+  ],
+  GLOBAL: [
+    { gb: 1, days: 7, price: 15000 },
+    { gb: 3, days: 15, price: 29000 },
+    { gb: 5, days: 30, price: 45000 },
+    { gb: 10, days: 30, price: 69000 },
+  ],
+}
+
+/**
+ * Every eSIM plan on sale, in the order of its address (/esim/plan/<n>, plan=<n> at checkout): the plans for one
+ * country first (`region` is ''), then each region's. Results, plan page, checkout and receipt all read this list.
+ */
+export type EsimPlan = SamplePlan & { region: string }
+export const esimPlans: EsimPlan[] = [
+  ...samplePlans.map((p) => ({ ...p, region: '' })),
+  ...Object.entries(regionalPlans).flatMap(([region, plans]) => plans.map((p) => ({ ...p, region }))),
+]
+/** The number in a plan's address. A size that isn't on sale stops the build. */
+export function esimPlanId(region: string, gb: number, days: number): number {
+  const i = esimPlans.findIndex((p) => p.region === region && p.gb === gb && p.days === days)
+  if (i < 0) throw new Error(`No ${gb} GB / ${days} days eSIM plan${region && ` for ${region}`} in search-sample.ts`)
+  return i + 1
+}
 
 /** Data sizes offered in the eSIM builder (0 = unlimited) and how far one day goes. */
 export { PLAN_SIZES as esimDataSteps } from './esim-data-usage'

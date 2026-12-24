@@ -177,8 +177,10 @@ export const PAGE_PHOTOS = {
   news: T.board,
 } satisfies Record<string, SitePhoto>
 
+/** A traveller with an Iraqi passport (Rahal's own picture, from the live Turkey visa guide). */
+export const VISA_PHOTO = own('live/visa/traveller.webp', 'مسافر يحمل جوازه بصالة المطار', 'A traveller holding a passport in an airport hall', 'گەشتیارێک پاسپۆرتەکەی بە دەستەوەیە لە هۆڵی فڕۆکەخانە')
 /** The four service cards on /services. */
-export const SERVICE_PHOTOS = { flights: T.planeClouds, hotels: H.poolSea, esim: T.phoneCity, payments: T.pay } satisfies Record<string, SitePhoto>
+export const SERVICE_PHOTOS = { flights: T.planeClouds, hotels: H.poolSea, esim: T.phoneCity, visa: VISA_PHOTO } satisfies Record<string, SitePhoto>
 /** "How it works" steps, in order. Homepage: only the third step (the first two show the app). */
 export const HOME_STEP_PHOTO = T.gate
 export const HOME_APP_PHOTO = T.phoneSea

@@ -11,6 +11,7 @@ import PageHero from '../../../../../components/astro/PageHero.astro'
 import EsimGuideSteps from '../../../../../components/astro/EsimGuideSteps.astro'
 import Faq from '../../../../../components/astro/Faq.astro'
 import { Icon } from '../../../../../components/ui/Icon'
+import '../../../../../styles/esim.css'
 import { LOCALES, localePath, pick, type Locale } from '../../../../../lib/i18n'
 import { ESIM_GUIDES, ESIM_HELP, guidePath, helpPath, type HelpId } from '../../../../../data/esim-guides'
 import { esimGuides } from '../../../../../i18n/pages/esim-guides'
@@ -63,26 +64,22 @@ const uaMap = JSON.stringify([
         <div class="container-x grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-10">
           <div class="min-w-0" data-tabs data-help-tabs>
             <h2 id="steps-title" class="text-small font-bold">{c.phonesTitle}</h2>
-            <div role="tablist" aria-labelledby="steps-title" class="pf-tabs mt-2">
+            <div role="tablist" aria-labelledby="steps-title" class="es-tabs mt-2">
               {ESIM_GUIDES.map((g, i) => (
-                <button type="button" role="tab" id={`tab-${g.id}`} aria-controls={`pf-${g.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="pf-tab" data-pf={g.id}>
-                  <Icon name="smartphone" className="size-5" />
+                <button type="button" role="tab" id={`tab-${g.id}`} aria-controls={`pf-${g.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="es-tab" data-pf={g.id}>
                   {c.phones[g.id]}
                 </button>
               ))}
             </div>
             {ESIM_GUIDES.map((g, i) => (
               <div role="tabpanel" id={`pf-${g.id}`} aria-labelledby={`tab-${g.id}`} tabindex="0" class:list={['panel mt-6', i === 0 && 'is-active']}>
-                <EsimGuideSteps locale={locale} steps={steps.steps[g.id]} finish />
-                <a href={L(guidePath(g.id))} class="more mt-6">
-                  {c.links.guide.replace('{phone}', c.phones[g.id])}
-                  <Icon name="arrowForward" className="size-4" />
-                </a>
+                <EsimGuideSteps locale={locale} steps={steps.steps[g.id]} />
+                <a href={L(guidePath(g.id))} class="es-link mt-4">{c.links.guide.replace('{phone}', c.phones[g.id])}</a>
               </div>
             ))}
           </div>
-          <aside class="warn self-start" aria-labelledby="warn-title">
-            <span class="warn-ico" aria-hidden="true"><Icon name="warning" className="size-5" /></span>
+          <aside class="es-note self-start" aria-labelledby="warn-title">
+            <Icon name="warning" className="size-5" />
             <div class="min-w-0">
               <h3 id="warn-title" class="font-bold">{steps.warn.title}</h3>
               <p class="mt-1 text-soft">{steps.warn.body}</p>
@@ -100,25 +97,21 @@ const uaMap = JSON.stringify([
           <ol class="fixes">
             {fixes.fixes.map((f, i) => (
               <li>
-                <details class="fix" open={i === 0}>
+                <details class="es-fold" open={i === 0}>
                   <summary>
-                    <span class="fix-ico" aria-hidden="true"><Icon name="warning" className="size-5" /></span>
-                    <span class="min-w-0 flex-1 font-bold">{f.q}</span>
-                    <Icon name="chevronDown" className="fix-chev size-5" />
+                    <span class="min-w-0 flex-1">{f.q}</span>
+                    <Icon name="chevronDown" className="size-5" />
                   </summary>
-                  <EsimGuideSteps locale={locale} steps={f.steps} class="px-5 pb-5" />
+                  <EsimGuideSteps locale={locale} steps={f.steps} />
                 </details>
               </li>
             ))}
           </ol>
           <p class="mt-6 text-small text-soft">{c.links.guides}:</p>
-          <ul class="guides mt-2">
+          <ul class="es-rows">
             {ESIM_GUIDES.map((g) => (
               <li>
-                <a href={L(guidePath(g.id))} class="pf-tab">
-                  <Icon name="smartphone" className="size-5" />
-                  {c.phones[g.id]}
-                </a>
+                <a href={L(guidePath(g.id))} class="es-row font-bold">{c.phones[g.id]}<Icon name="chevron" className="size-5" /></a>
               </li>
             ))}
           </ul>
@@ -128,16 +121,16 @@ const uaMap = JSON.stringify([
   }
 
   <!-- Other help topics -->
-  <section class="bg-grey-50 py-10 lg:py-14" aria-labelledby="help-title">
+  <section class="es-section py-10 lg:py-14" aria-labelledby="help-title">
     <div class="container-x">
       <h2 id="help-title" class="text-h2 font-bold">{c.helpTitle}</h2>
-      <ul class="topics mt-6">
+      <ul class="es-rows mt-4">
         {
-          ESIM_HELP.map((x) => (
+          ESIM_HELP.filter((x) => x.id !== topic).map((x) => (
             <li>
-              <a href={L(helpPath(x.id))} class="topic" aria-current={x.id === topic ? 'page' : undefined}>
-                <span class="topic-ico" aria-hidden="true"><Icon name={x.icon} className="size-5" /></span>
-                <span class="min-w-0 flex-1 font-bold">{c.help[x.id].short}</span>
+              <a href={L(helpPath(x.id))} class="es-row font-bold">
+                <Icon name={x.icon} className="size-5" />
+                <span class="min-w-0">{c.help[x.id].short}</span>
                 <Icon name="chevron" className="size-5" />
               </a>
             </li>
@@ -148,19 +141,18 @@ const uaMap = JSON.stringify([
   </section>
 
   <!-- FAQ + contact -->
-  <section class="py-10 lg:py-14" aria-labelledby="faq-title">
+  <section class="es-section py-10 lg:py-14" aria-labelledby="faq-title">
     <div class="container-x grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-10">
       <div class="min-w-0">
         <h2 id="faq-title" class="text-h2 font-bold">{c.helpFaq}</h2>
         <Faq items={h.faq} class="mt-6" />
       </div>
-      <aside class="help self-start" aria-labelledby="stuck-title">
-        <span class="grid size-12 place-items-center rounded-full bg-mint" aria-hidden="true"><Icon name="chat" className="size-6" /></span>
-        <h3 id="stuck-title" class="mt-4 text-h3 font-bold">{c.stuck.title}</h3>
+      <aside class="self-start" aria-labelledby="stuck-title">
+        <h3 id="stuck-title" class="text-h3 font-bold">{c.stuck.title}</h3>
         <p class="mt-1 text-soft">{c.stuck.body}</p>
-        <div class="mt-5 flex flex-wrap gap-3">
+        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
           <a href={L('/help')} class="btn btn-primary">{c.stuck.cta}</a>
-          <a href={L('/services/esim/install')} class="btn btn-outline">{c.overview}</a>
+          <a href={L('/services/esim/install')} class="es-link">{c.overview}</a>
         </div>
       </aside>
     </div>
@@ -175,42 +167,6 @@ const uaMap = JSON.stringify([
 </script>
 
 <style>
-  .warn { display: flex; gap: 0.875rem; border: 2px solid var(--color-warning-line); border-radius: 1.25rem; padding: 1.25rem; background: var(--color-paper); }
-  .warn-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 999px; background: var(--color-warning); color: var(--color-warning-fg); }
-
-  .pf-tabs { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding-inline: 1.25rem; }
-  .pf-tabs::-webkit-scrollbar { display: none; }
-  @media (min-width: 40rem) { .pf-tabs { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; } }
-  .guides { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .pf-tab {
-    display: inline-flex; align-items: center; gap: 0.5rem; flex-shrink: 0; white-space: nowrap; min-block-size: 3rem; padding-inline: 1.125rem;
-    border-radius: 999px; border: 1px solid var(--color-grey-500); background: var(--color-paper); font-weight: 700; font-size: var(--text-small);
-    transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .pf-tab:hover { border-color: var(--color-forest); }
-  .pf-tab[aria-selected='true'] { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
-  .panel { border-radius: 1.25rem; }
   .panel:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 4px; }
-  .more { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 3rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
-
-  .fixes { display: grid; gap: 0.75rem; max-inline-size: 52rem; }
-  .fix { border: 1px solid var(--color-grey-200); border-radius: 1.25rem; background: var(--color-paper); }
-  .fix summary { display: flex; align-items: center; gap: 0.875rem; min-block-size: 3.5rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; }
-  .fix summary::-webkit-details-marker { display: none; }
-  .fix summary:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; border-radius: 1.25rem; }
-  .fix-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 2.25rem; block-size: 2.25rem; border-radius: 999px; background: var(--color-warning); color: var(--color-warning-fg); }
-  .fix[open] :global(.fix-chev) { transform: rotate(180deg); }
-  :global(.fix-chev) { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
-
-  .topics { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
-  .topic {
-    display: flex; align-items: center; gap: 0.875rem; block-size: 100%; min-block-size: 4.5rem; padding: 0.875rem 1rem;
-    border: 1px solid var(--color-grey-200); border-radius: 1.25rem; background: var(--color-paper);
-    transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .topic:hover, .topic[aria-current='page'] { border-color: var(--color-forest); }
-  .topic[aria-current='page'] { border-width: 2px; }
-  .topic-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 999px; background: var(--color-mint); }
-  .help { border-radius: 1.25rem; background: var(--color-grey-50); padding: 1.5rem; }
-  @media (prefers-reduced-motion: reduce) { .pf-tab, .topic, :global(.fix-chev) { transition: none; } }
+  .fixes { max-inline-size: 52rem; }
 </style>

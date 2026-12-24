@@ -1,7 +1,7 @@
 ---
 /**
  * /services hub (v4, Dec 17 2026; design phase, placeholders only). The header's services menu links here.
- * PageHero → four service tiles (flights, hotels, eSIM, payments) → how it works (3 steps, shared with the
+ * PageHero → four service tiles (flights, hotels, eSIM, visas) → how it works (3 steps, shared with the
  * homepage copy) → help callout.
  */
 import Base from '../../../layouts/Base.astro'
@@ -26,7 +26,7 @@ const services = [
   { id: 'flights', href: '/services/flights', icon: 'takeoff', label: u.nav.flights, line: t.list.lines.flights },
   { id: 'hotels', href: '/services/hotels', icon: 'hotel', label: u.nav.hotels, line: t.list.lines.hotels },
   { id: 'esim', href: '/services/esim', icon: 'sim', label: u.nav.esim, line: t.list.lines.esim },
-  { id: 'payments', href: '/services/payments', icon: 'payments', label: u.nav.payments, line: t.list.lines.payments },
+  { id: 'visa', href: '/visa', icon: 'stamp', label: u.nav.visa, line: t.list.lines.visa },
 ] as const
 ---
 
