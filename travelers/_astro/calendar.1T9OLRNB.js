@@ -1,1 +1,0 @@
-var e=e=>e.toLowerCase().startsWith(`en`)?1:6,t=()=>e(document.documentElement.lang||`ar`),n=(e,t)=>(e.getDay()-t+7)%7,r=(e,t)=>(e.getDay()-t+7)%7,i=e=>new Date(e.getFullYear(),e.getMonth()+1,0).getDate(),a=(e,t)=>Array.from({length:7},(n,r)=>e.format(new Date(2024,0,7+(t+r)%7,12)));export{e as a,r as i,i as n,a as o,t as r,n as t};

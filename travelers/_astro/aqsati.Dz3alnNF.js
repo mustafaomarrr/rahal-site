@@ -1,1 +1,0 @@
-var e=[3,5,10],t=e[0],n=Math.max(...e),r=e=>Math.ceil(e/250)*250,i=(e,n=t)=>Math.min(e,r(e/n));function a(e,t){let n=[],i=e;for(let e=0;e<t;e++){let a=e===t-1?i:Math.min(i,r(i/(t-e)));n.push(a),i-=a}return n}export{i,t as n,a as r,n as t};

@@ -1,1 +1,0 @@
-var e=`rahal:esim-phone`;export{e as t};
