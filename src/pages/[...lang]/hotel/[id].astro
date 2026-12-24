@@ -51,7 +51,6 @@ const word = hotel.score >= 9 ? s.hotels.rating[0] : hotel.score >= 8 ? s.hotels
 const near = nearbyKm(hotel)
 const rooms = sampleRooms.map((r) => ({ ...r, price: roomPrice(hotel, r), free: hotel.free && r.id !== 'twin', bf: hotel.bf || r.id === 'family' }))
 const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', family: 'family', gym: 'person' } as const
-const groupIcon = { room: 'hotel', services: 'headset', access: 'person' } as const
 
 /** Place names for every code, from the one list in src/data/places.ts. */
 const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
@@ -65,6 +64,9 @@ const cfg = {
   guests: { one: f.hotels.people.one, many: f.hotels.people.many, room: f.hotels.people.room, rooms: f.hotels.people.rooms },
   photoOf: h.photoOf,
   hotel: i + 1,
+  tax: hotel.tax,
+  freeDays: hotelPolicy.freeCancelDays,
+  cancelNo: h.cancelNo,
 }
 ---
 
@@ -96,7 +98,7 @@ const cfg = {
         <div class="g-track" data-g-track data-drag>
           {photos.map((ph, n) => (
             <figure class:list={['g-item', `g-${n}`]} data-g-item>
-              <SitePhoto photo={ph} sizes={n ? '(min-width: 48rem) 25vw, 100vw' : '(min-width: 80rem) 38rem, (min-width: 48rem) 50vw, 100vw'} class="g-ph" />
+              <SitePhoto photo={ph} sizes={n ? '(min-width: 48rem) 25vw, 100vw' : '(min-width: 80rem) 38rem, (min-width: 48rem) 50vw, 100vw'} class="g-ph" eager={n === 0} />
             </figure>
           ))}
         </div>
@@ -121,9 +123,6 @@ const cfg = {
               {hotel.bf && <li class="hl-i"><Icon name="food" className="size-5" />{h.breakfast}</li>}
               {hotel.amen.map((a) => <li class="hl-i"><Icon name={amenIcon[a]} className="size-5" />{s.v2.hotels.amen[a]}</li>)}
             </ul>
-            <h3 class="h3 mt-6">{h.about}</h3>
-            <div class="about" aria-hidden="true"><span class="skeleton" /><span class="skeleton" /><span class="skeleton w-3/4" /></div>
-            <p class="ph-note"><Icon name="info" className="size-4" />{h.aboutPh}</p>
           </section>
 
           <!-- Rooms -->
@@ -198,7 +197,7 @@ const cfg = {
               {amenityGroups.map((g) => (
                 <div>
                   <h3 class="h4">{h.groups[g.id]}</h3>
-                  <ul class="amen">{g.items.map((k) => <li><Icon name={groupIcon[g.id]} className="size-5" />{h.items[k]}</li>)}</ul>
+                  <ul class="amen">{g.items.map((k) => <li><Icon name="check" className="size-5" />{h.items[k]}</li>)}</ul>
                 </div>
               ))}
             </div>
@@ -225,15 +224,6 @@ const cfg = {
                 )
               })}
             </ul>
-            <ul class="rev-cards" aria-hidden="true">
-              {[0, 1, 2].map(() => (
-                <li class="rev-card">
-                  <div class="flex items-center gap-3"><span class="skeleton size-10 rounded-full" /><span class="flex-1 space-y-2"><span class="skeleton block h-3 w-1/2" /><span class="skeleton block h-3 w-1/3" /></span></div>
-                  <span class="skeleton block h-3" /><span class="skeleton block h-3 w-5/6" />
-                </li>
-              ))}
-            </ul>
-            <p class="ph-note"><Icon name="info" className="size-4" />{h.reviewPh}</p>
           </section>
 
           <!-- Policies -->
@@ -242,7 +232,7 @@ const cfg = {
             <dl class="pol">
               <div><dt><Icon name="clock" className="size-5" />{h.checkIn}</dt><dd><bdi>{hotelPolicy.checkIn}</bdi></dd></div>
               <div><dt><Icon name="clock" className="size-5" />{h.checkOut}</dt><dd><bdi>{hotelPolicy.checkOut}</bdi></dd></div>
-              <div><dt><Icon name="calendarCheck" className="size-5" />{h.cancel}</dt><dd {...(hotel.free ? { 'data-free-days': hotelPolicy.freeCancelDays, 'data-free-until': d.checkout.freeUntil } : {})}>{hotel.free ? h.cancelFree.replace('{n}', num(hotelPolicy.freeCancelDays)) : h.cancelNo}</dd></div>
+              <div><dt><Icon name="calendarCheck" className="size-5" />{h.cancel}</dt><dd {...(hotel.free ? { 'data-free-until': d.checkout.freeUntil } : {})}>{hotel.free ? h.cancelFree.replace('{n}', num(hotelPolicy.freeCancelDays)) : h.cancelNo}</dd></div>
               <div><dt><Icon name="payments" className="size-5" />{h.payTitle}</dt><dd>{h.payBody.replace('{methods}', payList)}</dd></div>
             </dl>
           </section>
@@ -329,6 +319,9 @@ const cfg = {
 
   /* ── Tabs ───────────────────────────────────────────── */
   .tabs { position: sticky; top: 0; z-index: 20; margin-top: 1rem; margin-inline: -1.25rem; padding-inline: 1.25rem; background: var(--color-grey-50); border-bottom: 1px solid var(--color-grey-200); }
+  /* The header slides back in on the way up: the tabs move down with it instead of hiding behind it. */
+  .tabs { transition: top 0.3s var(--ease-out-rahal); }
+  :global(body:has(#site-header:not(.is-hidden))) .tabs { top: 4rem; }
   .tabs-track { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
   .tabs-track::-webkit-scrollbar { display: none; }
   .tab { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 0.9rem; font-size: var(--text-small); font-weight: 500; color: var(--color-ink-60); white-space: nowrap; transition: color 0.2s; }
@@ -346,13 +339,10 @@ const cfg = {
   .h2 { font-size: var(--text-h2); font-weight: 700; line-height: 1.35; }
   .h3 { font-size: var(--text-h3); font-weight: 700; line-height: 1.4; }
   .h4 { font-weight: 700; margin-bottom: 0.6rem; }
-  .ph-note { display: flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-size: var(--text-micro); color: var(--color-ink-60); }
 
-  .hl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 0.5rem; margin-top: 1rem; }
-  .hl-i { display: flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding-inline: 0.85rem; border-radius: var(--radius-chip); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; }
-  .hl-i.is-good { background: var(--color-mint); font-weight: 700; }
-  .about { display: grid; gap: 0.6rem; margin-top: 0.75rem; }
-  .about span { display: block; height: 0.8rem; }
+  .hl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 0.25rem 1rem; margin-top: 1rem; }
+  .hl-i { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: var(--text-small); font-weight: 500; }
+  .hl-i.is-good { font-weight: 700; }
 
   /* ── Rooms ──────────────────────────────────────────── */
   .rooms { display: grid; gap: 0.85rem; margin-top: 1.25rem; container-type: inline-size; }
@@ -405,8 +395,6 @@ const cfg = {
   .bar { display: block; height: 0.5rem; margin-top: 0.35rem; border-radius: 99px; background: var(--color-grey-200); overflow: hidden; }
   .bar i { display: block; height: 100%; width: 100%; border-radius: 99px; background: var(--color-forest); transform: scaleX(var(--v)); transform-origin: var(--origin, left); }
   :global([dir="rtl"]) .bar i { --origin: right; }
-  .rev-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
-  .rev-card { display: grid; gap: 0.75rem; padding: 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); border: 1px solid var(--color-grey-200); }
 
   /* ── Policies ───────────────────────────────────────── */
   .pol { display: grid; gap: 0; margin-top: 0.75rem; }

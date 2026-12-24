@@ -3,6 +3,7 @@
  * question, topic and answer, with the same spelling folds as the site search (src/lib/search.ts), so "اسطنبول",
  * "الأقساط" and "Installments" find what you mean. Runs only in the browser; nothing is sent anywhere.
  */
+import { formatPageNumber } from '../lib/i18n'
 import { fold } from '../lib/search'
 
 type Item = { h: string; q: string; t: string; x: string }
@@ -19,7 +20,8 @@ const variants = (w: string) => {
 }
 
 function rank(items: (Item & { fq: string; ft: string; fx: string })[], query: string) {
-  const words = fold(query).split(' ').filter((w) => w.length > 1 || /\d/.test(w))
+  // Copy is in British spelling; people type both.
+  const words = fold(query).replace(/\binstallm/g, 'instalm').replace(/\btravele/g, 'travelle').split(' ').filter((w) => w.length > 1 || /\d/.test(w))
   if (!words.length) return []
   const scored: { it: Item; s: number }[] = []
   for (const it of items) {
@@ -80,7 +82,7 @@ function init(root: HTMLElement) {
         (it) => `<li><a href="${esc(it.h)}" class="block min-h-12 px-5 py-4"><span class="block font-bold"><bdi>${esc(it.q)}</bdi></span><span class="mt-1 block text-micro font-bold text-soft"><bdi>${esc(it.t)}</bdi></span><span class="mt-1 line-clamp-2 block text-small text-soft"><bdi>${esc(it.x)}</bdi></span></a></li>`,
       )
       .join('')
-    say(hits.length ? `${root.dataset.count}: ${hits.length.toLocaleString(document.documentElement.lang || undefined)}` : root.dataset.none || '')
+    say(hits.length ? `${root.dataset.count}: ${formatPageNumber(hits.length)}` : root.dataset.none || '')
   }
   input.addEventListener('input', () => {
     clearTimeout(timer)

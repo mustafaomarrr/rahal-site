@@ -27,6 +27,7 @@ import type { LineIconName } from '../../lib/line-icons'
 import { searchCopy } from '../../i18n/pages/search'
 import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
+import { dealAlertCopy } from '../../i18n/pages/deal-alert'
 import { places, say } from '../../data/places'
 import { esimPlaceNames } from '../../data/esim-destinations'
 import { regionCounts } from '../../lib/esim-regions'
@@ -35,11 +36,13 @@ import { sampleFlights, sampleHotels, esimPlans, sampleTrip, tripBundle } from '
 import { accountArea } from '../../i18n/pages/account-area'
 import { NATIONALITIES } from '../../data/account'
 import { countries } from '../../data/glossary'
-import { extraBag, fares, hotelPolicy, paxShare, roomPrice, sampleRooms } from '../../data/detail-sample'
+import { extraBag, fares, hotelPolicy, roomPrice, sampleRooms } from '../../data/detail-sample'
 import site from '../../data/site.json'
 import { methodLine, methodName } from '../../data/glossary'
 import { trustPages } from '../../i18n/pages/trust-pages'
 import { trustPath } from '../../data/trust-pages'
+import { promoCodes } from '../../data/promo-codes'
+import { MAX_TRAVELLERS } from '../../lib/trip-rules'
 import type { Picks } from '../../scripts/checkout-picks'
 
 export const getStaticPaths = localeParams
@@ -58,9 +61,9 @@ const HOTEL = sampleTrip.hotelNight * sampleTrip.nights
 const extras = k.extras.items.map((x) => ({ ...x, icon: x.icon as LineIconName, total: x.per ? x.price * PAX : x.price }))
 const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName, name: methodName(m.id, locale), line: methodLine(m.id, locale) }))
 const PLANS = INSTALMENT_MONTHS
-/** Most travellers one booking takes (same as the search's people picker). */
-const MAX_TRAVELLERS = 9
 const sampleTotal = FLIGHT + HOTEL
+const saved = pick(accountArea, locale, 'accountArea')
+const ages = pick(homeFinder, locale, 'home-finder').people
 const cfg = {
   locale: numberLocale[locale],
   currency: c.currency,
@@ -75,13 +78,15 @@ const cfg = {
   next: k.next,
   promoOk: k.trip.promoOk,
   promoBad: k.trip.promoBad,
-  required: k.travellers.required,
+  promos: promoCodes,
+  /** Words for each problem src/lib/checks.ts can find in a field. */
+  bad: { required: k.travellers.required, name: saved.travellers.badName, phone: c.signIn.badPhone, email: pick(dealAlertCopy, locale, 'deal-alert').badEmail, passport: k.travellers.badPassport, expiry: k.travellers.badExpiry, age: k.travellers.badAge },
+  ages: { adult: ages.adults.line, child: ages.children.line, infant: ages.infants.line },
   check: k.travellers.check,
   months: k.pay.months,
   perMonth: k.perMonth,
 }
 const field = 'fld'
-const saved = pick(accountArea, locale, 'accountArea')
 const savedCfg = { mr: saved.travellers.mr, mrs: saved.travellers.mrs, filled: saved.checkout.filled }
 // Trust pages open in a new tab so the checkout keeps what was filled in (src/data/trust-pages.ts).
 const tp = pick(trustPages, locale, 'trust-pages')
@@ -104,13 +109,12 @@ const picks: Picks = {
   currency: c.currency,
   base: L('/').replace(/\/$/, ''),
   names,
-  hotels: sampleHotels.map((h, i) => ({ name: `${s.hotels.name} ${num(i + 1)}`, price: h.price, stars: h.stars, free: h.free, bf: h.bf, photo: photoUrl(hotelGallery(i)[0]?.id ?? '', 360), rooms: Object.fromEntries(sampleRooms.map((r) => [r.id, roomPrice(h, r)])) })),
+  hotels: sampleHotels.map((h, i) => ({ name: `${s.hotels.name} ${num(i + 1)}`, price: h.price, tax: h.tax, stars: h.stars, free: h.free, bf: h.bf, photo: photoUrl(hotelGallery(i)[0]?.id ?? '', 360), rooms: Object.fromEntries(sampleRooms.map((r) => [r.id, roomPrice(h, r)])) })),
   flights: sampleFlights.map((x) => ({ air: x.air, name: site.partners.airlines.find((a) => a.id === x.air)?.alt ?? x.air, price: x.price, out: x.out, back: x.back })),
   fares: Object.fromEntries(fares.map((x) => [x.id, { add: x.add, bags: [x.bags[0], x.bags[1]] as [number, number] }])),
   plans: esimPlans,
   covers: regionCounts(locale),
   visas: Object.fromEntries(visaOffers(locale).map((o) => [o.slug, { name: o.name, options: o.options.map((x) => ({ label: x.label, stay: x.stay, price: x.price })) }])),
-  pax: paxShare,
   bag: extraBag,
   freeDays: hotelPolicy.freeCancelDays,
   hubs: Object.fromEntries(places.filter((p) => p.hub).map((p) => [p.code, p.hub!])),
@@ -367,6 +371,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         <section class="step-panel" data-panel="pay" aria-labelledby="h-pay" hidden>
           <h2 id="h-pay" class="text-h1 font-bold" tabindex="-1">{k.pay.title}</h2>
           <p class="mt-2 text-ink-60">{k.pay.lead}</p>
+          <p class="msg bad" role="alert" data-pay-msg data-text={k.gateway.timedOut} hidden></p>
           <EsimPhoneCheck locale={locale} text={esimNote} tone="line" class="esim-need mt-6" />
           <div class="methods mt-6" role="radiogroup" aria-labelledby="h-pay">
             {methods.map((m, i) => (
@@ -422,7 +427,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             <div data-row="esim" hidden><dt data-e-row>eSIM</dt><dd data-e-price></dd></div>
             <div data-row="visa" hidden><dt data-v-row></dt><dd data-v-price></dd></div>
             {extras.map((x) => <div data-row={`x-${x.id}`} hidden><dt>{x.name}</dt><dd data-x-total={x.id}>{money(x.total)}</dd></div>)}
-            <div data-row="promo" hidden><dt>RAHAL</dt><dd>− {money(25000)}</dd></div>
+            <div data-row="promo" hidden><dt data-promo-code></dt><dd data-promo-off></dd></div>
           </dl>
           <div class="total mt-4">
             <p class="font-bold">{k.total}</p>
@@ -483,6 +488,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <div class="f">
                 <label for="ccexp">{k.gateway.cardExp}</label>
                 <input id="ccexp" class={field} dir="ltr" inputmode="numeric" autocomplete="off" placeholder="MM/YY" data-exp />
+                <p class="ferr" id="ccexp-err" hidden>{k.gateway.badExp}</p>
               </div>
               <div class="f">
                 <label for="cvv">{k.gateway.cvv}</label>
@@ -698,14 +704,15 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .promo .fld { flex: 1; max-width: 16rem; }
   .msg { margin-top: 0.5rem; font-size: var(--text-small); font-weight: 500; }
   .msg[hidden] { display: none; }
-  .msg.bad, .ferr { color: #B42318; }
+  .msg.bad, .ferr { color: var(--color-danger-fg); }
   .link { text-decoration: underline; text-underline-offset: 3px; }
 
   /* Fields */
   .fld { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 1rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); background: var(--color-paper); font-size: 1rem; outline: none; transition: border-color 0.2s; }
   .fld:focus { border-color: var(--color-forest); }
+  .fld:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   /* Field, radio and error borders reach at least 3:1 against white (WCAG 1.4.11). */
-  .fld.is-bad { border-color: #B42318; }
+  .fld.is-bad { border-color: var(--color-danger-fg); }
   .f label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
   .ferr { margin-top: 0.35rem; font-size: var(--text-micro); font-weight: 500; }
   .ferr[hidden] { display: none; }
@@ -733,7 +740,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .extra:hover { background: var(--color-grey-50); }
   .extra:focus-visible { outline-offset: -3px; }
   .extra > :global(.line-icon) { grid-row: 1 / span 2; width: 2.25rem; height: 2.25rem; }
-  .extra-end { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; gap: 1.25rem; }
+  .extra > span { grid-column: 2; }
+  .extra > .extra-end { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; gap: 1.25rem; }
   .tog { display: inline-flex; align-items: center; justify-content: center; min-width: 6rem; min-height: 2.75rem; padding-inline: 1rem; border: 1.5px solid var(--color-forest); border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 700; transition: background-color 0.2s, color 0.2s; }
   .tog > span { display: inline-flex; align-items: center; gap: 0.3rem; }
   .tog .on { display: none; }
@@ -742,7 +750,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .extra[aria-pressed='true'] .tog .off { display: none; }
   @media (max-width: 39.99rem) {
     .extra { align-items: start; }
-    .extra-end { grid-column: 2 / -1; grid-row: 3; justify-content: space-between; margin-top: 0.6rem; }
+    .extra > .extra-end { grid-column: 2 / -1; grid-row: 3; justify-content: space-between; margin-top: 0.6rem; }
   }
 
   /* Methods */
@@ -851,10 +859,15 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import { instalments, LONGEST_MONTHS, monthlyPart } from '../../lib/aqsati'
   import '../../scripts/date-field'
   import { applyPicks } from '../../scripts/checkout-picks'
+  import { fieldProblem, validCardExpiry, validPhone, type Problem, type TravellerType } from '../../lib/checks'
+  import { digitsOnly, toLatinDigits } from '../../lib/digits'
+  import { findPromo, promoOff } from '../../lib/promo'
+  import { sampleTraveller } from '../../lib/sample-traveller'
+  import type { PromoCode } from '../../data/promo-codes'
   import { resumeDraft } from '../../scripts/checkout-draft'
   import { initSavedTravellers } from '../../scripts/checkout-saved'
   import { dateLocale } from '../../lib/date-locale'
-  type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; visa: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
+  type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; visa: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; promos: Record<string, PromoCode>; bad: Record<Problem, string>; ages: Record<TravellerType, string>; check: string; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
   if (root) {
     const cfg = JSON.parse(root.dataset.co!) as Cfg
@@ -863,8 +876,9 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!
     const $$ = <T extends Element = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)]
 
-    // What was picked on a detail page (hotel, flight or eSIM). Without it, the sample order stays.
-    const order = applyPicks(root, cfg.steps)
+    // What was picked on a detail page (hotel, flight or eSIM). Without it, the sample order stays: its dates are
+    // the ones printed in the sample trip (Thu 14 – Mon 18 Jan 2027).
+    const order = applyPicks(root, cfg.steps, { flight: cfg.flight, hotel: cfg.hotel, start: new Date(2027, 0, 14), end: new Date(2027, 0, 18) })
     if (order) {
       cfg.flight = order.flight
       cfg.hotel = order.hotel
@@ -875,11 +889,18 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $$('[data-x-total]').forEach((el) => (el.textContent = money(cfg.extras[el.dataset.xTotal!])))
     }
 
-    const state = { flight: cfg.flight > 0, hotel: cfg.hotel > 0, esim: cfg.esim > 0, visa: cfg.visa > 0, extras: new Set<string>(), promo: 0, step: 0, reached: 0, method: 'card', plan: 3 }
-    const total = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + (state.esim ? cfg.esim : 0) + (state.visa ? cfg.visa : 0) + [...state.extras].reduce((s, id) => s + cfg.extras[id], 0) - state.promo
+    const state = { flight: cfg.flight > 0, hotel: cfg.hotel > 0, esim: cfg.esim > 0, visa: cfg.visa > 0, extras: new Set<string>(), promo: '', step: 0, reached: 0, method: 'card', plan: 3 }
+    /** What the trip still is after removals (src/scripts/checkout-picks.ts). */
+    let live = order?.live
+    const isEmpty = () => !state.flight && !state.hotel && !state.esim && !state.visa
+    // An extra stays picked while its item is removed, so Undo brings it back, but it only counts when it fits.
+    const extras = () => [...state.extras].filter((id) => !isEmpty() && (!live || live.extras.includes(id)))
+    const subtotal = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + (state.esim ? cfg.esim : 0) + (state.visa ? cfg.visa : 0) + extras().reduce((s, id) => s + cfg.extras[id], 0)
+    const discount = () => (state.promo ? promoOff(cfg.promos[state.promo].off, subtotal()) : 0)
+    const total = () => subtotal() - discount()
 
     // Total changes are read out once through a polite live region (not on first load).
-    const live = $('[data-live]')
+    const spoken = $('[data-live]')
     let said = -1
     let sayT: number | undefined
     const sayTotal = (t: number) => {
@@ -887,7 +908,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       if (t === said) return
       said = t
       window.clearTimeout(sayT)
-      sayT = window.setTimeout(() => { live.textContent = ''; window.setTimeout(() => (live.textContent = `${live.dataset.label} ${money(t)}`), 50) }, 350)
+      sayT = window.setTimeout(() => { spoken.textContent = ''; window.setTimeout(() => (spoken.textContent = `${spoken.dataset.label} ${money(t)}`), 50) }, 350)
     }
 
     // Cloning the template runs its scripts, so the checker costs nothing on trips without an eSIM.
@@ -905,27 +926,36 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $<HTMLElement>('[data-row="hotel"]').hidden = !state.hotel
       $<HTMLElement>('[data-row="esim"]').hidden = !state.esim
       $<HTMLElement>('[data-row="visa"]').hidden = !state.visa
-      Object.keys(cfg.extras).forEach((id) => ($<HTMLElement>(`[data-row="x-${id}"]`).hidden = !state.extras.has(id)))
-      $<HTMLElement>('[data-row="promo"]').hidden = state.promo === 0
+      const on = extras()
+      Object.keys(cfg.extras).forEach((id) => ($<HTMLElement>(`[data-row="x-${id}"]`).hidden = !on.includes(id)))
+      $$('[data-extra]').forEach((b) => b.setAttribute('aria-pressed', String(on.includes(b.dataset.extra!))))
+      $<HTMLElement>('[data-row="promo"]').hidden = !state.promo
+      $('[data-promo-code]').textContent = state.promo
+      $('[data-promo-off]').textContent = `− ${money(discount())}`
       const last = state.step === cfg.steps.length - 1
       const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? monthlyPart(t, state.plan) : t)}` : cfg.next
-      const empty = !state.flight && !state.hotel && !state.esim && !state.visa
+      const empty = isEmpty()
       $$<HTMLButtonElement>('[data-next]').forEach((b) => {
         b.textContent = label
         b.setAttribute('aria-disabled', String(empty))
       })
       $('[data-trip-empty]').hidden = !empty
-      if (state.esim || state.extras.has('esim')) loadEsimSheet()
+      if (state.esim || on.includes('esim')) loadEsimSheet()
     }
 
     // Steps
     const panels = $$('[data-panel]')
     const stepBtns = $$<HTMLButtonElement>('[data-step-go]')
-    const go = (i: number, focus = true) => {
-      state.step = i
-      state.reached = Math.max(state.reached, i)
-      panels.forEach((p, k) => (p.hidden = k !== i))
+    // Steps in use: Extras steps aside while nothing in the trip can take one.
+    const inUse = () => cfg.steps.map((_, i) => i).filter((i) => cfg.steps[i] !== 'extras' || !live || live.extras.length > 0)
+    const near = (from: number, dir: 1 | -1) => (dir > 0 ? inUse().find((i) => i > from) : inUse().findLast((i) => i < from)) ?? from
+    const paintSteps = () => {
+      const i = state.step
+      const used = inUse()
+      const at = used.indexOf(i) + 1
       stepBtns.forEach((b, k) => {
+        b.closest('li')!.hidden = !used.includes(k)
+        b.querySelector('.dot')!.textContent = nf.format(used.indexOf(k) + 1)
         b.disabled = k > state.reached
         b.classList.toggle('is-now', k === i)
         b.classList.toggle('is-done', k < i || (k <= state.reached && k !== i))
@@ -933,25 +963,52 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         else b.removeAttribute('aria-current')
       })
       const sn = $('[data-step-num]')
-      sn.textContent = `${sn.dataset.of?.replace('{n}', nf.format(i + 1)).replace('{t}', nf.format(cfg.steps.length))} · ${stepBtns[i]?.querySelector('.lbl')?.textContent ?? ''}`
-      $('[data-progress]').style.width = `${((i + 1) / cfg.steps.length) * 100}%`
+      sn.textContent = `${sn.dataset.of?.replace('{n}', nf.format(at)).replace('{t}', nf.format(used.length))} · ${stepBtns[i]?.querySelector('.lbl')?.textContent ?? ''}`
+      $('[data-progress]').style.width = `${(at / used.length) * 100}%`
+    }
+    /** `replace` adds no history entry: on load, and when the browser's Back or Forward brought us here. */
+    const go = (i: number, { focus = true, replace = false } = {}) => {
+      state.step = i
+      state.reached = Math.max(state.reached, i)
+      panels.forEach((p, k) => (p.hidden = k !== i))
+      paintSteps()
       $<HTMLButtonElement>('[data-back]').style.visibility = i === 0 ? 'hidden' : 'visible'
-      if (location.hash.slice(1) !== cfg.steps[i]) history.pushState(null, '', `#${cfg.steps[i]}`)
+      if (location.hash.slice(1) !== cfg.steps[i]) history[replace ? 'replaceState' : 'pushState'](null, '', `${location.pathname}${location.search}#${cfg.steps[i]}`)
       render()
       if (focus) {
         window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
         panels[i].querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
       }
     }
-    stepBtns.forEach((b, k) => b.addEventListener('click', () => go(k)))
-    $('[data-back]').addEventListener('click', () => go(Math.max(0, state.step - 1)))
+    // Every way to a later step (Next, the step bar, Forward, Pay) asks here first: with traveller details missing or
+    // wrong it opens that step instead, on the first field to fix. One past the last step is the payment page.
+    const formStep = cfg.steps.indexOf('travellers')
+    const tryGo = (to: number, opts: { focus?: boolean; replace?: boolean } = {}) => {
+      if (to > formStep && !travellersOk()) {
+        if (state.step !== formStep) go(formStep, { ...opts, focus: false })
+        checkTravellers()
+        return false
+      }
+      if (to < cfg.steps.length) go(to, opts)
+      return true
+    }
+    stepBtns.forEach((b, k) => b.addEventListener('click', () => { if (k <= state.step || !isEmpty()) tryGo(k) }))
+    $('[data-back]').addEventListener('click', () => go(near(state.step, -1)))
+    let booked = false
     window.addEventListener('popstate', () => {
-      const i = cfg.steps.indexOf(location.hash.slice(1))
-      if (i >= 0 && i <= state.reached) go(i, false)
+      if (booked) return
+      if (!gw.hidden) { hideGateway(); return } // Back from the payment page closes it, nothing beneath it moves
+      const id = location.hash.slice(1)
+      const i = cfg.steps.indexOf(id)
+      if (i < 0 && id && id !== 'gateway') return
+      const to = i < 0 ? state.step : Math.min(i, state.reached)
+      tryGo(inUse().includes(to) ? to : near(to, -1), { focus: false, replace: true })
     })
 
     // Trip: remove with undo
     const tpl = $<HTMLTemplateElement>('[data-removed-tpl]')
+    // Forms, extras, title and confirmation follow what is left; so do the step names and their count.
+    const refit = () => { live = order?.refit(state); paintSteps() }
     $$<HTMLButtonElement>('[data-remove]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.remove as 'flight' | 'hotel' | 'esim' | 'visa'
       const item = $(`[data-item="${id}"]`)
@@ -968,15 +1025,15 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         history.replaceState(history.state, '', u)
       }
       address(null)
-      order?.refit(state)
+      refit()
       const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement
       item.append(node)
       node.querySelector<HTMLButtonElement>('[data-undo]')!.addEventListener('click', () => {
         state[id] = true
         item.classList.remove('is-removed')
         address(was)
-        order?.refit(state)
-        if (id === 'esim' && state.extras.delete('esim')) $('[data-extra="esim"]').setAttribute('aria-pressed', 'false')
+        refit()
+        if (id === 'esim') state.extras.delete('esim')
         node.remove()
         render()
         b.focus()
@@ -988,18 +1045,25 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       rmLive.textContent = `${named}: ${rmLive.dataset.removed}`
     }))
 
-    // Promo (design: RAHAL takes 25,000 off)
+    // Promo: the codes of the running offers (src/data/promo-codes.ts), checked against today in Baghdad.
     $<HTMLFormElement>('[data-promo]').addEventListener('submit', (e) => {
       e.preventDefault()
-      const v = $<HTMLInputElement>('#promo').value.trim().toUpperCase()
       const msg = $('[data-promo-msg]')
-      const ok = v === 'RAHAL'
-      state.promo = ok ? 25000 : 0
-      msg.textContent = ok ? cfg.promoOk : cfg.promoBad
-      msg.classList.toggle('bad', !ok)
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' }).format(new Date())
+      const code = findPromo(cfg.promos, $<HTMLInputElement>('#promo').value, today)
+      state.promo = code ?? ''
+      msg.textContent = code ? cfg.promoOk : cfg.promoBad
+      msg.classList.toggle('bad', !code)
       msg.hidden = false
       render()
     })
+
+    // Sign in and come back to this same trip: its address goes along (read on use, since an add-on can leave it).
+    const signIn = $<HTMLAnchorElement>('[data-signin-cta]')
+    const signInBase = signIn.getAttribute('href')!.split('?')[0]
+    const aimSignIn = () => (signIn.href = `${signInBase}?next=${encodeURIComponent(location.pathname + location.search)}`)
+    for (const e of ['pointerdown', 'click']) signIn.addEventListener(e, aimSignIn)
+    aimSignIn()
 
     // Signed-in number from the sign-in preview (sessionStorage only)
     let phone = ''
@@ -1010,56 +1074,65 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       txt.append(Object.assign(document.createElement('bdi'), { textContent: phone, className: 'font-bold' }))
       $('[data-signin-cta]').hidden = true
       $<HTMLInputElement>('[data-contact-phone]').value = phone
-      $('[data-done-phone]').textContent = phone
     }
 
     // Travellers: saved travellers from the account (demo, this browser only)
     initSavedTravellers(root)
 
-    // Travellers: required fields
-    const checkTravellers = () => {
-      let first: HTMLInputElement | null = null
-      $$('[data-panel="travellers"] [data-req]').filter((f) => !f.closest('[hidden]')).forEach((f) => {
+    // Travellers: every field in use is checked (src/lib/checks.ts), and its message says what to fix.
+    const travPanel = $('[data-panel="travellers"]')
+    const midnight = new Date()
+    midnight.setHours(0, 0, 0, 0)
+    /** The days a traveller's age and passport are checked against; today for a trip without dates (a visa). */
+    const tripDays = (f: Element) => {
+      const travel = order?.start ?? midnight
+      const last = (state.hotel && order?.stay) || (state.flight && order?.end) || travel
+      return { type: (f.closest<HTMLElement>('[data-trav-set]')?.dataset.pax || 'adult') as TravellerType, travel, last }
+    }
+    const problems = () => $$('[data-panel="travellers"] [data-req]')
+      // Fields this order doesn't need are hidden; the step itself being closed doesn't count.
+      .filter((f) => { const h = f.closest('[hidden]'); return !h || h === travPanel || !travPanel.contains(h) })
+      .map((f) => {
         const input = f.querySelector<HTMLInputElement>('input')!
-        const bad = input.value.trim() === ''
-        input.classList.toggle('is-bad', bad)
+        return { f, input, bad: fieldProblem(input.dataset.k!, input.dataset.iso ?? input.value, tripDays(f)) }
+      })
+    const travellersOk = () => problems().every((x) => !x.bad)
+    const checkTravellers = () => {
+      const all = problems()
+      all.forEach(({ f, input, bad }) => {
+        input.classList.toggle('is-bad', !!bad)
         const err = f.querySelector<HTMLElement>('.ferr')!
+        if (bad) err.textContent = cfg.bad[bad].replace('{age}', cfg.ages[tripDays(f).type])
         err.hidden = !bad
         // Tie the message to its field only while it shows, so a filled field isn't read as "required".
         if (bad) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', err.id) }
         else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby') }
-        if (bad && !first) first = input
       })
       const msg = $('[data-trav-msg]')
       msg.textContent = cfg.check
-      msg.hidden = !first
-      if (first) (first as HTMLInputElement).focus()
-      return !first
+      msg.hidden = !all.some((x) => x.bad === 'required')
+      all.find((x) => x.bad)?.input.focus()
     }
     $$<HTMLInputElement>('[data-panel="travellers"] [data-req] input').forEach((i) => i.addEventListener('input', () => {
+      // Digits typed on an Arabic or Kurdish keyboard show as 0-9; the caret stays where it was.
+      const v = i.dataset.k === 'phone' || i.dataset.k === 'passport' ? toLatinDigits(i.value) : i.value
+      if (v !== i.value) { const at = i.selectionStart; i.value = v; i.setSelectionRange(at, at) }
       if (i.value.trim()) { i.classList.remove('is-bad'); i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); i.closest('[data-req]')!.querySelector<HTMLElement>('.ferr')!.hidden = true }
     }))
-    const sample = [
-      { first: 'ALI', last: 'HASSAN', dob: '1990-04-12', passport: 'A12345678', expiry: '2031-06-30' },
-      { first: 'ZAINAB', last: 'HASSAN', dob: '1993-09-02', passport: 'A87654321', expiry: '2030-11-15' },
-      { first: 'YOUSIF', last: 'HASSAN', dob: '2016-03-21', passport: 'A23456789', expiry: '2029-02-10' },
-      { first: 'MARYAM', last: 'HASSAN', dob: '2019-07-08', passport: 'A34567891', expiry: '2029-08-01' },
-      { first: 'NOOR', last: 'HASSAN', dob: '2025-05-01', passport: 'A45678912', expiry: '2030-05-01' },
-    ]
     $('[data-sample]').addEventListener('click', () => {
-      $$('[data-trav-set]').forEach((fs, i) => {
-        const s = sample[i]
-        if (!s) return
+      const n = { adult: 0, child: 0, infant: 0 }
+      $$('[data-trav-set]').filter((fs) => !fs.hidden).forEach((fs) => {
+        const days = tripDays(fs)
+        const s = sampleTraveller(n[days.type]++, days)
         fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach((inp) => {
           const v = s[inp.dataset.k as keyof typeof s]
-          if (v === undefined) return
           if (inp.hasAttribute('data-date-input')) inp.dispatchEvent(new CustomEvent('date:set', { detail: v }))
           else inp.value = v
         })
-        if (i === 1) fs.querySelector<HTMLInputElement>('input[value="mrs"]')!.checked = true
+        fs.querySelector<HTMLInputElement>(`input[value="${s.title}"]`)!.checked = true
       })
       const p = $<HTMLInputElement>('[data-contact-phone]')
-      if (!p.value) p.value = '+964 770 123 4567'
+      if (!validPhone(p.value)) p.value = '+964 770 123 4567'
       $<HTMLInputElement>('#cemail').value = 'ali@example.com'
       $$<HTMLInputElement>('[data-panel="travellers"] [data-req] input').forEach((i) => i.dispatchEvent(new Event('input')))
       $('[data-trav-msg]').hidden = true
@@ -1068,9 +1141,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     // Extras
     $$<HTMLButtonElement>('[data-extra]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.extra!
-      const on = b.getAttribute('aria-pressed') !== 'true'
-      b.setAttribute('aria-pressed', String(on))
-      if (on) state.extras.add(id)
+      if (b.getAttribute('aria-pressed') !== 'true') state.extras.add(id)
       else state.extras.delete(id)
       render()
     }))
@@ -1086,9 +1157,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     // Next
     $$<HTMLButtonElement>('[data-next]').forEach((b) => b.addEventListener('click', () => {
       if (b.getAttribute('aria-disabled') === 'true') return
-      if (cfg.steps[state.step] === 'travellers' && !checkTravellers()) return
-      if (state.step < cfg.steps.length - 1) go(state.step + 1)
-      else openGateway()
+      if (state.step < cfg.steps.length - 1) tryGo(near(state.step, 1))
+      else if (tryGo(cfg.steps.length)) openGateway()
     }))
 
     // Phone summary sheet
@@ -1140,7 +1210,15 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       views.find((v) => !v.hidden)?.querySelector<HTMLElement>('input, button')?.focus()
     }
     let gwTick: number | undefined
+    let paying: number | undefined
+    let leaving = false
+    let timedOut = false
+    const payMsg = $('[data-pay-msg]')
     const openGateway = () => {
+      payMsg.hidden = true
+      leaving = timedOut = false
+      // Its own history entry, so the browser's Back closes the payment page and nothing else.
+      history.pushState(null, '', `${location.pathname}${location.search}#gateway`)
       openSum(false, false)
       chrome.forEach((el) => (el.hidden = true))
       gw.hidden = false
@@ -1150,20 +1228,35 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $('[data-gw-method]').textContent = state.method === 'aqsati' ? `${name} · ${nf.format(state.plan)} ${cfg.months}` : name
       $('[data-gw-amt]').textContent = money(amt)
       view(state.method === 'card' || state.method === 'aqsati' ? 'card' : 'app')
-      let left = 599
-      if (gwTick) clearInterval(gwTick)
-      gwTick = window.setInterval(() => {
-        left = Math.max(0, left - 1)
+      const ends = Date.now() + 599_000
+      const tick = () => {
+        const left = Math.max(0, Math.round((ends - Date.now()) / 1000))
         $('[data-gw-timer]').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
-      }, 1000)
+        if (left > 0) return
+        clearInterval(gwTick)
+        timedOut = true
+        closeGateway()
+      }
+      clearInterval(gwTick)
+      gwTick = window.setInterval(tick, 1000)
+      tick()
       window.scrollTo({ top: 0 })
     }
-    const closeGateway = () => {
-      if (gwTick) clearInterval(gwTick)
+    const hideGateway = () => {
+      clearInterval(gwTick)
+      clearTimeout(paying)
       gw.hidden = true
       chrome.forEach((el) => (el.hidden = false))
       clearCard()
-      go(cfg.steps.length - 1)
+      go(cfg.steps.length - 1, { replace: true })
+      payMsg.textContent = timedOut ? (payMsg.dataset.text ?? '') : ''
+      payMsg.hidden = !timedOut
+    }
+    /** Cancel and the end of the session leave the way Back does: popstate, above, does the closing. */
+    const closeGateway = () => {
+      if (leaving) return
+      leaving = true
+      history.back()
     }
     $$('[data-gw-cancel]').forEach((b) => b.addEventListener('click', closeGateway))
 
@@ -1171,21 +1264,36 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     const exp = $<HTMLInputElement>('[data-exp]')
     const cvv = $<HTMLInputElement>('[data-cvv]')
     const ccPay = $<HTMLButtonElement>('[data-cc-pay]')
-    const cardOk = () => cc.value.replace(/\D/g, '').length === 16 && /^\d{2}\/\d{2}$/.test(exp.value) && cvv.value.replace(/\D/g, '').length >= 3
-    cc.addEventListener('input', () => { cc.value = cc.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '); ccPay.disabled = !cardOk() })
-    exp.addEventListener('input', () => { const d = exp.value.replace(/\D/g, '').slice(0, 4); exp.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; ccPay.disabled = !cardOk() })
-    cvv.addEventListener('input', () => { cvv.value = cvv.value.replace(/\D/g, '').slice(0, 4); ccPay.disabled = !cardOk() })
-    const clearCard = () => { [cc, exp, cvv, $<HTMLInputElement>('#ccname'), $<HTMLInputElement>('[data-gw-otp]')].forEach((i) => (i.value = '')); ccPay.disabled = true }
+    const cardOk = () => digitsOnly(cc.value).length === 16 && validCardExpiry(exp.value) && digitsOnly(cvv.value).length >= 3
+    cc.addEventListener('input', () => { cc.value = digitsOnly(cc.value).slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '); ccPay.disabled = !cardOk() })
+    const expErr = $('#ccexp-err')
+    exp.addEventListener('input', () => {
+      // A filled-in "12/2028" keeps its month and the year's last two digits.
+      const d = digitsOnly(exp.value).replace(/^(\d{2})20(\d{2})$/, '$1$2').slice(0, 4)
+      exp.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d
+      const bad = d.length === 4 && !validCardExpiry(exp.value)
+      exp.classList.toggle('is-bad', bad)
+      expErr.hidden = !bad
+      if (bad) { exp.setAttribute('aria-invalid', 'true'); exp.setAttribute('aria-describedby', expErr.id) }
+      else { exp.removeAttribute('aria-invalid'); exp.removeAttribute('aria-describedby') }
+      ccPay.disabled = !cardOk()
+    })
+    cvv.addEventListener('input', () => { cvv.value = digitsOnly(cvv.value).slice(0, 4); ccPay.disabled = !cardOk() })
+    const gwOtp = $<HTMLInputElement>('[data-gw-otp]')
+    const gwConfirm = $<HTMLButtonElement>('[data-gw-confirm]')
+    const clearCard = () => {
+      [cc, exp, cvv, $<HTMLInputElement>('#ccname'), gwOtp].forEach((i) => (i.value = ''))
+      exp.dispatchEvent(new Event('input')) // its error goes too, and Pay waits for a new card
+      gwConfirm.disabled = true
+    }
     $<HTMLFormElement>('[data-gw-view="card"]').addEventListener('submit', (e) => {
       e.preventDefault()
       if (!cardOk()) return
       clearCard() // the preview never keeps what was typed
       view('otp')
     })
-    const gwOtp = $<HTMLInputElement>('[data-gw-otp]')
-    const gwConfirm = $<HTMLButtonElement>('[data-gw-confirm]')
-    gwOtp.addEventListener('input', () => { gwOtp.value = gwOtp.value.replace(/\D/g, '').slice(0, 6); gwConfirm.disabled = gwOtp.value.length !== 6 })
-    $<HTMLFormElement>('[data-gw-view="otp"]').addEventListener('submit', (e) => { e.preventDefault(); gwOtp.value = ''; finish() })
+    gwOtp.addEventListener('input', () => { gwOtp.value = digitsOnly(gwOtp.value).slice(0, 6); gwConfirm.disabled = gwOtp.value.length !== 6 })
+    $<HTMLFormElement>('[data-gw-view="otp"]').addEventListener('submit', (e) => { e.preventDefault(); if (gwOtp.value.length !== 6) return; clearCard(); finish() })
     $('[data-gw-approve]').addEventListener('click', () => finish())
 
     /* ── Confirmation: receipt, instalments, calendar, share, print ── */
@@ -1193,8 +1301,6 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     const done = $('[data-done]')
     const cf = JSON.parse(done.dataset.cf!) as CF
     const longDay = new Intl.DateTimeFormat(dateLocale(cfg.locale), { day: 'numeric', month: 'long', year: 'numeric' })
-    // The sample order's dates are the ones printed in the sample trip (Thu 14 – Mon 18 Jan 2027).
-    const days = order ? { start: order.start, end: order.end } : { start: new Date(2027, 0, 14), end: new Date(2027, 0, 18) }
     let doneRef = ''
     const plain = (sel: string) => (root.querySelector(sel)?.textContent ?? '').replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim()
     const tripLine = () => [plain('[data-done-name]'), plain('[data-done-route]'), plain('[data-done-dates]')].filter(Boolean).join(' · ')
@@ -1247,18 +1353,18 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
     // Add to calendar: an .ics file with all-day events (flight days, hotel stay); Google, Apple and Outlook open it.
     const calendarFile = (ref: string) => {
-      const { start, end } = days
-      if (!start) return null
+      if (!order?.start) return null
+      const { start, end, stay } = order
       const ymd = (x: Date) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`
       const nextDay = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1)
       const esc = (t: string) => t.replace(/\\/g, '\\\\').replace(/[;,]/g, (m) => `\\${m}`).replace(/\n/g, '\\n')
-      const route = plain('[data-done-route]')
+      const route = live?.route ?? ''
       const ev: { title: string; from: Date; to: Date; info: string }[] = []
       if (state.flight) {
         ev.push({ title: `${cf.cal.out} · ${route}`, from: start, to: nextDay(start), info: plain('[data-f-row]') })
         if (end) ev.push({ title: `${cf.cal.back} · ${route.split(' → ').reverse().join(' → ')}`, from: end, to: nextDay(end), info: plain('[data-f-row]') })
       }
-      if (state.hotel) ev.push({ title: `${cf.cal.stay} · ${plain('[data-h-name]')}`, from: start, to: end ?? nextDay(start), info: plain('[data-h-sub]') })
+      if (state.hotel) ev.push({ title: `${cf.cal.stay} · ${plain('[data-h-name]')}`, from: start, to: stay ?? nextDay(start), info: plain('[data-h-sub]') })
       if (!ev.length) return null
       const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
       const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rahal//Booking//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
@@ -1329,20 +1435,23 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     })
     $('[data-print]').addEventListener('click', () => window.print())
 
-    /** The trip's days for My bookings (Manage booking reads them for its rules, calendar and change form). */
-    const isoDays = () => {
+    /** The booking's days and facts for My bookings (Manage booking reads them for its rules, calendar and change form). */
+    const bookingFacts = () => {
       const f = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
-      const out: Record<string, string> = {}
-      if (days.start) out.s = f(days.start)
-      if (days.end) out.e = f(days.end)
+      const out: Record<string, string> = { ...live?.facts }
+      if (order?.start && (state.flight || state.hotel)) out.s = f(order.start)
+      if (live?.end) out.e = f(live.end)
       return out
     }
 
     const finish = () => {
+      clearInterval(gwTick)
       view('proc')
-      window.setTimeout(() => {
-        if (gwTick) clearInterval(gwTick)
+      paying = window.setTimeout(() => {
+        booked = true
         gw.hidden = true
+        // The number typed at checkout, which a signed-in one only pre-fills.
+        $('[data-done-phone]').textContent = $<HTMLInputElement>('[data-contact-phone]').value.trim()
         const aq = state.method === 'aqsati'
         const plan = aq ? instalments(total(), state.plan) : []
         $('[data-done-paid]').textContent = money(aq ? plan[0] : total())
@@ -1361,7 +1470,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         $('[data-add-cal]').hidden = !calendarFile(ref)
         const bk = $<HTMLAnchorElement>('[data-done-bookings]')
         const u = new URL(bk.href, location.href)
-        u.search = new URLSearchParams({ just: shown, n: plain('[data-done-name]'), r: plain('[data-done-route]'), d: plain('[data-done-dates]'), p: String(total()), ref, ...isoDays() }).toString()
+        u.search = new URLSearchParams({ just: shown, n: plain('[data-done-name]'), r: plain('[data-done-route]'), d: plain('[data-done-dates]'), p: String(total()), ref, ...bookingFacts() }).toString()
         bk.href = u.pathname + u.search
         $('[data-done]').hidden = false
         history.replaceState(null, '', '#done')
@@ -1370,10 +1479,11 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       }, 1800)
     }
 
-    go(0, false)
-    history.replaceState(null, '', `${location.pathname}${location.search}#${cfg.steps[0]}`)
-    // A draft from My bookings reopens at the step it was saved at, with its travellers filled in.
+    // The page's own history entry becomes step 1, so the first Back leaves checkout.
+    go(0, { focus: false, replace: true })
+    // A draft from My bookings reopens at the step it was saved at (never past details still missing), with its
+    // travellers filled in.
     const draftStep = resumeDraft(root, cfg.steps, total(), money)
-    if (draftStep > 0) go(draftStep, false)
+    if (draftStep > 0) go(travellersOk() ? draftStep : Math.min(draftStep, formStep), { focus: false })
   }
 </script>

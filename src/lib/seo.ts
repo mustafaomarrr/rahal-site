@@ -34,7 +34,7 @@ export const defaultOgAlt: Record<Locale, string> = {
 /** One-line organisation description per locale (live footer tagline + IATA + SuperQi). */
 const orgDescription: Record<Locale, string> = {
   ar: 'رحّال للسياحة والسفر: وكيل سفر معتمد من IATA في بغداد، وجزء من منظومة SuperQi. حجز طيران وفنادق، شرائح eSIM للسفر، والدفع بالدينار العراقي أو بالأقساط.',
-  en: 'Rahal Tourism & Travel: an IATA accredited travel agent in Baghdad, part of the SuperQi ecosystem. Flights, hotels, travel eSIM, and payment in Iraqi dinars or in installments.',
+  en: 'Rahal Tourism & Travel: an IATA accredited travel agent in Baghdad, part of the SuperQi ecosystem. Flights, hotels, travel eSIM, and payment in Iraqi dinars or in instalments.',
   ku: 'ڕەحاڵ بۆ گەشت و گوزار: بریکاری گەشتی بڕوانامەدار لە IATA لە بەغدا، بەشێک لە سیستەمی SuperQi. فڕین، هوتێل، eSIM ی گەشت، و پارەدان بە دیناری عێراقی یان بە قیست.',
 }
 
@@ -61,7 +61,7 @@ export function siteGraph(locale: Locale) {
         areaServed: { '@type': 'Country', name: 'Iraq' },
         contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', telephone: CONTACT.phone.label.replace(/\s/g, ''), email: CONTACT.email.label, availableLanguage: ['ar', 'en', 'ckb'] }],
         sameAs: SOCIALS.map((s) => s.href),
-        knowsAbout: ['Flight booking', 'Hotel booking', 'Travel eSIM', 'Installment payments for travel'],
+        knowsAbout: ['Flight booking', 'Hotel booking', 'Travel eSIM', 'Instalment payments for travel'],
         currenciesAccepted: 'IQD',
         paymentAccepted: methods,
         // What Rahal sells, as a catalogue AI answers and rich results can read (facts from the service pages).

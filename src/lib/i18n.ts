@@ -14,11 +14,6 @@ export const LOCALE_META: Record<Locale, { dir: 'rtl' | 'ltr'; hreflang: string;
   ku: { dir: 'rtl', hreflang: 'ckb', htmlLang: 'ckb', label: 'کوردی', prefix: '/ku', og: 'ckb_IQ' },
 }
 
-export const isLocale = (v: unknown): v is Locale => typeof v === 'string' && (LOCALES as readonly string[]).includes(v)
-
-/** `[...lang]` route param → locale (undefined = Arabic). */
-export const localeFromParam = (param: string | undefined): Locale => (isLocale(param) ? param : DEFAULT_LOCALE)
-
 /** getStaticPaths helper for pages that exist in every locale. */
 export const localeParams = () => LOCALES.map((l) => ({ params: { lang: l === DEFAULT_LOCALE ? undefined : l }, props: { locale: l } }))
 
@@ -28,18 +23,6 @@ export function localePath(locale: Locale, path: string): string {
   const prefixed = `${LOCALE_META[locale].prefix}${clean}`
   return prefixed === '' ? '/' : prefixed
 }
-
-/** Strips a locale prefix from a pathname. */
-export function stripLocalePath(pathname: string): string {
-  for (const l of LOCALES) {
-    const pre = LOCALE_META[l].prefix
-    if (pre && (pathname === pre || pathname.startsWith(pre + '/'))) return pathname.slice(pre.length) || '/'
-  }
-  return pathname || '/'
-}
-
-export const dirOf = (l: Locale) => LOCALE_META[l].dir
-export const isRtl = (l: Locale) => LOCALE_META[l].dir === 'rtl'
 
 // ── Copy with Arabic fallback ─────────────────────────────────────────────
 type Plain = string | number | boolean | null | undefined

@@ -19,6 +19,7 @@ import site from '../../data/site.json'
 import { FLIGHT_BOARD, FLIGHT_BOARD_SAMPLE } from '../../data/flight-board'
 import { exploreDests, exploreOrigins } from '../../data/explore'
 import { places, say } from '../../data/places'
+import { routeFromPrice } from '../../lib/city-price'
 import { distanceKm } from '../../lib/guide-geo'
 import { liveImage } from '../../lib/images'
 import { iconSvg, type IconName } from '../../lib/icons'
@@ -49,7 +50,8 @@ const offers: BoardCtx['offers'] = {}
 const air: BoardCtx['air'] = {}
 for (const p of known) {
   const city = say(p.name, locale)
-  const fare = exploreDests.find((d) => d.code === p.code)?.fare
+  // The lowest fare on the results page this button opens; the script keeps it on today's price.
+  const fare = exploreDests.some((d) => d.code === p.code) ? routeFromPrice(`${airport}-${p.code}`) : 0
   const route = p.country ? tripFor(p.country, locale)?.links.find((l) => l.kind === 'flights' && l.path.includes('/flights/')) : null
   offers[p.code] = [
     tl.flights.replace('{city}', city),

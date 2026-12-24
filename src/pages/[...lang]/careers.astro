@@ -1,7 +1,7 @@
 ---
 /**
  * /careers (v4 look, Dec 17, design phase): PageHero → what Rahal stands for (the 8 values, shared with /about)
- * → open roles (placeholder rows; the live page has none open, its empty-state text is kept below)
+ * → open roles (none now: the live page's own empty-state text)
  * → send your CV by email → Maktab Rahal. Copy: live careers page via company.ts.
  */
 import Base from '../../layouts/Base.astro'
@@ -20,7 +20,6 @@ const c = pick(company, locale, 'company')
 const t = c.careers
 const u = pick(ui, locale, 'ui')
 const L = (p: string) => localePath(locale, p)
-const roles = [0, 1, 2]
 ---
 
 <Base locale={locale} path="/careers" pageId="careers" title={t.meta.title} description={t.meta.description}>
@@ -30,39 +29,11 @@ const roles = [0, 1, 2]
 
   <Values locale={locale} />
 
-  <!-- Open roles (placeholder rows) -->
+  <!-- Open roles: none open now -->
   <section id="roles" class="scroll-mt-24 bg-grey-50 py-12 lg:py-16" aria-labelledby="roles-title">
     <div class="container-x">
-      <div class="flex flex-wrap items-end justify-between gap-3" data-reveal>
-        <h2 id="roles-title" class="text-h2 font-bold lg:text-h1">{t.roles.title}</h2>
-        <p class="rounded-pill border border-dashed border-grey-300 bg-paper px-4 py-2 text-micro font-medium text-soft">{t.roles.sample}</p>
-      </div>
-      <ul class="mt-8 grid gap-3" data-reveal="stagger">
-        {
-          roles.map(() => (
-            <li class="flex flex-col gap-4 rounded-block border border-grey-200 bg-paper p-5 sm:flex-row sm:items-center lg:p-6">
-              <div class="min-w-0 flex-1">
-                <h3 class="text-h3 font-bold">{t.roles.role}</h3>
-                <p class="mt-2 flex flex-wrap gap-2">
-                  <span class="inline-flex items-center gap-1.5 rounded-pill bg-grey-100 px-3 py-1 text-micro font-medium">
-                    <Icon name="person" className="size-4" />
-                    {t.roles.team}
-                  </span>
-                  <span class="inline-flex items-center gap-1.5 rounded-pill bg-grey-100 px-3 py-1 text-micro font-medium">
-                    <Icon name="place" className="size-4" />
-                    {u.footer.city}
-                  </span>
-                </p>
-              </div>
-              <a href={L('/help') + '#contact-us'} class="btn btn-outline shrink-0">
-                {t.roles.details}
-                <Icon name="arrowForward" className="size-5" />
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="mt-6 text-small text-soft" data-reveal>
+      <h2 id="roles-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.roles.title}</h2>
+      <p class="mt-4 max-w-[52ch] text-lead text-soft" data-reveal>
         <span class="font-bold text-forest">{t.roles.empty}.</span> {t.roles.emptyBody}
       </p>
     </div>

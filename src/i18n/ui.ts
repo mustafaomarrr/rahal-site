@@ -14,7 +14,7 @@ export type UiCopy = typeof ar
 const ar = {
   brand: brand.ar,
   // LIVE
-  a11y: { skip: 'تخطَّ إلى المحتوى', home: 'رحّال، الصفحة الرئيسية', menuOpen: 'فتح القائمة', close: 'إغلاق', language: 'اللغة', breadcrumb: 'مسار الصفحة' },
+  a11y: { skip: 'تخطَّ إلى المحتوى', home: 'رحّال، الصفحة الرئيسية', menuOpen: 'فتح القائمة', close: 'سكّر', language: 'اللغة', breadcrumb: 'مسار الصفحة' },
   // LIVE (home, about, services, blog, guide, careers, contact) + NEW MICROCOPY (offers, help, app, payments)
   nav: {
     home: 'الرئيسية', about: 'من نحن', services: 'خدماتنا', offers: 'العروض', guide: 'دليل السفر', blog: 'مدونة رحّال',
@@ -92,7 +92,7 @@ const en: Localized<UiCopy>['en'] = {
   nav: {
     home: 'Home', about: 'About Us', services: 'Services', offers: 'Offers', guide: 'Travel Guide', blog: 'Blog',
     help: 'Help', app: 'App', contact: 'Contact Us', careers: 'Careers', maktab: 'Maktab Rahal', privacy: 'Privacy Policy',
-    flights: 'Flights', hotels: 'Hotels', esim: 'Rahal eSIM', payments: 'Payments & installments', visa: 'Visas',
+    flights: 'Flights', hotels: 'Hotels', esim: 'Rahal eSIM', payments: 'Payments & instalments', visa: 'Visas',
     servicesBlurb: "Your trip doesn't start at the airport. It starts when you decide to go.",
     allServices: 'All services',
     guideDesc: { guide: 'Local customs, costs and getting around.', blog: 'Travel tips, Rahal news and offers that help you travel smarter.' },

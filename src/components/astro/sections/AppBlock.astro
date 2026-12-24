@@ -1,9 +1,9 @@
 ---
 /**
  * App section from the live rahal.net (Dec 17): book in Rahal inside SuperQi, three features, two store
- * buttons (both open Rahal in SuperQi and fall back to the store), a phone placeholder and a QR frame on
- * laptops. Used on the homepage and the travel guide.
+ * buttons (both open Rahal in SuperQi and fall back to the store), a photo and, on laptops, a QR code of the same link. Used on the homepage and the travel guide.
  */
+import { renderSVG } from 'uqr'
 import SitePhoto from '../SitePhoto.astro'
 import { HOME_APP_PHOTO } from '../../../data/photos'
 import { Icon } from '../../ui/Icon'
@@ -24,6 +24,8 @@ const stores = [
   { id: 'appstore', label: 'App Store' },
   { id: 'googleplay', label: 'Google Play' },
 ].map((s) => ({ ...s, href: superQiLink({ page, placement: 'app_section', locale, detail: s.id }) }))
+// The QR opens Rahal in SuperQi on the phone that scans it (forest on white, drawn at build time).
+const qr = renderSVG(superQiLink({ page, placement: 'app_section', locale, detail: 'qr' }), { border: 1, blackColor: '#003E2B', whiteColor: '#FFFFFF' })
 ---
 
 <section class:list={['py-14 lg:py-20', cls]} aria-labelledby="app-title">
@@ -59,12 +61,14 @@ const stores = [
     <div class="flex items-end justify-center gap-8" data-reveal>
       <SitePhoto photo={HOME_APP_PHOTO} sizes="15rem" widths={[480, 800, 1200]} class="aspect-[9/16] w-full max-w-[15rem] rounded-block" />
       <div class="hidden flex-col items-center gap-3 text-center lg:flex">
-        <div class="grid size-40 place-items-center rounded-card border-2 border-grey-200 bg-paper text-forest/40" aria-hidden="true">
-          <Icon name="qr" className="size-16" />
-        </div>
+        <div class="qr size-40 overflow-hidden rounded-card border border-grey-200 bg-paper p-2" role="img" aria-label={t.app.qr} set:html={qr} />
         <p class="font-bold">{t.app.qr}</p>
         <p class="-mt-2 text-small text-soft">{t.app.qrLine}</p>
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .qr :global(svg) { display: block; width: 100%; height: 100%; }
+</style>

@@ -1,13 +1,13 @@
 ---
 /**
  * /app (v4 look, Dec 17, design phase): PageHero with the open-in-app CTA (handoff sheet) and the two store
- * buttons → three app features with tall phone-screen placeholders → three steps to start (handoff steps)
+ * buttons → three app features with real screens of the app → three steps to start (handoff steps)
  * → app FAQ (live faq.json) → closing CTA. Copy: src/i18n/pages/company.ts (live /app and /openapp/rahal).
  */
 import Base from '../../layouts/Base.astro'
 import PageHero from '../../components/astro/PageHero.astro'
 import { PAGE_PHOTOS } from '../../data/photos'
-import Placeholder from '../../components/astro/Placeholder.astro'
+import Photo from '../../components/astro/Photo.astro'
 import Faq from '../../components/astro/Faq.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
@@ -24,6 +24,7 @@ const u = pick(ui, locale, 'ui')
 const page = 'app'
 
 const hero = { page, placement: 'app_hero', locale }
+const screens = ['live/app/screen-home-page.webp', 'live/app/screen-flight-search.webp', 'live/app/screen-rahal-esim.webp']
 const featureIcons: IconName[] = ['payments', 'ticket', 'chat']
 
 // Live FAQ items that are about using the app (what Rahal is, booking, paying, eSIM, support).
@@ -69,7 +70,7 @@ const faqItems = appFaqIds
                 </p>
               </div>
               <div class="mt-auto h-72 overflow-hidden px-10 pt-2 lg:h-80">
-                <Placeholder class="mx-auto aspect-[9/19] w-full max-w-[13rem] rounded-block" tone="grey" label={c.ph.screen} />
+                <Photo src={screens[i]} alt="" widths={[360, 720]} sizes="13rem" class="mx-auto w-full max-w-[13rem] overflow-hidden rounded-t-card" imgClass="block w-full" />
               </div>
             </li>
           ))

@@ -112,19 +112,19 @@ export type HomeCopy = typeof ar
 const en: Localized<HomeCopy>['en'] = {
   meta: { title: 'Rahal | Iraqi travel agency', description: 'Book your trips from anywhere with the Rahal app: flights, hotels, eSIM and more.' },
   hero: { chips: 'Flights · Hotels · eSIM', title: 'From the Heart of Iraq', accent: 'to the World', sub: 'Our journey begins with a step. An exceptional travel experience with Rahal.', stripLabel: 'Destinations from the travel guide' },
-  chapters: ['Rahal in seconds', 'See the app from inside', 'Our services', 'eSIM', 'Departing now', 'From Iraq to the world', 'Payments & installments', 'Offers', 'Why Rahal', 'Support team', 'The app'],
+  chapters: ['Rahal in seconds', 'See the app from inside', 'Our services', 'eSIM', 'Departing now', 'From Iraq to the world', 'Payments & instalments', 'Offers', 'Why Rahal', 'Support team', 'The app'],
   seconds: {
     title: 'Rahal in seconds',
     superqi: { title: 'The online travel service inside Super Qi', body: 'One app for flights, hotels and eSIM, right inside SuperQi.', tile: 'Rahal' },
-    pay: { chipIqd: 'IQD', chipPlan: 'Installments', plans: ['3 months', '5 months', '10 months'] },
+    pay: { chipIqd: 'IQD', chipPlan: 'Instalments', plans: ['3 months', '5 months', '10 months'] },
     support: { bubble1: 'My trip changed. Can you help?', bubble2: 'Of course! Your ticket is changed ✓' },
   },
   preview: {
     eyebrow: 'See the app from inside', caption: 'Illustrative interface',
-    steps: ['Home', 'Search your trip', 'Pay in IQD or installments', 'Boarding pass in the app', 'Rahal eSIM'],
+    steps: ['Home', 'Search your trip', 'Pay in IQD or instalments', 'Boarding pass in the app', 'Rahal eSIM'],
     pause: 'Pause', play: 'Play',
-    cards: { flight: 'On time', iqd: 'Pay in Iraqi dinar', plan: 'Installments 3 · 5 · 10 months', esim: 'Track your data use' },
-    boardingTitle: 'Boarding pass', payTitle: 'Payment method', payIqd: 'Pay now in IQD', payPlan: 'Pay in installments',
+    cards: { flight: 'On time', iqd: 'Pay in Iraqi dinar', plan: 'Instalments 3 · 5 · 10 months', esim: 'Track your data use' },
+    boardingTitle: 'Boarding pass', payTitle: 'Payment method', payIqd: 'Pay now in IQD', payPlan: 'Pay in instalments',
   },
   services: {
     title: 'Everything your trip needs',
@@ -132,9 +132,9 @@ const en: Localized<HomeCopy>['en'] = {
       flights: ['From Baghdad, Erbil, Basra and Najaf', 'To 200+ destinations', 'Pay in Iraqi dinar'],
       hotels: ['Hotels worldwide', 'Pay in IQD or with international cards', 'Full prices before you pay'],
       esim: ['Works in 190+ countries', 'No physical SIM', 'Activate it when you land'],
-      payments: ['Pay inside SuperQi in IQD', 'Installments over 3, 5 or 10 months', 'Interest-free under the campaign terms'],
+      payments: ['Pay inside SuperQi in IQD', 'Instalments over 3, 5 or 10 months', 'Interest-free under the campaign terms'],
     },
-    paymentsTitle: 'Payments & installments', paymentsDesc: 'Pay the way that suits you.',
+    paymentsTitle: 'Payments & instalments', paymentsDesc: 'Pay the way that suits you.',
   },
   esim: { eyebrow: 'Rahal eSIM', title: 'What is a Rahal eSIM?', body: 'Internet that reaches your destination before you do', count: '190+', countLabel: 'countries', check: 'Check your phone', more: 'Everything about eSIM' },
   board: {
@@ -144,15 +144,15 @@ const en: Localized<HomeCopy>['en'] = {
     plan: 'Plan this destination', snapshot: 'Saved data, not live', empty: 'No flights right now.', error: "We couldn't load flights right now.", updated: 'Last updated',
   },
   map: { title: 'From Iraq to the world', lead: 'Travel like a local: guides to 34 countries, written for Iraqi travellers.', guides: 'Travel like a local', all: 'All guides', from: 'From Baghdad' },
-  pay: { title: 'Pay in dinar, or split it', lead: 'Inside SuperQi, with the wallet or a card, or in interest-free installments for Rafidain Bank salaried employees and retirees.', more: 'How installments work' },
+  pay: { title: 'Pay in dinar, or split it', lead: 'Inside SuperQi, with the wallet or a card, or in interest-free instalments for Rafidain Bank salaried employees and retirees.', more: 'How instalments work' },
   offers: { title: 'Top Offers', all: 'All offers' },
   trust: {
     title: 'Why trust Rahal',
     stats: [{ value: 190, suffix: '+', label: 'countries where Rahal eSIM works' }, { value: 200, suffix: '+', label: 'flight destinations from Iraq' }],
     partners: 'Our Partners', instagram: "We're on Instagram", follow: 'Follow us',
   },
-  help: { title: 'Have a Question?', lead: 'Choose a category and find your answer quickly.', placeholder: 'Search the questions, e.g. installments', whatsapp: { ahmed: 'Hi Ahmed, I want to know the latest deals', nada: 'Hi Nada, I have a question about my trip' } },
-  band: { title: 'Get Rahal inside the SuperQi app', body: 'Book in under two minutes, pay in IQD or in installments.' },
+  help: { title: 'Have a Question?', lead: 'Choose a category and find your answer quickly.', placeholder: 'Search the questions, e.g. instalments', whatsapp: { ahmed: 'Hi Ahmed, I want to know the latest deals', nada: 'Hi Nada, I have a question about my trip' } },
+  band: { title: 'Get Rahal inside the SuperQi app', body: 'Book in under two minutes, pay in IQD or in instalments.' },
 }
 
 const ku: Localized<HomeCopy>['ku'] = {

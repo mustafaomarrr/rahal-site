@@ -280,22 +280,22 @@ const en: Localized<CompanyCopy>['en'] = {
     lead: 'Rahal is your everything travel app inside SuperQi. Everything for your trip — flights, hotels, eSIM — in one place, one tap away.',
     summary: {
       title: 'What is Rahal?',
-      body: 'Rahal (Rahal Tourism & Travel) is an Iraqi travel app and an IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars by card or wallet, or in 0% installments.',
+      body: 'Rahal (Rahal Tourism & Travel) is an Iraqi travel app and an IATA accredited travel agent based in Baghdad, part of the SuperQi ecosystem. Inside the SuperQi app you can book flights and hotels, buy travel eSIM bundles, and pay in Iraqi dinars by card or wallet, or in 0% instalments.',
       facts: [
         { label: 'Based in', value: 'Baghdad, Iraq' },
         { label: 'Accreditation', value: 'IATA accredited agent' },
         { label: 'Part of', value: 'The SuperQi ecosystem' },
-        { label: 'Services', value: 'Flights, hotels, eSIM, installments' },
+        { label: 'Services', value: 'Flights, hotels, eSIM, instalments' },
       ],
     },
     story: {
       eyebrow: 'The Story',
       title: 'Because the need to move never stops',
       body: [
-        "The need to arrive doesn't stop when the world gets hard. It grows. Everyone tries to help, but nothing was ever built for the Iraqi traveler - with their passport, their context, their language - who simply needs a clear answer and someone who stays beside them until they arrive.",
+        "The need to arrive doesn't stop when the world gets hard. It grows. Everyone tries to help, but nothing was ever built for the Iraqi traveller - with their passport, their context, their language - who simply needs a clear answer and someone who stays beside them until they arrive.",
         'Rahal was built for exactly this: your companion that connects you to the world with one tap, inside SuperQi.',
       ],
-      nameTitle: 'A word that means more than “traveler”',
+      nameTitle: 'A word that means more than “traveller”',
       name: 'A Rahal is someone who made movement a way of life - who goes out into the world not to escape, but to arrive, to learn, and to return changed. We named this platform after all of them.',
     },
     services: { title: 'What we offer', lead: 'Everything for your trip in one place.' },
@@ -417,7 +417,7 @@ const en: Localized<CompanyCopy>['en'] = {
       lead: "These aren't slogans. They're how we work, every day.",
       // TEAM wording (Dec 23, 2026): keep exactly as it is
       items: [
-        { line: 'Traveler First', title: 'Start with\nthe Traveler' },
+        { line: 'Traveller First', title: 'Start with\nthe Traveller' },
         { line: 'Everyone is a CEO', title: 'Be\nan Owner' },
         { line: 'Take it to the Finish Line', title: 'Make\nit Happen' },
         { line: 'We live in the Data', title: 'Dive deep w/\nData Reality' },
@@ -441,14 +441,14 @@ const en: Localized<CompanyCopy>['en'] = {
   },
 
   privacy: {
-    meta: { title: 'Privacy Policy', description: 'Rahal privacy policy: how we collect, use, store and protect your data when you use our website, app or services. Designed for Iraqi travelers.' },
+    meta: { title: 'Privacy Policy', description: 'Rahal privacy policy: how we collect, use, store and protect your data when you use our website, app or services. Designed for Iraqi travellers.' },
     eyebrow: 'Privacy First',
-    lead: 'Designed for Iraqi travelers. We protect your privacy to give you peace of mind.',
+    lead: 'Designed for Iraqi travellers. We protect your privacy to give you peace of mind.',
     toc: 'On this page',
     datePending: 'Date to be added',
     sections: [
-      { id: 'commitment', title: 'Our Commitment', body: 'Rahal is committed to protecting your privacy and respecting your personal data. Here we explain how we collect, use, store, and protect your data when you use our website, application, or services. Our services are specifically designed for Iraqi travelers, and we operate according to global best practices for data protection.' },
-      { id: 'collect', title: 'What Do We Collect?', body: 'We may collect data such as name, email, phone number, booking details, traveler data, payment information (via secure service providers), in addition to usage data such as device type and IP address, and correspondence via WhatsApp, email, or within the app.' },
+      { id: 'commitment', title: 'Our Commitment', body: 'Rahal is committed to protecting your privacy and respecting your personal data. Here we explain how we collect, use, store, and protect your data when you use our website, application, or services. Our services are specifically designed for Iraqi travellers, and we operate according to global best practices for data protection.' },
+      { id: 'collect', title: 'What Do We Collect?', body: 'We may collect data such as name, email, phone number, booking details, traveller data, payment information (via secure service providers), in addition to usage data such as device type and IP address, and correspondence via WhatsApp, email, or within the app.' },
       { id: 'use', title: 'How Do We Use Your Data?', body: 'We use this data to manage bookings, provide support, improve your experience, personalize services, send updates and appropriate offers, and ensure the security of the platform and prevent any illegal use.' },
       { id: 'sharing', title: 'Data Sharing', body: 'We may share data with trusted partners such as airlines, hotels, visa service providers, payment providers, and technology partners, only to provide the requested service. We do not sell your data.' },
       { id: 'transfer', title: 'Data Transfer', body: 'Due to the nature of travel services, data may be transferred outside your country of residence, with commitment to appropriate protection procedures according to international standards.' },

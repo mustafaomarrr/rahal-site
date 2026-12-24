@@ -8,7 +8,7 @@
  * (eSIM, like "Travelers' Choice"), instalments, how it works, partners.
  *
  * Content: real Rahal photos from the repo where clean ones exist (destinations, eSIM, app screens, airline
- * logos); hotel cards, prices, plans and banners stay placeholder frames until content is filled in.
+ * logos); hotel prices are the results page's sample prices until the booking API is in.
  * Banners are the design team's images, all set in src/data/home-banners.ts (3:1 on laptops, 2:1 on phones and tablets).
  * Brand: flat (no gradients, shadows or glow), volt only as a fill, white-led page with one mint band.
  * Then the sections the live rahal.net homepage has (Dec 17, facts only from the live site): app (SuperQi), why Rahal,
@@ -48,7 +48,9 @@ import { liveImage } from '../../lib/images'
 import { home } from '../../i18n/pages/home'
 import { homeLayout } from '../../i18n/pages/home-layout'
 import { editorial } from '../../i18n/pages/editorial'
-import { placesByCode } from '../../data/places'
+import { placesByCode, placesFor } from '../../data/places'
+import { flag } from '../../data/esim-destinations'
+import { cityHotelCards } from '../../lib/city-hotels'
 import { visaCards } from '../../data/visa-cards'
 import { ui } from '../../i18n/ui'
 import { HOME_AIRLINES, HOME_DESTINATIONS, HOME_SECTIONS, HOME_ESIM_CARDS, HOME_HOTEL_CARDS, HOME_WHY_ICONS } from '../../data/home'
@@ -70,8 +72,9 @@ const destinations = placesByCode(HOME_DESTINATIONS, locale)
 // Step 3's app screen shows an old promo with a code, so it shows a travel photo instead.
 const steps: (string | null)[] = ['live/app/screen-flight-search.webp', 'live/app/screen-hotel-search.webp', null]
 const airlines = site.partners.airlines.slice(0, HOME_AIRLINES).map((a) => ({ alt: a.alt, img: liveImage(a.image) }))
-const eight = Array.from({ length: HOME_HOTEL_CARDS }, (_, i) => i)
-const six = Array.from({ length: HOME_ESIM_CARDS }, (_, i) => i)
+const hotelCities = cityHotelCards(locale, HOME_HOTEL_CARDS)
+// Countries only (they have a flag); regions such as Europe are on the eSIM page.
+const esimPopular = placesFor('esim', locale).filter((p) => flag(p.code)).slice(0, HOME_ESIM_CARDS)
 
 // ── Sections from the live homepage ──
 const why = HOME_WHY_ICONS.map((icon, i) => ({ icon, label: t.why.points[i] }))
@@ -128,18 +131,14 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
        city's flights (sample flights; on/off and feed: src/data/flight-board.ts) -->
   {FLIGHT_BOARD.on && <div class="container-x pb-12 lg:pb-16" data-reveal><FlightWidget locale={locale} /></div>}
 
-  <!-- 05 · Hotels (Tripadvisor "Recently viewed" cards with save) — placeholders until content -->
+  <!-- 05 · Hotels by city (Booking, Airbnb): each card opens that city's hotels; the price is that page's lowest -->
   <section class="pb-12 lg:pb-20" aria-labelledby="hotels-title" data-row>
     <RowHead id="hotels-title" title={t.hotels.title} lead={t.hotels.lead} prev={t.arrows.prev} next={t.arrows.next} />
     <ul class="row-track mt-5" data-track data-reveal="stagger">
       {
-        eight.map((i) => (
-          <li class="row-item relative">
-            <Card href={L('/search/hotels')} title={t.ph.title} stars={4} line={t.ph.line} price={t.ph.price} photo={HOME_HOTEL_PHOTOS[i % HOME_HOTEL_PHOTOS.length]} imageLabel={t.ph.image} />
-            <button type="button" class="save" aria-pressed="false" aria-label={t.ph.save}>
-              <Icon name="heartOutline" className="save-off size-5" />
-              <Icon name="heart" className="save-on size-5" />
-            </button>
+        hotelCities.map((h, i) => (
+          <li class="row-item">
+            <Card href={h.href} title={h.title} price={h.price} priceCity={h.code} photo={HOME_HOTEL_PHOTOS[i % HOME_HOTEL_PHOTOS.length]} imageLabel={t.ph.image} />
           </li>
         ))
       }
@@ -164,18 +163,14 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 
     <div class="container-x mt-14 lg:mt-20">
       <h3 class="text-h3 font-bold">{t.esim.popular}</h3>
-      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
+      <ul class="esim-list mt-4" data-reveal="stagger">
         {
-          six.map(() => (
+          esimPopular.map((c) => (
             <li>
-              <a href={L('/services/esim')} class="plan flex min-h-16 items-center gap-3 rounded-chip border-2 border-transparent bg-paper px-4 py-3">
-                <span class="h-6 w-8 shrink-0 rounded-[0.25rem] bg-mint" aria-hidden="true" />
-                <span class="flex-1 font-bold">{t.ph.plan}</span>
-                <span class="text-end">
-                  <span class="block text-micro text-soft">{t.esim.from}</span>
-                  <span class="skeleton mt-1 block h-4 w-16" aria-hidden="true" />
-                </span>
-                <Icon name="chevron" className="size-5" />
+              <a href={L(`/search/esim?country=${c.code}`)} class="plan flex min-h-16 items-center gap-3 rounded-chip bg-paper px-3 py-3 sm:px-4">
+                <img src={flag(c.code)} alt="" width="32" height="32" loading="lazy" decoding="async" class="size-8 shrink-0 rounded-full object-cover" />
+                <span class="min-w-0 flex-1 truncate font-bold">{c.city}</span>
+                <Icon name="chevron" className="size-5 shrink-0 max-sm:hidden" />
               </a>
             </li>
           ))
@@ -254,12 +249,12 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   <section class="bg-grey-50 py-14 lg:py-20 cv-auto" aria-labelledby="numbers-title">
     <div class="container-x">
       <h2 id="numbers-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.numbers.title}</h2>
-      <dl class="mt-8 grid gap-3 sm:grid-cols-3 lg:gap-4" data-reveal="stagger">
+      <dl class="mt-6 grid grid-cols-3 divide-x divide-line rtl:divide-x-reverse lg:mt-10" data-reveal>
         {
           stats.map((s) => (
-            <div class="flex flex-col rounded-block bg-paper p-6 lg:p-8">
-              <dt class="order-2 mt-1 text-soft">{s.label}</dt>
-              <dd class="order-1 text-display font-bold tabular-nums">
+            <div class="flex min-w-0 flex-col px-3 first:ps-0 last:pe-0 lg:px-10">
+              <dt class="order-2 mt-1 text-small text-soft lg:text-body">{s.label}</dt>
+              <dd class="order-1 text-h2 font-bold tabular-nums lg:text-display">
                 <bdi dir="ltr">{s.value}</bdi>
               </dd>
             </div>
@@ -350,27 +345,17 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   /* The visa photos carry brand shapes at their edges: crop them out a little. */
   :global(.photo) { transform: scale(1.14); }
 
-  /* Search tabs: Tripadvisor-style underline that slides to the active tab. */
-
-  /* eSIM country rows. */
-  .plan { transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .plan:hover { border-color: var(--color-forest); }
+  /* eSIM country rows: two across on phones, three on laptops. */
+  .esim-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  @media (min-width: 64rem) { .esim-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .plan { transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .plan:hover { background: var(--color-grey-50); }
   .plan:active { transform: scale(0.98); }
-
-  @media (prefers-reduced-motion: no-preference) {
-    /* One hero moment: headline, then the services rise in on load. */
-    .home-hero-in { animation: home-hero-in 0.3s var(--ease-out-rahal) both; animation-delay: calc(var(--d, 0) * 60ms); }
-    @keyframes home-hero-in { from { opacity: 0; transform: translateY(16px); } }
-  }
 </style>
 
 <script>
   import '../../scripts/tabs'
   import '../../scripts/rows'
   import '../../scripts/reveal'
-
-  // Save toggles (design only).
-  for (const b of document.querySelectorAll<HTMLButtonElement>('.save')) {
-    b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')))
-  }
+  import '../../scripts/city-prices'
 </script>

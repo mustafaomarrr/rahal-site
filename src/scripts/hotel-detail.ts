@@ -3,7 +3,9 @@
  * way the results cards do, lets you pick a room (booking card on laptops, price bar on phones), and carries
  * everything on to checkout. Gallery: swipe counter on phones, "All photos" dialog from tablets up.
  */
-import { announcer, carryQuery, fmt, followTabs, readTrip, round1000, saveShare, setText, tripBase, tripFactor } from './detail-common'
+import { announcer, carryQuery, fmt, followTabs, readTrip, saveShare, setText, tripBase, tripFactor } from './detail-common'
+import { roomNight } from '../lib/price'
+import { freeCancelBy } from '../lib/trip-rules'
 
 type Cfg = {
   intl: string
@@ -13,6 +15,10 @@ type Cfg = {
   guests: { one: string; many: string; room: string; rooms: string }
   photoOf: string
   hotel: number
+  /** Taxes and fees, % of the room price: every price on the page includes them, like the results card. */
+  tax: number
+  freeDays: number
+  cancelNo: string
 }
 
 export function initHotelDetail() {
@@ -31,13 +37,20 @@ export function initHotelDetail() {
   setText(root, '[data-dates]', f.range(trip.start, trip.end))
   setText(root, '[data-guests]', `${f.num(guests)} ${guests === 1 ? cfg.guests.one : cfg.guests.many} · ${f.num(trip.rooms)} ${trip.rooms === 1 ? cfg.guests.room : cfg.guests.rooms}`)
   setText(root, '[data-nights-label]', `${f.num(trip.nights)} ${nightsWord}`)
-  // Free cancellation: the same window and wording as checkout (check-in minus hotelPolicy.freeCancelDays).
+  // Free cancellation: the same window and wording as checkout (check-in minus hotelPolicy.freeCancelDays). When that
+  // day has passed, nothing on the page promises it: the rooms take the non-refundable tag the twin room always has.
+  const freeBy = freeCancelBy(trip.start, cfg.freeDays)
   const freeEl = root.querySelector<HTMLElement>('[data-free-until]')
-  if (freeEl) freeEl.textContent = freeEl.dataset.freeUntil!.replace('{date}', f.day(new Date(trip.start.getTime() - Number(freeEl.dataset.freeDays) * 86_400_000)))
+  if (freeEl) freeEl.textContent = freeBy ? freeEl.dataset.freeUntil!.replace('{date}', f.day(freeBy)) : cfg.cancelNo
+  if (!freeBy) {
+    const noTag = root.querySelector('[data-room][data-free="false"] .tag')
+    if (noTag) root.querySelectorAll('[data-room][data-free="true"] .tag.is-good').forEach((el) => el.replaceWith(noTag.cloneNode(true)))
+    root.querySelector('.hl-i.is-good')?.remove()
+  }
 
   /* ── Rooms: prices for these dates ──────────────────── */
   const rooms = [...root.querySelectorAll<HTMLElement>('[data-room]')]
-  const night = (el: HTMLElement) => round1000(Number(el.dataset.base) * factor)
+  const night = (el: HTMLElement) => roomNight(Number(el.dataset.base), factor, cfg.tax)
   const stay = (el: HTMLElement) => night(el) * trip.nights * trip.rooms
   for (const el of rooms) {
     setText(el, '[data-money="night"]', f.money(night(el)))

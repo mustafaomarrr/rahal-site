@@ -5,7 +5,7 @@
  * Filters are kept in the address (?from=&when=&max=&direct=1&visa=1), so a search can be shared.
  * Laptops (64rem and up) also get the map from explore-map.ts, loaded only there.
  */
-import { dayFactor, isoDay, round1000 } from '../lib/day-price'
+import { CHEAPEST_FLIGHT, dayFactor, isoDay, round1000 } from '../lib/day-price'
 import { dateLocale } from '../lib/date-locale'
 import { announcer, fmt } from './detail-common'
 import type { ExploreMap } from './explore-map'
@@ -51,12 +51,12 @@ export function initExplore() {
   today.setHours(0, 0, 0, 0)
   const first = new Date(today.getTime() + DAY)
 
-  /* ── Months: the next 12 from today, added beside "Weekends" ── */
+  /* ── Months: the next 12 from tomorrow (the last day of a month has no departures left in it), beside "Weekends" ── */
   const whenBox = root.querySelector<HTMLElement>('[data-when]')!
   const monthFmt = new Intl.DateTimeFormat(dateLocale(cfg.intl), { month: 'long' })
   const monthYearFmt = new Intl.DateTimeFormat(dateLocale(cfg.intl), { month: 'long', year: 'numeric' })
   for (let i = 0; i < cfg.rules.months; i++) {
-    const m = new Date(today.getFullYear(), today.getMonth() + i, 1)
+    const m = new Date(first.getFullYear(), first.getMonth() + i, 1)
     const label = document.createElement('label')
     label.className = 'rchip'
     const input = document.createElement('input')
@@ -88,7 +88,7 @@ export function initExplore() {
   // From the address, else Baghdad and this month (next month in the last week of a month).
   if (!pickRadio('from', q.get('from'))) pickRadio('from', cfg.origins[0].code)
   if (!pickRadio('when', q.get('when'))) {
-    const late = today.getDate() > new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - 7
+    const late = first.getMonth() === today.getMonth() && today.getDate() > new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - 7
     radios('when')[late ? 2 : 1].checked = true
   }
   direct.checked = q.get('direct') === '1'
@@ -136,7 +136,7 @@ export function initExplore() {
     r.price = Infinity
     for (const out of days) {
       const back = new Date(out.getFullYear(), out.getMonth(), out.getDate() + nights)
-      const p = round1000(r.fare * origin.factor * ((dayFactor(out, seed) + dayFactor(back, seed)) / 2))
+      const p = round1000(CHEAPEST_FLIGHT * ((dayFactor(out, seed) + dayFactor(back, seed)) / 2))
       if (p < r.price) Object.assign(r, { price: p, out, back })
     }
   }

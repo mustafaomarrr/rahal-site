@@ -4,6 +4,7 @@
  * and the checkout link update as you pick; checkout gets the trip plus `flight`, `fare` and `bags`.
  */
 import { announcer, carryQuery, fmt, readTrip, round1000, setText, tripBase, tripFactor } from './detail-common'
+import { ticketPrice, ticketTotal } from '../lib/price'
 
 type Cfg = {
   intl: string
@@ -87,14 +88,14 @@ export function initFareStep() {
     const id = el.dataset.fare!
     const per = fareOf(el)
     const groups = ([['adult', trip.adults], ['child', trip.children], ['infant', trip.infants]] as const).filter(([, n]) => n > 0)
-    const tickets = groups.reduce((sum, [k, n]) => sum + round1000(per * cfg.pax[k]) * n, 0)
+    const tickets = ticketTotal(per, trip, cfg.pax)
     const taxes = round1000(tickets * cfg.taxShare)
     // Extra bags are per traveller, both ways (infants have no bag allowance): bags × travellers × price.
     const bagPax = trip.adults + trip.children
     const bagSum = bags * bagPax * cfg.bag.price
     const total = tickets + bagSum
 
-    const list = groups.map(([k, n]) => row(`${cfg.paxWords[k]} × ${f.num(n)}`, f.money(round1000(per * cfg.pax[k]) * n)))
+    const list = groups.map(([k, n]) => row(`${cfg.paxWords[k]} × ${f.num(n)}`, f.money(ticketPrice(per, k, cfg.pax) * n)))
     list.push(row(rows.dataset.taxLabel ?? '', f.money(taxes), true))
     if (bagSum) list.push(row(`${rows.dataset.bagLabel} × ${f.num(bags * bagPax)}`, f.money(bagSum)))
     rows.replaceChildren(...list)

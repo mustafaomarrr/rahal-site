@@ -4,6 +4,8 @@
  * live counts. ?type=hotels in the address opens that filter. Without JavaScript the page shows every card that
  * was live at build time and no filter row.
  */
+import { formatPageNumber } from '../lib/i18n'
+
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' }).format(new Date())
 
 function init(root: HTMLElement) {
@@ -13,8 +15,7 @@ function init(root: HTMLElement) {
   const status = root.querySelector<HTMLElement>('[data-offers-status]')
   const empty = root.querySelector<HTMLElement>('[data-offers-empty]')
   const emptyText = empty?.querySelector<HTMLElement>('[data-empty-text]')
-  const lang = document.documentElement.lang || undefined
-  const num = (n: number) => n.toLocaleString(lang)
+  const num = (n: number) => formatPageNumber(n)
 
   const now = today()
   const live = cards.filter((c) => {
@@ -70,5 +71,3 @@ function init(root: HTMLElement) {
 }
 
 document.querySelectorAll<HTMLElement>('[data-offers-page]').forEach(init)
-
-export {}

@@ -10,12 +10,16 @@
 import type { FlightBoardFeed, FlightRow, SampleFlight } from '../data/flight-board'
 import { boardRows, clockParts, flightId, leadHtml, nextFlight, offerHtml, railHtml, sampleRows, type BoardCtx } from '../lib/flight-board'
 import { iconSvg } from '../lib/icon-client'
+import { routeFromPrice } from '../lib/city-price'
+import { formatPageNumber } from '../lib/i18n'
+import { FLIGHT_BOARD } from '../data/flight-board'
 
 interface Setup { ctx: BoardCtx; sample: SampleFlight[]; late: string; none: string }
 
 for (const root of document.querySelectorAll<HTMLElement>('[data-flights]')) {
   const $ = (name: string) => root.querySelector<HTMLElement>(`[data-fw-${name}]`)!
   const { ctx, sample, late: lateText, none } = JSON.parse($('ctx').textContent || '{}') as Setup
+  for (const [code, o] of Object.entries(ctx.offers)) if (o[2]) o[2] = o[2].replace(/\d[\d,.]*/, formatPageNumber(routeFromPrice(`${FLIGHT_BOARD.airport}-${code}`)))
   const lead = $('lead')
   const rail = $('rail')
   const offer = $('offer')

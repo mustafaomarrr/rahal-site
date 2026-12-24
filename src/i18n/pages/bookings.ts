@@ -31,7 +31,7 @@ const ar = {
   emptyCta: 'دوّر على طيران',
   manage: {
     open: 'إدارة الحجز',
-    close: 'إغلاق',
+    close: 'سكّر',
     back: 'رجوع',
     rules: 'التغيير والإلغاء',
     change: {

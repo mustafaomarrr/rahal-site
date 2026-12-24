@@ -411,6 +411,9 @@ const shareText = `${g.hero.title}: ${place}`
   .fact dt { font-size: var(--text-small); color: color-mix(in srgb, var(--color-forest) 70%, transparent); }
   .fact dd { font-weight: 700; }
   .anchor { scroll-margin-top: 4.5rem; }
+  /* Section tabs stay at the top; they step down when the site header slides back in. */
+  .tabs { transition: top 0.3s var(--ease-out-rahal); }
+  :global(body:has(#site-header:not(.is-hidden))) .tabs { top: 4rem; }
   .tab { display: flex; min-height: 3.25rem; align-items: center; border-bottom: 3px solid transparent; padding-inline: 0.9rem; font-weight: 500; white-space: nowrap; color: color-mix(in srgb, var(--color-forest) 70%, transparent); transition: color 0.2s, border-color 0.2s; }
   .tab:hover, .tab.is-on { color: var(--color-forest); border-color: var(--color-forest); }
   .tabs ul::-webkit-scrollbar { display: none; }
@@ -437,7 +440,7 @@ const shareText = `${g.hero.title}: ${place}`
   .book-ico { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 999px; background: var(--color-grey-100); }
   .bookbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 0.5rem; border-top: 1px solid var(--color-grey-200); background: var(--color-paper); padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); }
   @media (min-width: 64rem) { .bookbar, .fopen { display: none; } }
-  .barbtn { display: grid; min-width: 3.5rem; min-height: 3rem; justify-items: center; gap: 0.1rem; font-size: 0.6875rem; font-weight: 500; }
+  .barbtn { display: grid; min-width: 3.5rem; min-height: 3rem; justify-items: center; gap: 0.1rem; font-size: 0.75rem; font-weight: 500; }
   .rules :global(section), .ask :global(section) { margin-top: 0.75rem; }
   :global(.btn[data-save-trip][aria-pressed='true']) { background: var(--color-forest); color: var(--color-volt); }
   :global([data-save-trip] .h-on) { display: none; }
@@ -454,6 +457,7 @@ const shareText = `${g.hero.title}: ${place}`
   import '../../../scripts/trips'
 
   // Mark the tab of the section on screen.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
   const tabs = new Map<string, HTMLElement>()
   document.querySelectorAll<HTMLElement>('[data-tab]').forEach((a) => tabs.set(a.dataset.tab!, a))
   const io = new IntersectionObserver(
@@ -467,7 +471,7 @@ const shareText = `${g.hero.title}: ${place}`
         if (!ul) return
         const r = on.getBoundingClientRect()
         const ur = ul.getBoundingClientRect()
-        if (r.left < ur.left || r.right > ur.right) ul.scrollBy({ left: r.left - ur.left - 16, behavior: 'smooth' })
+        if (r.left < ur.left || r.right > ur.right) ul.scrollBy({ left: r.left - ur.left - 16, behavior: calm.matches ? 'auto' : 'smooth' })
       })
     },
     { rootMargin: '-30% 0px -60% 0px' },

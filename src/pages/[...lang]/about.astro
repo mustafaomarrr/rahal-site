@@ -9,7 +9,6 @@ import PageHero from '../../components/astro/PageHero.astro'
 import { PAGE_PHOTOS, SERVICE_PHOTOS } from '../../data/photos'
 import Values from '../../components/astro/Values.astro'
 import Card from '../../components/astro/Card.astro'
-import Placeholder from '../../components/astro/Placeholder.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
 import { company } from '../../i18n/pages/company'
@@ -146,16 +145,9 @@ const join = [
 
   <Values locale={locale} />
 
-  <!-- Placeholder image band -->
-  <section class="py-12 lg:py-16" aria-label={c.ph.team}>
-    <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[2fr_1fr] lg:gap-4" data-reveal>
-      <Placeholder class="aspect-[4/3] w-full rounded-block md:aspect-auto md:h-full" label={c.ph.team} />
-      <div class="grid gap-3 max-md:hidden lg:gap-4">
-        <Placeholder class="aspect-[4/3] w-full rounded-block" label={c.ph.office} />
-        <Placeholder class="aspect-[4/3] w-full rounded-block" label={c.ph.office} />
-      </div>
-    </div>
-    <p class="container-x mt-8 text-center text-h2 font-bold" data-reveal>{t.closing}</p>
+  <!-- Closing line. Team and office photos can go above it once Rahal sends them. -->
+  <section class="py-12 lg:py-16">
+    <p class="container-x text-center text-h2 font-bold" data-reveal>{t.closing}</p>
   </section>
 
   <!-- Work with us -->

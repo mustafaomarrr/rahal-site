@@ -7,7 +7,9 @@
  */
 import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
-import { dayFactor, isoDay, parseDay, round1000 } from '../lib/day-price'
+import { dayFactor, isoDay, parseDay } from '../lib/day-price'
+import { roomNight, ticketTotal } from '../lib/price'
+import { hotelPeople, tripPeople } from '../lib/trip-rules'
 import { initStayBar } from './stay-bar'
 import { initTripCalendar, type DatesLabels } from './trip-calendar'
 import type { HotelMap } from './hotel-map'
@@ -84,6 +86,10 @@ export function initSearchResults() {
   }
   const countText = (n: number) => `${nf.format(n)} ${plural(n, cfg.resultWords)}`
 
+  // "Edit search" opens the search box with this trip filled in (with the dates as they are now).
+  const edit = root.querySelector<HTMLAnchorElement>('[data-edit]')
+  edit?.addEventListener('click', () => (edit.href = `${edit.pathname}${location.search}`))
+
   /* ── State from the URL ───────────────────────────── */
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -99,7 +105,6 @@ export function initSearchResults() {
   const dest = q.get('dest') || 'IST'
   const country = q.get('country') || 'TR'
   const seed = cfg.service === 'flights' ? `${from}-${to}` : dest
-  let travellers = 1
   let rooms = 1
   let guests = { adults: 2, children: 0, rooms: 1 }
 
@@ -126,15 +131,14 @@ export function initSearchResults() {
     root.querySelectorAll<HTMLElement>('[data-via-name]').forEach((el) => {
       if (el.dataset.viaName === to || el.dataset.viaName === from) el.textContent = name(to === 'AMM' ? 'DOH' : 'AMM')
     })
-    const [a = 1, c = 0, i = 0] = (q.get('people') ?? '1').split('-').map(Number)
-    travellers = a + c + i
+    const people = tripPeople(q.get('people'))
+    const travellers = people.adults + people.children + people.infants
     set('[data-meta-people]', `${nf.format(travellers)} ${travellers === 1 ? cfg.one : cfg.many} · ${cfg.classes[Number(q.get('cabin')) || 0] ?? cfg.classes[0]}`)
     set('[data-travellers]', `${nf.format(travellers)} ${travellers === 1 ? cfg.one : cfg.many}`)
   } else if (cfg.service === 'hotels') {
     set('[data-head]', `${cfg.hotelsIn} ${name(dest)}`)
     set('[data-city]', name(dest))
-    const [a = 2, c = 0, r = 1] = (q.get('people') ?? '2').split('-').map(Number)
-    guests = { adults: Math.max(1, a || 0), children: c || 0, rooms: Math.max(1, r || 0) }
+    guests = hotelPeople(q.get('people'))
     rooms = guests.rooms
   } else {
     set('[data-head]', `${cfg.esimFor} ${name(country)}`)
@@ -299,10 +303,7 @@ export function initSearchResults() {
     /* storage blocked: per night */
   }
   /** Hotels: a night's price with taxes and fees in it; flights carry no data-tax, so theirs is the fare. */
-  const nightPrice = (el: HTMLElement, f: number) => {
-    const room = round1000(Number(el.dataset.base) * f)
-    return room + Math.round((room * Number(el.dataset.tax ?? 0)) / 100 / 250) * 250
-  }
+  const nightPrice = (el: HTMLElement, f: number) => roomNight(Number(el.dataset.base), f, Number(el.dataset.tax ?? 0))
   /** What a hotel shows as its main price right now (per night or the whole stay). */
   const shownPrice = (card: HTMLElement) => Number(card.dataset.price) * (stayTotal ? nights() * rooms : 1)
   const compactNf = new Intl.NumberFormat(cfg.intl, { notation: 'compact', maximumFractionDigits: 0 })
@@ -347,7 +348,7 @@ export function initSearchResults() {
       el.dataset.price = String(p)
       max = Math.max(max, p)
       min = Math.min(min, p)
-      const total = cfg.service === 'hotels' ? p * nights() * rooms : p * travellers
+      const total = cfg.service === 'hotels' ? p * nights() * rooms : ticketTotal(p, tripPeople(q.get('people')))
       el.querySelectorAll<HTMLElement>('[data-money="one"]').forEach((m) => (m.textContent = money(p)))
       el.querySelectorAll<HTMLElement>('[data-money="inst"]').forEach((m) => (m.textContent = `${nf.format(SHOWN_MONTHS)} × ${nf.format(monthlyPart(total))}`))
       el.querySelectorAll<HTMLElement>('[data-money="total"]').forEach((m) => (m.textContent = money(total)))

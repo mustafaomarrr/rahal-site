@@ -5,29 +5,29 @@
 import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, parseDay, round1000 } from '../lib/day-price'
+import { hotelPeople, tripPeople } from '../lib/trip-rules'
 
 const DAY = 86_400_000
 
 export type Trip = { start: Date; end: Date | null; nights: number; oneway: boolean; adults: number; children: number; infants: number; rooms: number }
 
-/** Same defaults as the results page (src/scripts/search-results.ts), so both always agree. */
-export function readTrip(q: URLSearchParams, kind: 'flights' | 'hotels'): Trip {
+/**
+ * Same defaults as the results page (src/scripts/search-results.ts), so both always agree. People are capped at what
+ * checkout has forms for (src/lib/trip-rules.ts); a visa needs no adult's lap for each infant.
+ */
+export function readTrip(q: URLSearchParams, kind: 'flights' | 'hotels' | 'visa'): Trip {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const [d1, d2] = (q.get('dates') ?? '').split('_')
   let start = parseDay(d1) ?? new Date(today.getTime() + 7 * DAY)
   if (start < today) start = new Date(today)
   let end = parseDay(d2)
-  const oneway = kind === 'flights' && (q.get('trip') === 'oneway' || (!!d1 && !d2))
+  const oneway = kind !== 'hotels' && (q.get('trip') === 'oneway' || (!!d1 && !d2))
   if (!end && !oneway) end = new Date(start.getTime() + 7 * DAY)
   if (end && end <= start) end = new Date(start.getTime() + DAY)
   const nights = end ? Math.max(1, Math.round((end.getTime() - start.getTime()) / DAY)) : 1
-  if (kind === 'flights') {
-    const [a = 1, c = 0, i = 0] = (q.get('people') ?? '1').split('-').map(Number)
-    return { start, end, nights, oneway, adults: Math.max(1, a), children: c, infants: i, rooms: 1 }
-  }
-  const [a = 2, c = 0, r = 1] = (q.get('people') ?? '2').split('-').map(Number)
-  return { start, end, nights, oneway: false, adults: Math.max(1, a), children: c, infants: 0, rooms: Math.max(1, r) }
+  if (kind !== 'hotels') return { start, end, nights, oneway, ...tripPeople(q.get('people'), kind === 'flights'), rooms: 1 }
+  return { start, end, nights, oneway: false, ...hotelPeople(q.get('people')), infants: 0 }
 }
 
 /** Price factor for the trip's dates, matching the results cards (flights average both legs). */
@@ -85,7 +85,7 @@ export function followTabs(nav: HTMLElement | null) {
         const track = nav.querySelector<HTMLElement>('[data-tabs-track]') ?? nav
         const tr = track.getBoundingClientRect()
         const ar = a.getBoundingClientRect()
-        if (ar.left < tr.left || ar.right > tr.right) track.scrollBy({ left: ar.left - tr.left - 16, behavior: 'smooth' })
+        if (ar.left < tr.left || ar.right > tr.right) track.scrollBy({ left: ar.left - tr.left - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
       }
     },
     { rootMargin: '-35% 0px -60% 0px' },

@@ -1,7 +1,7 @@
 /**
  * /services/hotels copy (v4 layout, Dec 17 2026; design phase). LIVE = rahal.net/services/hotels body
  * (live API servicePages.hotels); ar and ku match each other, en translates the live ar page (Q30).
- * Hotel counts are not shown until confirmed (Q9). Hotel cards, ratings and prices are placeholders.
+ * Hotel counts are not shown until confirmed (Q9). Hotel cards come from src/lib/city-hotels.ts (sample prices).
  * City names come from src/i18n/pages/home-finder.ts (the shared search). Everything else = NEW MICROCOPY – review.
  */
 import type { Localized } from '../../lib/i18n'
@@ -32,7 +32,7 @@ const ar = {
     cta: 'شلون تشتغل الأقساط',
   },
   faq: { title: 'أسئلة عن الحجز والدفع', help: 'كل الأسئلة' },
-  ph: { title: 'اسم الفندق', line: 'المدينة', price: 'السعر لليلة', image: 'صورة', save: 'احفظ' },
+  ph: { image: 'صورة' },
   arrows: { prev: 'السابق', next: 'التالي' },
 }
 
@@ -54,7 +54,7 @@ const en: Localized<HotelsCopy>['en'] = {
   },
   pay: { title: 'Pay the way that suits you', body: 'Instalments through Aqsati, because a good stay shouldn’t have to wait.', cta: 'How instalments work' },
   faq: { title: 'Booking and payment questions', help: 'All questions' },
-  ph: { title: 'Hotel name', line: 'City', price: 'Price per night', image: 'Image', save: 'Save' },
+  ph: { image: 'Image' },
   arrows: { prev: 'Previous', next: 'Next' },
 }
 
@@ -74,7 +74,7 @@ const ku: Localized<HotelsCopy>['ku'] = {
   },
   pay: { title: 'بەو شێوەیە پارە بدە کە بۆت ئاسانە', body: 'قیست لە ڕێگەی ئەقساتی، چونکە مانەوەی باش نابێت چاوەڕێ بکات.', cta: 'قیست چۆن کار دەکات' },
   faq: { title: 'پرسیارەکان دەربارەی حجز و پارەدان', help: 'هەموو پرسیارەکان' },
-  ph: { title: 'ناوی هوتێل', line: 'شار', price: 'نرخی شەوێک', image: 'وێنە', save: 'پاشەکەوت' },
+  ph: { image: 'وێنە' },
   arrows: { prev: 'پێشوو', next: 'دواتر' },
 }
 
