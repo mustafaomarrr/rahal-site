@@ -104,6 +104,9 @@ const ar = {
       phone: 'رقم الموبايل',
       email: 'البريد الإلكتروني',
       required: 'هذا الحقل مطلوب.',
+      badPassport: 'اكتب رقم الجواز: من 6 إلى 9 أحرف إنكليزية وأرقام.',
+      badExpiry: 'الجواز لازم يبقى نافذ بعد آخر يوم برحلتك.',
+      badAge: 'العمر بيوم السفر لازم يكون: {age}.',
       check: 'كمّل الحقول المطلوبة.',
     },
     extras: {
@@ -147,6 +150,8 @@ const ar = {
       cardNo: 'رقم البطاقة',
       cardName: 'الاسم على البطاقة',
       cardExp: 'تاريخ الانتهاء',
+      badExp: 'تأكد من تاريخ انتهاء البطاقة.',
+      timedOut: 'انتهى وقت الجلسة. حاول الدفع مرة ثانية.',
       cvv: 'رمز الأمان',
       noReal: 'نسخة تصميم: لا تكتب بيانات بطاقة حقيقية. ما ينحفظ ولا ينرسل شي.',
       payNow: 'ادفع الآن',
@@ -277,6 +282,9 @@ export const account: Localized<typeof ar> = {
         phone: 'Mobile number',
         email: 'Email',
         required: 'This field is required.',
+        badPassport: 'Enter the passport number: 6 to 9 English letters and digits.',
+        badExpiry: 'The passport must be valid after the last day of your trip.',
+        badAge: 'Age on the travel day must be: {age}.',
         check: 'Fill in the required fields.',
       },
       extras: {
@@ -312,6 +320,8 @@ export const account: Localized<typeof ar> = {
         cardNo: 'Card number',
         cardName: 'Name on card',
         cardExp: 'Expiry date',
+        badExp: 'Check the card’s expiry date.',
+        timedOut: 'The session ran out of time. Try paying again.',
         cvv: 'Security code',
         noReal: 'Design preview: don’t enter a real card. Nothing is saved or sent.',
         payNow: 'Pay now',
@@ -442,6 +452,10 @@ export const account: Localized<typeof ar> = {
         phone: 'ژمارەی مۆبایل',
         email: 'ئیمەیڵ',
         required: 'ئەم خانەیە پێویستە.',
+        // DRAFT Kurdish
+        badPassport: 'ژمارەی پاسپۆرت بنووسە: 6 تا 9 پیتی ئینگلیزی و ژمارە.',
+        badExpiry: 'پاسپۆرتەکە دەبێت دوای کۆتا ڕۆژی گەشتەکەت کارا بێت.',
+        badAge: 'تەمەن لە ڕۆژی گەشتدا دەبێت: {age}.',
         check: 'خانە پێویستەکان پڕ بکەوە.',
       },
       extras: {
@@ -478,6 +492,9 @@ export const account: Localized<typeof ar> = {
         cardNo: 'ژمارەی کارت',
         cardName: 'ناو لەسەر کارت',
         cardExp: 'ڕێکەوتی بەسەرچوون',
+        // DRAFT Kurdish
+        badExp: 'ڕێکەوتی بەسەرچوونی کارتەکە بپشکنە.',
+        timedOut: 'کاتی دانیشتنەکە تەواو بوو. دووبارە هەوڵی پارەدان بدەرەوە.',
         cvv: 'کۆدی ئاسایش',
         noReal: 'پێشبینینی دیزاین: کارتی ڕاستەقینە مەنووسە. هیچ شتێک پاشەکەوت یان نانێردرێت.',
         payNow: 'ئێستا پارە بدە',
