@@ -45,14 +45,16 @@
   .rl-wait { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: var(--color-ink-60); text-align: center; }
   .rl-wait.is-row { flex-direction: row; gap: 0.625rem; font-size: var(--text-small); }
   .rl-over { position: absolute; inset: 0; margin: auto; width: 3.5rem; height: 3.5rem; z-index: 3; display: grid; place-items: center; border-radius: 999px; background: var(--color-paper); pointer-events: none; animation: rl-show 0.2s var(--ease-out-rahal) both; }
+  /* Its box is white wherever it stands, the search bar on the dark hero included. */
+  .rl-over .rl { color: var(--color-forest); --rl-track: var(--color-grey-300); }
   .rl-over.is-end { inset-inline: auto 0.75rem; margin-block: auto; width: 2.25rem; height: 2.25rem; }
 
   /* A button that is working keeps its size; its words give their place to the letter. */
   .is-busy { pointer-events: none; }
   .is-busy > :not(.rl-in) { visibility: hidden; }
   .is-busy, .is-busy:hover { color: transparent !important; }
-  .rl-in { position: absolute; inset: 0; display: grid; place-items: center; --rl-track: color-mix(in srgb, var(--rl-ink) 24%, transparent); }
-  .rl-in .rl { width: 1.375rem; color: var(--rl-ink); }
+  .rl-in { position: absolute; inset: 0; display: grid; place-items: center; }
+  .rl-in .rl { width: 1.375rem; color: var(--rl-ink); --rl-track: color-mix(in srgb, var(--rl-ink) 24%, transparent); }
 
   /* The page loader: white under the header, the name in the middle of the screen. */
   .page-loader { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 1.25rem; padding: 5rem 1.25rem; background: var(--color-paper); text-align: center; }

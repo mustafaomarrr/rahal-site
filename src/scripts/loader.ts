@@ -32,19 +32,27 @@ const letter = () => {
   return s
 }
 
+/** How many things each box waits for: it shows one loader, until the last of them is here. */
+const waits = new WeakMap<HTMLElement, number>()
+
 export function waitIn(box: HTMLElement, at: 'middle' | 'end' = 'middle'): () => void {
-  let el: HTMLElement | null = null
+  let over = false
+  waits.set(box, (waits.get(box) ?? 0) + 1)
   const t = window.setTimeout(() => {
-    el = document.createElement('span')
+    if (box.querySelector(':scope > .rl-over')) return
+    const el = document.createElement('span')
     el.className = at === 'end' ? 'rl-over is-end' : 'rl-over'
     el.append(letter())
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative'
     box.append(el)
   }, BOX_AFTER)
   return () => {
+    if (over) return
+    over = true
     clearTimeout(t)
-    el?.remove()
-    el = null
+    const left = (waits.get(box) ?? 1) - 1
+    waits.set(box, left)
+    if (!left) box.querySelector(':scope > .rl-over')?.remove()
   }
 }
 
