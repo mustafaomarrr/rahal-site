@@ -100,7 +100,6 @@ export const homeBanners: HomeBanner[] = [
     alt: { ar: 'eSIM رحّال: أكثر من 190 دولة', en: 'Rahal eSIM: 190+ countries', ku: 'eSIMی ڕەحاڵ: زیاتر لە 190 وڵات' },
     image: 'live/banners/esim-ar.webp',
     byLocale: { en: 'live/banners/esim-en.webp', ku: 'live/banners/esim-ku.webp' },
-    phone: { image: 'live/banners/test-phone.webp' },
     button: { on: false, label: { ar: 'شوف الباقات', en: 'See plans', ku: 'پاکێجەکان ببینە' }, position: 'bottom-start', style: 'volt' },
   },
   {
