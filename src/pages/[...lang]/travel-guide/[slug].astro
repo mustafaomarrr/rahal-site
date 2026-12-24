@@ -14,7 +14,7 @@ import WebPhoto from '../../../components/astro/WebPhoto.astro'
 import { Icon } from '../../../components/ui/Icon'
 import Blocks from './_Blocks.astro'
 import { LOCALES, formatNumber, localePath, pick, tr, type Locale } from '../../../lib/i18n'
-import { guidesSorted, plain, visaKind, type BodyItem, type BodySection, type Guide } from '../../../lib/editorial'
+import { guideVisa, guidesSorted, plain, visaKind, type BodyItem, type BodySection, type Guide } from '../../../lib/editorial'
 import { distanceKm, kmFromBaghdad, readingMinutes } from '../../../lib/guide-geo'
 import { EXTRAS, LOCAL, bestLabel, currencyName } from '../../../data/guide-local'
 import { editorial } from '../../../i18n/pages/editorial'
@@ -60,6 +60,7 @@ const intro = body.intro as unknown as BodyItem[]
 const minutes = readingMinutes(intro, allSections)
 const sources = plain(body.sources)
 const km = kmFromBaghdad(guide)
+const visaSlug = guideVisa[guide.slug]
 
 const x = EXTRAS[guide.slug]
 const city = x ? T(x.city) : country
@@ -73,7 +74,7 @@ const sections = allSections.filter((s) => !faqSec.includes(s) && !rulesSec.incl
 
 const facts = [
   x && { icon: 'calendar', label: v.facts.best, value: bestLabel(x.best, locale) },
-  { icon: 'shield', label: v.facts.visa, value: (kind === 'custom' ? tr(guide.visa.label, locale) : g.visa[kind]) || v.ease.needed },
+  { icon: 'shield', label: v.facts.visa, value: (kind === 'custom' ? tr(guide.visa.label, locale) : g.visa[kind]) || v.ease.needed, href: kind === 'custom' ? L(visaSlug ? `/visa/${visaSlug}` : '/visa') : undefined },
   x && { icon: 'wallet', label: v.facts.currency, value: currencyName(x.currency, locale) },
   lc?.flight
     ? { icon: 'plane', label: v.facts.flight, value: `${T(lc.flight)} · ${v.facts.direct}` }

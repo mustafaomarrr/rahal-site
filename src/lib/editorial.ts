@@ -12,25 +12,29 @@
  */
 import posts from '../data/posts.json'
 import guides from '../data/guides.json'
+import visa from '../data/visa.json'
 import { localePath, type Locale } from './i18n'
 
 export type Post = (typeof posts)[number]
 export type Guide = (typeof guides)[number]
+export type Visa = (typeof visa)[number]
 
 // ── Paths that exist on this site ──────────────────────────────────────────
 const postSlugs = new Set(posts.map((p) => p.slug).filter((s) => s !== 'offers'))
 const guideSlugs = new Set(guides.map((g) => g.slug))
-const staticPaths = new Set(['/', '/offers', '/blog', '/blog/offers', '/blog/travel-tips', '/blog/news', '/travel-guide', '/services', '/services/flights', '/services/hotels', '/services/esim', '/services/payments', '/help', '/about', '/app'])
+const visaSlugs = new Set(visa.map((v) => v.slug))
+const staticPaths = new Set(['/', '/offers', '/blog', '/blog/offers', '/blog/travel-tips', '/blog/news', '/travel-guide', '/visa', '/services', '/services/flights', '/services/hotels', '/services/esim', '/services/payments', '/help', '/about', '/app'])
 const appHosts = ['link.qi.iq', 'deeplink.qi.iq', 'app.adjust.com', 'apps.apple.com', 'play.google.com']
 
 function localPage(path: string): string | null {
   const clean = (path.replace(/[?#].*$/, '').replace(/\/+$/, '') || '/').replace(/^\/(en|ku)(?=\/|$)/, '') || '/'
   if (staticPaths.has(clean)) return clean
-  const m = clean.match(/^\/(blog|travel-guide)\/([^/]+)$/)
+  const m = clean.match(/^\/(blog|travel-guide|visa)\/([^/]+)$/)
   if (!m) return null
   const [, base, slug] = m
   if (base === 'blog' && postSlugs.has(slug)) return clean
   if (base === 'travel-guide' && guideSlugs.has(slug)) return clean
+  if (base === 'visa' && visaSlugs.has(slug)) return clean
   return null
 }
 
@@ -323,9 +327,30 @@ export const guidesSorted = () => [...guides].sort((a, b) => a.sort - b.sort)
 export type VisaKind = 'free' | 'voa' | 'evisa' | 'custom'
 export const visaKind = (g: Guide): VisaKind => (g.visa.kind === 'free' || g.visa.kind === 'voa' || g.visa.kind === 'evisa' ? g.visa.kind : 'custom')
 
+/** Travel guide ↔ visa page for the same country (where both exist). */
+export const guideVisa: Record<string, string> = {
+  usa: 'usa-visa-from-iraq',
+  'united-kingdom': 'uk-visa-from-iraq',
+  jordan: 'jordan-visa-from-iraq',
+  lebanon: 'lebanon-visa-from-iraq',
+  'united-arab-emirates': 'uae-visa-from-iraq',
+  qatar: 'qatar-visa-from-iraq',
+  turkiye: '2026-vfs',
+  indonesia: 'bali-visa-iraq',
+}
+export const visaGuide: Record<string, string> = Object.fromEntries(Object.entries(guideVisa).map(([g, v]) => [v, g]))
+
+/**
+ * Lines the import picked up around the visa text, never shown: page labels, the "we'll handle it" offer
+ * (Rahal gives visa information; it does not process visas) and credits of photos this site doesn't use.
+ */
+const VISA_NOISE = /^(أسئلة وأجوبة|من التأشيرات|Q&A|FROM VISAS|پرسیار و وەڵام|لە ڤیزاکانەوە|Message us on WhatsApp|لە واتساپ پەیوەندیمان پێوە بکە|Want us to handle it\?.*|دەتەوێت ئێمە بیکەین؟.*|Cover photo:.*|صورة الغلاف:.*|وێنەی بەرگ:.*)$/
+export const visaText = <T extends { t: string; text?: string | null }>(items: T[], updated?: string | null): T[] =>
+  items.filter((i) => !(i.t === 'p' && i.text && (VISA_NOISE.test(i.text.trim()) || (updated && i.text.trim() === updated.trim()))))
+
 
 // ── Structured bodies (guides.json) ──────────────────────────────
-export type BodyItem = { t: string; text?: string | null; label?: string | null; q?: string | null; a?: string | null; items?: (string | null)[] | null; title?: string | null; href?: string | null }
+export type BodyItem = { t: string; text?: string | null; label?: string | null; q?: string | null; a?: string | null; items?: (string | null)[] | null; title?: string | null; href?: string | null; rows?: string[][]; links?: { label: string; text: string; href: string }[] }
 export type BodySection = { id: string; kind: string; title: string | null; items: BodyItem[] }
 /** The old site's scraped "More articles" block (cards with links to old blog URLs). */
 export const isRelatedList = (s: BodySection) => s.items.some((it) => Boolean(it.href))

@@ -57,7 +57,7 @@ const ar = {
     note: 'لا تُترك وحدك أمام سياسات معقّدة.', // LIVE
     contact: 'تواصل ويانا',
   },
-  faq: { title: 'أسئلة عن الحجز والدفع', help: 'كل الأسئلة' },
+  faq: { title: 'أسئلة عن الحجز والدفع', help: 'كل الأسئلة', visa: 'متطلبات الدخول' },
   arrows: { prev: 'السابق', next: 'التالي' },
   image: 'صورة',
 }
@@ -98,7 +98,7 @@ const en: Localized<FlightsCopy>['en'] = {
     note: 'You’re never left alone with complicated policies.',
     contact: 'Contact us',
   },
-  faq: { title: 'Booking and payment questions', help: 'All questions' },
+  faq: { title: 'Booking and payment questions', help: 'All questions', visa: 'Entry requirements' },
   arrows: { prev: 'Previous', next: 'Next' },
   image: 'Image',
 }
@@ -137,7 +137,7 @@ const ku: Localized<FlightsCopy>['ku'] = {
     note: 'بەتەنها نایەڵینەوە لەبەردەم سیاسەتی ئاڵۆزدا.',
     contact: 'پەیوەندیمان پێوە بکە',
   },
-  faq: { title: 'پرسیارەکان دەربارەی حجز و پارەدان', help: 'هەموو پرسیارەکان' },
+  faq: { title: 'پرسیارەکان دەربارەی حجز و پارەدان', help: 'هەموو پرسیارەکان', visa: 'مەرجەکانی چوونەژوورەوە' },
   arrows: { prev: 'پێشوو', next: 'دواتر' },
   image: 'وێنە',
 }
