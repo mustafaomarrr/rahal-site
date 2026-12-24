@@ -3,7 +3,7 @@ import { toLatinDigits } from './digits'
 
 export type Kind = 'dep' | 'arr'
 /** What airport/feed.js sends. */
-export type FeedStatus = 'scheduled' | 'checkIn' | 'gateOpen' | 'boarding' | 'gateClosed' | 'departed' | 'onTheWay' | 'approaching' | 'landed' | 'delayed' | 'cancelled' | 'diverted'
+export type FeedStatus = 'scheduled' | 'checkIn' | 'checkInClosed' | 'gateOpen' | 'boarding' | 'finalCall' | 'gateClosed' | 'departed' | 'onTheWay' | 'approaching' | 'landed' | 'delayed' | 'cancelled' | 'diverted'
 export type ShownStatus = FeedStatus | 'noUpdate'
 export interface Flight { no: string; airline: string; airlineName: string; place: string; placeName: string; at: number; was?: number; moved?: true; status: FeedStatus }
 export interface FeedSide { updatedAt: number; liveMin?: number; flights: Flight[] }
@@ -19,7 +19,7 @@ export const isLive = (updatedAt: number, now: number, liveMin = LIVE_MIN) => no
 export const shownStatus = (f: Flight, now: number): ShownStatus => (f.status === 'scheduled' && now - f.at > 5 * MIN ? 'noUpdate' : f.status)
 
 export const STATUS_TONE: Record<ShownStatus, 'calm' | 'go' | 'warn' | 'stop'> = {
-  scheduled: 'calm', noUpdate: 'calm', checkIn: 'go', gateOpen: 'go', boarding: 'go', gateClosed: 'warn', departed: 'go', onTheWay: 'go', approaching: 'go', landed: 'go', delayed: 'warn', cancelled: 'stop', diverted: 'stop',
+  scheduled: 'calm', noUpdate: 'calm', checkIn: 'go', checkInClosed: 'warn', gateOpen: 'go', boarding: 'go', finalCall: 'warn', gateClosed: 'warn', departed: 'go', onTheWay: 'go', approaching: 'go', landed: 'go', delayed: 'warn', cancelled: 'stop', diverted: 'stop',
 }
 
 /** Flights stay an hour after their time, then leave the list. */

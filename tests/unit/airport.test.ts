@@ -97,6 +97,11 @@ describe('Erbil airport', () => {
     ])
     expect(arr.flights.map((f: Flight) => [f.no, f.placeName, f.status])).toEqual([['TK 314', 'Istanbul', 'landed'], ['EW 7976', 'Hamburg-Fuhlsbuettel', 'delayed'], ['IA 947', 'Baghdad', 'scheduled']])
   })
+  it("knows every word on the airport's board", () => {
+    const words = ['Check in Open', 'Check in Closed', 'Gate Open', 'Final Call', 'Departed', 'Scheduled']
+    const { dep } = fromErbil(page(...words.map((w, i) => item('Departing To', 'Erbil - Dubai', `1${i}:00`, '', `FZ ${i}`, w))))
+    expect(dep.flights.map((f: Flight) => f.status)).toEqual(['checkIn', 'checkInClosed', 'gateOpen', 'finalCall', 'departed', 'scheduled'])
+  })
   it('fails loudly when the page changes, so nothing wrong is shown', () => {
     expect(() => fromErbil('<html></html>')).toThrow()
     expect(() => fromErbil('<b id="UpdatedTime"> 24 Dec,2026 13:07</b>')).toThrow()
