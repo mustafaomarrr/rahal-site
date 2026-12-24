@@ -1,10 +1,9 @@
 ---
 /**
  * Flight results, Dec 24 2026: rebuilt after Rahal Corporate's own flight page, one page on its own.
- *  - Corporate: the search stays on the page as one white card; filters are a quiet panel beside the list; each flight is
- *    one white card whose price stands behind a hairline; one deep green does the work.
+ *  - Corporate: the search stays on the page as one white card; each flight is one white card whose price stands behind a hairline; one deep green does the work.
  *  - Mobbin: a slim row of days with prices (Expedia, Agoda, Shopee), Best / Cheapest / Fastest with their price and time
- *    (Kiwi, Navan), out and back in one card (Kiwi, Booking.com), on phones the trip in one line that opens to edit
+ *    (Kiwi, Navan), filters in one row beside the title that open small panels, the price with two ends (Navan, Perk), out and back in one card (Kiwi, Booking.com), on phones the trip in one line that opens to edit
  *    (Agoda, Trip.com).
  * Behaviour: src/scripts/search-results.ts, started by the page (sort, filters, prices), flight-legs.ts (times for the route in the address),
  * trip-calendar.ts (the row of days and the months). The search card is HomeFinder's own bar.
@@ -71,6 +70,8 @@ const sorts = [['best', t.flights.sort.best, bestF], ['cheap', t.flights.sort.ch
 const prices = flights.map((x) => x.price)
 const pMin = Math.min(...prices)
 const pMax = Math.max(...prices)
+/** One row of small buttons on laptops; the same groups stack in a sheet on phones and tablets. */
+const filters = [['stops', t.flights.stops], ['price', v.flights.price], ['slot', t.flights.time], ['bag', v.flights.checked], ['air', t.flights.airlines]] as const
 const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.chips.morning], ['slot:evening', v.flights.chips.evening], ['bag:30', v.flights.chips.bag30]] as const
 ---
 
@@ -88,202 +89,209 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
 </div>
 
 <div class="fr container-x" data-search={JSON.stringify(cfg)}>
-  <div class="fr-grid">
-    <div class="scrim" data-scrim hidden></div>
-    <aside class="filters" id="filters" aria-label={t.filters} data-filters>
-      <div class="filters-head">
-        <p id="filters-title"><Icon name="tune" className="size-5" />{t.filters}</p>
-        <button type="button" class="link-btn" data-clear data-clear-inline hidden>{t.clear}</button>
-        <button type="button" class="sheet-x" aria-label={f.close} data-close-filters><Icon name="close" className="size-5" /></button>
-      </div>
-      <form class="filters-body" data-filter-form onsubmit="return false">
-        <fieldset class="group" data-group="stops">
-          <legend>{t.flights.stops}</legend>
-          <label class="check"><input type="checkbox" value="0" /><span>{t.flights.direct}</span><span class="opt" data-opt></span></label>
-          <label class="check"><input type="checkbox" value="1" /><span>{t.flights.stop}</span><span class="opt" data-opt></span></label>
-        </fieldset>
-        <fieldset class="group">
-          <legend>{t.priceTo}</legend>
-          <p class="amount" data-range-out>{money(pMax)}</p>
-          <input type="range" class="range" min={pMin} max={pMax} step={250} value={pMax} data-range aria-label={t.priceTo} />
-          <p class="ends" aria-hidden="true"><span data-range-min>{num(pMin)}</span><span data-range-max>{num(pMax)}</span></p>
-        </fieldset>
-        <fieldset class="group" data-group="slot">
-          <legend>{t.flights.time}</legend>
-          <div class="togs">
-            {(['morning', 'afternoon', 'evening', 'night'] as const).map((s) => (
-              <label class="tog"><input type="checkbox" value={s} /><span>{t.flights.slots[s]}</span></label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset class="group" data-group="bag">
-          <legend>{v.flights.checked}</legend>
-          <label class="check"><input type="checkbox" value="30" /><span>{v.flights.chips.bag30}</span><span class="opt" data-opt></span></label>
-        </fieldset>
-        <fieldset class="group" data-group="air">
-          <legend>{t.flights.airlines}</legend>
-          {airlines.map((a) => (
-            <label class="check"><input type="checkbox" value={a.id} data-name={a.name} />{a.logo && <Image src={a.logo} alt="" width={48} height={48} class="check-logo" loading="lazy" />}<span class="ltr-run">{a.name}</span><span class="opt" data-opt></span></label>
-          ))}
-        </fieldset>
-      </form>
-      <div class="filters-foot">
-        <button type="button" class="btn btn-forest btn-block" data-close-filters><span>{t.show} (<span data-count>{num(flights.length)}</span>)</span></button>
-      </div>
-    </aside>
-
-    <section class="fr-main">
-      <p class="sr-only" role="status" data-announce></p>
-      <div class="fr-head">
-        <ServiceIcon name="flights" class="fr-i" />
-        <h1><span data-from-name>{names.BGW}</span> <Icon name="arrowForward" className="size-4 shrink-0" /> <span data-to-name>{names.IST}</span></h1>
-        <p class="fr-count" tabindex="-1" data-count-line><b data-count>{num(flights.length)}</b> <span data-count-word>{resultWord(flights.length)}</span> · {t.sample}</p>
-      </div>
-
-      <!-- The days around the trip with their price; the button opens whole months in the same card. -->
-      <section class="tc" data-trip-cal aria-labelledby="tc-h">
-        <h2 id="tc-h" class="sr-only">{v.dates.titleFlights}</h2>
-        <p class="tc-when" data-tc-when>…</p>
-        <p class="tc-price"><b data-tc-price>…</b> <span>{t.currency}</span></p>
-        <p class="tc-len" data-tc-len></p>
-        <button type="button" class="tc-all" data-tc-all aria-controls="tc-cal" aria-expanded="false"><Icon name="calendar" className="size-5" /><span data-tc-all-t>{v.dates.all}</span></button>
-        <div class="tc-cal" id="tc-cal" data-tc-cal></div>
-        <p class="tc-legend" data-tc-legend hidden>{v.dates.legendFlights}</p>
-        <button type="button" class="tc-way" data-tc-way hidden></button>
-        <p class="sr-only" aria-live="polite" data-tc-say></p>
-      </section>
-
-      <span class="bar-mark" data-fbar-mark aria-hidden="true"></span>
-      <div class="bar" data-fbar>
-        <button type="button" class="pill flt" aria-controls="filters" aria-expanded="false" data-open-filters>
-          <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden></span>
-        </button>
-        <div class="sort" data-pop>
-          <button type="button" class="pill" aria-expanded="false" aria-controls="fr-sort" data-pop-btn>
-            <Icon name="swapVertical" className="size-4" /><span data-sort-current>{t.flights.sort.best}</span><Icon name="chevronDown" className="size-4 sort-i" />
-          </button>
-          <div class="sort-panel" id="fr-sort" role="group" aria-label={t.flights.title}>
-            {sorts.map(([k, label, x], i) => (
-              <button type="button" class="srt" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
-                <span class="srt-t font-bold">{label}</span>
-                <span class="srt-v"><span class="srt-p" data-sort-price={k}>{money(x.price)}</span><span class="srt-d" data-sort-dur>{dur(x.out.dur)}</span></span>
+  <div class="scrim" data-scrim hidden></div>
+  <section class="fr-main">
+    <p class="sr-only" role="status" data-announce></p>
+    <div class="fr-head">
+      <ServiceIcon name="flights" class="fr-i" />
+      <h1><span data-from-name>{names.BGW}</span> <Icon name="arrowForward" className="size-4 shrink-0" /> <span data-to-name>{names.IST}</span></h1>
+      <p class="fr-count" tabindex="-1" data-count-line><b data-count>{num(flights.length)}</b> <span data-count-word>{resultWord(flights.length)}</span> · {t.sample}</p>
+      <aside class="filters" id="filters" aria-label={t.filters} data-filters>
+        <div class="filters-head">
+          <p id="filters-title"><Icon name="tune" className="size-5" />{t.filters}</p>
+          <button type="button" class="link-btn" data-clear data-clear-inline hidden>{t.clear}</button>
+          <button type="button" class="sheet-x" aria-label={f.close} data-close-filters><Icon name="close" className="size-5" /></button>
+        </div>
+        <form class="filters-body" data-filter-form onsubmit="return false">
+          <button type="button" class="link-btn fp-clear" data-clear data-clear-inline hidden>{t.clear}</button>
+          {filters.map(([id, label]) => (
+            <div class="fp" data-pop>
+              <button type="button" class="pill fp-btn" aria-expanded="false" aria-controls={`fp-${id}`} data-pop-btn>
+                <span data-pill={id} data-label={label}>{label}</span><Icon name="chevronDown" className="size-4 fp-i" />
               </button>
-            ))}
-          </div>
-        </div>
-        <div class="chips" role="group" aria-label={v.flights.quick} data-drag>
-          {quick.map(([k, label]) => <button type="button" class="pill chip-q" data-chip={k} aria-pressed="false">{label}</button>)}
-        </div>
-      </div>
-
-      <ResultStates locale={locale} service="flights" part="top" />
-      <div class="results" data-results>
-        <ResultSkeleton service="flights" />
-        <ol class="list" data-list>
-          {flights.map((x) => (
-            <li class="flight" data-item data-i={x.i} data-name={x.name} data-dep={x.out.dep} data-arr={`${hm(x.out.arr)}${x.out.arr >= 1440 ? ' +1' : ''}`} data-dur-label={dur(x.out.dur)} data-base={x.price} data-price={x.price} data-dur={x.total} data-best={x.best} data-stops={x.out.stops} data-air={x.air} data-slot={x.slot} data-bag={x.bag} style={`view-transition-name: r${x.i}`}>
-              <div class="f-row">
-                <div class="f-body">
-                  <div class="f-top">
-                    <span class="logo">{x.logo ? <Image src={x.logo} alt="" width={96} height={96} class="size-7 object-contain" loading="lazy" /> : <Placeholder tone="grey" class="size-7" icon={false} />}</span>
-                    <div class="f-who">
-                      <h2 class="f-name ltr-run">{x.name}</h2>
-                      {x.i === bestF.i ? <span class="tag-s is-good">{v.flights.tags.best}</span> : x.i === cheapF.i ? <span class="tag-s">{v.flights.tags.cheap}</span> : x.i === fastF.i ? <span class="tag-s">{v.flights.tags.fast}</span> : null}
+              <div class="fp-panel" id={`fp-${id}`}>
+                {id === 'price' ? (
+                  <fieldset class="group">
+                    <legend>{label}</legend>
+                    <p class="amount" data-range-out>{money(pMax)}</p>
+                    <div class="range2" data-range-box>
+                      <i aria-hidden="true"></i>
+                      <input type="range" min={pMin} max={pMax} step={250} value={pMin} data-range-lo aria-label={t.priceFrom} />
+                      <input type="range" min={pMin} max={pMax} step={250} value={pMax} data-range aria-label={t.priceTo} />
                     </div>
-                    <p class="f-bag"><Icon name="suitcase" className="size-4" /><span class="sr-only">{v.flights.checked}</span> {num(x.bag)} {v.flights.kg}</p>
-                  </div>
-                  <div class="f-legs">
-                    {([['out', x.out], ['back', x.back]] as const).map(([key, leg]) => (
-                      <div class="fl" data-leg={key}>
-                        <p class="fl-k">{key === 'out' ? v.flights.outbound : v.flights.inbound}</p>
-                        <p class="fl-end">
-                          <bdi class="fl-t">{leg.dep}</bdi>
-                          {key === 'out' ? <bdi class="fl-c" data-from-code>BGW</bdi> : <bdi class="fl-c" data-to-code>IST</bdi>}
-                        </p>
-                        <p class="fl-mid">
-                          <span class="fl-line" aria-hidden="true">{leg.stops > 0 && <i />}</span>
-                          <span class="fl-d">{dur(leg.dur)}</span>
-                          <span class="fl-s">{leg.stops === 0 ? t.flights.direct : <>{t.flights.stop} · <bdi data-via={leg.via}>{leg.via}</bdi></>}</span>
-                        </p>
-                        <p class="fl-end is-arr">
-                          <bdi class="fl-t">{hm(leg.arr)}{leg.arr >= 1440 && <sup>+1</sup>}</bdi>
-                          {key === 'out' ? <bdi class="fl-c" data-to-code>IST</bdi> : <bdi class="fl-c" data-from-code>BGW</bdi>}
-                        </p>
-                      </div>
+                    <p class="ends" aria-hidden="true"><span data-range-min>{num(pMin)}</span><span data-range-max>{num(pMax)}</span></p>
+                  </fieldset>
+                ) : (
+                  <fieldset class="group" data-group={id}>
+                    <legend>{label}</legend>
+                    {id === 'stops' && ([['0', t.flights.direct], ['1', t.flights.stop]] as const).map(([val, name]) => (
+                      <label class="check"><input type="checkbox" value={val} /><span>{name}</span><span class="opt" data-opt></span></label>
                     ))}
-                  </div>
-                </div>
-                <div class="f-side">
-                  <div class="f-price">
-                    <p class="price" data-money="one">{money(x.price)}</p>
-                    <p class="f-per">{t.flights.perPerson} · {t.pricing.taxIn}</p>
-                  </div>
-                  <a href={L(`/flight/${x.i + 1}`)} class="btn btn-forest f-pick" data-detail aria-label={`${t.select} ${x.name}`}>{t.select}</a>
-                  <button type="button" class="f-open" data-more aria-expanded="false" aria-controls={`fd-${x.i}`} data-show={v.flights.details} data-hide={v.flights.hide}>
-                    <span data-more-label>{v.flights.details}</span><span class="sr-only">{x.name}</span><Icon name="chevronDown" className="size-4 more-i" />
-                  </button>
-                </div>
-              </div>
-              <div class="f-detail" id={`fd-${x.i}`} inert>
-                <div class="f-in">
-                  <div class="tls">
-                    {([['out', x.out], ['back', x.back]] as const).map(([key, leg]) => (
-                      <div class="tl" data-leg={key}>
-                        <p class="tl-h">
-                          <Icon name={key === 'out' ? 'takeoff' : 'landing'} className="size-5" />
-                          <span class="font-bold">{key === 'out' ? v.flights.outbound : v.flights.inbound}</span>
-                          <span class="tl-date" data-leg-date={key}></span>
-                        </p>
-                        <ol class="tl-list">
-                          {timeline(leg).map((e) =>
-                            e.k === 'at' ? (
-                              <li class="tl-at">
-                                <span class="tl-t"><bdi>{hm(e.t)}{e.t >= 1440 && <sup>+1</sup>}</bdi></span>
-                                {e.at === 'V' ? (
-                                  <span><span data-via-name={leg.via}>{names[leg.via]}</span> <bdi class="tl-code" data-via={leg.via}>{leg.via}</bdi></span>
-                                ) : (e.at === 'A') === (key === 'out') ? (
-                                  <span><span data-from-name>{names.BGW}</span> <bdi class="tl-code" data-from-code>BGW</bdi></span>
-                                ) : (
-                                  <span><span data-to-name>{names.IST}</span> <bdi class="tl-code" data-to-code>IST</bdi></span>
-                                )}
-                              </li>
-                            ) : e.k === 'fly' ? (
-                              <li class="tl-fly"><span class="ltr-run">{x.name}</span> · {dur(e.len)}</li>
-                            ) : (
-                              <li class="tl-wait"><Icon name="clock" className="size-4" />{v.flights.layover} <span data-via-name={leg.via}>{names[leg.via]}</span> · {dur(e.len)}</li>
-                            ),
-                          )}
-                        </ol>
+                    {id === 'slot' && (
+                      <div class="togs">
+                        {(['morning', 'afternoon', 'evening', 'night'] as const).map((s) => (
+                          <label class="tog"><input type="checkbox" value={s} /><span>{t.flights.slots[s]}</span></label>
+                        ))}
                       </div>
+                    )}
+                    {id === 'bag' && <label class="check"><input type="checkbox" value="30" /><span>{v.flights.chips.bag30}</span><span class="opt" data-opt></span></label>}
+                    {id === 'air' && airlines.map((a) => (
+                      <label class="check"><input type="checkbox" value={a.id} data-name={a.name} />{a.logo && <Image src={a.logo} alt="" width={48} height={48} class="check-logo" loading="lazy" />}<span class="ltr-run">{a.name}</span><span class="opt" data-opt></span></label>
                     ))}
-                  </div>
-                  <ul class="inc" aria-label={t.pricing.fareHas}>
-                    <li><Icon name="bag" className="size-5" />{v.flights.cabinBag} {num(x.cabin)} {v.flights.kg}</li>
-                    <li><Icon name="suitcase" className="size-5" />{v.flights.checked} {num(x.bag)} {v.flights.kg}</li>
-                    <li class:list={[x.seat === 'fee' && 'is-off']}><Icon name="person" className="size-5" />{x.seat === 'free' ? t.pricing.seatFree : t.pricing.seatFee}</li>
-                    <li class:list={[!x.meal && 'is-off']}><Icon name="food" className="size-5" />{x.meal ? t.pricing.meal : t.pricing.noMeal}</li>
-                  </ul>
-                  <p class="sum">
-                    <span>{v.flights.totalFor} · <span data-travellers>…</span></span>
-                    <b data-money="total">{money(x.price)}</b>
-                    <small>{t.instalments} <bdi data-money="inst">{num(SHOWN_MONTHS)} × {num(monthlyPart(x.price))}</bdi> {t.perMonth}</small>
-                  </p>
-                </div>
+                  </fieldset>
+                )}
               </div>
-            </li>
+            </div>
           ))}
-        </ol>
-        <ResultStates locale={locale} service="flights" />
-      </div>
+        </form>
+        <div class="filters-foot">
+          <button type="button" class="btn btn-forest btn-block" data-close-filters><span>{t.show} (<span data-count>{num(flights.length)}</span>)</span></button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- The days around the trip with their price; the button opens whole months in the same card. -->
+    <section class="tc" data-trip-cal aria-labelledby="tc-h">
+      <h2 id="tc-h" class="sr-only">{v.dates.titleFlights}</h2>
+      <p class="tc-when" data-tc-when>…</p>
+      <p class="tc-price"><b data-tc-price>…</b> <span>{t.currency}</span></p>
+      <p class="tc-len" data-tc-len></p>
+      <button type="button" class="tc-all" data-tc-all aria-controls="tc-cal" aria-expanded="false"><Icon name="calendar" className="size-5" /><span data-tc-all-t>{v.dates.all}</span></button>
+      <div class="tc-cal" id="tc-cal" data-tc-cal></div>
+      <p class="tc-legend" data-tc-legend hidden>{v.dates.legendFlights}</p>
+      <button type="button" class="tc-way" data-tc-way hidden></button>
+      <p class="sr-only" aria-live="polite" data-tc-say></p>
     </section>
-  </div>
+
+    <span class="bar-mark" data-fbar-mark aria-hidden="true"></span>
+    <div class="bar" data-fbar>
+      <button type="button" class="pill flt" aria-controls="filters" aria-expanded="false" data-open-filters>
+        <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden></span>
+      </button>
+      <div class="sort" data-pop>
+        <button type="button" class="pill" aria-expanded="false" aria-controls="fr-sort" data-pop-btn>
+          <Icon name="swapVertical" className="size-4" /><span data-sort-current>{t.flights.sort.best}</span><Icon name="chevronDown" className="size-4 sort-i" />
+        </button>
+        <div class="sort-panel" id="fr-sort" role="group" aria-label={t.flights.title}>
+          {sorts.map(([k, label, x], i) => (
+            <button type="button" class="srt" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="srt-t font-bold">{label}</span>
+              <span class="srt-v"><span class="srt-p" data-sort-price={k}>{money(x.price)}</span><span class="srt-d" data-sort-dur>{dur(x.out.dur)}</span></span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="chips" role="group" aria-label={v.flights.quick} data-drag>
+        {quick.map(([k, label]) => <button type="button" class="pill chip-q" data-chip={k} aria-pressed="false">{label}</button>)}
+      </div>
+    </div>
+
+    <ResultStates locale={locale} service="flights" part="top" />
+    <div class="results" data-results>
+      <ResultSkeleton service="flights" />
+      <ol class="list" data-list>
+        {flights.map((x) => (
+          <li class="flight" data-item data-i={x.i} data-name={x.name} data-dep={x.out.dep} data-arr={`${hm(x.out.arr)}${x.out.arr >= 1440 ? ' +1' : ''}`} data-dur-label={dur(x.out.dur)} data-base={x.price} data-price={x.price} data-dur={x.total} data-best={x.best} data-stops={x.out.stops} data-air={x.air} data-slot={x.slot} data-bag={x.bag} style={`view-transition-name: r${x.i}`}>
+            <div class="f-row">
+              <div class="f-body">
+                <div class="f-top">
+                  <span class="logo">{x.logo ? <Image src={x.logo} alt="" width={96} height={96} class="size-7 object-contain" loading="lazy" /> : <Placeholder tone="grey" class="size-7" icon={false} />}</span>
+                  <div class="f-who">
+                    <h2 class="f-name ltr-run">{x.name}</h2>
+                    {x.i === bestF.i ? <span class="tag-s is-good">{v.flights.tags.best}</span> : x.i === cheapF.i ? <span class="tag-s">{v.flights.tags.cheap}</span> : x.i === fastF.i ? <span class="tag-s">{v.flights.tags.fast}</span> : null}
+                  </div>
+                  <p class="f-bag"><Icon name="suitcase" className="size-4" /><span class="sr-only">{v.flights.checked}</span> {num(x.bag)} {v.flights.kg}</p>
+                </div>
+                <div class="f-legs">
+                  {([['out', x.out], ['back', x.back]] as const).map(([key, leg]) => (
+                    <div class="fl" data-leg={key}>
+                      <p class="fl-k">{key === 'out' ? v.flights.outbound : v.flights.inbound}</p>
+                      <p class="fl-end">
+                        <bdi class="fl-t">{leg.dep}</bdi>
+                        {key === 'out' ? <bdi class="fl-c" data-from-code>BGW</bdi> : <bdi class="fl-c" data-to-code>IST</bdi>}
+                      </p>
+                      <p class="fl-mid">
+                        <span class="fl-line" aria-hidden="true">{leg.stops > 0 && <i />}</span>
+                        <span class="fl-d">{dur(leg.dur)}</span>
+                        <span class="fl-s">{leg.stops === 0 ? t.flights.direct : <>{t.flights.stop} · <bdi data-via={leg.via}>{leg.via}</bdi></>}</span>
+                      </p>
+                      <p class="fl-end is-arr">
+                        <bdi class="fl-t">{hm(leg.arr)}{leg.arr >= 1440 && <sup>+1</sup>}</bdi>
+                        {key === 'out' ? <bdi class="fl-c" data-to-code>IST</bdi> : <bdi class="fl-c" data-from-code>BGW</bdi>}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div class="f-side">
+                <div class="f-price">
+                  <p class="price" data-money="one">{money(x.price)}</p>
+                  <p class="f-per">{t.flights.perPerson} · {t.pricing.taxIn}</p>
+                </div>
+                <a href={L(`/flight/${x.i + 1}`)} class="btn btn-forest f-pick" data-detail aria-label={`${t.select} ${x.name}`}>{t.select}</a>
+                <button type="button" class="f-open" data-more aria-expanded="false" aria-controls={`fd-${x.i}`} data-show={v.flights.details} data-hide={v.flights.hide}>
+                  <span data-more-label>{v.flights.details}</span><span class="sr-only">{x.name}</span><Icon name="chevronDown" className="size-4 more-i" />
+                </button>
+              </div>
+            </div>
+            <div class="f-detail" id={`fd-${x.i}`} inert>
+              <div class="f-in">
+                <div class="tls">
+                  {([['out', x.out], ['back', x.back]] as const).map(([key, leg]) => (
+                    <div class="tl" data-leg={key}>
+                      <p class="tl-h">
+                        <Icon name={key === 'out' ? 'takeoff' : 'landing'} className="size-5" />
+                        <span class="font-bold">{key === 'out' ? v.flights.outbound : v.flights.inbound}</span>
+                        <span class="tl-date" data-leg-date={key}></span>
+                      </p>
+                      <ol class="tl-list">
+                        {timeline(leg).map((e) =>
+                          e.k === 'at' ? (
+                            <li class="tl-at">
+                              <span class="tl-t"><bdi>{hm(e.t)}{e.t >= 1440 && <sup>+1</sup>}</bdi></span>
+                              {e.at === 'V' ? (
+                                <span><span data-via-name={leg.via}>{names[leg.via]}</span> <bdi class="tl-code" data-via={leg.via}>{leg.via}</bdi></span>
+                              ) : (e.at === 'A') === (key === 'out') ? (
+                                <span><span data-from-name>{names.BGW}</span> <bdi class="tl-code" data-from-code>BGW</bdi></span>
+                              ) : (
+                                <span><span data-to-name>{names.IST}</span> <bdi class="tl-code" data-to-code>IST</bdi></span>
+                              )}
+                            </li>
+                          ) : e.k === 'fly' ? (
+                            <li class="tl-fly"><span class="ltr-run">{x.name}</span> · {dur(e.len)}</li>
+                          ) : (
+                            <li class="tl-wait"><Icon name="clock" className="size-4" />{v.flights.layover} <span data-via-name={leg.via}>{names[leg.via]}</span> · {dur(e.len)}</li>
+                          ),
+                        )}
+                      </ol>
+                    </div>
+                  ))}
+                </div>
+                <ul class="inc" aria-label={t.pricing.fareHas}>
+                  <li><Icon name="bag" className="size-5" />{v.flights.cabinBag} {num(x.cabin)} {v.flights.kg}</li>
+                  <li><Icon name="suitcase" className="size-5" />{v.flights.checked} {num(x.bag)} {v.flights.kg}</li>
+                  <li class:list={[x.seat === 'fee' && 'is-off']}><Icon name="person" className="size-5" />{x.seat === 'free' ? t.pricing.seatFree : t.pricing.seatFee}</li>
+                  <li class:list={[!x.meal && 'is-off']}><Icon name="food" className="size-5" />{x.meal ? t.pricing.meal : t.pricing.noMeal}</li>
+                </ul>
+                <p class="sum">
+                  <span>{v.flights.totalFor} · <span data-travellers>…</span></span>
+                  <b data-money="total">{money(x.price)}</b>
+                  <small>{t.instalments} <bdi data-money="inst">{num(SHOWN_MONTHS)} × {num(monthlyPart(x.price))}</bdi> {t.perMonth}</small>
+                </p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <ResultStates locale={locale} service="flights" />
+    </div>
+  </section>
 </div>
 
 <style>
   .ltr-run { unicode-bidi: isolate; }
   .fr-search { padding-top: 0.75rem; }
   .fr { padding-block: 0.75rem 0; }
-  .fr-grid { display: grid; gap: 0.75rem; }
   .fr-main { min-width: 0; }
 
   /* ── The search ──────────────────────────────────────── */
@@ -298,14 +306,14 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
   }
   @media (min-width: 64rem) { .fr-search { padding-top: 1.25rem; } .fr { padding-top: 1.5rem; } .trip-line { display: none; } }
 
-  /* ── Filters: a panel beside the list; on phones and tablets a sheet ── */
+  /* ── Filters: a row of buttons beside the title, each with a small panel; on phones and tablets one sheet ── */
   .filters-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3rem; }
   .filters-head > p { display: flex; flex: 1; align-items: center; gap: 0.6rem; font-size: var(--text-h3); font-weight: 700; }
   .link-btn { min-height: 3rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; color: var(--color-grey-700); }
   .link-btn[hidden] { display: none; }
   .sheet-x { display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-control); }
   .group { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding-block: 1rem; }
-  .group + .group { border-top: 1px solid var(--color-grey-200); }
+  .fp + .fp .group { border-top: 1px solid var(--color-grey-200); }
   .group legend { float: inline-start; width: 100%; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 700; }
   /* A picked row turns soft green (Rahal Corporate). */
   .check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; margin-inline: -0.6rem; padding-inline: 0.6rem; border-radius: var(--radius-control); font-size: var(--text-small); cursor: pointer; transition: background-color 0.2s; }
@@ -323,11 +331,17 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
   .opt :global(span) { display: none; }
   .opt :global(b) { font-weight: 400; }
   .amount { font-size: var(--text-h3); font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
-  .range { --w: 1.25rem; --fill: calc(var(--p, 1) * (100% - var(--w)) + var(--w) / 2); appearance: none; display: block; width: 100%; height: 2.75rem; margin: 0; border-radius: 0.5rem; cursor: pointer; touch-action: pan-y; background: linear-gradient(to right, var(--color-forest) var(--fill), var(--color-grey-300) var(--fill)) center / 100% 3px no-repeat; }
-  .range:dir(rtl) { background-image: linear-gradient(to left, var(--color-forest) var(--fill), var(--color-grey-300) var(--fill)); }
-  .range::-webkit-slider-thumb { appearance: none; width: var(--w); height: var(--w); border: 2px solid var(--color-forest); border-radius: 99px; background: var(--color-paper); }
-  .range::-moz-range-thumb { box-sizing: border-box; width: var(--w); height: var(--w); border: 2px solid var(--color-forest); border-radius: 99px; background: var(--color-paper); }
-  .range:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  /* The price has two ends: two sliders on one line; only the round handles take the press. */
+  .range2 { --w: 1.375rem; position: relative; height: 2.75rem; }
+  .range2::before, .range2 > i { content: ''; position: absolute; top: calc(50% - 1.5px); height: 3px; border-radius: 3px; background: var(--color-grey-300); inset-inline: 0; }
+  .range2 > i { background: var(--color-forest); inset-inline: calc(var(--a, 0) * (100% - var(--w)) + var(--w) / 2) calc((1 - var(--b, 1)) * (100% - var(--w)) + var(--w) / 2); }
+  .range2 input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; pointer-events: none; touch-action: pan-y; }
+  .range2 input::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: var(--w); height: var(--w); border: 2px solid var(--color-forest); border-radius: 99px; background: var(--color-paper); cursor: grab; }
+  .range2 input::-moz-range-thumb { box-sizing: border-box; pointer-events: auto; width: var(--w); height: var(--w); border: 2px solid var(--color-forest); border-radius: 99px; background: var(--color-paper); cursor: grab; }
+  .range2 input:active::-webkit-slider-thumb { background: var(--color-tint); cursor: grabbing; }
+  .range2 input:focus-visible { outline: none; }
+  .range2 input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .range2 input:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   .ends { display: flex; justify-content: space-between; font-size: var(--text-micro); color: var(--color-ink-60); font-variant-numeric: tabular-nums; }
   .togs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .tog { position: relative; cursor: pointer; }
@@ -342,21 +356,34 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
     .filters-body { overflow-y: auto; overscroll-behavior: contain; margin-inline: -0.6rem; padding-inline: 0.6rem; }
     .check { min-height: 3rem; }
     .tog span { min-height: 3rem; }
+    .fp > .fp-btn, .filters-body > .fp-clear { display: none; }
     .filters-foot { padding: 0.75rem 0 max(1rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-grey-200); }
     .scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 55; background: var(--color-shade); }
   }
   @media (min-width: 40rem) and (max-width: 63.99rem) { .filters { max-width: 36rem; } }
   @media (min-width: 64rem) {
-    .fr-grid { grid-template-columns: 18.5rem minmax(0, 1fr); align-items: start; gap: 1.5rem; }
-    .filters { padding: 0.5rem 1.1rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
-    .sheet-x, .filters-foot { display: none; }
+    .filters { margin-inline-start: auto; }
+    .filters-head, .filters-foot { display: none; }
+    .filters-body { display: flex; align-items: center; gap: 0.5rem; }
+    .fp { position: relative; }
+    .fp-btn { cursor: pointer; }
+    .fp-btn:hover { background: var(--color-grey-50); }
+    .fp-btn[aria-expanded='true'] { border-color: var(--color-forest); }
+    .fp-btn:global(.is-on) { border-color: var(--color-forest); background: var(--color-tint); font-weight: 700; }
+    .fp-btn :global(.fp-i) { transition: transform 0.2s var(--ease-out-rahal); }
+    .fp-btn[aria-expanded='true'] :global(.fp-i) { transform: rotate(180deg); }
+    .fp-clear { min-height: 2.75rem; margin-inline-end: 0.5rem; }
+    .fp-panel { position: absolute; z-index: 40; inset-block-start: calc(100% + 0.5rem); inset-inline-end: 0; display: none; width: 20rem; padding: 0.25rem 1.25rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-card); background: var(--color-paper); }
+    .fp.is-open > .fp-panel { display: block; animation: fp-in 0.2s var(--ease-out-rahal); }
+    .fp + .fp .group { border-top: 0; }
   }
+  @keyframes fp-in { from { opacity: 0; transform: translateY(-6px); } }
 
   /* ── The trip, said once ─────────────────────────────── */
-  .fr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.6rem; margin-bottom: 0.75rem; }
+  .fr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-bottom: 0.75rem; }
   .fr-head :global(.fr-i) { --tone: color-mix(in srgb, var(--color-volt) 60%, var(--color-mint)); width: 1.75rem; height: 1.75rem; }
   h1 { display: flex; align-items: center; gap: 0.5rem; font-size: var(--text-title); font-weight: 700; line-height: 1.4; }
-  .fr-count { margin-inline-start: auto; font-size: var(--text-small); color: var(--color-ink-60); }
+  .fr-count { font-size: var(--text-small); color: var(--color-ink-60); }
   .fr-count b { color: var(--color-forest); }
   .fr-count:focus { outline: none; }
   @media (max-width: 63.99rem) {
@@ -466,6 +493,17 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
     .f-side { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0.75rem; margin: 1rem 0; padding: 0 1.25rem; border-top: 0; border-inline-start: 1px solid var(--color-grey-200); text-align: center; }
     .f-pick { width: 100%; }
     .f-open { grid-column: auto; margin-block: -0.5rem -0.75rem; }
+  }
+
+  /* Laptops: airline, out, back and price on one line. */
+  @container (min-width: 64rem) {
+    .f-body { grid-template-columns: 11.5rem minmax(0, 1fr); align-items: center; gap: 1.5rem; }
+    .f-top { flex-wrap: wrap; gap: 0.4rem 0.75rem; }
+    .f-bag { width: 100%; }
+    .f-legs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; }
+    .fl { grid-column: auto; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1rem; padding-inline: 1.5rem; border-inline-start: 1px solid var(--color-grey-200); }
+    .fl-k { grid-column: 1 / -1; font-size: var(--text-micro); line-height: 1.5; }
+    .f-legs:has(.fl[hidden]) { grid-template-columns: minmax(0, 34rem); }
   }
 
   /* Opened: when and where, then what the ticket has, then the total. Lines, no boxes. */

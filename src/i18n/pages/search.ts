@@ -24,6 +24,7 @@ const ar = {
   perMonth: 'بالشهر',
   save: 'احفظ',
   priceTo: 'السعر لحد',
+  priceFrom: 'السعر من',
   flights: {
     title: 'رحلات',
     to: 'إلى',
@@ -274,6 +275,7 @@ const en: Localized<SearchCopy>['en'] = {
   perMonth: 'a month',
   save: 'Save',
   priceTo: 'Price up to',
+  priceFrom: 'Price from',
   flights: {
     title: 'Flights', to: 'to', oneway: 'One way', round: 'Round trip',
     sort: { best: 'Best', cheap: 'Cheapest', fast: 'Fastest' },
@@ -424,6 +426,7 @@ const ku: Localized<SearchCopy>['ku'] = {
   perMonth: 'لە مانگێکدا',
   save: 'پاشەکەوت',
   priceTo: 'نرخ تا',
+  priceFrom: 'نرخ لە',
   flights: {
     title: 'گەشتی ئاسمانی', to: 'بۆ', oneway: 'تەنها چوون', round: 'چوون و گەڕانەوە',
     sort: { best: 'باشترین', cheap: 'هەرزانترین', fast: 'خێراترین' },

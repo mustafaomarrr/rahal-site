@@ -272,15 +272,27 @@ export async function initSearchResults() {
   })
 
   const range = root.querySelector<HTMLInputElement>('[data-range]')
+  /** Flights: the price has a lowest end too, on the same line. */
+  const rangeLo = root.querySelector<HTMLInputElement>('[data-range-lo]')
   const rangeOut = root.querySelector<HTMLElement>('[data-range-out]')
   /** The price limit, everywhere it shows: the amount, the filled part of the line, and its two ends. */
+  const priceEnds = () => {
+    const [from, to] = [Number(rangeLo?.value ?? 0), range ? Number(range.value) : Infinity]
+    return { from, to, low: !!rangeLo && from > Number(rangeLo.min), high: !!range && to < Number(range.max) }
+  }
   const showRange = () => {
     if (!range) return
     const [v, lo, hi] = [range.value, range.min, range.max].map(Number)
     const amount = money(v)
-    if (rangeOut) rangeOut.textContent = amount
+    const at = (n: number) => String((n - lo) / (hi - lo || 1))
+    if (rangeOut) rangeOut.textContent = rangeLo ? `${nf.format(Number(rangeLo.value))} – ${amount}` : amount
     range.setAttribute('aria-valuetext', amount)
-    range.style.setProperty('--p', String((v - lo) / (hi - lo || 1)))
+    range.style.setProperty('--p', at(v))
+    if (rangeLo) {
+      rangeLo.setAttribute('aria-valuetext', money(Number(rangeLo.value)))
+      rangeLo.parentElement!.style.setProperty('--a', at(Number(rangeLo.value)))
+      rangeLo.parentElement!.style.setProperty('--b', at(v))
+    }
     set('[data-range-min]', nf.format(lo))
     set('[data-range-max]', nf.format(hi))
   }
@@ -380,6 +392,12 @@ export async function initSearchResults() {
       range.min = String(min)
       range.max = String(max)
       if (atMax || Number(range.value) > max) range.value = String(max)
+      if (rangeLo) {
+        const atMin = Number(rangeLo.value) <= Number(rangeLo.min)
+        rangeLo.min = String(min)
+        rangeLo.max = String(max)
+        if (atMin) rangeLo.value = String(min)
+      }
       showRange()
     }
   }
@@ -494,10 +512,11 @@ export async function initSearchResults() {
       max: g.hasAttribute('data-max'),
       on: [...g.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value),
     }))
-    const max = range ? Number(range.value) : Infinity
+    const price = priceEnds()
+    const inPrice = (el: HTMLElement) => Number(el.dataset.price) >= price.from && Number(el.dataset.price) <= price.to
     const verdicts = items().map((el) => {
       const ok =
-        Number(el.dataset.price) <= max &&
+        inPrice(el) &&
         groups.every((g) => passes(el, g))
       return [el, ok] as const
     })
@@ -523,7 +542,7 @@ export async function initSearchResults() {
     set('[data-count-word]', plural(shown, cfg.resultWords))
     if (applied) say(countText(shown))
     applied = true
-    const active = groups.reduce((n, g) => n + g.on.length, 0) + (range && Number(range.value) < Number(range.max) ? 1 : 0)
+    const active = groups.reduce((n, g) => n + g.on.length, 0) + (price.low || price.high ? 1 : 0)
     showEmpty(shown === 0, active && forced !== 'empty' ? 'filtered' : 'empty')
     if (losing) {
       const next = shown ? visible[0] : empty.querySelector<HTMLElement>('button, a')
@@ -542,7 +561,9 @@ export async function initSearchResults() {
       const base = el.dataset.label ?? ''
       let text = ''
       if (id === 'price') {
-        if (range && Number(range.value) < Number(range.max)) text = `${range.getAttribute('aria-label') ?? base} ${money(Number(range.value))}`
+        if (price.low && price.high) text = `${nf.format(price.from)} – ${money(price.to)}`
+        else if (price.low) text = `${rangeLo!.getAttribute('aria-label')} ${money(price.from)}`
+        else if (price.high) text = `${range!.getAttribute('aria-label') ?? base} ${money(price.to)}`
       } else {
         const on = [...form.querySelectorAll<HTMLInputElement>(`[data-group="${id}"] input:checked`)]
         if (on.length === 1) text = on[0].dataset.name ?? on[0].nextElementSibling?.textContent?.trim() ?? ''
@@ -560,7 +581,7 @@ export async function initSearchResults() {
     // they are now. One that would leave nothing can't be picked, so filters never lead to an empty list.
     {
       for (const g of groups) {
-        const pool = items().filter((el) => Number(el.dataset.price) <= max && groups.every((o) => o === g || passes(el, o)))
+        const pool = items().filter((el) => inPrice(el) && groups.every((o) => o === g || passes(el, o)))
         form.querySelectorAll<HTMLInputElement>(`[data-group="${g.attr}"] input`).forEach((box) => {
           const hits = pool.filter((el) => passes(el, g, g.any ? [...new Set([...g.on, box.value])] : [box.value]))
           box.disabled = !hits.length && !box.checked
@@ -586,7 +607,16 @@ export async function initSearchResults() {
   }
   if (form) {
     form.addEventListener('change', () => apply())
+    rangeLo?.addEventListener('input', () => {
+      // The two ends never cross, and the one being moved stays on top.
+      if (Number(rangeLo.value) > Number(range!.value)) rangeLo.value = range!.value
+      rangeLo.style.zIndex = '1'
+      showRange()
+      apply()
+    })
     range?.addEventListener('input', () => {
+      if (rangeLo && Number(range.value) < Number(rangeLo.value)) range.value = rangeLo.value
+      rangeLo?.style.removeProperty('z-index')
       showRange()
       apply()
     })
@@ -595,6 +625,7 @@ export async function initSearchResults() {
         form.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((i) => (i.checked = false))
         if (range) {
           range.value = range.max
+          if (rangeLo) rangeLo.value = rangeLo.min
           showRange()
         }
         apply()
