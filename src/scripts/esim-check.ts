@@ -294,7 +294,7 @@ function init(root: HTMLElement) {
       a.href = src.url
       a.target = '_blank'
       a.rel = 'noopener nofollow'
-      a.className = 'underline underline-offset-4'
+      a.className = 'inline-flex min-h-12 items-center underline underline-offset-4'
       a.textContent = src.host
       a.dir = 'ltr'
       srcEl.append(`${t.source}: `, a)
