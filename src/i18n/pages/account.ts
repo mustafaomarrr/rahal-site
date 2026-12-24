@@ -43,7 +43,7 @@ const ar = {
   },
   checkout: {
     title: 'إتمام الحجز',
-    steps: ['رحلتك', 'المسافرون', 'الإضافات', 'الدفع'],
+    steps: ['المسافرون', 'الدفع'],
     stepOf: 'الخطوة',
     of: 'من',
     next: 'التالي',
@@ -221,7 +221,7 @@ export const account: Localized<typeof ar> = {
     },
     checkout: {
       title: 'Checkout',
-      steps: ['Your trip', 'Travellers', 'Extras', 'Payment'],
+      steps: ['Travellers', 'Payment'],
       stepOf: 'Step',
       of: 'of',
       next: 'Continue',
@@ -390,7 +390,7 @@ export const account: Localized<typeof ar> = {
     },
     checkout: {
       title: 'تەواوکردنی حجز',
-      steps: ['گەشتەکەت', 'گەشتیاران', 'زیادکراوەکان', 'پارەدان'],
+      steps: ['گەشتیاران', 'پارەدان'],
       stepOf: 'هەنگاوی',
       of: 'لە',
       next: 'بەردەوامبە',
