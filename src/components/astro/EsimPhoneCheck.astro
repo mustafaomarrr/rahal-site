@@ -27,7 +27,7 @@ const status = JSON.stringify({ yours: t.sheet.yours, status: t.status })
     <span data-esim-prompt-text>{text}</span>
     <span class="esim-prompt-res" hidden data-esim-prompt-res>
       <bdi data-esim-prompt-model></bdi>
-      <span class="esim-pill inline-flex items-center rounded-pill px-2.5 py-0.5 text-micro font-bold" data-esim-prompt-pill></span>
+      <span data-esim-prompt-status></span>
     </span>
   </p>
   <a href={localePath(locale, '/services/esim/check')} class="btn btn-sm btn-outline shrink-0" data-esim-sheet-open>{t.sheet.open}</a>
@@ -37,10 +37,8 @@ const status = JSON.stringify({ yours: t.sheet.yours, status: t.status })
   .esim-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; font-size: var(--text-small); }
   .esim-prompt-strip { border-radius: 1.25rem; background: var(--color-grey-50); padding: 0.875rem 1rem; }
   .esim-prompt-line { border-radius: 1rem; border: 1px solid var(--color-grey-200); background: var(--color-paper); padding: 0.75rem 0.875rem; }
-  .esim-prompt-ico { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 999px; background: var(--color-paper); flex-shrink: 0; }
-  .esim-prompt-line .esim-prompt-ico { background: var(--color-grey-100); }
+  .esim-prompt-ico { flex-shrink: 0; }
   .esim-prompt-res { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-weight: 700; }
-  .esim-prompt .esim-pill[data-status='yes'] { background: var(--color-success); color: var(--color-success-fg); }
-  .esim-prompt .esim-pill[data-status='regional'] { background: var(--color-warning); color: var(--color-warning-fg); }
-  .esim-prompt .esim-pill[data-status='no'] { background: var(--color-danger); color: var(--color-danger-fg); }
+  .esim-prompt [data-status='regional'] { color: var(--color-warning-fg); }
+  .esim-prompt [data-status='no'] { color: var(--color-danger-fg); }
 </style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { esimCountryPages, esimCountryPath, slugify } from '../../src/lib/esim-country-pages'
+import { esimCountryPages, esimCountryPath, slugify, switchPath } from '../../src/lib/esim-country-pages'
 
 describe('eSIM country pages', () => {
   const pages = esimCountryPages()
@@ -13,11 +13,20 @@ describe('eSIM country pages', () => {
   })
 
   it('uses the travel guide slug and links routes', () => {
-    expect(esimCountryPath('TR')).toBe('/services/esim/turkiye')
-    expect(esimCountryPath('AE')).toBe('/services/esim/united-arab-emirates')
+    expect(esimCountryPath('TR', 'en')).toBe('/services/esim/turkiye')
+    expect(esimCountryPath('AE', 'ku')).toBe('/services/esim/united-arab-emirates')
     expect(pages.find((p) => p.code === 'TR')?.guide).toBe('turkiye')
     expect(pages.find((p) => p.code === 'TR')?.routes.map((r) => r.to)).toEqual(['IST'])
-    expect(esimCountryPath('EU')).toBeNull()
+    expect(esimCountryPath('EU', 'ar')).toBeNull()
+  })
+
+  it('builds English and Kurdish only for popular countries, and sends the rest to that country\'s plans', () => {
+    expect(pages.every((p) => p.locales.includes('ar'))).toBe(true)
+    expect(esimCountryPath('TD', 'ar')).toBe('/services/esim/chad')
+    expect(esimCountryPath('TD', 'en')).toBeNull()
+    expect(switchPath('en', '/services/esim/chad')).toBe('/search/esim?country=TD')
+    expect(switchPath('en', '/services/esim/turkiye')).toBe('/services/esim/turkiye')
+    expect(switchPath('ku', '/services/esim/check')).toBe('/services/esim/check')
   })
 
   it('makes ASCII slugs', () => {
