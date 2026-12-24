@@ -175,7 +175,7 @@ const shareText = `${g.hero.title}: ${place}`
   </section>
 
   <!-- Section tabs -->
-  <nav class="tabs sticky top-0 z-30 mt-8 border-b border-grey-200 bg-paper" aria-label={v.tabs.label}>
+  <nav class="tabs sticky top-(--hdr) z-30 mt-8 border-b border-grey-200 bg-paper" aria-label={v.tabs.label}>
     <ul class="container-x flex gap-1 overflow-x-auto [scrollbar-width:none]">
       {
         tabs.map((tb) => (
@@ -330,7 +330,7 @@ const shareText = `${g.hero.title}: ${place}`
 
     <!-- Booking card -->
     <aside class="min-w-0" aria-labelledby="book-title">
-      <div class="flex flex-col gap-4 lg:sticky lg:top-20">
+      <div class="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--hdr)+4.5rem)]">
         <div class="rounded-block border border-grey-200 p-5">
           <h2 id="book-title" class="text-h3 font-bold">{v.book.title} {place}</h2>
           <ul class="mt-4 grid gap-2">
@@ -410,10 +410,10 @@ const shareText = `${g.hero.title}: ${place}`
   .fact { display: grid; align-content: start; gap: 0.25rem; background: var(--color-mint); padding: 1rem 1.25rem; }
   .fact dt { font-size: var(--text-small); color: color-mix(in srgb, var(--color-forest) 70%, transparent); }
   .fact dd { font-weight: 700; }
-  .anchor { scroll-margin-top: 4.5rem; }
-  /* Section tabs stay at the top; they step down when the site header slides back in. */
-  .tabs { transition: top 0.3s var(--ease-out-rahal); }
-  :global(body:has(#site-header:not(.is-hidden))) .tabs { top: 4rem; }
+  :global(html) { scroll-padding-top: calc(var(--hdr) + 3.25rem); }
+  .anchor { scroll-margin-top: 1.5rem; }
+  /* Section tabs stay under the site header. A phone held sideways has no room for a second bar. */
+  @media (max-height: 30rem) { .tabs { position: relative; top: 0; } }
   .tab { display: flex; min-height: 3.25rem; align-items: center; border-bottom: 3px solid transparent; padding-inline: 0.9rem; font-weight: 500; white-space: nowrap; color: color-mix(in srgb, var(--color-forest) 70%, transparent); transition: color 0.2s, border-color 0.2s; }
   .tab:hover, .tab.is-on { color: var(--color-forest); border-color: var(--color-forest); }
   .tabs ul::-webkit-scrollbar { display: none; }

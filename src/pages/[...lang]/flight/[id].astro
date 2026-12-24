@@ -258,7 +258,7 @@ const cfg = {
 
   /* ── Breakdown ──────────────────────────────────────── */
   .sum { padding: clamp(1.1rem, 3vw, 1.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
-  @media (min-width: 64rem) { .sum { position: sticky; top: 1.5rem; } }
+  @media (min-width: 64rem) { .sum { position: sticky; top: calc(var(--hdr) + 1.5rem); } }
   .sum-dl { display: grid; gap: 0.6rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); font-size: var(--text-small); }
   .sum-dl :global(div) { display: flex; justify-content: space-between; gap: 1rem; }
   .sum-dl :global(dt) { color: var(--color-grey-700); }

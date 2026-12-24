@@ -814,11 +814,10 @@ const cfg = {
   }
   .is-pills .page-in { padding-block-start: clamp(1rem, 2vw, 1.5rem); }
   .sum-code { color: var(--color-ink-60); font-weight: 500; font-size: 0.7em; }
-  /* Stays at the top while the flights scroll; steps down when the site header slides back in. */
-  .fbar { position: sticky; z-index: 30; top: 0; display: flex; align-items: center; gap: 0.5rem; margin-block: -0.6rem; padding-block: 0.6rem; background: var(--color-grey-50); view-transition-name: fbar; transition: top 0.3s var(--ease-out-rahal), z-index 0s 0.45s; }
+  /* Stays under the site header while the results scroll. */
+  .fbar { position: sticky; z-index: 30; top: var(--hdr); display: flex; align-items: center; gap: 0.5rem; margin-block: -0.6rem; padding-block: 0.6rem; background: var(--color-grey-50); view-transition-name: fbar; transition: z-index 0s 0.45s; }
   /* The filter sheet lives in this bar on phones: lift it over the dark layer while the sheet is open, and until it has slid away. */
-  .fbar:has(> .filters.is-open) { z-index: 60; transition: top 0.3s var(--ease-out-rahal), z-index 0s; }
-  :global(body:has(#site-header:not(.is-hidden))) .fbar { top: 4rem; }
+  .fbar:has(> .filters.is-open) { z-index: 60; transition: z-index 0s; }
   .fbar-mark { position: absolute; }
   /* A line under it only while flights slide beneath. */
   .fbar::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--color-grey-300); opacity: 0; transition: opacity 0.2s; }
@@ -1124,9 +1123,8 @@ const cfg = {
   }
   @media (min-width: 80rem) {
     .is-map .h-wrap { grid-template-columns: minmax(0, 1fr) 29.5rem; gap: 1.75rem; align-items: start; }
-    /* Under the filter bar, and one step lower while the site header shows. */
-    .is-map .map { order: 0; position: sticky; top: 5rem; height: calc(100dvh - 10rem); min-height: 26rem; margin-top: 0.75rem; transition: top 0.3s var(--ease-out-rahal); }
-    :global(body:has(#site-header:not(.is-hidden))) .is-map .map { top: 9rem; }
+    /* Under the filter bar. */
+    .is-map .map { order: 0; position: sticky; top: calc(var(--hdr) + 5rem); height: calc(100dvh - var(--hdr) - 6rem); min-height: 26rem; margin-top: 0.75rem; }
   }
   .map-art { position: absolute; inset: 0; width: 100%; height: 100%; }
   .m-land { fill: var(--color-grey-100); }

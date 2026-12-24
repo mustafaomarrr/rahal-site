@@ -75,7 +75,7 @@ const sections = [
               <div class="row-head"><Icon name="globe" className="size-6 shrink-0" /><div><h3 class="font-bold">{a.settings.language}</h3><p class="text-small text-ink-60">{a.settings.languageLine}</p></div></div>
               <ul class="langs">
                 {LOCALES.map((l) => (
-                  <li><a href={localePath(l, '/account')} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} aria-current={l === locale ? 'true' : undefined} class="chip">{l === locale && <Icon name="check" className="size-4" />}{LOCALE_META[l].label}</a></li>
+                  <li><a href={localePath(l, '/account')} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} aria-current={l === locale ? 'true' : undefined} class="chip">{l === locale && <Icon name="check" className="size-4" />}<span class="font-bold" lang="en" aria-hidden="true">{LOCALE_META[l].short}</span>{LOCALE_META[l].label}</a></li>
                 ))}
               </ul>
             </div>

@@ -753,8 +753,9 @@ export async function initSearchResults() {
   // The filter bar draws its line only while it is stuck under the header.
   const mark = root.querySelector<HTMLElement>('[data-fbar-mark]')
   const bar = root.querySelector<HTMLElement>('[data-fbar]')
+  const under = (document.getElementById('site-header')?.offsetHeight ?? 65) - 1
   if (mark && bar && 'IntersectionObserver' in window)
-    new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting && e.boundingClientRect.top < 80), { rootMargin: '-64px 0px 0px 0px' }).observe(mark)
+    new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting && e.boundingClientRect.top < under + 16), { rootMargin: `-${under}px 0px 0px 0px` }).observe(mark)
 
   // Phones and tablets: once the filter button beside the count has gone under the bar, the bar shows its own.
   const head = root.querySelector<HTMLElement>('[data-count-head]')
@@ -769,13 +770,11 @@ export async function initSearchResults() {
     addEventListener('resize', ask, { passive: true })
     onFiltered.push(() => {
       // Filtered from the bar, far down the list: back to the count and the first result, not the end of a shorter list.
-      // 64 = the site header, 10 = the bar's own padding, so the bar rests where it does before it sticks.
+      // Under the site header, less the bar's own padding (10), so the bar rests where it does before it sticks.
       if (mark && bar.classList.contains('is-past') && innerWidth < 1024)
-        requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: mark.getBoundingClientRect().top + scrollY - 74, behavior: 'instant' })))
+        requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: mark.getBoundingClientRect().top + scrollY - under - 10, behavior: 'instant' })))
       ask()
     })
-    // The bar moves when the site header slides in or out.
-    bar.addEventListener('transitionend', ask)
     place()
   }
 

@@ -8,10 +8,10 @@ export const LOCALES = ['ar', 'en', 'ku'] as const
 export type Locale = (typeof LOCALES)[number]
 export const DEFAULT_LOCALE: Locale = 'ar'
 
-export const LOCALE_META: Record<Locale, { dir: 'rtl' | 'ltr'; hreflang: string; htmlLang: string; label: string; prefix: string; og: string }> = {
-  ar: { dir: 'rtl', hreflang: 'ar', htmlLang: 'ar', label: 'العربية', prefix: '', og: 'ar_IQ' },
-  en: { dir: 'ltr', hreflang: 'en', htmlLang: 'en', label: 'English', prefix: '/en', og: 'en_US' },
-  ku: { dir: 'rtl', hreflang: 'ckb', htmlLang: 'ckb', label: 'کوردی', prefix: '/ku', og: 'ckb_IQ' },
+export const LOCALE_META: Record<Locale, { dir: 'rtl' | 'ltr'; hreflang: string; htmlLang: string; label: string; short: string; prefix: string; og: string }> = {
+  ar: { dir: 'rtl', hreflang: 'ar', htmlLang: 'ar', label: 'العربية', short: 'AR', prefix: '', og: 'ar_IQ' },
+  en: { dir: 'ltr', hreflang: 'en', htmlLang: 'en', label: 'English', short: 'EN', prefix: '/en', og: 'en_US' },
+  ku: { dir: 'rtl', hreflang: 'ckb', htmlLang: 'ckb', label: 'کوردی', short: 'KU', prefix: '/ku', og: 'ckb_IQ' },
 }
 
 /** getStaticPaths helper for pages that exist in every locale. */
