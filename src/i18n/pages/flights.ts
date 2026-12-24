@@ -6,6 +6,7 @@
  * City names and airport codes come from src/i18n/pages/home-finder.ts (the shared search).
  * FAQ entries come from src/data/faq.json (live /api/faqs: booking + payments).
  */
+import { bookingsName } from '../../data/bookings-name'
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
@@ -31,7 +32,7 @@ const ar = {
       { title: 'اختر رحلتك', body: 'ذهاب فقط، ذهاب وعودة، أو وجهات متعددة. حدّد مدينة الانطلاق، الوجهة، التاريخ، وعدد المسافرين.' }, // LIVE
       { title: 'قارن الخيارات', body: 'تظهر لك الخيارات المتاحة من شركات طيران متعددة، مع أسعار واضحة لا تفاجئك في آخر الخطوة.' }, // LIVE
       { title: 'أكمل وادفع', body: 'بعد اختيار الرحلة المناسبة، تُكمل بياناتك وتدفع بالطريقة التي تريحك.' }, // LIVE
-      { title: 'توصلك التذكرة', body: 'تصلك التذكرة، وتلقاها ضمن حجوزاتك.' }, // LIVE (shortened)
+      { title: 'توصلك التذكرة', body: `تصلك التذكرة، وتلقاها في ${bookingsName.ar}.` }, // LIVE (shortened)
     ],
     human: 'إن كان لديك سؤال في أي خطوة، فريقنا موجود. ليس روبوتًا. إنسان.', // LIVE
   },
@@ -53,7 +54,7 @@ const ar = {
   changes: {
     title: 'تغيّرت خططك؟ نحن معك', // LIVE
     lead: 'طلبات التعديل والإلغاء تتم وفق سياسة شركة الطيران.', // LIVE
-    body: 'من حجوزاتك، اختر «طلب إلغاء أو استرجاع» وسيتواصل معك فريقنا لإعلامك بالحالة والخيارات المتاحة.', // LIVE (shortened)
+    body: `من ${bookingsName.ar}، اختر «طلب إلغاء أو استرجاع» وسيتواصل معك فريقنا لإعلامك بالحالة والخيارات المتاحة.`, // LIVE (shortened)
     note: 'لا تُترك وحدك أمام سياسات معقّدة.', // LIVE
     contact: 'تواصل ويانا',
   },
@@ -76,7 +77,7 @@ const en: Localized<FlightsCopy>['en'] = {
       { title: 'Choose your trip', body: 'One way, round trip or multi-city. Set your departure city, destination, dates and number of travellers.' },
       { title: 'Compare options', body: 'Available options from several airlines appear, with clear prices that don’t surprise you at the last step.' },
       { title: 'Finish and pay', body: 'After choosing the right flight, add your details and pay the way that suits you.' },
-      { title: 'Get your ticket', body: 'Your ticket arrives, and you’ll find it in your bookings.' },
+      { title: 'Get your ticket', body: `Your ticket arrives, and you’ll find it in ${bookingsName.en}.` },
     ],
     human: 'If you have a question at any step, our team is there. Not a bot. A person.',
   },
@@ -94,7 +95,7 @@ const en: Localized<FlightsCopy>['en'] = {
   changes: {
     title: 'Plans changed? We’re with you',
     lead: 'Change and cancellation requests follow the airline’s policy.',
-    body: 'From your bookings, choose “Request cancellation or refund” and our team will contact you about the status and your options.',
+    body: `From ${bookingsName.en}, choose “Request cancellation or refund” and our team will contact you about the status and your options.`,
     note: 'You’re never left alone with complicated policies.',
     contact: 'Contact us',
   },
@@ -115,7 +116,7 @@ const ku: Localized<FlightsCopy>['ku'] = {
       { title: 'گەشتەکەت هەڵبژێرە', body: 'تەنها چوون، چوون و گەڕانەوە، یان چەند شوێنێک. شاری دەستپێک، شوێنی مەبەست، بەروار و ژمارەی گەشتیاران دیاری بکە.' },
       { title: 'هەڵبژاردنەکان بەراورد بکە', body: 'هەڵبژاردنە بەردەستەکان لە چەندین کۆمپانیای فڕۆکەوانییەوە بۆت دەردەکەون، لەگەڵ نرخی ڕوون.' },
       { title: 'تەواو بکە و پارە بدە', body: 'دوای هەڵبژاردنی گەشتی گونجاو، زانیارییەکانت تەواو دەکەیت و بەو شێوەیە پارە دەدەیت کە بۆت ئاسانە.' },
-      { title: 'بلیتەکەت بۆ دێت', body: 'بلیتەکەت بۆ دێت، و لە حجزەکانتدا دەیدۆزیتەوە.' },
+      { title: 'بلیتەکەت بۆ دێت', body: `بلیتەکەت بۆ دێت، و لە ${bookingsName.ku} دەیدۆزیتەوە.` },
     ],
     human: 'ئەگەر لە هەر هەنگاوێکدا پرسیارت هەیە، تیمەکەمان لەوێیە. بۆت نییە. مرۆڤە.',
   },
@@ -133,7 +134,7 @@ const ku: Localized<FlightsCopy>['ku'] = {
   changes: {
     title: 'پلانەکانت گۆڕان؟ ئێمە لەگەڵتین',
     lead: 'داواکاری گۆڕین و هەڵوەشاندنەوە بەپێی سیاسەتی کۆمپانیای فڕۆکەوانی جێبەجێ دەکرێت.',
-    body: 'لە حجزەکانت، «داوای هەڵوەشاندنەوە یان گەڕاندنەوە» هەڵبژێرە و تیمەکەمان پەیوەندیت پێوە دەکات.',
+    body: `لە ${bookingsName.ku}، «داوای هەڵوەشاندنەوە یان گەڕاندنەوە» هەڵبژێرە و تیمەکەمان پەیوەندیت پێوە دەکات.`,
     note: 'بەتەنها نایەڵینەوە لەبەردەم سیاسەتی ئاڵۆزدا.',
     contact: 'پەیوەندیمان پێوە بکە',
   },

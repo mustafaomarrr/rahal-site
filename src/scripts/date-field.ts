@@ -118,6 +118,9 @@ document.querySelectorAll<HTMLElement>('[data-date-field]').forEach((root, n) =>
   }
   // On phones the field can sit near the bottom, under the fixed total bar: scroll the whole panel into view.
   function reveal() {
+    // Inside a sheet the sheet's own body scrolls, not the page.
+    const sheet = panel.closest<HTMLElement>('dialog [data-body]')
+    if (sheet) { panel.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return }
     const r = panel.getBoundingClientRect()
     const bar = document.querySelector<HTMLElement>('.mbar')
     const floor = window.innerHeight - (bar && getComputedStyle(bar).display !== 'none' ? bar.offsetHeight : 0) - 12

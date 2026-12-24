@@ -1,6 +1,8 @@
 ---
 /**
- * App-style menu bar floating at the bottom on phones and tablets (below 64rem), so the main places are in thumb reach.
+ * App-style menu bar floating at the bottom on phones and tablets (below 64rem), so a traveller's own places are in
+ * thumb reach: trips, saved travellers, help and account. Flights, hotels and eSIMs are not repeated here, the homepage
+ * opens with them. The trips name and icon: src/data/bookings-name.ts.
  * Pattern from current iPhone apps on Mobbin (floating pill tab bar, active item filled).
  * Hidden on pages whose own bottom bar holds the main action (detail pages, checkout, sign-in, eSIM plans, travel guide):
  * there the action takes the bottom instead of stacking two bars. Copy: src/i18n/pages/tab-bar.ts.
@@ -11,6 +13,7 @@ import { Icon } from '../ui/Icon'
 import type { IconName } from '../../lib/icons'
 import { localePath, pick, type Locale } from '../../lib/i18n'
 import { tabBar } from '../../i18n/pages/tab-bar'
+import { BOOKINGS_ICON } from '../../data/bookings-name'
 
 interface Props { locale: Locale; path: string }
 const { locale, path } = Astro.props
@@ -27,10 +30,10 @@ const hidden = blogPost || OWN_BAR.some((p) => path === p || path.startsWith(p.e
 const under = (...prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(p + '/') || path.startsWith(p + '?'))
 const items: { href: string; label: string; icon: IconName; on: boolean }[] = [
   { href: '/', label: t.home, icon: 'home', on: path === '/' },
-  { href: '/services/flights', label: t.flights, icon: 'plane', on: under('/services/flights', '/search/flights', '/flights') },
-  { href: '/services/hotels', label: t.hotels, icon: 'hotel', on: under('/services/hotels', '/search/hotels') },
-  { href: '/services/esim', label: t.esim, icon: 'sim', on: under('/services/esim', '/esim') },
-  { href: '/bookings', label: t.bookings, icon: 'ticket', on: under('/bookings', '/account') },
+  { href: '/bookings', label: t.trips, icon: BOOKINGS_ICON, on: under('/bookings') },
+  { href: '/travellers', label: t.travellers, icon: 'users', on: under('/travellers') },
+  { href: '/help', label: t.help, icon: 'question', on: under('/help') },
+  { href: '/account', label: t.account, icon: 'userCircle', on: under('/account') },
 ]
 ---
 

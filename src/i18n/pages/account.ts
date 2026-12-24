@@ -3,6 +3,7 @@
  * Everything here is a design preview: no SMS is sent, no account is made, no payment is taken and no card
  * or passport data leaves the page. Prices are samples. NEW MICROCOPY – review.
  */
+import { bookingsName } from '../../data/bookings-name'
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
@@ -111,7 +112,7 @@ const ar = {
     },
     extras: {
       title: 'أضف لرحلتك',
-      lead: 'كلها اختيارية. تقدر تضيفها هسه أو بعدين من حجوزاتي.',
+      lead: `كلها اختيارية. تقدر تضيفها هسه أو بعدين من ${bookingsName.ar}.`,
       added: 'مضاف',
       add: 'أضف',
       perPerson: 'للشخص',
@@ -174,7 +175,7 @@ const ar = {
       paid: 'المدفوع',
       plan: 'خطة الأقساط',
       next: 'الخطوات الجاية',
-      steps: ['التذاكر توصلك برسالة وبالإيميل خلال دقائق.', 'فعّل eSIM قبل السفر من حجوزاتي.', 'تقدر تعدّل أو تلغي من حجوزاتي حسب شروط الحجز.'],
+      steps: ['التذاكر توصلك برسالة وبالإيميل خلال دقائق.', `فعّل eSIM قبل السفر من ${bookingsName.ar}.`, `تقدر تعدّل أو تلغي من ${bookingsName.ar} حسب شروط الحجز.`],
       tickets: 'حمّل التذاكر',
       home: 'ارجع للرئيسية',
     },
@@ -288,7 +289,7 @@ export const account: Localized<typeof ar> = {
       },
       extras: {
         title: 'Add to your trip',
-        lead: 'All optional. Add them now or later from My bookings.',
+        lead: `All optional. Add them now or later from ${bookingsName.en}.`,
         added: 'Added',
         add: 'Add',
         perPerson: 'per person',
@@ -343,7 +344,7 @@ export const account: Localized<typeof ar> = {
         paid: 'Paid',
         plan: 'Instalment plan',
         next: 'What happens next',
-        steps: ['Your tickets arrive by text and email within minutes.', 'Activate your eSIM before you fly, from My bookings.', 'Change or cancel from My bookings, under the booking terms.'],
+        steps: ['Your tickets arrive by text and email within minutes.', `Activate your eSIM before you fly, from ${bookingsName.en}.`, `Change or cancel from ${bookingsName.en}, under the booking terms.`],
         tickets: 'Download tickets',
         home: 'Back to the homepage',
       },
@@ -458,7 +459,7 @@ export const account: Localized<typeof ar> = {
       },
       extras: {
         title: 'زیادکردن بۆ گەشتەکەت',
-        lead: 'هەمووی ئارەزوومەندانەیە. ئێستا یان دواتر لە حجزەکانم زیادی بکە.',
+        lead: `هەمووی ئارەزوومەندانەیە. ئێستا یان دواتر لە ${bookingsName.ku} زیادی بکە.`,
         added: 'زیادکرا',
         add: 'زیادکردن',
         perPerson: 'بۆ هەر کەسێک',
@@ -515,7 +516,7 @@ export const account: Localized<typeof ar> = {
         paid: 'دراوە',
         plan: 'پلانی قیست',
         next: 'دواتر چی دەبێت',
-        steps: ['بلیتەکانت لە چەند خولەکێکدا بە نامە و ئیمەیڵ دەگەن.', 'پێش فڕین لە حجزەکانم eSIMەکەت چالاک بکە.', 'لە حجزەکانم بیگۆڕە یان هەڵیبوەشێنەوە، بەپێی مەرجەکانی حجز.'],
+        steps: ['بلیتەکانت لە چەند خولەکێکدا بە نامە و ئیمەیڵ دەگەن.', `پێش فڕین لە ${bookingsName.ku} eSIMەکەت چالاک بکە.`, `لە ${bookingsName.ku} بیگۆڕە یان هەڵیبوەشێنەوە، بەپێی مەرجەکانی حجز.`],
         tickets: 'داگرتنی بلیتەکان',
         home: 'گەڕانەوە بۆ لاپەڕەی سەرەکی',
       },

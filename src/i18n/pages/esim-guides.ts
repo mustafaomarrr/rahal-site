@@ -7,6 +7,7 @@
  * Steps follow Apple, Samsung and Google support pages and Airalo's help centre, in our own words.
  * Placeholders: {phone} {n}.
  */
+import { bookingsName } from '../../data/bookings-name'
 import type { Localized } from '../../lib/i18n'
 import type { GuideId, HelpId } from '../../data/esim-guides'
 
@@ -62,11 +63,11 @@ const ar = {
       },
       manual: {
         label: 'كتابة الكود',
-        note: 'انسخ الكود من حجوزاتي.',
+        note: `انسخ الكود من ${bookingsName.ar}.`,
         steps: [
           'افتح قائمة الشرائح وابدي بإضافة eSIM مثل طريقة الـ QR.',
           'بشاشة التصوير، دوّر على [Enter manually] أو [Enter activation code].',
-          'الصق كود التفعيل كامل من حجوزاتي (يبدي بـ LPA:1$).',
+          `الصق كود التفعيل كامل من ${bookingsName.ar} (يبدي بـ LPA:1$).`,
           'وافق على التنزيل وانتظر كم دقيقة.',
         ],
       },
@@ -145,7 +146,7 @@ const ar = {
       meta: { title: 'eSIM رحّال ما تشتغل؟ حلول سريعة | رحّال', description: 'ماكو إشارة، أكو إشارة بس ماكو نت، الـ QR ما ينقرا، أو ما تنضاف الـ eSIM: حلول خطوة بخطوة.' },
       fixes: [
         { q: 'ماكو إشارة بعد ما وصلت', steps: ['تأكد إن خط رحّال شغّال ومختار للبيانات.', 'شغّل التجوال على خط رحّال.', 'شغّل وضع الطيران وطفّيه بعد ١٠ ثواني.'] },
-        { q: 'أكو إشارة بس ماكو نت', steps: ['تأكد إن التجوال شغّال على خط رحّال.', 'إذا تفاصيل الـ eSIM بحجوزاتي بيها APN، اكتبه بإعدادات شبكة البيانات مال خط رحّال.', 'طفّي التلفون وشغّله.'] },
+        { q: 'أكو إشارة بس ماكو نت', steps: ['تأكد إن التجوال شغّال على خط رحّال.', `إذا تفاصيل الـ eSIM ب${bookingsName.ar} بيها APN، اكتبه بإعدادات شبكة البيانات مال خط رحّال.`, 'طفّي التلفون وشغّله.'] },
         { q: 'بعد كم دقيقة بعدها ماكو شي', steps: ['طفّي اختيار الشبكة التلقائي.', 'اختار شبكة من القائمة بإيدك.', 'إذا ما اشتغلت، جرّب شبكة ثانية.'] },
         { q: 'يطلع «ما يمكن إضافة eSIM»', steps: ['شوف قائمة الشرائح: يمكن الـ eSIM منصّبة أصلاً.', 'تأكد إن تلفونك مفتوح (مو مقفول على شركة).', 'افحص موديلك بفاحص التلفون.'] },
         { q: 'رمز الـ QR ما ينقرا', steps: ['كبّر الرمز على شاشة ثانية وخفّف الإضاءة.', 'أو نصّب بكتابة الكود بدال الرمز.'] },
@@ -154,7 +155,7 @@ const ar = {
       faq: [
         { q: 'أمسحها وأنصّبها من جديد؟', a: 'لا، لأن الكود عادةً يشتغل مرة وحدة. تواصل ويانا قبل ما تمسحها.' },
         { q: 'مسحتها بالغلط، شسوي؟', a: 'تواصل ويانا ويا رقم الحجز حتى نشوف الحل.' },
-        { q: 'الإنترنت خلص قبل نهاية السفرة', a: 'اشحن من شرائح eSIM بحجوزاتي، وما تحتاج تنصّب من جديد.' },
+        { q: 'الإنترنت خلص قبل نهاية السفرة', a: `اشحن من شرائح eSIM ب${bookingsName.ar}، وما تحتاج تنصّب من جديد.` },
       ],
     } as FixTopic,
   },
@@ -207,11 +208,11 @@ const en: EsimGuidesCopy = {
       },
       manual: {
         label: 'Enter the code',
-        note: 'Copy the code from My bookings.',
+        note: `Copy the code from ${bookingsName.en}.`,
         steps: [
           'Open the SIM menu and start adding an eSIM, as for the QR code.',
           'On the scan screen, look for [Enter manually] or [Enter activation code].',
-          'Paste the full activation code from My bookings (it starts with LPA:1$).',
+          `Paste the full activation code from ${bookingsName.en} (it starts with LPA:1$).`,
           'Confirm the download and wait a few minutes.',
         ],
       },
@@ -286,7 +287,7 @@ const en: EsimGuidesCopy = {
       meta: { title: 'Rahal eSIM not working? Quick fixes | Rahal', description: 'No signal, signal but no internet, the QR code won’t scan, or the eSIM can’t be added: step-by-step fixes.' },
       fixes: [
         { q: 'No signal after landing', steps: ['Check the Rahal line is on and picked for data.', 'Turn on roaming for the Rahal line.', 'Turn airplane mode on, then off after 10 seconds.'] },
-        { q: 'Signal but no internet', steps: ['Check roaming is on for the Rahal line.', 'If the eSIM details in My bookings list an APN, enter it in the Rahal line’s mobile network settings.', 'Restart your phone.'] },
+        { q: 'Signal but no internet', steps: ['Check roaming is on for the Rahal line.', `If the eSIM details in ${bookingsName.en} list an APN, enter it in the Rahal line’s mobile network settings.`, 'Restart your phone.'] },
         { q: 'Still nothing after a few minutes', steps: ['Turn off automatic network selection.', 'Pick a network from the list yourself.', 'If it doesn’t work, try another network.'] },
         { q: '“Unable to add eSIM”', steps: ['Look at your SIM list: the eSIM may already be installed.', 'Check your phone is unlocked (not tied to a network).', 'Check your model with the phone checker.'] },
         { q: 'The QR code won’t scan', steps: ['Make the code bigger on another screen and lower the brightness.', 'Or install by entering the code instead.'] },
@@ -295,7 +296,7 @@ const en: EsimGuidesCopy = {
       faq: [
         { q: 'Should I delete it and install it again?', a: 'No, the code usually works only once. Contact us before you delete it.' },
         { q: 'I deleted it by mistake. What now?', a: 'Contact us with your booking reference and we’ll look into it.' },
-        { q: 'My data ran out before the trip ended', a: 'Top up from My eSIMs in My bookings. You don’t need to install again.' },
+        { q: 'My data ran out before the trip ended', a: `Top up from My eSIMs in ${bookingsName.en}. You don’t need to install again.` },
       ],
     },
   },
@@ -346,11 +347,11 @@ const ku: EsimGuidesCopy = {
       },
       manual: {
         label: 'نووسینی کۆد',
-        note: 'کۆدەکە لە حجزەکانمەوە کۆپی بکە.',
+        note: `کۆدەکە لە ${bookingsName.ku}ەوە کۆپی بکە.`,
         steps: [
           'لیستی سیمەکان بکەرەوە و وەک ڕێگای QR دەست بە زیادکردنی eSIM بکە.',
           'لە شاشەی سکان، بەدوای [Enter manually] یان [Enter activation code]دا بگەڕێ.',
-          'کۆدی چالاککردنی تەواو لە حجزەکانمەوە دابنێ (بە LPA:1$ دەست پێدەکات).',
+          `کۆدی چالاککردنی تەواو لە ${bookingsName.ku}ەوە دابنێ (بە LPA:1$ دەست پێدەکات).`,
           'دابەزاندنەکە پەسەند بکە و چەند خولەکێک چاوەڕێ بکە.',
         ],
       },
@@ -425,7 +426,7 @@ const ku: EsimGuidesCopy = {
       meta: { title: 'eSIMی ڕەحاڵ کار ناکات؟ چارەسەری خێرا | ڕەحاڵ', description: 'ئیشارە نییە، ئیشارە هەیە بەڵام ئینتەرنێت نییە، QR سکان نابێت، یان eSIM زیاد نابێت: چارەسەری هەنگاو بە هەنگاو.' },
       fixes: [
         { q: 'دوای گەیشتن ئیشارە نییە', steps: ['دڵنیابە هێڵی ڕەحاڵ چالاکە و بۆ داتا هەڵبژێردراوە.', 'ڕۆمینگ بۆ هێڵی ڕەحاڵ چالاک بکە.', 'دۆخی فڕۆکە چالاک بکە، پاش ١٠ چرکە بیکوژێنەوە.'] },
-        { q: 'ئیشارە هەیە بەڵام ئینتەرنێت نییە', steps: ['دڵنیابە ڕۆمینگ بۆ هێڵی ڕەحاڵ چالاکە.', 'ئەگەر وردەکاری eSIMەکە لە حجزەکانم APNی تێدایە، لە ڕێکخستنی تۆڕی هێڵی ڕەحاڵ بینووسە.', 'مۆبایلەکەت دابگیرسێنەوە.'] },
+        { q: 'ئیشارە هەیە بەڵام ئینتەرنێت نییە', steps: ['دڵنیابە ڕۆمینگ بۆ هێڵی ڕەحاڵ چالاکە.', `ئەگەر وردەکاری eSIMەکە لە ${bookingsName.ku} APNی تێدایە، لە ڕێکخستنی تۆڕی هێڵی ڕەحاڵ بینووسە.`, 'مۆبایلەکەت دابگیرسێنەوە.'] },
         { q: 'دوای چەند خولەکێک هێشتا هیچ', steps: ['هەڵبژاردنی خۆکاری تۆڕ بکوژێنەوە.', 'خۆت تۆڕێک لە لیستەکە هەڵبژێرە.', 'ئەگەر کاری نەکرد، تۆڕێکی تر تاقی بکەرەوە.'] },
         { q: '«ناتوانرێت eSIM زیاد بکرێت»', steps: ['سەیری لیستی سیمەکانت بکە: لەوانەیە eSIMەکە پێشتر دامەزرابێت.', 'دڵنیابە مۆبایلەکەت کراوەیە (بە کۆمپانیایەکەوە نەبەستراوە).', 'مۆدێلەکەت بە پشکنەری مۆبایل بپشکنە.'] },
         { q: 'کۆدی QR سکان نابێت', steps: ['کۆدەکە لەسەر شاشەیەکی تر گەورە بکە و ڕووناکی کەم بکەرەوە.', 'یان بە نووسینی کۆدەکە دایبمەزرێنە.'] },
@@ -434,7 +435,7 @@ const ku: EsimGuidesCopy = {
       faq: [
         { q: 'بیسڕمەوە و دووبارە دایبمەزرێنمەوە؟', a: 'نەخێر، کۆدەکە زۆرجار تەنها یەکجار کار دەکات. پێش سڕینەوە پەیوەندیمان پێوە بکە.' },
         { q: 'بە هەڵە سڕیمەوە. چی بکەم؟', a: 'بە ژمارەی حجزەکەتەوە پەیوەندیمان پێوە بکە و سەیری دەکەین.' },
-        { q: 'داتاکەم پێش کۆتایی گەشت تەواو بوو', a: 'لە eSIMەکانم لە حجزەکانم پڕی بکەرەوە. پێویست ناکات دووبارە دایبمەزرێنیت.' },
+        { q: 'داتاکەم پێش کۆتایی گەشت تەواو بوو', a: `لە eSIMەکانم لە ${bookingsName.ku} پڕی بکەرەوە. پێویست ناکات دووبارە دایبمەزرێنیت.` },
       ],
     },
   },

@@ -1,38 +1,27 @@
 ---
 /**
- * Account area (design pass Dec 18 2026), the Booking.com / Airbnb pattern: who you're signed in as, saved travellers,
- * settings (language, currency display, notifications) and sign-out.
- * Demo only: saved travellers and settings live in this browser's localStorage (src/scripts/account-store.ts), the
- * signed-in number in sessionStorage (set by the sign-in demo). Nothing is sent. A saved traveller never holds a
- * document number: checkout asks for it on each booking. Lists and options come from src/data/account.ts.
- * Without JS the page shows the empty state and the settings links; the forms need JS.
+ * Account area (design pass Dec 18 2026), the Booking.com / Airbnb pattern: who you're signed in as, the way to saved
+ * travellers (their own page, /travellers), settings (language, currency display, notifications) and sign-out.
+ * Demo only: settings live in this browser's localStorage (src/scripts/account-store.ts), the signed-in number in
+ * sessionStorage (set by the sign-in demo). Nothing is sent. Lists and options come from src/data/account.ts.
  */
 import Base from '../../layouts/Base.astro'
-import LineIcon from '../../components/astro/LineIcon.astro'
 import { Icon } from '../../components/ui/Icon'
 import { LOCALES, LOCALE_META, localeParams, localePath, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { accountArea } from '../../i18n/pages/account-area'
-import { countries } from '../../data/glossary'
-import { CURRENCIES, DOC_TYPES, MAX_SAVED, NATIONALITIES, NOTIFICATIONS } from '../../data/account'
+import { travellersCopy } from '../../i18n/pages/travellers'
+import { CURRENCIES, NOTIFICATIONS } from '../../data/account'
 
 export const getStaticPaths = localeParams
 const { locale } = Astro.props as { locale: Locale }
 const a = pick(accountArea, locale, 'accountArea')
-const tr = a.travellers
+const tr = pick(travellersCopy, locale, 'travellers')
 const L = (p: string) => localePath(locale, p)
-const natName = Object.fromEntries(NATIONALITIES.map((c) => [c, countries[c][locale]]))
-const today = new Date().toISOString().slice(0, 10)
-const cfg = {
-  intl: numberLocale[locale],
-  nat: natName,
-  doc: tr.docTypes,
-  max: MAX_SAVED,
-  words: { edit: tr.edit, remove: tr.remove, removed: tr.removed, saved: tr.saved, formAdd: tr.formAdd, formEdit: tr.formEdit, badName: tr.badName, full: tr.full, mr: tr.mr, mrs: tr.mrs, settingsSaved: a.settings.savedNote, done: a.out.done, cleared: a.out.cleared, signedIn: a.signedIn },
-}
+const cfg = { intl: numberLocale[locale], words: { settingsSaved: a.settings.savedNote, done: a.out.done, cleared: a.out.cleared } }
 const sections = [
-  { id: 'travellers', label: tr.title, icon: 'family' as const },
-  { id: 'settings', label: a.settings.title, icon: 'tune' as const },
-  { id: 'sign-out', label: a.out.title, icon: 'signOut' as const },
+  { href: L('/travellers'), label: tr.title, icon: 'users' as const },
+  { href: '#settings', label: a.settings.title, icon: 'tune' as const },
+  { href: '#sign-out', label: a.out.title, icon: 'signOut' as const },
 ]
 ---
 
@@ -62,83 +51,21 @@ const sections = [
         <nav class="side" aria-label={a.nav}>
           <ul class="side-list">
             {sections.map((s) => (
-              <li><a href={`#${s.id}`} class="side-link"><Icon name={s.icon} className="size-5 shrink-0" /><span>{s.label}</span></a></li>
+              <li><a href={s.href} class="side-link"><Icon name={s.icon} className="size-5 shrink-0" /><span>{s.label}</span></a></li>
             ))}
           </ul>
         </nav>
 
         <div class="grid min-w-0 gap-6">
-          <!-- Saved travellers -->
-          <section id="travellers" class="card" aria-labelledby="h-trav">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="h-trav" class="text-h2 font-bold">{tr.title} <span class="count" data-count hidden></span></h2>
-              <button type="button" class="btn btn-primary btn-sm" data-add aria-expanded="false" aria-controls="trav-form"><Icon name="plus" className="size-5" />{tr.add}</button>
-            </div>
-            <p class="mt-2 text-ink-60">{tr.lead}</p>
-            <p class="note mt-4"><Icon name="shield" className="size-5 shrink-0" />{tr.privacy}</p>
-
-            <form id="trav-form" class="form mt-5" data-form hidden novalidate>
-              <fieldset>
-                <legend class="text-h3 font-bold" data-form-title tabindex="-1">{tr.formAdd}</legend>
-                <div class="seg mt-4" role="radiogroup" aria-label={tr.title1}>
-                  <label><input type="radio" name="title" value="mr" checked /><span>{tr.mr}</span></label>
-                  <label><input type="radio" name="title" value="mrs" /><span>{tr.mrs}</span></label>
-                </div>
-                <div class="form-grid mt-4">
-                  {(['first', 'last'] as const).map((k) => (
-                    <div class="f">
-                      <label for={`tv-${k}`}>{tr[k]}</label>
-                      <input id={`tv-${k}`} name={k} class="fld" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" maxlength="40" required aria-describedby={`tv-${k}-hint`} />
-                      <p class="hint" id={`tv-${k}-hint`}>{tr.nameHint}</p>
-                      <p class="ferr" id={`tv-${k}-err`} hidden>{tr.badName}</p>
-                    </div>
-                  ))}
-                  <div class="f">
-                    <label for="tv-nat">{tr.nat}</label>
-                    <select id="tv-nat" name="nat" class="fld">
-                      {NATIONALITIES.map((c) => <option value={c}>{natName[c]}</option>)}
-                    </select>
-                  </div>
-                  <div class="f">
-                    <label for="tv-dob">{tr.dob}</label>
-                    <input id="tv-dob" name="dob" class="fld" type="date" dir="ltr" max={today} min="1900-01-01" />
-                  </div>
-                </div>
-                <div class="mt-4">
-                  <p class="text-small font-medium" id="tv-doc-l">{tr.doc}</p>
-                  <div class="seg mt-2" role="radiogroup" aria-labelledby="tv-doc-l">
-                    {DOC_TYPES.map((d, i) => <label><input type="radio" name="doc" value={d} checked={i === 0} /><span>{tr.docTypes[d]}</span></label>)}
-                  </div>
-                </div>
-              </fieldset>
-              <div class="mt-5 flex flex-wrap gap-3">
-                <button type="submit" class="btn btn-primary">{tr.save}</button>
-                <button type="button" class="btn btn-grey" data-cancel>{tr.cancel}</button>
-              </div>
-            </form>
-
-            <p class="empty mt-5" data-empty><LineIcon name="person" class="size-8 shrink-0" />{tr.empty}</p>
-            <ul class="list mt-5" data-list></ul>
-            <p class="text-small text-ink-60 mt-3" data-full hidden>{tr.full}</p>
-            <div class="toast mt-4" data-toast role="status" aria-live="polite" hidden>
-              <Icon name="checkCircle" className="size-5 shrink-0" /><span data-toast-text></span>
-              <button type="button" class="link ms-auto" data-undo hidden>{tr.undo}</button>
-            </div>
-
-            <template data-card-tpl>
-              <li class="item">
-                <span class="initials" aria-hidden="true" data-initials></span>
-                <div class="min-w-0 flex-1">
-                  <p class="font-bold break-words"><span data-title></span> <bdi dir="ltr" data-name></bdi></p>
-                  <p class="text-small text-ink-60" data-meta></p>
-                </div>
-                <div class="flex shrink-0 gap-2">
-                  <button type="button" class="btn btn-grey btn-sm" data-edit>{tr.edit}</button>
-                  <button type="button" class="icon-btn" data-remove><Icon name="close" className="size-5" /></button>
-                </div>
-              </li>
-            </template>
-          </section>
+          <!-- Saved travellers: their own page -->
+          <a href={L('/travellers')} id="travellers" class="card to-trav">
+            <Icon name="users" className="size-6" />
+            <span class="min-w-0 flex-1">
+              <span class="block font-bold">{tr.title} <span class="text-soft tabular-nums" data-count></span></span>
+              <span class="block text-small text-ink-60">{a.travellersLine}</span>
+            </span>
+            <Icon name="chevron" className="size-5" />
+          </a>
 
           <!-- Settings -->
           <section id="settings" class="card" aria-labelledby="h-set">
@@ -199,42 +126,22 @@ const sections = [
   .who { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem 1rem; }
   /* On narrow phones the text keeps a readable width and the button drops under it. */
   .who > div { flex-basis: 12rem; }
-  .avatar, .initials { display: grid; place-items: center; flex-shrink: 0; width: 3rem; height: 3rem; border-radius: var(--radius-pill); background: var(--color-mint); color: var(--color-forest); font-weight: 700; }
+  .avatar { display: grid; place-items: center; flex-shrink: 0; width: 3rem; height: 3rem; border-radius: var(--radius-pill); background: var(--color-mint); color: var(--color-forest); font-weight: 700; }
   [hidden] { display: none !important; }
 
   .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   @media (min-width: 64rem) { .layout { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; gap: 2rem; } }
-  .side-list { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.25rem; }
-  .side-list::-webkit-scrollbar { display: none; }
-  @media (min-width: 64rem) { .side { position: sticky; top: 6rem; } .side-list { flex-direction: column; overflow: visible; } }
-  .side-link { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding-inline: 1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-200); font-weight: 500; white-space: nowrap; transition: background-color 0.2s; }
+  /* Laptops only: on phones the three blocks fit a short scroll. */
+  .side { display: none; }
+  .side-list { display: grid; gap: 0.5rem; }
+  @media (min-width: 64rem) { .side { display: block; position: sticky; top: 6rem; } }
+  .side-link { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding-inline: 1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-200); font-weight: 500; white-space: nowrap; transition: background-color 0.2s; }
   .side-link:hover { background: var(--color-grey-100); }
-  @media (min-width: 64rem) { .side-link { display: flex; } }
 
-  .count { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding-inline: 0.4rem; margin-inline-start: 0.35rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-small); vertical-align: middle; }
-  .note { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.85rem 1rem; border-radius: var(--radius-chip); background: var(--color-mint); font-size: var(--text-small); }
-  .empty { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem; border-radius: var(--radius-chip); border: 1.5px dashed var(--color-grey-300, #c9d1cd); color: var(--color-ink-60); }
+  .to-trav { display: flex; align-items: center; gap: 1rem; transition: background-color 0.2s; }
+  .to-trav:hover { background: var(--color-grey-50); }
+  .to-trav:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
-  .list { display: grid; gap: 0.75rem; }
-  @media (min-width: 48rem) { .list { grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); } }
-  .item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 1rem; border-radius: var(--radius-chip); border: 1px solid var(--color-grey-200); }
-  .item:not([hidden]) { animation: rise 0.32s var(--ease-out-rahal); }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .icon-btn { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--radius-pill); transition: background-color 0.2s; }
-  .icon-btn:hover { background: var(--color-grey-100); }
-  .icon-btn:focus-visible, .switch:focus-visible, .side-link:focus-visible, .chip:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-
-  .form { padding: 1.25rem; border-radius: var(--radius-chip); background: var(--color-grey-50); }
-  .form legend { outline: none; }
-  .fld { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 1rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); background: var(--color-paper); font-size: 1rem; outline: none; transition: border-color 0.2s; }
-  .fld:focus { border-color: var(--color-forest); }
-  .fld:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  .fld.is-bad { border-color: var(--color-danger-fg); }
-  .f label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
-  .hint { margin-top: 0.35rem; font-size: var(--text-micro); color: var(--color-ink-60); }
-  .ferr { margin-top: 0.35rem; font-size: var(--text-micro); font-weight: 500; color: var(--color-danger-fg); }
-  .form-grid { display: grid; gap: 1rem; }
-  @media (min-width: 40rem) { .form-grid { grid-template-columns: 1fr 1fr; } }
   .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
   .seg-wrap { display: flex; flex-wrap: wrap; }
   .seg label { position: relative; }
@@ -242,9 +149,6 @@ const sections = [
   .seg span { display: flex; min-height: 3rem; align-items: center; padding-inline: 1.25rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-grey-500); background: var(--color-paper); font-size: var(--text-small); font-weight: 500; cursor: pointer; }
   .seg input:checked + span { border-color: var(--color-forest); background: var(--color-mint); font-weight: 700; }
   .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-
-  .toast { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-forest); color: var(--color-paper); font-weight: 500; }
-  .link { min-height: 3rem; padding-inline: 0.5rem; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
 
   .row { display: grid; gap: 0.85rem; padding-block: 1.25rem; border-top: 1px solid var(--color-grey-200); margin-top: 1.25rem; }
   .row + .row { margin-top: 0; }
@@ -265,28 +169,19 @@ const sections = [
   .btn-ghost-danger { color: var(--color-danger-fg); border: 1.5px solid currentColor; }
 
   @media (prefers-reduced-motion: reduce) {
-    .item:not([hidden]) { animation: none; }
     .switch, .switch .knob { transition: none; }
   }
 </style>
 
 <script>
-  import { cleanName, clearAll, fresh, load, phone, save, signOut, validName } from '../../scripts/account-store'
-  import { dateLocale } from '../../lib/date-locale'
-  import type { SavedTraveller } from '../../data/account'
+  import { clearAll, fresh, load, loadTravellers, phone, save, signOut } from '../../scripts/account-store'
 
   const root = document.querySelector<HTMLElement>('[data-acct]')
   if (root) {
-    const cfg = JSON.parse(root.dataset.acct!) as {
-      intl: string; nat: Record<string, string>; doc: Record<string, string>; max: number
-      words: Record<'edit' | 'remove' | 'removed' | 'saved' | 'formAdd' | 'formEdit' | 'badName' | 'full' | 'mr' | 'mrs' | 'settingsSaved' | 'done' | 'cleared' | 'signedIn', string>
-    }
+    const cfg = JSON.parse(root.dataset.acct!) as { intl: string; words: Record<'settingsSaved' | 'done' | 'cleared', string> }
     const w = cfg.words
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!
     const $$ = <T extends HTMLElement = HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s))
-    const day = new Intl.DateTimeFormat(dateLocale(cfg.intl), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-    const fmtDay = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`))
-    const num = (n: number) => new Intl.NumberFormat(cfg.intl).format(n)
     let data = load()
 
     // Who you are
@@ -300,148 +195,11 @@ const sections = [
     }
     syncWho()
 
-    // Saved travellers
-    const list = $('[data-list]')
-    const tpl = $<HTMLTemplateElement>('[data-card-tpl]')
-    const form = $<HTMLFormElement>('[data-form]')
-    const addBtn = $<HTMLButtonElement>('[data-add]')
-    const toast = $('[data-toast]')
-    const undoBtn = $<HTMLButtonElement>('[data-undo]')
-    let editing: string | null = null
-    let undo: { t: SavedTraveller; at: number } | null = null
-
-    const fullName = (t: SavedTraveller) => `${t.first} ${t.last}`
-    const say = (text: string, withUndo = false) => {
-      $('[data-toast-text]').textContent = text
-      undoBtn.hidden = !withUndo
-      toast.hidden = false
+    const syncCount = () => {
+      const n = loadTravellers().length
+      $('[data-count]').textContent = n ? new Intl.NumberFormat(cfg.intl).format(n) : ''
     }
-    const render = () => {
-      list.replaceChildren()
-      data.travellers.forEach((t) => {
-        const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement
-        li.dataset.id = t.id
-        li.querySelector<HTMLElement>('[data-initials]')!.textContent = `${t.first[0]}${t.last[0]}`
-        li.querySelector<HTMLElement>('[data-title]')!.textContent = t.title === 'mrs' ? w.mrs : w.mr
-        li.querySelector<HTMLElement>('[data-name]')!.textContent = fullName(t)
-        li.querySelector<HTMLElement>('[data-meta]')!.textContent = [cfg.nat[t.nat], cfg.doc[t.doc], t.dob ? fmtDay(t.dob) : ''].filter(Boolean).join(' · ')
-        li.querySelector<HTMLElement>('[data-edit]')!.setAttribute('aria-label', `${w.edit}: ${fullName(t)}`)
-        const rm = li.querySelector<HTMLElement>('[data-remove]')!
-        rm.setAttribute('aria-label', `${w.remove}: ${fullName(t)}`)
-        rm.title = w.remove
-        list.append(li)
-      })
-      const n = data.travellers.length
-      $('[data-empty]').hidden = n > 0
-      const count = $('[data-count]')
-      count.hidden = n === 0
-      count.textContent = num(n)
-      const full = n >= cfg.max
-      $('[data-full]').hidden = !full
-      addBtn.disabled = full && editing === null
-    }
-
-    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement
-    const setRadio = (name: string, v: string) => form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((r) => (r.checked = r.value === v))
-    const getRadio = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!.value
-    const clearErr = (k: string) => {
-      const i = field(k)
-      i.classList.remove('is-bad')
-      i.removeAttribute('aria-invalid')
-      i.setAttribute('aria-describedby', `tv-${k}-hint`)
-      $(`#tv-${k}-err`).hidden = true
-    }
-    const openForm = (t?: SavedTraveller) => {
-      editing = t?.id ?? null
-      form.reset()
-      ;['first', 'last'].forEach(clearErr)
-      setRadio('title', t?.title ?? 'mr')
-      setRadio('doc', t?.doc ?? 'passport')
-      field('first').value = t?.first ?? ''
-      field('last').value = t?.last ?? ''
-      field('nat').value = t?.nat ?? 'IQ'
-      field('dob').value = t?.dob ?? ''
-      $('[data-form-title]').textContent = t ? w.formEdit : w.formAdd
-      form.hidden = false
-      addBtn.setAttribute('aria-expanded', 'true')
-      toast.hidden = true
-      field('first').focus()
-    }
-    const closeForm = (focus?: HTMLElement | null) => {
-      form.hidden = true
-      editing = null
-      addBtn.setAttribute('aria-expanded', 'false')
-      render()
-      ;(focus ?? addBtn).focus()
-    }
-
-    addBtn.addEventListener('click', () => (form.hidden ? openForm() : closeForm()))
-    $('[data-cancel]').addEventListener('click', () => {
-      const id = editing
-      closeForm(id ? list.querySelector<HTMLElement>(`[data-id="${id}"] [data-edit]`) : null)
-    })
-    ;['first', 'last'].forEach((k) => field(k).addEventListener('input', () => clearErr(k)))
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault()
-      const first = cleanName(field('first').value)
-      const last = cleanName(field('last').value)
-      let bad: HTMLInputElement | null = null
-      ;([['first', first], ['last', last]] as const).forEach(([k, v]) => {
-        if (validName(v)) return
-        const i = field(k)
-        i.classList.add('is-bad')
-        i.setAttribute('aria-invalid', 'true')
-        i.setAttribute('aria-describedby', `tv-${k}-err tv-${k}-hint`)
-        $(`#tv-${k}-err`).hidden = false
-        bad ??= i
-      })
-      if (bad) { (bad as HTMLInputElement).focus(); return }
-      const dob = field('dob').value
-      const t: SavedTraveller = {
-        id: editing ?? Math.random().toString(36).slice(2, 10),
-        title: getRadio('title') === 'mrs' ? 'mrs' : 'mr',
-        first, last,
-        nat: field('nat').value as SavedTraveller['nat'],
-        doc: getRadio('doc') as SavedTraveller['doc'],
-        ...(dob ? { dob } : {}),
-      }
-      const at = data.travellers.findIndex((x) => x.id === t.id)
-      if (at >= 0) data.travellers[at] = t
-      else if (data.travellers.length < cfg.max) data.travellers.push(t)
-      save(data)
-      const id = t.id
-      closeForm()
-      list.querySelector<HTMLElement>(`[data-id="${id}"] [data-edit]`)?.focus()
-      say(w.saved)
-    })
-
-    list.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-edit], [data-remove]')
-      if (!btn) return
-      const id = btn.closest<HTMLElement>('[data-id]')!.dataset.id!
-      const at = data.travellers.findIndex((x) => x.id === id)
-      const t = data.travellers[at]
-      if (!t) return
-      if (btn.hasAttribute('data-edit')) { openForm(t); return }
-      data.travellers.splice(at, 1)
-      save(data)
-      undo = { t, at }
-      if (editing === id) { form.hidden = true; editing = null; addBtn.setAttribute('aria-expanded', 'false') }
-      render()
-      say(`${w.removed}: ${fullName(t)}`, true)
-      undoBtn.focus()
-    })
-    undoBtn.addEventListener('click', () => {
-      if (!undo) return
-      data.travellers.splice(Math.min(undo.at, data.travellers.length), 0, undo.t)
-      save(data)
-      const id = undo.t.id
-      undo = null
-      render()
-      toast.hidden = true
-      list.querySelector<HTMLElement>(`[data-id="${id}"] [data-edit]`)?.focus()
-    })
+    syncCount()
 
     // Settings
     const setNote = $('[data-set-note]')
@@ -475,15 +233,9 @@ const sections = [
     $('[data-clear]').addEventListener('click', () => {
       clearAll()
       data = fresh()
-      undo = null
-      form.hidden = true
-      editing = null
-      toast.hidden = true
-      render()
+      syncCount()
       syncSettings()
       outNote.textContent = w.cleared
     })
-
-    render()
   }
 </script>

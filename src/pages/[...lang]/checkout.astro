@@ -3,7 +3,8 @@
  * Checkout, design pass Dec 17 2026: two steps (Dec 24): 1) the trip with who is travelling, 2) payment with
  * the extras and promo code under it. Then the secure payment page and the confirmation.
  * Mocked from end to end: sample prices, no payment provider, no charge, and no card or passport data is saved or
- * sent (inputs carry no name, nothing is submitted, the page keeps state in memory only).
+ * sent (inputs carry no name, nothing is submitted, the page keeps state in memory only). The one exception is asked
+ * for: a traveller ticked "save for next time" stays in this tab's sessionStorage (src/scripts/account-store.ts).
  * Patterns: Booking/Skyscanner (stepper, sticky summary on laptop, total bar on phones), Klook (extras as tiles),
  * Rahal Corporate (thin line icons with mint, calm white space). Aqsati instalments sit with the other methods.
  */
@@ -35,7 +36,8 @@ import { regionCounts } from '../../lib/esim-regions'
 import { visaOffers } from '../../data/visa-booking'
 import { hotelName, hotelsIn } from '../../lib/hotels'
 import { sampleFlights, esimPlans, sampleTrip, tripBundle } from '../../data/search-sample'
-import { accountArea } from '../../i18n/pages/account-area'
+import { travellersCopy } from '../../i18n/pages/travellers'
+import { BOOKINGS_ICON } from '../../data/bookings-name'
 import { NATIONALITIES } from '../../data/account'
 import { countries } from '../../data/glossary'
 import { extraBag, fares, hotelPolicy } from '../../data/detail-sample'
@@ -66,7 +68,7 @@ const extras = k.extras.items.map((x) => ({ ...x, icon: x.icon as LineIconName, 
 const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName, name: methodName(m.id, locale), line: methodLine(m.id, locale) }))
 const PLANS = INSTALMENT_MONTHS
 const sampleTotal = FLIGHT + HOTEL
-const saved = pick(accountArea, locale, 'accountArea')
+const saved = pick(travellersCopy, locale, 'travellers')
 const ages = pick(homeFinder, locale, 'home-finder').people
 const cfg = {
   locale: numberLocale[locale],
@@ -84,14 +86,22 @@ const cfg = {
   promoBad: k.trip.promoBad,
   promos: promoCodes,
   /** Words for each problem src/lib/checks.ts can find in a field. */
-  bad: { required: k.travellers.required, name: saved.travellers.badName, phone: c.signIn.badPhone, email: pick(dealAlertCopy, locale, 'deal-alert').badEmail, passport: k.travellers.badPassport, expiry: k.travellers.badExpiry, age: k.travellers.badAge },
+  bad: { required: k.travellers.required, name: saved.badName, phone: c.signIn.badPhone, email: pick(dealAlertCopy, locale, 'deal-alert').badEmail, passport: k.travellers.badPassport, expiry: k.travellers.badExpiry, age: k.travellers.badAge },
   ages: { adult: ages.adults.line, child: ages.children.line, infant: ages.infants.line },
   check: k.travellers.check,
   months: k.pay.months,
   perMonth: k.perMonth,
 }
 const field = 'fld'
-const savedCfg = { mr: saved.travellers.mr, mrs: saved.travellers.mrs, filled: saved.checkout.filled }
+/** The saved-traveller picker (src/scripts/checkout-saved.ts). */
+const sc = saved.checkout
+const savedCfg = {
+  intl: numberLocale[locale],
+  nat: Object.fromEntries(NATIONALITIES.map((x) => [x, countries[x][locale]])),
+  types: saved.types,
+  w: { passport: saved.passport, noPassport: saved.noPassport, expired: saved.expired },
+  count: sc.count, ageOff: sc.ageOff, save: sc.save, update: sc.update,
+}
 // Trust pages open in a new tab so the checkout keeps what was filled in (src/data/trust-pages.ts).
 const tp = pick(trustPages, locale, 'trust-pages')
 const aqsatiPath = trustPath('aqsati')
@@ -268,19 +278,34 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <p class="mt-2 text-ink-60" data-trav-lead>{k.travellers.lead}</p>
               <p class="msg mt-3" role="status" data-draft-note={JSON.stringify(k.draft)} hidden></p>
             </div>
-            <div class="flex flex-wrap gap-2" data-saved-cfg={JSON.stringify(savedCfg)}>
-              <a href={L('/account#travellers')} class="btn btn-grey btn-sm" data-saved-manage hidden>{saved.checkout.manage}</a>
-              <button type="button" class="btn btn-grey btn-sm" data-sample>{k.travellers.fill}</button>
+            <button type="button" class="btn btn-grey btn-sm" data-sample>{k.travellers.fill}</button>
+          </div>
+          <!-- Saved travellers: a tap fills a form below -->
+          <div class="mt-6" data-saved={JSON.stringify(savedCfg)} hidden>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+              <h3 class="font-bold" id="h-saved">{sc.pick}</h3>
+              <p class="text-small text-ink-60 tabular-nums" data-saved-count role="status"></p>
             </div>
+            <ul class="saved mt-3" aria-labelledby="h-saved" data-saved-list></ul>
+            <template>
+              <li>
+                <button type="button" class="who" role="checkbox" aria-checked="false">
+                  <span class="tick" aria-hidden="true"><Icon name="check" className="size-4" /></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-bold"><bdi dir="ltr" class="break-words" data-name></bdi></span>
+                    <span class="block text-small text-ink-60" data-meta></span>
+                  </span>
+                </button>
+              </li>
+            </template>
           </div>
           <div class="mt-6 grid gap-4" data-trav>
             {Array.from({ length: MAX_TRAVELLERS }, (_, i) => (
               <fieldset class="card-box" data-trav-set hidden={i >= PAX} disabled={i >= PAX}>
                 <legend class="flex items-center gap-3 font-bold"><LineIcon name="person" class="size-7" /><span data-trav-name>{i === 0 ? k.travellers.lead1 : `${k.travellers.adult} ${num(i + 1)}`}</span></legend>
-                <div class="saved-row mt-4" data-saved-row hidden>
-                  <label for={`sv${i}`}>{saved.checkout.pick}</label>
-                  <select id={`sv${i}`} class={field} aria-describedby={`sv${i}-msg`}><option value="">{saved.checkout.choose}</option></select>
-                  <p class="saved-msg" id={`sv${i}-msg`} data-saved-msg role="status"></p>
+                <div class="folded">
+                  <p class="min-w-0 flex-1"><bdi dir="ltr" class="block break-words font-bold rtl:text-right" data-fold-name></bdi><span class="block text-small text-ink-60" data-fold-meta></span></p>
+                  <button type="button" class="btn btn-grey btn-sm" data-unfold>{sc.edit}</button>
                 </div>
                 <div class="seg mt-4" role="radiogroup" aria-label={k.travellers.title1} data-title-row>
                   <label><input type="radio" name={`t${i}`} value="mr" checked /><span>{k.travellers.mr}</span></label>
@@ -314,6 +339,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                     <select id={`nat${i}`} class={field} data-nat>{NATIONALITIES.map((c) => <option value={c}>{countries[c][locale]}</option>)}</select>
                   </div>
                 </div>
+                <label class="keep mt-3" data-doc><input type="checkbox" data-save /><span class="tick" aria-hidden="true"><Icon name="check" className="size-4" /></span><span data-save-text>{sc.save}</span></label>
               </fieldset>
             ))}
             <fieldset class="card-box">
@@ -589,7 +615,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             </section>
 
             <div class="done-links">
-              <a href={L('/bookings')} class="btn btn-primary" data-done-bookings><Icon name="ticket" className="size-5" />{myBookings}</a>
+              <a href={L('/bookings')} class="btn btn-primary" data-done-bookings><Icon name={BOOKINGS_ICON} className="size-5" />{myBookings}</a>
               <a href={L('/')} class="btn btn-grey">{k.done.home}</a>
             </div>
           </div>
@@ -725,10 +751,23 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .card-box legend + * { clear: both; }
   .form-grid { display: grid; gap: 1rem; }
   @media (min-width: 40rem) { .form-grid { grid-template-columns: 1fr 1fr; } }
-  .saved-row { max-width: 26rem; }
-  .saved-row label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
-  .saved-msg { margin-top: 0.4rem; font-size: var(--text-micro); font-weight: 500; }
-  .saved-msg:empty { display: none; }
+  /* Saved travellers: one list, a tick per person. */
+  .saved { border: 1px solid var(--color-line); border-radius: var(--radius-block); overflow: hidden; }
+  .saved :global(li + li) { border-top: 1px solid var(--color-line); }
+  .who { display: flex; width: 100%; min-height: 4.25rem; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem; text-align: start; transition: background-color 0.2s; }
+  .who:hover { background: var(--color-grey-50); }
+  .who:focus-visible { outline-offset: -3px; border-radius: var(--radius-block); }
+  .who[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+  .who[aria-disabled='true']:hover { background: transparent; }
+  .tick { display: grid; width: 1.5rem; height: 1.5rem; flex-shrink: 0; place-items: center; border: 1.5px solid var(--color-grey-500); border-radius: 0.4rem; color: transparent; transition: background-color 0.2s, color 0.2s; }
+  .who[aria-checked='true'] .tick, .keep input:checked + .tick { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-paper); }
+  .keep { position: relative; display: flex; min-height: 3rem; align-items: center; gap: 0.75rem; font-size: var(--text-small); font-weight: 500; cursor: pointer; }
+  .keep input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .keep input:focus-visible + .tick { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  /* A form filled from a saved traveller folds to one line until something in it needs a look. */
+  .folded { display: none; align-items: center; gap: 1rem; padding-top: 0.9rem; }
+  .is-folded > .folded { display: flex; }
+  .is-folded > :not(legend, .folded) { display: none; }
   .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
   .seg label { position: relative; }
   .seg input { position: absolute; opacity: 0; inset: 0; }
@@ -984,6 +1023,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         checkTravellers()
         return false
       }
+      if (to > formStep) saved?.saveTicked()
       if (to < cfg.steps.length) go(to, opts)
       return true
     }
@@ -1003,7 +1043,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     // Trip: remove with undo
     const tpl = $<HTMLTemplateElement>('[data-removed-tpl]')
     // Forms, extras, title and confirmation follow what is left; so do the step names and their count.
-    const refit = () => { live = order?.refit(state); paintSteps() }
+    let refreshSaved = () => {}
+    const refit = () => { live = order?.refit(state); paintSteps(); refreshSaved() }
     $$<HTMLButtonElement>('[data-remove]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.remove as 'flight' | 'hotel' | 'esim' | 'visa'
       const item = $(`[data-item="${id}"]`)
@@ -1071,9 +1112,6 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $<HTMLInputElement>('[data-contact-phone]').value = phone
     }
 
-    // Travellers: saved travellers from the account (demo, this browser only)
-    initSavedTravellers(root)
-
     // Travellers: every field in use is checked (src/lib/checks.ts), and its message says what to fix.
     const travPanel = $('[data-panel="travellers"]')
     const midnight = new Date()
@@ -1084,6 +1122,9 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       const last = (state.hotel && order?.stay) || (state.flight && order?.end) || travel
       return { type: (f.closest<HTMLElement>('[data-trav-set]')?.dataset.pax || 'adult') as TravellerType, travel, last }
     }
+    // Saved travellers, picked with a tap (made-up people to start with, kept in this tab only)
+    const saved = initSavedTravellers(root, tripDays)
+    refreshSaved = () => saved?.refresh()
     const problems = () => $$('[data-panel="travellers"] [data-req]')
       // Fields this order doesn't need are hidden; the step itself being closed doesn't count.
       .filter((f) => { const h = f.closest('[hidden]'); return !h || h === travPanel || !travPanel.contains(h) })
@@ -1096,6 +1137,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       const all = problems()
       all.forEach(({ f, input, bad }) => {
         input.classList.toggle('is-bad', !!bad)
+        if (bad) f.closest('[data-trav-set]')?.classList.remove('is-folded')
         const err = f.querySelector<HTMLElement>('.ferr')!
         if (bad) err.textContent = cfg.bad[bad].replace('{age}', cfg.ages[tripDays(f).type])
         err.hidden = !bad
@@ -1116,9 +1158,13 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     }))
     $('[data-sample]').addEventListener('click', () => {
       const n = { adult: 0, child: 0, infant: 0 }
-      $$('[data-trav-set]').filter((fs) => !fs.hidden).forEach((fs) => {
+      const sets = $$('[data-trav-set]').filter((fs) => !fs.hidden)
+      const mine = sets.filter((fs) => saved?.isPicked(fs)).map((fs) => fs.querySelector<HTMLInputElement>('[data-k="first"]')!.value)
+      sets.filter((fs) => !saved?.isPicked(fs)).forEach((fs) => {
         const days = tripDays(fs)
-        const s = sampleTraveller(n[days.type]++, days)
+        // Nobody twice: people already picked from the saved list are skipped.
+        let s = sampleTraveller(n[days.type]++, days)
+        while (mine.includes(s.first) && n[days.type] < 8) s = sampleTraveller(n[days.type]++, days)
         fs.querySelectorAll<HTMLInputElement>('[data-k]').forEach((inp) => {
           const v = s[inp.dataset.k as keyof typeof s]
           if (inp.hasAttribute('data-date-input')) inp.dispatchEvent(new CustomEvent('date:set', { detail: v }))

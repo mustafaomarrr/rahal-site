@@ -11,7 +11,7 @@ import { TRUST_PAGES } from './trust-pages'
 export type FooterLabel =
   | 'flights' | 'hotels' | 'visa' | 'instalments' | 'offers' | 'guide' | 'explore'
   | 'esimPlans' | 'esimBuy' | 'esimCountries' | 'esimCheck'
-  | 'help' | 'contact' | 'bookings' | 'facts' | 'app'
+  | 'help' | 'contact' | 'bookings' | 'travellers' | 'facts' | 'app'
   | 'about' | 'maktab' | 'careers' | 'blog'
   | 'aqsati' | 'paymentMethods' | 'whyRahal'
   | 'privacy' | 'sitemap'
@@ -48,6 +48,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'help', href: '/help' },
       { label: 'contact', href: '/help#contact-us' },
       { label: 'bookings', href: '/bookings' },
+      { label: 'travellers', href: '/travellers' },
       { label: 'paymentMethods', href: TRUST_PAGES.paymentMethods.path, on: TRUST_PAGES.paymentMethods.on },
       { label: 'facts', href: '/facts' },
       { label: 'app', href: '/app' },

@@ -35,7 +35,7 @@ import { ESIM_DESTINATIONS_PAGE } from '../data/esim-destinations'
 type Entry = { path: string; locales: readonly Locale[]; lastmod?: string }
 
 const PAGES_DIR = 'src/pages/[...lang]'
-const SKIP = [/^\/search(\/|$)/, /^\/sign-in$/, /^\/checkout$/, /^\/bookings$/, /^\/account$/]
+const SKIP = [/^\/search(\/|$)/, /^\/sign-in$/, /^\/checkout$/, /^\/bookings$/, /^\/account$/, /^\/travellers$/]
 /** Pages that stay out of search while their data is sample only; each one's flag lives in its data file. */
 const SAMPLE_ONLY: [path: string, index: boolean][] = [
   ['/explore', EXPLORE_PAGE.index],

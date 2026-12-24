@@ -3,6 +3,7 @@
  * NEW MICROCOPY – review. Kurdish is a DRAFT (Sorani) – needs review.
  * `{trend}` (one of `trend`), `{lo}`, `{hi}`, `{min}`, `{max}`, `{now}`, `{days}`, `{route}`, `{from}`, `{to}`, `{amount}` and `{n}` are filled in.
  */
+import { bookingsName } from '../../data/bookings-name'
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
@@ -14,7 +15,7 @@ const ar = {
   trend: { up: 'السعر بصعود.', down: 'السعر بنزول.', flat: 'السعر تقريباً ثابت.' },
   ago: 'قبل {days} يوم',
   today: 'اليوم',
-  hint: 'نعرضلك تغيّر السعر لهالبحث بصفحة حجوزاتي.',
+  hint: `نعرضلك تغيّر السعر لهالبحث بصفحة ${bookingsName.ar}.`,
   on: 'صرنا نتابع أسعار {route}.',
   off: 'وكفنا متابعة {route}.',
   seeTracked: 'شوف الرحلات اللي تتابعها',
@@ -50,7 +51,7 @@ export const priceTrackCopy: Localized<typeof ar> = {
     trend: { up: 'The price is going up.', down: 'The price is going down.', flat: 'The price has stayed about the same.' },
     ago: '{days} days ago',
     today: 'Today',
-    hint: 'We’ll show price changes for this search in My bookings.',
+    hint: `We’ll show price changes for this search in ${bookingsName.en}.`,
     on: 'Tracking prices for {route}.',
     off: 'Stopped tracking {route}.',
     seeTracked: 'See tracked flights',
@@ -84,7 +85,7 @@ export const priceTrackCopy: Localized<typeof ar> = {
     trend: { up: 'نرخ بەرز دەبێتەوە.', down: 'نرخ دادەبەزێت.', flat: 'نرخ نزیکەی وەک خۆی ماوەتەوە.' },
     ago: '{days} ڕۆژ لەمەوبەر',
     today: 'ئەمڕۆ',
-    hint: 'گۆڕانی نرخی ئەم گەڕانە لە حجزەکانم پیشان دەدەین.',
+    hint: `گۆڕانی نرخی ئەم گەڕانە لە ${bookingsName.ku} پیشان دەدەین.`,
     on: 'بەدواداچوونی نرخی {route} دەستی پێکرد.',
     off: 'بەدواداچوونی {route} ڕاگیرا.',
     seeTracked: 'گەشتە بەدواداچووەکان ببینە',

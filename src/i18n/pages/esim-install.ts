@@ -5,6 +5,7 @@
  * English (iOS has no Kurdish, and many phones in Iraq run in English); the page says so above the steps.
  * Which platform has which methods lives in src/data/esim-install.ts.
  */
+import { bookingsName } from '../../data/bookings-name'
 import type { Localized } from '../../lib/i18n'
 
 type Method = { label: string; note: string; steps: string[] }
@@ -58,7 +59,7 @@ const ar = {
     items: [
       { q: 'ماكو إشارة بعد ما وصلت', a: 'تأكد إن خط رحّال شغّال، ومختار للبيانات، والتجوال مفعّل. بعدين شغّل وطفّي وضع الطيران.' },
       { q: 'بعد كم دقيقة بعدها ماكو شي', a: 'طفّي التلفون وشغّله. وإذا بقت، طفّي اختيار الشبكة التلقائي واختار شبكة بإيدك.' },
-      { q: 'أكو إشارة بس ماكو نت', a: 'إذا تفاصيل الـ eSIM بحجوزاتي بيها APN، اكتبه بإعدادات شبكة البيانات مال خط رحّال.' },
+      { q: 'أكو إشارة بس ماكو نت', a: `إذا تفاصيل الـ eSIM ب${bookingsName.ar} بيها APN، اكتبه بإعدادات شبكة البيانات مال خط رحّال.` },
       { q: 'يطلع «ما يمكن إضافة eSIM»', a: 'يمكن الـ eSIM منصّبة أصلاً. شوف آخر قائمة الشرائح قبل ما تحاول مرة ثانية.' },
       { q: 'رمز الـ QR ما ينقرا', a: 'كبّره على شاشة ثانية، أو نصّب بكتابة الكود بدال الرمز.' },
       { q: 'تفكر تمسحها وتنصّبها من جديد؟', a: 'لا تمسحها، لأن الكود عادةً يشتغل مرة وحدة. تواصل ويانا ونساعدك.' },
@@ -73,7 +74,7 @@ const ar = {
           label: 'بضغطة وحدة',
           note: 'iOS 17.4 وطالع، من نفس الآيفون.',
           steps: [
-            'افتح الـ eSIM من [My bookings] على نفس الآيفون واضغط [Install eSIM].',
+            `افتح الـ eSIM من [${bookingsName.ar}] على نفس الآيفون واضغط [Install eSIM].`,
             'اضغط [Allow] على رسالة «Activate New eSIM».',
             'اضغط [Continue] وخلّيك بنفس الشاشة كم دقيقة.',
             'اضغط [Done] لما تنضاف الـ eSIM.',
@@ -91,11 +92,11 @@ const ar = {
         },
         manual: {
           label: 'كتابة الكود',
-          note: 'انسخ الكودات من حجوزاتي.',
+          note: `انسخ الكودات من ${bookingsName.ar}.`,
           steps: [
             'افتح [Settings] ← [Cellular] ← [Add eSIM].',
             'اضغط [Use QR Code]، وبعدين [Enter Details Manually].',
-            'الصق [SM-DP+ Address] و[Activation Code] من حجوزاتي.',
+            `الصق [SM-DP+ Address] و[Activation Code] من ${bookingsName.ar}.`,
             'خلّي [Confirmation Code] فارغ، اضغط [Next]، انتظر، وبعدين [Done].',
           ],
         },
@@ -127,11 +128,11 @@ const ar = {
         },
         manual: {
           label: 'كتابة الكود',
-          note: 'انسخ الكود من حجوزاتي.',
+          note: `انسخ الكود من ${bookingsName.ar}.`,
           steps: [
             'افتح [Settings] ← [Connections] ← [SIM manager] ← [Add eSIM].',
             'اضغط [Scan QR code from service provider]، وبعدين [Enter activation code].',
-            'الصق كود التفعيل كامل من حجوزاتي (يبدي بـ LPA:1$).',
+            `الصق كود التفعيل كامل من ${bookingsName.ar} (يبدي بـ LPA:1$).`,
             'اضغط [Continue]، وبعدين [Add]، وانتظر كم دقيقة.',
           ],
         },
@@ -162,11 +163,11 @@ const ar = {
         },
         manual: {
           label: 'كتابة الكود',
-          note: 'انسخ الكود من حجوزاتي.',
+          note: `انسخ الكود من ${bookingsName.ar}.`,
           steps: [
             'افتح [Settings] ← [Network & internet] ← [SIMs] ← [Add SIM].',
             'اضغط [Download a SIM instead?]، وبشاشة التصوير اضغط [Need help?] ← [Enter it manually].',
-            'الصق كود التفعيل من حجوزاتي.',
+            `الصق كود التفعيل من ${bookingsName.ar}.`,
             'اضغط [Continue]، وبعدين [Download]، وانتظر كم دقيقة.',
           ],
         },
@@ -229,7 +230,7 @@ const en: Localized<EsimInstallCopy>['en'] = {
     items: [
       { q: 'No signal after landing', a: 'Check that the Rahal line is on, picked for mobile data, and has data roaming on. Then turn airplane mode on and off.' },
       { q: 'Still nothing after a few minutes', a: 'Restart the phone. If that doesn’t help, turn off automatic network selection and pick a network by hand.' },
-      { q: 'Signal but no internet', a: 'If your eSIM details in My bookings list an APN, enter it in the Rahal line’s mobile data network settings.' },
+      { q: 'Signal but no internet', a: `If your eSIM details in ${bookingsName.en} list an APN, enter it in the Rahal line’s mobile data network settings.` },
       { q: '“eSIM cannot be added”', a: 'It may already be installed. Look at the bottom of your SIM list before you try again.' },
       { q: 'The QR code won’t scan', a: 'Show it bigger on another screen, or install by entering the code instead.' },
       { q: 'Thinking of deleting it and starting again?', a: 'Please don’t: the code usually works only once. Contact us and we’ll help.' },
@@ -244,7 +245,7 @@ const en: Localized<EsimInstallCopy>['en'] = {
           label: 'One tap',
           note: 'iOS 17.4 or later, on the same iPhone.',
           steps: [
-            'Open your eSIM in [My bookings] on this iPhone and tap [Install eSIM].',
+            `Open your eSIM in [${bookingsName.en}] on this iPhone and tap [Install eSIM].`,
             'Tap [Allow] on the “Activate New eSIM” message.',
             'Tap [Continue] and stay on the screen for a few minutes.',
             'Tap [Done] when the eSIM is added.',
@@ -262,11 +263,11 @@ const en: Localized<EsimInstallCopy>['en'] = {
         },
         manual: {
           label: 'Enter the code',
-          note: 'Copy the codes from My bookings.',
+          note: `Copy the codes from ${bookingsName.en}.`,
           steps: [
             'Open [Settings] → [Cellular] → [Add eSIM].',
             'Tap [Use QR Code], then [Enter Details Manually].',
-            'Paste the [SM-DP+ Address] and the [Activation Code] from My bookings.',
+            `Paste the [SM-DP+ Address] and the [Activation Code] from ${bookingsName.en}.`,
             'Leave [Confirmation Code] empty, tap [Next], wait, then tap [Done].',
           ],
         },
@@ -298,11 +299,11 @@ const en: Localized<EsimInstallCopy>['en'] = {
         },
         manual: {
           label: 'Enter the code',
-          note: 'Copy the code from My bookings.',
+          note: `Copy the code from ${bookingsName.en}.`,
           steps: [
             'Open [Settings] → [Connections] → [SIM manager] → [Add eSIM].',
             'Tap [Scan QR code from service provider], then [Enter activation code].',
-            'Paste the full activation code from My bookings (it starts with LPA:1$).',
+            `Paste the full activation code from ${bookingsName.en} (it starts with LPA:1$).`,
             'Tap [Continue], then [Add], and wait a few minutes.',
           ],
         },
@@ -333,11 +334,11 @@ const en: Localized<EsimInstallCopy>['en'] = {
         },
         manual: {
           label: 'Enter the code',
-          note: 'Copy the code from My bookings.',
+          note: `Copy the code from ${bookingsName.en}.`,
           steps: [
             'Open [Settings] → [Network & internet] → [SIMs] → [Add SIM].',
             'Tap [Download a SIM instead?], then on the scan screen [Need help?] → [Enter it manually].',
-            'Paste the activation code from My bookings.',
+            `Paste the activation code from ${bookingsName.en}.`,
             'Tap [Continue], then [Download], and wait a few minutes.',
           ],
         },
@@ -398,7 +399,7 @@ const ku: Localized<EsimInstallCopy>['ku'] = {
     items: [
       { q: 'دوای گەیشتن ئیشارە نییە', a: 'دڵنیابە هێڵی ڕەحاڵ هەڵکراوە، بۆ داتا هەڵبژێردراوە، و ڕۆمینگی داتا هەڵکراوە. پاشان دۆخی فڕۆکە هەڵبکە و بیکوژێنەوە.' },
       { q: 'دوای چەند خولەکێک هێشتا هیچ نییە', a: 'مۆبایلەکە بکوژێنەوە و هەڵیبکەرەوە. ئەگەر سوودی نەبوو، هەڵبژاردنی خۆکاری تۆڕ بکوژێنەوە و تۆڕێک بە دەست هەڵبژێرە.' },
-      { q: 'ئیشارە هەیە بەڵام ئینتەرنێت نییە', a: 'ئەگەر لە زانیارییەکانی eSIM لە حجزەکانم APN هەبوو، لە ڕێکخستنی تۆڕی داتای هێڵی ڕەحاڵ بینووسە.' },
+      { q: 'ئیشارە هەیە بەڵام ئینتەرنێت نییە', a: `ئەگەر لە زانیارییەکانی eSIM لە ${bookingsName.ku} APN هەبوو، لە ڕێکخستنی تۆڕی داتای هێڵی ڕەحاڵ بینووسە.` },
       { q: '«eSIM زیاد ناکرێت»', a: 'لەوانەیە پێشتر دامەزرابێت. پێش هەوڵدانەوە سەیری خوارەوەی لیستی سیمەکان بکە.' },
       { q: 'کۆدی QR ناخوێندرێتەوە', a: 'لەسەر شاشەیەکی تر گەورەی بکە، یان بە نووسینی کۆد دایبمەزرێنە.' },
       { q: 'بیر لە سڕینەوە و دووبارە دامەزراندن دەکەیتەوە؟', a: 'تکایە مەیسڕەوە، چونکە کۆدەکە زۆرجار تەنها یەک جار کار دەکات. پەیوەندیمان پێوە بکە و یارمەتیت دەدەین.' },
@@ -413,7 +414,7 @@ const ku: Localized<EsimInstallCopy>['ku'] = {
           label: 'بە یەک کرتە',
           note: 'iOS 17.4 و سەرووتر، لە هەمان ئایفۆن.',
           steps: [
-            'eSIMەکەت لە [My bookings] لەسەر هەمان ئایفۆن بکەرەوە و [Install eSIM] دابگرە.',
+            `eSIMەکەت لە [${bookingsName.ku}] لەسەر هەمان ئایفۆن بکەرەوە و [Install eSIM] دابگرە.`,
             'لەسەر پەیامی «Activate New eSIM» [Allow] دابگرە.',
             '[Continue] دابگرە و چەند خولەکێک لەسەر هەمان شاشە بمێنەوە.',
             'کاتێک eSIMەکە زیاد کرا [Done] دابگرە.',
@@ -431,11 +432,11 @@ const ku: Localized<EsimInstallCopy>['ku'] = {
         },
         manual: {
           label: 'نووسینی کۆد',
-          note: 'کۆدەکان لە حجزەکانم کۆپی بکە.',
+          note: `کۆدەکان لە ${bookingsName.ku} کۆپی بکە.`,
           steps: [
             '[Settings] ← [Cellular] ← [Add eSIM] بکەرەوە.',
             '[Use QR Code] دابگرە، پاشان [Enter Details Manually].',
-            '[SM-DP+ Address] و [Activation Code] لە حجزەکانم بلکێنە.',
+            `[SM-DP+ Address] و [Activation Code] لە ${bookingsName.ku} بلکێنە.`,
             '[Confirmation Code] بە بەتاڵی جێبهێڵە، [Next] دابگرە، چاوەڕێ بکە، پاشان [Done].',
           ],
         },
@@ -467,11 +468,11 @@ const ku: Localized<EsimInstallCopy>['ku'] = {
         },
         manual: {
           label: 'نووسینی کۆد',
-          note: 'کۆدەکە لە حجزەکانم کۆپی بکە.',
+          note: `کۆدەکە لە ${bookingsName.ku} کۆپی بکە.`,
           steps: [
             '[Settings] ← [Connections] ← [SIM manager] ← [Add eSIM] بکەرەوە.',
             '[Scan QR code from service provider] دابگرە، پاشان [Enter activation code].',
-            'کۆدی چالاککردن بە تەواوی لە حجزەکانم بلکێنە (بە LPA:1$ دەست پێدەکات).',
+            `کۆدی چالاککردن بە تەواوی لە ${bookingsName.ku} بلکێنە (بە LPA:1$ دەست پێدەکات).`,
             '[Continue] دابگرە، پاشان [Add]، و چەند خولەکێک چاوەڕێ بکە.',
           ],
         },
@@ -502,11 +503,11 @@ const ku: Localized<EsimInstallCopy>['ku'] = {
         },
         manual: {
           label: 'نووسینی کۆد',
-          note: 'کۆدەکە لە حجزەکانم کۆپی بکە.',
+          note: `کۆدەکە لە ${bookingsName.ku} کۆپی بکە.`,
           steps: [
             '[Settings] ← [Network & internet] ← [SIMs] ← [Add SIM] بکەرەوە.',
             '[Download a SIM instead?] دابگرە، پاشان لە شاشەی وێنەگرتن [Need help?] ← [Enter it manually].',
-            'کۆدی چالاککردن لە حجزەکانم بلکێنە.',
+            `کۆدی چالاککردن لە ${bookingsName.ku} بلکێنە.`,
             '[Continue] دابگرە، پاشان [Download]، و چەند خولەکێک چاوەڕێ بکە.',
           ],
         },

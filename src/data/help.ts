@@ -12,6 +12,7 @@
  * `page` is the service page a topic links to from its articles; `trust` adds the trust pages that fit the topic
  * (src/data/trust-pages.ts; a page that is off is left out). Slugs are shared by all three languages.
  */
+import { BOOKINGS_ICON } from './bookings-name'
 import type { IconName } from '../lib/icons'
 import type { TrustPageId } from './trust-pages'
 
@@ -23,7 +24,7 @@ export const HELP_TOPICS: { id: HelpTopicId; icon: IconName; page: string | null
   { id: 'hotels', icon: 'hotel', page: '/services/hotels' },
   { id: 'esim', icon: 'sim', page: '/services/esim' },
   { id: 'payments', icon: 'payments', page: '/services/payments', trust: ['aqsati', 'paymentMethods'] },
-  { id: 'bookings', icon: 'ticket', page: '/bookings' },
+  { id: 'bookings', icon: BOOKINGS_ICON, page: '/bookings' },
   { id: 'account', icon: 'userCircle', page: '/about', trust: ['whyRahal'] },
 ]
 

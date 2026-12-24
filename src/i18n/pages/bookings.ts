@@ -4,14 +4,15 @@
  * nothing is loaded from an account and nothing is saved or sent.
  * NEW MICROCOPY – review.
  */
+import { bookingsName } from '../../data/bookings-name'
 import type { Localized } from '../../lib/i18n'
 
 /** Sample text per booking id (the page keeps refs, prices, codes and statuses). `meta` lines follow the kind. */
 type Sample = { title: string; sub: string; meta: string[] }
 
 const ar = {
-  title: 'حجوزاتي',
-  lead: 'كل حجوزاتك بمكان واحد: طيران وفنادق وeSIM.',
+  title: bookingsName.ar,
+  lead: 'كل حجوزاتك بمكان واحد: طيران وفنادق وeSIM وتأشيرات.',
   currency: 'د.ع',
   tabsLabel: 'الحجوزات',
   tabs: { current: 'الحالية', past: 'السابقة', requests: 'الطلبات', drafts: 'المسودات' },
@@ -122,8 +123,8 @@ const ar = {
 export const bookings: Localized<typeof ar> = {
   ar,
   en: {
-    title: 'My bookings',
-    lead: 'All your bookings in one place: flights, hotels and eSIMs.',
+    title: bookingsName.en,
+    lead: 'All your bookings in one place: flights, hotels, eSIMs and visas.',
     currency: 'IQD',
     tabsLabel: 'Bookings',
     tabs: { current: 'Current', past: 'Past', requests: 'Requests', drafts: 'Drafts' },
@@ -231,8 +232,8 @@ export const bookings: Localized<typeof ar> = {
     },
   },
   ku: {
-    title: 'حجزەکانم',
-    lead: 'هەموو حجزەکانت لە یەک شوێندان: فڕین، هوتێل و eSIM.',
+    title: bookingsName.ku,
+    lead: 'هەموو حجزەکانت لە یەک شوێندان: فڕین، هوتێل، eSIM و ڤیزا.',
     currency: 'د.ع',
     tabsLabel: 'حجزەکان',
     tabs: { current: 'ئێستا', past: 'ڕابردوو', requests: 'داواکارییەکان', drafts: 'ڕەشنووس' },

@@ -4,6 +4,7 @@
  * Fare names and rules, amenity names and eSIM basics come from search.ts so the two steps always match.
  * NEW MICROCOPY – review.
  */
+import { bookingsName } from '../../data/bookings-name'
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
@@ -177,9 +178,9 @@ const ar = {
     guestStep: 'الضيف',
     hotelContact: 'نرسل تأكيد الحجز على هذا الرقم والإيميل.',
     doneSteps: {
-      flight: ['التذاكر توصلك برسالة وبالإيميل خلال دقائق.', 'خلي جوازك وياك ووصل للمطار بوقت كافي قبل الإقلاع.', 'تقدر تعدّل أو تلغي من حجوزاتي حسب شروط التذكرة.'],
-      hotel: ['تأكيد الحجز يوصلك برسالة وبالإيميل خلال دقائق.', 'بالوصول، اعرض رقم الحجز وجوازك بالاستقبال.', 'تقدر تعدّل أو تلغي من حجوزاتي حسب سياسة الإلغاء.'],
-      esim: ['رمز QR يوصلك برسالة وبالإيميل خلال دقائق.', 'ثبّت الباقة قبل السفر وانت متصل بالواي فاي.', 'شغّلها أول ما توصل، وتابع رصيدك من حجوزاتي.'],
+      flight: ['التذاكر توصلك برسالة وبالإيميل خلال دقائق.', 'خلي جوازك وياك ووصل للمطار بوقت كافي قبل الإقلاع.', `تقدر تعدّل أو تلغي من ${bookingsName.ar} حسب شروط التذكرة.`],
+      hotel: ['تأكيد الحجز يوصلك برسالة وبالإيميل خلال دقائق.', 'بالوصول، اعرض رقم الحجز وجوازك بالاستقبال.', `تقدر تعدّل أو تلغي من ${bookingsName.ar} حسب سياسة الإلغاء.`],
+      esim: ['رمز QR يوصلك برسالة وبالإيميل خلال دقائق.', 'ثبّت الباقة قبل السفر وانت متصل بالواي فاي.', `شغّلها أول ما توصل، وتابع رصيدك من ${bookingsName.ar}.`],
     },
   },
   /** Confirmation screen after a demo payment (checkout #done). */
@@ -392,9 +393,9 @@ const en: Localized<DetailCopy>['en'] = {
     guestStep: 'Guest',
     hotelContact: 'We send your booking confirmation to this number and email.',
     doneSteps: {
-      flight: ['Your tickets arrive by text and email within minutes.', 'Bring your passport and get to the airport in good time.', 'Change or cancel from My bookings, under the ticket rules.'],
-      hotel: ['Your confirmation arrives by text and email within minutes.', 'At check-in, show your booking number and passport.', 'Change or cancel from My bookings, under the cancellation policy.'],
-      esim: ['Your QR code arrives by text and email within minutes.', 'Install the plan before you fly, while on Wi-Fi.', 'Turn it on when you land, and track your data in My bookings.'],
+      flight: ['Your tickets arrive by text and email within minutes.', 'Bring your passport and get to the airport in good time.', `Change or cancel from ${bookingsName.en}, under the ticket rules.`],
+      hotel: ['Your confirmation arrives by text and email within minutes.', 'At check-in, show your booking number and passport.', `Change or cancel from ${bookingsName.en}, under the cancellation policy.`],
+      esim: ['Your QR code arrives by text and email within minutes.', 'Install the plan before you fly, while on Wi-Fi.', `Turn it on when you land, and track your data in ${bookingsName.en}.`],
     },
   },
   confirm: {
@@ -609,9 +610,9 @@ const ku: Localized<DetailCopy>['ku'] = {
     guestStep: 'میوان',
     hotelContact: 'پشتڕاستکردنەوەی حجزەکە بۆ ئەم ژمارە و ئیمەیڵە دەنێرین.',
     doneSteps: {
-      flight: ['بلیتەکانت لە چەند خولەکێکدا بە نامە و ئیمەیڵ دەگەن.', 'پاسپۆرتەکەت لەگەڵ خۆت ببە و بە کاتی پێویست بگەرە فڕۆکەخانە.', 'دەتوانیت لە حجزەکانم بیگۆڕیت یان هەڵیبوەشێنیتەوە، بەپێی مەرجەکانی بلیت.'],
-      hotel: ['پشتڕاستکردنەوەی حجزەکە لە چەند خولەکێکدا بە نامە و ئیمەیڵ دەگات.', 'کاتی گەیشتن، ژمارەی حجز و پاسپۆرتەکەت لە پێشوازی نیشان بدە.', 'دەتوانیت لە حجزەکانم بیگۆڕیت یان هەڵیبوەشێنیتەوە، بەپێی سیاسەتی هەڵوەشاندنەوە.'],
-      esim: ['کۆدی QR لە چەند خولەکێکدا بە نامە و ئیمەیڵ دەگات.', 'پێش گەشت، کاتێک بە وای-فای پەیوەستیت پاکێجەکە دابمەزرێنە.', 'کە گەیشتیت چالاکی بکە، و داتاکەت لە حجزەکانم بەدوادا بچۆ.'],
+      flight: ['بلیتەکانت لە چەند خولەکێکدا بە نامە و ئیمەیڵ دەگەن.', 'پاسپۆرتەکەت لەگەڵ خۆت ببە و بە کاتی پێویست بگەرە فڕۆکەخانە.', `دەتوانیت لە ${bookingsName.ku} بیگۆڕیت یان هەڵیبوەشێنیتەوە، بەپێی مەرجەکانی بلیت.`],
+      hotel: ['پشتڕاستکردنەوەی حجزەکە لە چەند خولەکێکدا بە نامە و ئیمەیڵ دەگات.', 'کاتی گەیشتن، ژمارەی حجز و پاسپۆرتەکەت لە پێشوازی نیشان بدە.', `دەتوانیت لە ${bookingsName.ku} بیگۆڕیت یان هەڵیبوەشێنیتەوە، بەپێی سیاسەتی هەڵوەشاندنەوە.`],
+      esim: ['کۆدی QR لە چەند خولەکێکدا بە نامە و ئیمەیڵ دەگات.', 'پێش گەشت، کاتێک بە وای-فای پەیوەستیت پاکێجەکە دابمەزرێنە.', `کە گەیشتیت چالاکی بکە، و داتاکەت لە ${bookingsName.ku} بەدوادا بچۆ.`],
     },
   },
   confirm: {

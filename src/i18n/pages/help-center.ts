@@ -3,6 +3,7 @@
  * from src/data/faq.json and live page copy (src/lib/help.ts). Everything here is NEW MICROCOPY – review.
  * Kurdish: drafts, need review by a Sorani speaker (Q20).
  */
+import { bookingsName } from '../../data/bookings-name'
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
@@ -17,7 +18,7 @@ const ar = {
     hint: 'اكتب كلمة أو أكثر',
   },
   topicsTitle: 'تصفّح حسب الموضوع',
-  topics: { flights: 'الطيران', hotels: 'الفنادق', esim: 'eSIM', payments: 'الدفع وأقساطي', bookings: 'حجوزاتي', account: 'الحساب وعن رحّال' },
+  topics: { flights: 'الطيران', hotels: 'الفنادق', esim: 'eSIM', payments: 'الدفع وأقساطي', bookings: bookingsName.ar, account: 'الحساب وعن رحّال' },
   topicLines: {
     flights: 'الحجز والوثائق',
     hotels: 'اختيار الفندق والدفع',
@@ -46,7 +47,7 @@ const ar = {
     hotels: 'دوّر على فندق',
     esim: 'شوف باقات eSIM',
     payments: 'شوف الدفع والأقساط',
-    bookings: 'روح لحجوزاتي',
+    bookings: `روح ل${bookingsName.ar}`,
     account: 'تعرّف على رحّال',
   },
   // Questions for the articles built from live page copy (src/lib/help.ts)
@@ -73,7 +74,7 @@ const en: Localized<HelpCenterCopy>['en'] = {
     hint: 'Type a word or more',
   },
   topicsTitle: 'Browse by topic',
-  topics: { flights: 'Flights', hotels: 'Hotels', esim: 'eSIM', payments: 'Payments and Aqsati', bookings: 'My bookings', account: 'Account and Rahal' },
+  topics: { flights: 'Flights', hotels: 'Hotels', esim: 'eSIM', payments: 'Payments and Aqsati', bookings: bookingsName.en, account: 'Account and Rahal' },
   topicLines: {
     flights: 'Booking and documents',
     hotels: 'Choosing a hotel and paying',
@@ -102,7 +103,7 @@ const en: Localized<HelpCenterCopy>['en'] = {
     hotels: 'Search hotels',
     esim: 'See eSIM plans',
     payments: 'See payments and instalments',
-    bookings: 'Go to My bookings',
+    bookings: `Go to ${bookingsName.en}`,
     account: 'About Rahal',
   },
   questions: {
@@ -127,7 +128,7 @@ const ku: Localized<HelpCenterCopy>['ku'] = {
     hint: 'وشەیەک یان زیاتر بنووسە',
   },
   topicsTitle: 'بەپێی بابەت بگەڕێ',
-  topics: { flights: 'فڕین', hotels: 'هوتێل', esim: 'eSIM', payments: 'پارەدان و قیست', bookings: 'حجزەکانم', account: 'هەژمار و ڕەحاڵ' },
+  topics: { flights: 'فڕین', hotels: 'هوتێل', esim: 'eSIM', payments: 'پارەدان و قیست', bookings: bookingsName.ku, account: 'هەژمار و ڕەحاڵ' },
   topicLines: {
     flights: 'حجز و بەڵگەنامەکان',
     hotels: 'هەڵبژاردنی هوتێل و پارەدان',
@@ -156,7 +157,7 @@ const ku: Localized<HelpCenterCopy>['ku'] = {
     hotels: 'بەدوای هوتێلدا بگەڕێ',
     esim: 'پاکێجەکانی eSIM ببینە',
     payments: 'پارەدان و قیست ببینە',
-    bookings: 'بڕۆ بۆ حجزەکانم',
+    bookings: `بڕۆ بۆ ${bookingsName.ku}`,
     account: 'ڕەحاڵ بناسە',
   },
   questions: {
