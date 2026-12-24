@@ -1,18 +1,19 @@
 /**
  * An airport's flights, live (/flights/baghdad-airport, /flights/erbil-airport …).
  * - Asks /api/airport-flights?airport=… every minute while the page is in view, and again as soon as the tab comes back.
+ *   The ring beside "live" fills until the next ask, and "last update … minutes ago" counts by itself.
  * - "Live" and the time of the last update show only for flights that really are fresh. When the source is late the
  *   page says so and shows scheduled times without statuses; when it can't be reached it says that and keeps trying.
  * - An airport nobody sends us live flights for says so, with nothing in the list.
- * - A flight whose time or status just changed is tinted for a moment.
+ * - A flight whose time or status just changed: the new word or time rolls in, over a volt line that stays a few seconds.
  */
-import { STATUS_TONE, clock, dayOf, isLive, matches, shownStatus, upcoming, type Feed, type Flight, type Kind, type ShownStatus } from '../lib/airport-board'
+import { STATUS_TONE, ago, clock, dayOf, isLive, matches, shownStatus, upcoming, type Ago, type Feed, type Flight, type Kind, type ShownStatus } from '../lib/airport-board'
 import { iconSvg } from '../lib/icon-client'
 import { dateLocale } from '../lib/date-locale'
 
 interface Setup {
   airport: string
-  t: { live: string; updated: string; tomorrow: string; none: string; noMatch: string; late: string; down: string; off: string; moved: string; was: string; am: string; pm: string; status: Record<ShownStatus, string> }
+  t: { live: string; auto: string; updated: string; ago: Ago; tomorrow: string; none: string; noMatch: string; late: string; down: string; off: string; moved: string; was: string; am: string; pm: string; status: Record<ShownStatus, string> }
   date: string
   cities: Record<string, [name: string, hay: string, flag: string]>
   byName: Record<string, string>
@@ -20,6 +21,8 @@ interface Setup {
 }
 
 const EVERY = 60_000
+/** A changed flight keeps its line this long. */
+const MARK = 8_000
 /** Flights shown before "show all". */
 const FIRST = 12
 
@@ -38,7 +41,8 @@ if (root) {
   let all = false
   let drawn = ''
   /** flight → its time and status when last drawn, to notice a change */
-  const seen = new Map<string, string>()
+  const seen = new Map<string, [at: number, status: string]>()
+  let said = ''
 
   const el = (tag: string, cls: string, text = '') => {
     const e = document.createElement(tag)
@@ -63,8 +67,7 @@ if (root) {
     // A moved flight shows its old time struck through beside the new one, when the source tells us the old one.
     if (f.was && isNow && status !== 'cancelled') {
       const old = el('s', '', clock(f.was)[0])
-      old.prepend(el('span', 'sr-only', `${t.was} `))
-      when.prepend(old)
+      when.prepend(el('span', 'sr-only', `${t.was} `), old)
     }
     if (f.moved && isNow && status !== 'cancelled') when.append(el('em', '', t.moved))
     const flight = el('div', 'ap-flight')
@@ -95,6 +98,21 @@ if (root) {
     return li
   }
 
+  /** "Live … last update 3 minutes ago", or what is wrong. Only the text that differs is written, so the ring keeps turning. */
+  const line = (now: number) => {
+    const side = feed?.[kind] ?? null
+    const isNow = Boolean(side && isLive(side.updatedAt, now, side.liveMin))
+    const [at, pm] = side ? clock(side.updatedAt) : ['', false]
+    const words = !side ? [t.down] : isNow ? [t.live, t.auto, `${t.updated} ${ago(side.updatedAt, now, t.ago)}`]
+      : [t.late, `${t.updated} ${at} ${halfOf(pm)}${dayOf(side.updatedAt) === dayOf(now) ? '' : ` · ${dates.format(side.updatedAt)}`}`]
+    live.classList.toggle('is-late', !isNow)
+    live.classList.toggle('is-now', isNow)
+    if (live.children.length !== words.length) live.replaceChildren(...words.map((w, i) => el(isNow && i === 0 ? 'b' : 'span', '', w)))
+    else words.forEach((w, i) => { if (live.children[i].textContent !== w) live.children[i].textContent = w })
+    // Read out only when it goes from live to late or back, not every minute.
+    if (said !== words[0]) { if (said) $('say').textContent = words[0]; said = words[0] }
+  }
+
   const draw = (enter = false) => {
     const now = Date.now()
     fill(time, now)
@@ -110,15 +128,10 @@ if (root) {
       return
     }
     const side = feed?.[kind] ?? null
-    const isNow = Boolean(side && isLive(side.updatedAt, now))
+    const isNow = Boolean(side && isLive(side.updatedAt, now, side.liveMin))
     // Nothing yet and nothing wrong: the skeleton stays.
     if (!side && !failed && !feed) return
-    live.classList.toggle('is-late', !isNow)
-    if (side) {
-      const [at, pm] = clock(side.updatedAt)
-      const last = el('span', '', `${t.updated} ${at} ${halfOf(pm)}${dayOf(side.updatedAt) === dayOf(now) ? '' : ` · ${dates.format(side.updatedAt)}`}`)
-      live.replaceChildren(...(isNow ? [el('b', '', t.live), last] : [el('span', '', t.late), last]))
-    } else live.replaceChildren(el('span', '', t.down))
+    line(now)
 
     const query = q.value
     clear.hidden = !query
@@ -142,9 +155,14 @@ if (root) {
       }
       const li = rowOf(f, now, isNow)
       const id = `${kind} ${f.no} ${dayOf(f.at)}`
-      const state = `${f.at} ${f.status}`
-      if (!enter && seen.has(id) && seen.get(id) !== state) li.classList.add('is-new')
-      seen.set(id, state)
+      const was = seen.get(id)
+      if (!enter && isNow && was && (was[0] !== f.at || was[1] !== f.status)) {
+        li.classList.add('is-new')
+        if (was[0] !== f.at) li.classList.add('is-new-time')
+        if (was[1] !== f.status) li.classList.add('is-new-status')
+        window.setTimeout(() => li.classList.remove('is-new', 'is-new-time', 'is-new-status'), MARK)
+      }
+      seen.set(id, [f.at, f.status])
       li.style.setProperty('--i', String(items.length))
       items.push(li)
     }
@@ -187,20 +205,30 @@ if (root) {
   })
 
   let last = 0
-  const load = async () => {
-    last = Date.now()
+  let next = 0
+  const later = (ms: number) => { window.clearTimeout(next); next = window.setTimeout(() => { if (document.visibilityState === 'visible') void load() }, ms) }
+  const load = async (again = false) => {
+    if (!again) last = Date.now()
     const first = !feed
     try {
-      const res = await fetch(`/api/airport-flights?airport=${airport}`, { headers: { accept: 'application/json' } })
+      const res = await fetch(`/api/airport-flights?airport=${airport}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(20_000) })
       if (!res.ok) throw new Error(String(res.status))
       const got = (await res.json()) as Feed
       // One side can be missing for a moment: keep the copy already here, with its own time.
       feed = { ...got, dep: got.dep ?? feed?.dep ?? null, arr: got.arr ?? feed?.arr ?? null }
       failed = false
+      // The shared copy had run out and a new one is being fetched right now: take that instead of waiting a minute.
+      if (!again && res.headers.get('x-vercel-cache') === 'STALE') window.setTimeout(() => void load(true), 4_000)
     } catch {
       failed = true
     }
     draw(first)
+    if (again) return
+    later(EVERY)
+    // The ring starts over: the page has just looked.
+    live.classList.remove('is-beat')
+    void live.offsetWidth
+    live.classList.add('is-beat')
   }
 
   q.value = params.get('q') ?? ''
@@ -208,14 +236,15 @@ if (root) {
   root.querySelector('[data-ap-port][aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
   draw()
   void load()
-  window.setInterval(() => { if (document.visibilityState === 'visible') void load() }, EVERY)
+  window.setInterval(() => { if (feed && feed.error !== 'no_source' && document.visibilityState === 'visible') line(Date.now()) }, 5_000)
   // The clock turns with the minute.
   const tick = () => { draw(); window.setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50) }
   window.setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return
     draw()
-    if (Date.now() - last > EVERY / 2) void load()
+    if (Date.now() - last > 10_000) void load()
+    else later(EVERY - (Date.now() - last))
   })
 }
 
