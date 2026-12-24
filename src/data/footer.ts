@@ -9,7 +9,7 @@ import site from './site.json'
 import { TRUST_PAGES } from './trust-pages'
 
 export type FooterLabel =
-  | 'flights' | 'hotels' | 'instalments' | 'offers' | 'guide' | 'explore'
+  | 'flights' | 'hotels' | 'visa' | 'instalments' | 'offers' | 'guide' | 'explore'
   | 'esimPlans' | 'esimBuy' | 'esimCountries' | 'esimCheck'
   | 'help' | 'contact' | 'bookings' | 'facts' | 'app'
   | 'about' | 'maktab' | 'careers' | 'blog'
@@ -25,6 +25,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: 'flights', href: '/services/flights' },
       { label: 'hotels', href: '/services/hotels' },
+      { label: 'visa', href: '/visa' },
       { label: 'instalments', href: '/services/payments' },
       { label: 'aqsati', href: TRUST_PAGES.aqsati.path, on: TRUST_PAGES.aqsati.on },
       { label: 'offers', href: '/offers' },

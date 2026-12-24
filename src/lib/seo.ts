@@ -8,7 +8,7 @@
  */
 import { LOCALES, LOCALE_META, hasLocale, localePath, pick, type Locale } from './i18n'
 import { CONTACT, SITE_URL, SOCIALS } from './site'
-import type { Guide, Post } from './editorial'
+import type { Guide, Post, Visa } from './editorial'
 import { paymentMethods } from '../data/payments'
 import { account } from '../i18n/pages/account'
 import { methodName } from '../data/glossary'
@@ -73,7 +73,6 @@ export function siteGraph(locale: Locale) {
             [u.nav.flights, '/services/flights'],
             [u.nav.hotels, '/services/hotels'],
             [u.nav.esim, '/services/esim'],
-            [u.nav.payments, '/services/payments'],
           ].map(([name, path]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, url: absUrl(locale, path), provider: { '@id': ORG_ID } } })),
         },
         parentOrganization: { '@type': 'Organization', name: 'SuperQi' },
@@ -188,7 +187,7 @@ export const postLocales = (p: Pick<Post, 'title' | 'body'>): Locale[] => LOCALE
 
 type Bodied = { body: Record<Locale, { title?: string | null; sections: unknown[] }> }
 /** Guides fall back to Arabic when a locale has no title or sections. */
-export const bodyLocales = (g: Guide | Bodied): Locale[] => {
+export const bodyLocales = (g: Guide | Visa | Bodied): Locale[] => {
   const b = (g as Bodied).body
   return LOCALES.filter((l) => l === 'ar' || Boolean(b[l]?.title && b[l].sections.length))
 }

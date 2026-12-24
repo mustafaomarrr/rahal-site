@@ -1,10 +1,12 @@
 ---
 /**
- * Renders the structured bodies of travel guides (src/data/guides.json): intro paragraphs, then one <section> per body section with an h2 (id `${prefix}-n`),
+ * Renders the structured bodies of travel guides and entry-requirement pages (src/data/guides.json,
+ * src/data/visa.json): intro paragraphs, then one <section> per body section with an h2 (id `${prefix}-n`),
  * paragraphs, h3, lists, key/value facts (grouped into one grey list), tips (grey note) and Q&A runs
- * (the Faq accordion). Text is plain (escaped). A section with any href item is the old site's scraped
+ * (the Faq accordion). Visa pages add price tables, numbered steps and links to the official sites. Text is plain (escaped). A section with any href item is the old site's scraped
  * "More articles" list and is skipped (see isRelatedList). The leading underscore keeps this file out of routing.
  */
+import { Icon } from '../../../components/ui/Icon'
 import Faq from '../../../components/astro/Faq.astro'
 import { isRelatedList, type BodyItem, type BodySection } from '../../../lib/editorial'
 import { faqLd } from '../../../lib/seo'
@@ -97,6 +99,37 @@ const faq = faqLd(body.filter((s) => s.faqLd).flatMap((s) => s.segs.flatMap((seg
                     <li>{txt(li)}</li>
                   ))}
                 </ul>
+              ) : r.item.t === 'steps' ? (
+                <ol>
+                  {(r.item.items ?? []).map((li) => (
+                    <li>{txt(li)}</li>
+                  ))}
+                </ol>
+              ) : r.item.t === 'table' && r.item.rows ? (
+                <table class="max-sm:text-small">
+                  <thead>
+                    <tr>{r.item.rows[0].map((c) => <th scope="col" class="text-small text-soft">{c}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {r.item.rows.slice(1).map((row) => (
+                      <tr>{row.map((c, n) => (n === 0 ? <th scope="row" class="font-bold">{c}</th> : <td class="tabular-nums"><bdi>{c}</bdi></td>))}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : r.item.t === 'links' && r.item.links ? (
+                <ul class="official divide-y divide-line border-y border-line">
+                  {r.item.links.map((k) => (
+                    <li>
+                      <a href={k.href} target="_blank" rel="noopener noreferrer" class="flex min-h-14 items-center justify-between gap-4 py-3 text-body">
+                        <span>
+                          <span class="block font-bold">{k.label}</span>
+                          {k.text && <span class="block text-small text-soft">{k.text}</span>}
+                        </span>
+                        <Icon name="external" className="size-5" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               ) : r.item.t === 'tip' ? (
                 <div class="rounded-block border-s-4 border-forest bg-grey-50 p-5 text-body">
                   {r.item.title && <p class="font-bold">{txt(r.item.title)}</p>}
@@ -113,3 +146,14 @@ const faq = faqLd(body.filter((s) => s.faqLd).flatMap((s) => s.segs.flatMap((seg
   ))
 }
 {faq && <script type="application/ld+json" set:html={JSON.stringify(faq).replace(/</g, '\\u003c')} />}
+
+<style>
+  /* Tables start and end on the text's own edges; the smallest phones get tighter cells. */
+  tr > :first-child { padding-inline-start: 0; }
+  tr > :last-child { padding-inline-end: 0; }
+  @media (max-width: 23rem) { th, td { padding-inline: 0.2rem; font-size: var(--text-micro); } }
+  .official { list-style: none; padding: 0; }
+  .official li { margin: 0; }
+  .official a { text-decoration: none; }
+  .official a:hover span:first-child { text-decoration: underline; text-underline-offset: 4px; }
+</style>
