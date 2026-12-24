@@ -25,7 +25,6 @@ import HotelRow from '../../../components/astro/hotels/HotelRow.astro'
 import { starsLabel } from '../../../lib/stars'
 import ResultSkeleton from '../../../components/astro/ResultSkeleton.astro'
 import ResultStates from '../../../components/astro/ResultStates.astro'
-import PriceTrack from '../../../components/astro/PriceTrack.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
@@ -459,39 +458,41 @@ const cfg = {
                     <button type="button" class="qchip" data-chip={k} aria-pressed="false"><Icon name="check" className="qchip-i size-4" />{label}</button>
                   ))}
                 </div>
-              </div>
-              {/* Phones and tablets: filters (and the map, hotels on phones) at the bottom, in thumb reach, above the menu bar. */}
-              <div class="fab-row" data-fab-row>
-                <div class="fab">
-                  <button type="button" class="fab-btn" aria-controls="filters" aria-expanded="false" data-open-filters>
-                    <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden />
-                  </button>
+                {/* Far down the list: the same filter button (and map, hotels on phones) at the end of this bar, once the one by the count has scrolled away. */}
+                <div class="fbar-go">
                   {service === 'hotels' && (
-                    <button type="button" class="fab-btn fab-map" data-view="map" aria-pressed="false">
-                      <Icon name="place" className="size-5" />{v.hotels.map}
-                    </button>
+                    <button type="button" class="flt flt-i flt-map" data-view="map" aria-pressed="false" aria-label={v.hotels.map}><Icon name="place" className="size-5" /></button>
                   )}
+                  <button type="button" class="flt flt-i" aria-controls="filters" aria-expanded="false" data-open-filters><span class="sr-only">{t.filters}</span><Icon name="tune" className="size-5" /><span class="badge" data-active hidden /></button>
                 </div>
               </div>
               {service === 'flights' ? (
-                /* One quiet line above the flights: how many, sample prices, and the price alert switch. */
-                <div class="f-head">
+                /* One quiet line above the flights: how many, sample prices, and the filter button (phones and tablets). */
+                <div class="f-head" data-count-head>
                   <div class="min-w-0">
                     <h2 class="f-count" tabindex="-1" data-count-line><span data-count>{num(count)}</span> <span data-count-word>{resultWord(count)}</span></h2>
                     <p class="text-micro text-soft">{t.sample}</p>
                   </div>
-                  <PriceTrack locale={locale} base={cheapF.price} variant="inline" />
+                  <button type="button" class="flt" aria-controls="filters" aria-expanded="false" data-open-filters>
+                    <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden />
+                  </button>
                 </div>
               ) : (
-                /* Hotels: the count and the sample note on one line; the map switch sits at its end on laptops. */
-                <div class="f-head h-head">
+                /* Hotels: the count and the sample note; at the end the filter button (phones and tablets) and the map (a button on phones, a switch from tablets up). */
+                <div class="f-head h-head" data-count-head>
                   <div class="h-n">
                     <h2 class="f-count" tabindex="-1" data-count-line><span data-count>{num(count)}</span> <span data-count-word>{resultWord(count)}</span></h2>
                     <p class="text-micro text-soft">{sampleNote}. <a href="https://www.openstreetmap.org/copyright" class="osm" target="_blank" rel="noopener">© OpenStreetMap</a></p>
                   </div>
-                  <button type="button" role="switch" aria-checked="false" class="msw" data-map-switch>
-                    <Icon name="place" className="size-4" /><span>{v.hotels.map}</span><span class="msw-t" aria-hidden="true"><i /></span>
-                  </button>
+                  <div class="h-acts">
+                    <button type="button" class="flt flt-map" data-view="map" aria-pressed="false"><Icon name="place" className="size-5" />{v.hotels.map}</button>
+                    <button type="button" class="flt" aria-controls="filters" aria-expanded="false" data-open-filters>
+                      <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden />
+                    </button>
+                    <button type="button" role="switch" aria-checked="false" class="msw" data-map-switch>
+                      <Icon name="place" className="size-4" /><span>{v.hotels.map}</span><span class="msw-t" aria-hidden="true"><i /></span>
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -764,21 +765,18 @@ const cfg = {
   .qchip :global(.qchip-i) { display: none; }
   .qchip[aria-pressed="true"] { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
   .qchip[aria-pressed="true"] :global(.qchip-i) { display: block; }
-  /* Bottom filter / map buttons (phones and tablets). The toolbar copies stay for laptops. */
-  .fab-row { position: fixed; z-index: 34; inset-inline: 0; bottom: calc(var(--tabbar-h, 0px) + 0.75rem); display: flex; justify-content: center; pointer-events: none; }
-  .fab { display: flex; pointer-events: auto; border-radius: var(--radius-pill); background: var(--color-forest); color: var(--color-paper); overflow: hidden; }
-  .fab-btn { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.5rem; padding-inline: 1.25rem; font-weight: 700; font-size: var(--text-small); touch-action: manipulation; }
-  .fab-btn + .fab-btn { border-inline-start: 1px solid color-mix(in srgb, var(--color-paper) 30%, transparent); }
-  .fab-btn:active { background: color-mix(in srgb, var(--color-paper) 12%, transparent); }
-  .fab-btn:focus-visible { outline: 2px solid var(--color-volt); outline-offset: -4px; }
-  .fab .badge { background: var(--color-volt); color: var(--color-forest); }
-  .fab-map { display: none; }
-  @media (max-width: 47.99rem) { .fab-map { display: inline-flex; } }
-  @media (max-width: 63.99rem) { .results { padding-bottom: 4.5rem; } }
-  @media (min-width: 64rem) { .fab-row { display: none; } }
-  :global(.kb-open) .fab-row, :global(html.map-lock) .fab-row { display: none; }
-  /* The compare tray takes the same spot while it is open. */
-  :global(:root:has([data-cmp-tray]:not([hidden]))) .fab-row { display: none; }
+  /* The filter button sits in the page beside the count (phones and tablets); laptops show every filter in the bar. */
+  .flt { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding-inline: 1.1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-forest); font-size: var(--text-small); font-weight: 700; white-space: nowrap; touch-action: manipulation; transition: background-color 0.12s; }
+  .flt:active { background: var(--color-grey-100); }
+  .flt:has(.badge:not([hidden])) { background: var(--color-mint); }
+  .flt-i { min-width: 3rem; padding-inline: 0.75rem; }
+  .fbar-go { display: none; flex: none; gap: 0.5rem; }
+  .h-acts { display: flex; flex: none; align-items: center; gap: 0.5rem; }
+  @media (min-width: 48rem) { .h-acts { gap: 1.25rem; } }
+  @media (min-width: 48rem) { .flt-map { display: none; } }
+  @media (max-width: 63.99rem) { .fbar.is-past .fbar-go { display: flex; animation: flt-in 0.2s var(--ease-out-rahal); } }
+  @media (min-width: 64rem) { .flt { display: none; } }
+  @keyframes flt-in { from { opacity: 0; } }
   .count { margin-top: 0.85rem; font-size: var(--text-small); color: var(--color-ink-60); }
   .more-link { display: flex; align-items: center; gap: 0.6rem; min-height: 3.5rem; margin-top: 1rem; padding-inline: 1.1rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); font-weight: 700; font-size: var(--text-small); transition: border-color 0.2s; }
   .more-link:hover { border-color: var(--color-forest); }
@@ -825,13 +823,6 @@ const cfg = {
   /* A line under it only while flights slide beneath. */
   .fbar::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--color-grey-300); opacity: 0; transition: opacity 0.2s; }
   .fbar.is-stuck::after { opacity: 1; }
-  /* The floating filter button steps aside while reading down (like the site header) and is back on the way up. */
-  .is-pills .fab-row { transition: opacity 0.2s, transform 0.32s var(--ease-out-rahal), visibility 0.2s; }
-  :global(body:has(#site-header.is-hidden)) .is-pills .fab-row:not(:has(:focus-visible)) { opacity: 0; visibility: hidden; transform: translateY(1rem); }
-  /* All dates open: the filters step aside, so nothing lies over the days. */
-  :global(body:has(.tc-all[aria-expanded="true"])) .is-flights .fab-row { opacity: 0; visibility: hidden; }
-  /* The count and the price alert are one quiet line, not another box. */
-  .f-head :global(.pt-switch-s) { padding-inline: 0; background: none; border-color: transparent; }
   .opt { display: flex; align-items: baseline; gap: 0.5rem; margin-inline-start: auto; font-size: var(--text-micro); color: var(--color-ink-60); white-space: nowrap; }
   .opt :global(b) { min-width: 5.4rem; text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-forest); }
   .check:has(input:disabled), .tog:has(input:disabled) { cursor: not-allowed; opacity: 0.45; }
@@ -863,6 +854,8 @@ const cfg = {
     /* The chip row runs to the screen edge, so a cut chip reads as "more this way". */
     .fbar { margin-inline: -1.25rem; padding-inline-start: 1.25rem; }
     .fbar .qchips { padding-inline-end: 1.25rem; }
+    .fbar.is-past { padding-inline-end: 1.25rem; }
+    .fbar.is-past .qchips { padding-inline-end: 0; }
     /* In the sheet the panels are plain sections. */
     .f-pills .fp.is-open > .fp-panel { animation: none; }
   }
@@ -1021,7 +1014,7 @@ const cfg = {
     .fare .cmp-check { margin-block-end: -0.6rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .f-detail, .f-open :global(.more-i), .fp-btn :global(.fp-i), .fl-line, .fbar, .is-pills .fab-row { transition: none; }
+    .f-detail, .f-open :global(.more-i), .fp-btn :global(.fp-i), .fl-line, .fbar { transition: none; }
     .flight.is-open .f-detail-in > *, .fp.is-open > .fp-panel { animation: none !important; }
   }
 
@@ -1049,7 +1042,23 @@ const cfg = {
   @media (max-width: 47.99rem) { .h-head { min-height: 0; margin-top: 0.6rem; } .is-hotels .results { margin-top: 0.5rem; } .is-hotels .summary { gap: 0.5rem 0.75rem; padding-bottom: 0.35rem; } .is-hotels .page-in { padding-block-start: 0.5rem; } }
   .h-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; min-width: 0; }
   .h-head .f-count { font-size: var(--text-body); }
-  /* The map switch, the same control as Track prices on flights. Phones have the map on the button at the bottom. */
+  /* Phones: the count beside its two buttons, the sample note on the line under them. In the bar the chips step aside for the map. */
+  @media (max-width: 47.99rem) {
+    .h-head { flex-wrap: wrap; gap: 0.35rem 0.75rem; }
+    .h-n { display: contents; }
+    .h-n > p { order: 1; width: 100%; }
+    .h-head .f-count { white-space: nowrap; }
+    .is-hotels .fbar.is-past { justify-content: space-between; }
+    .is-hotels .fbar.is-past .qchips { display: none; }
+  }
+  @media (max-width: 23.5rem) {
+    .h-head { column-gap: 0.4rem; }
+    .h-acts { gap: 0.35rem; }
+    .h-acts .flt { padding-inline: 0.8rem; gap: 0.35rem; }
+    .h-acts .flt :global(svg) { display: none; }
+    .is-hotels .fbar.is-past .fp-sort .fp-btn > :global(svg:first-child) { display: none; }
+  }
+  /* The map switch, from tablets up. Phones have a map button in the same line. */
   .msw { display: none; align-items: center; gap: 0.5rem; min-height: 3rem; font-size: var(--text-small); font-weight: 700; }
   @media (min-width: 48rem) { .msw { display: inline-flex; } }
   .msw-t { position: relative; width: 2.85rem; height: 1.7rem; margin-inline-start: 0.1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 2px solid var(--color-grey-500); transition: background-color 0.2s, border-color 0.2s; }
@@ -1370,7 +1379,5 @@ const cfg = {
 
 <script>
   import { initSearchResults } from '../../../scripts/search-results'
-  import { initPriceTrack } from '../../../scripts/price-track'
   initSearchResults()
-  initPriceTrack()
 </script>

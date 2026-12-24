@@ -23,7 +23,6 @@ export const CURRENCIES = ['IQD', 'USD'] as const
 export const NOTIFICATIONS = [
   { id: 'trip', on: true },
   { id: 'deals', on: false },
-  { id: 'prices', on: false },
 ] as const
 
 /** How many travellers one browser can keep. */

@@ -53,6 +53,9 @@ type Cfg = {
 
 const DAY = 86_400_000
 
+/** In the page and laid out (not display: none). */
+const onScreen = (el: HTMLElement | null) => !!el?.isConnected && el.getClientRects().length > 0
+
 export async function initSearchResults() {
   const root = document.querySelector<HTMLElement>('[data-search]')
   if (!root) return
@@ -74,8 +77,6 @@ export async function initSearchResults() {
   const money = (n: number) => `${nf.format(n)} ${cfg.currency}`
   const saveUrl = () => {
     history.replaceState(null, '', `${location.pathname}?${q}`)
-    // Price tracking (price-track.ts) redraws for the new dates.
-    window.dispatchEvent(new Event('search:url'))
   }
   /** Short polite message for screen readers (a count, a sort), instead of reading the whole list. */
   const announcer = root.querySelector<HTMLElement>('[data-announce]')
@@ -698,7 +699,6 @@ export async function initSearchResults() {
   /* ── Filters sheet on phones and tablets ──────────── */
   const sheet = root.querySelector<HTMLElement>('[data-filters]')
   const scrim = root.querySelector<HTMLElement>('[data-scrim]')
-  const opener = root.querySelector<HTMLButtonElement>('[data-open-filters]')
   if (sheet && scrim) {
     let back: HTMLElement | null = null
     const isOpen = () => sheet.classList.contains('is-open')
@@ -720,7 +720,8 @@ export async function initSearchResults() {
         sheet.removeAttribute('aria-modal')
         sheet.removeAttribute('aria-labelledby')
         sheet.setAttribute('aria-label', document.getElementById('filters-title')?.textContent?.trim() ?? '')
-        ;(back && back.isConnected ? back : opener)?.focus({ preventScroll: true })
+        // Back to the button that opened it, or to its twin when a shorter list has swapped the two.
+        ;[back, ...root.querySelectorAll<HTMLElement>('[data-open-filters]')].find(onScreen)?.focus({ preventScroll: true })
       }
     }
     // Tab stays inside the open sheet.
@@ -753,6 +754,28 @@ export async function initSearchResults() {
   const bar = root.querySelector<HTMLElement>('[data-fbar]')
   if (mark && bar && 'IntersectionObserver' in window)
     new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting && e.boundingClientRect.top < 80), { rootMargin: '-64px 0px 0px 0px' }).observe(mark)
+
+  // Phones and tablets: once the filter button beside the count has gone under the bar, the bar shows its own.
+  const head = root.querySelector<HTMLElement>('[data-count-head]')
+  if (bar && head) {
+    let due = 0
+    const place = () => {
+      due = 0
+      bar.classList.toggle('is-past', head.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom)
+    }
+    const ask = () => (due ||= requestAnimationFrame(place))
+    addEventListener('scroll', ask, { passive: true })
+    addEventListener('resize', ask, { passive: true })
+    onFiltered.push(() => {
+      // Filtered from the bar, far down the list: back to the count and the first result, not the end of a shorter list.
+      if (mark && bar.classList.contains('is-past') && innerWidth < 1024)
+        requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: mark.getBoundingClientRect().top + scrollY - 64, behavior: 'instant' })))
+      ask()
+    })
+    // The bar moves when the site header slides in or out.
+    bar.addEventListener('transitionend', ask)
+    place()
+  }
 
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-more]')) {
     b.addEventListener('click', () => {
@@ -887,7 +910,7 @@ export async function initSearchResults() {
       })
       if (!was && phone.matches) mapBox?.querySelector<HTMLElement>('[data-map-back]')?.focus({ preventScroll: true })
     } else if (was && phone.matches) {
-      viewBtns.find((b) => b.dataset.view === 'map')?.focus({ preventScroll: true })
+      viewBtns.find((b) => b.dataset.view === 'map' && onScreen(b))?.focus({ preventScroll: true })
     }
     if (save) {
       q.set('view', v)

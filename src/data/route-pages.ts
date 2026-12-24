@@ -5,12 +5,10 @@
  *   Add 'EBL', 'BSR', 'NJF' or 'ISU' to get pages from those airports too.
  * - `places`: destination code (must exist in src/data/places.ts as a city), the URL word, the travel guide slug
  *   (src/data/guides.json) and the eSIM country code (home-finder.ts `countries`, or null when there is none).
- * - `priceAlert`: show the price alert sign-up for the route at the bottom of each page (design only, sends nothing).
  * Prices on these pages are placeholders until the real fares arrive.
  */
 export const ROUTE_PAGES = {
   on: true,
-  priceAlert: true,
   from: ['BGW'],
   /**
    * Search engines: a route page is indexed and listed in the sitemap only when its place has `index: true`.
