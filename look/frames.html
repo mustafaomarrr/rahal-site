@@ -1,10 +1,10 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>frames</title><style>body{margin:0;background:#c9cdcb;font:12px sans-serif}#f{display:flex;gap:16px;align-items:flex-start;padding:12px}figure{margin:0}iframe{border:0;background:#fff;display:block}</style></head><body><div id="f" aria-hidden="true"></div><pre id="r">loading</pre><script>
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>frames</title><style>body{margin:0;background:#c9cdcb;font:12px sans-serif}figure{margin:0}iframe{border:0;background:#fff;display:block}</style></head><body><div id="f" aria-hidden="true"></div><pre id="r">loading</pre><script>
 /* ?p=search/flights,flight/1&w=390&z=1&h=0 (0 = whole page) &do=js run in each frame after load &t=wait */
 const q=new URLSearchParams(location.search),w=+(q.get('w')||390),z=+(q.get('z')||1),H=+(q.get('h')||0),t=+(q.get('t')||1500),vh=+(q.get('vh')||(w<700?844:900));
-const base=location.pathname.replace(/[^/]*$/,'');const out=[];
+const base=location.pathname.replace(/[^/]*$/,'');const out=[];const host=document.getElementById('f'),root=host.attachShadow({mode:'closed'});root.innerHTML='<style>figure{margin:0}iframe{border:0;background:#fff;display:block}#g{display:flex;gap:16px;align-items:flex-start;padding:12px}</style><div id=g></div>';const G=root.getElementById('g');
 const ps=q.get('p').split(',');let left=ps.length;
 ps.forEach((p,i)=>{const [path,ww]=p.split('@');const W=+(ww||w);const fg=document.createElement('figure'),f=document.createElement('iframe');
-f.width=W;f.height=H||vh;f.style.zoom=z;fg.append(f);document.getElementById('f').append(fg);
+f.width=W;f.height=H||vh;f.style.zoom=z;fg.append(f);G.append(fg);
 f.onload=()=>{if(f.dataset.d)return;f.dataset.d=1;setTimeout(async()=>{const d=f.contentDocument,win=f.contentWindow;
 try{if(q.get('do'))await win.eval('(async()=>{'+q.get('do')+'})()')}catch(e){out.push(path+' do: '+e.message)}
 await new Promise(r=>setTimeout(r,500));
