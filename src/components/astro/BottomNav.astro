@@ -118,8 +118,6 @@ const items: { href: string; label: string; icon: IconName; on: boolean }[] = [
   @media (prefers-reduced-motion: no-preference) { .tabbar { transition: translate 0.2s var(--ease-out-rahal); } }
   @media (prefers-reduced-motion: reduce) { .tabbar a { transition: none; } .tabbar a:active { transform: none; } }
   :global(.kb-open) .tabbar { translate: 0 calc(100% + 1rem); }
-  /* The header's own bookings button would repeat the bar's on phones and tablets. */
-  @media (max-width: 63.99rem) { :global(:root:has(.tabbar) .hdr-bookings) { display: none; } }
   @media (min-width: 64rem) {
     .tabbar, .tabbar-space { display: none; }
     :global(:root:has(.tabbar)) { --tabbar-h: 0px; }

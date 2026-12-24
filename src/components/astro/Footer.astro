@@ -1,15 +1,15 @@
 ---
 /**
- * Site footer v5 (Dec 24 2026): two quiet rows. The logo, as small as in the header, and six links; under them the
- * company's name and four icons. On phones the icons sit beside the logo and the links stand in two columns.
- * Links: src/data/footer.ts. Words: src/i18n/pages/footer.ts. The checkout gets the one-line `compact` version.
+ * Site footer v6 (Dec 24 2026), after Rahal Corporate's: one quiet line on white. The small logo and the company's name
+ * on one side, three links on the other; on phones the links stand under the name. Links: src/data/footer.ts. Words:
+ * src/i18n/pages/footer.ts. The checkout gets the `compact` version, with the phone and WhatsApp for help while paying.
  */
 import { Icon } from '../ui/Icon'
 import { Logo } from '../ui/Logo'
 import { localePath, pick, type Locale } from '../../lib/i18n'
 import { ui } from '../../i18n/ui'
 import { footer } from '../../i18n/pages/footer'
-import { CONTACT, SOCIALS, whatsappLink } from '../../lib/site'
+import { CONTACT, whatsappLink } from '../../lib/site'
 import { FOOTER_LINKS } from '../../data/footer'
 
 interface Props {
@@ -22,7 +22,6 @@ const { locale, compact = false } = Astro.props
 const t = pick(ui, locale, 'ui')
 const f = pick(footer, locale, 'footer')
 const links = FOOTER_LINKS.filter((l) => l.on !== false).map((l) => ({ id: l.label, href: l.href.startsWith('http') ? l.href : localePath(locale, l.href), label: f.links[l.label] }))
-const icons = [{ id: 'whatsapp' as const, label: 'WhatsApp', href: whatsappLink() }, ...SOCIALS]
 ---
 
 {
@@ -40,18 +39,13 @@ const icons = [{ id: 'whatsapp' as const, label: 'WhatsApp', href: whatsappLink(
       </div>
     </footer>
   ) : (
-    <footer class="ft surface-forest cv-auto" style="--cv: 280px; --cv-m: 180px; --cv-l: 180px" data-footer>
+    <footer class="ft" data-footer>
       <div class="container-x ft-in">
-        <a href={localePath(locale, '/')} aria-label={t.a11y.home} class="ft-logo"><Logo className="h-7 w-16" /></a>
+        <a href={localePath(locale, '/')} aria-label={t.a11y.home} class="ft-logo"><Logo className="h-6 w-14" /></a>
+        <p class="ft-rights">{f.rights}</p>
         <ul class="ft-links">
           {links.map((l) => (
             <li><a href={l.href} class="ft-link">{l.label}</a></li>
-          ))}
-        </ul>
-        <p class="ft-rights">{f.rights}</p>
-        <ul class="ft-icons" aria-label={f.follow}>
-          {icons.map((s) => (
-            <li><a href={s.href} aria-label={s.label} rel="noopener" target="_blank"><Icon name={s.id} className="size-5" /></a></li>
           ))}
         </ul>
       </div>
@@ -60,36 +54,18 @@ const icons = [{ id: 'whatsapp' as const, label: 'WhatsApp', href: whatsappLink(
 }
 
 <style>
-  .ft-link { display: flex; min-height: 2.75rem; align-items: center; color: inherit; line-height: 1.4; }
+  .ft-link { display: flex; min-height: 3rem; align-items: center; color: inherit; line-height: 1.4; }
 
-  .ft { --ft-quiet: color-mix(in srgb, var(--color-mint) 68%, var(--color-forest)); padding-block: 1.75rem max(0.5rem, env(safe-area-inset-bottom)); }
-  /* The room the floating phone bar takes under the page carries the footer's own green, not a white strip. The one
-     pixel closes the seam some screens draw between the two. */
-  .ft ~ :global(.tabbar-space) { box-sizing: content-box; margin-top: -1px; padding-top: 1px; background: var(--color-forest); }
+  .ft { border-top: 1px solid var(--color-grey-200); background: var(--color-paper); padding-block: 0.75rem max(0.5rem, env(safe-area-inset-bottom)); color: var(--color-grey-700); font-size: var(--text-small); }
   /* Pages with their own buy or book bar have no menu bar: the last line stays above that bar too. */
   @media (max-width: 63.99rem) { .ft:not(:has(~ :global(.tabbar-space))) { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); } }
 
-  .ft-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .ft-logo { display: inline-flex; min-height: 3rem; align-items: center; justify-self: start; color: var(--color-volt); }
-  .ft-links { grid-area: 2 / 1 / auto / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; margin-block: 0.75rem; font-weight: 500; }
-  /* May run past its column: the icons keep to the far end of the row. */
-  .ft-rights { grid-area: 3 / 1; padding-block: 0.5rem; white-space: nowrap; font-size: var(--text-small); color: var(--ft-quiet); }
-  .ft-icons { grid-area: 1 / 2; display: flex; justify-self: end; margin-inline-end: -0.875rem; color: var(--ft-quiet); }
-  .ft-icons a { display: grid; width: 3rem; height: 3rem; place-items: center; transition: color 0.2s; }
+  .ft-in { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
+  .ft-logo { display: inline-flex; min-height: 3rem; align-items: center; color: var(--color-forest); }
+  .ft-links { display: flex; flex-basis: 100%; flex-wrap: wrap; column-gap: clamp(0.875rem, 4.5vw, 1.5rem); }
+  .ft a:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; border-radius: 0.375rem; }
+  @media (hover: hover) { .ft-link:hover { color: var(--color-forest); text-decoration: underline; text-underline-offset: 5px; } }
 
-  .ft a:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; border-radius: 0.375rem; }
-  @media (hover: hover) {
-    .ft-link:hover { text-decoration: underline; text-underline-offset: 5px; }
-    .ft-icons a:hover { color: var(--color-paper); }
-  }
-
-  @media (min-width: 48rem) {
-    .ft { padding-block: 2.5rem 1.5rem; }
-    .ft-in { row-gap: 1.25rem; }
-    .ft-links { grid-area: 1 / 2; display: flex; column-gap: clamp(1.25rem, 2.6vw, 2.25rem); margin-block: 0; white-space: nowrap; }
-    .ft-rights { grid-area: 2 / 1; }
-    .ft-icons { grid-area: 2 / 2; }
-  }
-
-  @media (prefers-reduced-motion: reduce) { .ft-icons a { transition: none; } }
+  @media (min-width: 48rem) { .ft-links { flex-basis: auto; margin-inline-start: auto; } }
+  @media (min-width: 64rem) { .ft { padding-block: 0.75rem; } }
 </style>
