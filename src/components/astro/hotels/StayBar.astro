@@ -90,11 +90,16 @@ const steppers = ['adults', 'children', 'rooms'] as const
   .sf-wd:not(:empty)::before { content: " · "; }
   .sf-g, .sf[data-stay-open="out"] { border-start-start-radius: 0; border-end-start-radius: 0; }
   .sf-g::before, .sf[data-stay-open="out"]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 1px; background: var(--color-grey-300); }
-  /* The part being set carries the forest line, so the calendar always says which date the next tap sets. */
-  .sf::after { content: ""; position: absolute; inset-inline: 0.75rem; bottom: -1px; height: 2px; background: var(--color-forest); scale: 0 1; transition: scale 0.24s var(--ease-out-rahal); }
-  .sf.is-now::after { scale: 1 1; }
+  /* The part being set is the white part of a grey field, as in the search bar on the homepage, so the calendar
+     always says which date the next tap sets. */
+  .stay-f { transition: background-color 0.2s, border-color 0.2s; }
+  .sf:hover { background: var(--color-grey-50); }
+  .stay-f:has(.is-now) { background: var(--color-grey-200); border-color: var(--color-grey-200); }
+  .stay-f:has(.is-now) .sf:hover { background: color-mix(in srgb, var(--color-grey-300) 60%, var(--color-grey-200)); }
+  .stay-f .sf.is-now, .stay-f .sf.is-now:hover { background: var(--color-paper); border-radius: calc(var(--radius-chip) - 1px); }
+  .sf.is-now::before, .sf.is-now + .sf::before, .sf.is-now + .sf-n + .sf::before { opacity: 0; }
+  .stay-f:has(.is-now) .sf-n { opacity: 0; } /* the calendar says the nights while it is open */
   .sf:focus-visible { outline-offset: -3px; }
-  @media (hover: hover) { .sf:hover::after { scale: 1 1; background: var(--color-grey-500); } .sf.is-now:hover::after { background: var(--color-forest); } }
   /* How long the stay is, on the line between the two dates. */
   .sf-n { display: none; }
   @media (min-width: 64rem) {
@@ -102,14 +107,13 @@ const steppers = ['adults', 'children', 'rooms'] as const
     .stay-f { grid-template-columns: minmax(0, 1fr) 0 minmax(0, 1fr) auto; }
     .sf { padding-inline: 1.1rem; }
     .sf[data-stay-open="out"] { padding-inline-start: 2.4rem; }
-    .sf-n:not(:empty) { position: relative; z-index: 1; display: block; justify-self: center; align-self: center; padding: 0.15rem 0.35rem; background: var(--color-paper); font-size: var(--text-micro); line-height: 1.4; color: var(--color-ink-60); white-space: nowrap; pointer-events: none; }
+    .sf-n:not(:empty) { position: relative; z-index: 1; display: block; justify-self: center; align-self: center; padding: 0.15rem 0.35rem; background: inherit; font-size: var(--text-micro); line-height: 1.4; color: var(--color-ink-60); white-space: nowrap; pointer-events: none; }
     .sf-g { min-width: 7.5rem; }
   }
   /* The smallest phones: both dates still read in full. */
   @media (max-width: 22.4rem) {
     .sf { padding-inline: 0.45rem; }
     .sf-v { font-size: var(--text-micro); line-height: 1.75; }
-    .sf::after { inset-inline: 0.45rem; }
   }
 
   .stay-scrim[hidden], .sp[hidden] { display: none !important; }
@@ -166,7 +170,7 @@ const steppers = ['adults', 'children', 'rooms'] as const
   .sg-b:not(:disabled):hover { border-color: var(--color-forest); }
   .sg-n { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-  @media (prefers-reduced-motion: reduce) { .sp, .sp.is-closing, .stay-scrim { animation: none; } .sf::after { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .sp, .sp.is-closing, .stay-scrim { animation: none; } }
 </style>
 
 <!-- The days are made by stay-bar.ts at runtime, so their styles are global. -->
