@@ -2,24 +2,29 @@
 /**
  * /esim/plan/[id] — one eSIM plan (design pass Dec 17 2026). Opens from "Buy" on a plan card on /search/esim
  * and keeps its query (country, days, data), so the page names the same country as the results.
- * Patterns: Airalo and Holafly plan pages (data and validity up top, price per day, what you get, coverage,
- * "check your phone" before buying, how it works in 3 steps, FAQ), Klook (other plans for the same place).
+ * Patterns: Airalo (plans grouped by how long they last, one tap to change), Revolut and N26 (plain rows with a
+ * radio dot, one button at the bottom), Holafly (price per day), Klook (phone check before paying).
+ * The page is one column of plain sections split by lines, with one bordered summary beside it on laptops.
+ * Picking another plan changes the total, the address and the checkout link in place (src/scripts/esim-plan.ts).
  * Content: sample plans (src/data/search-sample.ts); steps and FAQ are the live eSIM page copy.
  */
 import { monthlyPart, SHOWN_MONTHS } from '../../../../lib/aqsati'
 import Base from '../../../../layouts/Base.astro'
 import StepBar from '../../../../components/astro/StepBar.astro'
+import EsimPhoneCheck from '../../../../components/astro/EsimPhoneCheck.astro'
+import EsimCheckSheet from '../../../../components/astro/EsimCheckSheet.astro'
 import TripBundle from '../../../../components/astro/TripBundle.astro'
 import Faq from '../../../../components/astro/Faq.astro'
 import { Icon } from '../../../../components/ui/Icon'
-import { LOCALES, formatNumber, localePath, pick, tr, type Locale } from '../../../../lib/i18n'
+import { LOCALES, formatNumber, localePath, numberLocale, pick, tr, type Locale } from '../../../../lib/i18n'
 import { searchCopy } from '../../../../i18n/pages/search'
 import { detailCopy } from '../../../../i18n/pages/detail'
 import { esimPage } from '../../../../i18n/pages/esim-page'
 import { samplePlans } from '../../../../data/search-sample'
 import { esimFacts } from '../../../../data/detail-sample'
+import { esimCheck } from '../../../../i18n/pages/esim-check'
 import faq from '../../../../data/faq.json'
-import { places, say } from '../../../../data/places'
+import { esimPlaceNames, flag } from '../../../../data/esim-destinations'
 import { ESIM_GUIDES, guidePath } from '../../../../data/esim-guides'
 import { esimGuides } from '../../../../i18n/pages/esim-guides'
 
@@ -40,10 +45,11 @@ const money = (n: number) => `${num(n)} ${s.currency}`
 const rules = new Intl.PluralRules(locale === 'ku' ? 'ar' : locale)
 const dayWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (s.esim.daysOne ?? s.esim.days) : r === 'few' ? (s.esim.daysFew ?? s.esim.days) : s.esim.days }
 const gbText = (gb: number) => (gb === 0 ? s.esim.unlimited : `${num(gb)} GB`)
-const perDay = Math.ceil(plan.price / plan.days / 50) * 50
+const perDay = (p: { price: number; days: number }) => Math.ceil(p.price / p.days / 50) * 50
+const daysText = (n: number) => `${num(n)} ${dayWord(n)}`
 
-/** Place names for every code, from the one list in src/data/places.ts. */
-const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
+/** Every country and bundle an eSIM is sold for, so the page never names the wrong place. */
+const names = esimPlaceNames(locale)
 
 const included = [
   { icon: 'signal', text: t.speed, latin: esimFacts.speed },
@@ -52,193 +58,197 @@ const included = [
   { icon: 'clock', text: t.instant },
   { icon: 'calendarCheck', text: t.keepNumber },
 ] as const
-const others = samplePlans.map((p, n) => ({ ...p, n })).filter((p) => p.n !== i)
+/** The plans, grouped by how many days they last. */
+const plans = samplePlans.map((p, n) => ({ ...p, id: n + 1 }))
+const lengths = [...new Set(plans.map((p) => p.days))].sort((a, b) => a - b)
 const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: tr(q.q, locale), a: tr(q.a, locale) })), ...e.faq.edu]
-const cfg = { names, plan: i + 1, price: plan.price }
+const cfg = { names, intl: numberLocale[locale], currency: s.currency }
+const buy = `kind=esim&plan=${i + 1}`
 ---
 
-<Base locale={locale} path={`/esim/plan/${i + 1}`} pageId="esim-plan" title={`${t.title} · ${gbText(plan.gb)} · ${num(plan.days)} ${dayWord(plan.days)}`} noindex>
-  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-esim-plan={JSON.stringify(cfg)} data-viewed="esim">
+<Base locale={locale} path={`/esim/plan/${i + 1}`} pageId="esim-plan" title={`${t.title} · ${gbText(plan.gb)} · ${daysText(plan.days)}`} noindex>
+  <div class="dt bg-paper pb-28 lg:pb-20" data-esim-plan={JSON.stringify(cfg)} data-viewed="esim">
     <StepBar locale={locale} back="/search/esim" />
 
     <div class="container-x">
       <div class="grid-2">
-        <div class="min-w-0 space-y-4">
-          <!-- The plan -->
-          <section class="card hero" aria-labelledby="plan-h">
-            <span class="sim" aria-hidden="true"><Icon name="sim" className="size-7" /></span>
-            <div class="min-w-0">
-              <p class="text-small text-soft">{t.title} {t.to} <span data-country>{names.TR}</span></p>
-              <h1 id="plan-h" class="title"><bdi>{gbText(plan.gb)}</bdi> · {num(plan.days)} {dayWord(plan.days)}</h1>
-              <p class="hint"><span class="text-soft">{t.goodFor}</span> {s.v2.esim.hints[plan.gb as keyof typeof s.v2.esim.hints]}</p>
+        <div class="min-w-0">
+          <!-- Where, then which plan -->
+          <section aria-labelledby="plan-h">
+            <div class="head">
+              <img src={flag('TR')} alt="" width="56" height="56" class="flag" data-flag decoding="async" />
+              <span class="flag globe" data-globe hidden aria-hidden="true"><Icon name="globe" className="size-7" /></span>
+              <div class="min-w-0">
+                <h1 id="plan-h" class="title">{t.title} {t.to} <span data-country>{names.TR}</span></h1>
+                <p class="text-small text-soft">{s.v2.esim.qr} · {s.v2.esim.instant}</p>
+              </div>
             </div>
-            <dl class="facts">
-              <div><dt>{s.esim.data}</dt><dd><bdi>{gbText(plan.gb)}</bdi></dd></div>
-              <div><dt>{s.esim.validity}</dt><dd>{num(plan.days)} {dayWord(plan.days)}</dd></div>
-              <div><dt>{s.v2.esim.price}</dt><dd>{money(plan.price)}</dd></div>
-              <div><dt>{t.perDay}</dt><dd>{money(perDay)}</dd></div>
-            </dl>
+
+            <fieldset class="len">
+              <legend class="lbl">{s.esim.validity}</legend>
+              <div class="len-row">
+                {lengths.map((n) => (
+                  <label class="len-o"><input type="radio" name="len" value={n} checked={n === plan.days} data-len class="sr-only" /><span>{daysText(n)}</span></label>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset class="sizes">
+              <legend class="lbl">{s.esim.data}</legend>
+              {lengths.map((n) => (
+                <div class="group" data-group={n} hidden={n !== plan.days}>
+                  {plans.filter((p) => p.days === n).map((p) => (
+                    <label class="opt">
+                      <input type="radio" name="plan" value={p.id} checked={p.id === i + 1} data-gb={p.gb} data-price={p.price} data-inst={num(monthlyPart(p.price))} data-label={`${p.gb === 0 ? gbText(0) : `\u2068${gbText(p.gb)}\u2069`} · ${daysText(p.days)}`} class="sr-only" />
+                      <span class="dot" aria-hidden="true" />
+                      <span class="min-w-0 flex-1">
+                        <span class="block text-h3 font-bold"><bdi>{gbText(p.gb)}</bdi></span>
+                        <span class="block text-small text-soft">{s.v2.esim.hints[p.gb as keyof typeof s.v2.esim.hints]}</span>
+                      </span>
+                      <span class="opt-p">
+                        <span class="block font-bold">{money(p.price)}</span>
+                        <span class="block text-micro text-soft">{money(perDay(p))} {t.perDay}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </fieldset>
+            <p class="inst lg:hidden">{s.instalments} <bdi>{num(SHOWN_MONTHS)} × <span data-plan-inst>{num(monthlyPart(plan.price))}</span></bdi> {s.perMonth}</p>
+          </section>
+
+          <!-- Phone check: before money changes hands, without leaving the page -->
+          <section class="sec">
+            <EsimPhoneCheck locale={locale} text={pick(esimCheck, locale, 'esim-check').sheet.results} tone="line" class="plain" />
           </section>
 
           <!-- What you get -->
-          <section class="card" aria-labelledby="inc-h">
+          <section class="sec" aria-labelledby="inc-h">
             <h2 id="inc-h" class="h2">{t.included}</h2>
             <ul class="inc">
               {included.map((x) => (
-                <li><span class="inc-i"><Icon name={x.icon} className="size-5" /></span><span>{x.text}{'latin' in x && <> <bdi>{x.latin}</bdi></>}</span></li>
+                <li><Icon name={x.icon} className="size-5 shrink-0" /><span>{x.text}{'latin' in x && <> <bdi>{x.latin}</bdi></>}</span></li>
               ))}
             </ul>
-          </section>
-
-          <!-- Complete your trip: flights to the country -->
-          <TripBundle locale={locale} page="esim" />
-
-          <!-- Phone check: before money changes hands -->
-          <section class="card check" aria-labelledby="chk-h">
-            <span class="chk-i" aria-hidden="true"><Icon name="smartphone" className="size-6" /></span>
-            <div class="min-w-0 flex-1">
-              <h2 id="chk-h" class="font-bold">{t.check}</h2>
-              <p class="text-small text-soft">{t.checkBody}</p>
-            </div>
-            <a href={L('/services/esim/check')} class="btn btn-forest btn-sm">{t.checkCta}<Icon name="chevron" className="size-4" /></a>
-          </section>
-
-          <!-- Coverage -->
-          <section class="card" aria-labelledby="cov-h">
-            <h2 id="cov-h" class="h2">{t.coverage}</h2>
-            <dl class="rows">
-              <div><dt>{t.country}</dt><dd data-country>{names.TR}</dd></div>
-              <div><dt>{t.network}</dt><dd><bdi>{esimFacts.speed}</bdi></dd></div>
-            </dl>
-            <p class="note"><Icon name="info" className="size-4 shrink-0" />{t.networksPh}</p>
+            <p class="note">{t.networksPh}</p>
           </section>
 
           <!-- How it works (live copy) -->
-          <section class="card" aria-labelledby="how-h">
+          <section class="sec" aria-labelledby="how-h">
             <h2 id="how-h" class="h2">{e.how.title}</h2>
             <ol class="how">
               {e.how.steps.map((x, n) => (
                 <li><span class="how-n">{num(n + 1)}</span><span class="min-w-0"><span class="block font-bold">{x.title}</span><span class="block text-small text-soft">{x.body}</span></span></li>
               ))}
             </ol>
-            <h3 class="mt-5 text-small font-bold" id="guides-h">{gc.links.guides}</h3>
-            <ul class="guides" aria-labelledby="guides-h">
-              {ESIM_GUIDES.map((g) => (
-                <li><a href={L(guidePath(g.id))} class="guide"><Icon name="smartphone" className="size-4" />{gc.phones[g.id]}</a></li>
-              ))}
-            </ul>
+            <div class="guides">
+              <h3 class="text-small text-soft" id="guides-h">{gc.links.guides}</h3>
+              <ul aria-labelledby="guides-h">
+                {ESIM_GUIDES.map((g) => <li><a href={L(guidePath(g.id))} class="link">{gc.phones[g.id]}</a></li>)}
+              </ul>
+            </div>
           </section>
 
-          <!-- Other plans for this country -->
-          <section aria-labelledby="oth-h">
-            <div class="oth-head">
-              <h2 id="oth-h" class="h2">{t.other}</h2>
-              <a href={L('/search/esim')} class="link" data-carry>{t.seeAll}</a>
-            </div>
-            <ul class="oth" data-drag>
-              {others.map((p) => (
-                <li>
-                  <a href={L(`/esim/plan/${p.n + 1}`)} class="oth-card" data-carry>
-                    <span class="font-bold"><bdi>{gbText(p.gb)}</bdi></span>
-                    <span class="text-small text-soft">{num(p.days)} {dayWord(p.days)}</span>
-                    <span class="mt-auto font-bold">{money(p.price)}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <!-- Complete your trip: flights to the country -->
+          <TripBundle locale={locale} page="esim" />
 
           <!-- FAQ (live copy) -->
-          <section aria-labelledby="faq-h">
-            <h2 id="faq-h" class="h2 mb-3">{e.faq.title}</h2>
+          <section class="sec" aria-labelledby="faq-h">
+            <h2 id="faq-h" class="h2 mb-4">{e.faq.title}</h2>
             <Faq items={faqItems} jsonLd={false} />
           </section>
         </div>
 
+        <!-- Laptop summary; phones and tablets have the bar at the bottom instead -->
         <aside class="sum" aria-labelledby="sum-h">
-          <h2 id="sum-h" class="text-small text-soft">{s.v2.esim.yourPlan}</h2>
-          <p class="sum-c"><Icon name="globe" className="size-5" /><span data-country>{names.TR}</span></p>
+          <h2 id="sum-h" class="text-h3 font-bold">{s.v2.esim.yourPlan}</h2>
           <dl class="rows">
-            <div><dt>{s.esim.data}</dt><dd><bdi>{gbText(plan.gb)}</bdi></dd></div>
-            <div><dt>{s.esim.validity}</dt><dd>{num(plan.days)} {dayWord(plan.days)}</dd></div>
+            <div><dt><span class="block font-medium text-forest" data-country>{names.TR}</span><span class="block" data-plan-label data-viewed-title><bdi>{gbText(plan.gb)}</bdi> · {daysText(plan.days)}</span></dt><dd data-plan-price>{money(plan.price)}</dd></div>
+            <div data-plan-extras hidden><dt>{d.trip.extras}</dt><dd data-plan-extras-sum></dd></div>
           </dl>
-          <div class="sum-total"><span>{d.total}</span><b>{money(plan.price)}</b></div>
-          <p class="inst"><Icon name="payments" className="size-4" />{s.instalments} <bdi>{num(SHOWN_MONTHS)} × {num(monthlyPart(plan.price))}</bdi> {s.perMonth}</p>
-          <a href={L('/checkout')} class="btn btn-primary btn-block mt-4" data-carry={`kind=esim&plan=${i + 1}`}>{t.buy}<Icon name="chevron" className="size-4" /></a>
-          <ul class="sum-ticks">
-            <li><Icon name="qr" className="size-4" />{s.v2.esim.qr}</li>
-            <li><Icon name="clock" className="size-4" />{s.v2.esim.instant}</li>
-          </ul>
+          <div class="sum-total"><span>{d.total}</span><b data-plan-total>{money(plan.price)}</b></div>
+          <p class="inst">{s.instalments} <bdi>{num(SHOWN_MONTHS)} × <span data-plan-inst>{num(monthlyPart(plan.price))}</span></bdi> {s.perMonth}</p>
+          <a href={L('/checkout')} class="btn btn-primary btn-block mt-5" data-buy data-carry={buy}>{t.buy}</a>
         </aside>
       </div>
     </div>
 
     <div class="bar-fixed">
       <div class="min-w-0">
-        <p class="text-micro text-soft truncate"><bdi>{gbText(plan.gb)}</bdi> · {num(plan.days)} {dayWord(plan.days)}</p>
-        <p class="font-bold">{money(plan.price)}</p>
+        <p class="text-micro text-soft truncate" data-plan-label><bdi>{gbText(plan.gb)}</bdi> · {daysText(plan.days)}</p>
+        <p class="font-bold" data-plan-total>{money(plan.price)}</p>
       </div>
-      <a href={L('/checkout')} class="btn btn-primary" data-carry={`kind=esim&plan=${i + 1}`}>{t.buy}</a>
+      <a href={L('/checkout')} class="btn btn-primary" data-buy data-carry={buy}>{t.buy}</a>
     </div>
+    <p class="sr-only" aria-live="polite" data-live></p>
   </div>
+  <EsimCheckSheet locale={locale} />
 </Base>
 
 <style>
-  .grid-2 { display: grid; gap: 1.5rem 2rem; padding-top: clamp(1rem, 3vw, 1.75rem); }
-  @media (min-width: 64rem) { .grid-2 { grid-template-columns: minmax(0, 1fr) clamp(19rem, 28vw, 23rem); align-items: start; } }
-  .card { padding: clamp(1rem, 3vw, 1.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
-  .h2 { font-size: var(--text-h3); font-weight: 700; line-height: 1.35; }
+  .grid-2 { display: grid; gap: 1.5rem clamp(2rem, 5vw, 4rem); padding-top: clamp(1.25rem, 3vw, 2.25rem); }
+  @media (min-width: 64rem) { .grid-2 { grid-template-columns: minmax(0, 1fr) clamp(19rem, 28vw, 22rem); align-items: start; } }
+  .sec { margin-top: clamp(1.5rem, 4vw, 2.25rem); padding-top: clamp(1.5rem, 4vw, 2.25rem); border-top: 1px solid var(--color-line); }
+  .h2 { font-size: var(--text-h2); font-weight: 700; line-height: 1.35; }
+  .lbl { font-weight: 700; }
 
-  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; container-type: inline-size; }
-  .sim { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: var(--radius-chip); background: var(--color-mint); }
-  .title { font-size: clamp(var(--text-h2), 1.1rem + 1.6vw, var(--text-h1)); font-weight: 700; line-height: 1.3; }
-  .hint { margin-top: 0.25rem; font-size: var(--text-small); }
-  .facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
-  @container (min-width: 36rem) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .facts div { padding: 0.75rem 0.9rem; border-radius: var(--radius-chip); background: var(--color-grey-50); }
-  .facts dt { font-size: var(--text-micro); color: var(--color-ink-60); }
-  .facts dd { font-weight: 700; white-space: nowrap; }
+  .head { display: flex; align-items: center; gap: 1rem; }
+  .flag { width: 3.5rem; height: 3.5rem; flex: none; border-radius: 99px; object-fit: cover; }
+  img.flag { outline: 1px solid var(--color-line); outline-offset: -1px; } /* white flags (Georgia, Japan) keep an edge */
+  .flag[hidden] { display: none; }
+  .globe { display: grid; place-items: center; }
+  .title { font-size: clamp(var(--text-h2), 1rem + 1.6vw, var(--text-h1)); font-weight: 700; line-height: 1.3; }
 
-  .inc { display: grid; gap: 0.75rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  /* How long: plain words with a line under the picked one. */
+  .len { margin-top: 1.75rem; }
+  .len-row { display: flex; gap: 1.75rem; border-bottom: 1px solid var(--color-line); }
+  .len-o { position: relative; display: flex; align-items: center; min-height: 3rem; color: var(--color-ink-60); cursor: pointer; }
+  .len-o::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--color-forest); transform: scaleX(0); transition: transform 0.2s var(--ease-out-rahal); }
+  .len-o:hover { color: var(--color-forest); }
+  .len-o:has(:checked) { color: var(--color-forest); font-weight: 700; }
+  .len-o:has(:checked)::after { transform: none; }
+
+  .sizes { margin-top: 1.5rem; }
+  .group[hidden] { display: none; }
+  .opt { display: flex; align-items: center; gap: 0.9rem; min-height: 4.5rem; padding-block: 0.75rem; border-bottom: 1px solid var(--color-line); cursor: pointer; }
+  .dot { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 99px; border: 2px solid var(--color-grey-500); transition: border-width 0.12s; }
+  .opt:last-child { border-bottom: 0; }
+  .opt:hover .dot { border-color: var(--color-forest); }
+  .opt:has(:checked) .dot { border-color: var(--color-forest); border-width: 0.45rem; }
+  .opt:has(:focus-visible), .len-o:has(:focus-visible) { outline: 3px solid var(--color-forest); outline-offset: 2px; border-radius: var(--radius-field); }
+  .opt-p { flex: none; text-align: end; font-variant-numeric: tabular-nums; }
+  .inst { margin-top: 0.5rem; font-size: var(--text-small); color: var(--color-ink-60); }
+
+  /* The phone check sits in the page as a plain row. */
+  .sec :global(.esim-prompt.plain) { padding: 0; border: 0; border-radius: 0; font-size: var(--text-body); }
+  .sec :global(.esim-prompt.plain .esim-prompt-ico) { inline-size: 1.5rem; background: none; }
+
+  .inc { display: grid; gap: 0.9rem 1.5rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
   .inc li { display: flex; align-items: center; gap: 0.75rem; }
-  .inc-i { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: 99px; background: var(--color-grey-100); }
+  .note { margin-top: 1rem; font-size: var(--text-small); color: var(--color-ink-60); }
 
-  .check { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; background: var(--color-mint); border-color: transparent; }
-  .chk-i { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border-radius: 99px; background: var(--color-paper); }
-  .check .btn { min-height: 3rem; }
-
-  .rows { display: grid; gap: 0.6rem; margin-top: 1rem; }
-  .rows div { display: flex; justify-content: space-between; gap: 1rem; }
-  .rows dt { color: var(--color-grey-700); }
-  .rows dd { font-weight: 500; }
-  .note { display: flex; gap: 0.4rem; margin-top: 0.85rem; font-size: var(--text-micro); color: var(--color-ink-60); }
-
-  .how { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .how { display: grid; gap: 1.1rem 1.5rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
   .how li { display: flex; gap: 0.75rem; }
-  .how-n { display: grid; place-items: center; width: 2rem; height: 2rem; flex: none; border-radius: 99px; background: var(--color-volt); font-weight: 700; }
+  .how-n { flex: none; min-width: 1rem; font-size: var(--text-h2); font-weight: 700; line-height: 1.25; }
+  .guides { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin-top: 1rem; }
+  .guides ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  .link { display: inline-flex; align-items: center; min-height: 3rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 
-  .oth-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-  .link { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-  .oth { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(8.5rem, 30%, 10.5rem); gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.5rem; margin-top: 0.5rem; scrollbar-width: thin; }
-  .oth li { scroll-snap-align: start; }
-  .oth-card { display: flex; flex-direction: column; gap: 0.2rem; height: 100%; min-height: 7.5rem; padding: 1rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); transition: border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .oth-card:hover { border-color: var(--color-forest); }
-  .oth-card:active { transform: scale(0.98); }
+  .sum { display: none; padding: 1.5rem; border-radius: var(--radius-block); border: 1px solid var(--color-line); }
+  @media (min-width: 64rem) { .sum { display: block; position: sticky; top: 1.5rem; } }
+  .rows { display: grid; gap: 0.75rem; margin-top: 1rem; font-size: var(--text-small); }
+  .rows div { display: flex; justify-content: space-between; gap: 1rem; }
+  .rows div[hidden] { display: none; }
+  .rows dt { color: var(--color-ink-60); }
+  .rows dd { font-weight: 500; white-space: nowrap; }
+  .sum-total { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-line); font-weight: 700; }
+  .sum-total b { font-size: var(--text-h2); font-variant-numeric: tabular-nums; }
+  .sum .inst { margin-top: 0.4rem; }
 
-  .sum { padding: clamp(1.1rem, 3vw, 1.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
-  @media (min-width: 64rem) { .sum { position: sticky; top: 1.5rem; } }
-  .sum-c { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.25rem; font-size: var(--text-h3); font-weight: 700; }
-  .sum-total { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); font-weight: 700; }
-  .sum-total b { font-size: var(--text-h2); }
-  .inst { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.6rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
-  .sum-ticks { display: grid; gap: 0.4rem; margin-top: 1rem; font-size: var(--text-small); color: var(--color-grey-700); }
-  .sum-ticks li { display: flex; align-items: center; gap: 0.4rem; }
-  .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-grey-200); }
+  .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-line); }
+  .bar-fixed .btn { flex: 0 1 14rem; }
   @media (min-width: 64rem) { .bar-fixed { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .oth-card { transition: none; } }
-  .guides { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
-  .guide { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 3rem; padding-inline: 0.875rem; border: 1px solid var(--color-grey-500); border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
-  .guide:hover { border-color: var(--color-forest); }
+  @media (prefers-reduced-motion: reduce) { .len-o::after, .dot { transition: none; } }
 </style>
 
 <script>

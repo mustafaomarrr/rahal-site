@@ -169,3 +169,6 @@ export function esimCountries(locale: Locale) {
 
 /** Codes the eSIM results page can show a name for (countries, bundles, global). */
 export const esimCodes = () => [...COUNTRY_CODES.filter((c) => c !== 'IL'), ...allRegions.map((r) => r.code)]
+
+/** Code to name for everything on the list, for pages that name the country from the address. */
+export const esimPlaceNames = (locale: Locale): Record<string, string> => Object.fromEntries(esimCodes().map((c) => [c, esimName(c, locale)]))
