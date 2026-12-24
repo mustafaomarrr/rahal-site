@@ -15,6 +15,8 @@ const ar = {
   lead: 'كل حجوزاتك بمكان واحد: طيران وفنادق وeSIM وتأشيرات.',
   currency: 'د.ع',
   tabsLabel: 'الحجوزات',
+  kindsLabel: 'نوع الحجز',
+  visas: 'تأشيرات',
   tabs: { current: 'الحالية', past: 'السابقة', requests: 'الطلبات', drafts: 'المسودات' },
   kinds: { flight: 'طيران', hotel: 'فندق', esim: 'eSIM' },
   status: { issued: 'التذكرة صادرة', confirmed: 'مؤكد', pending: 'بانتظار الدفع', cancelled: 'ملغي', draft: 'مسودة' },
@@ -30,6 +32,8 @@ const ar = {
   aqsati: 'أقساطي: دفعت {paid} من {of} أقساط',
   empty: 'ما عندك طلبات تعديل أو إلغاء حالياً.',
   emptyCta: 'دوّر على طيران',
+  /** One kind of booking with nothing in the open list; worded like the empty My eSIMs line. */
+  emptyKind: { flight: 'ما عندك حجوزات طيران هنا لحد الآن.', hotel: 'ما عندك حجوزات فنادق هنا لحد الآن.', esim: 'ما عندك eSIM هنا لحد الآن.', visa: 'ما عندك تأشيرات هنا لحد الآن.' },
   manage: {
     open: 'إدارة الحجز',
     close: 'سكّر',
@@ -127,6 +131,8 @@ export const bookings: Localized<typeof ar> = {
     lead: 'All your bookings in one place: flights, hotels, eSIMs and visas.',
     currency: 'IQD',
     tabsLabel: 'Bookings',
+    kindsLabel: 'Type of booking',
+    visas: 'Visas',
     tabs: { current: 'Current', past: 'Past', requests: 'Requests', drafts: 'Drafts' },
     kinds: { flight: 'Flight', hotel: 'Hotel', esim: 'eSIM' },
     status: { issued: 'Ticket issued', confirmed: 'Confirmed', pending: 'Pending payment', cancelled: 'Cancelled', draft: 'Draft' },
@@ -142,6 +148,8 @@ export const bookings: Localized<typeof ar> = {
     aqsati: 'Aqsati: {paid} of {of} paid',
     empty: 'You have no change or cancellation requests right now.',
     emptyCta: 'Search flights',
+    /** One kind of booking with nothing in the open list; worded like the empty My eSIMs line. */
+    emptyKind: { flight: 'You have no flights here yet.', hotel: 'You have no hotels here yet.', esim: 'You have no eSIMs here yet.', visa: 'You have no visas here yet.' },
     manage: {
       open: 'Manage booking',
       close: 'Close',
@@ -236,6 +244,8 @@ export const bookings: Localized<typeof ar> = {
     lead: 'هەموو حجزەکانت لە یەک شوێندان: فڕین، هوتێل، eSIM و ڤیزا.',
     currency: 'د.ع',
     tabsLabel: 'حجزەکان',
+    kindsLabel: 'جۆری حجز', // DRAFT ku – team review
+    visas: 'ڤیزا',
     tabs: { current: 'ئێستا', past: 'ڕابردوو', requests: 'داواکارییەکان', drafts: 'ڕەشنووس' },
     kinds: { flight: 'فڕین', hotel: 'هوتێل', esim: 'eSIM' },
     status: { issued: 'بلیت دەرچوو', confirmed: 'پشتڕاستکرایەوە', pending: 'چاوەڕێی پارەدان', cancelled: 'هەڵوەشایەوە', draft: 'ڕەشنووس' },
@@ -251,6 +261,8 @@ export const bookings: Localized<typeof ar> = {
     aqsati: 'ئەقساتی: {paid} لە {of} قیست دراوە',
     empty: 'ئێستا هیچ داواکارییەکی گۆڕین یان هەڵوەشاندنەوەت نییە.',
     emptyCta: 'بەدوای فڕیندا بگەڕێ',
+    /** One kind of booking with nothing in the open list; worded like the empty My eSIMs line. DRAFT ku – team review */
+    emptyKind: { flight: 'هێشتا هیچ فڕینێکت لێرە نییە.', hotel: 'هێشتا هیچ هوتێلێکت لێرە نییە.', esim: 'هێشتا هیچ eSIMێکت لێرە نییە.', visa: 'هێشتا هیچ ڤیزایەکت لێرە نییە.' },
     // DRAFT ku – team review (Manage booking)
     manage: {
       open: 'بەڕێوەبردنی حجز',

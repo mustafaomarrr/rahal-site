@@ -1,9 +1,12 @@
 ---
 /**
- * My bookings, design pass Dec 17 2026. Borrowed from Rahal's corporate booking app: a segmented tab bar
- * (Current, Past, Requests, Drafts), one card per booking with a status badge and a copyable booking reference.
+ * My bookings, design pass Dec 17 2026: one card per booking with a status badge and a copyable booking reference.
+ * Two choices on top (Dec 24): four big tabs filter by kind (flights, hotels, visas, eSIM; press the open one again
+ * for everything), and a quiet row picks the list (Current, Past, Requests, Drafts). The eSIM tab shows My eSIMs
+ * (components/astro/MyEsims.astro): the ones in use under Current, the ended ones under Past.
  * Design preview only: every booking, reference and price is a sample; nothing is loaded, saved or sent.
- * Without JS the Current tab shows; with JS the tabs switch in place and the open tab is kept in ?tab=.
+ * Without JS the Current list shows; with JS both choices switch in place and are kept in the address
+ * (src/lib/bookings-view.ts).
  * Manage booking (Booking/Expedia pattern): one dialog filled per booking with its change and cancel rules
  * (src/data/booking-rules.ts), the receipt, an .ics calendar file, and date change or cancellation requests
  * that only add a card to the Requests tab (demo: nothing is sent).
@@ -22,6 +25,9 @@ import type { LineIconName } from '../../lib/line-icons'
 import { dateLocale } from '../../lib/date-locale'
 import { detailCopy } from '../../i18n/pages/detail'
 import { ui } from '../../i18n/ui'
+import { homeFinder } from '../../i18n/pages/home-finder'
+import { homeLayout } from '../../i18n/pages/home-layout'
+import { BOOKING_KINDS, BOOKING_LISTS, type BookingList } from '../../lib/bookings-view'
 import { manageData, type Fmt } from '../../lib/manage-view'
 import { methodName } from '../../data/glossary'
 import type { FareId } from '../../data/detail-sample'
@@ -38,7 +44,11 @@ const num = (n: number) => formatNumber(n, locale)
 const money = (n: number) => `${num(n)} ${t.currency}`
 
 const KINDS: Kind[] = ['flight', 'hotel', 'esim', 'visa']
-const kinds: Record<Kind, string> = { ...t.kinds, visa: pick(ui, locale, 'ui').nav.visa }
+const visaName = pick(ui, locale, 'ui').nav.visa
+const kinds: Record<Kind, string> = { ...t.kinds, visa: visaName }
+/** The big tabs carry the same names as the tabs over the home search (visas without the article, as in the lead). */
+const homeTabs = pick(homeLayout, locale, 'home-layout').search.tabs
+const kindTabs: Record<Kind, string> = { flight: homeTabs.flights, hotel: homeTabs.hotels, visa: t.visas, esim: homeTabs.esim }
 type Status = 'issued' | 'confirmed' | 'pending' | 'cancelled' | 'draft'
 /** start/end are ISO days (end: return flight or hotel check-out); fare, pax and nights feed the change and cancel rules. */
 type Booking = {
@@ -47,8 +57,6 @@ type Booking = {
   /** Drafts only: the trip as checkout reads it (same query a detail page sends), the step to reopen and what was saved. */
   draft?: { trip: string; step: 'trip' | 'travellers' | 'extras' | 'pay'; trav: DraftTraveller[]; phone?: string; email?: string }
 }
-type TabId = 'current' | 'esims' | 'past' | 'requests' | 'drafts'
-type ListTab = Exclude<TabId, 'esims'>
 
 const KIND_ICON: Record<Kind, LineIconName> = { flight: 'flight', hotel: 'hotel', esim: 'esim', visa: 'visa' }
 const META_ICONS: Record<Kind, IconName[]> = { flight: ['calendar', 'plane', 'person'], hotel: ['calendar', 'hotel'], esim: ['signal', 'clock'], visa: ['stamp'] }
@@ -60,7 +68,7 @@ const STATUS: Record<Status, { cls: string; icon: IconName }> = {
   draft: { cls: 'bg-policy text-policy-fg', icon: 'history' },
 }
 
-const DATA: Record<ListTab, Booking[]> = {
+const DATA: Record<BookingList, Booking[]> = {
   current: [
     { id: 'ist', kind: 'flight', status: 'issued', ref: 'RH-7Q4K2M', price: 596000, route: ['BGW', 'IST'], aqsati: { paid: 1, of: 3 }, fare: 'standard', pax: 2, start: '2027-01-14', end: '2027-01-21', method: 'aqsati', booked: '2026-12-02' },
     { id: 'istHotel', kind: 'hotel', status: 'confirmed', ref: 'RH-3HT8VA', price: 448000, nights: 4, start: '2027-01-14', end: '2027-01-18', method: 'card', booked: '2026-12-02' },
@@ -79,15 +87,20 @@ const DATA: Record<ListTab, Booking[]> = {
     { id: 'geEsim', kind: 'esim', status: 'draft', ref: 'RH-1GE9SM', price: 29000, draft: { trip: 'kind=esim&plan=6&country=GE', step: 'travellers', trav: [], phone: '+964 770 123 4567', email: 'ali@example.com' } },
   ],
 }
-/** My eSIMs (components/astro/MyEsims.astro) is its own tab, second, with the eSIM count. */
-const TABS: TabId[] = ['current', 'esims', 'past', 'requests', 'drafts']
-const tabLabel = (id: TabId) => (id === 'esims' ? me.tab : t.tabs[id])
-const viewHref = (b: Booking) => (b.esim && MY_ESIMS.some((e) => e.id === b.esim) ? `?tab=esims#esim-${b.esim}` : '#')
+/** This booking's eSIM is in My eSIMs too: its card links there, and gives way to it when only eSIMs show. */
+const inEsims = (b: Booking) => !!b.esim && MY_ESIMS.some((e) => e.id === b.esim)
+/** Where a kind with nothing in the open list sends people. */
+const EMPTY: Record<Kind, { href: string; cta: string; icon: IconName }> = {
+  flight: { href: '/search/flights', cta: t.emptyCta, icon: 'search' },
+  hotel: { href: '/services/hotels', cta: pick(homeFinder, locale, 'home-finder').hotels.button, icon: 'search' },
+  visa: { href: '/visa', cta: visaName, icon: 'stamp' },
+  esim: { href: '/services/esim/destinations', cta: me.emptyCta, icon: 'search' },
+}
 const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}', num(a.paid)).replace('{of}', num(a.of))
 const m = { ...t.manage, noRefund: pick(detailCopy, locale, 'detail').hotel.cancelNo }
 const longDate = new Intl.DateTimeFormat(dateLocale(numberLocale[locale]), { day: 'numeric', month: 'long', year: 'numeric' })
 const fmt: Fmt = { money, num, date: (iso) => { const [y, mo, d] = iso.split('-').map(Number); return longDate.format(new Date(y, mo - 1, d)) } }
-const manageJson = (tab: ListTab, b: Booking) => {
+const manageJson = (tab: BookingList, b: Booking) => {
   const s = t.samples[b.id]
   return JSON.stringify(manageData({ ...b, tab, title: s.title, sub: s.sub, method: b.method ? methodName(b.method, locale) : '', aqsati: b.aqsati ? aqsatiLine(b.aqsati) : '' }, m, fmt))
 }
@@ -104,42 +117,42 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
 
         <p class="just-note mt-6" role="status" data-just-note hidden><Icon name="checkCircle" className="size-5" /><span>{t.justBooked}</span></p>
 
-        <!-- Segmented tabs -->
-        <div class="seg-track mt-6" role="tablist" aria-label={t.tabsLabel} data-tablist>
-          {TABS.map((id, i) => (
-            <button
-              type="button"
-              role="tab"
-              id={`tab-${id}`}
-              class="seg-tab"
-              aria-selected={i === 0 ? 'true' : 'false'}
-              aria-controls={`panel-${id}`}
-              tabindex={i === 0 ? 0 : -1}
-              data-tab={id}
-            >
-              <span>{tabLabel(id)}</span>
-              {id === 'drafts' && <span class="count tabular-nums">{num(DATA.drafts.length)}</span>}
-              {id === 'esims' && MY_ESIMS.length > 0 && <span class="count tabular-nums">{num(MY_ESIMS.length)}</span>}
+        <!-- Big tabs: which kind of booking -->
+        <div class="kinds mt-6 lg:mt-8" role="group" aria-label={t.kindsLabel} data-kind-tabs>
+          <span class="kinds-on" aria-hidden="true"></span>
+          {BOOKING_KINDS.map((k) => (
+            <button type="button" class="kind" aria-pressed="false" data-kind-tab={k}>
+              <span class="kind-ico" data-ico={k}><LineIcon name={KIND_ICON[k]} class="size-full" /></span>
+              <span class="kind-name">{kindTabs[k]}</span>
+              <span class="kind-x"><Icon name="close" className="size-full" /></span>
             </button>
           ))}
         </div>
 
-        {TABS.map((id, i) => (
+        <!-- Quiet row: which list -->
+        <div class="lists mt-4" role="tablist" aria-label={t.tabsLabel} data-tablist>
+          {BOOKING_LISTS.map((id, i) => (
+            <button type="button" role="tab" id={`tab-${id}`} class="list-tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`panel-${id}`} tabindex={i === 0 ? 0 : -1} data-tab={id}>
+              {t.tabs[id]}
+              {id === 'drafts' && <span class="list-n tabular-nums" data-drafts-n hidden={DATA.drafts.length === 0}>{num(DATA.drafts.length)}</span>}
+            </button>
+          ))}
+        </div>
+
+        {BOOKING_LISTS.map((id, i) => (
           <section id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} tabindex="0" class="panel mt-6" hidden={i !== 0} data-panel={id}>
             {id === 'requests' && <ul class="grid gap-4" data-requests hidden></ul>}
-            {id === 'esims' ? (
-              <MyEsims locale={locale} refLabel={t.ref} />
-            ) : DATA[id].length === 0 ? (
-              <div class="empty" data-req-empty={id === 'requests' ? '' : undefined}>
+            {id === 'requests' ? (
+              <div class="empty" data-req-empty>
                 <span class="badge-icon mx-auto"><LineIcon name="ticket" class="size-9" /></span>
                 <p class="mt-5 font-medium">{t.empty}</p>
-                <a href={L('/search/flights')} class="btn btn-forest mt-6"><Icon name="search" className="size-5" />{t.emptyCta}</a>
+                {KINDS.map((k) => <a href={L(EMPTY[k].href)} class="btn btn-forest mt-6" data-req-cta={k} hidden={k !== 'flight'}><Icon name={EMPTY[k].icon} className="size-5" />{EMPTY[k].cta}</a>)}
               </div>
             ) : (
               <ul class="grid gap-4">
                 {id === 'current' && (
                   /* The booking just made at checkout: filled from the link the confirmation screen opens (?just=). */
-                  <li data-just hidden>
+                  <li data-just data-kind="" hidden>
                     <article class="bcard is-new" aria-labelledby="bk-just">
                       <div class="flex items-start gap-3">
                         <span class="ico">
@@ -180,7 +193,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
                   const s = t.samples[b.id]
                   const st = STATUS[b.status]
                   return (
-                    <li>
+                    <li data-kind={b.kind} data-in-esims={inEsims(b) ? '' : undefined}>
                       <article class="bcard" aria-labelledby={`bk-${b.id}`}>
                         <div class="flex items-start gap-3">
                           <span class="ico"><LineIcon name={KIND_ICON[b.kind]} class="size-7" /></span>
@@ -230,8 +243,8 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
                             <span>{t.resume}<span class="sr-only"> <bdi dir="ltr">{b.ref}</bdi></span></span>
                             <Icon name="arrowForward" className="size-5" />
                           </a>
-                        ) : b.esim && MY_ESIMS.some((e) => e.id === b.esim) ? (
-                          <a href={viewHref(b)} class="view">
+                        ) : inEsims(b) ? (
+                          <a href={`?kind=esim#esim-${b.esim}`} class="view">
                             <span>{me.open}<span class="sr-only"> <bdi dir="ltr">{b.ref}</bdi></span></span>
                             <Icon name="arrowForward" className="size-5" />
                           </a>
@@ -247,8 +260,18 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
                 })}
               </ul>
             )}
+            {id !== 'requests' && KINDS.map((k) => (
+              <div class="empty" data-empty={k} hidden>
+                <span class="empty-ico" aria-hidden="true"><LineIcon name={KIND_ICON[k]} class="size-full" /></span>
+                <p class="mt-4 font-medium">{t.emptyKind[k]}</p>
+                <a href={L(EMPTY[k].href)} class="btn btn-forest mt-6"><Icon name={EMPTY[k].icon} className="size-5" />{EMPTY[k].cta}</a>
+              </div>
+            ))}
           </section>
         ))}
+
+        <!-- My eSIMs: the script puts it in the open list (Current or Past) while the eSIM tab is on. -->
+        <div data-esim-box hidden><MyEsims locale={locale} refLabel={t.ref} /></div>
 
         <p class="sr-only" aria-live="polite" data-live></p>
         <p class="note mt-8 justify-center"><Icon name="info" className="size-4" />{demo}</p>
@@ -385,15 +408,62 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
 </Base>
 
 <style>
-  /* Segmented control: grey track, active tab is a white pill with forest text. */
-  .seg-track { display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: var(--radius-pill); background: var(--color-grey-100); overflow-x: auto; scrollbar-width: none; }
-  .seg-track::-webkit-scrollbar { display: none; }
-  .seg-tab { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 3rem; padding-inline: 0.85rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-ink-60); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
-  .seg-tab:hover { color: var(--color-forest); }
-  .seg-tab[aria-selected='true'] { background: var(--color-paper); color: var(--color-forest); font-weight: 700; }
-  .seg-tab:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  .count { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding-inline: 0.3rem; border-radius: var(--radius-pill); background: var(--color-grey-200); color: var(--color-forest); font-size: var(--text-micro); font-weight: 700; line-height: 1; }
-  .seg-tab[aria-selected='true'] .count { background: var(--color-forest); color: var(--color-paper); }
+  /* Big tabs: one white bar in four equal parts. The open part is a forest block that slides to it (--at). */
+  .kinds { --at: 0; --go: 1; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: var(--radius-block); background: var(--color-paper); box-shadow: 0 0 0 1px var(--color-grey-200); overflow: hidden; }
+  .kinds:dir(rtl) { --go: -1; }
+  .kinds-on { position: absolute; inset-block: 0; inset-inline-start: 0; width: 25%; background: var(--color-forest); transform: translateX(calc(var(--at) * var(--go) * 100%)); opacity: 0; transition: transform 0.32s var(--ease-out-rahal), opacity 0.12s; }
+  .kinds.has-on .kinds-on { opacity: 1; }
+  .kind { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; min-width: 0; min-height: 7.5rem; padding: 0.75rem 0.25rem; color: var(--color-forest); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.2s; }
+  .kind + .kind::before { content: ''; position: absolute; inset-block: 1.25rem; inset-inline-start: 0; width: 1px; background: var(--color-grey-200); transition: opacity 0.2s; }
+  .kind[aria-pressed='true']::before, .kind[aria-pressed='true'] + .kind::before { opacity: 0; }
+  .kind-ico { display: block; width: 2.875rem; height: 2.875rem; transition: transform 0.2s var(--ease-out-rahal), color 0.2s; }
+  .kind-name { max-width: 100%; font-size: 0.9375rem; font-weight: 700; line-height: 1.4; }
+  .kind-x { position: absolute; inset-block-start: 0.5rem; inset-inline-end: 0.5rem; width: 1rem; height: 1rem; opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.2s var(--ease-out-rahal); }
+  .kind[aria-pressed='true'] { color: var(--color-paper); --li-accent: var(--color-forest-700); }
+  .kind[aria-pressed='true'] .kind-ico { color: var(--color-volt); }
+  .kind[aria-pressed='true'] .kind-x { opacity: 1; transform: none; }
+  .kind:active .kind-ico { transform: scale(0.92); }
+  .kind:focus-visible { outline: 3px solid var(--color-forest); outline-offset: -6px; border-radius: var(--radius-block); }
+  .kind[aria-pressed='true']:focus-visible { outline-color: var(--color-volt); }
+  @media (hover: hover) { .kind[aria-pressed='false']:hover .kind-ico { transform: translateY(-3px); } }
+  @media (min-width: 40rem) {
+    .kind { align-items: flex-start; justify-content: space-between; min-height: 11rem; padding: 1.5rem 1.5rem 1.25rem; }
+    .kind-ico { width: 4.25rem; height: 4.25rem; }
+    /* Each drawing has its own empty edge; this lines them all up with the word below. */
+    [data-ico='flight'] { margin-inline-start: -0.4rem; }
+    [data-ico='hotel']:dir(ltr) { margin-inline-start: -0.25rem; }
+    [data-ico='visa'] { margin-inline-start: -0.5rem; }
+    [data-ico='esim'] { margin-inline-start: -0.65rem; }
+    .kind-name { font-size: 1.5rem; }
+    .kind-x { inset-block-start: 1.25rem; inset-inline-end: 1.25rem; width: 1.25rem; height: 1.25rem; }
+  }
+  /* The chosen icon does its own small move, once: the plane takes off, the stamp stamps, the eSIM slides in. */
+  @media (prefers-reduced-motion: no-preference) {
+    .kinds.is-live .kind[aria-pressed='true'] .kind-ico { animation: 0.5s var(--ease-out-rahal) both; }
+    .kinds.is-live .kind[aria-pressed='true'] [data-ico='flight'] { animation-name: ico-fly; }
+    .kinds.is-live .kind[aria-pressed='true'] [data-ico='hotel'] { animation-name: ico-rest; }
+    .kinds.is-live .kind[aria-pressed='true'] [data-ico='visa'] { animation-name: ico-stamp; }
+    .kinds.is-live .kind[aria-pressed='true'] [data-ico='esim'] { animation-name: ico-slide; }
+  }
+  @media (prefers-reduced-motion: reduce) { .kinds-on, .kind-ico, .kind-x { transition: none; } }
+  @keyframes ico-fly { 0% { transform: none; opacity: 1; } 40% { transform: translate(1.75rem, -1.75rem); opacity: 0; } 41% { transform: translate(-1.75rem, 1.75rem); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  @keyframes ico-rest { 0% { transform: translateY(-0.6rem); } 55% { transform: translateY(0.15rem); } 100% { transform: none; } }
+  @keyframes ico-stamp { 0% { transform: none; } 35% { transform: translateY(-0.6rem) rotate(-6deg); } 65% { transform: translateY(0.2rem); } 100% { transform: none; } }
+  @keyframes ico-slide { 0% { transform: translateY(1rem); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+  /* Lists: plain words on a line, so the big tabs stay the main choice. */
+  .lists { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--color-grey-200); overflow-x: auto; scrollbar-width: none; }
+  .lists::-webkit-scrollbar { display: none; }
+  .list-tab { position: relative; flex-shrink: 0; min-width: 3rem; min-height: 3rem; font-size: 0.9375rem; font-weight: 500; color: var(--color-ink-60); white-space: nowrap; transition: color 0.2s; }
+  .list-tab::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--color-forest); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
+  .list-tab:hover, .list-tab[aria-selected='true'] { color: var(--color-forest); }
+  .list-tab[aria-selected='true'] { font-weight: 700; }
+  .list-tab[aria-selected='true']::after { transform: none; }
+  .list-tab:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; }
+  .list-n { margin-inline-start: 0.375rem; font-weight: 500; }
+  .list-n[hidden] { display: none; }
+  @media (max-width: 22.49rem) { .lists { gap: 1.1rem; } }
+  @media (min-width: 40rem) { .lists { gap: 2rem; } .list-tab { font-size: 1rem; } }
 
   .panel[hidden] { display: none; }
   .panel:not([hidden]) { animation: bookings-rise 0.32s var(--ease-out-rahal); }
@@ -417,6 +487,12 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
   .aq-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--color-forest); }
 
   .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
+  /* Small phones: a long status or amount goes to its own line instead of pushing the card past the edge. */
+  @media (max-width: 24rem) {
+    .bcard > .flex, .foot { flex-wrap: wrap; }
+    .bcard > .flex > .flex-1 { flex-basis: 6.5rem; }
+    .bcard .status, .foot > .text-end { margin-inline-start: auto; }
+  }
   .ref { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
   .copy { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 3rem; min-height: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 700; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   .copy:hover { background: var(--color-grey-200); }
@@ -432,6 +508,8 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
   .view:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
   .empty { padding: 2.5rem 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); text-align: center; }
+  .empty[hidden], .empty .btn[hidden] { display: none; }
+  .empty-ico { display: block; width: 3.5rem; height: 3.5rem; margin-inline: auto; }
   .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-mint); --li-accent: var(--color-paper); }
 
   .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
@@ -485,6 +563,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
 
 <script>
   import { DRAFT_KEY } from '../../scripts/checkout-draft'
+  import { BOOKING_LISTS, readView, writeView, type BookingKind, type BookingList } from '../../lib/bookings-view'
   const root = document.querySelector<HTMLElement>('[data-bookings]')
   if (root) {
     // Complete booking on a draft: its link carries the trip; the saved travellers and contact go to checkout
@@ -494,48 +573,108 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
       if (!a) return
       try { sessionStorage.setItem(DRAFT_KEY, a.dataset.draft!) } catch { /* private mode: the trip still opens */ }
     })
-    // Tabs: arrow keys follow the reading direction, Home/End jump; the open tab is mirrored in ?tab=.
+    // Two choices, both mirrored in the address: the big tabs pick a kind (pressing the open one shows every kind
+    // again), the quiet row picks a list. Cards of other kinds hide; the eSIM kind brings in My eSIMs.
+    const view = readView(location.search)
+    const bar = root.querySelector<HTMLElement>('[data-kind-tabs]')!
+    const block = bar.querySelector<HTMLElement>('.kinds-on')!
+    const kindTabs = [...bar.querySelectorAll<HTMLButtonElement>('[data-kind-tab]')]
     const list = root.querySelector<HTMLElement>('[data-tablist]')!
     const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
-    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls') ?? ''))
-    const ids = tabs.map((tab) => tab.dataset.tab ?? '')
-    const select = (i: number, focus = false, sync = true) => {
-      tabs.forEach((tab, k) => {
-        const on = k === i
+    const esimBox = root.querySelector<HTMLElement>('[data-esim-box]')!
+    const draftsN = root.querySelector<HTMLElement>('[data-drafts-n]')
+    const calm = matchMedia('(prefers-reduced-motion: reduce)')
+    const nf = new Intl.NumberFormat(root.dataset.numLocale)
+    const panelOf = (id: string) => document.getElementById(`panel-${id}`)!
+
+    const render = () => {
+      const { kind } = view
+      const at = kindTabs.findIndex((b) => b.dataset.kindTab === kind)
+      kindTabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === at)))
+      if (at >= 0) {
+        // From nothing chosen the block appears in place; from another tab it slides over.
+        if (!bar.classList.contains('has-on')) block.style.transition = 'opacity 0.2s'
+        bar.style.setProperty('--at', String(at))
+        void block.offsetWidth
+        block.style.transition = ''
+      }
+      bar.classList.toggle('has-on', at >= 0)
+
+      const esims = kind === 'esim' && (view.list === 'current' || view.list === 'past')
+      const esimCards = [...esimBox.querySelectorAll<HTMLElement>('[data-me-when]')]
+      esimCards.forEach((el) => (el.hidden = el.dataset.meWhen !== view.list))
+      esimBox.querySelectorAll<HTMLElement>('[data-me-current]').forEach((el) => (el.hidden = view.list !== 'current'))
+      const esimsHere = esims && esimCards.some((el) => !el.hidden)
+      esimBox.hidden = !esimsHere
+      if (esimsHere && esimBox.parentElement !== panelOf(view.list)) panelOf(view.list).append(esimBox)
+
+      for (const tab of tabs) {
+        const id = tab.dataset.tab!
+        const on = id === view.list
         tab.setAttribute('aria-selected', String(on))
         tab.tabIndex = on ? 0 : -1
-        const p = panels[k]
-        if (p) p.hidden = !on
-      })
-      if (focus) tabs[i].focus()
-      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' })
-      if (sync) {
-        const url = new URL(location.href)
-        if (i === 0) url.searchParams.delete('tab')
-        else url.searchParams.set('tab', ids[i])
-        history.replaceState(history.state, '', url)
+        const panel = panelOf(id)
+        panel.hidden = !on
+        let shown = 0
+        for (const li of panel.querySelectorAll<HTMLElement>('li[data-kind]')) {
+          // The new booking's card has no kind until the link from checkout fills it.
+          const own = li.dataset.kind ?? ''
+          li.hidden = !own || (!!kind && own !== kind) || (kind === 'esim' && li.dataset.inEsims !== undefined)
+          if (!li.hidden) shown++
+        }
+        if (id === 'drafts' && draftsN) { draftsN.textContent = nf.format(shown); draftsN.hidden = !shown }
+        if (id === 'requests') {
+          panel.querySelector<HTMLElement>('[data-requests]')!.hidden = !shown
+          panel.querySelector<HTMLElement>('[data-req-empty]')!.hidden = shown > 0
+          panel.querySelectorAll<HTMLElement>('[data-req-cta]').forEach((el) => (el.hidden = el.dataset.reqCta !== (kind || 'flight')))
+        }
+        const none = !shown && !(on && esimsHere)
+        panel.querySelectorAll<HTMLElement>('[data-empty]').forEach((el) => (el.hidden = !none || el.dataset.empty !== kind))
       }
     }
-    tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)))
+    /** After a press: keep it in the address and let the cards arrive one after another. */
+    const show = () => {
+      render()
+      history.replaceState(history.state, '', `${location.pathname}${writeView(location.search, view)}`)
+      if (calm.matches) return
+      ;[...panelOf(view.list).querySelectorAll<HTMLElement>('li[data-kind], [data-empty], [data-esim-box]')]
+        .filter((el) => !el.hidden)
+        .slice(0, 5)
+        .forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: i * 40, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'backwards' }))
+    }
+    const pickList = (id: BookingList, focus = false) => {
+      view.list = id
+      show()
+      const tab = tabs.find((b) => b.dataset.tab === id)!
+      if (focus) tab.focus()
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+    kindTabs.forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.kindTab as BookingKind
+      view.kind = view.kind === k ? '' : k
+      bar.classList.add('is-live')
+      show()
+    }))
+    tabs.forEach((b) => b.addEventListener('click', () => pickList(b.dataset.tab as BookingList)))
+    // The list row is a tab list: arrow keys follow the reading direction, Home and End jump.
     list.addEventListener('keydown', (e) => {
-      const i = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')
+      const i = BOOKING_LISTS.indexOf(view.list)
+      const n = BOOKING_LISTS.length
       const rtl = getComputedStyle(list).direction === 'rtl'
       const keys: Record<string, number> = {
-        [rtl ? 'ArrowLeft' : 'ArrowRight']: (i + 1) % tabs.length,
-        [rtl ? 'ArrowRight' : 'ArrowLeft']: (i - 1 + tabs.length) % tabs.length,
+        [rtl ? 'ArrowLeft' : 'ArrowRight']: (i + 1) % n,
+        [rtl ? 'ArrowRight' : 'ArrowLeft']: (i - 1 + n) % n,
         Home: 0,
-        End: tabs.length - 1,
+        End: n - 1,
       }
       const next = keys[e.key]
       if (next === undefined) return
       e.preventDefault()
-      select(next, true)
+      pickList(BOOKING_LISTS[next], true)
     })
-    const start = ids.indexOf(new URLSearchParams(location.search).get('tab') ?? '')
-    if (start > 0) select(start, false, false)
-    // A link to one eSIM (?tab=esims#esim-tr): its panel was hidden at load, so bring the card into view now.
-    const hashed = location.hash.startsWith('#esim-') ? document.getElementById(location.hash.slice(1)) : null
-    if (hashed && start > 0) requestAnimationFrame(() => { hashed.scrollIntoView({ block: 'start' }); hashed.focus({ preventScroll: true }) })
+    // Manage booking (below) added a card to Requests, or wants that list open.
+    root.addEventListener('bookings:request-sent', render)
+    root.addEventListener('bookings:requests', () => pickList('requests', true))
 
     // The booking just made at checkout (?just=flight|hotel|esim|visa plus name, route, dates, amount and reference).
     // Only what the confirmation screen showed travels in the link; every value goes in as plain text.
@@ -564,9 +703,17 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
       const copy = just.querySelector<HTMLButtonElement>('[data-just-copy]')
       if (copy) { copy.dataset.copyRef = ref; copy.setAttribute('aria-label', `${copy.getAttribute('aria-label') ?? ''} ${ref}`) }
       just.querySelector<HTMLElement>('[data-just-route]')!.parentElement!.hidden = byCountry || !txt('r')
-      just.hidden = false
+      just.dataset.kind = kind
       root.querySelector<HTMLElement>('[data-just-note]')!.hidden = false
-      if (start > 0) select(0, false)
+    }
+
+    render()
+    // A link to one eSIM (?kind=esim#esim-tr): its card was hidden at load, so open its list and bring it into view now.
+    const linked = location.hash.startsWith('#esim-') && view.kind === 'esim' ? document.getElementById(location.hash.slice(1)) : null
+    if (linked) {
+      const when = linked.closest<HTMLElement>('[data-me-when]')?.dataset.meWhen
+      if (when === 'past') { view.list = 'past'; render() }
+      requestAnimationFrame(() => { linked.scrollIntoView({ block: 'start' }); linked.focus({ preventScroll: true }) })
     }
 
     // Copy a booking reference; the result is announced once through the live region.
@@ -751,8 +898,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
       }
       if (t.closest('[data-m-see]')) {
         dlg.close()
-        document.getElementById('tab-requests')?.click()
-        document.getElementById('tab-requests')?.focus()
+        root.dispatchEvent(new Event('bookings:requests'))
       }
     })
     dlg.addEventListener('close', () => {
@@ -771,10 +917,9 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
       kindEl.textContent = kindEl.dataset[type] ?? ''
       node.querySelector('[data-req-title]')!.textContent = cur?.title ?? ''
       node.querySelector('[data-req-ref]')!.textContent = cur?.ref ?? ''
+      node.querySelector('li')!.dataset.kind = cur?.kind ?? ''
       list.prepend(node)
-      list.hidden = false
-      const empty = root.querySelector<HTMLElement>('[data-req-empty]')
-      if (empty) empty.hidden = true
+      root.dispatchEvent(new Event('bookings:request-sent'))
       const title = $('[data-m-sent-title]')
       title.textContent = title.dataset[type] ?? ''
       show('sent')

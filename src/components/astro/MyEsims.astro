@@ -1,6 +1,6 @@
 ---
 /**
- * My eSIMs (Dec 18 2026), the eSIM tab inside My bookings, after the way Airalo's "My eSIMs" works:
+ * My eSIMs (Dec 18 2026), what the eSIM tab of My bookings shows (ended ones go under its Past list), after the way Airalo's "My eSIMs" works:
  * one card per eSIM with its country, data left, days left and status; install steps, a QR code and the
  * two manual codes behind a reveal; Top up (or Buy again) opens that country's plans in a sheet.
  * A low-data reminder sits on top when an active eSIM runs low (demo only; the app would send a notification).
@@ -61,10 +61,10 @@ const lowOne = LOW_DATA_REMINDER ? list.find((e) => e.low) : undefined
 ---
 
 <div class="me" data-my-esims data-copied={t.copied}>
-  <p class="text-ink-60">{t.lead}</p>
+  <p class="text-ink-60" data-me-current>{t.lead}</p>
 
   {lowOne && (
-    <aside class="me-remind mt-5" aria-labelledby="me-remind-title" data-me-remind>
+    <div data-me-current><aside class="me-remind mt-5" aria-labelledby="me-remind-title" data-me-remind>
       <div class="min-w-0 flex-1">
         <p id="me-remind-title" class="font-bold leading-snug">
           {parts(t.reminder.title, { country: lowOne.name, left: amount(lowOne.left) }).map((p) => (p.value ? <bdi>{p.text}</bdi> : p.text))}
@@ -74,7 +74,7 @@ const lowOne = LOW_DATA_REMINDER ? list.find((e) => e.low) : undefined
         <a href={lowOne.plansHref} class="btn btn-forest me-btn mt-3" data-topup={lowOne.id}><Icon name="plus" className="size-5" />{t.reminder.cta}<span class="sr-only"> {lowOne.name}</span></a>
       </div>
       <button type="button" class="me-x" aria-label={t.reminder.dismiss} data-me-dismiss><Icon name="close" className="size-5" /></button>
-    </aside>
+    </aside></div>
   )}
 
   {list.length === 0 ? (
@@ -85,7 +85,7 @@ const lowOne = LOW_DATA_REMINDER ? list.find((e) => e.low) : undefined
   ) : (
     <ul class="mt-6 grid gap-4">
       {list.map((e) => (
-        <li>
+        <li data-me-when={e.status === 'expired' ? 'past' : 'current'}>
           <article class="me-card" id={`esim-${e.id}`} aria-labelledby={`me-${e.id}`} tabindex="-1">
             <div class="flex items-start gap-3">
               {e.flagSrc ? <img src={e.flagSrc} alt="" width="48" height="48" class="me-flag" loading="lazy" decoding="async" /> : <span class="me-flag" aria-hidden="true"><Icon name="globe" className="size-6" /></span>}
