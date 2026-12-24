@@ -1,9 +1,8 @@
 /**
  * Recent searches under the homepage finder. Each search the finder sends is saved in this browser only
- * (localStorage, one list per language) and shown as chips that run it again. Settings: src/data/recent-searches.ts.
+ * (localStorage, one list per language) and shown as one row of chips that run it again, newest first. Settings: src/data/recent-searches.ts.
  */
-type Service = 'flights' | 'hotels' | 'esim' | 'visa'
-type Recent = { service: Service; href: string; label: string; detail: string }
+import { usable, type Recent } from '../lib/recent-searches'
 
 for (const box of document.querySelectorAll<HTMLElement>('[data-recent]')) {
   const finder = box.closest<HTMLElement>('[data-finder]')
@@ -15,14 +14,12 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-recent]')) {
 
   const read = (): Recent[] => {
     try {
-      const v = JSON.parse(localStorage.getItem(key) ?? '[]')
-      return Array.isArray(v) ? v.filter((r) => r && typeof r.href === 'string' && r.href.startsWith('/')) : []
+      return usable(JSON.parse(localStorage.getItem(key) ?? '[]'))
     } catch { return [] }
   }
   const write = (items: Recent[]) => {
     try {
-      if (items.length) localStorage.setItem(key, JSON.stringify(items))
-      else localStorage.removeItem(key)
+      localStorage.setItem(key, JSON.stringify(items))
     } catch { /* storage off: skip */ }
   }
 
@@ -30,7 +27,6 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-recent]')) {
     const items = read().slice(0, max)
     list.replaceChildren(...items.map((r) => {
       const li = document.createElement('li')
-      li.className = 'max-w-full'
       const a = document.createElement('a')
       li.append(a)
       a.className = 'chip recent-chip'
@@ -66,7 +62,7 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-recent]')) {
   for (const form of finder.querySelectorAll<HTMLFormElement>('[data-form]')) {
     form.addEventListener('submit', (e) => {
       if (e.defaultPrevented) return // the finder stopped an empty search
-      const service = form.id.replace('svc-', '') as Service
+      const service = form.id.replace('svc-', '') as Recent['service']
       const params = new URLSearchParams()
       for (const [k, v] of new FormData(form)) if (typeof v === 'string' && v) params.set(k, v)
       const href = `${new URL(form.action, location.href).pathname}?${params}`
@@ -80,15 +76,6 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-recent]')) {
       write([{ service, href, label, detail }, ...read().filter((r) => r.href !== href)].slice(0, max))
     })
   }
-
-  // Announced after Clear, from a status line outside the row (the row itself hides).
-  const said = finder.querySelector<HTMLElement>('[data-recent-said]')
-  box.querySelector('[data-recent-clear]')?.addEventListener('click', () => {
-    write([])
-    render()
-    if (said) said.textContent = said.dataset.recentSaid ?? ''
-    finder.querySelector<HTMLElement>('[data-service-tab][aria-selected="true"]')?.focus()
-  })
 
   render()
   // Coming back with the browser's back button shows the search just made.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cityFromSearches, clearViewed, readHomeCity, readViewed, recordViewed, saveHomeCity, type Viewed } from '../../src/lib/viewed'
+import { cityFromSearches, readHomeCity, readViewed, recordViewed, saveHomeCity, type Viewed } from '../../src/lib/viewed'
 import { HOME_PERSONAL } from '../../src/data/home-personal'
 
 const mem = () => {
@@ -27,8 +27,6 @@ describe('viewed pages', () => {
     expect(readViewed(s, 'ar').map((v) => v.href)).toEqual(['/hotel/2'])
     s.setItem(`${HOME_PERSONAL.viewedKey}:ar`, '{oops')
     expect(readViewed(s, 'ar')).toEqual([])
-    clearViewed(s, 'en')
-    expect(readViewed(s, 'en')).toEqual([])
   })
 })
 

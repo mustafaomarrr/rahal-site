@@ -34,12 +34,6 @@ export function recordViewed(store: Store, lang: string, item: Viewed): Viewed[]
   return next
 }
 
-export function clearViewed(store: Store, lang: string) {
-  try {
-    store.removeItem(viewedKey(lang))
-  } catch { /* storage off */ }
-}
-
 /** The city the visitor picked, if it is one of `codes`. */
 export function readHomeCity(store: Store, codes: readonly string[]): string | null {
   try {

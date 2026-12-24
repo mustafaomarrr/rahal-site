@@ -59,10 +59,6 @@ const cfg = {
       <div data-row data-viewed-box hidden>
         <RowHead id="viewed-title" as={HOME_PERSONAL.popular ? 'h3' : 'h2'} title={t.viewed.title} prev={t.prev} next={t.next} />
         <ul class="row-track mt-3" aria-labelledby="viewed-title" data-track data-viewed-list></ul>
-        <div class="container-x mt-2">
-          <button type="button" class="pers-clear" aria-label={t.viewed.clearLabel} data-viewed-clear>{t.viewed.clear}</button>
-        </div>
-        <p class="sr-only" role="status" data-viewed-said={t.viewed.cleared}></p>
         {Object.entries(VIEWED_KINDS).map(([kind, icon]) => (
           <template data-icon={kind}><Icon name={icon} className="size-5" /></template>
         ))}
@@ -114,7 +110,6 @@ const cfg = {
   .personal :global(.seen:hover) { background: var(--color-grey-100); }
   .personal :global(.seen-ic) { display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-mint); color: var(--color-forest); }
   .personal :global(.seen-kind) { display: block; font-size: var(--text-micro); color: var(--color-ink-60); }
-  .pers-clear { min-height: 2.75rem; padding-inline: 0.25rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
   .pop-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
   @media (min-width: 40rem) { .pop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 64rem) { .pop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

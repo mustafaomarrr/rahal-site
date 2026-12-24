@@ -101,8 +101,8 @@ const services = [
   ...(VISA_BOOKING.on ? [{ id: 'visa', icon: 'stamp', label: pick(ui, locale, 'ui').nav.visa } as const] : []),
 ] as const
 
-/** Before paint: un-hide the recent-searches row when this visitor has saved searches (no layout jump). */
-const SHOW_RECENT = `(function () { var b = document.currentScript && document.currentScript.previousElementSibling; if (!b) return; try { var v = JSON.parse(localStorage.getItem(b.getAttribute('data-key') + ':' + (document.documentElement.lang || 'ar')) || '[]'); if (Array.isArray(v) && v.length) b.hidden = false } catch (e) {} })()`
+/** Before paint: un-hide the recent-searches row when this visitor has saved searches for days still ahead (no layout jump). The same test is in src/lib/recent-searches.ts. */
+const SHOW_RECENT = `(function () { var b = document.currentScript && document.currentScript.previousElementSibling; if (!b) return; try { var v = JSON.parse(localStorage.getItem(b.getAttribute('data-key') + ':' + (document.documentElement.lang || 'ar')) || '[]'); var d = new Date(), t = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); if (Array.isArray(v) && v.some(function (r) { var m = /[?&]dates=([0-9-]{10})/.exec(r.href); return !m || m[1] >= t })) b.hidden = false } catch (e) {} })()`
 ---
 
 <section class:list={['finder', compact && 'is-compact', plain && 'is-plain', bar && 'is-bar', scene && 'has-scene']} aria-labelledby={bar ? undefined : 'home-title'} aria-label={bar ? t.search.label : undefined} data-finder data-service={start} data-intl={intl}>
@@ -385,10 +385,9 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   <!-- Your recent searches (saved in this browser only): src/scripts/recent-searches.ts, settings in src/data/recent-searches.ts -->
   {RECENT_SEARCHES.on && !bar && (
     <>
-    <div class:list={['container-x recent flex flex-wrap items-center gap-2', quick ? '-mt-4 pb-8 lg:-mt-6 lg:pb-10' : 'pt-5 lg:justify-center lg:pt-7']} data-recent data-max={RECENT_SEARCHES.max} data-key={RECENT_SEARCHES.storageKey} data-again={rs.again} hidden>
-      <span id="recent-title" class="me-1 inline-flex items-center gap-1.5 text-small font-bold text-soft"><Icon name="history" className="size-4" />{rs.title}</span>
-      <ul class="flex flex-wrap gap-2" aria-labelledby="recent-title" data-recent-list></ul>
-      <button type="button" class="recent-clear" aria-label={rs.clearLabel} data-recent-clear>{rs.clear}</button>
+    <div class:list={['recent', quick ? '-mt-4 pb-8 lg:-mt-6 lg:pb-10' : 'pt-5 lg:pt-7']} data-recent data-max={RECENT_SEARCHES.max} data-key={RECENT_SEARCHES.storageKey} data-again={rs.again} hidden>
+      <p id="recent-title" class="container-x flex items-center gap-1.5 text-small font-bold text-soft"><Icon name="history" className="size-4" />{rs.title}</p>
+      <ul class="row-track mt-1" aria-labelledby="recent-title" data-recent-list></ul>
       {services.map((s) => <template data-icon={s.id}><Icon name={s.icon} className="size-4 shrink-0" /></template>)}
     </div>
     <!-- Before paint: a returning visitor with saved searches gets the row (and its height) at once, so the page
@@ -396,7 +395,6 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
     <script is:inline set:html={SHOW_RECENT} />
     </>
   )}
-  {RECENT_SEARCHES.on && !bar && <p class="sr-only" role="status" data-recent-said={rs.cleared}></p>}
 
   <div class="scrim" data-scrim hidden></div>
 </section>
@@ -668,13 +666,13 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .cal :global(.cal-arrow:disabled) { opacity: 0.25; }
   .cal :global(.cal-title) { line-height: 2rem; }
 
-  /* Recent searches: white chips with a grey line, the place first and the dates softer. */
+  /* Recent searches: one row that swipes, in line with the page. White chips with a grey line, the place first and the
+     dates softer. A chip is never so wide that the next one can't show at the edge. */
+  .recent [data-recent-list] { gap: 0.5rem; min-block-size: 3.5rem; scroll-snap-type: x proximity; }
+  .recent :global(li) { flex: none; max-inline-size: min(22rem, 100% - 2.5rem); scroll-snap-align: start; }
   .recent :global(.recent-chip) { min-height: 3rem; max-inline-size: 100%; background: var(--color-paper); border-color: var(--color-grey-200); }
   .recent :global(.recent-chip span) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
   .recent :global(.recent-detail) { color: var(--color-ink-60); font-weight: 400; }
-  .recent-clear { min-height: 3rem; min-inline-size: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; transition: background-color 0.2s; }
-  .recent-clear:hover { background: var(--color-grey-100); }
-  .recent [data-recent-list] { min-block-size: 3rem; }
 
   @keyframes fade-in { from { opacity: 0; } }
   @media (prefers-reduced-motion: no-preference) {

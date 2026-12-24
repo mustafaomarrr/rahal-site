@@ -2,7 +2,7 @@
  * Homepage "Welcome back" block (src/components/astro/sections/HomePersonal.astro). Reads only this browser's
  * own storage: recent searches, viewed pages and the picked city. Shows nothing to a first-time visitor.
  */
-import { cityFromSearches, clearViewed, readHomeCity, readViewed, saveHomeCity, type Viewed } from '../lib/viewed'
+import { cityFromSearches, readHomeCity, readViewed, saveHomeCity, type Viewed } from '../lib/viewed'
 
 type Cfg = { origins: string[]; recentKey: string; popular: boolean; kinds: Record<Viewed['kind'], string> }
 
@@ -71,13 +71,6 @@ export function initHomePersonal() {
     list.dispatchEvent(new Event('scroll'))
   }
   renderViewed(viewed)
-  box.querySelector('[data-viewed-clear]')?.addEventListener('click', () => {
-    clearViewed(store, lang)
-    renderViewed([])
-    const said = box.querySelector<HTMLElement>('[data-viewed-said]')
-    if (said) said.textContent = said.dataset.viewedSaid ?? ''
-    root.querySelector<HTMLElement>('[data-home-city][aria-pressed="true"]')?.focus()
-  })
 
   // Popular from your city: the picked city, else the last flight search's departure, else the first city.
   const show = (code: string) => {

@@ -12,9 +12,6 @@ const ar = {
     title: 'شفتها مؤخراً',
     hotel: 'فندق',
     esim: 'eSIM',
-    clear: 'امسح',
-    clearLabel: 'امسح الصفحات اللي شفتها مؤخراً',
-    cleared: 'انمسحت الصفحات اللي شفتها مؤخراً',
   },
   popular: {
     title: 'الأكثر طلباً من {city}',
@@ -38,9 +35,6 @@ const en: Localized<HomePersonalCopy>['en'] = {
     title: 'Recently viewed',
     hotel: 'Hotel',
     esim: 'eSIM',
-    clear: 'Clear',
-    clearLabel: 'Clear recently viewed pages',
-    cleared: 'Recently viewed pages cleared',
   },
   popular: {
     title: 'Popular from {city}',
@@ -62,9 +56,6 @@ const ku: Localized<HomePersonalCopy>['ku'] = {
     title: 'ئەوانەی دواجار بینیت',
     hotel: 'هوتێل',
     esim: 'eSIM',
-    clear: 'سڕینەوە',
-    clearLabel: 'ئەو پەڕانەی دواجار بینیت بسڕەوە',
-    cleared: 'ئەو پەڕانەی دواجار بینیت سڕانەوە',
   },
   popular: {
     title: 'زۆر داواکراو لە {city}ـەوە',

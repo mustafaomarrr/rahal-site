@@ -3,6 +3,8 @@
  * Anything that doesn't match the expected shape is dropped, so a stale or hand-edited entry can't break a page.
  */
 import { ACCOUNT_KEY, CURRENCIES, MAX_SAVED, NATIONALITIES, NOTIFICATIONS, PHONE_KEY, SAMPLE_TRAVELLERS, TRAVELLERS_KEY, type AccountData, type SavedTraveller } from '../data/account'
+import { HOME_PERSONAL } from '../data/home-personal'
+import { RECENT_SEARCHES } from '../data/recent-searches'
 import { cleanName, validName, validPassport } from '../lib/names'
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -71,8 +73,12 @@ export const save = (d: AccountData) => {
   try { localStorage.setItem(ACCOUNT_KEY, JSON.stringify(d)); return true } catch { return false }
 }
 
-/** Settings and saved travellers, the made-up ones included. */
+/** Settings, saved travellers (the made-up ones included), and the homepage's recent searches and viewed pages, in every language. */
 export const clearAll = () => {
+  try {
+    const kept = [RECENT_SEARCHES.storageKey, HOME_PERSONAL.viewedKey]
+    for (const k of Object.keys(localStorage)) if (kept.some((p) => k.startsWith(`${p}:`))) localStorage.removeItem(k)
+  } catch { /* private mode */ }
   try { localStorage.removeItem(ACCOUNT_KEY) } catch { /* private mode */ }
   saveTravellers([])
 }
