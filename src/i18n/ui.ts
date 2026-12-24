@@ -23,6 +23,7 @@ const ar = {
     servicesBlurb: 'رحلتك لا تبدأ في المطار. تبدأ حين تقرر أن تذهب.',
     // NEW MICROCOPY – review (services mega menu)
     allServices: 'كل الخدمات',
+    guideDesc: { guide: 'عادات أهل البلد، الكلفة والتنقل.', blog: 'نصائح سفر، أخبار رحّال وعروض تخليك تسافر أذكى.' },
     servicesDesc: { flights: 'ابحث واحجز تذاكر الطيران', hotels: 'ابحث واحجز فندقك في وجهتك', esim: 'باقات بيانات eSIM للسفر', payments: 'ادفع بالبطاقة أو المحفظة، أو قسّط بدون فوائد (0%)' },
   },
   // LIVE footer
@@ -94,6 +95,7 @@ const en: Localized<UiCopy>['en'] = {
     flights: 'Flights', hotels: 'Hotels', esim: 'Rahal eSIM', payments: 'Payments & installments',
     servicesBlurb: "Your trip doesn't start at the airport. It starts when you decide to go.",
     allServices: 'All services',
+    guideDesc: { guide: 'Local customs, costs and getting around.', blog: 'Travel tips, Rahal news and offers that help you travel smarter.' },
     servicesDesc: { flights: 'Search and book flights', hotels: 'Search and book your hotel', esim: 'eSIM data plans for travel', payments: 'Pay by card or wallet, or in 0% installments' },
   },
   footer: {
@@ -148,6 +150,7 @@ const ku: Localized<UiCopy>['ku'] = {
     allServices: 'هەموو خزمەتگوزارییەکان',
     // DRAFT SORANI – needs review by the Rahal team
     servicesBlurb: 'گەشتەکەت لە فڕۆکەخانە دەست پێناکات. ئەو کاتە دەست پێدەکات کە بڕیار دەدەیت بڕۆیت.',
+    guideDesc: { guide: 'نەریتی خەڵک، تێچوون و هاتوچۆ.', blog: 'ئامۆژگاری گەشت، هەواڵەکانی ڕەحاڵ و ئۆفەر کە یارمەتیت دەدەن زیرەکانەتر گەشت بکەیت.' },
     servicesDesc: { flights: 'بلیتی فڕۆکە بگەڕێ و حجز بکە', hotels: 'هوتێلەکەت لە شوێنی گەشتەکەت بگەڕێ و حجز بکە', esim: 'پاکێجی داتای eSIM بۆ گەشت', payments: 'بە کارت یان جزدان پارە بدە، یان بێ سوود قیستی بکە (0%)' },
   },
   footer: {
