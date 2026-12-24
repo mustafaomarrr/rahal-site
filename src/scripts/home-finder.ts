@@ -23,12 +23,19 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   const formOf = (el: HTMLElement) => el.closest<HTMLElement>('[data-form]')!
   const fieldsIn = (form: HTMLElement) => [...form.querySelectorAll<HTMLButtonElement>('[data-field]')]
 
+  /** A value too long for its field goes one size down before it is ever cut. */
+  const fit = (el: HTMLElement) => {
+    el.classList.remove('is-long')
+    el.classList.toggle('is-long', el.scrollWidth > el.clientWidth)
+  }
+
   /* ── Filling a field ─────────────────────────────── */
   const setField = (field: HTMLButtonElement, label: string, value: string) => {
     const display = field.querySelector<HTMLElement>('[data-display]')!
     const input = field.parentElement!.querySelector<HTMLInputElement>('[data-input]')
     display.textContent = label
     if (input) input.value = value
+    fit(display)
     field.classList.remove('is-empty', 'is-missing', 'is-set')
     void field.offsetWidth // restart the value animation
     field.classList.add('is-set')
@@ -37,6 +44,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     const display = field.querySelector<HTMLElement>('[data-display]')!
     const input = field.parentElement!.querySelector<HTMLInputElement>('[data-input]')
     display.textContent = display.dataset.hint || ''
+    display.classList.remove('is-long')
     if (input) input.value = ''
     field.classList.remove('is-set')
     field.classList.add('is-empty')
@@ -49,16 +57,28 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     if (!desktop.matches) {
       pop.style.removeProperty('inset-inline-start')
       pop.style.removeProperty('top')
+      pop.style.removeProperty('width')
       return
     }
-    const fr = form.getBoundingClientRect()
-    const cell = (field.closest('.cell') as HTMLElement).getBoundingClientRect()
+    // The bar's own grid lines, measured from its start edge: where each field starts, and where the bar ends.
+    const frame = field.closest<HTMLElement>('.frame')!
+    const fr = frame.getBoundingClientRect()
     const rtl = getComputedStyle(form).direction === 'rtl'
-    const w = pop.offsetWidth
-    let start = rtl ? fr.right - cell.right : cell.left - fr.left
-    start = Math.max(0, Math.min(start, fr.width - w))
+    const from = (r: DOMRect) => (rtl ? fr.right - r.right : r.left - fr.left)
+    const cells = [...frame.querySelectorAll<HTMLElement>('.cell')].map((c) => c.getBoundingClientRect())
+    const starts = cells.map(from)
+    const lines = [...starts.slice(1), from(cells.at(-1)!) + cells.at(-1)!.width, fr.width]
+    const need = field.dataset.field === 'dates' ? 640 : 320
+    // It starts under its field and ends on the first line that gives it room; at the far end it ends with the bar.
+    let start = from(field.closest('.cell')!.getBoundingClientRect())
+    let end = lines.find((x) => x >= start + need - 1)
+    if (end === undefined) {
+      end = fr.width
+      start = starts.findLast((x) => x <= fr.width - need) ?? 0
+    }
     pop.style.insetInlineStart = `${start}px`
-    pop.style.top = `${cell.bottom - fr.top}px`
+    pop.style.width = `${end - start}px`
+    pop.style.top = `${fr.bottom - form.getBoundingClientRect().top + 8}px`
   }
 
   /* ── Motion: exits run at about 70% of the entry, then the element hides; skipped under reduced motion ── */
@@ -227,6 +247,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   const fmtMonth = new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric' })
   const fmtWd = new Intl.DateTimeFormat(intl, { weekday: 'narrow' })
   const fmtFull = new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long' })
+  /** "14 – 18 Jan" inside one month, "28 Jan – 3 Feb" across two. */
+  const rangeLabel = (a: Date, b: Date) => `${a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? a.getDate() : fmtDay.format(a)} – ${fmtDay.format(b)}`
   const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   const oneWay = (pop: HTMLElement) => formOf(pop).querySelector<HTMLInputElement>('[data-trip][value="oneway"]')?.checked ?? false
   const WEEK_START = pageWeekStart()
@@ -285,7 +307,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     }
     st.end = date
     renderCal(pop, value)
-    setField(field, `${fmtDay.format(st.start)} – ${fmtDay.format(date)}`, `${iso(st.start)}_${value}`)
+    setField(field, rangeLabel(st.start, date), `${iso(st.start)}_${value}`)
     // Stay open so the dates can be checked or changed; Done moves on to travellers.
   }
 
