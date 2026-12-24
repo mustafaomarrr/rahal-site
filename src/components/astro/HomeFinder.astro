@@ -36,6 +36,8 @@ interface Props {
   to?: string
 }
 const { locale, service: start = 'flights', title, sub, compact = false, from: fromCode, to: toCode } = Astro.props
+// `aside` slot: something beside the headline on laptops (homepage: the airport widget).
+const aside = Astro.slots.has('aside')
 const t = pick(homeLayout, locale, 'home-layout')
 const rs = pick(recentSearches, locale, 'recent-searches')
 const f = pick(homeFinder, locale, 'home-finder')
@@ -60,7 +62,7 @@ const services = [
 const SHOW_RECENT = `(function () { var b = document.currentScript && document.currentScript.previousElementSibling; if (!b) return; try { var v = JSON.parse(localStorage.getItem(b.getAttribute('data-key') + ':' + (document.documentElement.lang || 'ar')) || '[]'); if (Array.isArray(v) && v.length) b.hidden = false } catch (e) {} })()`
 ---
 
-<section class:list={['finder', compact && 'is-compact']} aria-labelledby="home-title" data-finder data-service={start} data-intl={intl}>
+<section class:list={['finder', compact && 'is-compact', aside && 'has-aside']} aria-labelledby="home-title" data-finder data-service={start} data-intl={intl}>
   <div class="hero surface-forest">
     <Photo src="live/misc/mountain-hero.webp" alt="" widths={[640, 1024, 1600]} sizes="100vw" priority class="hero-photo" imgClass="absolute inset-0 size-full object-cover" />
     <div class="hero-veil" aria-hidden="true"></div>
@@ -268,6 +270,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
           </div>
         </form>
       </div>
+      {aside && <div class="aside"><slot name="aside" /></div>}
     </div>
   </div>
 
@@ -311,6 +314,15 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .hero :global(.hero-photo img) { object-position: center 60%; }
   .hero-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-forest) 52%, transparent); }
   .hero h1, .hero p { text-wrap: balance; }
+  /* Beside the headline (laptops): the slot stands on the search frame's top edge, whichever service is open. */
+  .aside { display: none; }
+  @media (min-width: 64rem) {
+    .has-aside { --aside: clamp(24rem, 44vw, 34rem); }
+    .has-aside .aside { display: block; position: absolute; bottom: 4.25rem; inset-inline-end: 2.5rem; width: var(--aside); }
+    .has-aside .hero-in { max-width: calc(100% - var(--aside) - 2rem); }
+    /* Hotels and eSIM have no trip choice, so they keep its height and the band doesn't jump between services. */
+    .has-aside .panel:not(#svc-flights) { padding-top: 3.25rem; }
+  }
   .crumbs :global(a), .crumbs :global(span), .crumbs :global(svg) { color: color-mix(in srgb, var(--color-paper) 85%, transparent); }
   .crumbs :global([aria-current]) { color: var(--color-paper); }
   .svc [data-tab-pill] { background: var(--color-paper); }

@@ -1,14 +1,14 @@
 /**
  * Baghdad airport widget (FlightWidget.astro).
- * - Follows Baghdad's clock: countdowns, statuses and the row are redrawn every minute with the page's own markup
+ * - Follows Baghdad's clock: countdowns and statuses are redrawn every minute with the page's own markup
  *   (src/lib/flight-board.ts). Until the visitor picks a flight, the next one to go stays open.
- * - Tap a flight in the row to open it; the two tabs switch between departures and arrivals.
+ * - Tap a slim photo to open that flight; the two tabs switch between departures and arrivals.
  * - With a feed set (src/data/flight-board.ts) it loads the cached feed every 5 minutes and turns "late" when the
  *   feed is older than the limit or can't be reached: scheduled times only, and a line saying so.
  * - Preview only: ?board=late shows the late look on the sample flights.
  */
 import type { FlightBoardFeed, FlightRow, SampleFlight } from '../data/flight-board'
-import { boardRows, clockParts, flightId, leadHtml, nextFlight, offerHtml, railHtml, sampleRows, type BoardCtx } from '../lib/flight-board'
+import { boardRows, capHtml, clockParts, flightId, infoHtml, nextFlight, sampleRows, sliceHtml, type BoardCtx } from '../lib/flight-board'
 import { iconSvg } from '../lib/icon-client'
 
 interface Setup { ctx: BoardCtx; sample: SampleFlight[]; late: string; none: string }
@@ -16,12 +16,10 @@ interface Setup { ctx: BoardCtx; sample: SampleFlight[]; late: string; none: str
 for (const root of document.querySelectorAll<HTMLElement>('[data-flights]')) {
   const $ = (name: string) => root.querySelector<HTMLElement>(`[data-fw-${name}]`)!
   const { ctx, sample, late: lateText, none } = JSON.parse($('ctx').textContent || '{}') as Setup
-  const lead = $('lead')
-  const rail = $('rail')
-  const offer = $('offer')
+  const row = $('row')
   const note = $('note')
   const noteText = note.textContent ?? ''
-  const max = Number(root.dataset.max) || 12
+  const max = Number(root.dataset.max) || 5
   const base = Date.now()
 
   let feedRows: FlightRow[] | null = null
@@ -45,44 +43,40 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-flights]')) {
     note.classList.toggle('is-late', isLate)
     if (!open) {
       drawn = ''
-      lead.textContent = none
-      rail.innerHTML = offer.innerHTML = ''
+      row.innerHTML = '<li class="fw-none"></li>'
+      row.firstElementChild!.textContent = none
       return
     }
-    const id = flightId(open)
-    lead.innerHTML = leadHtml(open, ctx, iconSvg, now, isLate)
-    offer.innerHTML = offerHtml(open, ctx, iconSvg)
-    // The row is rebuilt only when a flight or its status changed, so focus and scroll position stay put.
+    // The photos are rebuilt only when a flight or its status changed, so opening one can glide.
     const key = JSON.stringify([rows, isLate])
     if (key !== drawn) {
       const focused = (document.activeElement as HTMLElement | null)?.dataset.flight
-      const x = rail.scrollLeft
-      rail.innerHTML = railHtml(rows, id, ctx, isLate)
-      rail.scrollLeft = x
-      if (focused) rail.querySelector<HTMLElement>(`[data-flight="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true })
+      row.style.setProperty('--n', String(rows.length))
+      row.innerHTML = rows.map((f) => sliceHtml(f, f === open, ctx, iconSvg, now, isLate)).join('')
+      if (focused) row.querySelector<HTMLElement>(`[data-flight="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true })
       drawn = key
-    } else rail.querySelectorAll<HTMLElement>('[data-flight]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.flight === id)))
+      return
+    }
+    rows.forEach((f, i) => {
+      const li = row.children[i]
+      li.classList.toggle('is-open', f === open)
+      li.querySelector('button')!.setAttribute('aria-pressed', String(f === open))
+      li.querySelector('.fw-cap')!.innerHTML = capHtml(f, ctx, isLate)
+      li.querySelector('.fw-info')!.innerHTML = infoHtml(f, ctx, iconSvg, now, isLate)
+    })
   }
 
-  /** Redraw after a tap: the new flight comes in, and screen readers hear it once. */
+  /** Redraw after a tap, and tell screen readers once. */
   const swap = () => {
     draw()
-    lead.classList.remove('is-new')
-    void lead.offsetWidth
-    lead.classList.add('is-new')
-    $('say').textContent = [...lead.querySelectorAll('.fw-count, .fw-gate, .fw-end:last-child')].map((el) => el.textContent?.replace(/\s+/g, ' ').trim()).join('، ')
+    $('say').textContent = row.querySelector('.is-open .fw-info')?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
   }
 
-  rail.addEventListener('click', (e) => {
+  row.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-flight]')
     if (!b) return
     picked = b.dataset.flight!
     swap()
-    // Bring a half-hidden flight into the row, without moving the page.
-    const r = rail.getBoundingClientRect()
-    const s = b.getBoundingClientRect()
-    if (s.left < r.left) rail.scrollBy({ left: s.left - r.left - 20 })
-    else if (s.right > r.right) rail.scrollBy({ left: s.right - r.right + 20 })
   })
   root.querySelectorAll<HTMLElement>('[data-kind]').forEach((tab) =>
     tab.addEventListener('click', () => {
@@ -90,7 +84,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-flights]')) {
       kind = tab.dataset.kind as FlightRow['kind']
       picked = ''
       root.querySelectorAll('[data-kind]').forEach((x) => x.setAttribute('aria-pressed', String(x === tab)))
-      rail.scrollLeft = 0
+      row.classList.remove('is-new')
+      void row.offsetWidth
+      row.classList.add('is-new')
       swap()
     }),
   )
