@@ -138,7 +138,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       {
         hotelCities.map((h, i) => (
           <li class="row-item">
-            <Card href={h.href} title={h.title} price={h.price} priceCity={h.code} photo={HOME_HOTEL_PHOTOS[i % HOME_HOTEL_PHOTOS.length]} imageLabel={t.ph.image} />
+            <Card href={h.href} title={h.title} price={h.price} priceCity={h.key} photo={HOME_HOTEL_PHOTOS[i % HOME_HOTEL_PHOTOS.length]} imageLabel={t.ph.image} />
           </li>
         ))
       }

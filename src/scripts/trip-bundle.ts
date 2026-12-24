@@ -6,6 +6,7 @@
  */
 import { dayFactor } from '../lib/day-price'
 import { roomNight, ticketTotal } from '../lib/price'
+import { starsLabel } from '../lib/stars'
 import { carryQuery, fmt, readTrip, round1000, tripFactor } from './detail-common'
 
 type Plan = { gb: number; days: number; price: number }
@@ -15,6 +16,10 @@ type Cfg = {
   currency: string
   names: Record<string, string>
   hubs: Record<string, string>
+  /** Hotel page: the hotel's own city. */
+  city?: string
+  /** Flight page: two hotels for each city. */
+  hotels?: Record<string, { id: number; name: string; price: number; tax: number; stars: number; meta: string }[]>
   plans: Plan[]
   rules: { esimMinGb: number; onewayNights: number; guestsPerRoom: number }
   w: {
@@ -49,7 +54,7 @@ export function initTripBundle() {
   /* ── The trip, from the URL ───────────────────────── */
   const trip = readTrip(q, cfg.page === 'hotel' ? 'hotels' : 'flights')
   const from = q.get('from') || 'BGW'
-  const dest = cfg.page === 'flight' ? q.get('to') || 'IST' : cfg.page === 'hotel' ? q.get('dest') || 'IST' : cfg.hubs[q.get('country') || 'TR']
+  const dest = cfg.page === 'flight' ? q.get('to') || 'IST' : cfg.page === 'hotel' ? cfg.city! : cfg.hubs[q.get('country') || 'TR']
   // An eSIM country with no usual city to fly to (a region like Europe) has nothing to offer here.
   if (!dest) return
   const end = trip.end ?? new Date(trip.start.getTime() + cfg.rules.onewayNights * DAY)
@@ -57,6 +62,23 @@ export function initTripBundle() {
   const people = trip.adults + trip.children + trip.infants
   const rooms = cfg.page === 'hotel' ? trip.rooms : Math.max(1, Math.ceil((trip.adults + trip.children) / cfg.rules.guestsPerRoom))
   root.querySelectorAll<HTMLElement>('[data-trip-city]').forEach((el) => (el.textContent = cfg.names[dest] ?? dest))
+
+  // Hotels in the city the flight goes to; none there, no hotel offer.
+  if (cfg.hotels) {
+    const here = cfg.hotels[dest]
+    if (!here) root.querySelector('[data-trip-group="hotel"]')?.remove()
+    else
+      root.querySelectorAll<HTMLElement>('[data-opt][data-kind="hotel"]').forEach((el, i) => {
+        const h = here[i]
+        Object.assign(el.dataset, { opt: `hotel:${h.id}`, base: h.price, tax: h.tax, name: h.name })
+        el.querySelector('[data-opt-name]')!.textContent = h.name
+        el.querySelector('[data-opt-meta]')!.textContent = h.meta
+        const stars = el.querySelector<HTMLElement>('[data-opt-stars]')!
+        stars.hidden = !h.stars
+        stars.setAttribute('aria-label', starsLabel(document.documentElement.lang, h.stars))
+        ;[...stars.children].forEach((s, n) => ((s as HTMLElement).hidden = n >= h.stars))
+      })
+  }
 
   // The eSIM that fits: cheapest plan lasting the trip with enough data, else the longest one.
   const fits = cfg.plans.map((p, i) => ({ ...p, i })).filter((p) => p.days >= nights && (p.gb === 0 || p.gb >= cfg.rules.esimMinGb))

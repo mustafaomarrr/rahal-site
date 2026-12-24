@@ -3,8 +3,6 @@
  * the booking API replaces it later. Everything a detail page shows that isn't words lives here as data,
  * so a new room type, fare family or policy is one line in a list, not new markup.
  */
-import { kmFromCentre, sampleHotels, type SampleHotel } from './search-sample'
-
 /* ── Hotels ──────────────────────────────────────────── */
 
 /** Room types every sample hotel offers. `mult` = price against the hotel's "from" price. */
@@ -18,30 +16,10 @@ export const sampleRooms: SampleRoom[] = [
 ]
 
 /** Room price per night for a hotel (rounded to 1,000 IQD). */
-export const roomPrice = (h: SampleHotel, r: SampleRoom) => Math.round((h.price * r.mult) / 1000) * 1000
+export const roomPrice = (h: { price: number }, r: Pick<SampleRoom, 'mult'>) => Math.round((h.price * r.mult) / 1000) * 1000
 
-/** Guest score parts (Booking-style bars). `off` moves the part away from the hotel's overall score. */
-export const reviewParts = [
-  { id: 'clean', off: 0.2 },
-  { id: 'staff', off: 0.3 },
-  { id: 'location', off: 0.1 },
-  { id: 'comfort', off: -0.2 },
-  { id: 'value', off: -0.4 },
-  { id: 'wifi', off: -0.6 },
-] as const
-export const partScore = (score: number, off: number) => Math.max(5, Math.min(10, Math.round((score + off) * 10) / 10))
-
-/** Amenity groups on the hotel page. The hotel's own amenities (search-sample.ts) are always shown first. */
-export const amenityGroups = [
-  { id: 'room', items: ['ac', 'tv', 'safe', 'kettle'] },
-  { id: 'services', items: ['reception', 'transfer', 'laundry', 'luggage'] },
-  { id: 'access', items: ['lift', 'nonSmoking'] },
-] as const
-
-/** House rules and times. Sample values for every hotel until the API gives the real ones. */
+/** House rules and times. Samples: only the sample bookings in My bookings show the times, never a real hotel's page. */
 export const hotelPolicy = { checkIn: '14:00', checkOut: '12:00', freeCancelDays: 2 }
-
-export const hotelById = (i: number) => sampleHotels[i]
 
 /* ── Flights: fare families (Rahal corporate app + Expedia/Skyscanner fare step) ── */
 
@@ -80,9 +58,3 @@ export const fareFor = (base: number, f: Fare) => Math.round((base * (1 + f.add)
 
 /** Network facts shown on every sample plan. Real network names come from the eSIM supplier later. */
 export const esimFacts = { speed: '4G/5G', hotspot: true, topUp: true }
-
-/** Distances near a sample hotel, in km: city centre (its own), airport and nearest metro. */
-export const nearbyKm = (h: SampleHotel) => {
-  const km = kmFromCentre(h.at)
-  return { centre: km, airport: Math.round(9 + km * 4), metro: Math.round(Math.max(0.2, km * 0.35) * 10) / 10 }
-}

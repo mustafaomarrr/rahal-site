@@ -32,11 +32,12 @@ import { places, say } from '../../data/places'
 import { esimPlaceNames } from '../../data/esim-destinations'
 import { regionCounts } from '../../lib/esim-regions'
 import { visaOffers } from '../../data/visa-booking'
-import { sampleFlights, sampleHotels, esimPlans, sampleTrip, tripBundle } from '../../data/search-sample'
+import { hotelName, hotelsIn } from '../../lib/hotels'
+import { sampleFlights, esimPlans, sampleTrip, tripBundle } from '../../data/search-sample'
 import { accountArea } from '../../i18n/pages/account-area'
 import { NATIONALITIES } from '../../data/account'
 import { countries } from '../../data/glossary'
-import { extraBag, fares, hotelPolicy, roomPrice, sampleRooms } from '../../data/detail-sample'
+import { extraBag, fares, hotelPolicy } from '../../data/detail-sample'
 import site from '../../data/site.json'
 import { methodLine, methodName } from '../../data/glossary'
 import { trustPages } from '../../i18n/pages/trust-pages'
@@ -58,6 +59,8 @@ const money = (n: number) => `${num(n)} ${c.currency}`
 const PAX = sampleTrip.pax
 const FLIGHT = sampleTrip.flightEach * PAX
 const HOTEL = sampleTrip.hotelNight * sampleTrip.nights
+/** The hotel in the sample trip: Istanbul's first with four stars. */
+const SAMPLE_HOTEL = hotelsIn('IST').find((h) => h.stars === 4)!
 const extras = k.extras.items.map((x) => ({ ...x, icon: x.icon as LineIconName, total: x.per ? x.price * PAX : x.price }))
 const methods = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName, name: methodName(m.id, locale), line: methodLine(m.id, locale) }))
 const PLANS = INSTALMENT_MONTHS
@@ -109,7 +112,8 @@ const picks: Picks = {
   currency: c.currency,
   base: L('/').replace(/\/$/, ''),
   names,
-  hotels: sampleHotels.map((h, i) => ({ name: `${s.hotels.name} ${num(i + 1)}`, price: h.price, tax: h.tax, stars: h.stars, free: h.free, bf: h.bf, photo: photoUrl(hotelGallery(i)[0]?.id ?? '', 360), rooms: Object.fromEntries(sampleRooms.map((r) => [r.id, roomPrice(h, r)])) })),
+  sampleHotel: SAMPLE_HOTEL.n,
+  hotelPhotos: hotelsIn('IST').map((h) => photoUrl(hotelGallery(h.slot)[0]?.id ?? '', 360)),
   flights: sampleFlights.map((x) => ({ air: x.air, name: site.partners.airlines.find((a) => a.id === x.air)?.alt ?? x.air, price: x.price, out: x.out, back: x.back })),
   fares: Object.fromEntries(fares.map((x) => [x.id, { add: x.add, bags: [x.bags[0], x.bags[1]] as [number, number] }])),
   plans: esimPlans,
@@ -215,17 +219,18 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <div class="item-head">
                 <span class="ico"><LineIcon name="hotel" class="size-7" /></span>
                 <div class="min-w-0 flex-1">
-                  <p class="item-title"><span class="font-bold" id="it-hotel" data-h-name>{k.trip.hotelName}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
+                  <p class="item-title"><span class="font-bold" id="it-hotel" data-h-name>{hotelName(SAMPLE_HOTEL, locale)}</span><span class="added" data-added hidden>{d.trip.added}</span></p>
                   <p class="text-small text-ink-60" data-h-sub>{k.trip.nights}</p>
                 </div>
                 <p class="price" data-h-price>{money(HOTEL)}</p>
               </div>
               <div class="mt-4 flex items-center gap-4">
                 {/* The picked hotel's photo: checkout-picks.ts swaps it when a hotel page sent one along. */}
-                <span class="block h-20 w-28 shrink-0" data-h-photo><WebPhoto id={hotelGallery(1)[0]?.id ?? ''} alt="" sizes="7rem" widths={[120, 240, 360]} class="h-20 w-28 rounded-chip" /></span>
+                <span class="block h-20 w-28 shrink-0" data-h-photo><WebPhoto id={hotelGallery(SAMPLE_HOTEL.slot)[0]?.id ?? ''} alt="" sizes="7rem" widths={[120, 240, 360]} class="h-20 w-28 rounded-chip" /></span>
                 <div class="text-small">
                   <p class="flex items-center gap-0.5 text-forest" role="img" aria-label={starsLabel(locale, 4)} data-h-stars>{Array.from({ length: 5 }, (_, n) => <span class="inline-flex" hidden={n >= 4}><Icon name="star" className="size-4" /></span>)}</p>
                   <p class="mt-1 flex items-center gap-1.5 font-medium"><span class="inline-flex" data-h-free-ico><Icon name="check" className="size-4" /></span><span data-h-free-text>{k.trip.free}</span></p>
+                  <p class="mt-1 text-micro text-soft">{s.v2.hotels.sample}</p>
                 </div>
               </div>
               <button type="button" class="rm" data-remove="hotel" id="rm-hotel" aria-labelledby="rm-hotel-l it-hotel"><Icon name="close" className="size-4" /><span id="rm-hotel-l">{k.remove}</span></button>

@@ -11,6 +11,9 @@
  * contact details, then payment. No `kind` (or an unknown one) keeps the sample flight + hotel order.
  * The confirmation, the title and the extras follow whatever is still in the trip: see `refit`.
  */
+import { roomPrice, sampleRooms } from '../data/detail-sample'
+import { hotelAt, hotelName, type Hotel } from '../lib/hotels'
+import { localeOfLang } from '../lib/i18n'
 import { starsLabel } from '../lib/stars'
 import { fmt, readTrip, round1000, setText, tripFactor } from './detail-common'
 import { hm, toMin } from '../lib/flight-time'
@@ -26,7 +29,10 @@ export type Picks = {
   currency: string
   base: string
   names: Record<string, string>
-  hotels: { name: string; price: number; /** Taxes and fees, % of the room price. */ tax: number; stars: number; free: boolean; bf: boolean; photo: string; rooms: Record<string, number> }[]
+  /** The hotel (its number) in the trip shown when nothing was picked. */
+  sampleHotel: number
+  /** One sample photo for each place in a city's list (Hotel.slot). */
+  hotelPhotos: string[]
   flights: { air: string; name: string; price: number; out: Leg; back: Leg }[]
   fares: Record<string, { add: number; bags: [number, number] }>
   /** Every eSIM plan; `region` is '' for a plan that covers one country. */
@@ -202,23 +208,25 @@ export function applyPicks(root: HTMLElement, allSteps: string[], sample: Sample
 
   /* ── Filling each item card and its summary row ───── */
   /** Last free-cancellation day for a room, or null when it doesn't refund (or that day has passed). */
-  const freeHotel = (h: Picks['hotels'][number], roomId: string, start: Date) => (h.free && roomId !== 'twin' ? freeCancelBy(start, p.freeDays) : null)
-  const fillHotel = (h: Picks['hotels'][number], roomId: string, start: Date, nights: number, rooms: number, total: number) => {
+  const freeHotel = (h: Hotel, roomId: string, start: Date) => (h.free && roomId !== 'twin' ? freeCancelBy(start, p.freeDays) : null)
+  const nameOf = (h: Hotel) => hotelName(h, localeOfLang(document.documentElement.lang || 'ar'))
+  const fillHotel = (h: Hotel, roomId: string, start: Date, nights: number, rooms: number, total: number) => {
     const freeBy = freeHotel(h, roomId, start)
     const bf = h.bf || roomId === 'family'
     const nightsTxt = plural(nights, w.nights.one, w.nights.other)
     const roomsTxt = rooms > 1 ? ` · ${plural(rooms, w.guests.room, w.guests.rooms)}` : ''
-    setText(root, '[data-h-name]', h.name)
+    setText(root, '[data-h-name]', nameOf(h))
     root.querySelectorAll<HTMLImageElement>('[data-h-photo] img').forEach((img) => {
       img.removeAttribute('srcset')
-      img.src = h.photo
+      img.src = p.hotelPhotos[h.slot]
     })
     setText(root, '[data-h-sub]', `${w.roomNames[roomId] ?? roomId}${roomsTxt} · ${nightsTxt} · ${bf ? w.breakfast : w.roomOnly}`)
-    setText(root, '[data-h-row]', `${h.name} · ${nightsTxt}`)
+    setText(root, '[data-h-row]', `${nameOf(h)} · ${nightsTxt}`)
     setText(root, '[data-h-price]', f.money(total))
     root.querySelectorAll<HTMLElement>('[data-h-stars]').forEach((el) => {
-      el.setAttribute('aria-label', starsLabel(document.documentElement.lang, h.stars))
-      ;[...el.children].forEach((s, i) => ((s as HTMLElement).hidden = i >= h.stars))
+      el.hidden = !h.stars
+      el.setAttribute('aria-label', starsLabel(document.documentElement.lang, h.stars ?? 0))
+      ;[...el.children].forEach((s, i) => ((s as HTMLElement).hidden = i >= (h.stars ?? 0)))
     })
     setText(root, '[data-h-free-text]', freeBy ? fill(w.freeUntil, 'date', f.day(freeBy)) : w.noRefund)
     root.querySelectorAll<HTMLElement>('[data-h-free-ico]').forEach((el) => (el.hidden = !freeBy))
@@ -276,12 +284,12 @@ export function applyPicks(root: HTMLElement, allSteps: string[], sample: Sample
   const whoOf = (g: ReturnType<typeof groupsOf>) => g.map(([k, n]) => `${w.pax[k]} × ${f.num(n)}`).join(' · ')
   const listOf = (g: ReturnType<typeof groupsOf>): Pax[] => g.flatMap(([k, n]) => Array.from({ length: n }, () => k))
 
-  const hotelPart = (h: Picks['hotels'][number], roomId: string, city: string, start: Date, end: Date | null, guests: number, rooms: number, total: number, extras: string[]): Part => {
+  const hotelPart = (h: Hotel, roomId: string, city: string, start: Date, end: Date | null, guests: number, rooms: number, total: number, extras: string[]): Part => {
     const dates = f.range(start, end)
     return {
       kind: 'hotel', price: total, pax: guests, trav: 'lead', extras,
       title: fill(w.stayIn, 'city', city), dates, who: `${plural(guests, w.guests.one, w.guests.many)} · ${plural(rooms, w.guests.room, w.guests.rooms)}`,
-      name: h.name, route: city, when: dates, facts: { rf: freeHotel(h, roomId, start) ? '1' : '0' },
+      name: nameOf(h), route: city, when: dates, facts: { rf: freeHotel(h, roomId, start) ? '1' : '0' },
     }
   }
   const flightPart = (name: string, fareId: string, from: string, to: string, start: Date, end: Date | null, groups: ReturnType<typeof groupsOf>, total: number, extras: string[]): Part => {
@@ -338,7 +346,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[], sample: Sample
     stay = flightEnd = sample.end
     parts.push(
       { ...flightPart(text('[data-done-name]'), 'standard', 'BGW', 'IST', sample.start, sample.end, adults, sample.flight, ['esim', 'bag', 'seat', 'transfer', 'lounge', 'cover']), ...as, who: text('[data-sum-who]') },
-      { ...hotelPart({ ...p.hotels[0], name: text('[data-h-name]') }, 'standard', city, sample.start, sample.end, 2, 1, sample.hotel, hotelExtras('IST')), dates: as.dates, when: as.when, facts: { rf: '1' } },
+      { ...hotelPart(hotelAt(p.sampleHotel)!, 'standard', city, sample.start, sample.end, 2, 1, sample.hotel, hotelExtras('IST')), dates: as.dates, when: as.when, facts: { rf: '1' } },
     )
     return { flight: sample.flight, hotel: sample.hotel, esim: 0, visa: 0, pax: 2, steps: allSteps, live: refit(all), refit, start: sample.start, end: sample.end, stay: sample.end }
   }
@@ -351,12 +359,13 @@ export function applyPicks(root: HTMLElement, allSteps: string[], sample: Sample
   let dest = ''
   if (kind === 'hotel') {
     const n = Number(q.get('hotel'))
-    const h = p.hotels[n - 1]
+    const h = hotelAt(n)
     if (!h) return sampleOrder()
-    const roomId = q.get('room') && q.get('room')! in h.rooms ? q.get('room')! : 'standard'
-    dest = q.get('dest') || 'IST'
+    const room = sampleRooms.find((r) => r.id === q.get('room')) ?? sampleRooms[0]
+    const roomId = room.id
+    dest = h.city
     const city = p.names[dest] ?? dest
-    const total = roomNight(h.rooms[roomId], tripFactor(trip, dest, 'hotels'), h.tax) * trip.nights * trip.rooms
+    const total = roomNight(roomPrice(h, room), tripFactor(trip, dest, 'hotels'), h.tax) * trip.nights * trip.rooms
     fillHotel(h, roomId, trip.start, trip.nights, trip.rooms, total)
     back(`/hotel/${n}`)
     parts.push(hotelPart(h, roomId, city, trip.start, trip.end, trip.adults + trip.children, trip.rooms, total, hotelExtras(dest)))
@@ -434,8 +443,8 @@ export function applyPicks(root: HTMLElement, allSteps: string[], sample: Sample
   }
   if (dest) {
     const hotelId = Number(q.get(ADD_PARAM.hotel))
-    const h = p.hotels[hotelId - 1]
-    if (kind !== 'hotel' && h) {
+    const h = hotelAt(hotelId)
+    if (kind !== 'hotel' && h?.city === dest) {
       const total = roomNight(h.price, dayFactor(trip.start, dest), h.tax) * nights * rooms
       fillHotel(h, 'standard', trip.start, nights, rooms, total)
       addOn('hotel', hotelPart(h, 'standard', p.names[dest] ?? dest, trip.start, end, trip.adults + trip.children, rooms, total, hotelExtras(dest)))

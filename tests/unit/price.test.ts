@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { roomPrice, sampleRooms } from '../../src/data/detail-sample'
 import { promoCodes } from '../../src/data/promo-codes'
 import { OFFERS } from '../../src/data/offers'
-import { sampleHotels } from '../../src/data/search-sample'
+import { hotelCities } from '../../src/data/hotels'
+import { places } from '../../src/data/places'
+import { cheapestIn, hotelAt, hotels, hotelsIn, kmBetween } from '../../src/lib/hotels'
 import { CHEAPEST_FLIGHT, dayFactor, round1000, routeFactor } from '../../src/lib/day-price'
 import { roomNight, ticketTotal } from '../../src/lib/price'
 import { findPromo, promoOff } from '../../src/lib/promo'
@@ -11,7 +13,7 @@ import { freeCancelBy, hotelPeople, tripPeople } from '../../src/lib/trip-rules'
 describe('prices', () => {
   it('the cheapest room on the hotel page costs what the results card shows', () => {
     const f = dayFactor(new Date(2027, 1, 11), 'IST')
-    for (const h of sampleHotels) {
+    for (const h of hotels) {
       const room = round1000(h.price * f)
       const card = room + Math.round((room * h.tax) / 100 / 250) * 250
       expect(Math.min(...sampleRooms.map((r) => roomNight(roomPrice(h, r), f, h.tax)))).toBe(card)
@@ -20,6 +22,26 @@ describe('prices', () => {
   it('children pay 75% and infants 10% of a ticket', () => {
     expect(ticketTotal(200_000, { adults: 2, children: 1, infants: 1 })).toBe(570_000)
     expect(ticketTotal(298_000, { adults: 1, children: 0, infants: 0 })).toBe(298_000)
+  })
+})
+
+describe('hotels', () => {
+  it('every city with hotel search has eight, numbered in order', () => {
+    for (const p of places.filter((p) => p.kind === 'city')) expect(hotelsIn(p.code), p.code).toHaveLength(8)
+    hotels.forEach((h, i) => expect(hotelAt(i + 1)).toBe(h))
+    expect(new Set(hotels.map((h) => `${h.city} ${h.name.en}`)).size).toBe(hotels.length)
+  })
+  it('each one is in its own city', () => {
+    expect(kmBetween([28.9758, 41.0064], [28.9758, 41.0964])).toBe(10)
+    for (const h of hotels) expect(h.km, h.name.en).toBeLessThan(13)
+    for (const [code, c] of Object.entries(hotelCities)) expect(kmBetween(c.centre, c.airport), code).toBeLessThan(100)
+  })
+  it('the city card shows the lowest price of that city, whatever the day', () => {
+    for (const code of Object.keys(hotelCities))
+      for (const f of [0.84, 0.97, 1, 1.13, 1.31]) {
+        const low = cheapestIn(code)
+        expect(roomNight(low.price, f, low.tax)).toBe(Math.min(...hotelsIn(code).map((h) => roomNight(h.price, f, h.tax))))
+      }
   })
 })
 

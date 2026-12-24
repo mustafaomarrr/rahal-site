@@ -1,37 +1,38 @@
 ---
 /**
- * One hotel in the results list. The photo leads; name, rating and place answer "is it good and where";
+ * One hotel in the results list. The photo leads; name, stars and place answer "is it good and where";
  * the price, what it covers and the button share one corner, so the eye goes down one line from hotel to hotel.
  * No box: rows are kept apart by space and a hairline. The whole row opens the hotel.
  * References (Mobbin): Tripadvisor web (price and button in their own column), Klook and Airbnb iOS (no card around it).
  * Shape follows the room it has (container queries): photo beside the text next to the map and on tablets,
  * photo on top on phones and, two or three in a row, on laptops without the map (Airbnb).
+ * Built for Istanbul; src/scripts/hotel-city.ts refills the data-h-* parts for the city in the address.
  */
 import SitePhoto from '../SitePhoto.astro'
 import { Icon } from '../../ui/Icon'
 import { hotelGallery } from '../../../data/photos'
-import type { SampleHotel } from '../../../data/search-sample'
-import { kmFromCentre } from '../../../data/search-sample'
+import type { HotelCard } from '../../../lib/hotels'
+import { roomNight } from '../../../lib/price'
 import { formatNumber, localePath, pick, type Locale } from '../../../lib/i18n'
 import { starsLabel } from '../../../lib/stars'
 import { searchCopy } from '../../../i18n/pages/search'
 
 interface Props {
   locale: Locale
-  hotel: SampleHotel & { i: number; word: string; all: number; rec: number; cmp: string[][] }
+  card: HotelCard
 }
-const { locale, hotel: x } = Astro.props
+const { locale, card } = Astro.props
+const { h: x, name } = card
+const all = roomNight(x.price, 1, x.tax)
 const t = pick(searchCopy, locale, 'search')
 const h = t.v2.hotels
 const num = (n: number) => formatNumber(n, locale)
 const money = (n: number) => `${num(n)} ${t.currency}`
-const name = `${t.hotels.name} ${num(x.i + 1)}`
-const href = localePath(locale, `/hotel/${x.i + 1}`)
-const sep = locale === 'en' ? ', ' : '، '
-const photos = hotelGallery(x.i).slice(0, 4)
+const href = localePath(locale, `/hotel/${x.n}`)
+const photos = hotelGallery(x.slot).slice(0, 4)
 ---
 
-<li class="card-r hotel" data-item data-i={x.i} data-base={x.price} data-tax={x.tax} data-price={x.all} data-cmp-name={name} data-cmp={JSON.stringify(x.cmp)} data-score={x.score} data-top={x.score} data-rec={x.rec} data-stars={x.stars} data-amen={x.amen.join(' ')} data-opts={[x.free && 'free', x.bf && 'bf'].filter(Boolean).join(' ')} style={`view-transition-name: r${x.i}`}>
+<li class="card-r hotel" data-item data-i={x.slot} data-base={x.price} data-tax={x.tax} data-price={all} data-cmp-name={name} data-cmp={JSON.stringify(card.cmp)} data-km={x.km} data-rec={card.rec} data-stars={x.stars} data-opts={card.opts} style={`view-transition-name: r${x.slot}`}>
   <div class="hr">
     <div class="gal" data-gallery>
       <a href={href} class="slides" data-slides data-detail tabindex="-1" aria-hidden="true">
@@ -40,32 +41,29 @@ const photos = hotelGallery(x.i).slice(0, 4)
       <button type="button" class="gal-btn gal-prev" data-photo-step="-1" aria-label={h.prevPhoto}><Icon name="chevronBack" className="size-4" /></button>
       <button type="button" class="gal-btn gal-next" data-photo-step="1" aria-label={h.nextPhoto}><Icon name="chevron" className="size-4" /></button>
       <span class="dots" aria-hidden="true">{photos.map((_, n) => <i data-dot class:list={[n === 0 && 'is-on']} />)}</span>
-      <button type="button" class="save" aria-pressed="false" aria-label={`${t.save} ${name}`}><Icon name="heartOutline" className="save-off size-5" /><Icon name="heart" className="save-on size-5" /></button>
+      <button type="button" class="save" aria-pressed="false" data-h-say={t.save} aria-label={`${t.save} ${name}`}><Icon name="heartOutline" className="save-off size-5" /><Icon name="heart" className="save-on size-5" /></button>
     </div>
 
     <div class="hi">
-      <h3 class="hn"><a href={href} class="hl" data-detail>{name}</a></h3>
-      <p class="hs" role="img" aria-label={starsLabel(locale, x.stars)}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-3.5" />)}</p>
-      <p class="hg"><b>{num(x.score)}</b> <b>{x.word}</b> <span>{num(x.reviews)} {h.reviews}</span></p>
-      <button type="button" class="hp" data-show-pin={x.i} aria-label={`${h.showOnMap} ${name}`}>{t.hotels.area} · <bdi>{num(kmFromCentre(x.at))}</bdi> {h.km}</button>
-      <p class="ha">{x.amen.map((a) => h.amen[a]).join(sep)}</p>
-      {(x.free || x.bf) && (
-        <ul class="hk">
-          {x.free && <li><Icon name="check" className="size-4" />{t.hotels.free}</li>}
-          {x.bf && <li><Icon name="check" className="size-4" />{t.hotels.breakfast}</li>}
-        </ul>
-      )}
-      <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${name}`} /><span aria-hidden="true">{t.compare.add}</span></label>
+      <h3 class="hn"><a href={href} class="hl" data-detail data-h-name>{name}</a></h3>
+      <p class="hs" role="img" aria-label={starsLabel(locale, x.stars ?? 0)} data-h-stars hidden={!x.stars}>{Array.from({ length: 5 }, (_, n) => <span hidden={n >= (x.stars ?? 0)}><Icon name="star" className="size-3.5" /></span>)}</p>
+      <button type="button" class="hp" data-show-pin={x.slot} data-h-say={h.showOnMap} aria-label={`${h.showOnMap} ${name}`}><span data-h-place>{card.place}</span></button>
+      <p class="ha" data-h-metro hidden={!card.metro}>{card.metro}</p>
+      <ul class="hk">
+        <li data-h-opt="free" hidden={!x.free}><Icon name="check" className="size-4" />{t.hotels.free}</li>
+        <li data-h-opt="bf" hidden={!x.bf}><Icon name="check" className="size-4" />{t.hotels.breakfast}</li>
+      </ul>
+      <label class="cmp-check"><input type="checkbox" data-compare={x.slot} data-h-say={t.compare.add} aria-label={`${t.compare.add} ${name}`} /><span aria-hidden="true">{t.compare.add}</span></label>
     </div>
 
     <div class="hc">
       <div class="hm">
-        <p class="hm-p"><span class="pm-n" data-money="one">{money(x.all)}</span><span class="pm-t" data-money="total">…</span></p>
+        <p class="hm-p"><span class="pm-n" data-money="one">{money(all)}</span><span class="pm-t" data-money="total">…</span></p>
         <p class="hm-u"><span class="pm-n">{t.pricing.perNight}</span><span class="pm-t" data-nights-label>…</span> · {t.pricing.taxIn}</p>
         <p class="hm-t pm-n">{t.hotels.total} <b data-money="total">…</b> · <span data-nights-label>…</span></p>
-        <p class="hm-t pm-t"><b data-money="one">{money(x.all)}</b> {t.pricing.perNight}</p>
+        <p class="hm-t pm-t"><b data-money="one">{money(all)}</b> {t.pricing.perNight}</p>
       </div>
-      <a href={href} class="btn hb" data-detail aria-label={`${t.select} ${name}`}>{t.select}</a>
+      <a href={href} class="btn hb" data-detail data-h-say={t.select} aria-label={`${t.select} ${name}`}>{t.select}</a>
     </div>
   </div>
 </li>
@@ -100,9 +98,7 @@ const photos = hotelGallery(x.i).slice(0, 4)
   .hl:focus-visible { outline: none; }
   .hl:focus-visible::after { outline: 2px solid var(--color-forest); outline-offset: 6px; border-radius: var(--radius-card); }
   .hs { display: flex; gap: 0.1rem; align-items: center; }
-  .hg { white-space: nowrap; }
-  .hg b { font-weight: 700; }
-  .hg span { color: var(--color-ink-60); }
+  .hotel [hidden] { display: none; }
   .hp { position: relative; z-index: 1; justify-self: start; text-align: start; color: var(--color-ink-60); }
   .hp::before { content: ""; position: absolute; inset: -0.75rem -0.5rem; }
   .ha { grid-column: 1 / -1; color: var(--color-ink-60); }
@@ -132,14 +128,12 @@ const photos = hotelGallery(x.i).slice(0, 4)
   .cmp-check input:checked { background: var(--color-forest); border-color: var(--color-forest); }
   .cmp-check input:checked::after { content: ""; width: 0.35rem; height: 0.62rem; border: solid var(--color-paper); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 
-  /* Photo on top: the rating sits across from the name, the stars across from the place. */
+  /* Photo on top: the stars sit across from the name. */
   .hr { gap: 0.6rem; }
   .gal { aspect-ratio: 16 / 9; }
-  .hg { order: 1; }
-  .hg span, .ha { display: none; }
-  .hp { order: 2; }
-  .hg { justify-self: end; }
-  .hs { order: 3; justify-self: end; }
+  .hs { order: 1; justify-self: end; }
+  .hp { order: 2; grid-column: 1 / -1; }
+  .ha { order: 3; }
   .hk { order: 4; grid-column: 1; }
   .cmp-check { order: 5; grid-column: 2; align-self: start; justify-self: end; }
   @container (min-width: 30rem) { .gal { aspect-ratio: 21 / 9; } }
@@ -157,8 +151,6 @@ const photos = hotelGallery(x.i).slice(0, 4)
     .gal { aspect-ratio: auto; min-height: 12.5rem; }
     .hi { grid-template-columns: minmax(0, 1fr); row-gap: 0.25rem; padding-block: 0.15rem; }
     .hi > * { order: 0; justify-self: start; }
-    .hg span { display: inline; }
-    .ha { display: block; }
     .hk { margin-top: 0.5rem; }
     .cmp-check { position: absolute; top: 1.4rem; inset-inline-end: 0; }
     .hc { grid-template-columns: auto; align-content: end; justify-items: end; text-align: end; gap: 0.75rem; }

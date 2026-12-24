@@ -47,7 +47,7 @@ const ar = {
   hotels: {
     title: 'فنادق',
     in: 'فنادق في',
-    sort: { rec: 'المقترحة', cheap: 'الأرخص', rating: 'الأعلى تقييماً' },
+    sort: { rec: 'المقترحة', cheap: 'الأرخص', near: 'الأقرب للمركز' },
     name: 'اسم الفندق',
     area: 'المنطقة',
     night: 'لليلة',
@@ -124,7 +124,7 @@ const ar = {
       list: 'قائمة',
       map: 'خريطة',
       mapNote: 'خريطة تجريبية',
-      mapNoteLive: 'مواقع الفنادق تجريبية',
+      sample: 'الأسعار والغرف والصور تجريبية',
       backToList: 'رجوع للقائمة',
       mapCards: 'الفنادق على الخريطة',
       /** Labels inside the map itself (MapLibre controls). */
@@ -283,7 +283,7 @@ const en: Localized<SearchCopy>['en'] = {
   },
   hotels: {
     title: 'Hotels', in: 'Hotels in',
-    sort: { rec: 'Recommended', cheap: 'Cheapest', rating: 'Top rated' },
+    sort: { rec: 'Recommended', cheap: 'Cheapest', near: 'Closest to centre' },
     name: 'Hotel name', area: 'Area', night: 'night', nights: 'nights', nightsOne: 'night', nightsMany: 'nights', total: 'Total',
     free: 'Free cancellation', breakfast: 'Breakfast included', stars: 'Stars',
     rating: ['Excellent', 'Very good', 'Good'], options: 'Options', guests: 'guests',
@@ -313,7 +313,7 @@ const en: Localized<SearchCopy>['en'] = {
       price: 'Price',
     },
     hotels: {
-      list: 'List', map: 'Map', mapNote: 'Sample map', mapNoteLive: 'Hotel spots are samples', backToList: 'Back to list', mapCards: 'Hotels on the map', mapUi: { marker: 'Hotel on the map', credit: 'Show or hide the map credits', feedback: 'Improve this map' }, km: 'km from centre', reviews: 'reviews',
+      list: 'List', map: 'Map', mapNote: 'Sample map', sample: 'Prices, rooms and photos are samples', backToList: 'Back to list', mapCards: 'Hotels on the map', mapUi: { marker: 'Hotel on the map', credit: 'Show or hide the map credits', feedback: 'Improve this map' }, km: 'km from centre', reviews: 'reviews',
       amen: { wifi: 'Wi-Fi', pool: 'Pool', parking: 'Parking', food: 'Restaurant', family: 'Family rooms', gym: 'Gym' },
       chips: { free: 'Free cancellation', bf: 'Breakfast included', five: '5 stars', top: 'Rated 9+' },
       photo: 'Photo', prevPhoto: 'Previous photo', nextPhoto: 'Next photo', showOnMap: 'Show on map', score: 'Guest rating', amenities: 'Amenities',
@@ -433,7 +433,7 @@ const ku: Localized<SearchCopy>['ku'] = {
   },
   hotels: {
     title: 'هوتێل', in: 'هوتێلەکانی',
-    sort: { rec: 'پێشنیارکراو', cheap: 'هەرزانترین', rating: 'بەرزترین هەڵسەنگاندن' },
+    sort: { rec: 'پێشنیارکراو', cheap: 'هەرزانترین', near: 'نزیکترین لە ناوەند' },
     name: 'ناوی هوتێل', area: 'ناوچە', night: 'شەو', nights: 'شەو', nightsOne: 'شەو', nightsMany: 'شەو', total: 'کۆی گشتی',
     free: 'هەڵوەشاندنەوەی بەخۆڕایی', breakfast: 'نانی بەیانی لەگەڵە', stars: 'ئەستێرە',
     rating: ['نایاب', 'زۆر باش', 'باش'], options: 'هەڵبژاردەکان', guests: 'میوان',
@@ -466,7 +466,7 @@ const ku: Localized<SearchCopy>['ku'] = {
     },
     hotels: {
       list: 'لیست', map: 'نەخشە', mapNote: 'نەخشەی نموونە', km: 'کم لە ناوەندەوە', reviews: 'هەڵسەنگاندن',
-      mapNoteLive: 'شوێنی هوتێلەکان نموونەن',
+      sample: 'نرخ و ژوور و وێنەکان نموونەن', // DRAFT ku – team review
       backToList: 'گەڕانەوە بۆ لیست',
       mapCards: 'هوتێلەکان لەسەر نەخشە',
       mapUi: { marker: 'هوتێل لەسەر نەخشە', credit: 'سەرچاوەکانی نەخشە پیشان بدە یان بیشارەوە', feedback: 'ئەم نەخشەیە باشتر بکە' },

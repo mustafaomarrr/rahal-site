@@ -13,6 +13,8 @@ import { hotelPeople, tripPeople } from '../lib/trip-rules'
 import { initStayBar } from './stay-bar'
 import { initTripCalendar, type DatesLabels } from './trip-calendar'
 import type { HotelMap } from './hotel-map'
+import type { HotelWords } from '../lib/hotels'
+import { localeOfLang } from '../lib/i18n'
 import { initCompare, type CompareLabels } from './compare'
 import { listSep } from '../lib/sr-join'
 
@@ -39,8 +41,8 @@ type Cfg = {
   base: number
   dates?: DatesLabels
   unlimited: string
-  /** Hotels: demo map centre per destination code, [lng, lat]. */
-  centres?: Record<string, [number, number]>
+  /** Hotels: words for the cards of a city other than the built one (hotel-city.ts). */
+  hotelWords?: HotelWords
   cmp: CompareLabels & { perNight: string; perPerson: string; total: string }
   /** Hotels: labels inside the live map, and the list separator for the page language. */
   mapUi?: { title: string; marker: string; credit: string; feedback: string }
@@ -49,7 +51,7 @@ type Cfg = {
 
 const DAY = 86_400_000
 
-export function initSearchResults() {
+export async function initSearchResults() {
   const root = document.querySelector<HTMLElement>('[data-search]')
   if (!root) return
   const cfg = JSON.parse(root.dataset.search!) as Cfg
@@ -107,6 +109,18 @@ export function initSearchResults() {
   const seed = cfg.service === 'flights' ? `${from}-${to}` : dest
   let rooms = 1
   let guests = { adults: 2, children: 0, rooms: 1 }
+  if (cfg.hotelWords) {
+    if (dest !== 'IST') {
+      const { showCity } = await import('./hotel-city')
+      if (!showCity(root, dest, localeOfLang(document.documentElement.lang || 'ar'), cfg.hotelWords)) q.set('state', 'empty')
+      root.classList.remove('is-swap')
+    }
+    // A city whose hotels have no known star class gets no star filter.
+    if (!root.querySelector('[data-item][data-stars="3"], [data-item][data-stars="4"], [data-item][data-stars="5"]')) {
+      root.querySelector('[data-group="stars"]')?.closest<HTMLElement>('[data-pop]')?.remove()
+      root.querySelector('[data-chip="stars:5"]')?.remove()
+    }
+  }
 
   const renderDates = () => {
     // Flights: a trip over New Year drops the years, so the dates stay on one line on a phone.
@@ -273,7 +287,7 @@ export function initSearchResults() {
     cheap: (el) => Number(el.dataset.price),
     fast: (el) => Number(el.dataset.dur),
     rec: (el) => Number(el.dataset.rec),
-    rating: (el) => -Number(el.dataset.score),
+    near: (el) => Number(el.dataset.km),
     fit: (el) => (el.classList.contains('is-best') ? -1e12 : 0) + Number(el.dataset.fit) * 1e9 + Number(el.dataset.price),
     data: (el) => -Number(el.dataset.data) * 1e6 + Number(el.dataset.price),
   }
@@ -460,12 +474,12 @@ export function initSearchResults() {
   const badges = [...root.querySelectorAll<HTMLElement>('[data-active]')]
   const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-chip]')]
   let applied = false
-  type Group = { attr: string; any: boolean; min: boolean; on: string[] }
-  /** Does a card pass one filter group? min: "9+"; any: every ticked thing must be there; else: one of the ticked. */
+  type Group = { attr: string; any: boolean; max: boolean; on: string[] }
+  /** Does a card pass one filter group? max: "up to 3 km"; any: every ticked thing must be there; else: one of the ticked. */
   const passes = (el: HTMLElement, g: Group, on = g.on) => {
     if (!on.length) return true
     const v = el.dataset[g.attr] ?? ''
-    if (g.min) return Number(v) >= Math.min(...on.map(Number))
+    if (g.max) return Number(v) <= Math.max(...on.map(Number))
     return g.any ? on.every((o) => v.split(' ').includes(o)) : on.includes(v)
   }
   const apply = (animate = true) => {
@@ -473,7 +487,7 @@ export function initSearchResults() {
     const groups: Group[] = [...form.querySelectorAll<HTMLFieldSetElement>('[data-group]')].map((g) => ({
       attr: g.dataset.group!,
       any: g.hasAttribute('data-any'),
-      min: g.hasAttribute('data-min'),
+      max: g.hasAttribute('data-max'),
       on: [...g.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value),
     }))
     const max = range ? Number(range.value) : Infinity
@@ -794,13 +808,12 @@ export function initSearchResults() {
   let glStart: Promise<HotelMap | null> | null = null
   const shownIds = () => (visible ?? items()).map((el) => el.dataset.i!)
   const startMap = () => {
-    if (glStart || !mapBox || !cfg.centres) return glStart
+    if (glStart || !mapBox) return glStart
     const pins = [...mapBox.querySelectorAll<HTMLElement>('[data-pin]')]
     glStart = import('./hotel-map')
       .then(({ mountHotelMap }) =>
         mountHotelMap({
           box: mapBox,
-          centre: cfg.centres![dest] ?? cfg.centres!.IST,
           pins,
           lang: document.documentElement.lang || 'ar',
           ui: cfg.mapUi ?? { title: '', marker: '', credit: '', feedback: '' },
