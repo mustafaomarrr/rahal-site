@@ -200,6 +200,7 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
   }
   @container fw (max-width: 18.49rem) {
     .fw-row { --n: 2 !important; }
+    .fw-now { display: none; }
     .fw-slice:nth-child(n + 3):not(.is-open) { display: none; }
   }
 
