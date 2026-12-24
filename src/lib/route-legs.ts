@@ -65,7 +65,8 @@ export function planLeg(air: string, leg: SampleLeg, from: string, to: string, d
   const mid = clockAt(hub, day)
   const one = airMinutes(from, hub)
   const two = airMinutes(hub, to)
-  const wait = Math.max(70, Math.round((leg.dur * 0.22) / 5) * 5)
+  // A sample wait of 70 to 115 minutes, worked out from the departure time so every page shows the same one.
+  const wait = 70 + ((a / 5) % 10 | 0) * 5
   const dur = one + wait + two
   const land = a + one + mid - home
   const arr = a + dur + away - home

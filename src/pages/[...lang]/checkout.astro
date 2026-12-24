@@ -189,8 +189,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               </div>
               <div class="legs">
                 {[
-                  { key: 'out', lbl: k.trip.out, date: k.trip.outDate, a: '07:40', b: '10:45', from: 'BGW', to: 'IST' },
-                  { key: 'back', lbl: k.trip.ret, date: k.trip.retDate, a: '12:30', b: '15:20', from: 'IST', to: 'BGW' },
+                  { key: 'out', lbl: k.trip.out, date: k.trip.outDate, a: '07:40', b: '10:25', from: 'BGW', to: 'IST' },
+                  { key: 'back', lbl: k.trip.ret, date: k.trip.retDate, a: '12:30', b: '15:15', from: 'IST', to: 'BGW' },
                 ].map((l) => (
                   <div class="leg" data-leg={l.key}>
                     <p class="text-micro font-bold text-ink-60">{l.lbl} · <span data-l-date>{l.date}</span></p>

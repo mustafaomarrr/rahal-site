@@ -13,7 +13,7 @@
  * Brand: flat (no gradients, shadows or glow), volt only as a fill, white-led page with one mint band.
  * Then the sections the live rahal.net homepage has (Dec 17, facts only from the live site): app (SuperQi), why Rahal,
  * numbers, latest blog posts, talk to our team (WhatsApp), partners (B2B), FAQ (live faq.json, same answers as /help)
- * and a design-only newsletter form (sends nothing). Backgrounds alternate white and grey-50 from here on.
+ * and a design-only newsletter form (sends nothing). The app block is the one grey band.
  * Dec 24: shortened. How it works, why Rahal, blog, team, partners, routes and the newsletter are switched off in
  * HOME_SECTIONS (src/data/home.ts); switch any back on there.
  * Motion (rahal-ui tokens): sliding tab underline, search panel fade, banner auto-advance with a progress pill,
@@ -254,7 +254,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   )}
 
   <!-- 11 · Numbers (live, src/data/site-numbers.ts) -->
-  <section class="bg-grey-50 py-14 lg:py-20 cv-auto" aria-labelledby="numbers-title">
+  <section class="pt-12 lg:pt-16 cv-auto" aria-labelledby="numbers-title">
     <div class="container-x">
       <h2 id="numbers-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.numbers.title}</h2>
       <dl class="mt-6 grid grid-cols-3 divide-x divide-line rtl:divide-x-reverse lg:mt-10" data-reveal>

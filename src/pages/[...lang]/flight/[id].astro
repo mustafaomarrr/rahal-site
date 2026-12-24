@@ -241,8 +241,7 @@ const cfg = {
   .fare:has(input:checked) .fare-radio::after { transform: scale(1); }
   .fare-price { display: flex; flex-direction: column; align-items: flex-end; }
   .fare-price b { font-size: var(--text-h3); line-height: 1.35; white-space: nowrap; }
-  .fare-rules { grid-column: 2 / -1; display: grid; gap: 0.75rem 1.5rem; padding-top: 0.9rem; }
-  @media (min-width: 40rem) { .fare-rules { grid-template-columns: 1fr 1fr; } }
+  .fare-rules { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; padding-top: 0.9rem; }
   .fare:not(:has(input:checked)) .fare-rules { display: none; }
   .rule { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-small); }
   .rule > :global(svg) { color: var(--color-forest); margin-top: 0.1rem; }
