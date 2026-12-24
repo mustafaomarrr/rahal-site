@@ -111,7 +111,9 @@ const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as
   .ap-date { margin-top: 0.375rem; color: var(--color-ink-60); }
 
   /* Tabs and search stay in reach while the list scrolls. */
-  .ap-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 0 2rem; background: var(--color-paper); border-bottom: 2px solid var(--color-forest); }
+  .ap-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 0 2rem; background: var(--color-paper); border-bottom: 2px solid var(--color-forest); transition: top 0.3s var(--ease-out-rahal); }
+  /* The site header comes back on scroll up: the bar makes room for it. */
+  body:has(#site-header:not(.is-hidden)) .ap-bar { top: 4rem; }
   .ap-tabs { display: flex; gap: 2.5rem; }
   .ap-tabs button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; min-height: 4rem; font-size: var(--text-h2); font-weight: 500; color: var(--color-ink-60); -webkit-tap-highlight-color: transparent; transition: color 0.2s; }
   .ap-tabs button::after { content: ''; position: absolute; inset-inline: 0; bottom: -2px; height: 6px; background: var(--color-volt); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
@@ -140,9 +142,9 @@ const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as
   .ap-flight { display: flex; align-items: center; gap: 0.875rem; min-width: 0; }
   .ap-logo { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--radius-field); font-weight: 700; }
   .ap-logo img { width: 100%; height: 100%; object-fit: contain; }
-  .ap-logo.is-code { background: var(--color-grey-100); }
+  .ap-logo.is-code { border-radius: 50%; background: var(--color-grey-100); }
   .ap-id { min-width: 0; line-height: 1.5; }
-  .ap-id bdi { display: block; font-size: 1.125rem; font-weight: 700; }
+  .ap-id bdi { display: table; font-size: 1.125rem; font-weight: 700; }
   .ap-id span { display: block; font-size: var(--text-small); color: var(--color-ink-60); }
   .ap-status { font-weight: 700; line-height: 1.5; }
   .ap-status.is-calm { font-weight: 500; color: var(--color-ink-60); }
@@ -168,9 +170,13 @@ const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as
   }
   /* Phones: time | city with the flight under it | status. */
   @media (max-width: 43.99rem) {
-    .ap-head { align-items: flex-start; padding-bottom: 0.5rem; }
-    .ap-live { font-size: var(--text-small); }
-    .ap-date { font-size: var(--text-small); }
+    /* The airport's name gets the whole line; live and the clock share the next one. */
+    .ap-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1rem; padding-block: 0.25rem 0.75rem; }
+    .ap-name { display: contents; }
+    .ap-head h1 { grid-column: 1 / -1; }
+    .ap-live { flex-direction: column; align-items: flex-start; margin: 0; font-size: var(--text-small); }
+    .ap-now { font-size: 1.625rem; }
+    .ap-date { margin-top: 0; font-size: var(--text-small); }
     .ap-bar { flex-direction: column; align-items: stretch; border-bottom: 0; padding-bottom: 0.75rem; }
     .ap-tabs { gap: 0; border-bottom: 2px solid var(--color-forest); }
     .ap-tabs button { flex: 1; min-height: 3.5rem; }
@@ -188,9 +194,10 @@ const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as
     .ap-logo { width: 1.75rem; height: 1.75rem; border-radius: 0.375rem; font-size: 0.6875rem; }
     .ap-flight { gap: 0.5rem; }
     .ap-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
-    .ap-id bdi { font-size: var(--text-small); }
+    .ap-id bdi { display: inline; font-size: var(--text-small); }
   }
 
+  @media (prefers-reduced-motion: reduce) { .ap-bar { transition: none; } }
   @media (prefers-reduced-motion: no-preference) {
     .ap-list.is-in > li { animation: ap-in 0.32s var(--ease-out-rahal) both; animation-delay: calc(min(var(--i), 8) * 0.03s); }
     @keyframes ap-in { from { opacity: 0; transform: translateY(8px); } }
