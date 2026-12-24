@@ -116,16 +116,16 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
     )}
     {!plain && <Photo src="live/misc/mountain-hero.webp" alt="" widths={[640, 1024, 1600]} sizes="100vw" priority class="hero-photo" imgClass="absolute inset-0 size-full object-cover" />}
     {!plain && <div class="hero-veil" aria-hidden="true"></div>}
-    <div class:list={[bar ? 'relative' : 'container-x relative', bar ? '' : plain ? (scene ? 'pt-6 pb-10 lg:pt-16 lg:pb-24' : 'pt-6 pb-6 lg:pt-16 lg:pb-16') : ['pb-0', compact ? 'pt-4 lg:pt-8' : 'pt-10 lg:pt-24']]}>
+    <div class:list={[bar ? 'relative' : 'container-x relative', bar ? '' : plain ? (scene ? 'pb-10 lg:pb-24' : 'pt-6 pb-6 lg:pt-16 lg:pb-16') : ['pb-0', compact ? 'pt-4 lg:pt-8' : 'pt-10 lg:pt-24']]}>
       {Astro.slots.has('crumbs') && <div class="crumbs mb-2"><slot name="crumbs" /></div>}
-      {!bar && <div class:list={['max-w-[44rem]', plain && 'mx-auto text-center']}>
-        <h1 id="home-title" class:list={['font-bold', !plain && 'text-paper', plain ? 'text-[1.625rem] leading-[1.35] sm:text-h1 lg:text-[3rem] lg:leading-[1.2]' : compact ? 'text-[1.75rem] leading-[1.3] sm:text-h1 lg:text-[3rem] lg:leading-[1.2]' : 'text-[2rem] leading-[1.25] sm:text-h1 lg:text-[3.75rem] lg:leading-[1.15]']}>
+      {!bar && <div class:list={scene ? 'words' : ['max-w-[44rem]', plain && 'mx-auto text-center']}>
+        <h1 id="home-title" class:list={['font-bold', !plain && 'text-paper', scene ? '' : plain ? 'text-[1.625rem] leading-[1.35] sm:text-h1 lg:text-[3rem] lg:leading-[1.2]' : compact ? 'text-[1.75rem] leading-[1.3] sm:text-h1 lg:text-[3rem] lg:leading-[1.2]' : 'text-[2rem] leading-[1.25] sm:text-h1 lg:text-[3.75rem] lg:leading-[1.15]']}>
           {title ?? `${t.heading.lead} ${t.heading.accent}`}
         </h1>
-        <p class:list={[plain ? 'mt-1.5 text-body leading-[1.6] lg:mt-3 lg:text-lead' : 'mt-3 text-body text-paper sm:text-lead', plain && (scene ? 'text-forest' : 'text-soft')]}>{sub ?? f.sub}</p>
+        <p class:list={[scene ? '' : plain ? 'mt-1.5 text-body leading-[1.6] lg:mt-3 lg:text-lead' : 'mt-3 text-body text-paper sm:text-lead', plain && (scene ? 'text-forest' : 'text-soft')]}>{sub ?? f.sub}</p>
       </div>}
 
-      <div class:list={[plain ? ['box', bar ? '' : scene ? 'mt-16 lg:mt-24' : 'mt-5 lg:mt-9'] : 'flow-root mt-7 lg:mt-9']} data-tabs>
+      <div class:list={[plain ? ['box', bar || scene ? '' : 'mt-5 lg:mt-9'] : 'flow-root mt-7 lg:mt-9']} data-tabs>
         {!bar && <div role="tablist" aria-label={t.search.label} class:list={plain ? 'cards' : 'svc relative flex w-full rounded-pill bg-shade p-1 sm:inline-flex sm:w-auto'}>
           {!plain && <span data-tab-pill aria-hidden="true"></span>}
           {
@@ -425,6 +425,22 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .is-plain .hero { background: var(--color-page-top); }
   .scene { position: absolute; inset: 0; }
   .scene img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  /* The words on the picture. One size that grows with the screen: two full lines on a phone in all three languages, one line
+     from a laptop up. --gap is the same above and below, so they sit in the middle between the header and the card.
+     Graphik joins a final لم into one short shape that looks cut off at this size, so those joins are off here (لا stays). */
+  .words { --gap: clamp(1.5rem, 4svh, 2.5rem); padding-block: var(--gap); text-align: center; font-variant-ligatures: no-common-ligatures; }
+  .words h1 { font-size: clamp(2rem, 10.2vw, 3.25rem); line-height: 1.2; }
+  /* English is almost twice as long: two lines at every size, clear of the plane in the picture. */
+  .words h1:lang(en) { max-width: 11em; margin-inline: auto; }
+  .words p { max-width: 54rem; margin: 0.5rem auto 0; font-size: clamp(1rem, 4.6vw, 1.375rem); line-height: 1.5; }
+  @media (min-width: 40rem) { .words { --gap: clamp(1.5rem, 6svh, 4rem); } }
+  @media (min-width: 64rem) {
+    .words { --gap: clamp(2rem, 8.5svh, 5.5rem); }
+    .words h1 { font-size: clamp(3.25rem, 4.6vw, 4.25rem); line-height: 1.15; }
+    .words p { margin-top: 0.75rem; font-size: clamp(1.25rem, 1.7vw, 1.5rem); }
+  }
+  /* A phone held sideways: the search matters more than the size of the words. */
+  @media (max-height: 30rem) { .words h1 { font-size: 2rem; } .words p { margin-top: 0.25rem; font-size: 1.0625rem; } }
   .box { border-radius: 1.5rem; background: var(--color-paper); box-shadow: 0 0 0 1px var(--color-grey-200); }
   .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0.5rem 0.5rem 0; border-bottom: 1px solid var(--color-grey-200); }
   .card-tab { position: relative; display: flex; min-width: 0; min-height: 5.5rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; border-radius: 1rem 1rem 0 0; color: var(--color-forest); font-size: var(--text-small); font-weight: 500; line-height: 1.5; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 0.2s; }
