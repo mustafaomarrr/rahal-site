@@ -233,7 +233,7 @@ const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', f
             )
           }
         </div>
-        <a href={L(service === 'esim' ? '/services/esim/destinations' : '/')} class="btn btn-grey btn-sm sum-edit"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
+        <a href={L(service === 'esim' ? '/services/esim/destinations' : `/services/${service}`)} class="btn btn-grey btn-sm sum-edit" data-edit={service === 'esim' ? undefined : ''}><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
       </div>
     </div>
 

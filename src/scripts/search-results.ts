@@ -82,6 +82,10 @@ export function initSearchResults() {
   }
   const countText = (n: number) => `${nf.format(n)} ${plural(n, cfg.resultWords)}`
 
+  // "Edit search" opens the search box with this trip filled in (with the dates as they are now).
+  const edit = root.querySelector<HTMLAnchorElement>('[data-edit]')
+  edit?.addEventListener('click', () => (edit.href = `${edit.pathname}${location.search}`))
+
   /* ── State from the URL ───────────────────────────── */
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -97,7 +101,7 @@ export function initSearchResults() {
   const dest = q.get('dest') || 'IST'
   const country = q.get('country') || 'TR'
   const seed = cfg.service === 'flights' ? `${from}-${to}` : dest
-  let travellers = 1
+  let travellers: number
   let rooms = 1
 
   const renderDates = () => {

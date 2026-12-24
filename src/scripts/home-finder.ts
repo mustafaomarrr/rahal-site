@@ -8,9 +8,11 @@
 import { iconPath, iconSvg } from '../lib/icon-client'
 import { dateLocale } from '../lib/date-locale'
 import { leadCells, monthDays, pageWeekStart, weekdayNames } from '../lib/calendar'
+import { fold as norm } from '../lib/search'
 const desktop = window.matchMedia('(min-width: 64rem)')
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
-const norm = (s: string) => s.toLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').trim()
+/** Most people one booking takes, and never more infants than adults (one lap each): the same rule as checkout. */
+const MAX_PEOPLE = 9
 
 for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   const scrim = root.querySelector<HTMLElement>('[data-scrim]')!
@@ -229,7 +231,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   const oneWay = (pop: HTMLElement) => formOf(pop).querySelector<HTMLInputElement>('[data-trip][value="oneway"]')?.checked ?? false
   const WEEK_START = pageWeekStart()
 
-  const renderCal = (pop: HTMLElement) => {
+  /** `focus`: the day or month arrow that was pressed. The grid is rebuilt, so the keyboard goes back to it. */
+  const renderCal = (pop: HTMLElement, focus?: string) => {
     const box = pop.querySelector<HTMLElement>('[data-cal]')!
     const st = cal.get(pop) ?? { offset: 0, start: null, end: null }
     cal.set(pop, st)
@@ -254,6 +257,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       html += '</div></div>'
     }
     box.innerHTML = html + '</div>'
+    if (!focus) return
+    const again = focus === 'prev' || focus === 'next' ? box.querySelector<HTMLButtonElement>(`[data-cal-${focus}]:not(:disabled)`) : box.querySelector<HTMLButtonElement>(`[data-day="${focus}"]`)
+    ;(again ?? box.querySelector<HTMLButtonElement>('.cal-arrow:not(:disabled)'))?.focus({ preventScroll: true })
   }
   const arrow = (dir: 'l' | 'r') => `<svg viewBox="0 0 256 256" class="size-5" fill="currentColor" aria-hidden="true"><path d="${iconPath(dir === 'l' ? 'chevronBack' : 'chevron')}"/></svg>`
 
@@ -265,18 +271,20 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     if (oneWay(pop)) {
       st.start = date
       st.end = null
-      renderCal(pop)
+      renderCal(pop, value)
       setField(field, fmtDay.format(date), value)
       return
     }
     if (!st.start || st.end || date <= st.start) {
       st.start = date
       st.end = null
-      renderCal(pop)
+      // A new first day drops the old range, so an unfinished choice never searches with the old dates.
+      clearField(field)
+      renderCal(pop, value)
       return
     }
     st.end = date
-    renderCal(pop)
+    renderCal(pop, value)
     setField(field, `${fmtDay.format(st.start)} – ${fmtDay.format(date)}`, `${iso(st.start)}_${value}`)
     // Stay open so the dates can be checked or changed; Done moves on to travellers.
   }
@@ -287,12 +295,22 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     for (const row of pop.querySelectorAll<HTMLElement>('[data-stepper]')) n[row.dataset.key!] = Number(row.querySelector('[data-n]')!.textContent)
     return n
   }
-  const syncPeople = (pop: HTMLElement) => {
-    for (const row of pop.querySelectorAll<HTMLElement>('[data-stepper]')) {
-      const v = Number(row.querySelector('[data-n]')!.textContent)
-      row.querySelector<HTMLButtonElement>('[data-dec]')!.disabled = v <= Number(row.dataset.min)
-      row.querySelector<HTMLButtonElement>('[data-inc]')!.disabled = v >= Number(row.dataset.max)
+  const syncPeople = (pop: HTMLElement, fill = true) => {
+    const have = readPeople(pop)
+    const infantRow = pop.querySelector<HTMLElement>('[data-stepper][data-key="infants"] [data-n]')
+    if (infantRow && pop.dataset.kind === 'flights' && have.infants > have.adults) {
+      have.infants = have.adults
+      infantRow.textContent = String(have.adults)
     }
+    const everyone = have.adults + have.children + (have.infants ?? 0)
+    for (const row of pop.querySelectorAll<HTMLElement>('[data-stepper]')) {
+      const key = row.dataset.key!
+      const v = have[key]
+      row.querySelector<HTMLButtonElement>('[data-dec]')!.disabled = v <= Number(row.dataset.min)
+      row.querySelector<HTMLButtonElement>('[data-inc]')!.disabled =
+        v >= Number(row.dataset.max) || (key !== 'rooms' && everyone >= MAX_PEOPLE) || (key === 'infants' && pop.dataset.kind === 'flights' && v >= have.adults)
+    }
+    if (!fill) return
     const field = document.querySelector<HTMLButtonElement>(`[aria-controls="${pop.id}"]`)
     if (!field) return
     const n = readPeople(pop)
@@ -329,10 +347,23 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       for (const c of pop.querySelectorAll('[data-class]')) c.setAttribute('aria-pressed', String(c === b))
       syncPeople(pop)
     })
-    for (const row of pop.querySelectorAll<HTMLElement>('[data-stepper]')) {
-      const v = Number(row.querySelector('[data-n]')!.textContent)
-      row.querySelector<HTMLButtonElement>('[data-dec]')!.disabled = v <= Number(row.dataset.min)
-    }
+    syncPeople(pop, false)
+  }
+
+  /* ── Round trip or one way ───────────────────────── */
+  for (const radio of root.querySelectorAll<HTMLInputElement>('[data-trip]')) {
+    radio.addEventListener('change', () => {
+      const form = formOf(radio)
+      const pop = form.querySelector<HTMLElement>('.pop-dates')
+      const field = form.querySelector<HTMLButtonElement>('[data-field="dates"]')
+      if (!pop || !field) return
+      const st = cal.get(pop) ?? { offset: 0, start: null, end: null }
+      cal.set(pop, st)
+      // One way keeps the day out; a round trip asks for the day back again instead of searching without it.
+      st.end = null
+      if (st.start && oneWay(pop)) setField(field, fmtDay.format(st.start), iso(st.start))
+      else clearField(field)
+    })
   }
 
   /* ── Swapping From and To ────────────────────────── */
@@ -471,8 +502,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     if (day) return pickDay(pop, day.dataset.day!)
     if (t.closest('[data-cal-prev], [data-cal-next]')) {
       const st = cal.get(pop)!
-      st.offset = Math.max(0, st.offset + (t.closest('[data-cal-next]') ? 1 : -1))
-      return renderCal(pop)
+      const fwd = Boolean(t.closest('[data-cal-next]'))
+      st.offset = Math.max(0, st.offset + (fwd ? 1 : -1))
+      return renderCal(pop, fwd ? 'next' : 'prev')
     }
   })
   scrim.addEventListener('click', () => close())
@@ -485,6 +517,19 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     if (e.key === 'Escape') {
       e.preventDefault()
       return close(true)
+    }
+    // Phones: the panel is a sheet over a dimmed page, so Tab stays inside it.
+    if (e.key === 'Tab' && !desktop.matches) {
+      const f = [...open.pop.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input')].filter((el) => el.offsetParent !== null)
+      const [first, last] = [f[0], f[f.length - 1]]
+      if (first && e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (first && !e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+      return
     }
     if (e.key === 'Enter' && (e.target as HTMLElement).matches('[data-filter]')) {
       e.preventDefault()
@@ -510,6 +555,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   // Search: an empty "to"/destination/country field opens instead of sending an empty search.
   for (const form of root.querySelectorAll<HTMLFormElement>('[data-form]')) {
     form.addEventListener('submit', (e) => {
+      // From and To can't be the same place: ask for the destination again.
+      const at = (n: string) => form.querySelector<HTMLInputElement>(`input[name="${n}"]`)?.value
+      if (at('from') && at('from') === at('to')) clearField(form.querySelector<HTMLButtonElement>('#fld-to')!)
       const missing = fieldsIn(form).find((f) => f.classList.contains('is-empty'))
       // Visas: each country has its own page, so the search goes straight there.
       const slug = form.dataset.path && form.querySelector<HTMLInputElement>('input[name="visa"]')?.value
@@ -580,6 +628,50 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     }
   }
   new MutationObserver(syncService).observe(root, { attributes: true, attributeFilter: ['aria-selected'], subtree: true })
+
+  /* ── Edit search ─────────────────────────────────── */
+  // "Edit search" on the results pages brings the trip along (?from=…&dates=…): the fields open filled in.
+  const q = new URLSearchParams(location.search)
+  const day = (s?: string) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? '')
+    const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null
+    return d && d >= today ? d : null
+  }
+  const form = activeForm()
+  if (form && [...q.keys()].some((k) => form.querySelector(`input[name="${k}"]`))) {
+    if (q.get('trip') === 'oneway') {
+      const r = form.querySelector<HTMLInputElement>('[data-trip][value="oneway"]')
+      if (r) r.checked = true
+    }
+    for (const field of fieldsIn(form)) {
+      const input = field.parentElement!.querySelector<HTMLInputElement>('[data-input]')
+      const pop = popOf(field)
+      const v = input && q.get(input.name)
+      if (!input || !pop || !v) continue
+      if (field.dataset.field === 'dates') {
+        const [a, b] = v.split('_')
+        const [start, end] = [day(a), day(b)]
+        if (!start || (!end && !oneWay(pop))) continue
+        const back = oneWay(pop) ? null : end
+        cal.set(pop, { offset: Math.max(0, Math.min(10, (start.getFullYear() - today.getFullYear()) * 12 + start.getMonth() - today.getMonth())), start, end: back })
+        setField(field, back ? `${fmtDay.format(start)} – ${fmtDay.format(back)}` : fmtDay.format(start), back ? `${iso(start)}_${iso(back)}` : iso(start))
+      } else if (field.dataset.field === 'people') {
+        const n = v.split('-').map(Number)
+        pop.querySelectorAll<HTMLElement>('[data-stepper]').forEach((row, i) => {
+          if (!Number.isInteger(n[i])) return
+          row.querySelector('[data-n]')!.textContent = String(Math.max(Number(row.dataset.min), Math.min(Number(row.dataset.max), n[i])))
+        })
+        const cabin = Number(q.get('cabin')) || 0
+        pop.querySelectorAll('[data-class]').forEach((c, i, all) => c.setAttribute('aria-pressed', String(i === (cabin < all.length ? cabin : 0))))
+        syncPeople(pop)
+      } else {
+        const opt = [...pop.querySelectorAll<HTMLElement>('[data-option]')].find((o) => o.dataset.value === v)
+        if (!opt) continue
+        opt.setAttribute('aria-pressed', 'true')
+        setField(field, opt.dataset.label!, v)
+      }
+    }
+  }
 
   window.addEventListener('resize', place, { passive: true })
   desktop.addEventListener('change', () => close())
