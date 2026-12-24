@@ -179,6 +179,8 @@ const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as
   .ap-time { font-size: 1.5rem; line-height: 1.2; font-weight: 700; white-space: nowrap; }
   .ap-time small { font-size: 0.5625em; font-weight: 500; color: var(--color-ink-60); }
   .ap-time s { margin-inline-end: 0.25rem; font-size: 0.5625em; font-weight: 500; color: var(--color-ink-60); }
+  /* Two times in a row are drawn left to right in Arabic too, so the gap goes on the other side. */
+  [dir='rtl'] .ap-time s { margin-inline: 0.375rem 0; }
   .ap-time em { display: block; font-size: var(--text-small); line-height: 1.5; font-style: normal; font-weight: 500; color: var(--color-warning-fg); }
   .ap-city { display: flex; align-items: center; gap: 1rem; min-width: 0; font-size: 1.75rem; line-height: 1.35; font-weight: 700; }
   .ap-city span:last-child { min-width: 0; overflow-wrap: anywhere; }
