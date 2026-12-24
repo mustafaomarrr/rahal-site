@@ -6,7 +6,8 @@
  *  - the menu item of the page you are on, or the logo on the homepage, takes you back to the top (iPhone tab bars), so no
  *    button has to float over the page for it;
  *  - photos come in softly on a mint box, in place of appearing in strips (Airbnb, Klook and Kayak draw grey boxes);
- *  - articles show how much is left to read, as a thin line under the header.
+ *  - articles show how much is left to read, as a thin line under the header;
+ *  - a choice that is half off the screen glides fully into view when it is picked, slowly enough to follow.
  */
 const html = document.documentElement
 let t = 0
@@ -38,6 +39,70 @@ addEventListener('click', (e) => {
   e.preventDefault()
   glide()
   scrollTo({ top: 0 })
+})
+
+/* ── A choice that is half off the screen, picked: it glides into view ──
+   The radio inside a card is hidden at the card's top. Pressing the part of a card that still shows made the browser
+   focus that radio and throw the page to it in one frame. Here the radio takes focus without moving the page, and the
+   page then moves only as far as the card needs. A touch, the wheel or a key stops the move at once. */
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+let frame = 0
+const stop = () => cancelAnimationFrame(frame)
+for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, stop, { passive: true, capture: true })
+/** Moves the page by this many pixels, slowly. */
+export const slide = (by: number) => {
+  stop()
+  const from = scrollY
+  const to = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, from + by))
+  if (still.matches) return scrollTo({ top: to, behavior: 'instant' })
+  const ms = Math.min(950, 600 + Math.abs(to - from) * 0.7)
+  let start = 0
+  const step = (now: number) => {
+    start ||= now
+    const p = Math.min(1, (now - start) / ms)
+    const eased = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2
+    scrollTo({ top: from + (to - from) * eased, behavior: 'instant' })
+    if (p < 1) frame = requestAnimationFrame(step)
+  }
+  frame = requestAnimationFrame(step)
+}
+
+/** The bar that stays put (header, tabs, pay bar) at this point of the screen, if there is one. */
+const barAt = (x: number, y: number, card: HTMLElement) => {
+  for (let el = document.elementFromPoint(x, y); el && el !== document.body; el = el.parentElement) {
+    if (!/fixed|sticky/.test(getComputedStyle(el).position) || el.contains(card)) continue
+    const r = el.getBoundingClientRect()
+    if (r.height < innerHeight / 2) return r
+  }
+}
+const bringIn = (card: HTMLElement) => {
+  const r = card.getBoundingClientRect()
+  if (r.height < 60) return
+  const x = r.left + r.width / 2
+  let top = 0
+  for (let n = 0, bar; n < 3 && (bar = barAt(x, top + 2, card)); n++) top = Math.max(top, bar.bottom)
+  let bottom = innerHeight
+  for (const up of [2, 40]) bottom = Math.min(bottom, barAt(x, innerHeight - up, card)?.top ?? innerHeight)
+  const above = r.top - (top + 20)
+  const below = r.bottom - (bottom - 16)
+  if (above < -8) slide(above)
+  else if (below > 8) slide(Math.min(above, below))
+}
+addEventListener('click', (e) => {
+  const at = e.target as Element
+  const label = at.closest?.<HTMLLabelElement>('label')
+  const input = label?.control as HTMLInputElement | null | undefined
+  if (!label || !input || input.disabled || e.defaultPrevented || !/^(radio|checkbox)$/.test(input.type)) return
+  if (at.closest('a, button, input, select, textarea')) return
+  e.preventDefault()
+  input.focus({ preventScroll: true })
+  input.click()
+  // Inside a sheet or a list with its own scrolling the page stays where it is.
+  for (let el = label.parentElement; el && el !== document.body; el = el.parentElement) {
+    const s = getComputedStyle(el)
+    if (s.position === 'fixed' || (/auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight)) return
+  }
+  requestAnimationFrame(() => label.isConnected && bringIn(label))
 })
 
 /* ── Photos: a mint box first, then the photo fades in. Only ones still on their way when the page's code runs. ── */

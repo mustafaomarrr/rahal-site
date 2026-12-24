@@ -6,6 +6,7 @@
  * re-sorting uses a view transition when the browser has one; all off with reduced motion.
  */
 import { waitIn } from './loader'
+import { slide } from './scroll'
 import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
 import { dateLocale } from '../lib/date-locale'
 import { paintLegs, type LegWords } from './flight-legs'
@@ -809,7 +810,7 @@ export async function initSearchResults() {
       // Filtered from the bar, far down the list: back to the count and the first result, not the end of a shorter list.
       // Under the site header, less the bar's own padding (10), so the bar rests where it does before it sticks.
       if (mark && bar.classList.contains('is-past') && innerWidth < 1024)
-        requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: mark.getBoundingClientRect().top + scrollY - under - 10, behavior: 'instant' })))
+        requestAnimationFrame(() => requestAnimationFrame(() => slide(mark.getBoundingClientRect().top - under - 10)))
       ask()
     })
     place()
