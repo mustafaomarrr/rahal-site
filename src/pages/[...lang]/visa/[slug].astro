@@ -19,6 +19,8 @@ import { editorial } from '../../../i18n/pages/editorial'
 import { ui } from '../../../i18n/ui'
 import visa from '../../../data/visa.json'
 import { visaCards } from '../../../data/visa-cards'
+import { visaOffer } from '../../../data/visa-booking'
+import VisaBook from '../../../components/astro/VisaBook.astro'
 import { articleLd, bodyLocales, inLang } from '../../../lib/seo'
 
 export function getStaticPaths() {
@@ -42,6 +44,7 @@ const note = plain(body.updated) || t.visa.note
 const dir = fallback && locale === 'en' ? 'rtl' : undefined
 const guideSlug = visaGuide[page.slug]
 const cards = visaCards(locale)
+const offer = visaOffer(page.slug, locale)
 const more = cards.filter((v) => v.slug !== page.slug)
 const path = `/visa/${page.slug}`
 const jsonLd = [articleLd({ locale, path, headline: title, description: lead, lang: fallback ? 'ar' : inLang(locale), section: u.nav.visa })]
@@ -55,10 +58,14 @@ const jsonLd = [articleLd({ locale, path, headline: title, description: lead, la
       <Icon name="info" className="mt-0.5 size-5" />
       <span>{note}</span>
     </p>
+    {offer && <VisaBook locale={locale} offer={offer} part="choose" />}
     {fallback && <p class="mt-3 rounded-chip bg-grey-50 px-4 py-3 text-small text-soft">{t.article.arabicOnly}</p>}
     <Blocks intro={intro} sections={sections} prefix="v" dir={dir} lang={fallback ? 'ar' : undefined} />
 
     <Fragment slot="aside">
+      {offer ? (
+        <VisaBook locale={locale} offer={offer} part="sum" />
+      ) : (
       <SideCard
         title={t.article.side.title}
         line={t.article.side.line}
@@ -68,6 +75,7 @@ const jsonLd = [articleLd({ locale, path, headline: title, description: lead, la
           { href: L('/services/esim'), label: t.article.side.esim },
         ]}
       />
+      )}
       <a href={L(guideSlug ? `/travel-guide/${guideSlug}` : '/travel-guide')} class="card-link flex min-h-16 items-center justify-between gap-3 rounded-block border border-grey-200 p-5">
         <span>
           <span class="block font-bold">{t.visa.guideTitle}</span>
@@ -95,9 +103,11 @@ const jsonLd = [articleLd({ locale, path, headline: title, description: lead, la
       <a href={L('/visa')} class="btn btn-grey">{t.article.readAll}</a>
     </div>
   </section>
+  {offer && <VisaBook locale={locale} offer={offer} part="bar" />}
 </Base>
 
 <script>
   import '../../../scripts/rows'
   import '../../../scripts/reveal'
+  import '../../../scripts/visa-book'
 </script>

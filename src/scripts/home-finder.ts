@@ -304,6 +304,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       const cabin = pop.closest('form')?.querySelector<HTMLInputElement>('[data-cabin]')
       if (cabin && picked) cabin.value = String([...pop.querySelectorAll('[data-class]')].indexOf(picked))
       setField(field, `${total} ${total === 1 ? f.one : f.many} · ${cls}`, `${n.adults}-${n.children}-${n.infants}`)
+    } else if (pop.dataset.kind === 'visa') {
+      const total = n.adults + n.children + n.infants
+      setField(field, `${total} ${total === 1 ? f.one : f.many}`, `${n.adults}-${n.children}-${n.infants}`)
     } else {
       const guests = n.adults + n.children
       setField(field, `${guests} ${guests === 1 ? f.one : f.many} · ${n.rooms} ${n.rooms === 1 ? f.room : f.rooms}`, `${n.adults}-${n.children}-${n.rooms}`)
@@ -508,6 +511,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   for (const form of root.querySelectorAll<HTMLFormElement>('[data-form]')) {
     form.addEventListener('submit', (e) => {
       const missing = fieldsIn(form).find((f) => f.classList.contains('is-empty'))
+      // Visas: each country has its own page, so the search goes straight there.
+      const slug = form.dataset.path && form.querySelector<HTMLInputElement>('input[name="visa"]')?.value
+      if (slug) form.action = `${form.dataset.path}/${slug}`
       if (!missing) return
       e.preventDefault()
       missing.classList.remove('is-missing')
