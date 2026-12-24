@@ -1,12 +1,13 @@
 ---
 /**
  * /about (v4 look, Dec 17, design phase): PageHero → the story and the name (live) → what we do (service Cards)
- * → mission and vision → four pillars + IATA → placeholder image band → work with us (careers, Maktab Rahal).
+ * → mission and vision → four pillars + IATA → the eight values → placeholder image band → work with us (careers, Maktab Rahal).
  * Copy: src/i18n/pages/company.ts (live about page, shortened). Images are placeholder frames.
  */
 import Base from '../../layouts/Base.astro'
 import PageHero from '../../components/astro/PageHero.astro'
 import { PAGE_PHOTOS, SERVICE_PHOTOS } from '../../data/photos'
+import Values from '../../components/astro/Values.astro'
 import Card from '../../components/astro/Card.astro'
 import Placeholder from '../../components/astro/Placeholder.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
@@ -142,6 +143,8 @@ const join = [
       </ul>
     </div>
   </section>
+
+  <Values locale={locale} />
 
   <!-- Placeholder image band -->
   <section class="py-12 lg:py-16" aria-label={c.ph.team}>
