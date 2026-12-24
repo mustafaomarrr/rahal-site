@@ -123,7 +123,7 @@ const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as
   .ap-now, .ap-time, .ap-live { font-variant-numeric: tabular-nums; }
 
   /* The airports: one line of names, the open one in forest. Scrolls sideways where they don't fit. */
-  .ap-ports { display: flex; gap: 0.5rem; margin-inline: -1.25rem; padding-inline: 1.25rem; overflow-x: auto; scrollbar-width: none; }
+  .ap-ports { display: flex; gap: 0.375rem; margin-inline: -1.25rem; padding-inline: 1.25rem; overflow-x: auto; scrollbar-width: none; }
   .ap-ports a { flex: none; display: grid; place-items: center; min-height: 3rem; padding-inline: 1.125rem; border-radius: var(--radius-chip); font-weight: 700; color: var(--color-ink-60); transition: background-color 0.2s, color 0.2s; }
   .ap-ports a:hover { background: var(--color-grey-100); color: var(--color-forest); }
   .ap-ports a[aria-current] { background: var(--color-forest); color: var(--color-paper); }
@@ -208,7 +208,7 @@ const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as
   /* Phones: time | city with the flight under it | status. */
   @media (max-width: 43.99rem) {
     /* The airport's name gets the whole line; live and the clock share the next one. */
-    .ap-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1rem; padding-block: 0.25rem 0.75rem; }
+    .ap-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1rem; padding-block: 0.75rem; }
     .ap-name { display: contents; }
     .ap-head h1 { grid-column: 1 / -1; }
     .ap-live { flex-direction: column; align-items: flex-start; margin: 0; font-size: var(--text-small); }
