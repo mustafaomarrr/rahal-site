@@ -2,7 +2,7 @@
  * Recent searches under the homepage finder. Each search the finder sends is saved in this browser only
  * (localStorage, one list per language) and shown as chips that run it again. Settings: src/data/recent-searches.ts.
  */
-type Service = 'flights' | 'hotels' | 'esim'
+type Service = 'flights' | 'hotels' | 'esim' | 'visa'
 type Recent = { service: Service; href: string; label: string; detail: string }
 
 for (const box of document.querySelectorAll<HTMLElement>('[data-recent]')) {
@@ -74,6 +74,7 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-recent]')) {
       let detail = shown(form, 'dates')
       if (service === 'flights') label = [shown(form, 'from'), shown(form, 'to')].filter(Boolean).map(cityOnly).join(' – ')
       else if (service === 'hotels') label = shown(form, 'dest')
+      else if (service === 'visa') { label = shown(form, 'visa'); detail = shown(form, 'people') }
       else { label = shown(form, 'country'); detail = shown(form, 'days') }
       if (!label) return
       write([{ service, href, label, detail }, ...read().filter((r) => r.href !== href)].slice(0, max))

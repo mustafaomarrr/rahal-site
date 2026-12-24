@@ -28,6 +28,7 @@ import { searchCopy } from '../../i18n/pages/search'
 import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { places, say } from '../../data/places'
+import { visaOffers } from '../../data/visa-booking'
 import { sampleFlights, sampleHotels, samplePlans, sampleTrip, tripBundle } from '../../data/search-sample'
 import { accountArea } from '../../i18n/pages/account-area'
 import { NATIONALITIES } from '../../data/account'
@@ -64,6 +65,7 @@ const cfg = {
   flight: FLIGHT,
   hotel: HOTEL,
   esim: 0,
+  visa: 0,
   extras: Object.fromEntries(extras.map((x) => [x.id, x.total])),
   extraBase: Object.fromEntries(extras.map((x) => [x.id, { price: x.price, per: x.per }])),
   steps: ['trip', 'travellers', 'extras', 'pay'],
@@ -104,6 +106,7 @@ const picks: Picks = {
   flights: sampleFlights.map((x) => ({ air: x.air, name: site.partners.airlines.find((a) => a.id === x.air)?.alt ?? x.air, price: x.price, out: x.out, back: x.back })),
   fares: Object.fromEntries(fares.map((x) => [x.id, { add: x.add, bags: [x.bags[0], x.bags[1]] as [number, number] }])),
   plans: samplePlans,
+  visas: Object.fromEntries(visaOffers(locale).map((o) => [o.slug, { name: o.name, options: o.options.map((x) => ({ label: x.label, stay: x.stay, price: x.price })) }])),
   pax: paxShare,
   bag: extraBag,
   freeDays: hotelPolicy.freeCancelDays,
@@ -128,6 +131,7 @@ const picks: Picks = {
     unlimited: s.esim.unlimited,
     days: { one: s.esim.daysOne ?? s.esim.days, few: s.esim.daysFew ?? s.esim.days, many: s.esim.days },
     ...d.checkout,
+    visa: pick(ui, locale, 'ui').nav.visa,
     lead1: k.travellers.lead1,
     travellerN: k.travellers.adult,
   },
@@ -228,6 +232,17 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                 <p class="price" data-e-price></p>
               </div>
               <button type="button" class="rm" data-remove="esim" id="rm-esim" aria-labelledby="rm-esim-l it-esim it-esim-sub"><Icon name="close" className="size-4" /><span id="rm-esim-l">{k.remove}</span></button>
+            </li>
+            <li class="item" data-item="visa" hidden>
+              <div class="item-head">
+                <span class="ico"><LineIcon name="visa" class="size-7" /></span>
+                <div class="min-w-0 flex-1">
+                  <p class="item-title"><span class="font-bold" id="it-visa" data-v-title></span></p>
+                  <p class="text-small text-ink-60" id="it-visa-sub" data-v-sub></p>
+                </div>
+                <p class="price" data-v-price></p>
+              </div>
+              <button type="button" class="rm" data-remove="visa" id="rm-visa" aria-labelledby="rm-visa-l it-visa it-visa-sub"><Icon name="close" className="size-4" /><span id="rm-visa-l">{k.remove}</span></button>
             </li>
           </ul>
           <p class="msg bad mt-4" id="trip-empty" data-trip-empty role="status" hidden>{k.tripEmpty}</p>
@@ -401,6 +416,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             <div data-row="flight"><dt data-f-row>{k.trip.flight}</dt><dd data-f-price>{money(FLIGHT)}</dd></div>
             <div data-row="hotel"><dt data-h-row>{k.trip.hotel} · {k.trip.nights.split('·')[0]}</dt><dd data-h-price>{money(HOTEL)}</dd></div>
             <div data-row="esim" hidden><dt data-e-row>eSIM</dt><dd data-e-price></dd></div>
+            <div data-row="visa" hidden><dt data-v-row></dt><dd data-v-price></dd></div>
             {extras.map((x) => <div data-row={`x-${x.id}`} hidden><dt>{x.name}</dt><dd data-x-total={x.id}>{money(x.total)}</dd></div>)}
             <div data-row="promo" hidden><dt>RAHAL</dt><dd>− {money(25000)}</dd></div>
           </dl>
@@ -530,6 +546,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
                 <span class="inline-flex" data-done-ico="flight"><LineIcon name="flight" class="size-8" /></span>
                 <span class="inline-flex" data-done-ico="hotel" hidden><LineIcon name="hotel" class="size-8" /></span>
                 <span class="inline-flex" data-done-ico="esim" hidden><LineIcon name="esim" class="size-8" /></span>
+                <span class="inline-flex" data-done-ico="visa" hidden><LineIcon name="visa" class="size-8" /></span>
                 <p class="min-w-0 text-small"><b data-done-name>{k.trip.airline}</b> · <bdi data-done-route>BGW → IST</bdi><br /><span class="text-ink-60" data-done-dates>{k.trip.outDate} – {k.trip.retDate}</span></p>
               </div>
               <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-grey-200 pt-4">
@@ -826,7 +843,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import { resumeDraft } from '../../scripts/checkout-draft'
   import { initSavedTravellers } from '../../scripts/checkout-saved'
   import { dateLocale } from '../../lib/date-locale'
-  type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
+  type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; visa: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; required: string; check: string; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
   if (root) {
     const cfg = JSON.parse(root.dataset.co!) as Cfg
@@ -841,13 +858,14 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       cfg.flight = order.flight
       cfg.hotel = order.hotel
       cfg.esim = order.esim
+      cfg.visa = order.visa
       cfg.steps = order.steps
       cfg.extras = Object.fromEntries(Object.entries(cfg.extraBase).map(([id, x]) => [id, x.per ? x.price * order.pax : x.price]))
       $$('[data-x-total]').forEach((el) => (el.textContent = money(cfg.extras[el.dataset.xTotal!])))
     }
 
-    const state = { flight: cfg.flight > 0, hotel: cfg.hotel > 0, esim: cfg.esim > 0, extras: new Set<string>(), promo: 0, step: 0, reached: 0, method: 'card', plan: 3 }
-    const total = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + (state.esim ? cfg.esim : 0) + [...state.extras].reduce((s, id) => s + cfg.extras[id], 0) - state.promo
+    const state = { flight: cfg.flight > 0, hotel: cfg.hotel > 0, esim: cfg.esim > 0, visa: cfg.visa > 0, extras: new Set<string>(), promo: 0, step: 0, reached: 0, method: 'card', plan: 3 }
+    const total = () => (state.flight ? cfg.flight : 0) + (state.hotel ? cfg.hotel : 0) + (state.esim ? cfg.esim : 0) + (state.visa ? cfg.visa : 0) + [...state.extras].reduce((s, id) => s + cfg.extras[id], 0) - state.promo
 
     // Total changes are read out once through a polite live region (not on first load).
     const live = $('[data-live]')
@@ -875,11 +893,12 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       $<HTMLElement>('[data-row="flight"]').hidden = !state.flight
       $<HTMLElement>('[data-row="hotel"]').hidden = !state.hotel
       $<HTMLElement>('[data-row="esim"]').hidden = !state.esim
+      $<HTMLElement>('[data-row="visa"]').hidden = !state.visa
       Object.keys(cfg.extras).forEach((id) => ($<HTMLElement>(`[data-row="x-${id}"]`).hidden = !state.extras.has(id)))
       $<HTMLElement>('[data-row="promo"]').hidden = state.promo === 0
       const last = state.step === cfg.steps.length - 1
       const label = last ? `${cfg.pay} ${money(state.method === 'aqsati' ? monthlyPart(t, state.plan) : t)}` : cfg.next
-      const empty = !state.flight && !state.hotel && !state.esim
+      const empty = !state.flight && !state.hotel && !state.esim && !state.visa
       $$<HTMLButtonElement>('[data-next]').forEach((b) => {
         b.textContent = label
         b.setAttribute('aria-disabled', String(empty))
@@ -923,7 +942,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     // Trip: remove with undo
     const tpl = $<HTMLTemplateElement>('[data-removed-tpl]')
     $$<HTMLButtonElement>('[data-remove]').forEach((b) => b.addEventListener('click', () => {
-      const id = b.dataset.remove as 'flight' | 'hotel' | 'esim'
+      const id = b.dataset.remove as 'flight' | 'hotel' | 'esim' | 'visa'
       const item = $(`[data-item="${id}"]`)
       state[id] = false
       item.classList.add('is-removed')

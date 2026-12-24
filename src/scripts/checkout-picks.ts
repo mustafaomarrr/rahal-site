@@ -4,6 +4,7 @@
  *   kind=hotel&hotel=N&room=ID        (from /hotel/N)
  *   kind=flight&flight=AIRLINE&fare=ID&bags=N   (from /flight/N)
  *   kind=esim&plan=N                  (from /esim/plan/N)
+ *   kind=visa&visa=SLUG&type=N        (from /visa/SLUG)
  * plus anything added from "Complete your trip": addHotel=N, addFlight=AIRLINE, addEsim=N.
  * Prices use the same sample data and date curve as the results cards and detail pages, so the total at
  * checkout is the total the person saw. No `kind` (or an unknown one) keeps the sample flight + hotel order.
@@ -25,6 +26,7 @@ export type Picks = {
   flights: { air: string; name: string; price: number; out: Leg; back: Leg }[]
   fares: Record<string, { add: number; bags: [number, number] }>
   plans: { gb: number; days: number; price: number }[]
+  visas: Record<string, { name: string; options: { label: string; stay: string; price: number }[] }>
   pax: Record<Pax, number>
   bag: { price: number; kg: number; max: number }
   freeDays: number
@@ -65,11 +67,12 @@ export type Picks = {
     guestDetails: string
     guestStep: string
     hotelContact: string
+    visa: string
     doneSteps: { flight: string[]; hotel: string[]; esim: string[] }
   }
 }
 
-type Kind = 'flight' | 'hotel' | 'esim'
+type Kind = 'flight' | 'hotel' | 'esim' | 'visa'
 type Trav = Pax[] | 'lead' | 'none'
 
 /**
@@ -80,6 +83,7 @@ export type Order = {
   flight: number
   hotel: number
   esim: number
+  visa: number
   pax: number
   steps: string[]
   extras: string[]
@@ -90,7 +94,7 @@ export type Order = {
 }
 
 /** The URL keys the "Complete your trip" strip on the detail pages adds (src/scripts/trip-bundle.ts). */
-export const ADD_PARAM: Record<Kind, string> = { hotel: 'addHotel', flight: 'addFlight', esim: 'addEsim' }
+export const ADD_PARAM: Record<Exclude<Kind, 'visa'>, string> = { hotel: 'addHotel', flight: 'addFlight', esim: 'addEsim' }
 
 const DAY = 86_400_000
 const MAX_TRAVELLERS = 9
@@ -105,11 +109,11 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
   const w = p.w
   const q = new URLSearchParams(location.search)
   const kind = q.get('kind') as Kind | null
-  if (kind !== 'flight' && kind !== 'hotel' && kind !== 'esim') return null
+  if (kind !== 'flight' && kind !== 'hotel' && kind !== 'esim' && kind !== 'visa') return null
   const f = fmt(p.intl, p.currency)
   const plural = (n: number, one: string, many: string) => `${f.num(n)} ${n === 1 ? one : many}`
   const items = (k: Kind) => root.querySelectorAll<HTMLElement>(`[data-item="${k}"], [data-row="${k}"], [data-done-ico="${k}"]`)
-  const show = (on: Kind[]) => (['flight', 'hotel', 'esim'] as Kind[]).forEach((k) => items(k).forEach((el) => (el.hidden = !on.includes(k))))
+  const show = (on: Kind[]) => (['flight', 'hotel', 'esim', 'visa'] as Kind[]).forEach((k) => items(k).forEach((el) => (el.hidden = !on.includes(k))))
   const back = (path: string) => {
     const a = root.querySelector<HTMLAnchorElement>('[data-back-link]')
     if (a) a.href = `${p.base}${path}?${q}`
@@ -119,7 +123,9 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     setText(root, '[data-done-route]', route)
     setText(root, '[data-done-dates]', when)
     // "What happens next" fits what was booked: tickets, a hotel stay or an eSIM to install.
-    const next = w.doneSteps[kind]
+    // A visa shares the hotel's first line (the confirmation arrives by text and email); the rest doesn't apply to it.
+    const next = kind === 'visa' ? w.doneSteps.hotel.slice(0, 1) : w.doneSteps[kind]
+    if (kind === 'visa') root.querySelectorAll<HTMLElement>('[data-done-steps] > li').forEach((el, i) => (el.hidden = i > 0))
     root.querySelectorAll<HTMLElement>('[data-done-steps] [data-step-text]').forEach((el, i) => { if (next?.[i]) el.textContent = next[i] })
   }
 
@@ -305,6 +311,28 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     parts.push({ kind, price: plan.price, pax: 1, trav: 'none', extras: [] })
   }
 
+  /* ── The main pick: a visa. One form per traveller, passport details included ── */
+  if (kind === 'visa') {
+    const slug = q.get('visa') ?? ''
+    const v = p.visas[slug]
+    const o = v?.options[Number(q.get('type')) - 1]
+    if (!v || !o) return null
+    const groups = groupsOf(trip.adults, trip.children, trip.infants)
+    const total = o.price * (trip.adults + trip.children + trip.infants)
+    const what = o.stay ? `${o.label} · ${o.stay}` : o.label
+    setText(root, '[data-v-title]', `${w.visa} · ${v.name}`)
+    setText(root, '[data-v-sub]', `${what} · ${whoOf(groups)}`)
+    setText(root, '[data-v-row]', `${w.visa} · ${v.name}`)
+    setText(root, '[data-v-price]', f.money(total))
+    setText(root, '[data-trip-title]', `${w.visa} · ${v.name}`)
+    setText(root, '[data-sum-dates]', o.label)
+    setText(root, '[data-sum-who]', whoOf(groups))
+    setText(root, '[data-contact-lead]', w.hotelContact)
+    done(w.visa, v.name, what)
+    back(`/visa/${slug}`)
+    parts.push({ kind, price: total, pax: trip.adults + trip.children, trav: listOf(groups), extras: [] })
+  }
+
   /* ── Add-ons from "Complete your trip" (same prices as the detail page showed) ── */
   const r = p.bundle
   const end = trip.end ?? new Date(trip.start.getTime() + r.onewayNights * DAY)
@@ -313,7 +341,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
   const people = trip.adults + trip.children + (kind === 'hotel' ? 0 : trip.infants)
   const rooms = kind === 'hotel' ? trip.rooms : Math.max(1, Math.ceil((trip.adults + trip.children) / r.guestsPerRoom))
   const added: Kind[] = []
-  const addOn = (k: Kind, part: Omit<Part, 'kind'>) => {
+  const addOn = (k: Exclude<Kind, 'visa'>, part: Omit<Part, 'kind'>) => {
     parts.push({ kind: k, ...part })
     added.push(k)
     items(k).forEach((el) => (el.dataset.addon = ADD_PARAM[k]))
@@ -353,7 +381,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const flight = live.find((x) => Array.isArray(x.trav))
     travellers(flight ? flight.trav : live.some((x) => x.trav === 'lead') ? 'lead' : 'none')
   }
-  refit({ flight: true, hotel: true, esim: true })
+  refit({ flight: true, hotel: true, esim: true, visa: true })
   const extras = [...new Set(parts.flatMap((x) => x.extras))]
   extrasOnly(extras)
   let steps = allSteps
@@ -365,7 +393,7 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     steps = allSteps.filter((s) => s !== 'extras')
   }
   const price = (k: Kind) => parts.find((x) => x.kind === k)?.price ?? 0
-  const dated = parts.some((x) => x.kind !== 'esim')
+  const dated = parts.some((x) => x.kind !== 'esim' && x.kind !== 'visa')
   const lastDay = kind === 'flight' && trip.oneway && !added.length ? null : end
-  return { flight: price('flight'), hotel: price('hotel'), esim: price('esim'), pax: Math.max(...parts.map((x) => x.pax)), steps, extras, refit, start: dated ? trip.start : null, end: dated ? lastDay : null }
+  return { flight: price('flight'), hotel: price('hotel'), esim: price('esim'), visa: price('visa'), pax: Math.max(...parts.map((x) => x.pax)), steps, extras, refit, start: dated ? trip.start : null, end: dated ? lastDay : null }
 }

@@ -21,11 +21,16 @@ import { homeLayout } from '../../i18n/pages/home-layout'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { placesFor } from '../../data/places'
 import { esimSearchWords } from '../../data/esim-destinations'
+import { visaCards } from '../../data/visa-cards'
+import { VISA_BOOKING } from '../../data/visa-booking'
+import { editorial } from '../../i18n/pages/editorial'
+import { ui } from '../../i18n/ui'
+import { account } from '../../i18n/pages/account'
 
 interface Props {
   locale: Locale
   /** Which service tab opens first (service pages open on their own one). */
-  service?: 'flights' | 'hotels' | 'esim'
+  service?: 'flights' | 'hotels' | 'esim' | 'visa'
   /** Headline and line on the photo band; default is the homepage copy. */
   title?: string
   sub?: string
@@ -43,6 +48,10 @@ const f = pick(homeFinder, locale, 'home-finder')
 const airports = placesFor('airport', locale)
 const cities = placesFor('city', locale)
 const countries = placesFor('esim', locale)
+const visas = VISA_BOOKING.on ? visaCards(locale) : []
+/** "Travellers" alone: a visa has no cabin class. */
+const travellersOnly = pick(account, locale, 'account').checkout.steps[1]
+const visaWords = pick(editorial, locale, 'editorial').guide
 const hayOf = (code: string) => esimSearchWords(code).join(' ')
 const L = (p: string) => localePath(locale, p)
 const intl = locale === 'ar' ? 'ar-IQ-u-nu-latn' : locale === 'ku' ? 'ckb-IQ-u-nu-latn' : 'en-GB'
@@ -54,6 +63,7 @@ const services = [
   { id: 'flights', icon: 'plane', label: t.search.tabs.flights },
   { id: 'hotels', icon: 'hotel', label: t.search.tabs.hotels },
   { id: 'esim', icon: 'sim', label: t.search.tabs.esim },
+  ...(VISA_BOOKING.on ? [{ id: 'visa', icon: 'stamp', label: pick(ui, locale, 'ui').nav.visa } as const] : []),
 ] as const
 
 /** Before paint: un-hide the recent-searches row when this visitor has saved searches (no layout jump). */
@@ -78,7 +88,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
           <span data-tab-pill aria-hidden="true"></span>
           {
             services.map((s) => (
-              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill px-3 text-small font-bold sm:flex-none sm:px-5">
+              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class="svc-tab relative z-[1] flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-pill px-1 text-micro font-bold sm:min-h-12 sm:flex-none sm:flex-row sm:gap-2 sm:px-5 sm:text-small">
                 <Icon name={s.icon} className="size-5" />
                 {s.label}
               </button>
@@ -267,6 +277,52 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
             </div>
           </div>
         </form>
+
+        <!-- Visas: country and travellers; sends the person to that country's page (home-finder.ts) -->
+        {VISA_BOOKING.on && (
+        <form role="tabpanel" id="svc-visa" aria-labelledby="svc-tab-visa" action={L('/visa')} method="get" class:list={['panel mt-4', start === 'visa' && 'is-active']} data-form data-path={L('/visa')}>
+          <div class="frame">
+            <div class="cell cell-wide">
+              <button type="button" class="field is-empty" data-field="place" data-next="people" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-visa" id="fld-visa">
+                <Icon name="globe" className="field-icon" />
+                <span class="field-text"><span class="field-label">{f.esim.country.label}</span><span class="field-value" data-display data-hint={f.esim.country.hint}>{f.esim.country.hint}</span></span>
+              </button>
+              <input type="hidden" name="visa" value="" data-input />
+            </div>
+            <div class="cell">
+              <button type="button" class="field" data-field="people" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-vpeople" id="fld-vpeople" data-one={f.flights.people.one} data-many={f.flights.people.many}>
+                <Icon name="person" className="field-icon" />
+                <span class="field-text"><span class="field-label">{travellersOnly}</span><span class="field-value" data-display>1 {f.flights.people.one}</span></span>
+              </button>
+              <input type="hidden" name="people" value="1-0-0" data-input />
+            </div>
+            <button type="submit" class="go"><Icon name="search" className="size-5" /><span>{t.search.button}</span></button>
+          </div>
+
+          <div class="pop pop-place" id="pop-visa" role="dialog" aria-label={f.esim.country.label} data-pop hidden>
+            <div class="pop-head"><p class="pop-title">{f.esim.country.hint}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            <input type="search" class="pop-search" placeholder={f.type} aria-label={f.type} data-filter autocomplete="off" />
+            <ul class="pop-list" data-list>
+              {visas.map((v) => <li><button type="button" class="opt" data-option data-value={v.slug} data-label={v.name}><span class="opt-tile"><Icon name="stamp" className="size-5" /></span><span class="flex-1"><span class="block font-bold">{v.name}</span><span class="block text-small text-soft">{visaWords.visa[v.kind]}</span></span></button></li>)}
+            </ul>
+            <p class="pop-empty" data-empty hidden>{f.noMatch}</p>
+          </div>
+          <div class="pop pop-people" id="pop-vpeople" role="dialog" aria-label={travellersOnly} data-pop data-kind="visa" hidden>
+            <div class="pop-head"><p class="pop-title">{travellersOnly}</p><button type="button" class="pop-x" aria-label={f.close} data-close><Icon name="close" className="size-5" /></button></div>
+            {
+              (['adults', 'children', 'infants'] as const).map((k) => (
+                <div class="step-row" data-stepper data-key={k} data-min={k === 'adults' ? 1 : 0} data-max="9">
+                  <span class="flex-1"><span class="block font-bold">{f.people[k].label}</span>{f.people[k].line && <span class="block text-small text-soft">{f.people[k].line}</span>}</span>
+                  <button type="button" class="step" aria-label={`${f.people.less} ${f.people[k].label}`} data-dec><Icon name="minus" className="size-5" /></button>
+                  <output class="step-n" data-n>{k === 'adults' ? 1 : 0}</output>
+                  <button type="button" class="step" aria-label={`${f.people.more} ${f.people[k].label}`} data-inc><Icon name="plus" className="size-5" /></button>
+                </div>
+              ))
+            }
+            <div class="pop-foot"><button type="button" class="btn btn-forest btn-sm" data-done>{f.done}</button></div>
+          </div>
+        </form>
+        )}
       </div>
     </div>
   </div>
@@ -276,6 +332,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
     <span class="me-1 text-small font-bold text-soft">{f.quick}</span>
     {cities.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="flights" data-quick="fld-to" data-value={o.code} data-label={`${o.city} (${o.code})`}>{o.city}</button>)}
     {cities.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="hotels" data-quick="fld-dest" data-value={o.code} data-label={o.city}>{o.city}</button>)}
+    {visas.slice(0, 6).map((v) => <button type="button" class="chip quick-chip" data-for="visa" data-quick="fld-visa" data-value={v.slug} data-label={v.name}>{v.name}</button>)}
     {countries.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="esim" data-quick="fld-country" data-value={o.code} data-label={o.city}>{o.city}</button>)}
   </div>
 
@@ -478,7 +535,8 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .quick > span { flex: none; }
   .finder[data-service='flights'] [data-for]:not([data-for='flights']),
   .finder[data-service='hotels'] [data-for]:not([data-for='hotels']),
-  .finder[data-service='esim'] [data-for]:not([data-for='esim']) { display: none; }
+  .finder[data-service='esim'] [data-for]:not([data-for='esim']),
+  .finder[data-service='visa'] [data-for]:not([data-for='visa']) { display: none; }
 
   /* Dim the page behind an open panel (flat forest layer) */
   .scrim { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--color-forest) 45%, transparent); }
