@@ -1,0 +1,31 @@
+---
+/**
+ * What Rahal stands for: the team's eight values, on /about and /careers.
+ * One ruled list: the short line and the value share a row and two fixed edges; on phones the line sits above.
+ * Words: careers.values in company.ts, one list per language.
+ */
+import { pick, type Locale } from '../../lib/i18n'
+import { company } from '../../i18n/pages/company'
+
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(company, locale, 'company').careers.values
+---
+
+<section class="bg-forest py-14 text-paper lg:py-24" aria-labelledby="values-title">
+  <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
+    <div class="lg:pt-3" data-reveal>
+      <h2 id="values-title" class="scroll-mt-24 text-h1 font-bold text-balance">{t.title}</h2>
+      <p class="mt-3 max-w-[32ch] text-lead text-balance text-mint/80">{t.lead}</p>
+    </div>
+    <ul class="border-b border-line-dark" data-reveal="stagger">
+      {
+        t.items.map((v) => (
+          <li class="grid border-t border-line-dark gap-x-8 gap-y-1 py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] md:items-baseline lg:py-5">
+            <p class="text-small text-mint/80 md:text-body">{v.line}</p>
+            <h3 class="text-h2 font-bold text-balance lg:text-[2rem]">{v.title}</h3>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
