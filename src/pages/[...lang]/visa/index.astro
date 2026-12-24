@@ -1,0 +1,75 @@
+---
+/**
+ * /visa — entry requirements (v4 design pass, Dec 17 2026). The shared search (Visas tab), a short intro with the "rules change"
+ * note, a grid of the one Card style per country page (src/data/visa-cards.ts), then a grey block that leads to
+ * the travel guide.
+ */
+import Base from '../../../layouts/Base.astro'
+import PageHero from '../../../components/astro/PageHero.astro'
+import HomeFinder from '../../../components/astro/HomeFinder.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import { VISA_BOOKING } from '../../../data/visa-booking'
+import Card from '../../../components/astro/Card.astro'
+import { Icon } from '../../../components/ui/Icon'
+import { localeParams, localePath, pick, type Locale } from '../../../lib/i18n'
+import { editorial } from '../../../i18n/pages/editorial'
+import { ui } from '../../../i18n/ui'
+import { visaCards } from '../../../data/visa-cards'
+import { VISA_PHOTO } from '../../../data/photos'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(editorial, locale, 'editorial')
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+---
+
+<Base locale={locale} path="/visa" pageId="visa" title={t.visa.metaTitle} description={t.visa.description}>
+  {VISA_BOOKING.on ? (
+    <HomeFinder locale={locale} service="visa" compact title={u.nav.visa} sub={t.visa.lead}>
+      <Breadcrumbs slot="crumbs" locale={locale} items={[{ label: u.nav.services, href: '/services' }, { label: u.nav.visa }]} />
+    </HomeFinder>
+  ) : (
+  <PageHero locale={locale} crumbs={[{ label: u.nav.visa }]} title={u.nav.visa} lead={t.visa.lead} photo={VISA_PHOTO} mediaLabel={t.article.image}>
+    <a href={L('/travel-guide')} class="btn btn-forest">{u.nav.guide}</a>
+    <a href={L('/services/flights')} class="btn btn-grey">{t.article.side.flights}</a>
+  </PageHero>
+  )}
+
+  <section class="container-x py-8 lg:py-12" aria-labelledby="visa-list">
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
+      <h2 id="visa-list" class="text-h2 font-bold lg:text-h1">{t.visa.listTitle}</h2>
+      <div>
+        <p class="max-w-[60ch] text-lead text-soft">{t.visa.intro}</p>
+        <p class="mt-4 flex items-start gap-2 text-small">
+          <Icon name="info" className="mt-0.5 size-5" />
+          <span>{t.visa.note}</span>
+        </p>
+      </div>
+    </div>
+
+    <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:mt-10 lg:grid-cols-3" data-reveal="stagger">
+      {
+        visaCards(locale).map((v) => (
+          <li class="min-w-0">
+            <Card href={L(`/visa/${v.slug}`)} title={v.name} line={t.guide.visa[v.kind]} photo={v.photo} photoSizes="(min-width: 64rem) 25rem, 45vw" imageLabel={t.article.image} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="container-x pb-12 lg:pb-16" aria-labelledby="guide-title">
+    <div class="flex flex-col items-start gap-5 rounded-block bg-grey-50 p-6 sm:flex-row sm:items-center sm:justify-between lg:p-10">
+      <div>
+        <h2 id="guide-title" class="text-h2 font-bold lg:text-h1">{t.visa.guideTitle}</h2>
+        <p class="mt-1 text-soft">{t.visa.guideLine}</p>
+      </div>
+      <a href={L('/travel-guide')} class="btn btn-forest shrink-0">{t.visa.guideCta}</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../../scripts/reveal'
+</script>

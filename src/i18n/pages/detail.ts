@@ -143,7 +143,7 @@ const ar = {
     lead: 'ضيف اللي تحتاجه لنفس التواريخ. ما ينضاف شي إلا إذا اخترته.',
     stayIn: 'فندق في',
     flyTo: 'طيران إلى',
-    esimFor: 'eSIM لـ',
+    esimFor: 'eSIM إلى',
     topRated: 'الأعلى تقييماً',
     lower: 'سعر أقل',
     cheapest: 'الأرخص',

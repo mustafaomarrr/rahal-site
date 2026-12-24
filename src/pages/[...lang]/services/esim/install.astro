@@ -3,7 +3,7 @@
  * eSIM install guide (Dec 17 2026): /services/esim/install, ar/en/ku.
  * Patterns from Airalo, Holafly and Nomad: three phases (get ready → install at home → turn on when you land),
  * a tab per phone, then a tab per method (one tap / QR / enter the code), short numbered steps with the
- * menu names as chips, a "install it once" warning, and fixes for the common problems.
+ * menu names in bold, a "install it once" warning, and fixes for the common problems.
  * Structure: src/data/esim-install.ts. Words: src/i18n/pages/esim-install.ts. Screenshots are placeholders.
  */
 import Base from '../../../../layouts/Base.astro'
@@ -12,6 +12,7 @@ import Placeholder from '../../../../components/astro/Placeholder.astro'
 import EsimCheckSheet from '../../../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../../../components/astro/EsimPhoneCheck.astro'
 import { Icon } from '../../../../components/ui/Icon'
+import '../../../../styles/esim.css'
 import { formatNumber, localeParams, localePath, pick, type Locale } from '../../../../lib/i18n'
 import { esimInstall } from '../../../../i18n/pages/esim-install'
 import { esimPage } from '../../../../i18n/pages/esim-page'
@@ -65,7 +66,7 @@ const howTo = {
           t.phases.map((p, i) => (
             <li>
               <a href={`#${p.id}`} class="phase">
-                <span class="phase-n tabular-nums">{num(i + 1)}</span>
+                <span class="es-n">{num(i + 1)}</span>
                 <span class="min-w-0">
                   <span class="block font-bold">{p.title}</span>
                   <span class="block text-small text-soft">{p.body}</span>
@@ -75,17 +76,14 @@ const howTo = {
           ))
         }
       </ol>
-      <nav class="mt-6" aria-labelledby="guides-title">
+      <nav class="mt-8" aria-labelledby="guides-title">
         <h2 id="guides-title" class="font-bold">{g.phonesTitle}</h2>
         <p class="text-small text-soft">{g.phonesLead}</p>
-        <ul class="guide-links mt-3">
+        <ul class="es-rows mt-2">
           {
             ESIM_GUIDES.map((x) => (
               <li>
-                <a href={L(guidePath(x.id))} class="guide-link">
-                  <Icon name="smartphone" className="size-5" />
-                  {g.phones[x.id]}
-                </a>
+                <a href={L(guidePath(x.id))} class="es-row font-bold">{g.phones[x.id]}<Icon name="chevron" className="size-5" /></a>
               </li>
             ))
           }
@@ -99,20 +97,20 @@ const howTo = {
     <div class="container-x grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
       <div class="min-w-0">
         <h2 id="before-title" class="text-h2 font-bold lg:text-h1">{t.before.title}</h2>
-        <ul class="mt-6 grid gap-3">
-          <li><EsimPhoneCheck locale={locale} text={t.before.check} tone="line" /></li>
+        <EsimPhoneCheck locale={locale} text={t.before.check} tone="line" class="mt-4" />
+        <ul class="es-checks mt-3">
           {
             t.before.items.map((s) => (
-              <li class="ready">
-                <span class="ready-ico" aria-hidden="true"><Icon name="check" className="size-4" /></span>
-                <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="ui-chip">{x.slice(1, -1)}</bdi> : x))}</p>
+              <li>
+                <Icon name="check" className="size-5" />
+                <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="es-key">{x.slice(1, -1)}</bdi> : x))}</p>
               </li>
             ))
           }
         </ul>
       </div>
-      <aside class="warn self-start" aria-labelledby="warn-title">
-        <span class="warn-ico" aria-hidden="true"><Icon name="warning" className="size-5" /></span>
+      <aside class="es-note self-start" aria-labelledby="warn-title">
+        <Icon name="warning" className="size-5" />
         <div class="min-w-0">
           <h3 id="warn-title" class="font-bold">{t.before.warn.title}</h3>
           <p class="mt-1 text-soft">{t.before.warn.body}</p>
@@ -122,18 +120,17 @@ const howTo = {
   </section>
 
   <!-- 2 · Install -->
-  <section id="install" class="scroll-mt-24 bg-grey-50 py-10 lg:py-14" aria-labelledby="install-title">
+  <section id="install" class="es-section scroll-mt-24 py-10 lg:py-14" aria-labelledby="install-title">
     <div class="container-x">
       <h2 id="install-title" class="text-h2 font-bold lg:text-h1">{t.install.title}</h2>
       <p class="mt-1 text-soft">{t.install.lead}</p>
 
       <div class="mt-6" data-tabs data-ins-group="install">
         <p class="mb-2 text-small font-bold" id="ins-phone-label">{t.install.phone}</p>
-        <div role="tablist" aria-labelledby="ins-phone-label" class="pf-tabs">
+        <div role="tablist" aria-labelledby="ins-phone-label" class="es-tabs">
           {
             platforms.map((p, i) => (
-              <button type="button" role="tab" id={`ins-tab-${p.id}`} aria-controls={`ins-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="pf-tab" data-pf={p.id}>
-                <Icon name="smartphone" className="size-5" />
+              <button type="button" role="tab" id={`ins-tab-${p.id}`} aria-controls={`ins-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="es-tab" data-pf={p.id}>
                 {p.c.label}
               </button>
             ))
@@ -146,12 +143,11 @@ const howTo = {
               <div class="ins-card">
                 <div data-tabs>
                   <p class="mb-2 text-small font-bold" id={`ins-m-label-${p.id}`}>{t.install.method}</p>
-                  <div role="tablist" aria-labelledby={`ins-m-label-${p.id}`} class="m-tabs">
+                  <div role="tablist" aria-labelledby={`ins-m-label-${p.id}`} class="es-tabs">
                     {p.methods.map((m) => (
-                      <button type="button" role="tab" id={`ins-tab-${p.id}-${m}`} aria-controls={`ins-${p.id}-${m}`} aria-selected={m === p.start ? 'true' : 'false'} tabindex={m === p.start ? 0 : -1} class="m-tab">
-                        <Icon name={m === 'qr' ? 'qr' : m === 'manual' ? 'copy' : 'checkCircle'} className="size-4" />
+                      <button type="button" role="tab" id={`ins-tab-${p.id}-${m}`} aria-controls={`ins-${p.id}-${m}`} aria-selected={m === p.start ? 'true' : 'false'} tabindex={m === p.start ? 0 : -1} class="es-tab">
                         {p.c.methods[m]?.label}
-                        {m === p.start && p.methods.length > 2 && <span class="m-best">{t.install.recommended}</span>}
+                        {m === p.start && p.methods.length > 2 && <span class="ms-1.5 text-micro font-medium">({t.install.recommended})</span>}
                       </button>
                     ))}
                   </div>
@@ -162,11 +158,11 @@ const howTo = {
                       <div role="tabpanel" id={`ins-${p.id}-${m}`} aria-labelledby={`ins-tab-${p.id}-${m}`} class:list={['m-panel', m === p.start && 'is-active']}>
                         <div class="min-w-0">
                           <p class="text-small text-soft">{mc.note}</p>
-                          <ol class="steps mt-4">
+                          <ol class="es-steps mt-2">
                             {mc.steps.map((s, k) => (
                               <li>
-                                <span class="step-n tabular-nums">{num(k + 1)}</span>
-                                <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="ui-chip">{x.slice(1, -1)}</bdi> : x))}</p>
+                                <span class="es-n">{num(k + 1)}</span>
+                                <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="es-key">{x.slice(1, -1)}</bdi> : x))}</p>
                               </li>
                             ))}
                           </ol>
@@ -179,15 +175,15 @@ const howTo = {
 
                 <div class="after">
                   <h3 class="text-h3 font-bold">{t.install.after}</h3>
-                  <ul class="mt-4 grid gap-3">
+                  <ul class="es-checks mt-2">
                     {p.c.after.map((s) => (
-                      <li class="ready">
-                        <span class="ready-ico" aria-hidden="true"><Icon name="check" className="size-4" /></span>
-                        <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="ui-chip">{x.slice(1, -1)}</bdi> : x))}</p>
+                      <li>
+                        <Icon name="check" className="size-5" />
+                        <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="es-key">{x.slice(1, -1)}</bdi> : x))}</p>
                       </li>
                     ))}
                   </ul>
-                  {p.c.note && <p class="mt-4 text-small text-soft">{parts(p.c.note).map((x) => (x.startsWith('[') ? <bdi class="ui-chip">{x.slice(1, -1)}</bdi> : x))}</p>}
+                  {p.c.note && <p class="mt-4 text-small text-soft">{parts(p.c.note).map((x) => (x.startsWith('[') ? <bdi class="es-key">{x.slice(1, -1)}</bdi> : x))}</p>}
                 </div>
               </div>
             </div>
@@ -198,16 +194,15 @@ const howTo = {
   </section>
 
   <!-- 3 · When you land -->
-  <section id="arrival" class="scroll-mt-24 py-10 lg:py-14" aria-labelledby="arrival-title">
+  <section id="arrival" class="es-section scroll-mt-24 py-10 lg:py-14" aria-labelledby="arrival-title">
     <div class="container-x">
       <h2 id="arrival-title" class="text-h2 font-bold lg:text-h1">{t.arrival.title}</h2>
       <p class="mt-1 text-soft">{t.arrival.lead}</p>
       <div class="mt-6" data-tabs data-ins-group="arrival">
-        <div role="tablist" aria-label={t.install.phone} class="pf-tabs">
+        <div role="tablist" aria-label={t.install.phone} class="es-tabs">
           {
             platforms.map((p, i) => (
-              <button type="button" role="tab" id={`arr-tab-${p.id}`} aria-controls={`arr-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="pf-tab" data-pf={p.id}>
-                <Icon name="smartphone" className="size-5" />
+              <button type="button" role="tab" id={`arr-tab-${p.id}`} aria-controls={`arr-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="es-tab" data-pf={p.id}>
                 {p.c.label}
               </button>
             ))
@@ -216,11 +211,11 @@ const howTo = {
         {
           platforms.map((p, i) => (
             <div role="tabpanel" id={`arr-${p.id}`} aria-labelledby={`arr-tab-${p.id}`} class:list={['mt-6', i === 0 && 'is-active']}>
-              <ol class="steps steps-land">
+              <ol class="es-steps max-w-[44rem]">
                 {[...p.c.arrival, t.arrival.last].map((s, k) => (
                   <li>
-                    <span class="step-n tabular-nums">{num(k + 1)}</span>
-                    <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="ui-chip">{x.slice(1, -1)}</bdi> : x))}</p>
+                    <span class="es-n">{num(k + 1)}</span>
+                    <p class="min-w-0">{parts(s).map((x) => (x.startsWith('[') ? <bdi class="es-key">{x.slice(1, -1)}</bdi> : x))}</p>
                   </li>
                 ))}
               </ol>
@@ -232,30 +227,30 @@ const howTo = {
   </section>
 
   <!-- 4 · If it doesn't work -->
-  <section class="bg-grey-50 py-10 lg:py-14" aria-labelledby="trouble-title">
+  <section class="es-section py-10 lg:py-14" aria-labelledby="trouble-title">
     <div class="container-x grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-10">
       <div class="min-w-0">
         <h2 id="trouble-title" class="text-h2 font-bold lg:text-h1">{t.trouble.title}</h2>
-        <div class="mt-6 grid gap-3">
+        <div class="mt-4">
           {
             t.trouble.items.map((x) => (
-              <details class="fix">
+              <details class="es-fold">
                 <summary>
-                  <span class="min-w-0 flex-1 font-bold">{x.q}</span>
-                  <Icon name="chevronDown" className="fix-chev size-5" />
+                  <span class="min-w-0 flex-1">{x.q}</span>
+                  <Icon name="chevronDown" className="size-5" />
                 </summary>
-                <p class="px-5 pb-5 text-soft">{x.a}</p>
+                <p class="text-soft">{x.a}</p>
               </details>
             ))
           }
         </div>
-        <ul class="topics mt-6" aria-label={g.helpTitle}>
+        <ul class="es-rows mt-8" aria-label={g.helpTitle}>
           {
             ESIM_HELP.map((x) => (
               <li>
-                <a href={L(helpPath(x.id))} class="topic">
-                  <span class="topic-ico" aria-hidden="true"><Icon name={x.icon} className="size-5" /></span>
-                  <span class="min-w-0 flex-1 font-bold">{g.help[x.id].short}</span>
+                <a href={L(helpPath(x.id))} class="es-row font-bold">
+                  <Icon name={x.icon} className="size-5" />
+                  <span class="min-w-0">{g.help[x.id].short}</span>
                   <Icon name="chevron" className="size-5" />
                 </a>
               </li>
@@ -263,9 +258,8 @@ const howTo = {
           }
         </ul>
       </div>
-      <aside class="help self-start" aria-labelledby="help-title">
-        <span class="grid size-12 place-items-center rounded-full bg-mint" aria-hidden="true"><Icon name="chat" className="size-6" /></span>
-        <h3 id="help-title" class="mt-4 text-h3 font-bold">{t.help.title}</h3>
+      <aside class="self-start" aria-labelledby="help-title">
+        <h3 id="help-title" class="text-h3 font-bold">{t.help.title}</h3>
         <p class="mt-1 text-soft">{t.help.body}</p>
         <a href={L('/help')} class="btn btn-primary mt-5">{t.help.cta}</a>
       </aside>
@@ -282,89 +276,15 @@ const howTo = {
 </script>
 
 <style>
-  .phases { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); counter-reset: none; }
+  .phases { display: grid; column-gap: 2rem; grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 48rem) { .phases { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .phase {
-    display: flex; align-items: center; gap: 0.875rem; min-block-size: 4.5rem;
-    border: 1px solid var(--color-grey-200); border-radius: 1.25rem; padding: 0.875rem 1rem;
-    transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .phase:hover { border-color: var(--color-forest); }
-  .phase-n, .step-n {
-    display: grid; place-items: center; flex-shrink: 0; inline-size: 2.25rem; block-size: 2.25rem;
-    border-radius: 999px; background: var(--color-volt); color: var(--color-forest); font-weight: 700; font-size: var(--text-small);
-  }
-  .ready { display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.8; }
-  .ready-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 1.75rem; block-size: 1.75rem; margin-block-start: 0.2rem; border-radius: 999px; background: var(--color-grey-100); }
-  .warn { display: flex; gap: 0.875rem; border: 2px solid var(--color-warning-line); border-radius: 1.25rem; padding: 1.25rem; background: var(--color-paper); }
-  .warn-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 999px; background: var(--color-warning); color: var(--color-warning-fg); }
-
-  .pf-tabs { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding-inline: 1.25rem; }
-  .pf-tabs::-webkit-scrollbar { display: none; }
-  @media (min-width: 40rem) { .pf-tabs { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; } }
-  .pf-tab {
-    display: inline-flex; align-items: center; gap: 0.5rem; flex-shrink: 0; min-block-size: 3rem; padding-inline: 1.125rem;
-    border-radius: 999px; border: 1px solid var(--color-grey-500); background: var(--color-paper); font-weight: 700; font-size: var(--text-small);
-    transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .pf-tab:hover { border-color: var(--color-forest); }
-  .pf-tab[aria-selected='true'] { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
-
-  .ins-card { border-radius: 1.25rem; background: var(--color-paper); padding: 1.25rem; display: grid; gap: 2rem; }
-  @media (min-width: 64rem) { .ins-card { padding: 2rem; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
-  .m-tabs { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--color-grey-100); max-inline-size: 100%; }
-  .m-tab {
-    display: inline-flex; align-items: center; gap: 0.375rem; min-block-size: 3rem; padding-inline: 0.875rem;
-    border-radius: 999px; font-weight: 700; font-size: var(--text-small); color: var(--color-forest);
-    transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .m-tab:hover { background: var(--color-grey-200); }
-  .m-tab[aria-selected='true'] { background: var(--color-forest); color: var(--color-paper); }
-  .m-best { border-radius: 999px; background: var(--color-volt); color: var(--color-forest); padding: 0.0625rem 0.5rem; font-size: var(--text-micro); }
+  .phase { display: flex; align-items: flex-start; gap: 0.75rem; block-size: 100%; padding-block: 0.875rem; border-block-start: 2px solid var(--color-forest); }
+  @media (max-width: 47.99rem) { li + li > .phase { border-block-start: 1px solid var(--color-grey-200); } }
+  .ins-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  @media (min-width: 64rem) { .ins-card { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 3.5rem; } }
   .m-panel { margin-block-start: 1.25rem; }
-  :global(html.js) .m-panel.is-active, :global(html:not(.js)) .m-panel { display: grid; gap: 1.5rem; }
-  @media (min-width: 40rem) { .m-panel { grid-template-columns: minmax(0, 1fr) 9rem; align-items: start; } }
+  :global(html.js) .m-panel.is-active, :global(html:not(.js)) .m-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  @media (min-width: 40rem) { :global(html.js) .m-panel.is-active, :global(html:not(.js)) .m-panel { grid-template-columns: minmax(0, 1fr) 9rem; align-items: start; } }
   .m-panel :global(.shot) { display: none; aspect-ratio: 9 / 19; inline-size: 9rem; border-radius: 1.5rem; }
   @media (min-width: 40rem) { .m-panel :global(.shot) { display: grid; } }
-
-  .steps { display: grid; gap: 0; }
-  .steps li { position: relative; display: flex; align-items: flex-start; gap: 0.875rem; padding-block-end: 1.25rem; line-height: 1.8; }
-  .steps li:last-child { padding-block-end: 0; }
-  .steps li:not(:last-child)::before {
-    content: ''; position: absolute; inset-inline-start: calc(1.125rem - 1px); inset-block: 2.5rem 0.25rem; inline-size: 2px; background: var(--color-grey-200);
-  }
-  .steps .step-n { margin-block-start: 0.05rem; }
-  .steps-land { max-inline-size: 44rem; }
-  .steps-land li:last-child .step-n { background: var(--color-forest); color: var(--color-paper); }
-  .after { border-block-start: 1px solid var(--color-grey-200); padding-block-start: 1.5rem; }
-  @media (min-width: 64rem) { .after { border-block-start: 0; padding-block-start: 0; border-inline-start: 1px solid var(--color-grey-200); padding-inline-start: 2rem; } }
-
-  .ui-chip {
-    display: inline-block; margin-inline: 0.125rem; padding: 0 0.5rem; border-radius: 0.5rem;
-    background: var(--color-grey-100); font-weight: 700; font-size: 0.9375em; line-height: 1.7; white-space: nowrap; direction: ltr; unicode-bidi: isolate;
-  }
-  @media (max-width: 22rem) { .ui-chip { white-space: normal; } }
-
-  .fix { border-radius: 1.25rem; background: var(--color-paper); }
-  .fix summary { display: flex; align-items: center; gap: 1rem; min-block-size: 3.5rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; }
-  .fix summary::-webkit-details-marker { display: none; }
-  .fix[open] :global(.fix-chev) { transform: rotate(180deg); }
-  :global(.fix-chev) { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
-  .help { border-radius: 1.25rem; background: var(--color-paper); padding: 1.5rem; }
-  .guide-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .guide-link {
-    display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 3rem; padding-inline: 1.125rem; white-space: nowrap;
-    border-radius: 999px; border: 1px solid var(--color-grey-500); background: var(--color-paper); font-weight: 700; font-size: var(--text-small);
-    transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .guide-link:hover { border-color: var(--color-forest); }
-  .topics { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
-  .topic {
-    display: flex; align-items: center; gap: 0.875rem; block-size: 100%; min-block-size: 4rem; padding: 0.75rem 1rem;
-    border: 1px solid var(--color-grey-200); border-radius: 1.25rem; background: var(--color-paper);
-    transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .topic:hover { border-color: var(--color-forest); }
-  .topic-ico { display: grid; place-items: center; flex-shrink: 0; inline-size: 2.25rem; block-size: 2.25rem; border-radius: 999px; background: var(--color-mint); }
-  @media (prefers-reduced-motion: reduce) { .phase, .pf-tab, .m-tab, .guide-link, .topic, :global(.fix-chev) { transition: none; } }
 </style>

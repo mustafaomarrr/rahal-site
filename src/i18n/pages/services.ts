@@ -5,7 +5,7 @@
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
-  meta: { title: 'خدماتنا | رحّال', description: 'طيران، فنادق، eSIM، ودفع كاش أو بالأقساط. كل سفرتك من العراق بمكان واحد.' },
+  meta: { title: 'خدماتنا | رحّال', description: 'طيران، فنادق، eSIM، وتأشيرات. كل سفرتك من العراق بمكان واحد.' },
   hero: { title: 'كل سفرتك بمكان واحد' },
   list: {
     title: 'شنو تحتاج لسفرتك؟',
@@ -13,7 +13,7 @@ const ar = {
       flights: 'دوّر على رحلات من مطارات العراق وقارن الخيارات.',
       hotels: 'فنادق من الاقتصادي إلى الفاخر، بأسعار واضحة.',
       esim: 'باقات إنترنت لأكثر من 190 دولة، تدفعها بالدينار.', // 190: LIVE stat
-      payments: 'ادفع كاش أو قسّط حجزك على أشهر بدون فوائد.', // LIVE-ART facts
+      visa: 'شنو تحتاج حتى تدخل كل بلد بالجواز العراقي: الخطوات، الكلفة والأوراق.', // LIVE-ART facts
     },
   },
   help: { title: 'عندك سؤال؟', lead: 'تلقى الأجوبة بمركز المساعدة، أو تواصل ويا فريقنا.', faq: 'مركز المساعدة', contact: 'تواصل ويانا' },
@@ -25,7 +25,7 @@ export type ServicesCopy = typeof ar
 export const servicesPage: Localized<ServicesCopy> = {
   ar,
   en: {
-    meta: { title: 'Services | Rahal', description: 'Flights, hotels, eSIM, and paying in full or in instalments. Your whole trip from Iraq in one place.' },
+    meta: { title: 'Services | Rahal', description: 'Flights, hotels, eSIM, and visas. Your whole trip from Iraq in one place.' },
     hero: { title: 'Your whole trip in one place' },
     list: {
       title: 'What do you need for your trip?',
@@ -33,7 +33,7 @@ export const servicesPage: Localized<ServicesCopy> = {
         flights: 'Search flights from Iraq’s airports and compare options.',
         hotels: 'Hotels from budget to luxury, at clear prices.',
         esim: 'Data bundles for 190+ countries, paid in dinars.',
-        payments: 'Pay in full or split your booking over months, interest-free.',
+        visa: 'What you need to enter each country on an Iraqi passport: the steps, the cost and the documents.',
       },
     },
     help: { title: 'Have a question?', lead: 'Find answers in the help centre, or talk to our team.', faq: 'Help centre', contact: 'Contact us' },
@@ -48,7 +48,7 @@ export const servicesPage: Localized<ServicesCopy> = {
         flights: 'لە فڕۆکەخانەکانی عێراقەوە بەدوای گەشت بگەڕێ و بەراوردی بکە.',
         hotels: 'هوتێل لە ئابوورییەوە تا خۆشگوزەرانی، بە نرخی ڕوون.',
         esim: 'پاکێجی ئینتەرنێت بۆ زیاتر لە 190 وڵات، بە دینار.',
-        payments: 'بە نەقد پارە بدە یان حجزەکەت بەبێ سوود لەسەر چەند مانگێک قیست بکە.',
+        visa: 'بۆ چوونە ناو هەر وڵاتێک بە پاسپۆرتی عێراقی پێویستت بە چییە: هەنگاوەکان، تێچوون و بەڵگەنامەکان.',
       },
     },
     help: { title: 'پرسیارت هەیە؟', lead: 'وەڵامەکان لە ناوەندی یارمەتی بدۆزەوە، یان لەگەڵ تیمەکەمان قسە بکە.', faq: 'ناوەندی یارمەتی', contact: 'پەیوەندیمان پێوە بکە' },

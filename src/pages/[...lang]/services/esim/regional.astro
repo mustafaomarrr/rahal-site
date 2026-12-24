@@ -1,0 +1,355 @@
+---
+/**
+ * Regional and multi-country eSIM plans (Dec 18 2026): /services/esim/regional, ar/en/ku.
+ * Airalo's regional plans: Europe, Gulf, Asia and Global cards (sample plans, the countries each covers), then
+ * "My trip covers": pick countries, days and data, and see one regional eSIM next to a local eSIM per country,
+ * cheaper first. Deep link: ?with=FR,IT (&days=15&gb=5), used by the country pages and the travel guides.
+ * Plans: src/data/search-sample.ts (regionalPlans, samplePlans). Maths: src/lib/esim-trip.ts.
+ * Words: src/i18n/pages/esim-regional.ts. Script: src/scripts/esim-trip-picker.ts.
+ */
+import Base from '../../../../layouts/Base.astro'
+import PageHero from '../../../../components/astro/PageHero.astro'
+import Faq from '../../../../components/astro/Faq.astro'
+import { Icon } from '../../../../components/ui/Icon'
+import '../../../../styles/esim.css'
+import { formatNumber, localeParams, localePath, numberLocale, pick, type Locale } from '../../../../lib/i18n'
+import { esimRegional } from '../../../../i18n/pages/esim-regional'
+import { esimData } from '../../../../i18n/pages/esim-data'
+import { searchCopy } from '../../../../i18n/pages/search'
+import { ui } from '../../../../i18n/ui'
+import { say } from '../../../../data/places'
+import { GLOBAL, REGIONS, esimCountries, esimSearchWords, flag } from '../../../../data/esim-destinations'
+import { esimPlanId, regionalPlans, samplePlans } from '../../../../data/search-sample'
+import { esimCountryPath, planPath } from '../../../../lib/esim-country-pages'
+import { regionCovers } from '../../../../lib/esim-regions'
+import type { TripData } from '../../../../lib/esim-trip'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(esimRegional, locale, 'esim-regional')
+const ed = pick(esimData, locale, 'esim-data')
+const sc = pick(searchCopy, locale, 'search')
+const u = pick(ui, locale, 'ui')
+const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
+const money = (n: number) => `${num(n)} ${sc.currency}`
+const plural = new Intl.PluralRules(locale === 'ku' ? 'ckb' : locale)
+const dayWord = (n: number) => {
+  const r = plural.select(n)
+  return r === 'one' ? ed.days.one : r === 'few' ? ed.days.few : ed.days.other
+}
+const daysText = (n: number) => `${num(n)} ${dayWord(n)}`
+const sizeText = (gb: number) => (gb === 0 ? t.plans.unlimited : `${num(gb)} GB`)
+const results = (code: string) => L(`/search/esim?country=${code}`)
+
+const regions = [...REGIONS, GLOBAL]
+  .filter((r) => regionalPlans[r.code])
+  .map((r) => {
+    const { codes, names, count } = regionCovers(r.code, locale)!
+    const plans = [...regionalPlans[r.code]].sort((a, b) => a.price - b.price)
+    return {
+      code: r.code,
+      id: r.code.toLowerCase(),
+      name: say(r.name, locale),
+      line: say(r.line, locale),
+      codes,
+      names,
+      count,
+      plans,
+      from: plans[0].price,
+    }
+  })
+
+const countries = esimCountries(locale)
+/** A sample trip for each card's "Compare for my trip" button. */
+const TRY: Record<string, string> = { EU: 'FR,IT,DE', GCC: 'AE,SA,QA', MENA: 'TR,EG,JO', CAU: 'GE,AZ,AM', ASIA: 'TH,MY,SG', AFRICA: 'KE,TZ,UG', AMERICAS: 'US,CA,MX', GLOBAL: 'TR,AE,TH' }
+const DAYS = [7, 15, 30]
+const GBS = [1, 3, 5, 10, 20, 0]
+
+const data: TripData = {
+  local: samplePlans,
+  regional: regionalPlans,
+  regions: regions.map((r) => ({ code: r.code, countries: r.code === 'GLOBAL' ? [] : r.codes })),
+}
+const payload = {
+  data,
+  nf: numberLocale[locale],
+  plural: locale === 'ku' ? 'ckb' : locale,
+  currency: sc.currency,
+  days: ed.days,
+  w: t.picker,
+  unlimited: t.plans.unlimited,
+  regions: Object.fromEntries(regions.map((r) => [r.code, { name: r.name, href: L(`/search/esim?country=${r.code}`) }])),
+}
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: t.plans.title,
+  itemListElement: regions.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.name, url: new URL(`${L('/services/esim/regional')}#${r.id}`, Astro.site ?? 'https://rahal.net').href })),
+}
+---
+
+<Base locale={locale} path="/services/esim/regional" pageId="esim_regional" title={t.meta.title} description={t.meta.description} jsonLd={[itemList]} share={{ kind: 'esim' }}>
+  <PageHero
+    locale={locale}
+    crumbs={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim, href: '/services/esim' }, { label: t.crumb }]}
+    title={t.title}
+    lead={t.lead}
+    media={false}
+  >
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="#trip" class="btn btn-primary">{t.plans.compare}</a>
+      <a href="#plans" class="btn btn-outline">{t.plans.title}</a>
+    </div>
+  </PageHero>
+
+  <!-- Regional plan cards -->
+  <section id="plans" class="scroll-mt-24 py-10 lg:py-14" aria-labelledby="rg-title">
+    <div class="container-x">
+      <h2 id="rg-title" class="text-h2 font-bold lg:text-h1">{t.plans.title}</h2>
+      <p class="mt-1 text-small text-soft">{t.sample}</p>
+      <ul class="rg-cards mt-6" role="list">
+        {
+          regions.map((r) => (
+            <li id={r.id} class="rg-card scroll-mt-24" aria-labelledby={`rg-${r.id}`}>
+              <div class="flex items-start gap-3">
+                <div class="min-w-0 flex-1">
+                  <h3 id={`rg-${r.id}`} class="text-lead font-bold">{r.name}</h3>
+                  <p class="text-small text-soft">{r.line}</p>
+                </div>
+                <span class="rg-count">{r.count}</span>
+              </div>
+              <p class="rg-flags" aria-hidden="true">
+                {(r.code === 'GLOBAL' ? ['TR', 'AE', 'GB', 'TH', 'US', 'EG', 'JP'] : r.codes.slice(0, 7)).map((c) => <img src={flag(c)} alt="" width="24" height="24" loading="lazy" decoding="async" />)}
+                {r.codes.length > 7 && <span class="rg-plus"><bdi>+{num(r.codes.length - 7)}</bdi></span>}
+              </p>
+              <ul class="rg-plans" role="list">
+                {
+                  r.plans.map((x) => (
+                    <li>
+                      <a href={L(planPath(esimPlanId(r.code, x.gb, x.days), r.code))} class="rg-plan">
+                        <span class="min-w-0">
+                          <span class="font-bold"><bdi>{sizeText(x.gb)}</bdi></span>
+                          <span class="text-soft"> · {daysText(x.days)}</span>
+                        </span>
+                        <span class="shrink-0 font-bold tabular-nums"><bdi>{money(x.price)}</bdi></span>
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+              {r.names.length > 0 && (
+                <details class="rg-more">
+                  <summary>
+                    {t.plans.countries}
+                    <Icon name="chevronDown" className="rg-chev size-5" />
+                  </summary>
+                  <ul class="rg-list">
+                    {r.names.map((n) => <li>{n}</li>)}
+                  </ul>
+                </details>
+              )}
+              <div class="mt-auto flex flex-wrap gap-x-6 pt-2">
+                <a href={results(r.code)} class="es-link">{t.plans.see}</a>
+                <a href={`?with=${TRY[r.code]}#trip`} class="es-link js-only" data-trip-with={TRY[r.code]}>{t.plans.compare}</a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- My trip covers: one regional eSIM vs one local eSIM per country, cheaper first -->
+  <section id="trip" class="es-section scroll-mt-20 py-10 lg:py-14" aria-labelledby="tp-title">
+    <div class="container-x">
+      <h2 id="tp-title" class="text-h2 font-bold lg:text-h1">{t.picker.title}</h2>
+      <p class="mt-2 max-w-[44rem] text-soft">{t.picker.lead}</p>
+      <p class="tp-nojs mt-4 flex items-start gap-2 text-small"><Icon name="info" className="mt-0.5 size-4 shrink-0" />{t.picker.noJs}</p>
+
+      <div class="tp-wrap mt-6" data-trip>
+        <form class="tp-form" data-trip-form onsubmit="return false">
+          <fieldset class="tp-box">
+            <legend class="tp-legend">{t.picker.where}</legend>
+            <div class="tp-picked">
+              <p class="text-small font-bold" id="tp-picked-title">{t.picker.selected}</p>
+              <p class="text-small text-soft" data-trip-none>{t.picker.none}</p>
+              <ul class="tp-chips" role="list" aria-labelledby="tp-picked-title" data-trip-chips></ul>
+              <button type="button" class="tp-clear" hidden data-trip-clear>{t.picker.clear}</button>
+            </div>
+            <label for="tp-q" class="mt-4 block text-small font-bold">{t.picker.filter}</label>
+            <div class="relative mt-2">
+              <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-soft" />
+              <input
+                id="tp-q"
+                type="search"
+                inputmode="search"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="search"
+                aria-controls="tp-list"
+                placeholder={t.picker.filterPh}
+                dir="auto"
+                class="tp-input h-12 w-full rounded-chip border-2 border-grey-500 bg-paper ps-12 pe-4 text-body outline-none transition-colors focus:border-forest"
+                data-trip-q
+              />
+            </div>
+            <ul id="tp-list" class="tp-list" role="list" data-trip-list>
+              {
+                countries.map((c) => (
+                  <li data-hay={esimSearchWords(c.code).filter(Boolean).join('|')}>
+                    <label class="tp-country">
+                      <input type="checkbox" name="c" value={c.code} data-name={c.name} data-flag={c.flag} data-href={L(esimCountryPath(c.code, locale) ?? `/search/esim?country=${c.code}`)} />
+                      <span class="tp-flag" aria-hidden="true"><img src={c.flag} alt="" width="32" height="32" loading="lazy" decoding="async" /></span>
+                      <span class="min-w-0 flex-1 truncate">{c.name}</span>
+                      <Icon name="check" className="tp-tick size-5 shrink-0" />
+                    </label>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="mt-3 text-small text-soft" hidden data-trip-nomatch>{t.picker.noMatch}</p>
+          </fieldset>
+
+          <fieldset class="tp-box">
+            <legend class="tp-legend">{t.picker.days}</legend>
+            <div class="tp-opts">
+              {
+                DAYS.map((d) => (
+                  <label class="tp-chip">
+                    <input type="radio" name="days" value={d} checked={d === 15} class="sr-only" />
+                    <span>{daysText(d)}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="tp-box">
+            <legend class="tp-legend">{t.picker.data}</legend>
+            <div class="tp-opts">
+              {
+                GBS.map((g) => (
+                  <label class="tp-chip">
+                    <input type="radio" name="gb" value={g} checked={g === 5} class="sr-only" />
+                    <span><bdi>{g === 0 ? t.picker.unlimited : `${num(g)} GB`}</bdi></span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="tp-side">
+          <section class="tp-result" aria-labelledby="tp-result-title">
+            <h3 id="tp-result-title" class="text-h3 font-bold">{t.picker.result}</h3>
+            <p class="sr-only" role="status" aria-live="polite" data-trip-status></p>
+            <p class="mt-3 text-soft" data-trip-empty>{t.picker.empty}</p>
+            <div class="tp-opts-out mt-4" data-trip-out></div>
+            <p class="mt-4 flex items-start gap-2 text-micro text-soft"><Icon name="info" className="mt-0.5 size-4 shrink-0" />{t.sample}</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="es-section py-10 lg:py-14" aria-labelledby="rg-faq">
+    <div class="container-x max-w-[56rem]">
+      <h2 id="rg-faq" class="mb-6 text-h2 font-bold">{t.faq.title}</h2>
+      <Faq items={t.faq.items} />
+    </div>
+  </section>
+
+  <script type="application/json" id="trip-data" set:html={JSON.stringify(payload).replace(/</g, '\\u003c')} />
+</Base>
+
+<script>
+  import '../../../../scripts/esim-trip-picker'
+</script>
+
+<style>
+  .rg-cards { display: grid; gap: 2.5rem 3.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
+  .rg-card { display: flex; flex-direction: column; border-block-start: 2px solid var(--color-forest); padding-block-start: 1rem; }
+  .rg-count { flex-shrink: 0; font-size: var(--text-small); white-space: nowrap; }
+  .rg-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin-block: 0.75rem; }
+  .rg-flags img { inline-size: 1.5rem; block-size: 1.5rem; border-radius: 999px; outline: 1px solid var(--color-grey-200); outline-offset: -1px; }
+  .rg-plus { margin-inline-start: 0.125rem; font-size: var(--text-micro); font-weight: 700; color: var(--color-grey-500); }
+  .rg-plans li { border-block-end: 1px solid var(--color-grey-200); }
+  .rg-plan { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 0.75rem; min-block-size: 3rem; padding-block: 0.5rem; transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .rg-plan:hover { background: var(--color-grey-50); }
+  .rg-more summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-block-size: 3rem; margin-block-start: 0.5rem; cursor: pointer; list-style: none; font-size: var(--text-small); font-weight: 700; }
+  .rg-more summary::-webkit-details-marker { display: none; }
+  .rg-more[open] :global(.rg-chev) { transform: rotate(180deg); }
+  :global(.rg-chev) { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Country names as one running line, not a tag each */
+  .rg-list { padding-block-end: 0.5rem; color: var(--color-ink-60); }
+  .rg-list li { display: inline; }
+  .rg-list li:not(:last-child)::after { content: ' · '; }
+
+  /* Picker: one column on phones and tablets; from 64rem the result sits beside the form and stays in view. */
+  .tp-wrap { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 64rem) { .tp-wrap { grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem); column-gap: 3.5rem; } .tp-side { position: sticky; inset-block-start: 6rem; } }
+  :global(html:not(.js)) .tp-wrap { display: none; }
+  :global(html.js) .tp-nojs { display: none; }
+  :global(html:not(.js)) .js-only { display: none; }
+  .tp-form { display: grid; gap: 2rem; min-inline-size: 0; }
+  .tp-box { min-inline-size: 0; }
+  :global(html[dir='rtl']) .tp-input { text-align: right; }
+  :global(html[dir='rtl']) .tp-input:placeholder-shown { direction: rtl; }
+  .tp-legend { float: inline-start; inline-size: 100%; margin-block-end: 0.75rem; font-size: var(--text-lead); font-weight: 700; }
+  .tp-legend + * { clear: both; }
+  .tp-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 0.5rem; }
+  .tp-chips:empty { display: none; }
+  .tp-chips :global(button) {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 3rem; max-inline-size: 100%; padding-inline: 0.5rem 0.75rem;
+    border-radius: var(--radius-chip); border: 1px solid var(--color-grey-500); background: var(--color-paper); font-weight: 700; color: var(--color-forest);
+  }
+  .tp-chips :global(button:hover) { background: var(--color-grey-100); }
+  .tp-chips :global(img) { inline-size: 1.75rem; block-size: 1.75rem; border-radius: 999px; flex-shrink: 0; }
+  .tp-chips :global(.tp-chip-x) { flex-shrink: 0; inline-size: 1.25rem; block-size: 1.25rem; }
+  .tp-chips :global(.tp-chip-name) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tp-clear { min-block-size: 3rem; margin-block-start: 0.25rem; font-size: var(--text-small); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+  .tp-list {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); column-gap: 0.75rem; margin-block-start: 0.75rem;
+    max-block-size: min(22rem, 55vh); overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid var(--color-grey-200);
+  }
+  .tp-country { display: flex; align-items: center; gap: 0.625rem; min-block-size: 3rem; padding: 0.375rem 0.5rem; border-radius: 0.75rem; cursor: pointer; }
+  .tp-country:hover { background: var(--color-grey-50); }
+  .tp-country input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+  .tp-country:has(input:focus-visible) { outline: 3px solid var(--color-forest); outline-offset: -3px; }
+  .tp-country:has(input:checked) { font-weight: 700; }
+  .tp-country :global(.tp-tick) { visibility: hidden; }
+  .tp-country:has(input:checked) :global(.tp-tick) { visibility: visible; }
+  .tp-flag { display: grid; place-items: center; flex-shrink: 0; inline-size: 2rem; block-size: 2rem; border-radius: 999px; overflow: hidden; background: var(--color-grey-100); outline: 1px solid var(--color-grey-200); outline-offset: -1px; }
+  .tp-flag img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .tp-opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tp-chip { position: relative; }
+  .tp-chip span {
+    display: inline-flex; align-items: center; justify-content: center; min-block-size: 3rem; min-inline-size: 4.5rem; padding-inline: 1rem;
+    border-radius: var(--radius-chip); border: 1px solid var(--color-grey-500); background: var(--color-paper); font-weight: 700; cursor: pointer;
+    transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tp-chip span:hover { border-color: var(--color-forest); }
+  .tp-chip:has(input:checked) span { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
+  .tp-chip:has(input:focus-visible) span { outline: 3px solid var(--color-forest); outline-offset: 3px; }
+
+  .tp-result { border-block-start: 2px solid var(--color-forest); padding-block-start: 1rem; }
+  .tp-opts-out { display: grid; gap: 1.5rem; }
+  .tp-opts-out:empty { display: none; }
+  .tp-opts-out :global(.tp-opt + .tp-opt) { border-block-start: 1px solid var(--color-grey-200); padding-block-start: 1.5rem; }
+  .tp-opts-out :global(.tp-badges) { display: flex; flex-wrap: wrap; gap: 0 0.5rem; margin-block-end: 0.25rem; font-size: var(--text-small); font-weight: 700; }
+  .tp-opts-out :global(.tp-badge:not(:last-child)::after) { content: ' ·'; }
+  .tp-opts-out :global(.tp-opt-head) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.75rem; }
+  .tp-opts-out :global(.tp-price) { font-size: var(--text-lead); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tp-opts-out :global(.tp-rows) { margin-block-start: 0.75rem; border-block-start: 1px solid var(--color-grey-200); }
+  .tp-opts-out :global(.tp-row) { display: flex; align-items: center; gap: 0.5rem; min-block-size: 3rem; padding-block: 0.25rem; border-block-end: 1px solid var(--color-grey-200); }
+  .tp-opts-out :global(.tp-row img) { inline-size: 1.5rem; block-size: 1.5rem; border-radius: 999px; flex-shrink: 0; outline: 1px solid var(--color-grey-200); outline-offset: -1px; }
+  .tp-opts-out :global(.tp-row a) { display: flex; align-items: center; min-block-size: 3rem; min-inline-size: 0; flex: 1; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .tp-opts-out :global(.tp-total) { display: flex; justify-content: space-between; gap: 0.75rem; padding-block-start: 0.5rem; font-weight: 700; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rg-plan, .tp-chip span, :global(.rg-chev) { transition: none; }
+  }
+</style>

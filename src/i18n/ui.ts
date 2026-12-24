@@ -19,11 +19,12 @@ const ar = {
   nav: {
     home: 'الرئيسية', about: 'من نحن', services: 'خدماتنا', offers: 'العروض', guide: 'دليل السفر', blog: 'مدونة رحّال',
     help: 'المساعدة', app: 'التطبيق', contact: 'تواصل معنا', careers: 'الوظائف', maktab: 'مكتب رحّال', privacy: 'سياسة الخصوصية',
-    flights: 'حجز تذاكر الطيران', hotels: 'حجز فنادق', esim: 'رحّال eSIM', payments: 'الدفع والأقساط',
+    flights: 'حجز تذاكر الطيران', hotels: 'حجز فنادق', esim: 'رحّال eSIM', payments: 'الدفع والأقساط', visa: 'التأشيرات',
     servicesBlurb: 'رحلتك لا تبدأ في المطار. تبدأ حين تقرر أن تذهب.',
     // NEW MICROCOPY – review (services mega menu)
     allServices: 'كل الخدمات',
-    servicesDesc: { flights: 'ابحث واحجز تذاكر الطيران', hotels: 'ابحث واحجز فندقك في وجهتك', esim: 'باقات بيانات eSIM للسفر', payments: 'ادفع بالبطاقة أو المحفظة، أو قسّط بدون فوائد (0%)' },
+    guideDesc: { guide: 'عادات أهل البلد، الكلفة والتنقل.', blog: 'نصائح سفر، أخبار رحّال وعروض تخليك تسافر أذكى.' },
+    servicesDesc: { flights: 'ابحث واحجز تذاكر الطيران', hotels: 'ابحث واحجز فندقك في وجهتك', esim: 'باقات بيانات eSIM للسفر', visa: 'دليل التأشيرات لحاملي الجواز العراقي' },
   },
   // LIVE footer
   footer: {
@@ -91,10 +92,11 @@ const en: Localized<UiCopy>['en'] = {
   nav: {
     home: 'Home', about: 'About Us', services: 'Services', offers: 'Offers', guide: 'Travel Guide', blog: 'Blog',
     help: 'Help', app: 'App', contact: 'Contact Us', careers: 'Careers', maktab: 'Maktab Rahal', privacy: 'Privacy Policy',
-    flights: 'Flights', hotels: 'Hotels', esim: 'Rahal eSIM', payments: 'Payments & installments',
+    flights: 'Flights', hotels: 'Hotels', esim: 'Rahal eSIM', payments: 'Payments & installments', visa: 'Visas',
     servicesBlurb: "Your trip doesn't start at the airport. It starts when you decide to go.",
     allServices: 'All services',
-    servicesDesc: { flights: 'Search and book flights', hotels: 'Search and book your hotel', esim: 'eSIM data plans for travel', payments: 'Pay by card or wallet, or in 0% installments' },
+    guideDesc: { guide: 'Local customs, costs and getting around.', blog: 'Travel tips, Rahal news and offers that help you travel smarter.' },
+    servicesDesc: { flights: 'Search and book flights', hotels: 'Search and book your hotel', esim: 'eSIM data plans for travel', visa: 'Visa requirements for Iraqi passport holders' },
   },
   footer: {
     tagline: 'Rahal is your gateway to exceptional travel experiences from Iraq to the world.',
@@ -144,11 +146,12 @@ const ku: Localized<UiCopy>['ku'] = {
   nav: {
     home: 'سەرەتا', about: 'دەربارەمان', services: 'خزمەتگوزارییەکان', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', blog: 'بلۆگی ڕەحاڵ',
     help: 'یارمەتی', app: 'ئەپ', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی ڕەحاڵ', privacy: 'سیاسەتی تایبەتمەندی',
-    flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'ڕەحاڵ eSIM', payments: 'پارەدان و قیست',
+    flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'ڕەحاڵ eSIM', payments: 'پارەدان و قیست', visa: 'ڤیزا',
     allServices: 'هەموو خزمەتگوزارییەکان',
     // DRAFT SORANI – needs review by the Rahal team
     servicesBlurb: 'گەشتەکەت لە فڕۆکەخانە دەست پێناکات. ئەو کاتە دەست پێدەکات کە بڕیار دەدەیت بڕۆیت.',
-    servicesDesc: { flights: 'بلیتی فڕۆکە بگەڕێ و حجز بکە', hotels: 'هوتێلەکەت لە شوێنی گەشتەکەت بگەڕێ و حجز بکە', esim: 'پاکێجی داتای eSIM بۆ گەشت', payments: 'بە کارت یان جزدان پارە بدە، یان بێ سوود قیستی بکە (0%)' },
+    guideDesc: { guide: 'نەریتی خەڵک، تێچوون و هاتوچۆ.', blog: 'ئامۆژگاری گەشت، هەواڵەکانی ڕەحاڵ و ئۆفەر کە یارمەتیت دەدەن زیرەکانەتر گەشت بکەیت.' },
+    servicesDesc: { flights: 'بلیتی فڕۆکە بگەڕێ و حجز بکە', hotels: 'هوتێلەکەت لە شوێنی گەشتەکەت بگەڕێ و حجز بکە', esim: 'پاکێجی داتای eSIM بۆ گەشت', visa: 'مەرجەکانی چوونەژوورەوە و ڤیزا بۆ گەشتیاری عێراقی' },
   },
   footer: {
     tagline: 'ڕەحاڵ دەروازەکەتە بۆ ئەزموونی گەشتی نایاب لە عێراقەوە بۆ جیهان',

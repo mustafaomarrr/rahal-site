@@ -1,0 +1,36 @@
+---
+/**
+ * What Rahal stands for: the team's eight values, on /about and /careers.
+ * Drawn like the team's own cards: the short line in the top corner, the value centred on two lines.
+ * The soft card shadow is part of that design (the only one on the site).
+ * Words and line breaks: careers.values in company.ts, one list per language.
+ */
+import { pick, type Locale } from '../../lib/i18n'
+import { company } from '../../i18n/pages/company'
+
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(company, locale, 'company').careers.values
+---
+
+<section class="py-12 lg:py-16" aria-labelledby="values-title">
+  <div class="container-x">
+    <div data-reveal>
+      <h2 id="values-title" class="scroll-mt-24 text-h2 font-bold lg:text-h1">{t.title}</h2>
+      <p class="mt-2 text-balance text-soft">{t.lead}</p>
+    </div>
+    <ul class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5" data-reveal="stagger">
+      {
+        t.items.map((v) => (
+          <li class="value flex min-h-36 flex-col rounded-card bg-paper px-2.5 pt-3 pb-5 lg:min-h-48 lg:p-4 lg:pb-7">
+            <p class="min-h-9 text-micro text-balance text-soft lg:min-h-0 lg:text-body">{v.line}</p>
+            <h3 class:list={['my-auto text-center leading-[1.4] font-bold whitespace-pre-line lg:pt-2 lg:text-[1.75rem]', locale === 'ku' ? 'text-body' : 'text-[1.125rem]']}>{v.title}</h3>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .value { box-shadow: 0 2px 12px color-mix(in srgb, var(--color-forest) 16%, transparent); }
+</style>

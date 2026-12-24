@@ -115,7 +115,7 @@ const NAMES: Record<string, Text> = {
   GB: { ar: 'بريطانيا', en: 'United Kingdom', ku: 'بەریتانیا' },
 }
 
-/** Round flag picture in public/flags (flag-icons, MIT); '' for regions, the EU plan included. Pictures, not emoji, so Windows shows real flags. */
+/** Round flag picture in public/flags (flag-icons, MIT; the 47 with detailed crests hold a small picture inside the SVG, so none is over 15 KB); '' for regions, the EU plan included. Pictures, not emoji, so Windows shows real flags. */
 export const flag = (code: string) => (code !== 'EU' && /^[A-Z]{2}$/.test(code) ? `/flags/${code.toLowerCase()}.svg` : '')
 
 const INTL: Record<Locale, string> = { ar: 'ar', en: 'en-GB', ku: 'ckb' }
@@ -167,3 +167,6 @@ export function esimCountries(locale: Locale) {
 
 /** Codes the eSIM results page can show a name for (countries, bundles, global). */
 export const esimCodes = () => [...COUNTRY_CODES.filter((c) => c !== 'IL'), ...allRegions.map((r) => r.code)]
+
+/** Code to name for everything on the list, for pages that name the country from the address. */
+export const esimPlaceNames = (locale: Locale): Record<string, string> => Object.fromEntries(esimCodes().map((c) => [c, esimName(c, locale)]))

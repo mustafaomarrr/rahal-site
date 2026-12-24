@@ -24,6 +24,7 @@ import { bodyLocales, postLocales } from '../lib/seo'
 import { routePages } from '../lib/route-pages'
 import { esimCountryPages } from '../lib/esim-country-pages'
 import { helpArticles } from '../lib/help'
+import visa from '../data/visa.json'
 import { ESIM_GUIDES, ESIM_HELP, guidePath, helpPath } from '../data/esim-guides'
 import offers from '../data/offers.json'
 import posts from '../data/posts.json'
@@ -69,8 +70,9 @@ function entries(): Entry[] {
   }
   for (const g of guidesSorted()) list.push({ path: `/travel-guide/${g.slug}`, locales: bodyLocales(g) })
   for (const a of helpArticles('ar')) list.push({ path: `/help/${a.slug}`, locales: LOCALES.filter((l) => helpArticles(l).some((x) => x.slug === a.slug)) })
+  for (const v of visa) list.push({ path: `/visa/${v.slug}`, locales: bodyLocales(v) })
   for (const r of routePages()) if (r.index) list.push({ path: r.path, locales: LOCALES })
-  for (const c of esimCountryPages()) if (c.index) list.push({ path: c.path, locales: LOCALES })
+  for (const c of esimCountryPages()) if (c.index) list.push({ path: c.path, locales: c.locales })
   for (const g of ESIM_GUIDES) list.push({ path: guidePath(g.id), locales: LOCALES })
   for (const h of ESIM_HELP) list.push({ path: helpPath(h.id), locales: LOCALES })
   return list

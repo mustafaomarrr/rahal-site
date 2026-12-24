@@ -187,15 +187,16 @@ const ar = {
     values: {
       title: 'شنو يمثّل رحّال؟',
       lead: 'هاي مو شعارات. هاي الطريقة اللي نشتغل بيها كل يوم.',
+      // The team's eight values (Dec 23, 2026) in Arabic: DRAFT – team review
       items: [
-        { title: 'المسافر همّنا الأول', body: 'قبل أي قرار، نسأل: شنو يفيد المسافر؟' },
-        { title: 'نشتغل كأنها شركتنا', body: 'ماكو عدنا "مو شغلي"... كلنا ناخذ المبادرة ونتحمّل المسؤولية' },
-        { title: 'نخلّيها تصير', body: 'ما نعرف "ما يصير"... نوصّلها للنهاية مهما صار' },
-        { title: 'نحجي بالأرقام، مو بالتخمين', body: 'قراراتنا مبنية على حقائق، مو على "أحس" و"يمكن"' },
-        { title: 'نبتكر ونبسّط', body: 'عدنا أحسن حل هو أبسط حل' },
-        { title: 'كلنا إيد وحدة', body: 'ماكو "قسمي وقسمك"... هدفنا واحد ونوصله سوية' },
-        { title: 'نختار الزين... ونسوّيه أزين', body: 'نعيّن على القيم والقابلية، ونطوّر بلا توقف' },
-        { title: 'نفكّر كفريق، مو كأفراد', body: 'نناقش الفكرة، مو الشخص... وبكل احترام' },
+        { line: 'المسافر أولاً', title: 'نبدي\nمن المسافر' },
+        { line: 'كل واحد بينا مدير تنفيذي', title: 'نشتغل كأنها\nشركتنا' },
+        { line: 'نوصّلها للنهاية', title: 'نخلّيها\nتصير' },
+        { line: 'نعيش بالبيانات', title: 'نتعمّق\nبواقع البيانات' },
+        { line: 'البساطة تغلب الشطارة', title: 'نبتكر\nونبسّط' },
+        { line: 'طاقم واحد يكبر سوية', title: 'فريق واحد،\nبلا حواجز' },
+        { line: 'القيم والقابلية', title: 'نعيّن، وندرّب،\nونرفع المستوى' },
+        { line: 'نناقش الأفكار', title: 'نفكّر\nكفريق' },
       ],
     },
     roles: {
@@ -414,15 +415,16 @@ const en: Localized<CompanyCopy>['en'] = {
     values: {
       title: 'What does Rahal stand for?',
       lead: "These aren't slogans. They're how we work, every day.",
+      // TEAM wording (Dec 23, 2026): keep exactly as it is
       items: [
-        { title: 'The Traveler Comes First', body: 'Before any decision, we ask: what helps the traveler?' },
-        { title: 'We Work Like Owners', body: 'There\'s no "not my job" here... we all take initiative and own the outcome' },
-        { title: 'Make It Happen', body: 'We don\'t know "can\'t be done"... we take it to the finish line, no matter what' },
-        { title: 'We Talk Numbers, Not Hunches', body: 'Our decisions are built on facts, not "I feel" and "maybe"' },
-        { title: 'Invent and Simplify', body: 'For us, the best solution is the simplest one' },
-        { title: 'One Team, One Goal', body: 'No "my department and yours"... one goal, and we reach it together' },
-        { title: 'Hire the Best, Make Them Better', body: 'We hire for values and potential, and we never stop growing' },
-        { title: 'Think as a Team, Not Individuals', body: 'We debate the idea, not the person... with full respect' },
+        { line: 'Traveler First', title: 'Start with\nthe Traveler' },
+        { line: 'Everyone is a CEO', title: 'Be\nan Owner' },
+        { line: 'Take it to the Finish Line', title: 'Make\nit Happen' },
+        { line: 'We live in the Data', title: 'Dive deep w/\nData Reality' },
+        { line: 'Simple beats Clever', title: 'Invent and\nSimplify' },
+        { line: 'One crew, grows together', title: 'One team,\nNo Silos' },
+        { line: 'Values and Potential', title: 'Hire, Coach, &\nRaise the Bar' },
+        { line: 'Challenge Ideas', title: 'Wear a\nTeam Hat' },
       ],
     },
     roles: {
@@ -636,15 +638,16 @@ const ku: Localized<CompanyCopy>['ku'] = {
     values: {
       title: 'ڕەحاڵ چی دەنوێنێت؟',
       lead: 'ئەمانە دروشم نین. ئەمە ئەو شێوازەیە کە هەموو ڕۆژێک کاری پێدەکەین.',
+      // The team's eight values (Dec 23, 2026) in Kurdish: DRAFT – team review
       items: [
-        { title: 'گەشتیار یەکەم خەممانە', body: 'پێش هەر بڕیارێک، دەپرسین: چی سوودی بۆ گەشتیار هەیە؟' },
-        { title: 'وەک خاوەن کار دەکەین', body: 'لای ئێمە "کاری من نییە" بوونی نییە... هەموومان دەستپێشخەری دەکەین و بەرپرسیارێتی هەڵدەگرین' },
-        { title: 'دەیهێنینە دی', body: '"نابێت" ناناسین... دەیگەیەنینە کۆتایی هەرچۆنێک بێت' },
-        { title: 'بە ژمارە قسە دەکەین، نەک بە خەمڵاندن', body: 'بڕیارەکانمان لەسەر ڕاستییەکان بنیاتنراون، نەک لەسەر "هەست دەکەم" و "لەوانەیە"' },
-        { title: 'داهێنان دەکەین و سادەی دەکەینەوە', body: 'لای ئێمە باشترین چارەسەر سادەترین چارەسەرە' },
-        { title: 'هەموومان یەک دەستین', body: '"بەشی من و بەشی تۆ" بوونی نییە... ئامانجمان یەکە و پێکەوە پێی دەگەین' },
-        { title: 'باشەکە هەڵدەبژێرین... و باشتری دەکەین', body: 'لەسەر بەها و توانا دادەمەزرێنین، و بێ وچان گەشە پێدەدەین' },
-        { title: 'وەک تیم بیر دەکەینەوە، نەک وەک تاک', body: 'گفتوگۆ لەسەر بیرۆکەکە دەکەین، نەک کەسەکە... و بە ڕێزەوە' },
+        { line: 'گەشتیار یەکەمە', title: 'لە گەشتیارەوە\nدەست پێدەکەین' },
+        { line: 'هەر یەکێکمان بەڕێوەبەری جێبەجێکارە', title: 'وەک خاوەن\nکار دەکەین' },
+        { line: 'دەیگەیەنینە کۆتایی', title: 'دەیهێنینە\nدی' },
+        { line: 'لەناو داتادا دەژین', title: 'بە قووڵی دەچینە\nناو ڕاستیی داتا' },
+        { line: 'سادەیی بەسەر زیرەکیدا زاڵە', title: 'داهێنان دەکەین\nو سادەی دەکەینەوە' },
+        { line: 'یەک ستاف، پێکەوە گەشە دەکات', title: 'یەک تیم،\nبێ بەربەست' },
+        { line: 'بەها و توانا', title: 'دامەزراندن، ڕاهێنان،\nو بەرزکردنەوەی ئاست' },
+        { line: 'گفتوگۆ لەسەر بیرۆکەکان دەکەین', title: 'وەک تیم\nبیر دەکەینەوە' },
       ],
     },
     roles: {
