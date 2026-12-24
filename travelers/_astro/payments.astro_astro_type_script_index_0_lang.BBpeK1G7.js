@@ -1,1 +1,0 @@
-import"./tabs.g9QlLSsh.js";

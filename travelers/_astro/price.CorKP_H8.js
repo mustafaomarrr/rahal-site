@@ -1,1 +1,0 @@
-import{r as e}from"./detail-sample.DkPSiTMe.js";import{a as t}from"./day-price.e6v3ejY6.js";var n=(e,t)=>Math.round(e*t/100/250)*250;function r(e,r,i){let a=t(e*r);return a+n(a,i)}var i=(n,r,i=e)=>t(n*i[r]),a=(t,n,r=e)=>i(t,`adult`,r)*n.adults+i(t,`child`,r)*n.children+i(t,`infant`,r)*n.infants;export{i as n,a as r,r as t};

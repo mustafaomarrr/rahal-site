@@ -1,1 +1,0 @@
-import{r as e}from"./digits.D4WtvqPM.js";var t=/^[A-Za-z][A-Za-z' -]{0,39}$/,n=e=>e.toUpperCase().replace(/\s+/g,` `).trim(),r=e=>t.test(e),i=t=>e(t).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,``).trim(),a=e=>i(e).replace(/\s/g,``).toUpperCase(),o=e=>/^(?=.*\d)[A-Z0-9]{6,9}$/.test(a(e)),s=e=>/(?![A-Za-z])\p{L}/u.test(e);export{r as a,i,a as n,o,s as r,n as t};
