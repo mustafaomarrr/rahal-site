@@ -54,6 +54,13 @@ export const hotelCityCentres: Record<string, [number, number]> = {
   TBS: [44.8, 41.7],
   GYD: [49.86, 40.38],
   KUL: [101.705, 3.15],
+  AQJ: [35.48, 30.325],
+  DPS: [115.217, -8.655],
+  LHR: [-0.128, 51.512],
+  IKA: [51.39, 35.7],
+  BAH: [50.575, 26.215],
+  BKK: [100.53, 13.745],
+  MLE: [73.51, 4.175],
 }
 
 /** Distance from the city centre in km, rounded to 0.1. */

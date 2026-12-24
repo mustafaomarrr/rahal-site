@@ -85,7 +85,7 @@ export function followTabs(nav: HTMLElement | null) {
         const track = nav.querySelector<HTMLElement>('[data-tabs-track]') ?? nav
         const tr = track.getBoundingClientRect()
         const ar = a.getBoundingClientRect()
-        if (ar.left < tr.left || ar.right > tr.right) track.scrollBy({ left: ar.left - tr.left - 16, behavior: 'smooth' })
+        if (ar.left < tr.left || ar.right > tr.right) track.scrollBy({ left: ar.left - tr.left - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
       }
     },
     { rootMargin: '-35% 0px -60% 0px' },

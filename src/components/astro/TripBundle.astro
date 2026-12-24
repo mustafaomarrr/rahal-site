@@ -147,9 +147,9 @@ const cfg = {
   .trip-head { display: grid; gap: 0.25rem; }
   .trip-group { display: grid; gap: 0.6rem; }
   .trip-gh { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; }
-  .trip-opts { display: grid; gap: 0.6rem; }
+  .trip-opts { display: grid; gap: 0.6rem; container-type: inline-size; }
   /* Each option lays itself out by the room it has: a row when wide, stacked when narrow. */
-  .trip-opt { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 0.85rem; padding: 0.85rem; border-radius: calc(var(--radius-card) - 0.35rem); background: var(--color-grey-50); border: 1.5px solid var(--color-grey-200); transition: border-color 0.2s, background-color 0.2s; }
+  .trip-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 0.85rem; padding: 0.85rem; border-radius: calc(var(--radius-card) - 0.35rem); background: var(--color-grey-50); border: 1.5px solid var(--color-grey-200); transition: border-color 0.2s, background-color 0.2s; }
   .trip-opt.is-on { border-color: var(--color-forest); background: var(--color-paper); }
   .to-main { display: grid; gap: 0.2rem; min-width: 0; }
   .to-tag { justify-self: start; padding: 0.15rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; }
@@ -179,8 +179,8 @@ const cfg = {
   /* On the eSIM page: plain rows split by lines, no card and no tags; the trip total shows once something is added. */
   .trip.is-plain { padding: clamp(1.5rem, 4vw, 2.25rem) 0 0; margin-top: clamp(1.5rem, 4vw, 2.25rem); border: 0; border-top: 1px solid var(--color-line); border-radius: 0; }
   .is-plain .trip-head h2 { font-size: var(--text-h2); }
-  .is-plain .trip-opts { gap: 0; container-type: inline-size; }
-  .is-plain .trip-opt { container-type: normal; padding: 0.9rem 0; border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; background: none; }
+  .is-plain .trip-opts { gap: 0; }
+  .is-plain .trip-opt { padding: 0.9rem 0; border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; background: none; }
   .is-plain .to-tag { padding: 0; background: none; color: var(--color-ink-60); }
   @container (min-width: 19rem) {
     .is-plain .trip-opt { grid-template-columns: minmax(0, 1fr) auto auto; }

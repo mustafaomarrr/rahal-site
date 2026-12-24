@@ -166,9 +166,10 @@ const cfg = {
             </div>
           </section>
 
+          <!-- Track prices: just the switch, as above the results (design only) -->
+          <PriceTrack locale={locale} base={fl.price} variant="inline" />
+
           <!-- Complete your trip: a hotel and an eSIM for the same dates -->
-          <!-- Price history and Track prices (design only) -->
-          <PriceTrack locale={locale} base={fl.price} variant="full" />
 
           <TripBundle locale={locale} page="flight" />
         </div>
@@ -261,7 +262,10 @@ const cfg = {
   .note { display: flex; gap: 0.4rem; margin-top: 0.85rem; font-size: var(--text-micro); color: var(--color-ink-60); }
 
   /* ── Extra bags ─────────────────────────────────────── */
-  .bags { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+  .bags { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; }
+  .bags .stepper { grid-column: 1 / -1; justify-self: end; }
+  /* From small tablets up the stepper sits beside the text; on phones it takes its own line, so the text keeps its width. */
+  @media (min-width: 40rem) { .bags { grid-template-columns: auto minmax(0, 1fr) auto; } .bags .stepper { grid-column: auto; } }
   .bags-i { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border-radius: var(--radius-chip); background: var(--color-mint); }
   .stepper { display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem; border-radius: var(--radius-pill); background: var(--color-grey-100); }
   .st-btn { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-paper); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
