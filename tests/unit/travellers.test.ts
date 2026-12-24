@@ -47,8 +47,8 @@ describe('the saved list', () => {
     expect(putTraveller(full, t)).toBeNull()
   })
   it('says who they are today', () => {
-    expect(travellerMeta(SAMPLE_TRAVELLERS[0], words, now)).toBe('Adult · Iraq · Passport \u2066•••001\u2069')
-    expect(travellerMeta({ ...SAMPLE_TRAVELLERS[2], passport: undefined, expiry: undefined }, words, now)).toBe('Child · Iraq · No passport')
+    expect(travellerMeta(SAMPLE_TRAVELLERS[0], words, now)).toBe('Adult · Passport \u2066•••001\u2069')
+    expect(travellerMeta({ ...SAMPLE_TRAVELLERS[2], passport: undefined, expiry: undefined }, words, now)).toBe('Child · No passport')
     expect(travellerMeta({ ...SAMPLE_TRAVELLERS[0], expiry: '2026-01-01' }, words, now)).toContain('Expired')
   })
   it('sorts ages into airline types', () => {

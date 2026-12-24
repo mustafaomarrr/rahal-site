@@ -1,0 +1,11 @@
+---
+/**
+ * One saved traveller, for a page's <template>: scripts/traveller-meta.ts fills it (fillPerson). The slot sits on the
+ * face, for a tick or another mark. Goes inside a button with class "person", in a list with class "people".
+ */
+import '../../styles/people.css'
+---
+
+<span class="person-face"><span aria-hidden="true" data-initials></span><img class="person-flag" width="32" height="32" alt="" decoding="async" data-flag /><slot /></span>
+<bdi dir="ltr" class="person-name" data-name></bdi>
+<span class="person-meta" data-meta></span>

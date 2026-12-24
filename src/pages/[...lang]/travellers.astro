@@ -1,7 +1,8 @@
 ---
 /**
  * Saved travellers (Dec 24 2026), after Trip.com, Booking.com and Skyscanner: the people someone travels with, saved
- * once and picked with a tap at checkout (src/scripts/checkout-saved.ts). One plain list, a row opens its form.
+ * once and picked with a tap at checkout (src/scripts/checkout-saved.ts). People side by side, as in the family and
+ * profile pages of Amazon, Kayak and Hulu: a tap on one opens their form, the last place adds someone new.
  * Demo only: it starts with made-up people, keeps changes in this tab's sessionStorage (src/scripts/account-store.ts)
  * and sends nothing. The list needs JS; without it the page shows the empty state.
  */
@@ -9,7 +10,7 @@ import '../../styles/date-field.css'
 import '../../styles/fields.css'
 import Base from '../../layouts/Base.astro'
 import IconPaths from '../../components/astro/IconPaths.astro'
-import LineIcon from '../../components/astro/LineIcon.astro'
+import Person from '../../components/astro/Person.astro'
 import Select from '../../components/astro/Select.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatNumber, localeParams, numberLocale, pick, type Locale } from '../../lib/i18n'
@@ -30,53 +31,38 @@ const cfg = {
   intl: numberLocale[locale],
   nat: natName,
   types: t.types,
-  w: { passport: t.passport, noPassport: t.noPassport, expired: t.expired, edit: t.edit, formAdd: t.formAdd, formEdit: t.formEdit, saved: t.saved, removed: t.removed },
+  w: { passport: t.passport, noPassport: t.noPassport, expired: t.expired, formAdd: t.formAdd, formEdit: t.formEdit, saved: t.saved, removed: t.removed },
   bad: { required: f.required, name: t.badName, passport: f.badPassport, expiry: t.badExpiry, age: t.badDob },
 }
 const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as const
 ---
 
 <Base locale={locale} path="/travellers" pageId="travellers" title={t.title} noindex>
-  <div class="tv pt-8 lg:py-14" data-tv={JSON.stringify(cfg)}>
+  <div class="tv pb-12 pt-8 lg:py-14" data-tv={JSON.stringify(cfg)}>
     <div class="container-x">
       <div class="mx-auto max-w-[46rem]">
-        <header class="flex items-end justify-between gap-6">
-          <div>
-            <h1 class="text-h1 font-bold">{t.title}</h1>
-            <p class="mt-2 max-w-[44ch] text-ink-60">{t.lead}</p>
-          </div>
-          <button type="button" class="btn btn-primary shrink-0 max-lg:hidden" data-add><Icon name="plus" className="size-5" />{t.add}</button>
-        </header>
+        <h1 class="text-h1 font-bold">{t.title}</h1>
+        <p class="mt-2 max-w-[44ch] text-ink-60">{t.lead}</p>
 
-        <ul class="list mt-6 lg:mt-8" data-list hidden></ul>
-        <div class="empty mt-8" data-empty hidden>
-          <LineIcon name="person" class="size-10" />
-          <p class="mt-3 font-bold">{t.empty}</p>
+        <div class="mt-8" data-empty hidden>
+          <p class="font-bold">{t.empty}</p>
           <p class="mt-1 text-small text-ink-60">{t.emptyLine}</p>
         </div>
-        <div class="toast mt-4" role="status" aria-live="polite" data-toast>
-          <span data-toast-text></span>
-          <button type="button" class="undo" data-undo hidden>{t.undo}</button>
-        </div>
-        <p class="mt-3 text-small text-ink-60" data-full hidden>{t.full.replace('{n}', formatNumber(MAX_SAVED, locale))}</p>
-        <p class="mt-6 text-small text-ink-60">{t.demo}</p>
+        <ul class="people mt-8 lg:mt-12" data-list>
+          <li data-add-item><button type="button" class="person" data-add><span class="person-face add"><Icon name="plus" className="size-8" /></span><span class="person-name">{t.add}</span></button></li>
+        </ul>
+        <p class="mt-8 text-small text-ink-60" data-full hidden>{t.full.replace('{n}', formatNumber(MAX_SAVED, locale))}</p>
+        <p class="mt-10 text-small text-ink-60 lg:mt-14">{t.demo}</p>
       </div>
     </div>
 
-    <!-- Phones and tablets: the page's main button in thumb reach, above the menu bar -->
-    <div class="add-bar lg:hidden"><button type="button" class="btn btn-primary btn-block" data-add><Icon name="plus" className="size-5" />{t.add}</button></div>
+    <!-- "Saved" and "removed", for a moment over the bottom of the page -->
+    <div class="toast" data-toast>
+      <span role="status" data-toast-text></span>
+      <button type="button" class="undo" data-undo hidden>{t.undo}</button>
+    </div>
 
-    <template data-row-tpl>
-      <li>
-        <button type="button" class="row" data-edit>
-          <span class="min-w-0 flex-1">
-            <span class="block font-bold"><bdi dir="ltr" class="break-words" data-name></bdi></span>
-            <span class="mt-0.5 block text-small text-ink-60" data-meta></span>
-          </span>
-          <Icon name="chevron" className="size-5" />
-        </button>
-      </li>
-    </template>
+    <template data-row-tpl><li><button type="button" class="person" data-edit><Person><span class="person-mark"><Icon name="pencil" className="size-4" /><span class="sr-only">{t.checkout.edit}</span></span></Person></button></li></template>
 
     <!-- Add or edit: a full sheet on phones, a window in the middle on wider screens -->
     <dialog class="sheet" data-sheet aria-labelledby="tv-title">
@@ -130,23 +116,16 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
 </Base>
 
 <style>
-  .list { border: 1px solid var(--color-line); border-radius: var(--radius-block); overflow: hidden; }
-  .list :global(li + li) { border-top: 1px solid var(--color-line); }
-  .row { display: flex; width: 100%; min-height: 4.75rem; align-items: center; gap: 1rem; padding: 0.9rem 1.25rem; text-align: start; transition: background-color 0.2s; }
-  .row:hover { background: var(--color-grey-50); }
-  .row:active { background: var(--color-grey-100); }
-  .row:focus-visible { outline-offset: -3px; border-radius: var(--radius-block); }
-  .empty { display: grid; justify-items: center; padding-block: 2rem; text-align: center; }
-  .toast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: var(--text-small); font-weight: 500; }
-  .toast:not(:has([data-toast-text]:not(:empty))) { margin: 0; }
+  .people > li .add { background: var(--color-volt); color: var(--color-forest); }
+  .is-new { animation: arrive 0.32s var(--ease-out-rahal); }
+  @keyframes arrive { from { opacity: 0; transform: scale(0.9); } }
+
+  .toast { position: fixed; z-index: 45; inset-inline: 0; bottom: calc(var(--tabbar-h, 0px) + 1rem); display: flex; width: fit-content; max-width: calc(100% - 2.5rem); min-height: 3.25rem; align-items: center; gap: 1rem; margin-inline: auto; padding-inline: 1.25rem; border: 1.5px solid var(--color-forest); border-radius: var(--radius-card); background: var(--color-paper); font-weight: 500; transition: opacity 0.2s, transform 0.32s var(--ease-out-rahal), visibility 0.2s; }
+  .toast.is-on { transition: opacity 0.2s, transform 0.32s var(--ease-out-rahal); }
+  .toast:not(.is-on) { visibility: hidden; opacity: 0; transform: translateY(1rem); }
   .undo, .remove { min-height: 3rem; padding-inline: 0.25rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
   .remove { font-size: var(--text-small); color: var(--color-danger-fg); }
-
-  /* The button rides the bottom of the screen above the menu bar, and stops with the page's content, before the footer. */
-  .add-bar { position: sticky; z-index: 34; bottom: var(--tabbar-h, 0px); margin-top: auto; padding: 1.5rem 1.25rem 0.75rem; pointer-events: none; }
-  .add-bar .btn { max-width: 46rem; margin-inline: auto; display: flex; pointer-events: auto; }
-  @media (max-width: 63.99rem) { .tv { display: flex; min-height: calc(100svh - 4rem); flex-direction: column; } }
-  @media (min-width: 64rem) { .tv { min-height: 60vh; } }
+  @media (min-width: 64rem) { .tv { min-height: 60vh; } .toast { bottom: 2rem; } }
 
   .sheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--color-paper); color: var(--color-forest); }
   .sheet::backdrop { background: var(--color-shade); }
@@ -175,20 +154,20 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
   .seg span { display: flex; min-height: 3rem; align-items: center; padding-inline: 1.5rem; border: 1.5px solid var(--color-grey-500); border-radius: var(--radius-chip); font-size: 1rem; font-weight: 500; cursor: pointer; }
   .seg input:checked + span { border-color: var(--color-forest); outline: 1px solid var(--color-forest); outline-offset: -2px; font-weight: 700; }
   .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .sheet[open], .is-new { animation: none; } .toast, .toast.is-on { transition: none; } }
 </style>
 
 <script>
   import '../../scripts/date-field'
   import { loadTravellers, newId, putTraveller, readTraveller, saveTravellers } from '../../scripts/account-store'
-  import { travellerMeta } from '../../scripts/traveller-meta'
+  import { fillPerson } from '../../scripts/traveller-meta'
   import { savedProblem, type Problem, type SavedField, type TravellerType } from '../../lib/checks'
   import { cleanPassport, notLatin } from '../../lib/names'
   import { MAX_SAVED, type SavedTraveller } from '../../data/account'
 
   const root = document.querySelector<HTMLElement>('[data-tv]')
   if (root) {
-    type Words = Record<'passport' | 'noPassport' | 'expired' | 'edit' | 'formAdd' | 'formEdit' | 'saved' | 'removed', string>
+    type Words = Record<'passport' | 'noPassport' | 'expired' | 'formAdd' | 'formEdit' | 'saved' | 'removed', string>
     const cfg = JSON.parse(root.dataset.tv!) as { intl: string; nat: Record<string, string>; types: Record<TravellerType, string>; w: Words; bad: Partial<Record<Problem, string>> }
     const w = cfg.w
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!
@@ -197,7 +176,9 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
     const sheet = $<HTMLDialogElement>('[data-sheet]')
     const form = $<HTMLFormElement>('[data-form]')
     const undoBtn = $<HTMLButtonElement>('[data-undo]')
-    const adds = [...root.querySelectorAll<HTMLButtonElement>('[data-add]')]
+    const add = $<HTMLButtonElement>('[data-add]')
+    const addItem = $('[data-add-item]')
+    const toast = $('[data-toast]')
     const KEYS: SavedField[] = ['first', 'last', 'dob', 'passport', 'expiry']
     const input = (k: string) => form.querySelector<HTMLInputElement>(`[data-k="${k}"]`)!
     const nat = $<HTMLSelectElement>('[data-nat]')
@@ -206,28 +187,39 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
     let editing: string | null = null
     let undo: SavedTraveller[] | null = null
 
+    let timer = 0
+    /** A short note over the page. It stays while the pointer or the keyboard is on it, so Undo is never pulled away. */
+    const hide = () => {
+      if (toast.matches(':hover, :focus-within')) timer = window.setTimeout(hide, 2000)
+      else say('')
+    }
     const say = (text: string, back: SavedTraveller[] | null = null) => {
-      $('[data-toast-text]').textContent = text
+      clearTimeout(timer)
+      if (text) {
+        $('[data-toast-text]').textContent = text
+        timer = window.setTimeout(hide, back ? 10000 : 4000)
+      }
+      toast.classList.toggle('is-on', !!text)
       undo = back
       undoBtn.hidden = !back
     }
-    const render = () => {
+    /** `fresh`: the person just added, who arrives with a small movement. */
+    const render = (fresh?: string) => {
       list.replaceChildren(...people.map((t) => {
         const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement
         li.dataset.id = t.id
-        li.querySelector('[data-name]')!.textContent = `${t.first} ${t.last}`
-        li.querySelector('[data-meta]')!.textContent = travellerMeta(t, cfg)
+        li.classList.toggle('is-new', t.id === fresh)
+        fillPerson(li, t, cfg)
         return li
-      }))
+      }), addItem)
       const full = people.length >= MAX_SAVED
-      list.hidden = !people.length
       $('[data-empty]').hidden = people.length > 0
       $('[data-full]').hidden = !full
-      adds.forEach((b) => (b.disabled = full))
+      addItem.hidden = full
     }
-    /** Focus goes back to the row, or to the add button that shows at this width. */
-    const focusOn = (id: string | null) => (list.querySelector<HTMLElement>(`[data-id="${id}"] button`) ?? adds.find((b) => b.offsetParent) ?? adds[0]).focus()
-    const commit = (next: SavedTraveller[]) => { people = next; saveTravellers(people); render() }
+    /** Focus goes back to the person, or to the place that adds one. */
+    const focusOn = (id: string | null) => (list.querySelector<HTMLElement>(`[data-id="${id}"] button`) ?? (addItem.hidden ? list.querySelector<HTMLElement>('button') : add))?.focus()
+    const commit = (next: SavedTraveller[], fresh?: string) => { people = next; saveTravellers(people); render(fresh) }
 
     const values = () => Object.fromEntries(KEYS.map((k) => [k, input(k).dataset.iso ?? input(k).value])) as Record<SavedField, string>
     const mark = (k: SavedField, bad: Problem | null) => {
@@ -262,14 +254,15 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
       title.focus({ preventScroll: true })
     }
 
-    adds.forEach((b) => b.addEventListener('click', () => open()))
+    add.addEventListener('click', () => open())
     list.addEventListener('click', (e) => {
       const id = (e.target as Element).closest<HTMLElement>('[data-id]')?.dataset.id
       const t = people.find((x) => x.id === id)
       if (t) open(t)
     })
     $('[data-close]').addEventListener('click', () => sheet.close())
-    sheet.addEventListener('close', () => focusOn(editing))
+    // After a removal the keyboard lands on Undo.
+    sheet.addEventListener('close', () => (undo ? undoBtn.focus() : focusOn(editing)))
     // Letters a passport doesn't have (an Arabic keyboard left on) are pointed out as they are typed, not only on Save.
     KEYS.forEach((k) => input(k).addEventListener('input', () => mark(k, ['first', 'last', 'passport'].includes(k) && notLatin(input(k).value) ? (k === 'passport' ? 'passport' : 'name') : null)))
 
@@ -281,8 +274,9 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
       const t = readTraveller({ id: editing ?? newId(), title: form.querySelector<HTMLInputElement>('input[name="title"]:checked')!.value, ...v, passport: cleanPassport(v.passport), nat: nat.value })!
       const next = putTraveller(people, t)
       if (!next) return
-      commit(next)
-      editing = next.find((x) => x.first === t.first && x.last === t.last && x.dob === t.dob)?.id ?? null
+      const kept = next.find((x) => x.first === t.first && x.last === t.last && x.dob === t.dob)?.id
+      commit(next, next.length > people.length ? kept : undefined)
+      editing = kept ?? null
       sheet.close()
       say(w.saved.replace('{name}', fullName(t)))
     })
@@ -293,7 +287,6 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
       commit(people.filter((x) => x !== t))
       sheet.close()
       say(w.removed.replace('{name}', fullName(t)), before)
-      undoBtn.focus()
     })
     undoBtn.addEventListener('click', () => {
       if (!undo) return

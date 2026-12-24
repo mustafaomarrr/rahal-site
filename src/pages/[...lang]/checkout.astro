@@ -14,6 +14,7 @@ import Loader from '../../components/astro/Loader.astro'
 import Base from '../../layouts/Base.astro'
 import LineIcon from '../../components/astro/LineIcon.astro'
 import IconPaths from '../../components/astro/IconPaths.astro'
+import Person from '../../components/astro/Person.astro'
 import Select from '../../components/astro/Select.astro'
 import EsimCheckSheet from '../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../components/astro/EsimPhoneCheck.astro'
@@ -289,16 +290,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <h3 class="font-bold" id="h-saved">{sc.pick}</h3>
               <p class="text-small text-ink-60 tabular-nums" data-saved-count role="status"></p>
             </div>
-            <ul class="saved mt-3" aria-labelledby="h-saved" data-saved-list></ul>
+            <ul class="people mt-5" aria-labelledby="h-saved" data-saved-list></ul>
             <template>
               <li>
-                <button type="button" class="who" role="checkbox" aria-checked="false">
-                  <span class="tick" aria-hidden="true"><Icon name="check" className="size-4" /></span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block font-bold"><bdi dir="ltr" class="break-words" data-name></bdi></span>
-                    <span class="block text-small text-ink-60" data-meta></span>
-                  </span>
-                </button>
+                <button type="button" class="person" role="checkbox" aria-checked="false"><Person><span class="person-mark person-tick" aria-hidden="true"><Icon name="check" className="size-4" /></span></Person></button>
               </li>
             </template>
           </div>
@@ -742,17 +737,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .card-box legend + * { clear: both; }
   .form-grid { display: grid; gap: 1rem; }
   @media (min-width: 40rem) { .form-grid { grid-template-columns: 1fr 1fr; } }
-  /* Saved travellers: one list, a tick per person. */
-  .saved { border: 1px solid var(--color-line); border-radius: var(--radius-block); overflow: hidden; }
-  .saved :global(li + li) { border-top: 1px solid var(--color-line); }
-  .who { display: flex; width: 100%; min-height: 4.25rem; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem; text-align: start; transition: background-color 0.2s; }
-  .who:hover { background: var(--color-grey-50); }
-  .who:focus-visible { outline-offset: -3px; border-radius: var(--radius-block); }
-  .who[aria-disabled='true'] { cursor: default; }
-  .who[aria-disabled='true'] :is(.tick, .font-bold) { opacity: 0.45; }
-  .who[aria-disabled='true']:hover { background: transparent; }
   .tick { display: grid; width: 1.5rem; height: 1.5rem; flex-shrink: 0; place-items: center; border: 1.5px solid var(--color-grey-500); border-radius: 0.4rem; color: transparent; transition: background-color 0.2s, color 0.2s; }
-  .who[aria-checked='true'] .tick, .keep input:checked + .tick { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-paper); }
+  .keep input:checked + .tick { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-paper); }
   .keep { position: relative; display: flex; min-height: 3rem; align-items: center; gap: 0.75rem; font-size: var(--text-small); font-weight: 500; cursor: pointer; }
   .keep input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
   .keep input:focus-visible + .tick { outline: 2px solid var(--color-forest); outline-offset: 2px; }
