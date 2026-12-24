@@ -13,7 +13,9 @@
  * Brand: flat (no gradients, shadows or glow), volt only as a fill, white-led page with one mint band.
  * Then the sections the live rahal.net homepage has (Dec 17, facts only from the live site): app (SuperQi), why Rahal,
  * numbers, latest blog posts, talk to our team (WhatsApp), partners (B2B), FAQ (live faq.json, same answers as /help)
- * and a design-only newsletter form (sends nothing). Backgrounds alternate white and grey-50 from here on.
+ * and a design-only newsletter form (sends nothing). The app block is the one grey band.
+ * Dec 24: shortened. How it works, why Rahal, blog, team, partners, routes and the newsletter are switched off in
+ * HOME_SECTIONS (src/data/home.ts); switch any back on there.
  * Motion (rahal-ui tokens): sliding tab underline, search panel fade, banner auto-advance with a progress pill,
  * dim/scale of off-screen banners, image zoom on hover, card press, scroll reveals. All calm with reduced motion.
  */
@@ -36,7 +38,6 @@ import WhereToGo from '../../components/astro/sections/WhereToGo.astro'
 import HomePersonal from '../../components/astro/sections/HomePersonal.astro'
 import HomeBanners from '../../components/astro/sections/HomeBanners.astro'
 import { Icon } from '../../components/ui/Icon'
-import { EsimMark } from '../../components/ui/EsimMark'
 import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
 import { postCategory, postsByDate } from '../../lib/editorial'
 import { CONTACT, SITE_URL } from '../../lib/site'
@@ -132,7 +133,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       {
         hotelCities.map((h, i) => (
           <li class="row-item">
-            <Card href={h.href} title={h.title} price={h.price} priceCity={h.code} photo={HOME_HOTEL_PHOTOS[i % HOME_HOTEL_PHOTOS.length]} imageLabel={t.ph.image} />
+            <Card href={h.href} title={h.title} price={h.price} priceCity={h.key} photo={HOME_HOTEL_PHOTOS[i % HOME_HOTEL_PHOTOS.length]} imageLabel={t.ph.image} />
           </li>
         ))
       }
@@ -140,22 +141,25 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   </section>
 
   <!-- 06 · eSIM band (Tripadvisor "Travelers' Choice" tinted band: text + photo with flat shapes), then popular countries (Airalo) -->
-  <section class="surface-mint py-14 lg:py-20" aria-labelledby="esim-title">
-    <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-      <div data-reveal>
-        <span class="grid size-14 place-items-center rounded-chip bg-forest text-volt"><EsimMark className="size-8" /></span>
-        <h2 id="esim-title" class="mt-5 text-h1 font-bold lg:text-display">{t.esim.title}</h2>
-        <p class="mt-3 max-w-[40ch] text-lead text-soft">{t.esim.lead}</p>
-        <a href={L('/services/esim')} class="btn btn-forest mt-7">{t.esim.cta}</a>
+  <section class="surface-mint py-10 lg:py-14" aria-labelledby="esim-title">
+    <div class:list={['container-x grid items-center', HOME_SECTIONS.esimPhoto && 'gap-10 lg:grid-cols-2 lg:gap-16']}>
+      <div class:list={[!HOME_SECTIONS.esimPhoto && 'flex flex-wrap items-end justify-between gap-x-10 gap-y-5']} data-reveal>
+        <div class="min-w-0">
+          <h2 id="esim-title" class="text-h1 font-bold lg:text-display">{t.esim.title}</h2>
+          <p class="mt-2 max-w-[40ch] text-lead text-soft">{t.esim.lead}</p>
+        </div>
+        <a href={L('/services/esim')} class:list={['btn btn-forest max-sm:w-full', HOME_SECTIONS.esimPhoto && 'mt-7']}>{t.esim.cta}</a>
       </div>
+      {HOME_SECTIONS.esimPhoto && (
       <div class="relative mx-auto w-full max-w-md lg:max-w-none" data-reveal>
         <span class="shape absolute -top-6 -start-6 size-32 rounded-full bg-volt lg:size-44" aria-hidden="true"></span>
         <span class="shape absolute -bottom-6 -end-4 size-24 rounded-full bg-forest lg:size-32" aria-hidden="true"></span>
         <Photo src="live/posts/what-is-rahal-esim-photo.webp" alt="" widths={[480, 960]} sizes="(min-width: 64rem) 36rem, 90vw" class="relative aspect-[5/4] rounded-block" imgClass="absolute inset-0 size-full object-cover object-left" />
       </div>
+      )}
     </div>
 
-    <div class="container-x mt-14 lg:mt-20">
+    <div class="container-x mt-8 lg:mt-10">
       <h3 class="text-h3 font-bold">{t.esim.popular}</h3>
       <ul class="esim-list mt-4" data-reveal="stagger">
         {
@@ -191,6 +195,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   </section>
 
   <!-- 08 · How it works (step cards with the real app screens) -->
+  {HOME_SECTIONS.how && (
   <section class="pb-14 lg:pb-20" aria-labelledby="how-title">
     <div class="container-x">
       <h2 id="how-title" class="text-h1 font-bold lg:text-display" data-reveal>{t.how.title}</h2>
@@ -216,11 +221,13 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       </ol>
     </div>
   </section>
+  )}
 
   <!-- 09 · App (live "رحلتك بجيبك دائما"), shared with the travel guide -->
   {HOME_SECTIONS.app && <AppBlock locale={locale} page={page} />}
 
   <!-- 10 · Why Rahal (live four points) -->
+  {HOME_SECTIONS.why && (
   <section id="why-rahal" class="scroll-mt-24 py-14 lg:py-20 cv-auto" aria-labelledby="why-rahal-title">
     <div class="container-x">
       <h2 id="why-rahal-title" class="text-h1 font-bold lg:text-display" data-reveal>{t.why.title}</h2>
@@ -238,9 +245,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       </ul>
     </div>
   </section>
+  )}
 
   <!-- 11 · Numbers (live, src/data/site-numbers.ts) -->
-  <section class="bg-grey-50 py-14 lg:py-20 cv-auto" aria-labelledby="numbers-title">
+  <section class="pt-12 lg:pt-16 cv-auto" aria-labelledby="numbers-title">
     <div class="container-x">
       <h2 id="numbers-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.numbers.title}</h2>
       <dl class="mt-6 grid grid-cols-3 divide-x divide-line rtl:divide-x-reverse lg:mt-10" data-reveal>
@@ -278,6 +286,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   </section>
 
   <!-- 13 · Latest from the blog (3 newest posts, the one Card style; swipe on phones, three across from tablets) -->
+  {HOME_SECTIONS.blog && (
   <section class="bg-grey-50 py-14 lg:py-20 cv-auto" aria-labelledby="blog-title">
     <div class="container-x flex items-end justify-between gap-4" data-reveal>
       <h2 id="blog-title" class="text-h2 font-bold lg:text-h1">{t.blog.title}</h2>
@@ -296,11 +305,13 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       }
     </ul>
   </section>
+  )}
 
   <!-- 14 · Talk to our team (live: two support contacts on WhatsApp), shared with the travel guide -->
-  <TeamBlock locale={locale} />
+  {HOME_SECTIONS.team && <TeamBlock locale={locale} />}
 
   <!-- 15 · Partners, B2B (live copy; opens an email to hello@rahal.net) -->
+  {HOME_SECTIONS.partner && (
   <section class="bg-grey-50 py-14 lg:py-20 cv-auto" aria-labelledby="partner-title">
     <div class="container-x">
       <div class="grid gap-6 rounded-block bg-paper p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:p-10" data-reveal>
@@ -312,9 +323,10 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
       </div>
     </div>
   </section>
+  )}
 
   <!-- Popular flights from Baghdad: links to the route pages (src/data/popular-routes.ts) -->
-  <PopularRoutes locale={locale} />
+  {HOME_SECTIONS.routes && <PopularRoutes locale={locale} />}
 
   <!-- 16 · FAQ (questions and answers from the help page data, unchanged) -->
   <section class="py-14 lg:py-20 cv-auto" aria-labelledby="faq-title">
@@ -330,7 +342,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
   </section>
 
   <!-- 17 · Newsletter (design only), shared with the travel guide -->
-  <NewsletterBlock locale={locale} />
+  {HOME_SECTIONS.newsletter && <NewsletterBlock locale={locale} />}
 </Base>
 
 <style>

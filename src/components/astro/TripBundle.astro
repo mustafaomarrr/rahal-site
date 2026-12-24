@@ -5,7 +5,7 @@
  * flights and an eSIM beside a hotel, flights beside an eSIM. Add buttons are toggles (the spoken name says Add or Added); a running
  * trip total and the Aqsati monthly amount follow. Picks ride on to checkout as addHotel / addFlight / addEsim.
  * Everything comes from the sample data (src/data/search-sample.ts) and the page's URL, priced on the same date
- * curve as the results cards. No discounts or claims: the tags only state facts (top rated, cheapest...).
+ * curve as the results cards. No discounts or claims: the tags only state facts (closest to the centre, cheapest...).
  * Script: src/scripts/trip-bundle.ts.
  */
 import { Icon } from '../ui/Icon'
@@ -14,12 +14,16 @@ import { starsLabel } from '../../lib/stars'
 import { searchCopy } from '../../i18n/pages/search'
 import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
-import { sampleFlights, sampleHotels, samplePlans, tripBundle } from '../../data/search-sample'
+import { hotelCities } from '../../data/hotels'
+import { hotelName, hotelsIn, placeName } from '../../lib/hotels'
+import { planLeg } from '../../lib/route-legs'
+import { sampleFlights, samplePlans, tripBundle } from '../../data/search-sample'
 import { places, say } from '../../data/places'
 import site from '../../data/site.json'
 
-type Props = { locale: Locale; page: 'flight' | 'hotel' | 'esim'; class?: string }
-const { locale, page, class: cls } = Astro.props
+/** `city`: where the hotel is (hotel page). */
+type Props = { locale: Locale; page: 'flight' | 'hotel' | 'esim'; city?: string; class?: string }
+const { locale, page, city, class: cls } = Astro.props
 const s = pick(searchCopy, locale, 'search')
 const d = pick(detailCopy, locale, 'detail')
 const f = pick(homeFinder, locale, 'home-finder')
@@ -29,23 +33,18 @@ const num = (n: number) => formatNumber(n, locale)
 type Opt = { key: string; kind: 'hotel' | 'flight' | 'esim'; base: number; tax?: number; name: string; tag?: string; meta: string; stars?: number }
 const groups: { kind: Opt['kind']; head: string; opts: Opt[] }[] = []
 
-if (page === 'flight') {
-  const hs = sampleHotels.map((h, i) => ({ ...h, i }))
-  const top = [...hs].sort((a, b) => b.score - a.score)[0]
-  const low = [...hs].filter((h) => h.i !== top.i && h.score >= 8).sort((a, b) => a.price - b.price)[0]
-  const hotelOpt = (h: (typeof hs)[number], tag: string): Opt => ({
-    key: `hotel:${h.i + 1}`,
-    kind: 'hotel',
-    base: h.price,
-    tax: h.tax,
-    name: `${s.hotels.name} ${num(h.i + 1)}`,
-    tag,
-    meta: `${num(h.score)} · ${h.score >= 9 ? s.hotels.rating[0] : h.score >= 8 ? s.hotels.rating[1] : s.hotels.rating[2]}`,
-    stars: h.stars,
-  })
-  groups.push({ kind: 'hotel', head: w.stayIn, opts: [hotelOpt(top, w.topRated), ...(low ? [hotelOpt(low, w.lower)] : [])] })
+/** Two hotels for each city a flight can go to: the closest to the centre, and the cheapest of the others. */
+const cityHotels = page === 'flight' ? Object.fromEntries(Object.keys(hotelCities).map((c) => {
+  const near = [...hotelsIn(c)].sort((a, b) => a.km - b.km)[0]!
+  const low = [...hotelsIn(c)].filter((h) => h.n !== near.n).sort((a, b) => a.price - b.price)[0]!
+  return [c, [near, low].map((h) => ({ id: h.n, name: hotelName(h, locale), price: h.price, tax: h.tax, stars: h.stars ?? 0, meta: `${h.area ? `${placeName(h.area, locale)} · ` : ''}${num(h.km)} ${s.v2.hotels.km}` }))]
+})) : undefined
+if (cityHotels) {
+  // Built with Istanbul's; trip-bundle.ts puts in the hotels of the city the flight goes to.
+  const opts = cityHotels.IST!.map((h, i): Opt => ({ key: `hotel:${h.id}`, kind: 'hotel', base: h.price, tax: h.tax, name: h.name, tag: i ? w.lower : s.hotels.sort.near, meta: h.meta, stars: h.stars }))
+  groups.push({ kind: 'hotel', head: w.stayIn, opts })
 } else {
-  const fs = sampleFlights.map((x, i) => ({ ...x, i, total: x.out.dur + x.back.dur }))
+  const fs = sampleFlights.map((x, i) => ({ ...x, i, total: planLeg(x.air, x.out, 'BGW', 'IST', new Date()).dur }))
   const cheap = [...fs].sort((a, b) => a.price - b.price)[0]
   const fast = [...fs].filter((x) => x.i !== cheap.i).sort((a, b) => a.total - b.total)[0]
   const air = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
@@ -55,7 +54,7 @@ if (page === 'flight') {
     base: x.price,
     name: air(x.air),
     tag,
-    meta: x.out.stops === 0 ? s.flights.direct : s.flights.stop,
+    meta: planLeg(x.air, x.out, 'BGW', 'IST', new Date()).stops === 0 ? s.flights.direct : s.flights.stop,
   })
   groups.push({ kind: 'flight', head: w.flyTo, opts: [flightOpt(cheap, w.cheapest), flightOpt(fast, w.fastest)] })
 }
@@ -63,6 +62,8 @@ if (page !== 'esim') groups.push({ kind: 'esim', head: w.esimFor, opts: [{ key: 
 
 const cfg = {
   page,
+  city,
+  hotels: cityHotels,
   intl: numberLocale[locale],
   currency: s.currency,
   names: Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)])),
@@ -75,6 +76,8 @@ const cfg = {
     days: { one: s.esim.daysOne ?? s.esim.days, other: s.esim.days },
     unlimited: s.esim.unlimited,
     light: w.light,
+    direct: s.flights.direct,
+    stop: s.flights.stop,
     onePhone: w.onePhone,
     add: w.add,
     added: w.added,
@@ -85,7 +88,7 @@ const cfg = {
 }
 ---
 
-<section class:list={['trip', page === 'esim' && 'is-plain', cls]} aria-labelledby="trip-h" data-trip={JSON.stringify(cfg)} hidden>
+<section class:list={['trip', page !== 'hotel' && 'is-plain', cls]} aria-labelledby="trip-h" data-trip={JSON.stringify(cfg)} hidden>
   <div class="trip-head">
     <h2 id="trip-h" class="text-h3 font-bold">{w.title}</h2>
     <p class="text-small text-soft">{w.lead}</p>
@@ -105,9 +108,9 @@ const cfg = {
                 {o.tag && <span class="to-tag">{o.tag}</span>}
                 <p class="to-name">
                   <span class="ltr-run" data-opt-name>{o.name}</span>
-                  {o.stars && (
-                    <span class="to-stars" role="img" aria-label={starsLabel(locale, o.stars)}>
-                      {Array.from({ length: o.stars }, () => <Icon name="star" className="size-3" />)}
+                  {o.stars !== undefined && (
+                    <span class="to-stars" role="img" aria-label={starsLabel(locale, o.stars)} data-opt-stars>
+                      {Array.from({ length: 5 }, (_, n) => <span hidden={n >= o.stars!}><Icon name="star" className="size-3" /></span>)}
                     </span>
                   )}
                 </p>
@@ -155,6 +158,7 @@ const cfg = {
   .to-tag { justify-self: start; padding: 0.15rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; }
   .to-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; font-weight: 700; }
   .to-stars { display: inline-flex; gap: 0.05rem; color: var(--color-forest); }
+  .to-stars[hidden], .to-stars [hidden] { display: none; }
   .to-side { text-align: end; }
   .to-price { font-weight: 700; white-space: nowrap; }
   .to-btn { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 3rem; padding-inline: 1.1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1.5px solid var(--color-forest); font-weight: 700; transition: background-color 0.2s, color 0.2s, scale 0.12s; }
@@ -178,7 +182,7 @@ const cfg = {
   .trip-inst { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: var(--text-small); color: var(--color-grey-700); }
   .trip-note { display: flex; align-items: center; gap: 0.35rem; }
   .ltr-run { unicode-bidi: isolate; }
-  /* On the eSIM page: plain rows split by lines, no card and no tags. */
+  /* On the eSIM and flight pages: plain rows split by lines, no card and no tags. */
   .trip.is-plain { padding: clamp(1.5rem, 4vw, 2.25rem) 0 0; margin-top: clamp(1.5rem, 4vw, 2.25rem); border: 0; border-top: 1px solid var(--color-line); border-radius: 0; }
   .is-plain .trip-head h2 { font-size: var(--text-h2); }
   .is-plain .trip-opts { gap: 0; }

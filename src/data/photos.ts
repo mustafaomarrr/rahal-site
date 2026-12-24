@@ -118,28 +118,28 @@ export const HOME_HOTEL_PHOTOS: SitePhoto[] = [H.poolPalms, H.roomBright, H.palm
 export const HOTELS_PAGE_PHOTOS: SitePhoto[] = [H.poolSea, H.roomKing, H.poolCourt, H.lobbyWood, H.roomWhite, H.poolLagoon, H.roomBlue, H.poolLoungers]
 
 /**
- * One gallery per sample hotel, in the order of sampleHotels (src/data/search-sample.ts). Seven photos each: the
- * results page swipes through the first four, the hotel page shows them all. A pool, gym or restaurant appears only
- * where the sample hotel lists it.
+ * Sample photos for the hotels, one set for each place in a city's list (Hotel.slot in src/lib/hotels.ts). The hotels
+ * are real and these aren't photos of them, so only rooms, lobbies, breakfast and bathrooms: no pool, sea view, gym or
+ * building that a hotel may not have. The results page swipes through the first four, the hotel page shows all seven.
  */
 export const HOTEL_GALLERIES: SitePhoto[][] = [
-  [H.poolSea, H.roomKing, H.lobbyMarble, H.restaurant, H.bathStone, H.gymWood, H.breakfastTerrace],
-  [H.facade, H.roomBright, H.cafe, H.bathShower, H.lobbyWarm, H.roomSofa, H.terrace],
-  [H.modern, H.twinWood, H.breakfastWhite, H.bathMarble, H.lobbyWood, H.roomSimple, H.familyGarden],
-  [H.lobbyWood, H.roomSunny, H.buffet, H.gymWindow, H.bathWindow, H.familyLarge, H.terrace],
-  [H.poolPalms, H.roomMarble, H.bathTub, H.gymWood, H.lobbyMarble, H.roomBlue, H.breakfastWhite],
-  [H.roomSimple, H.bathShower, H.twinGrey, H.lobbyWarm, H.roomWhite, H.bathMarble, H.modern],
-  [H.palms, H.familyLarge, H.breakfastTerrace, H.bathWindow, H.lobbyWarm, H.twinSea, H.roomWhite],
-  [H.poolLagoon, H.roomSuite, H.terrace, H.poolIndoor, H.bathStone, H.gymWindow, H.buffet],
+  [H.roomKing, H.lobbyMarble, H.bathStone, H.breakfastWhite, H.roomSofa, H.cafe, H.bathShower],
+  [H.lobbyWarm, H.roomBright, H.bathShower, H.cafe, H.roomSofa, H.bathMarble, H.buffet],
+  [H.roomMarble, H.lobbyWood, H.bathMarble, H.breakfastWhite, H.roomSimple, H.twinWood, H.cafe],
+  [H.lobbyWood, H.roomSunny, H.buffet, H.bathWindow, H.familyLarge, H.roomBlue, H.bathTub],
+  [H.roomBright, H.lobbyMarble, H.bathTub, H.buffet, H.roomBlue, H.roomMarble, H.lobbyWarm],
+  [H.lobbyMarble, H.roomSimple, H.bathShower, H.twinGrey, H.breakfastWhite, H.roomWhite, H.bathStone],
+  [H.roomSuite, H.lobbyWarm, H.bathWindow, H.cafe, H.familyLarge, H.roomKing, H.bathMarble],
+  [H.roomWhite, H.lobbyWood, H.bathStone, H.buffet, H.roomSuite, H.twinGrey, H.bathTub],
 ]
 export const hotelGallery = (i: number): SitePhoto[] => HOTEL_GALLERIES[i % HOTEL_GALLERIES.length]!
 
 /** Photo choices per room type (ids from sampleRooms in src/data/detail-sample.ts); hotels take turns. */
 const ROOM_PHOTOS: Record<string, SitePhoto[]> = {
   standard: [H.roomSimple, H.roomWhite, H.roomBright, H.roomSofa],
-  twin: [H.twinGrey, H.twinWood, H.twinSea],
+  twin: [H.twinGrey, H.twinWood],
   deluxe: [H.roomMarble, H.roomSuite, H.roomKing, H.roomBlue],
-  family: [H.familyLarge, H.familyGarden],
+  family: [H.familyLarge],
 }
 export function roomPhoto(room: string, hotel: number): SitePhoto | undefined {
   const list = ROOM_PHOTOS[room]

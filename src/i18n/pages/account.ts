@@ -43,7 +43,7 @@ const ar = {
   },
   checkout: {
     title: 'إتمام الحجز',
-    steps: ['رحلتك', 'المسافرون', 'الإضافات', 'الدفع'],
+    steps: ['المسافرون', 'الدفع'],
     stepOf: 'الخطوة',
     of: 'من',
     next: 'التالي',
@@ -221,7 +221,7 @@ export const account: Localized<typeof ar> = {
     },
     checkout: {
       title: 'Checkout',
-      steps: ['Your trip', 'Travellers', 'Extras', 'Payment'],
+      steps: ['Travellers', 'Payment'],
       stepOf: 'Step',
       of: 'of',
       next: 'Continue',
@@ -249,7 +249,6 @@ export const account: Localized<typeof ar> = {
         bag: '23 kg bag',
         adults: '2 adults',
         hotel: 'Hotel',
-        hotelName: 'Sample hotel · Sultanahmet',
         nights: '4 nights · 1 room · breakfast',
         free: 'Free cancellation until 10 January',
         promo: 'Have a promo code?',
@@ -390,7 +389,7 @@ export const account: Localized<typeof ar> = {
     },
     checkout: {
       title: 'تەواوکردنی حجز',
-      steps: ['گەشتەکەت', 'گەشتیاران', 'زیادکراوەکان', 'پارەدان'],
+      steps: ['گەشتیاران', 'پارەدان'],
       stepOf: 'هەنگاوی',
       of: 'لە',
       next: 'بەردەوامبە',
@@ -419,7 +418,6 @@ export const account: Localized<typeof ar> = {
         bag: 'جانتای 23 کگم',
         adults: '2 گەورە',
         hotel: 'هوتێل',
-        hotelName: 'هوتێلی نموونە · سوڵتان ئەحمەد',
         nights: '4 شەو · 1 ژوور · نانی بەیانی',
         free: 'هەڵوەشاندنەوەی بەخۆڕایی تا 10ی کانوونی دووەم',
         promo: 'کۆدی داشکاندنت هەیە؟',

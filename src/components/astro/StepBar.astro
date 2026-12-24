@@ -11,20 +11,24 @@ interface Props {
   locale: Locale
   /** Unprefixed results path, e.g. "/search/hotels". */
   back: string
+  /** What on this page is a sample, when it isn't everything. */
+  note?: string
+  /** Query the back link always takes along, e.g. the hotel's own city. */
+  carry?: string
 }
-const { locale, back } = Astro.props
+const { locale, back, note, carry = '' } = Astro.props
 const d = pick(detailCopy, locale, 'detail')
 ---
 
 <div class="sb">
   <div class="container-x sb-in">
-    <a href={localePath(locale, back)} class="sb-back" data-carry aria-label={d.backResults}><Icon name="chevronBack" className="size-5" /></a>
+    <a href={localePath(locale, back)} class="sb-back" data-carry={carry} aria-label={d.backResults}><Icon name="chevronBack" className="size-5" /></a>
     <ol class="sb-steps">
       <li class="is-done"><Icon name="check" className="size-4" />{d.steps.results}</li>
       <li class="is-on" aria-current="step"><span class="sb-dot" aria-hidden="true" />{d.steps.choose}</li>
       <li>{d.steps.checkout}</li>
     </ol>
-    <p class="sb-sample"><Icon name="info" className="size-4" />{d.sampleNote}</p>
+    <p class="sb-sample"><Icon name="info" className="size-4" />{note ?? d.sampleNote}</p>
   </div>
 </div>
 

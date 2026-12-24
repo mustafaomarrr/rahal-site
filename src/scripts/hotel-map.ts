@@ -22,7 +22,7 @@ export type HotelMap = {
 
 type Opts = {
   box: HTMLElement
-  centre: [number, number]
+  /** Buttons with data-pin (an id) and data-at ([longitude, latitude]). */
   pins: HTMLElement[]
   /** Page language, for place names on the map (ar, en, ckb or ku). */
   lang: string
@@ -31,13 +31,9 @@ type Opts = {
   reduce: boolean
   /** Extra space at the bottom (the phone card row) and the top (the phone bar), in px. */
   pad: () => { top: number; bottom: number }
+  /** A map inside a page that scrolls: the wheel, and one finger on a touch screen, keep scrolling the page. */
+  inPage?: boolean
 }
-
-const KM_LAT = 110.574
-const toLngLat = (c: [number, number], at: [number, number]): [number, number] => [
-  c[0] + at[0] / (111.32 * Math.cos((c[1] * Math.PI) / 180)),
-  c[1] + at[1] / KM_LAT,
-]
 
 /** Place names in the page language, then Latin, then the local name. */
 const nameField = (lang: string): ExpressionSpecification => {
@@ -55,14 +51,14 @@ export async function mountHotelMap(o: Opts): Promise<HotelMap | null> {
   else o.box.prepend(host)
 
   const where = new Map<string, [number, number]>()
-  for (const p of o.pins) where.set(p.dataset.pin!, toLngLat(o.centre, JSON.parse(p.dataset.at!) as [number, number]))
+  for (const p of o.pins) where.set(p.dataset.pin!, JSON.parse(p.dataset.at!) as [number, number])
 
   let map: GlMap
   try {
     map = new GlMap({
       container: host,
       style: STYLE,
-      center: o.centre,
+      center: [...where.values()][0],
       zoom: 13,
       minZoom: 9,
       maxZoom: 18,
@@ -84,6 +80,10 @@ export async function mountHotelMap(o: Opts): Promise<HotelMap | null> {
   }
   map.touchZoomRotate.disableRotation()
   map.keyboard.disableRotation()
+  if (o.inPage) {
+    map.scrollZoom.disable()
+    if (matchMedia('(pointer: coarse)').matches) map.dragPan.disable()
+  }
 
   const ok = await new Promise<boolean>((done) => {
     // Only a style that can't load counts; a single missing tile doesn't stop the map.
@@ -103,10 +103,10 @@ export async function mountHotelMap(o: Opts): Promise<HotelMap | null> {
     return null
   }
 
-  // Labels in the page language.
+  // Names in the page language. Road number signs keep their number: a street name doesn't fit in one.
   const field = nameField(o.lang)
   for (const layer of map.getStyle().layers ?? []) {
-    if (layer.type === 'symbol' && layer.layout?.['text-field']) map.setLayoutProperty(layer.id, 'text-field', field)
+    if (layer.type === 'symbol' && JSON.stringify(layer.layout?.['text-field'] ?? '').includes('name')) map.setLayoutProperty(layer.id, 'text-field', field)
   }
 
   // The flat map's pins become map markers.
@@ -129,7 +129,7 @@ export async function mountHotelMap(o: Opts): Promise<HotelMap | null> {
       const pts = ids.map((i) => where.get(i)).filter(Boolean) as [number, number][]
       if (!pts.length) return
       const b = pts.reduce((acc, pt) => acc.extend(pt), new LngLatBounds(pts[0], pts[0]))
-      map.fitBounds(b, { padding: padding(), maxZoom: 15, duration: animate && !o.reduce ? 600 : 0 })
+      map.fitBounds(b, { padding: padding(), maxZoom: o.inPage ? 14.5 : 15, duration: animate && !o.reduce ? 600 : 0 })
     },
     focus(id) {
       const pt = where.get(id)

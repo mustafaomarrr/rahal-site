@@ -10,7 +10,6 @@ import { freeCancelBy } from '../lib/trip-rules'
 type Cfg = {
   intl: string
   currency: string
-  names: Record<string, string>
   nights: { one: string; other: string }
   guests: { one: string; many: string; room: string; rooms: string }
   photoOf: string
@@ -19,6 +18,9 @@ type Cfg = {
   tax: number
   freeDays: number
   cancelNo: string
+  city: string
+  /** Labels inside the live map. */
+  mapUi: { title: string; marker: string; credit: string; feedback: string }
 }
 
 export function initHotelDetail() {
@@ -28,12 +30,10 @@ export function initHotelDetail() {
   const q = new URLSearchParams(location.search)
   const f = fmt(cfg.intl, cfg.currency)
   const trip = readTrip(q, 'hotels')
-  const dest = q.get('dest') || 'IST'
-  const factor = tripFactor(trip, dest, 'hotels')
+  const factor = tripFactor(trip, cfg.city, 'hotels')
   const nightsWord = trip.nights === 1 ? cfg.nights.one : cfg.nights.other
   const guests = trip.adults + trip.children
 
-  setText(root, '[data-city]', cfg.names[dest] ?? dest)
   setText(root, '[data-dates]', f.range(trip.start, trip.end))
   setText(root, '[data-guests]', `${f.num(guests)} ${guests === 1 ? cfg.guests.one : cfg.guests.many} · ${f.num(trip.rooms)} ${trip.rooms === 1 ? cfg.guests.room : cfg.guests.rooms}`)
   setText(root, '[data-nights-label]', `${f.num(trip.nights)} ${nightsWord}`)
@@ -84,7 +84,7 @@ export function initHotelDetail() {
     goLinks.forEach((a) => {
       const label = a.querySelector<HTMLElement>('[data-go-label]')
       if (label) label.textContent = label.dataset.book ?? ''
-      a.dataset.carry = `kind=hotel&hotel=${cfg.hotel}&room=${el.dataset.room}`
+      a.dataset.carry = `kind=hotel&hotel=${cfg.hotel}&dest=${cfg.city}&room=${el.dataset.room}`
     })
     carryQuery(root)
     tripBase(total)
@@ -123,6 +123,24 @@ export function initHotelDetail() {
   items.forEach((el) => el.addEventListener('click', () => matchMedia('(min-width: 48rem)').matches && openPhotos()))
   root.querySelector('[data-photos-close]')?.addEventListener('click', () => dlg?.close())
   dlg?.addEventListener('click', (e) => e.target === dlg && dlg.close())
+
+  /* ── Map: the real one, where the hotel is. Loads when it is about to be seen; without it the distances stay. ── */
+  const map = root.querySelector<HTMLElement>('[data-map]')
+  if (map) {
+    const io = new IntersectionObserver(
+      async ([e]) => {
+        if (!e.isIntersecting) return
+        io.disconnect()
+        const gl = await import('./hotel-map')
+          .then(({ mountHotelMap }) => mountHotelMap({ box: map, pins: [...map.querySelectorAll<HTMLElement>('[data-pin]')], lang: document.documentElement.lang || 'ar', ui: cfg.mapUi, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, pad: () => ({ top: 0, bottom: 0 }), inPage: true }))
+          .catch(() => null)
+        if (gl) gl.fit(['0'], false)
+        else map.hidden = true
+      },
+      { rootMargin: '400px 0px' },
+    )
+    io.observe(map)
+  }
 
   followTabs(root.querySelector('[data-tabs]'))
   saveShare(root)

@@ -110,9 +110,8 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
           {n.label}
         </a>
       ))}
-      <!-- My bookings: by name, with its ticket icon (Dec 24), last of the links. Below lg it sits with the buttons. -->
-      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class:list={['flex min-h-12 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100', isCurrent('/bookings') && 'bg-grey-100']}>
-        <Icon name="ticket" className="size-5" />
+      <!-- My bookings: plain text like the other links, and the last of them. Below lg it sits with the buttons. -->
+      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class:list={['grid min-h-12 place-items-center whitespace-nowrap rounded-pill px-3 font-medium xl:px-4 transition-colors duration-200 hover:bg-grey-100', isCurrent('/bookings') && 'bg-grey-100']}>
         {myBookings}
       </a>
     </nav>
@@ -133,7 +132,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
           ))}
         </ul>
       </details>
-      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class:list={['hdr-bookings flex min-h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 font-medium transition-colors duration-200 hover:bg-grey-100 lg:hidden', isCurrent('/bookings') && 'bg-grey-100']}><Icon name="ticket" className="size-5" />{myBookings}</a>
+      <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class:list={['hdr-bookings grid min-h-12 shrink-0 place-items-center whitespace-nowrap rounded-pill px-3 font-medium transition-colors duration-200 hover:bg-grey-100 lg:hidden', isCurrent('/bookings') && 'bg-grey-100']}>{myBookings}</a>
       <a href={L('/sign-in')} class="btn btn-grey btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex" aria-label={t.common.signIn} data-acct-link={acct.href} data-acct-label={acct.label}><Icon name="person" className="size-5" /><span class="lg:max-xl:sr-only" data-acct-text>{t.common.signIn}</span></a>
       <a href={cta} data-handoff data-handoff-page={pageId} data-handoff-placement="header" class="btn btn-primary btn-sm hidden shrink-0 whitespace-nowrap sm:inline-flex">
         {t.common.downloadApp}
@@ -187,7 +186,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
         {nav.map((n) => (
           <li><a href={L(n.href)} class="block py-2 text-h1 font-bold">{n.label}</a></li>
         ))}
-        <li><a href={L('/bookings')} class="flex items-center gap-2 py-2 text-h1 font-bold"><Icon name="ticket" className="size-7 text-volt" />{myBookings}</a></li>
+        <li><a href={L('/bookings')} class="block py-2 text-h1 font-bold">{myBookings}</a></li>
         <li><a href={L('/help') + '#contact-us'} class="block py-2 text-h2 font-bold text-mint">{t.nav.contact}</a></li>
       </ul>
       <ul class="mt-6 flex gap-2" aria-label={t.a11y.language}>

@@ -4,8 +4,10 @@
  * trip total (the page's own total, sent with tripBase(), plus what was added) and the Aqsati monthly amount,
  * and carries the picks to checkout as addHotel / addFlight / addEsim.
  */
+import { flies, planLeg } from '../lib/route-legs'
 import { dayFactor } from '../lib/day-price'
 import { roomNight, ticketTotal } from '../lib/price'
+import { starsLabel } from '../lib/stars'
 import { carryQuery, fmt, readTrip, round1000, tripFactor } from './detail-common'
 
 type Plan = { gb: number; days: number; price: number }
@@ -15,6 +17,10 @@ type Cfg = {
   currency: string
   names: Record<string, string>
   hubs: Record<string, string>
+  /** Hotel page: the hotel's own city. */
+  city?: string
+  /** Flight page: two hotels for each city. */
+  hotels?: Record<string, { id: number; name: string; price: number; tax: number; stars: number; meta: string }[]>
   plans: Plan[]
   rules: { esimMinGb: number; onewayNights: number; guestsPerRoom: number }
   w: {
@@ -23,6 +29,8 @@ type Cfg = {
     days: { one: string; other: string }
     unlimited: string
     light: string
+    direct: string
+    stop: string
     onePhone: string
     add: string
     added: string
@@ -49,7 +57,7 @@ export function initTripBundle() {
   /* ── The trip, from the URL ───────────────────────── */
   const trip = readTrip(q, cfg.page === 'hotel' ? 'hotels' : 'flights')
   const from = q.get('from') || 'BGW'
-  const dest = cfg.page === 'flight' ? q.get('to') || 'IST' : cfg.page === 'hotel' ? q.get('dest') || 'IST' : cfg.hubs[q.get('country') || 'TR']
+  const dest = cfg.page === 'flight' ? q.get('to') || 'IST' : cfg.page === 'hotel' ? cfg.city! : cfg.hubs[q.get('country') || 'TR']
   // An eSIM country with no usual city to fly to (a region like Europe) has nothing to offer here.
   if (!dest) return
   const end = trip.end ?? new Date(trip.start.getTime() + cfg.rules.onewayNights * DAY)
@@ -58,12 +66,36 @@ export function initTripBundle() {
   const rooms = cfg.page === 'hotel' ? trip.rooms : Math.max(1, Math.ceil((trip.adults + trip.children) / cfg.rules.guestsPerRoom))
   root.querySelectorAll<HTMLElement>('[data-trip-city]').forEach((el) => (el.textContent = cfg.names[dest] ?? dest))
 
+  // Hotels in the city the flight goes to; none there, no hotel offer.
+  if (cfg.hotels) {
+    const here = cfg.hotels[dest]
+    if (!here) root.querySelector('[data-trip-group="hotel"]')?.remove()
+    else
+      root.querySelectorAll<HTMLElement>('[data-opt][data-kind="hotel"]').forEach((el, i) => {
+        const h = here[i]
+        Object.assign(el.dataset, { opt: `hotel:${h.id}`, base: h.price, tax: h.tax, name: h.name })
+        el.querySelector('[data-opt-name]')!.textContent = h.name
+        el.querySelector('[data-opt-meta]')!.textContent = h.meta
+        const stars = el.querySelector<HTMLElement>('[data-opt-stars]')!
+        stars.hidden = !h.stars
+        stars.setAttribute('aria-label', starsLabel(document.documentElement.lang, h.stars))
+        ;[...stars.children].forEach((s, n) => ((s as HTMLElement).hidden = n >= h.stars))
+      })
+  }
+
   // The eSIM that fits: cheapest plan lasting the trip with enough data, else the longest one.
   const fits = cfg.plans.map((p, i) => ({ ...p, i })).filter((p) => p.days >= nights && (p.gb === 0 || p.gb >= cfg.rules.esimMinGb))
   const plan = fits.sort((a, b) => a.price - b.price)[0] ?? cfg.plans.map((p, i) => ({ ...p, i })).sort((a, b) => b.days - a.days || a.price - b.price)[0]
 
+  // Iraqi airlines come off where they have no direct flight.
+  const flyable = [...root.querySelectorAll<HTMLElement>('[data-opt]')].filter((el) => {
+    const off = el.dataset.kind === 'flight' && !flies(el.dataset.opt!.split(':')[1], from, dest)
+    if (off) el.remove()
+    return !off
+  })
+
   type Opt = { el: HTMLElement; btn: HTMLButtonElement; kind: Kind; id: string; name: string; price: number }
-  const opts: Opt[] = [...root.querySelectorAll<HTMLElement>('[data-opt]')].map((el) => {
+  const opts: Opt[] = flyable.map((el) => {
     const kind = el.dataset.kind as Kind
     const base = Number(el.dataset.base)
     const set = (sel: string, text: string) => (el.querySelector<HTMLElement>(sel)!.textContent = text)
@@ -77,6 +109,7 @@ export function initTripBundle() {
       const ft = { ...trip, end, oneway: false }
       price = ticketTotal(round1000(base * tripFactor(ft, `${from}-${dest}`, 'flights')), trip)
       set('[data-opt-sub]', `${cfg.w.light} · ${word(people, cfg.w.travellers)}`)
+      set('[data-opt-meta]', planLeg(id, { dep: '08:00', dur: 400, stops: 0, via: '' }, from, dest, trip.start).stops ? cfg.w.stop : cfg.w.direct)
     } else {
       price = plan.price
       id = String(plan.i + 1)

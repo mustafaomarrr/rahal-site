@@ -16,7 +16,8 @@ import PriceTrack from '../../../components/astro/PriceTrack.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
-import { hm, segments } from '../../../lib/flight-time'
+import { hm } from '../../../lib/flight-time'
+import { planFlight } from '../../../lib/route-legs'
 import { searchCopy } from '../../../i18n/pages/search'
 import { detailCopy } from '../../../i18n/pages/detail'
 import { sampleFlights } from '../../../data/search-sample'
@@ -39,7 +40,9 @@ const money = (n: number) => `${num(n)} ${s.currency}`
 const dur = (min: number) => `${Math.floor(min / 60)}${s.flights.h} ${min % 60 ? `${min % 60}${s.flights.m}` : ''}`.trim()
 const airName = site.partners.airlines.find((a) => a.id === fl.air)?.alt ?? fl.air
 const logo = liveImage(`live/partners/airlines/${fl.air}.webp`)
-const legs = ([['out', fl.out], ['back', fl.back]] as const).map(([key, leg]) => ({ key, leg, seg: segments(leg) }))
+/** Baghdad to Istanbul first; fare-step.ts redraws them for the route in the address. */
+const plan = planFlight(fl, 'BGW', 'IST', new Date(), new Date())
+const legs = ([['out', plan.out], ['back', plan.back]] as const).map(([key, leg]) => ({ key, leg, seg: leg }))
 
 /** Place names for every code, from the one list in src/data/places.ts. */
 const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
@@ -67,11 +70,13 @@ const cfg = {
   bag: extraBag,
   fareNames: s.fares.names,
   paxWords: t.pax,
+  legs: { h: s.flights.h, m: s.flights.m, direct: s.flights.direct, stop: s.flights.stop, via: s.flights.via },
+  times: { out: fl.out, back: fl.back },
 }
 ---
 
 <Base locale={locale} path={`/flight/${i + 1}`} pageId="flight-fare" title={`${t.title} · ${airName}`} noindex>
-  <div class="dt bg-grey-50 pb-28 lg:pb-20" data-fare-step={JSON.stringify(cfg)}>
+  <div class="dt pb-28 lg:pb-20" data-fare-step={JSON.stringify(cfg)}>
     <p class="sr-only" aria-live="polite" data-live data-label={d.total}></p>
     <StepBar locale={locale} back="/search/flights" />
 
@@ -82,9 +87,9 @@ const cfg = {
       </header>
 
       <div class="grid-2">
-        <div class="min-w-0 space-y-4">
+        <div class="parts min-w-0">
           <!-- The flight -->
-          <section class="card" aria-labelledby="fl-h">
+          <section aria-labelledby="fl-h">
             <div class="fl-top">
               <span class="logo">{logo ? <Image src={logo} alt="" width={96} height={96} class="size-9 object-contain" /> : <Placeholder tone="grey" class="size-9 rounded-full" icon={false} />}</span>
               <div class="min-w-0 flex-1">
@@ -103,14 +108,14 @@ const cfg = {
                       <p class="code"><bdi data-code={key === 'out' ? 'from' : 'to'}>{key === 'out' ? 'BGW' : 'IST'}</bdi></p>
                     </div>
                     <div class="line">
-                      <span class="text-micro text-soft">{dur(leg.dur)}</span>
-                      <span class="track" aria-hidden="true"><span class="dot" />{leg.stops > 0 && <span class="stop" />}<span class="dot" /></span>
-                      <span class:list={['text-micro', leg.stops === 0 ? 'font-bold' : 'text-soft']}>
+                      <span class="text-micro text-soft" data-leg-dur>{dur(leg.dur)}</span>
+                      <span class="track" aria-hidden="true"><span class="dot" /><span class="stop" data-leg-stop hidden={leg.stops === 0} /><span class="dot" /></span>
+                      <span class:list={['text-micro', leg.stops === 0 ? 'font-bold' : 'text-soft']} data-leg-line>
                         {leg.stops === 0 ? s.flights.direct : <>{s.flights.stop} · {s.flights.via} <bdi data-via={leg.via}>{leg.via}</bdi></>}
                       </span>
                     </div>
                     <div class="text-end">
-                      <p class="time">{hm(seg.arr)}{seg.arr >= 1440 && <sup class="ms-0.5 text-micro font-medium">+1</sup>}</p>
+                      <p class="time" data-leg-arr>{hm(seg.arr)}{seg.arr >= 1440 && <sup class="ms-0.5 text-micro font-medium">+1</sup>}</p>
                       <p class="code"><bdi data-code={key === 'out' ? 'to' : 'from'}>{key === 'out' ? 'IST' : 'BGW'}</bdi></p>
                     </div>
                   </div>
@@ -121,21 +126,20 @@ const cfg = {
 
           <!-- Fares -->
           <section aria-labelledby="fares-h">
-            <h2 id="fares-h" class="sr-only">{t.compare}</h2>
+            <h2 id="fares-h" class="text-h3 font-bold">{t.compare}</h2>
             <div class="fares" role="radiogroup" aria-labelledby="fares-h">
               {fareRows.map((x, n) => (
-                <label class:list={['fare', x.popular && 'is-pop']} data-fare={x.id} data-add={x.add}>
+                <label class="fare" data-fare={x.id} data-add={x.add}>
                   <input type="radio" name="fare" value={x.id} checked={n === 0} class="sr-only" />
-                  {x.popular && <span class="fare-tag">{s.fares.popular}</span>}
-                  <span class="fare-head">
+                  <span class="fare-radio" aria-hidden="true" />
+                  <span class="min-w-0">
+                    {x.popular && <span class="fare-tag">{s.fares.popular}</span>}
                     <span class="fare-name">{s.fares.names[x.id]}</span>
-                    <span class="fare-radio" aria-hidden="true" />
                   </span>
                   <span class="fare-price">
                     <b data-fare-price>{money(x.price)}</b>
                     <span class="text-micro text-soft">{t.perPerson}</span>
                   </span>
-                  <span class="fare-diff" data-fare-diff>{n === 0 ? '' : `+ ${money(x.price - fareRows[0].price)}`}</span>
                   <span class="fare-rules">
                     {x.rows.map((r) => (
                       <span class:list={['rule', !r.ok && 'is-no']}>
@@ -144,7 +148,6 @@ const cfg = {
                       </span>
                     ))}
                   </span>
-                  <span class="fare-pick" aria-hidden="true"><span class="p-off">{t.choose}</span><span class="p-on"><Icon name="check" className="size-4" />{t.chosen}</span></span>
                 </label>
               ))}
             </div>
@@ -152,9 +155,8 @@ const cfg = {
           </section>
 
           <!-- Extra bags -->
-          <section class="card bags" aria-labelledby="bags-h">
-            <span class="bags-i"><Icon name="suitcase" className="size-6" /></span>
-            <div class="min-w-0 flex-1">
+          <section class="bags" aria-labelledby="bags-h">
+            <div class="min-w-0">
               <h2 id="bags-h" class="font-bold">{t.extra}</h2>
               <p class="text-small text-soft">{t.extraLead.replace('{kg}', num(extraBag.kg))}</p>
               <p class="mt-1 text-small font-bold">{money(extraBag.price)} <span class="font-normal text-soft">{t.extraEach}</span></p>
@@ -205,7 +207,8 @@ const cfg = {
   .title { font-size: clamp(var(--text-h2), 1.1rem + 1.6vw, var(--text-h1)); font-weight: 700; line-height: 1.3; }
   .grid-2 { display: grid; gap: 1.5rem 2rem; margin-top: 1.25rem; }
   @media (min-width: 64rem) { .grid-2 { grid-template-columns: minmax(0, 1fr) clamp(19rem, 28vw, 23rem); align-items: start; } }
-  .card { padding: clamp(1rem, 3vw, 1.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  /* One plain list from top to bottom: a line between the parts, no cards. */
+  .parts > :global(* + *) { margin-top: clamp(1.25rem, 3vw, 1.75rem); padding-top: clamp(1.25rem, 3vw, 1.75rem); border-top: 1px solid var(--color-line); }
 
   /* ── Flight ─────────────────────────────────────────── */
   .fl-top { display: flex; align-items: center; gap: 0.75rem; }
@@ -224,49 +227,32 @@ const cfg = {
   .track .dot { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--color-forest); }
   .track .stop { position: relative; width: 0.6rem; height: 0.6rem; border-radius: 99px; background: var(--color-paper); border: 2px solid var(--color-forest); }
 
-  /* ── Fares (radio cards) ────────────────────────────── */
-  .fares { display: grid; gap: 0.85rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); padding-top: 0.75rem; }
-  /* Phones: fares sit side by side and swipe (Skyscanner, Expedia apps), with a peek of the next one. */
-  @media (max-width: 39.99rem) {
-    .fares { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem; margin-inline: -1.25rem; padding: 0.75rem 1.25rem 0.5rem; scrollbar-width: none; }
-    .fares::-webkit-scrollbar { display: none; }
-    .fare { scroll-snap-align: start; }
-  }
-  .fare { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); cursor: pointer; transition: border-color 0.2s, background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .fare:hover { border-color: var(--color-grey-300); }
-  .fare:active { transform: scale(0.99); }
-  .fare:has(input:checked) { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); }
-  .fare:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 3px; }
-  .fare-tag { position: absolute; top: 0; inset-inline-start: 1rem; translate: 0 -50%; padding: 0.2rem 0.65rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
-  .fare-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-  .fare-name { font-size: var(--text-h3); font-weight: 700; line-height: 1.35; }
+  /* ── Fares: a list, all in view; only the chosen one opens its rules ── */
+  .fares { margin-top: 0.5rem; }
+  .fare { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 0.85rem; min-height: 4.5rem; padding-block: 1rem; cursor: pointer; }
+  .fare + .fare { border-top: 1px solid var(--color-line); }
+  .fare:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 3px; border-radius: var(--radius-chip); }
+  .fare-tag { display: block; font-size: var(--text-micro); font-weight: 500; color: var(--color-ink-60); }
+  .fare-name { display: block; font-size: var(--text-h3); font-weight: 700; line-height: 1.35; }
   .fare-radio { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 99px; border: 2px solid var(--color-grey-500); display: grid; place-items: center; transition: border-color 0.2s; }
+  .fare:hover .fare-radio { border-color: var(--color-forest); }
   .fare-radio::after { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 99px; background: var(--color-forest); transform: scale(0); transition: transform 0.2s var(--ease-out-rahal); }
   .fare:has(input:checked) .fare-radio { border-color: var(--color-forest); }
   .fare:has(input:checked) .fare-radio::after { transform: scale(1); }
-  .fare-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.35rem; }
-  .fare-price b { font-size: var(--text-h2); white-space: nowrap; }
-  .fare-diff { min-height: 1.4rem; font-size: var(--text-small); font-weight: 500; color: var(--color-ink-60); }
-  .fare-rules { display: grid; gap: 0.6rem; padding-top: 0.75rem; border-top: 1px solid var(--color-grey-200); }
+  .fare-price { display: flex; flex-direction: column; align-items: flex-end; }
+  .fare-price b { font-size: var(--text-h3); line-height: 1.35; white-space: nowrap; }
+  .fare-rules { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; padding-top: 0.9rem; }
+  .fare:not(:has(input:checked)) .fare-rules { display: none; }
   .rule { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-small); }
   .rule > :global(svg) { color: var(--color-forest); margin-top: 0.1rem; }
   .rule.is-no { color: var(--color-ink-60); }
   .rule.is-no > :global(svg) { color: var(--color-grey-500); }
   .rule-k { display: block; font-size: var(--text-micro); color: var(--color-ink-60); }
   .rule-v { display: block; font-weight: 500; }
-  .fare-pick { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; margin-top: auto; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; transition: background-color 0.2s, color 0.2s; }
-  .fare-pick .p-on { display: none; align-items: center; gap: 0.3rem; }
-  .fare:has(input:checked) .fare-pick { background: var(--color-forest); color: var(--color-paper); }
-  .fare:has(input:checked) .p-on { display: inline-flex; }
-  .fare:has(input:checked) .p-off { display: none; }
   .note { display: flex; gap: 0.4rem; margin-top: 0.85rem; font-size: var(--text-micro); color: var(--color-ink-60); }
 
   /* ── Extra bags ─────────────────────────────────────── */
-  .bags { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; }
-  .bags .stepper { grid-column: 1 / -1; justify-self: end; }
-  /* From small tablets up the stepper sits beside the text; on phones it takes its own line, so the text keeps its width. */
-  @media (min-width: 40rem) { .bags { grid-template-columns: auto minmax(0, 1fr) auto; } .bags .stepper { grid-column: auto; } }
-  .bags-i { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border-radius: var(--radius-chip); background: var(--color-mint); }
+  .bags { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
   .stepper { display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem; border-radius: var(--radius-pill); background: var(--color-grey-100); }
   .st-btn { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-paper); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   .st-btn:hover:not([aria-disabled='true']) { background: var(--color-grey-200); }
@@ -284,7 +270,7 @@ const cfg = {
   .sum-dl :global(.is-sub) { padding-inline-start: 0.75rem; font-size: var(--text-micro); color: var(--color-ink-60); }
   .sum-total { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); font-weight: 700; }
   .sum-total b { font-size: var(--text-h2); }
-  .inst { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.6rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; }
+  .inst { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.6rem; font-size: var(--text-micro); font-weight: 500; color: var(--color-ink-60); }
   .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-grey-200); }
   @media (min-width: 64rem) { .bar-fixed { display: none; } }
 </style>

@@ -35,7 +35,11 @@ import { explore } from '../../../i18n/pages/explore'
 import { places, say } from '../../../data/places'
 import { esimCodes, esimName } from '../../../data/esim-destinations'
 import { regionCounts } from '../../../lib/esim-regions'
-import { sampleFlights, sampleHotels, samplePlans, esimPlans, esimDataSteps, esimMaxDays, hotelCityCentres, kmFromCentre, type SampleLeg } from '../../../data/search-sample'
+import { flatSpots, hotelCard, hotelsIn, type HotelWords } from '../../../lib/hotels'
+import { roomNight } from '../../../lib/price'
+import { planFlight, type LegPlan } from '../../../lib/route-legs'
+import { detailCopy } from '../../../i18n/pages/detail'
+import { sampleFlights, samplePlans, esimPlans, esimDataSteps, esimMaxDays } from '../../../data/search-sample'
 import site from '../../../data/site.json'
 import EsimCheckSheet from '../../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../../components/astro/EsimPhoneCheck.astro'
@@ -73,29 +77,22 @@ const names: Record<string, string> = {
 
 /* ── Flights ─────────────────────────────────────────── */
 const airlineName = (id: string) => site.partners.airlines.find((a) => a.id === id)?.alt ?? id
-/** One leg split into segments for the details panel (a stop = two flights and a wait). */
-const segments = (leg: SampleLeg) => {
-  const s = toMin(leg.dep)
-  if (!leg.stops) return { arr: s + leg.dur, segs: [{ a: s, b: s + leg.dur, from: 'A', to: 'B', len: leg.dur }], wait: 0 }
-  const f1 = Math.round((leg.dur * 0.4) / 5) * 5
-  const wait = Math.round((leg.dur * 0.22) / 5) * 5
-  return { arr: s + leg.dur, wait, segs: [{ a: s, b: s + f1, from: 'A', to: 'V', len: f1 }, { a: s + f1 + wait, b: s + leg.dur, from: 'V', to: 'B', len: leg.dur - f1 - wait }] }
-}
 /** The opened card's timeline: airports as points, flights and the wait between them. */
 type Point = { k: 'at'; t: number; at: string } | { k: 'fly' | 'wait'; len: number }
-const timeline = (seg: ReturnType<typeof segments>): Point[] =>
+const timeline = (seg: LegPlan): Point[] =>
   seg.segs.flatMap((s, n) => [
     ...(n ? [{ k: 'wait' as const, len: seg.wait }] : []),
     { k: 'at' as const, t: s.a, at: s.from },
     { k: 'fly' as const, len: s.len },
     { k: 'at' as const, t: s.b, at: s.to },
   ])
-const flights = sampleFlights.map((x, i) => {
+/** Baghdad to Istanbul first; the script redraws the legs for the route in the address (src/scripts/flight-legs.ts). */
+const flights = sampleFlights.map((flight, i) => {
+  const x = { ...flight, ...planFlight(flight, 'BGW', 'IST', new Date(), new Date()) }
   const h = toMin(x.out.dep) / 60
   const slot = h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night'
   const total = x.out.dur + x.back.dur
-  const out = segments(x.out)
-  const back = segments(x.back)
+  const { out, back } = x
   const r = t.compare.rows
   const arr = (m: number) => `${hm(m)}${m >= 1440 ? ' +1' : ''}`
   const stops = (n: number) => (n === 0 ? t.flights.direct : t.flights.stop)
@@ -127,34 +124,26 @@ const flightPills = [
 const hotelPills = [
   { id: 'price', label: v.flights.price },
   { id: 'stars', label: t.hotels.stars },
-  { id: 'top', label: v.hotels.score },
+  { id: 'km', label: t.compare.rows.distance },
   { id: 'opts', label: t.hotels.options },
-  { id: 'amen', label: v.hotels.amenities },
 ] as const
 const flightSorts = [['best', t.flights.sort.best, bestF], ['cheap', t.flights.sort.cheap, cheapF], ['fast', t.flights.sort.fast, fastF]] as const
 
 /* ── Hotels ──────────────────────────────────────────── */
 const listSep = locale === 'en' ? ', ' : '، '
-const hotels = sampleHotels.map((x, i) => {
-  const word = x.score >= 9 ? t.hotels.rating[0] : x.score >= 8 ? t.hotels.rating[1] : t.hotels.rating[2]
-  // Taxes and fees are always in the shown price (Booking / Airbnb style), rounded like the client does.
-  const taxAmt = Math.round((x.price * x.tax) / 100 / 250) * 250
-  const r = t.compare.rows
-  const cmp = [
-    [r.stars, num(x.stars)],
-    [r.rating, `${num(x.score)} ${word}`],
-    [r.distance, `${num(kmFromCentre(x.at))} ${v.hotels.km}`],
-    [r.cancel, x.free ? r.cancelFree : r.cancelFee],
-    [r.breakfast, x.bf ? r.yes : r.no],
-    [r.amenities, x.amen.map((a) => v.hotels.amen[a]).join(listSep)],
-  ]
-  // rec: a good rating for the price comes first.
-  return { ...x, i, word, taxAmt, all: x.price + taxAmt, rec: Math.round((x.price / 1000) * (10.6 - x.score) ** 2), cmp }
-})
+const nearWords = pick(detailCopy, locale, 'detail').hotel
+const kmWord = v.hotels.km.split(' ')[0]!
+const hotelWords: HotelWords = { fromCentre: v.hotels.km, km: kmWord, nearestMetro: nearWords.nearby.find((n) => n.k === 'metro')!.label, rows: t.compare.rows }
+/** Real hotels (src/lib/hotels.ts). The page is built with Istanbul's; hotel-city.ts brings in any other city's. */
+const hotelCards = hotelsIn('IST').map((h) => hotelCard(h, locale, hotelWords))
+const hotels = [...hotelCards].sort((a, b) => a.rec - b.rec).map((c) => ({ ...c, i: c.h.slot, km: c.h.km, all: roomNight(c.h.price, 1, c.h.tax) }))
+const spots = flatSpots(hotels.map((x) => x.h))
 const cheapH = by(hotels, (x) => x.all)
-const recH = by(hotels, (x) => x.rec)
-const topH = by(hotels, (x) => -x.score)
-const hotelSorts = [['rec', t.hotels.sort.rec, recH], ['cheap', t.hotels.sort.cheap, cheapH], ['rating', t.hotels.sort.rating, topH]] as const
+const recH = hotels[0]!
+const nearH = by(hotels, (x) => x.km)
+const hotelSorts = [['rec', t.hotels.sort.rec, recH], ['cheap', t.hotels.sort.cheap, cheapH], ['near', t.hotels.sort.near, nearH]] as const
+/** Flight and eSIM prices are samples; the hotels are real, so their note says what isn't. */
+const sampleNote = service === 'hotels' ? v.hotels.sample : t.sample
 const compact = (n: number) => new Intl.NumberFormat(numberLocale[locale], { notation: 'compact', maximumFractionDigits: 0 }).format(n)
 
 /* ── eSIM ────────────────────────────────────────────── */
@@ -201,8 +190,9 @@ const cfg = {
   base: service === 'flights' ? cheapF.price : cheapH.all,
   dates,
   unlimited: t.esim.unlimited,
-  centres: service === 'hotels' ? hotelCityCentres : undefined,
+  hotelWords: service === 'hotels' ? { ...hotelWords, rows: Object.fromEntries((['stars', 'distance', 'cancel', 'cancelFree', 'cancelFee', 'breakfast', 'yes', 'no'] as const).map((k) => [k, t.compare.rows[k]])) } : undefined,
   cmp: { ...t.compare, price: t.compare.rows.price, perNight: t.pricing.perNight, total: t.pricing.total, perPerson: t.flights.perPerson, select: t.select },
+  legs: service === 'flights' ? { h: t.flights.h, m: t.flights.m, direct: t.flights.direct, stop: t.flights.stop, layover: v.flights.layover, tags: v.flights.tags } : undefined,
   mapUi: { ...v.hotels.mapUi, title: v.hotels.map },
   listSep,
 }
@@ -210,8 +200,9 @@ const cfg = {
 
 <Base locale={locale} path={`/search/${service}`} pageId={`search-${service}`} title={titles[service]} noindex>
   <div class:list={['results-page bg-grey-50 pb-24', `is-${service}`, service !== 'esim' && 'is-pills']} data-search={JSON.stringify(cfg)}>
-    {/* Laptops: the map is open beside the hotels from the first paint, unless the visitor turned it off. */}
-    {service === 'hotels' && <script is:inline>(function () { const r = document.currentScript.parentElement; if (matchMedia('(min-width: 80rem)').matches && !/[?&]view=list/.test(location.search)) r.classList.add('is-map') })()</script>}
+    {/* Laptops: the map is open beside the hotels from the first paint, unless the visitor turned it off.
+        Another city than the built one: its hotels stay unseen until they are in (hotel-city.ts). */}
+    {service === 'hotels' && <script is:inline>(function () { const r = document.currentScript.parentElement; if (matchMedia('(min-width: 80rem)').matches && !/[?&]view=list/.test(location.search)) r.classList.add('is-map'); if (/[?&]dest=(?!IST)/.test(location.search)) r.classList.add('is-swap') })()</script>}
     <!-- Summary of the search (filled from the URL). -->
     <div class="sum-bar">
       <div class="container-x summary">
@@ -400,19 +391,16 @@ const cfg = {
                               )}
                             </fieldset>
                           ) : (
-                            <fieldset class="group" data-group={p.id} data-any={p.id === 'opts' || p.id === 'amen' ? '' : undefined} data-min={p.id === 'top' ? '' : undefined}>
+                            <fieldset class="group" data-group={p.id} data-any={p.id === 'opts' ? '' : undefined} data-max={p.id === 'km' ? '' : undefined}>
                               <legend>{p.label}</legend>
                               {p.id === 'stars' && [5, 4, 3].map((n) => (
                                 <label class="check"><input type="checkbox" value={n} data-name={v.hotels.chips.five.replace('5', num(n))} /><span class="st" role="img" aria-label={v.hotels.chips.five.replace('5', num(n))}>{Array.from({ length: n }, () => <Icon name="star" className="size-4" />)}</span><span class="opt" data-opt /></label>
                               ))}
-                              {p.id === 'top' && [9, 8].map((n) => (
-                                <label class="check"><input type="checkbox" value={n} data-name={v.hotels.chips.top.replace('9', num(n))} /><span><bdi>{num(n)}+</bdi> {t.hotels.rating[9 - n]}</span><span class="opt" data-opt /></label>
+                              {p.id === 'km' && [1, 3, 5].map((n) => (
+                                <label class="check"><input type="checkbox" value={n} data-name={`${nearWords.upTo} ${num(n)} ${v.hotels.km}`} /><span>{nearWords.upTo} {num(n)} {kmWord}</span><span class="opt" data-opt /></label>
                               ))}
                               {p.id === 'opts' && ([['free', t.hotels.free], ['bf', t.hotels.breakfast]] as const).map(([k, label]) => (
                                 <label class="check"><input type="checkbox" value={k} /><span>{label}</span><span class="opt" data-opt /></label>
-                              ))}
-                              {p.id === 'amen' && (['wifi', 'pool', 'parking', 'food', 'family', 'gym'] as const).map((a) => (
-                                <label class="check"><input type="checkbox" value={a} /><span>{v.hotels.amen[a]}</span><span class="opt" data-opt /></label>
                               ))}
                               {p.id === 'stops' && (
                                 <>
@@ -465,7 +453,7 @@ const cfg = {
                 {/* Phones and tablets: one-tap filters beside the sort; on laptops the pills already show every filter. */}
                 <div class="qchips" role="group" aria-label={v.flights.quick} data-drag>
                   {(service === 'hotels'
-                    ? ([['opts:free', v.hotels.chips.free], ['opts:bf', v.hotels.chips.bf], ['stars:5', v.hotels.chips.five], ['top:9', v.hotels.chips.top]] as const)
+                    ? ([['opts:free', v.hotels.chips.free], ['opts:bf', v.hotels.chips.bf], ['stars:5', v.hotels.chips.five]] as const)
                     : ([['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.chips.morning], ['slot:evening', v.flights.chips.evening], ['bag:30', v.flights.chips.bag30]] as const)
                   ).map(([k, label]) => (
                     <button type="button" class="qchip" data-chip={k} aria-pressed="false"><Icon name="check" className="qchip-i size-4" />{label}</button>
@@ -499,7 +487,7 @@ const cfg = {
                 <div class="f-head h-head">
                   <div class="h-n">
                     <h2 class="f-count" tabindex="-1" data-count-line><span data-count>{num(count)}</span> <span data-count-word>{resultWord(count)}</span></h2>
-                    <p class="text-micro text-soft">{t.sample}</p>
+                    <p class="text-micro text-soft">{sampleNote}. <a href="https://www.openstreetmap.org/copyright" class="osm" target="_blank" rel="noopener">© OpenStreetMap</a></p>
                   </div>
                   <button type="button" role="switch" aria-checked="false" class="msw" data-map-switch>
                     <Icon name="place" className="size-4" /><span>{v.hotels.map}</span><span class="msw-t" aria-hidden="true"><i /></span>
@@ -620,7 +608,7 @@ const cfg = {
                   {
                     service === 'hotels' && (
                       <ol class="list" data-list>
-                        {hotels.map((x) => <HotelRow locale={locale} hotel={x} />)}
+                        {hotels.map((x) => <HotelRow locale={locale} card={x} />)}
                       </ol>
                     )
                   }
@@ -646,9 +634,9 @@ const cfg = {
                         <path d="M0 120 H400 M0 64 H400 M130 0 V300 M260 0 V300 M40 0 L360 300 M330 0 L60 300" class="m-road" />
                         <path d="M0 160 C120 150 210 96 400 110" class="m-main" />
                       </svg>
-                      <p class="map-note"><Icon name="info" className="size-4" /><span class="note-flat">{v.hotels.mapNote}</span><span class="note-gl">{v.hotels.mapNoteLive}</span></p>
-                      {hotels.map((x) => (
-                        <button type="button" class="pin" data-pin={x.i} data-at={JSON.stringify(x.at)} style={`inset-inline-start:${x.x}%;top:${x.y}%`} data-name={`${t.hotels.name} ${num(x.i + 1)}`} aria-label={`${t.hotels.name} ${num(x.i + 1)}${listSep}${money(x.all)}`}>
+                      <p class="map-note"><Icon name="info" className="size-4" />{v.hotels.mapNote}</p>
+                      {hotels.map((x, n) => (
+                        <button type="button" class="pin" data-pin={x.i} data-at={JSON.stringify(x.h.at)} style={`left:${spots[n]!.x}%;top:${spots[n]!.y}%`} data-name={x.name} aria-label={`${x.name}${listSep}${money(x.all)}`}>
                           <bdi data-pin-price={x.i}>{compact(x.all)}</bdi>
                         </button>
                       ))}
@@ -657,12 +645,12 @@ const cfg = {
                           <li class="mini" data-mini={x.i}>
                             <SitePhoto photo={hotelGallery(x.i)[0]!} alt="" sizes="5.5rem" widths={[120, 240, 360]} class="mini-ph" />
                             <div class="mini-body">
-                              <p class="mini-st" role="img" aria-label={starsLabel(locale, x.stars)}>{Array.from({ length: x.stars }, () => <Icon name="star" className="size-3" />)}</p>
-                              <p class="mini-name">{t.hotels.name} {num(x.i + 1)}</p>
-                              <p class="text-micro text-soft"><span class="mini-score">{num(x.score)} {x.word}</span> · <bdi>{num(kmFromCentre(x.at))}</bdi> {v.hotels.km}</p>
+                              <p class="mini-st" role="img" aria-label={starsLabel(locale, x.h.stars ?? 0)} data-h-stars hidden={!x.h.stars}>{Array.from({ length: 5 }, (_, n) => <span hidden={n >= (x.h.stars ?? 0)}><Icon name="star" className="size-3" /></span>)}</p>
+                              <p class="mini-name" data-h-name>{x.name}</p>
+                              <p class="mini-at text-micro text-soft" data-h-place>{x.place}</p>
                               <p class="mini-foot"><span class="font-bold" data-mini-price={x.i}>{money(x.all)}</span> <span class="text-micro text-soft pm-n">/ {t.hotels.night}</span><span class="text-micro text-soft pm-t">{t.hotels.total} · <span data-nights-label>…</span></span></p>
                             </div>
-                            <a href={L(`/hotel/${x.i + 1}`)} class="mini-link" data-detail><span class="sr-only">{t.select} {t.hotels.name} {num(x.i + 1)}</span></a>
+                            <a href={L(`/hotel/${x.h.n}`)} class="mini-link" data-detail data-h-say={t.select} aria-label={`${t.select} ${x.name}`} />
                           </li>
                         ))}
                       </ul>
@@ -687,7 +675,7 @@ const cfg = {
                     <button type="button" class="cmp-x" data-cmp-close aria-label={t.compare.close}><Icon name="close" className="size-5" /></button>
                   </div>
                   <div class="cmp-body" data-cmp-body role="region" aria-labelledby="cmp-title" tabindex="0" />
-                  <p class="cmp-note text-micro text-soft">{t.sample}</p>
+                  <p class="cmp-note text-micro text-soft">{sampleNote}</p>
                 </div>
               </div>
             </section>
@@ -1084,13 +1072,15 @@ const cfg = {
      Tablets: map above the list, tall. Laptops (80rem+): list and map side by side, map sticky. */
   .h-wrap { display: grid; gap: 1rem; }
   .map { display: none; position: relative; overflow: hidden; border-radius: var(--radius-card); border: 1px solid var(--color-grey-200); background: var(--color-grey-100); }
+  .osm { white-space: nowrap; text-decoration: underline; text-underline-offset: 0.25em; }
+  .is-swap [data-list], .is-swap .map > *, .is-swap [data-count-line] { visibility: hidden; }
   .is-map .map { display: block; order: -1; }
   .map :global(.map-gl) { position: absolute; inset: 0; }
   .map :global(.maplibregl-map) { font: inherit; }
   .map :global(.maplibregl-ctrl-attrib) { font-size: 0.6875rem; }
   .has-gl .map-art { display: none; }
-  .note-gl, .has-gl .note-flat { display: none; }
-  .has-gl .note-gl { display: inline; }
+  /* The live map shows each hotel where it really is, so only the flat stand-in is marked as a sample. */
+  .has-gl .map-note { display: none; }
   .map-bar, .minis { display: none; }
   @media (max-width: 47.99rem) {
     .is-map .map { position: fixed; inset: 0; z-index: 50; height: 100dvh; border: 0; border-radius: 0; }
@@ -1114,7 +1104,8 @@ const cfg = {
     .mini-body { display: grid; align-content: start; gap: 0.15rem; min-width: 0; }
     .mini-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mini-st { display: flex; gap: 0.1rem; }
-    .mini-score { font-weight: 700; color: var(--color-forest); }
+    .mini-st[hidden], .mini-st [hidden] { display: none; }
+    .mini-at { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mini-foot { margin-top: 0.3rem; }
     .mini-link { position: absolute; inset: 0; border-radius: inherit; }
     .mini-link:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
@@ -1136,7 +1127,6 @@ const cfg = {
   .m-main { stroke: var(--color-paper); stroke-width: 10; fill: none; }
   .map-note { position: absolute; z-index: 2; top: 0.75rem; inset-inline-start: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); font-size: var(--text-micro); font-weight: 500; }
   .pin { position: absolute; translate: -50% -50%; min-height: 2.25rem; padding-inline: 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-forest); font-size: var(--text-small); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, color 0.2s, scale 0.2s var(--ease-out-rahal); }
-  :global([dir="rtl"]) .pin { translate: 50% -50%; }
   .pin::before { content: ""; position: absolute; inset: -0.4rem; }
   .pin[hidden] { display: none; }
   .pin:hover, .pin.is-hot, .pin.is-on { background: var(--color-forest); color: var(--color-paper); z-index: 2; scale: 1.08; }
