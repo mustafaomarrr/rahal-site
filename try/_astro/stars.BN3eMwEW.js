@@ -1,0 +1,1 @@
+import{i as e}from"./i18n.CZ66O_OS.js";var t={ar:`{n} من {t} نجوم`,en:`{n} out of {t} stars`,ku:`{n} لە {t} ئەستێرە`};function n(n,r,i=5){let a=String(n).toLowerCase(),o=a.startsWith(`en`)?`en`:a.startsWith(`ku`)||a.startsWith(`ckb`)?`ku`:`ar`,s=new Intl.NumberFormat(e[o]);return t[o].replace(`{n}`,s.format(r)).replace(`{t}`,s.format(i))}export{n as t};
