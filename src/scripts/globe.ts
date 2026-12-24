@@ -216,10 +216,12 @@ function init(root: HTMLElement) {
     }
   }
 
-  // His 8K earth map in three sizes: a light one paints first, then the sharp one replaces it.
-  // Phones and the plain canvas stop at 4096 / 2048 to save memory.
+  // His 8K earth map in three sizes: the light one paints first; a sharp one replaces it once someone uses the
+  // globe (drag, arrow keys, a city). Phones, the plain canvas and data-saver visitors stay on the light one.
   const base = root.dataset.texture ?? '/globe/earth'
-  const big = renderer.maxTexture >= 8192 && Math.min(screen.width, screen.height) >= 700 ? 8192 : renderer.maxTexture >= 4096 ? 4096 : 2048
+  const phone = Math.min(screen.width, screen.height) < 700
+  const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+  const big = phone || saveData || renderer.maxTexture < 4096 ? 2048 : renderer.maxTexture >= 8192 ? 8192 : 4096
   const fetchTexture = (size: number, then?: () => void) => {
     const img = new Image()
     img.decoding = 'async'
@@ -232,7 +234,15 @@ function init(root: HTMLElement) {
     }
     img.src = `${base}-${size}.webp`
   }
-  fetchTexture(2048, big > 2048 ? () => fetchTexture(big) : undefined)
+  let used = false
+  let sharp = big <= 2048
+  const sharpen = () => {
+    used = true
+    if (sharp || !texReady) return
+    sharp = true
+    fetchTexture(big)
+  }
+  fetchTexture(2048, () => used && sharpen())
 
   // ── Projection ───────────────────────────────────────────────────────
   const radius = () => W * 0.47
@@ -401,6 +411,7 @@ function init(root: HTMLElement) {
   stage.addEventListener('pointerdown', (e) => {
     if ((e.target as HTMLElement).closest('button')) return
     stage!.setPointerCapture(e.pointerId)
+    sharpen()
     dragging = true
     vel = velLat = 0
     tweens = []
@@ -446,6 +457,7 @@ function init(root: HTMLElement) {
     const d = m[e.key]
     if (!d) return
     e.preventDefault()
+    sharpen()
     lastInput = performance.now()
     flyTo(lon0 + d[0], lat0 + d[1], 260)
   })
@@ -455,6 +467,7 @@ function init(root: HTMLElement) {
   let hideTimer = 0
   function open(p: (typeof pins)[number], how: 'hover' | 'pin') {
     clearTimeout(hideTimer)
+    sharpen()
     if (how === 'pin') pinned = true
     if (active === p) return
     active = p
