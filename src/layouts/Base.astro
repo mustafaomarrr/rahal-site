@@ -140,13 +140,14 @@ const fontCss = hasFont
   <body data-page={pageId} data-locale={locale}>
     <a href="#main" class="sr-only z-[60] rounded-pill bg-volt px-5 py-3 font-medium focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{t.a11y.skip}</a>
     <Header locale={locale} path={path} pageId={pageId} />
+    {/* Before the page's content: on a results page the search's loader is there before the first result is. */}
+    <PageLoader locale={locale} results={pageId.startsWith('search-') ? pageId.slice(7) : undefined} />
     <main id="main" tabindex="-1" class="focus:outline-none">
       <slot />
     </main>
     <Footer locale={locale} path={path} compact={pageId === 'checkout'} />
     <BottomNav locale={locale} path={path} />
     <HandoffSheet locale={locale} />
-    <PageLoader locale={locale} results={pageId.startsWith('search-') ? pageId.slice(7) : undefined} />
     <script>
       import '../scripts/reveal'
       import '../scripts/drag-scroll'
