@@ -37,8 +37,14 @@ const CITY_GUIDE: Record<string, string> = {
   KUL: 'malaysia', DPS: 'indonesia', LHR: 'united-kingdom', BAH: 'bahrain', BKK: 'thailand', MLE: 'maldives',
 }
 
-/** Cities with a photo of their own: their country's guide photo shows another place (Petra from above for Jordan, Isfahan for Iran). */
+/** Cities with a photo of their own: the Iraqi cities people fly from, each by a landmark, and cities whose country's
+ *  guide photo shows another place (Petra from above for Jordan, Isfahan for Iran). */
 const CITY_PHOTOS: Record<string, SitePhoto> = {
+  BGW: P('1737314417275-92a2657112c8', 'نصب الشهيد ببغداد', 'The Martyr Monument in Baghdad', 'مۆنۆمێنتی شەهید لە بەغدا'),
+  EBL: P('1564810253189-5ad91b0b5b57', 'بوابة قلعة أربيل', 'The gate of the Erbil Citadel', 'دەروازەی قەڵای هەولێر'),
+  BSR: P('1711611490014-985ba5bf209d', 'الجسر المعلّق فوق الماي بالبصرة', 'The cable-stayed bridge over the water in Basra', 'پردی هەڵواسراو لە بەسرە'),
+  NJF: P('1700469520191-005d1eaa5dbb', 'قبة ومنارة العتبة العلوية بالنجف', 'The golden dome and minaret of the Imam Ali Shrine in Najaf', 'گومەز و منارەی ئاڵتوونی مەزارگەی ئیمام عەلی لە نەجەف'),
+  ISU: P('1751656921974-8c34996c5159', 'قبة الجامع الكبير بالسليمانية', 'The dome of the Great Mosque in Sulaymaniyah', 'گومەزی مزگەوتی گەورەی سلێمانی'),
   AMM: P('1679781872171-17d2a618f0a6', 'جبل القلعة وعلم الأردن فوق عمّان', 'The Citadel and the Jordanian flag above Amman', 'قەڵا و ئاڵای ئوردن لەسەر عەممان'),
   IKA: P('1629573649283-837662c759a1', 'برج آزادي وحديقته بطهران', 'The Azadi Tower and its garden in Tehran', 'بورجی ئازادی و باخەکەی لە تاران'),
   AQJ: P('1615811648503-479d06197ff3', 'الخزنة المنحوتة بالصخر في البتراء', 'The Treasury carved into the rock at Petra', 'خەزنەی هەڵکۆڵراو لە بەرد لە پێترا'),

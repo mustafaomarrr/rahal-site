@@ -65,9 +65,9 @@ export const places: Place[] = [
 
 export const say = (t: Text, locale: Locale) => t[locale] ?? t.ar
 
-/** Places of one kind, in this language: { code, city, line } as the search boxes use them, plus `hay`: every name in every language, to search in. */
+/** Places of one kind, in this language: { code, city, line, flag } as the search boxes use them (no flag inside Iraq), plus `hay`: every name in every language, to search in. */
 export const placesFor = (kind: Place['kind'], locale: Locale) =>
-  places.filter((p) => p.kind === kind).map((p) => ({ code: p.code, city: say(p.name, locale), line: say(p.line, locale), popular: Boolean(p.popular), hay: [...Object.values(p.name), ...Object.values(p.line), ...(p.also ?? [])].join(' ') }))
+  places.filter((p) => p.kind === kind).map((p) => ({ code: p.code, city: say(p.name, locale), line: say(p.line, locale), popular: Boolean(p.popular), flag: p.country ? `/flags/${p.country.toLowerCase()}.svg` : undefined, hay: [...Object.values(p.name), ...Object.values(p.line), ...(p.also ?? [])].join(' ') }))
 
 /** Places by code, in the order given (for hand-picked rows such as the homepage destinations). */
 export const placesByCode = (codes: readonly string[], locale: Locale) =>
