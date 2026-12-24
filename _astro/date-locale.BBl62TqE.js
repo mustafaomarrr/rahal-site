@@ -1,0 +1,1 @@
+function e(e){let t=e.split(`-u-`)[0],n=t.split(`-`)[0];return`${new Intl.DateTimeFormat(t).resolvedOptions().locale.split(`-`)[0]===n?t:n===`ckb`?`ar-IQ`:t}-u-nu-latn-ca-gregory`}export{e as t};
