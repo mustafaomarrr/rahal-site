@@ -5,6 +5,7 @@
  */
 import { announcer, carryQuery, fmt, followTabs, readTrip, saveShare, setText, tripBase, tripFactor } from './detail-common'
 import { roomNight } from '../lib/price'
+import { waitIn } from './loader'
 import { freeCancelBy } from '../lib/trip-rules'
 
 type Cfg = {
@@ -131,9 +132,11 @@ export function initHotelDetail() {
       async ([e]) => {
         if (!e.isIntersecting) return
         io.disconnect()
+        const done = waitIn(map)
         const gl = await import('./hotel-map')
           .then(({ mountHotelMap }) => mountHotelMap({ box: map, pins: [...map.querySelectorAll<HTMLElement>('[data-pin]')], lang: document.documentElement.lang || 'ar', ui: cfg.mapUi, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, pad: () => ({ top: 0, bottom: 0 }), inPage: true }))
           .catch(() => null)
+        done()
         if (gl) gl.fit(['0'], false)
         else map.hidden = true
       },

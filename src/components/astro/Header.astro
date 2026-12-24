@@ -335,15 +335,30 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
   // Hide on scroll down, show on scroll up (never while a menu is open or keyboard focus is inside).
   // Tabbing back into a hidden bar brings it down, so nobody moves through links they can't see.
   const keyboardInside = () => !!header?.querySelector(':focus-visible')
-  header?.addEventListener('focusin', () => { if (keyboardInside()) header.classList.remove('is-hidden') })
-  let last = window.scrollY
-  window.addEventListener(
-    'scroll',
-    () => {
-      const y = window.scrollY
-      header?.classList.toggle('is-hidden', y > last && y > 140 && !anyOpen() && !keyboardInside())
-      last = y
-    },
-    { passive: true },
-  )
+  header?.addEventListener('focusin', () => { if (keyboardInside()) { hidden = false; header.classList.remove('is-hidden') } })
+  // It takes a real move to change it (12px down hides, 24px up shows), so a resting thumb, a trackpad's last few
+  // pixels or the bounce at the page's ends don't make it blink. It stays while a link glides to a place on the page.
+  let hidden = false
+  let turn = window.scrollY
+  let queued = false
+  const place = () => {
+    queued = false
+    const doc = document.documentElement
+    const y = Math.max(0, Math.min(window.scrollY, doc.scrollHeight - window.innerHeight))
+    turn = hidden ? Math.max(turn, y) : Math.min(turn, y)
+    if (hidden ? turn - y > 24 : y - turn > 12) {
+      hidden = !hidden
+      turn = y
+    }
+    if (hidden && (y <= 140 || doc.classList.contains('glide') || anyOpen() || keyboardInside())) {
+      hidden = false
+      turn = y
+    }
+    header?.classList.toggle('is-hidden', hidden)
+  }
+  window.addEventListener('scroll', () => {
+    if (queued) return
+    queued = true
+    requestAnimationFrame(place)
+  }, { passive: true })
 </script>

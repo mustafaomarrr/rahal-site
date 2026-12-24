@@ -1,0 +1,28 @@
+---
+/** The two loader directions that were not picked, for /dev/loader only. Same logo shapes, other motion. */
+import { LOGO_BOX, LOGO_HA, LOGO_LAM, LOGO_ROAD } from '../../../lib/logo-paths'
+interface Props { way: 'strokes' | 'fill'; small?: boolean }
+const { way, small = false } = Astro.props
+const parts = [LOGO_HA, LOGO_ROAD, LOGO_LAM]
+const box = small && way === 'fill' ? '-.6 -.4 19.4 22.4' : LOGO_BOX
+const ink = small && way === 'fill' ? [LOGO_LAM] : parts
+---
+<span class:list={['ot', way, small && 'is-small']} aria-hidden="true">
+  <svg viewBox={box} fill="none">
+    {ink.map((d) => <path class="t" d={d} />)}
+    <g class="ink">{ink.map((d) => <path class="i" d={d} />)}</g>
+  </svg>
+</span>
+<style>
+  .ot { display: inline-block; width: 5.5rem; line-height: 0; color: var(--color-forest); }
+  .ot svg { display: block; width: 100%; height: auto; }
+  .ot.is-small { width: 1.5rem; } .ot.strokes.is-small { width: 2rem; }
+  .t { fill: var(--rl-track, var(--color-grey-200)); } .is-small .t { fill: var(--rl-track, var(--color-grey-300)); }
+  .i { fill: var(--rl-ink, currentColor); }
+  :global(.surface-forest) .ot { color: var(--color-volt); --rl-track: var(--color-forest-700); }
+  .strokes .i { animation: st 1.8s linear infinite both; }
+  .strokes .i:nth-child(2) { animation-delay: 0.25s; } .strokes .i:nth-child(3) { animation-delay: 0.5s; }
+  @keyframes st { 0% { opacity: 0; } 18%, 50% { opacity: 1; } 72%, 100% { opacity: 0; } }
+  .fill .ink { animation: fl 2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  @keyframes fl { 0% { clip-path: inset(0 0 0 100%); } 45%, 55% { clip-path: inset(0); } 100% { clip-path: inset(0 100% 0 0); } }
+</style>

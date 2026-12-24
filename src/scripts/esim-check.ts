@@ -7,6 +7,7 @@
 import { NOT_PHONE, brandFromQuery, collapse, prepare, search } from '../lib/esim-match'
 import { ESIM_PHONE_KEY } from '../lib/esim-phone'
 import { formatPageNumber } from '../lib/i18n'
+import { waitIn } from './loader'
 
 type Support = 'yes' | 'regional' | 'no'
 type Row = [brand: string, model: string, support: Support, note: string, year: number, source: string, aliases: string[]]
@@ -73,7 +74,17 @@ function init(root: HTMLElement) {
       })
     return loading
   }
-  const whenReady = (fn: () => void) => (index ? fn() : void ready().then(() => index && fn()))
+  /** Someone typed or picked a brand before the phone list was here: the field shows that it's on its way. */
+  let waiting: (() => void) | null = null
+  const whenReady = (fn: () => void) => {
+    if (index) return fn()
+    waiting ??= waitIn(input.parentElement!, 'end')
+    void ready().then(() => {
+      waiting?.()
+      waiting = null
+      if (index) fn()
+    })
+  }
   const t = data.t
 
   const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!
