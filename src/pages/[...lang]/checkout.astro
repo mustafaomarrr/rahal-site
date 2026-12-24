@@ -28,6 +28,7 @@ import { searchCopy } from '../../i18n/pages/search'
 import { detailCopy } from '../../i18n/pages/detail'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { places, say } from '../../data/places'
+import { esimPlaceNames } from '../../data/esim-destinations'
 import { visaOffers } from '../../data/visa-booking'
 import { sampleFlights, sampleHotels, samplePlans, sampleTrip, tripBundle } from '../../data/search-sample'
 import { accountArea } from '../../i18n/pages/account-area'
@@ -95,8 +96,8 @@ const cf = d.confirm
 const brand = pick(ui, locale, 'ui').brand
 const cfJs = { ref: cf.ref, copied: cf.copied, calendarDone: cf.calendarDone, shareCopied: cf.shareCopied, shareFail: cf.shareFail, copyFail: cf.copyFail, nth: cf.nth, today: cf.today, cal: cf.cal, months: k.pay.months, brand, home: L('/') }
 const hf = pick(homeFinder, locale, 'home-finder')
-/** Place names for every code, from the one list in src/data/places.ts. */
-const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
+/** Place names for every code: every eSIM country and bundle, then the cities and countries in src/data/places.ts. */
+const names: Record<string, string> = { ...esimPlaceNames(locale), ...Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)])) }
 const picks: Picks = {
   intl: numberLocale[locale],
   currency: c.currency,
@@ -141,7 +142,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 ---
 
 <Base locale={locale} path="/checkout" pageId="checkout" title={k.title} noindex>
-  <div class="co bg-grey-50 pb-32 lg:pb-20" data-co={JSON.stringify(cfg)} data-picks={JSON.stringify(picks)}>
+  <div class="co bg-paper pb-32 lg:pb-20" data-co={JSON.stringify(cfg)} data-picks={JSON.stringify(picks)}>
     <!-- Stepper -->
     <div class="border-b border-grey-200 bg-paper" data-chrome>
       <div class="container-x flex items-center gap-4 py-4 lg:py-5">
@@ -172,10 +173,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
           <div class="signin mt-6" data-signin>
             <LineIcon name="person" class="size-8" />
             <p class="signin-text text-small" data-signin-text data-signed={k.trip.signedIn}>{k.trip.signIn}</p>
-            <a href={L('/sign-in') + '?next=checkout'} class="btn btn-forest btn-sm" data-signin-cta>{k.trip.signInCta}</a>
+            <a href={L('/sign-in') + '?next=checkout'} class="btn btn-outline btn-sm" data-signin-cta>{k.trip.signInCta}</a>
           </div>
 
-          <ul class="mt-6 grid gap-4">
+          <ul class="items mt-6" data-items>
             <li class="item" data-item="flight">
               <div class="item-head">
                 <span class="ico"><LineIcon name="flight" class="size-7" /></span>
@@ -345,10 +346,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             {extras.map((x) => (
               <li>
                 <button type="button" class="extra" aria-pressed="false" data-extra={x.id}>
-                  <LineIcon name={x.icon} class="size-10" />
-                  <span class="mt-4 block font-bold">{x.name}</span>
-                  <span class="mt-1 block text-small text-ink-60">{x.line}</span>
-                  <span class="mt-auto flex w-full items-center justify-between gap-2 pt-4">
+                  <LineIcon name={x.icon} class="size-9" />
+                  <span class="block font-bold">{x.name}</span>
+                  <span class="block text-small text-ink-60">{x.line}</span>
+                  <span class="extra-end">
                     <span class="text-small"><b class="text-body">{money(x.price)}</b>{x.per && <span class="text-ink-60"> {k.extras.perPerson}</span>}</span>
                     <span class="tog"><span class="off"><Icon name="plus" className="size-4" />{k.extras.add}</span><span class="on"><Icon name="check" className="size-4" />{k.extras.added}</span></span>
                   </span>
@@ -425,7 +426,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             <p class="text-h2 font-bold tabular-nums" data-total>{money(sampleTotal)}</p>
           </div>
           <p class="text-micro text-ink-60">{k.taxes}</p>
-          <p class="aq mt-4"><LineIcon name="instalments" class="size-6" /><span>{k.orMonthly} <b data-monthly>…</b> {k.perMonth}</span></p>
+          <p class="aq mt-3">{k.orMonthly} <b data-monthly>…</b> {k.perMonth}</p>
           <p class="mt-4 flex items-center gap-2 text-micro text-ink-60"><Icon name="lock" className="size-4" />{k.gateway.secure}</p>
         </div>
       </aside>
@@ -567,7 +568,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               </ol>
               <div class="esim-check mt-5">
                 <p class="min-w-0 flex-1 text-small font-medium">{cf.esim.check}</p>
-                <a href={L('/services/esim/check')} class="btn btn-forest btn-sm">{cf.esim.checkCta}<Icon name="chevron" className="size-4" /></a>
+                <a href={L('/services/esim/check')} class="btn btn-outline btn-sm">{cf.esim.checkCta}</a>
               </div>
               <a href={L('/services/esim/install')} class="mt-3 inline-flex min-h-12 items-center gap-2 text-small font-bold underline underline-offset-4"><Icon name="qr" className="size-4" />{esimGuide}</a>
             </section>
@@ -618,9 +619,11 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 </Base>
 
 <style is:global>
-  /* The eSIM phone check shows only while the eSIM extra is in the trip. */
-  .co .esim-need { display: none; }
-  .co:has([data-extra='esim'][aria-pressed='true']) .esim-need { display: flex; }
+  /* The eSIM phone check shows only while the trip has an eSIM: as an extra, or as its own item. */
+  .co .esim-need { display: none; padding: 0; border: 0; border-radius: 0; }
+  .co .esim-need .esim-prompt-ico { inline-size: 1.5rem; background: none; }
+  .co:has([data-extra='esim'][aria-pressed='true']) .esim-need,
+  .co:has([data-item='esim']:not([hidden], .is-removed)) .esim-need:not([data-panel='extras'] *) { display: flex; }
 </style>
 
 <style>
@@ -646,29 +649,32 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .step.is-now { color: var(--color-forest); font-weight: 700; }
   .step.is-now .dot { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
   .step.is-done { color: var(--color-forest); }
-  .step.is-done .dot { background: var(--color-mint); border-color: var(--color-forest); }
+  .step.is-done .dot { border-color: var(--color-forest); }
   .bar { height: 3px; background: var(--color-grey-200); }
   .bar span { display: block; height: 100%; width: 25%; background: var(--color-forest); transition: width 0.32s var(--ease-out-rahal); }
 
   /* Trip */
-  .signin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-mint); --li-accent: var(--color-paper); }
-  .item { position: relative; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .signin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+  /* One bordered block for the whole trip; a line between its items. */
+  .items { border: 1px solid var(--color-line); border-radius: var(--radius-block); }
+  .item { position: relative; padding: 1.25rem; }
+  .item:not([hidden]) ~ .item:not([hidden]) { border-top: 1px solid var(--color-line); }
   @media (min-width: 40rem) { .item { padding: 1.5rem; } }
   .item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
   .item-head > .min-w-0 { flex: 1 1 10rem; }
   .item-head > .price { margin-inline-start: auto; }
   .signin-text { flex: 1 1 12rem; min-width: 0; }
-  .ico { display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 0.9rem; background: var(--color-grey-50); }
+  .ico { display: grid; place-items: center; flex-shrink: 0; }
   .price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .legs { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
+  .legs { display: grid; gap: 1.25rem 2.5rem; margin-top: 1.25rem; }
   @media (min-width: 40rem) { .legs { grid-template-columns: 1fr 1fr; } }
-  .leg { padding: 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); }
+
   .t { display: flex; flex-direction: column; font-weight: 700; font-size: var(--text-h3); line-height: 1.2; font-variant-numeric: tabular-nums; }
   .code { font-size: var(--text-micro); font-weight: 500; color: var(--color-ink-60); }
   .track { position: relative; flex: 1; height: 1.5px; background: var(--color-grey-300); display: flex; justify-content: space-between; align-items: center; }
   .dot2 { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--color-forest); }
   .item-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
-  .added { display: inline-flex; align-items: center; min-height: 1.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); background: var(--color-mint); color: var(--color-forest); font-size: var(--text-micro); font-weight: 700; }
+  .added { color: var(--color-ink-60); font-size: var(--text-small); }
   .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
   .rm:hover { background: var(--color-grey-100); }
   .item.is-removed > :not(.removed) { display: none; }
@@ -693,66 +699,61 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .f label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
   .ferr { margin-top: 0.35rem; font-size: var(--text-micro); font-weight: 500; }
   .ferr[hidden] { display: none; }
-  .card-box { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .card-box { padding: 1.25rem; border-radius: var(--radius-block); border: 1px solid var(--color-line); }
   @media (min-width: 40rem) { .card-box { padding: 1.5rem; } }
   .card-box legend { float: left; width: 100%; }
   .card-box legend + * { clear: both; }
   .form-grid { display: grid; gap: 1rem; }
   @media (min-width: 40rem) { .form-grid { grid-template-columns: 1fr 1fr; } }
-  .saved-row { padding: 0.85rem 1rem 0.6rem; border-radius: var(--radius-chip); background: var(--color-mint); }
+  .saved-row { max-width: 26rem; }
   .saved-row label { display: block; margin-bottom: 0.4rem; font-size: var(--text-small); font-weight: 500; }
   .saved-msg { margin-top: 0.4rem; font-size: var(--text-micro); font-weight: 500; }
   .saved-msg:empty { display: none; }
   .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
   .seg label { position: relative; }
   .seg input { position: absolute; opacity: 0; inset: 0; }
-  .seg span { display: flex; min-height: 2.75rem; align-items: center; padding-inline: 1.25rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-grey-500); font-size: var(--text-small); font-weight: 500; cursor: pointer; }
-  .seg input:checked + span { border-color: var(--color-forest); background: var(--color-mint); font-weight: 700; }
+  .seg span { display: flex; min-height: 3rem; align-items: center; padding-inline: 1.25rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); font-size: var(--text-small); font-weight: 500; cursor: pointer; }
+  .seg input:checked + span { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); font-weight: 700; }
   .seg input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
-  /* Extras */
-  .extras { display: grid; gap: 1rem; }
-  @media (min-width: 40rem) { .extras { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 80rem) { .extras { grid-template-columns: repeat(3, 1fr); } }
-  .extra { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); text-align: start; transition: border-color 0.2s, background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .extra:hover { border-color: var(--color-forest); }
-  .extra:active { transform: scale(0.98); }
-  .extra[aria-pressed='true'] { border-color: var(--color-forest); background: var(--color-mint); --li-accent: var(--color-paper); }
-  .tog { display: inline-flex; align-items: center; min-height: 2.25rem; padding-inline: 0.85rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 700; }
+  /* Extras: one list, a line between rows, the add button at the end of each. */
+  .extras, .methods { border: 1px solid var(--color-line); border-radius: var(--radius-block); overflow: hidden; }
+  .extras > li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--color-line); }
+  .extra { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; width: 100%; padding: 1.1rem 1.25rem; text-align: start; }
+  .extra:hover { background: var(--color-grey-50); }
+  .extra:focus-visible { outline-offset: -3px; }
+  .extra > :global(.line-icon) { grid-row: 1 / span 2; width: 2.25rem; height: 2.25rem; }
+  .extra-end { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; gap: 1.25rem; }
+  .tog { display: inline-flex; align-items: center; justify-content: center; min-width: 6rem; min-height: 2.75rem; padding-inline: 1rem; border: 1.5px solid var(--color-forest); border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 700; transition: background-color 0.2s, color 0.2s; }
   .tog > span { display: inline-flex; align-items: center; gap: 0.3rem; }
   .tog .on { display: none; }
   .extra[aria-pressed='true'] .tog { background: var(--color-forest); color: var(--color-paper); }
   .extra[aria-pressed='true'] .tog .on { display: inline-flex; }
   .extra[aria-pressed='true'] .tog .off { display: none; }
   @media (max-width: 39.99rem) {
-    .extra { display: grid; grid-template-columns: 2.25rem 1fr; column-gap: 0.9rem; align-items: start; padding: 1rem; }
-    .extra > :global(.line-icon) { grid-row: 1 / span 3; width: 2.25rem; height: 2.25rem; }
-    .extra > span:nth-of-type(1) { margin-top: 0.15rem; }
-    .extra > span:nth-of-type(3) { padding-top: 0.6rem; }
+    .extra { align-items: start; }
+    .extra-end { grid-column: 2 / -1; grid-row: 3; justify-content: space-between; margin-top: 0.6rem; }
   }
 
   /* Methods */
-  .methods { display: grid; gap: 0.75rem; }
-  .method { position: relative; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
-  .method:hover { border-color: var(--color-forest); }
+  .method { position: relative; display: flex; align-items: center; gap: 1rem; min-height: 4.5rem; padding: 0.9rem 1.25rem; cursor: pointer; }
+  .method + .method { border-top: 1px solid var(--color-line); }
+  .method:hover { background: var(--color-grey-50); }
   .method input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .method:has(input:checked) { border-color: var(--color-forest); background: var(--color-mint); --li-accent: var(--color-paper); }
-  .method:has(input:checked) .ico { background: var(--color-paper); }
-  .method:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .method:has(input:focus-visible) { outline: 3px solid var(--color-forest); outline-offset: -3px; border-radius: var(--radius-block); }
   .radio { width: 1.375rem; height: 1.375rem; flex-shrink: 0; border-radius: 999px; border: 1.5px solid var(--color-grey-500); background: var(--color-paper); }
   .method:has(input:checked) .radio { border: 6px solid var(--color-forest); }
-  .plans { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   .plans[hidden] { display: none; }
   .trust-link { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.375rem; font-weight: 700; text-underline-offset: 4px; }
   .trust-link:hover { text-decoration: underline; }
   .plan { position: relative; }
   .plan input { position: absolute; opacity: 0; inset: 0; }
   .plan > span { display: block; padding: 0.85rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); text-align: center; cursor: pointer; }
-  .plan input:checked + span { border-color: var(--color-forest); background: var(--color-mint); }
+  .plan input:checked + span { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); }
   .plan input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
   /* Summary */
-  .sum-in { padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .sum-in { padding: 1.5rem; border-radius: var(--radius-block); background: var(--color-paper); border: 1px solid var(--color-line); }
   @media (min-width: 64rem) { .sum { position: sticky; top: 6rem; } }
   .rows { display: grid; gap: 0.6rem; font-size: var(--text-small); }
   .rows > div { display: flex; justify-content: space-between; gap: 1rem; }
@@ -760,7 +761,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .rows dt { color: var(--color-grey-700); }
   .rows dd { font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .total { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
-  .aq { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-mint); font-size: var(--text-small); --li-accent: var(--color-paper); }
+  .aq { font-size: var(--text-small); }
 
   /* Phone: bottom bar + summary sheet */
   .mbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-grey-200); }
@@ -776,17 +777,16 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
   /* Gateway */
   .gw[hidden], .done[hidden], .gw-view[hidden] { display: none; }
-  .gw-card { padding: 1.5rem; border-radius: var(--radius-block); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .gw-card { padding: 1.5rem; border-radius: var(--radius-block); background: var(--color-paper); border: 1px solid var(--color-line); }
   @media (min-width: 40rem) { .gw-card { padding: 2rem; } }
   .gw-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-grey-200); }
-  .gw-amt { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block: 1.25rem 1.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-card); background: var(--color-grey-50); }
+  .gw-amt { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block: 1.25rem 1.5rem; }
   .gw-view:not([hidden]) { animation: checkout-rise 0.32s var(--ease-out-rahal); }
   .cc-ico { position: absolute; inset-block: 0; right: 0.9rem; display: grid; place-items: center; pointer-events: none; }
   .otp-in { text-align: center; font-size: 1.5rem; letter-spacing: 0.5em; font-weight: 700; }
   .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
   .note :global(svg) { margin-top: 0.15rem; flex-shrink: 0; }
-  .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-mint); --li-accent: var(--color-paper); }
-  .badge-icon.big { width: 6rem; height: 6rem; border-radius: 1.75rem; }
+  .badge-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; }
   .qr { display: grid; place-items: center; width: 10rem; height: 10rem; border-radius: var(--radius-card); border: 1.5px dashed var(--color-grey-300); color: var(--color-forest); }
   .wait { display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--text-small); font-weight: 500; }
   .spin { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 999px; border: 2px solid var(--color-grey-200); border-top-color: var(--color-forest); animation: spin 0.8s linear infinite; }
@@ -795,19 +795,19 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .btn[disabled] { background: var(--color-grey-100); border-color: var(--color-grey-100); color: var(--color-grey-500); pointer-events: none; }
 
   /* Done */
-  .done-card { padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .done-card { padding: 1.5rem; border-radius: var(--radius-block); border: 1px solid var(--color-line); }
   .next { display: grid; gap: 0.75rem; font-size: var(--text-small); }
   .next li { display: flex; gap: 0.75rem; }
-  .next .n { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex-shrink: 0; border-radius: 999px; background: var(--color-mint); font-weight: 700; font-size: var(--text-micro); }
-  .ref-pill { display: inline-flex; max-width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.875rem; padding-block: 0.625rem; padding-inline: 1.125rem 0.75rem; border-radius: 1.5rem; background: var(--color-paper); border: 1px solid var(--color-grey-200); }
-  .ref-copy { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.375rem; padding-inline: 1rem; border-radius: 999px; background: var(--color-mint); color: var(--color-forest); font-size: var(--text-small); font-weight: 500; cursor: pointer; transition: transform 0.12s var(--ease-out-rahal); }
+  .next .n { min-width: 0.9rem; flex-shrink: 0; font-weight: 700; }
+  .ref-pill { display: inline-flex; max-width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.875rem; }
+  .ref-copy { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.375rem; padding-inline: 0.5rem; border-radius: var(--radius-chip); font-size: var(--text-small); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; transition: transform 0.12s var(--ease-out-rahal); }
   .ref-copy:active, .acts .btn:active { transform: scale(0.97); }
   .done-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 66rem; }
   @media (min-width: 56rem) { .done-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; } }
   .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 0.625rem; }
   .acts .btn { padding-inline: 1rem; font-size: var(--text-small); }
   .esim-check .btn { min-height: 3rem; }
-  .esim-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1rem; border-radius: 1rem; background: var(--color-mint); }
+  .esim-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
   .done-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
   .rc-list { display: grid; gap: 0.5rem; font-size: var(--text-small); }
   .rc-list > div { display: flex; justify-content: space-between; gap: 1rem; }
@@ -965,6 +965,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         item.classList.remove('is-removed')
         address(was)
         order?.refit(state)
+        if (id === 'esim' && state.extras.delete('esim')) $('[data-extra="esim"]').setAttribute('aria-pressed', 'false')
         node.remove()
         render()
         b.focus()
@@ -1074,7 +1075,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     // Next
     $$<HTMLButtonElement>('[data-next]').forEach((b) => b.addEventListener('click', () => {
       if (b.getAttribute('aria-disabled') === 'true') return
-      if (state.step === 1 && !checkTravellers()) return
+      if (cfg.steps[state.step] === 'travellers' && !checkTravellers()) return
       if (state.step < cfg.steps.length - 1) go(state.step + 1)
       else openGateway()
     }))
@@ -1358,7 +1359,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     }
 
     go(0, false)
-    history.replaceState(null, '', location.pathname + location.search + '#trip')
+    history.replaceState(null, '', `${location.pathname}${location.search}#${cfg.steps[0]}`)
     // A draft from My bookings reopens at the step it was saved at, with its travellers filled in.
     const draftStep = resumeDraft(root, cfg.steps, total(), money)
     if (draftStep > 0) go(draftStep, false)

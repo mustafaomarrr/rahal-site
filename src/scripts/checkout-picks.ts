@@ -7,7 +7,8 @@
  *   kind=visa&visa=SLUG&type=N        (from /visa/SLUG)
  * plus anything added from "Complete your trip": addHotel=N, addFlight=AIRLINE, addEsim=N.
  * Prices use the same sample data and date curve as the results cards and detail pages, so the total at
- * checkout is the total the person saw. No `kind` (or an unknown one) keeps the sample flight + hotel order.
+ * checkout is the total the person saw. An eSIM on its own takes two steps, like Airalo and Grab: the plan with the
+ * contact details, then payment. No `kind` (or an unknown one) keeps the sample flight + hotel order.
  */
 import { starsLabel } from '../lib/stars'
 import { fmt, readTrip, round1000, setText, tripFactor } from './detail-common'
@@ -299,8 +300,9 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const n = Number(q.get('plan'))
     const plan = p.plans[n - 1]
     if (!plan) return null
-    const country = q.get('country') || 'TR'
-    const cname = p.names[country] ?? country
+    const asked = (q.get('country') ?? '').toUpperCase()
+    const country = asked in p.names ? asked : 'TR'
+    const cname = p.names[country]
     dest = p.hubs[country] ?? ''
     const size = fillEsim(plan, cname)
     setText(root, '[data-trip-title]', fill(w.esimFor, 'country', cname))
@@ -380,20 +382,44 @@ export function applyPicks(root: HTMLElement, allSteps: string[]): Order | null 
     const live = parts.filter((x) => on[x.kind])
     const flight = live.find((x) => Array.isArray(x.trav))
     travellers(flight ? flight.trav : live.some((x) => x.trav === 'lead') ? 'lead' : 'none')
+    // The trip has an eSIM already: don't offer a second one as an extra.
+    extrasOnly(extras.filter((id) => id !== 'esim' || !live.some((x) => x.kind === 'esim')))
   }
-  refit({ flight: true, hotel: true, esim: true, visa: true })
   const extras = [...new Set(parts.flatMap((x) => x.extras))]
-  extrasOnly(extras)
+  refit({ flight: true, hotel: true, esim: true, visa: true })
   let steps = allSteps
-  if (!extras.length) {
-    // An eSIM on its own needs no extras step.
-    root.querySelector('[data-panel="extras"]')?.remove()
-    root.querySelector('[data-step-go="extras"]')?.closest('li')?.remove()
-    root.querySelectorAll<HTMLElement>('[data-step-go] .dot').forEach((el, i) => (el.textContent = f.num(i + 1)))
-    steps = allSteps.filter((s) => s !== 'extras')
+  const dropStep = (id: string) => {
+    root.querySelector(`[data-panel="${id}"]`)?.remove()
+    root.querySelector(`[data-step-go="${id}"]`)?.closest('li')?.remove()
+    steps = steps.filter((x) => x !== id)
   }
+  if (!extras.length) dropStep('extras')
+  if (kind === 'esim' && parts.length === 1) {
+    esimOnly(root, w.esimLead)
+    dropStep('trip')
+  }
+  root.querySelectorAll<HTMLElement>('[data-step-go] .dot').forEach((el, i) => (el.textContent = f.num(i + 1)))
   const price = (k: Kind) => parts.find((x) => x.kind === k)?.price ?? 0
   const dated = parts.some((x) => x.kind !== 'esim' && x.kind !== 'visa')
   const lastDay = kind === 'flight' && trip.oneway && !added.length ? null : end
   return { flight: price('flight'), hotel: price('hotel'), esim: price('esim'), visa: price('visa'), pax: Math.max(...parts.map((x) => x.pax)), steps, extras, refit, start: dated ? trip.start : null, end: dated ? lastDay : null }
+}
+
+/**
+ * An eSIM on its own: the plan, the phone check, the contact details and the promo code share the first step, so
+ * nobody passes a review page with one line on it. The parts move over from the trip step (which then goes).
+ */
+function esimOnly(root: HTMLElement, lead: string) {
+  const trip = root.querySelector<HTMLElement>('[data-panel="trip"]')!
+  const panel = root.querySelector<HTMLElement>('[data-panel="travellers"]')!
+  const form = panel.querySelector<HTMLElement>('[data-trav]')!
+  setText(panel, '#h-trav', trip.querySelector('[data-trip-title]')!.textContent ?? '')
+  panel.querySelector<HTMLElement>('[data-trav-lead]')!.hidden = true
+  panel.querySelectorAll<HTMLElement>('[data-contact-head]').forEach((el) => (el.hidden = false))
+  setText(panel, '[data-contact-lead]', lead)
+  // Nothing else is in the order, so there is nothing to remove it from: Back changes the plan.
+  trip.querySelector<HTMLElement>('[data-remove="esim"]')!.hidden = true
+  const check = root.querySelector<HTMLElement>('[data-panel="pay"] .esim-need')
+  form.before(...[trip.querySelector('[data-items]'), check].filter((el) => el !== null))
+  form.after(...['[data-signin]', '[data-trip-empty]', '[data-removed-tpl]', '.promo'].map((sel) => trip.querySelector(sel)).filter((el) => el !== null))
 }

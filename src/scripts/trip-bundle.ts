@@ -127,6 +127,8 @@ export function initTripBundle() {
     }
     history.replaceState(history.state, '', `${location.pathname}?${now}`)
     carryQuery(document)
+    // For a page that shows the whole total itself (the eSIM plan page).
+    if (base) document.dispatchEvent(new CustomEvent('trip:total', { detail: total }))
     return total
   }
 
