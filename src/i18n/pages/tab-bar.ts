@@ -29,7 +29,7 @@ const ku: Copy = {
   nav: 'لیستی سەرەکی',
   home: 'سەرەتا',
   trips: bookingsName.ku,
-  travellers: 'گەشتیارەکان',
+  travellers: 'گەشتیاران',
   help: 'یارمەتی',
   account: 'هەژمار',
 }

@@ -304,7 +304,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <fieldset class="card-box" data-trav-set hidden={i >= PAX} disabled={i >= PAX}>
                 <legend class="flex items-center gap-3 font-bold"><LineIcon name="person" class="size-7" /><span data-trav-name>{i === 0 ? k.travellers.lead1 : `${k.travellers.adult} ${num(i + 1)}`}</span></legend>
                 <div class="folded">
-                  <p class="min-w-0 flex-1"><bdi dir="ltr" class="block break-words font-bold rtl:text-right" data-fold-name></bdi><span class="block text-small text-ink-60" data-fold-meta></span></p>
+                  <p class="min-w-0 flex-1"><bdi dir="ltr" class="block break-words font-bold rtl:text-right" data-fold-name></bdi><span class="block text-small text-ink-60" data-fold-meta></span><span class="block text-small text-ink-60" data-fold-doc></span></p>
                   <button type="button" class="btn btn-grey btn-sm" data-unfold>{sc.edit}</button>
                 </div>
                 <div class="seg mt-4" role="radiogroup" aria-label={k.travellers.title1} data-title-row>
@@ -757,7 +757,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .who { display: flex; width: 100%; min-height: 4.25rem; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem; text-align: start; transition: background-color 0.2s; }
   .who:hover { background: var(--color-grey-50); }
   .who:focus-visible { outline-offset: -3px; border-radius: var(--radius-block); }
-  .who[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+  .who[aria-disabled='true'] { cursor: default; }
+  .who[aria-disabled='true'] :is(.tick, .font-bold) { opacity: 0.45; }
   .who[aria-disabled='true']:hover { background: transparent; }
   .tick { display: grid; width: 1.5rem; height: 1.5rem; flex-shrink: 0; place-items: center; border: 1.5px solid var(--color-grey-500); border-radius: 0.4rem; color: transparent; transition: background-color 0.2s, color 0.2s; }
   .who[aria-checked='true'] .tick, .keep input:checked + .tick { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-paper); }

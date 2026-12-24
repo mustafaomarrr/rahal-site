@@ -51,7 +51,8 @@ export function initSavedTravellers(root: HTMLElement, tripDays: (set: Element) 
     const ok = (nameOnly ? (['first', 'last'] as const) : KEYS).every((k) => !fieldProblem(k, valueOf(set, k), tripDays(set)))
     set.classList.toggle('is-folded', ok)
     set.querySelector('[data-fold-name]')!.textContent = `${t.first} ${t.last}`
-    set.querySelector('[data-fold-meta]')!.textContent = nameOnly ? '' : [input(set, 'dob').value, cfg.nat[t.nat], cfg.w.passport.replace('{n}', `\u2066${t.passport ?? ''}\u2069`)].filter(Boolean).join(' · ')
+    set.querySelector('[data-fold-meta]')!.textContent = nameOnly ? '' : `${input(set, 'dob').value} · ${cfg.nat[t.nat]}`
+    set.querySelector('[data-fold-doc]')!.textContent = nameOnly ? '' : cfg.w.passport.replace('{n}', `\u2066${valueOf(set, 'passport')}\u2069`)
   }
   const saveBox = (set: Element) => set.querySelector<HTMLInputElement>('[data-save]')!
   const saveLabel = (set: Element, text: string) => { set.querySelector('[data-save-text]')!.textContent = text }
