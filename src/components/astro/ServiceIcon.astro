@@ -1,13 +1,16 @@
 ---
-/** A service's icon in two flat tones (Phosphor duotone, src/lib/service-icons.ts). The second tone takes --tone. */
-import { SERVICE_ICONS, type ServiceIconName } from '../../lib/service-icons'
+/**
+ * A service's icon: Rahal's own art, the set Rahal Corporate uses (its originals, in src/assets/services/). The drawings are
+ * untouched; only the eSIM file's viewBox sits 1.5 units higher, because its top signal line was cut off.
+ * Shown as pictures, so each is downloaded once and kept for every page. Decorative: the service's name is always beside it.
+ * The same set also has airport transfer, lounge and trip, ready for when the site sells them. Line icons: src/lib/icons.ts.
+ */
+const files = import.meta.glob<string>('../../assets/services/*.svg', { eager: true, query: '?url', import: 'default' })
 
-interface Props { name: ServiceIconName; class?: string }
-const { name, class: cls = 'size-8' } = Astro.props
-const icon = SERVICE_ICONS[name]
+type ServiceIconName = 'flights' | 'hotels' | 'esim' | 'visa'
+interface Props { name: ServiceIconName; class?: string; lazy?: boolean }
+const { name, class: cls = 'size-10', lazy = false } = Astro.props
+const src = files[`../../assets/services/${name}.svg`]
 ---
 
-<svg viewBox="0 0 256 256" class:list={['shrink-0', cls]} aria-hidden="true" focusable="false">
-  <path d={icon.tone} fill="var(--tone, var(--color-volt))" />
-  <path d={icon.line} fill="currentColor" />
-</svg>
+<img src={src} alt="" width="40" height="40" class:list={['shrink-0', cls]} loading={lazy ? 'lazy' : undefined} decoding="async" draggable="false" />

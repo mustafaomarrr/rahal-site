@@ -80,7 +80,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
             {n.menu === 'services' && services.map((s) => (
               <li>
                 <a href={L(s.href)} aria-current={isCurrent(s.href) ? 'page' : undefined} class="drop-row">
-                  <ServiceIcon name={s.id} class="size-7 shrink-0" />
+                  <ServiceIcon name={s.id} class="size-10" lazy />
                   <span class="min-w-0"><b>{s.label}</b><small>{s.desc}</small></span>
                 </a>
               </li>
@@ -143,7 +143,7 @@ const cta = superQiLink({ page: pageId, placement: 'header', locale })
       <ul class="grid grid-cols-4 gap-1 border-b border-grey-200 pb-4">
         {services.map((s) => (
           <li>
-            <a href={L(s.href)} aria-current={isCurrent(s.href) ? 'page' : undefined} class="m-svc"><ServiceIcon name={s.id} class="size-8" />{s.id === 'visa' ? s.label : tabs[s.id]}</a>
+            <a href={L(s.href)} aria-current={isCurrent(s.href) ? 'page' : undefined} class="m-svc"><ServiceIcon name={s.id} class="size-11" lazy />{s.id === 'visa' ? s.label : tabs[s.id]}</a>
           </li>
         ))}
       </ul>
