@@ -654,9 +654,6 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 </Base>
 
 <style is:global>
-  /* Nothing competes with paying: the app strip above the footer stays off this page. */
-  body:has(.co) .app-strip { display: none; }
-
   /* The eSIM phone check shows only while the trip has an eSIM: as an extra, or as its own item. */
   .co .esim-need { display: none; padding: 0; border: 0; border-radius: 0; }
   .co .esim-need .esim-prompt-ico { inline-size: 1.5rem; background: none; }

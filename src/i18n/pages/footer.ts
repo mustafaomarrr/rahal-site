@@ -17,7 +17,7 @@ export interface FooterCopy {
 }
 
 const ar: FooterCopy = {
-  columns: { book: 'احجز', esim: 'eSIM', help: 'المساعدة', company: 'الشركة' },
+  columns: { book: 'احجز', help: 'المساعدة', company: 'الشركة' },
   links: {
     flights: 'طيران', hotels: 'فنادق', visa: 'التأشيرات', instalments: 'الدفع بالأقساط', offers: 'العروض', guide: 'دليل السفر', explore: 'استكشف كل الوجهات',
     esimPlans: 'باقات eSIM', esimBuy: 'اشترِ eSIM حسب البلد', esimCountries: 'البلدان المشمولة', esimCheck: 'تأكد إذا تلفونك يدعم eSIM',
@@ -33,7 +33,7 @@ const ar: FooterCopy = {
 }
 
 const en: FooterCopy = {
-  columns: { book: 'Book', esim: 'eSIM', help: 'Help', company: 'Company' },
+  columns: { book: 'Book', help: 'Help', company: 'Company' },
   links: {
     flights: 'Flights', hotels: 'Hotels', visa: 'Visas', instalments: 'Pay in instalments', offers: 'Offers', guide: 'Travel guide', explore: 'Explore everywhere',
     esimPlans: 'eSIM plans', esimBuy: 'Buy an eSIM by country', esimCountries: 'Countries covered', esimCheck: 'Check if your phone supports eSIM',
@@ -50,7 +50,7 @@ const en: FooterCopy = {
 
 /* DRAFT SORANI – needs review by the Rahal team. */
 const ku: FooterCopy = {
-  columns: { book: 'حجز', esim: 'eSIM', help: 'یارمەتی', company: 'کۆمپانیا' },
+  columns: { book: 'حجز', help: 'یارمەتی', company: 'کۆمپانیا' },
   links: {
     flights: 'فڕین', hotels: 'هوتێل', visa: 'ڤیزا', instalments: 'پارەدان بە قیست', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', explore: 'هەموو شوێنەکان بگەڕێ',
     esimPlans: 'پاکێجەکانی eSIM', esimBuy: 'eSIM بەپێی وڵات بکڕە', esimCountries: 'وڵاتە داپۆشراوەکان', esimCheck: 'بزانە مۆبایلەکەت eSIM پشتگیری دەکات',
