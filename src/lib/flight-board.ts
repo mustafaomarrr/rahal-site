@@ -1,7 +1,7 @@
 /**
  * Baghdad airport widget (FlightWidget.astro): the maths and the markup. The page builds its first view with these
  * functions and src/scripts/flight-board.ts keeps it current with the same ones, so both always look the same.
- * Everything from the site (copy, airline names and logos, city names, links) comes in `ctx`, printed once as JSON.
+ * Everything from the site (copy, city and country names, photos) comes in `ctx`, printed once as JSON.
  * No icon data is imported here: the caller passes its own icon function.
  */
 import type { FlightRow, FlightStatus, SampleFlight } from '../data/flight-board'
@@ -9,37 +9,23 @@ import type { IconName } from './icons'
 
 type Unit = { one: string; two: string; few: string; many: string }
 export interface BoardCopy {
-  leaves: string; lands: string; gate: string; terminal: string; time: string; was: string; now: string
+  from: string; to: string; leaves: string; lands: string; was: string; now: string
   am: string; pm: string; hour: string; minute: Unit
   status: Record<FlightStatus, string>
 }
 export interface BoardCtx {
   copy: BoardCopy
-  /** The widget's own airport, in the page's language */
-  home: string
-  /** airline id → [name, logo url or ''] */
-  airlines: Record<string, [string, string]>
-  /** place code → name in the page's language */
-  places: Record<string, string>
-  /** place code → the button for that city: [label, href, fare or ''] */
-  offers: Record<string, [string, string, string]>
-  /** place code → rough minutes in the air, to place the plane on an arrival's line */
-  air: Record<string, number>
+  /** place code → [city, country] in the page's language */
+  places: Record<string, [string, string]>
+  /** place code → its photo: [address, where the landmark sits from the left edge, 0 to 1] */
+  photos: Record<string, [string, number]>
 }
 export type IconFn = (name: IconName, cls?: string) => string
 
-export const STATUS_LOOK: Record<FlightStatus, { icon: IconName; tone: 'calm' | 'go' | 'warn' | 'stop' }> = {
-  onTime: { icon: 'checkCircle', tone: 'calm' },
-  boarding: { icon: 'ticket', tone: 'go' },
-  gateClosed: { icon: 'lock', tone: 'calm' },
-  delayed: { icon: 'clock', tone: 'warn' },
-  departed: { icon: 'takeoff', tone: 'calm' },
-  landed: { icon: 'landing', tone: 'calm' },
-  baggage: { icon: 'suitcase', tone: 'go' },
-  cancelled: { icon: 'xCircle', tone: 'stop' },
+/** Colour of a status word. `calm` ones that say nothing new (on time) aren't shown at all. */
+export const STATUS_TONE: Record<FlightStatus, 'calm' | 'go' | 'warn' | 'stop'> = {
+  onTime: 'calm', boarding: 'go', gateClosed: 'calm', delayed: 'warn', departed: 'calm', landed: 'go', baggage: 'go', cancelled: 'stop',
 }
-/** A filled plane, nose up (outline of the site's own plane icon). */
-const PLANE = 'M235.58,128.84,160,91.06V48a32,32,0,0,0-64,0V91.06L20.42,128.84A8,8,0,0,0,16,136v32a8,8,0,0,0,9.57,7.84L96,161.76v18.93L82.34,194.34A8,8,0,0,0,80,200v32a8,8,0,0,0,11,7.43l37-14.81,37,14.81A8,8,0,0,0,176,232V200a8,8,0,0,0-2.34-5.66L160,180.69V161.76l70.43,14.08A8,8,0,0,0,240,168V136A8,8,0,0,0,235.58,128.84Z'
 
 const MIN = 60_000
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -86,60 +72,49 @@ export function countdown(min: number, c: BoardCopy): [string, string] {
 }
 
 export const flightId = (f: FlightRow) => `${f.kind}-${f.code}-${f.at}`
-const cityOf = (f: FlightRow, ctx: BoardCtx) => ctx.places[f.place] ?? f.placeName ?? f.place
+const cityOf = (f: FlightRow, ctx: BoardCtx) => ctx.places[f.place]?.[0] ?? f.placeName ?? f.place
 
-/** The open flight. `late`: the feed is old, so only scheduled times are safe to show. */
-export function leadHtml(f: FlightRow, ctx: BoardCtx, icon: IconFn, now: number, late = false): string {
+/** Under a slim photo: time and city, and a word only when the flight is late or cancelled. */
+export function capHtml(f: FlightRow, ctx: BoardCtx, late = false): string {
+  const c = ctx.copy
+  const tone = STATUS_TONE[f.status]
+  const word = !late && (tone === 'warn' || tone === 'stop') ? `<span class="fw-word is-${tone}">${esc(c.status[f.status])}</span>` : ''
+  return `<span class="fw-clock">${esc(clockParts(late ? Date.parse(f.at) : realTime(f), c)[0])}</span><span class="fw-city">${esc(cityOf(f, ctx))}</span>${word}`
+}
+
+/**
+ * Under the open photo: where to or where from, and when. The last line says how long is left, or what the flight is
+ * doing when that matters more. `late`: the feed is old, so only scheduled times are safe to show.
+ */
+export function infoHtml(f: FlightRow, ctx: BoardCtx, now: number, late = false): string {
   const c = ctx.copy
   const left = minutesTo(f, now)
-  const look = STATUS_LOOK[f.status]
-  const word = c.status[f.status]
-  const [airline, logo] = ctx.airlines[f.airline] ?? [f.airline, '']
+  const dep = f.kind === 'dep'
   const [clock, half] = clockParts(late ? Date.parse(f.at) : realTime(f), c)
   const was = f.newAt && !late ? clockParts(Date.parse(f.at), c)[0] : ''
-  const waiting = !late && left > 0 && f.status !== 'cancelled'
-  const [n, unit] = waiting ? countdown(left, c) : ['', '']
-  const city = cityOf(f, ctx)
-  const dep = f.kind === 'dep'
-  // How far along the line the plane is: at the gate until it leaves; an arrival is wherever its time left puts it.
-  const air = ctx.air[f.place] ?? 120
-  const along = dep ? (left > 0 ? 0 : 0.12) : left <= 0 ? 1 : Math.max(0, Math.min(0.94, 1 - left / air))
-  const time = `<span class="fw-clock">${esc(clock)}</span> <span class="fw-half">${esc(half)}</span>${was ? ` <s class="fw-was"><span class="sr-only">${esc(c.was)} </span>${esc(was)}</s>` : ''}`
-  const homeEnd = [ctx.home, time]
-  const farEnd = [city, `<bdi class="fw-code">${esc(f.place)}</bdi>`]
-  const [a, b] = dep ? [homeEnd, farEnd] : [farEnd, homeEnd]
-  const spot = dep ? f.gate : f.terminal
-  return `<div class="fw-count">
-    <p class="fw-label">${esc(waiting ? (dep ? c.leaves : c.lands) : late ? c.time : city)}</p>
-    <p class="fw-big">${waiting ? `<b>${esc(n)}</b> <span>${esc(unit)}</span>` : late ? `<b>${esc(clock)}</b> <span>${esc(half)}</span>` : `<strong class="is-${look.tone}">${esc(word)}</strong>`}</p>
+  const country = ctx.places[f.place]?.[1]
+  const say = f.status !== 'onTime' && f.status !== 'departed' ? c.status[f.status] : left > 0 ? `${dep ? c.leaves : c.lands} ${countdown(left, c).join(' ')}` : c.status[f.status]
+  return `<div class="fw-where">
+    <p class="fw-place">${esc(dep ? c.to : c.from)} ${esc(cityOf(f, ctx))}</p>
+    <p class="fw-line">${country ? `${esc(country)} · ` : ''}<bdi>${esc(f.code)}</bdi></p>
   </div>
-  <div class="fw-gate">
-    <p class="fw-label">${esc(dep ? c.gate : c.terminal)}</p>
-    <p class="fw-big"><b>${spot ? esc(spot) : '<span aria-hidden="true">–</span>'}</b></p>
-  </div>
-  <div class="fw-route${f.status === 'cancelled' ? ' is-off' : ''}">
-    <div class="fw-line" style="--at:${along.toFixed(3)}" aria-hidden="true"><span class="fw-dots"></span><span class="fw-done"></span><span class="fw-pin"></span><span class="fw-pin"></span><svg class="fw-plane" viewBox="0 0 256 256" fill="currentColor"><path d="${PLANE}"/></svg></div>
-    <p class="fw-end"><strong>${esc(a[0])}</strong> <span>${a[1]}</span></p>
-    <p class="fw-flight"><span>${logo ? `<img src="${esc(logo)}" alt="${esc(airline)}" width="24" height="24" decoding="async">` : ''}<bdi>${esc(f.code)}</bdi></span>${late ? '' : `<span class="fw-status is-${look.tone}">${icon(look.icon, 'size-4')}${esc(word)}</span>`}</p>
-    <p class="fw-end"><strong>${esc(b[0])}</strong> <span>${b[1]}</span></p>
+  <div class="fw-when${f.status === 'cancelled' ? ' is-off' : ''}">
+    <p class="fw-time">${was ? `<s><span class="sr-only">${esc(c.was)} </span>${esc(was)}</s> ` : ''}<b>${esc(clock)}</b> ${esc(half)}</p>
+    ${late ? '' : `<p class="fw-line is-${STATUS_TONE[f.status]}">${esc(say)}</p>`}
   </div>`
 }
 
-/** Button under the open flight: that city's flights on Rahal, with the fare when there is one. */
-export function offerHtml(f: FlightRow, ctx: BoardCtx, icon: IconFn): string {
-  const o = ctx.offers[f.place]
-  if (!o) return ''
-  return `<a class="btn btn-primary fw-btn" href="${esc(o[1])}"><span>${esc(o[0])}</span>${o[2] ? `<span class="fw-fare">${esc(o[2])}</span>` : ''}${icon('arrowForward', 'size-5')}</a>`
-}
-
-/** The row of flights under it: time, city, and a word only when something is different. */
-export function railHtml(rows: FlightRow[], open: string, ctx: BoardCtx, late = false): string {
+/** One flight: its city's photo with its facts underneath. The open one is wide, the rest are slim. */
+export function sliceHtml(f: FlightRow, open: boolean, ctx: BoardCtx, icon: IconFn, now: number, late = false): string {
   const c = ctx.copy
-  return rows.map((f) => {
-    const id = flightId(f)
-    const [clock, half] = clockParts(late ? Date.parse(f.at) : realTime(f), c)
-    const tone = STATUS_LOOK[f.status].tone
-    const word = late || f.status === 'onTime' ? '' : ` <span class="fw-word is-${tone}">${esc(c.status[f.status])}</span>`
-    return `<li><button type="button" data-flight="${esc(id)}" aria-pressed="${id === open}"${f.status === 'cancelled' ? ' class="is-off"' : ''}><span class="fw-at"><span class="fw-clock">${esc(clock)}</span> <span class="fw-half">${esc(half)}</span></span><span class="fw-city">${esc(cityOf(f, ctx))}${word}</span></button></li>`
-  }).join('')
+  const [src, focus] = ctx.photos[f.place] ?? ['', 0.5]
+  const [clock, half] = clockParts(late ? Date.parse(f.at) : realTime(f), c)
+  const label = `${f.kind === 'dep' ? c.to : c.from} ${cityOf(f, ctx)}، ${clock} ${half}${late ? '' : `، ${c.status[f.status]}`}`
+  return `<li class="fw-slice${open ? ' is-open' : ''}${f.status === 'cancelled' ? ' is-off' : ''}" style="--fx:${focus}">
+    <button type="button" data-flight="${esc(flightId(f))}" aria-pressed="${open}" aria-label="${esc(label)}">
+      <span class="fw-pic">${src ? `<img src="${esc(src)}" alt="" width="800" height="500" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : icon('plane', 'size-6')}</span>
+      <span class="fw-cap" aria-hidden="true">${capHtml(f, ctx, late)}</span>
+    </button>
+    <div class="fw-info">${infoHtml(f, ctx, now, late)}</div>
+  </li>`
 }

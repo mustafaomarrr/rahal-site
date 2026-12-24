@@ -1,13 +1,14 @@
 ---
 /**
  * /services/flights (v4, Dec 17 2026; design phase, placeholders only).
- * Shared search (HomeFinder, flights tab) → routes from Baghdad (card row) → Iraqi airports → how booking works
+ * Shared search (HomeFinder, flights tab) → Baghdad airport today (arrivals and departures) → routes from Baghdad (card row) → Iraqi airports → how booking works
  * → airline network (placeholder logo tiles) → instalments callout → changes and cancellations → FAQ.
  * Neutral white / grey-50 bands for depth; Rahal green only as accents.
  */
 import { Image } from 'astro:assets'
 import Base from '../../../layouts/Base.astro'
 import HomeFinder from '../../../components/astro/HomeFinder.astro'
+import FlightWidget from '../../../components/astro/FlightWidget.astro'
 import StickyFind from '../../../components/astro/StickyFind.astro'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Card from '../../../components/astro/Card.astro'
@@ -19,6 +20,7 @@ import { Icon } from '../../../components/ui/Icon'
 import { formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../../lib/i18n'
 import { flightsPage } from '../../../i18n/pages/flights'
 import { placesFor } from '../../../data/places'
+import { FLIGHT_BOARD } from '../../../data/flight-board'
 import { ui } from '../../../i18n/ui'
 import { serviceLd } from '../../../lib/seo'
 import { routeFromPrice } from '../../../lib/city-price'
@@ -50,6 +52,9 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
   <HomeFinder locale={locale} service="flights" compact title={t.hero.title} sub={t.hero.lead}>
     <Breadcrumbs slot="crumbs" locale={locale} items={[{ label: u.nav.services, href: '/services' }, { label: u.nav.flights }]} />
   </HomeFinder>
+
+  <!-- Baghdad airport: who is leaving and who is coming (sample flights; on/off and feed: src/data/flight-board.ts) -->
+  {FLIGHT_BOARD.on && <div class="container-x pt-4 lg:pt-6" data-reveal><FlightWidget locale={locale} /></div>}
 
   <!-- Routes from Baghdad (card row) -->
   <section class="py-12 lg:py-16" aria-labelledby="routes-title" data-row>
