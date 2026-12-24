@@ -47,12 +47,12 @@
   .rl-over .rl { color: var(--color-forest); --rl-track: var(--color-grey-300); }
   .rl-over.is-end { inset-inline: auto 0.75rem; margin-block: auto; width: 3rem; height: 2.25rem; border-radius: 0; }
 
-  /* A button that is working keeps its size; its words give their place to the logo. */
+  /* A button that is working keeps its size; its words give their place to the ring. */
   .is-busy { pointer-events: none; }
   .is-busy > :not(.rl-in) { visibility: hidden; }
   .is-busy, .is-busy:hover { color: transparent !important; }
   .rl-in { position: absolute; inset: 0; display: grid; place-items: center; }
-  .rl-in .rl { color: var(--rl-ink); --rl-track: color-mix(in srgb, var(--rl-ink) 24%, transparent); }
+  .rl-in svg { width: 1.25rem; height: 1.25rem; animation-name: rl-turn; animation-duration: 1s; animation-timing-function: linear; animation-iteration-count: infinite; }
 
   /* The page loader: white under the header, the name in the middle of the screen. */
   .page-loader { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 1.25rem; padding: 5rem 1.25rem; background: var(--color-paper); text-align: center; }
@@ -76,3 +76,4 @@ html.is-waiting #site-header { z-index: 96; }
 }
 @keyframes rl-breathe { from { opacity: 1; } to { opacity: 0.4; } }
 @media print { .page-loader { display: none; } }
+@keyframes rl-turn { to { transform: rotate(360deg); } }

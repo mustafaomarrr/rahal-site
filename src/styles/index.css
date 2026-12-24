@@ -348,6 +348,22 @@ html.js [data-tabs] [role="tabpanel"]:not(.is-active) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .card-link, .lift, .save, .chip { transition: none; } .card-link:active, .chip:active { transform: none; } }
 
+/* Under a swipe row on phones (scripts/rows.ts): how much of it shows, and where. From 768px up the arrows do that. */
+.row-bar { --len: 3.5rem; display: flex; width: var(--len); height: 4px; margin: 0.75rem auto 0; border-radius: 99px; background: var(--color-grey-200); overflow: hidden; }
+.row-bar[hidden] { display: none; }
+.row-bar i { display: block; width: calc(var(--w) * 100%); min-width: 1rem; border-radius: 99px; background: var(--color-forest); margin-inline-start: calc(var(--at) * (100% - max(1rem, var(--w) * 100%))); }
+@media (min-width: 48rem) { .row-bar { display: none; } }
+
+/* Photos on their way (scripts/scroll.ts): the box is mint, the photo fades in when it is all here. */
+.photo-box { background-color: var(--color-mint); }
+.photo-wait { opacity: 0 !important; }
+@media (prefers-reduced-motion: no-preference) { .photo-in { animation: photo-in 0.35s var(--ease-out-rahal); } }
+@keyframes photo-in { from { opacity: 0; } }
+
+/* How much of an article is read: a thin line along the header's lower edge. */
+.read-line { position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--color-volt); scale: 0 1; transform-origin: 0 50%; pointer-events: none; }
+[dir='rtl'] .read-line { transform-origin: 100% 50%; }
+
 /* Line icons (lib/line-icons): thin forest outline, one mint fill. */
 @layer components {
   .line-icon .a { fill: var(--li-accent, var(--color-mint)); stroke: none; }

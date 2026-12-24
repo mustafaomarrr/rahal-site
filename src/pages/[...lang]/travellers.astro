@@ -164,6 +164,7 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
   import { savedProblem, type Problem, type SavedField, type TravellerType } from '../../lib/checks'
   import { cleanPassport, notLatin } from '../../lib/names'
   import { MAX_SAVED, type SavedTraveller } from '../../data/account'
+  import { work } from '../../scripts/loader'
 
   const root = document.querySelector<HTMLElement>('[data-tv]')
   if (root) {
@@ -268,6 +269,7 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
 
     form.addEventListener('submit', (e) => {
       e.preventDefault()
+      if (e.submitter?.classList.contains('is-busy')) return // a second press, or Enter, while it saves
       const v = values()
       const bad = KEYS.filter((k) => { const p = savedProblem(k, v); mark(k, p); return p })
       if (bad.length) { input(bad[0]).focus(); return }
@@ -275,10 +277,15 @@ const text = [{ id: 'first', label: f.first }, { id: 'last', label: f.last }] as
       const next = putTraveller(people, t)
       if (!next) return
       const kept = next.find((x) => x.first === t.first && x.last === t.last && x.dob === t.dob)?.id
-      commit(next, next.length > people.length ? kept : undefined)
-      editing = kept ?? null
-      sheet.close()
-      say(w.saved.replace('{name}', fullName(t)))
+      const fresh = next.length > people.length ? kept : undefined
+      // Saved right away; the button shows the ring, then the box closes and a new person arrives in the list.
+      commit(next)
+      work(e.submitter, () => {
+        render(fresh)
+        editing = kept ?? null
+        sheet.close()
+        say(w.saved.replace('{name}', fullName(t)))
+      })
     })
     $('[data-remove]').addEventListener('click', () => {
       const t = people.find((x) => x.id === editing)

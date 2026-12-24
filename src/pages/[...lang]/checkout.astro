@@ -885,6 +885,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import { resumeDraft } from '../../scripts/checkout-draft'
   import { initSavedTravellers } from '../../scripts/checkout-saved'
   import { dateLocale } from '../../lib/date-locale'
+  import { work } from '../../scripts/loader'
   type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; visa: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; next: string; promoOk: string; promoBad: string; promos: Record<string, PromoCode>; bad: Record<Problem, string>; ages: Record<TravellerType, string>; check: string; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
   if (root) {
@@ -1185,8 +1186,12 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     // Next
     $$<HTMLButtonElement>('[data-next]').forEach((b) => b.addEventListener('click', () => {
       if (b.getAttribute('aria-disabled') === 'true') return
-      if (state.step < cfg.steps.length - 1) tryGo(state.step + 1)
-      else if (tryGo(cfg.steps.length)) openGateway()
+      const from = state.step
+      const to = from + 1
+      const move = () => { if (state.step === from && tryGo(to) && to === cfg.steps.length) openGateway() }
+      // What is missing shows at once; a step that can go on turns the ring in the button first.
+      if (to > formStep && !travellersOk()) move()
+      else work(b, move)
     }))
 
     // Phone summary sheet
@@ -1317,8 +1322,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     $<HTMLFormElement>('[data-gw-view="card"]').addEventListener('submit', (e) => {
       e.preventDefault()
       if (!cardOk()) return
-      clearCard() // the preview never keeps what was typed
-      view('otp')
+      work(ccPay, () => {
+        clearCard() // the preview never keeps what was typed
+        view('otp')
+      })
     })
     gwOtp.addEventListener('input', () => { gwOtp.value = digitsOnly(gwOtp.value).slice(0, 6); gwConfirm.disabled = gwOtp.value.length !== 6 })
     $<HTMLFormElement>('[data-gw-view="otp"]').addEventListener('submit', (e) => { e.preventDefault(); if (gwOtp.value.length !== 6) return; clearCard(); finish() })

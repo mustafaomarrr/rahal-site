@@ -7,7 +7,11 @@
  *    Both end when the next page arrives, when the visitor stops it or comes Back, and after 30s whatever happens.
  *  - waitIn(box): the logo in the middle of a box that waits for its content (a map), or at the end of a field
  *    (waitIn(box, 'end')). Returns the function that ends it.
- *  - busy(button): the logo inside a button while its action runs. Returns the function that ends it.
+ *  - busy(button): a thin turning ring, as in Rahal's app, inside a button while its action runs. Returns the function that ends it.
+ *  - work(button, then): the press of a button that moves the booking on. The ring turns in the button
+ *    (0.62s), then the action runs. Buttons that open another page do the same by themselves, and that page is fetched
+ *    meanwhile, so the wait is mostly the one that was there anyway. Pattern: Airbnb, Hims and Skyscanner answer in the
+ *    button or beside it, keep its size, and take no second press.
  * For both: `const done = waitIn(box); load().finally(done)`.
  */
 import { LOADER_CLIPS, LOADER_SVG, SEARCH_BEGAN } from '../lib/loader'
@@ -15,6 +19,8 @@ import { LOADER_CLIPS, LOADER_SVG, SEARCH_BEGAN } from '../lib/loader'
 const BUTTON_AFTER = 150
 const BOX_AFTER = 300
 const PAGE_AFTER = 500
+/** How long a press shows the ring at least: long enough to be seen, short enough not to be a wait. */
+const BUTTON_SHOWS = 620
 const GIVE_UP = 30_000
 
 // The logo shapes that every loader on the page is cut with. Not inside a hidden box: some browsers ignore them there.
@@ -35,6 +41,10 @@ const logo = () => {
   s.innerHTML = LOADER_SVG
   return s
 }
+
+/** The ring of Rahal's app: its line, its quarter of a circle, one turn a second. A little larger here, with a faint circle
+ *  behind it, so it is seen on the dark green button in the short time a press takes. */
+const RING = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6.5" stroke-opacity=".25"/><circle cx="8" cy="8" r="6.5" stroke-linecap="round" stroke-dasharray="10.6 30.3"/></svg>'
 
 /** How many things each box waits for: it shows one loader, until the last of them is here. */
 const waits = new WeakMap<HTMLElement, number>()
@@ -60,18 +70,21 @@ export function waitIn(box: HTMLElement, at: 'middle' | 'end' = 'middle'): () =>
   }
 }
 
-export function busy(btn: HTMLElement): () => void {
+export function busy(btn: HTMLElement, after = BUTTON_AFTER): () => void {
   let el: HTMLElement | null = null
-  const t = window.setTimeout(() => {
+  const show = () => {
     el = document.createElement('span')
     el.className = 'rl-in'
-    el.style.setProperty('--rl-ink', getComputedStyle(btn).color)
-    el.append(logo())
+    el.style.color = getComputedStyle(btn).color
+    el.setAttribute('aria-hidden', 'true')
+    el.innerHTML = RING
     if (getComputedStyle(btn).position === 'static') btn.style.position = 'relative'
     btn.append(el)
     btn.classList.add('is-busy')
     btn.setAttribute('aria-busy', 'true')
-  }, BUTTON_AFTER)
+  }
+  const t = after ? window.setTimeout(show, after) : 0
+  if (!after) show()
   return () => {
     clearTimeout(t)
     if (!el) return
@@ -80,6 +93,30 @@ export function busy(btn: HTMLElement): () => void {
     btn.classList.remove('is-busy')
     btn.removeAttribute('aria-busy')
   }
+}
+
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+
+export function work(btn: HTMLElement | null, then: () => void) {
+  if (!btn || still.matches) return then()
+  if (btn.classList.contains('is-busy')) return
+  const free = busy(btn, 0)
+  const box = btn.closest('dialog')
+  const over = (go: boolean) => {
+    clearTimeout(t)
+    removeEventListener('popstate', drop)
+    removeEventListener('pagehide', drop)
+    box?.removeEventListener('close', finish)
+    free()
+    if (go) then()
+  }
+  // Back takes the press back; a box closed early finishes what was pressed in it at once.
+  const drop = () => over(false)
+  const finish = () => over(true)
+  const t = window.setTimeout(finish, BUTTON_SHOWS)
+  addEventListener('popstate', drop)
+  addEventListener('pagehide', drop)
+  box?.addEventListener('close', finish)
 }
 
 /* ── Opening a page ─────────────────────────────────── */
@@ -92,6 +129,8 @@ let timers: number[] = []
 let freeButton: (() => void) | null = null
 /** Counts the pages that began to open, so one that was dropped can't end the loader of the one after it. */
 let opening = 0
+/** The button whose ring turns before its page opens. */
+let held: HTMLElement | null = null
 
 /** Drop what hasn't shown yet, and the button's loader. */
 const calm = () => {
@@ -99,6 +138,7 @@ const calm = () => {
   timers = []
   freeButton?.()
   freeButton = null
+  held = null
 }
 const end = () => {
   calm()
@@ -117,7 +157,9 @@ const isSearch = (to: URL, from: Element | null, how: string) =>
 
 const begin = (to: URL, from: Element | null, how = 'push') => {
   if (!veil) return
-  calm()
+  const btn = from?.closest<HTMLElement>('.btn, button[type="submit"]')
+  // A button that is at it already goes on, without starting again.
+  if (!btn || btn !== held) calm()
   const search = isSearch(to, from, how)
   const show = () => {
     const words = text?.dataset[to.pathname.match(/\/search\/(\w+)/)?.[1] ?? 'page'] ?? text?.dataset.page ?? ''
@@ -136,8 +178,7 @@ const begin = (to: URL, from: Element | null, how = 'push') => {
     timers.push(window.setTimeout(end, GIVE_UP))
     return
   }
-  const btn = from?.closest<HTMLElement>('.btn, button[type="submit"]')
-  if (btn) freeButton = busy(btn)
+  if (btn && btn !== held) freeButton = busy(btn)
   timers.push(window.setTimeout(show, PAGE_AFTER), window.setTimeout(end, GIVE_UP))
 }
 
@@ -147,6 +188,32 @@ const leaves = (to: URL) =>
 
 let pressed: { el: Element | null; at: number } = { el: null, at: 0 }
 const nav = (window as { navigation?: EventTarget }).navigation
+
+// A button that opens another page: the ring turns in it first, while the page is fetched. On `window` and in the
+// bubbling phase, so the page's own code has had its say (it may add the trip to the link, or keep the press for itself).
+addEventListener('click', (e) => {
+  const a = (e.target as Element).closest?.<HTMLAnchorElement>('a.btn[href]')
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  if ((a.target && a.target !== '_self') || a.hasAttribute('download') || still.matches) return
+  const to = new URL(a.href, location.href)
+  if (!/^https?:$/.test(to.protocol) || !leaves(to) || isSearch(to, a, 'push')) return
+  e.preventDefault()
+  if (held) return
+  calm()
+  freeButton = busy(a, 0)
+  held = a
+  const early = document.createElement('link')
+  early.rel = 'prefetch'
+  early.href = to.href
+  document.head.append(early)
+  timers.push(
+    window.setTimeout(() => {
+      pressed = { el: a, at: performance.now() }
+      if (!nav) begin(to, a)
+      location.assign(to.href)
+    }, BUTTON_SHOWS),
+  )
+})
 if (nav) {
   // The browser says itself when a page starts to open and when that was stopped, however it began.
   addEventListener('click', (e) => (pressed = { el: e.target as Element, at: e.timeStamp }), true)
@@ -185,6 +252,8 @@ if (nav) {
 }
 // The page is left, or comes back from the browser's memory: it must never come back with the loader on it.
 addEventListener('pagehide', end)
+// Back on the same page while a button was about to open another one: the button lets go.
+addEventListener('popstate', () => held && calm())
 addEventListener('pageshow', (e) => {
   if (e.persisted) end()
 })

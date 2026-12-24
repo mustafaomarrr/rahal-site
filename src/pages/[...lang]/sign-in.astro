@@ -177,6 +177,7 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
 <script>
   import { digitsOnly, nationalNumber } from '../../lib/digits'
   import { checkoutReturn } from '../../lib/return-path'
+  import { work } from '../../scripts/loader'
 
   const root = document.querySelector<HTMLElement>('[data-auth]')
   if (root) {
@@ -218,9 +219,11 @@ const cfg = { badPhone: t.badPhone, wrong: t.wrong, resent: t.resent, next: L('/
       }
       full = `${dial.value} ${phone.value}`
       root.querySelectorAll<HTMLElement>('[data-show-phone]').forEach((el) => (el.textContent = full))
-      resetOtp()
-      startTimer()
-      show('otp')
+      work(e.submitter, () => {
+        resetOtp()
+        startTimer()
+        show('otp')
+      })
     })
 
     // Code boxes: one digit each, auto-advance, backspace goes back, paste fills all.
