@@ -25,7 +25,7 @@ const { locale } = Astro.props as { locale: Locale }
 const t = pick(paymentsPage, locale, 'payments')
 const h = pick(homeLayout, locale, 'home-layout')
 const u = pick(ui, locale, 'ui')
-const jsonLd = [serviceLd({ locale, path: '/services/payments', name: u.nav.payments, serviceType: 'Travel payments and installment plans', description: t.meta.description })]
+const jsonLd = [serviceLd({ locale, path: '/services/payments', name: u.nav.payments, serviceType: 'Travel payments and instalment plans', description: t.meta.description })]
 const L = (p: string) => localePath(locale, p)
 const page = 'payments'
 const tp = pick(trustPages, locale, 'trust-pages').nav
