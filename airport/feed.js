@@ -94,7 +94,7 @@ function rahal({ env, get, now, wait }) {
 const ERBIL_STATUS = {
   dep: {
     'check in': 'checkIn', 'check in open': 'checkIn', 'check in closed': 'checkInClosed', 'gate open': 'gateOpen', boarding: 'boarding', 'last call': 'finalCall', 'final call': 'finalCall',
-    'gate closed': 'gateClosed', departed: 'departed', delayed: 'delayed', cancelled: 'cancelled', canceled: 'cancelled', diverted: 'diverted',
+    'now boarding': 'boarding', 'boarding closed': 'gateClosed', 'gate closed': 'gateClosed', departed: 'departed', delayed: 'delayed', cancelled: 'cancelled', canceled: 'cancelled', diverted: 'diverted',
   },
   arr: { 'en route': 'onTheWay', landed: 'landed', arrived: 'landed', delayed: 'delayed', cancelled: 'cancelled', canceled: 'cancelled', diverted: 'diverted' },
 }
