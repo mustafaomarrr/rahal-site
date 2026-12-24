@@ -231,7 +231,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   }
 
   /** Each row's place in the starting list, to put the list back when the search is cleared. */
-  const place = new Map<HTMLElement, number>()
+  const homeRow = new Map<HTMLElement, number>()
   /** What a row is found by, with a space between its parts so the end of one never joins the start of the next. */
   const rowWords = (li: HTMLElement) =>
     norm(['[data-opt-name]', '.opt-code', '[data-opt-line]'].map((sel) => li.querySelector(sel)?.textContent ?? '').concat(li.dataset.hay ?? '').join(' '))
@@ -248,7 +248,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     const rank = new Map<HTMLElement, number>()
     let shown = 0
     for (const li of rows) {
-      if (!place.has(li)) place.set(li, place.size)
+      if (!homeRow.has(li)) homeRow.set(li, homeRow.size)
       // Extra places (every eSIM country) only show for a search; data-hay adds other languages and nicknames.
       const words = k ? rowWords(li) : ''
       const hit = k ? words.includes(k) : !li.hasAttribute('data-extra')
@@ -257,7 +257,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
       li.hidden = !hit
       if (hit) shown++
     }
-    list?.append(...rows.sort((x, y) => rank.get(x)! - rank.get(y)! || place.get(x)! - place.get(y)!))
+    list?.append(...rows.sort((x, y) => rank.get(x)! - rank.get(y)! || homeRow.get(x)! - homeRow.get(y)!))
     const empty = pop.querySelector<HTMLElement>('[data-empty]')
     if (empty) empty.hidden = shown > 0
     // "Popular now" only labels the starting list, not search results.
