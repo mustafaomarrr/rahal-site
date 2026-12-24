@@ -1,24 +1,27 @@
 /**
- * Baghdad airport board on the homepage (src/data/flight-board.ts). NEW MICROCOPY – review.
- * Words reused from the site where it has them (آخر تحديث, ما لگينا…, the tab names of the old rahal.net board).
- * Kurdish: DRAFT (Sorani), needs review by a native speaker. {n} = a count, {min} = minutes.
+ * Baghdad airport widget (src/data/flight-board.ts). NEW MICROCOPY – review.
+ * Words reused from the site where it has them (the tab names of the old rahal.net board, explore's fares).
+ * Kurdish: DRAFT (Sorani), needs review by a native speaker. {min} = minutes, {price} = a fare.
  */
 import type { Localized } from '../../lib/i18n'
 
 const ar = {
-  title: 'رحلات مطار بغداد اليوم',
-  airport: 'مطار بغداد الدولي',
-  sample: 'رحلات ومواعيد تجريبية للتصميم',
-  updated: 'آخر تحديث',
+  title: 'مطار بغداد',
+  sample: 'رحلات وأسعار تجريبية للتصميم',
   now: 'الوقت ببغداد',
   tabs: { dep: 'المغادرون', arr: 'القادمون' },
-  cols: { time: 'الوقت', dep: 'إلى', arr: 'من', flight: 'الرحلة', status: 'الحالة' },
-  find: 'دوّر على مدينة أو رقم رحلة',
-  none: 'ما لگينا رحلة بهالاسم اليوم.',
+  leaves: 'تقلع بعد',
+  lands: 'توصل بعد',
+  time: 'الوقت',
+  gate: 'البوابة',
+  terminal: 'الصالة',
   was: 'كان',
-  scheduled: 'المجدول',
-  expected: 'المتوقع',
-  terminal: 'صالة {n}',
+  am: 'ص',
+  pm: 'م',
+  hour: 'ساعة',
+  minute: { one: 'دقيقة', two: 'دقيقة', few: 'دقايق', many: 'دقيقة' },
+  fare: 'من {price}',
+  none: 'ماكو رحلات هسه.',
   status: {
     onTime: 'بالموعد',
     boarding: 'الصعود الآن',
@@ -29,27 +32,28 @@ const ar = {
     baggage: 'تسليم الأمتعة',
     cancelled: 'ملغاة',
   },
-  late: 'ما وصلنا تحديث من {min} دقيقة، فالمواعيد هنا حسب الجدول. تأكد من شركة الطيران قبل لا تطلع.',
-  more: 'رحلات أكثر',
-  details: 'التفاصيل',
+  late: 'ما وصلنا تحديث من {min} دقيقة، فالمواعيد حسب الجدول.',
 }
 
 export type FlightBoardCopy = typeof ar
 
 const en: Localized<FlightBoardCopy>['en'] = {
-  title: 'Baghdad airport today',
-  airport: 'Baghdad International Airport',
-  sample: 'Sample flights and times for the design',
-  updated: 'Updated',
+  title: 'Baghdad airport',
+  sample: 'Sample flights and fares for the design',
   now: 'Baghdad time',
   tabs: { dep: 'Departures', arr: 'Arrivals' },
-  cols: { time: 'Time', dep: 'To', arr: 'From', flight: 'Flight', status: 'Status' },
-  find: 'Find a city or flight number',
-  none: 'No flight by that name today.',
+  leaves: 'Leaves in',
+  lands: 'Lands in',
+  time: 'Time',
+  gate: 'Gate',
+  terminal: 'Terminal',
   was: 'was',
-  scheduled: 'Scheduled',
-  expected: 'Expected',
-  terminal: 'Terminal {n}',
+  am: 'am',
+  pm: 'pm',
+  hour: 'hr',
+  minute: { one: 'min', two: 'min', few: 'min', many: 'min' },
+  fare: 'from {price}',
+  none: 'No flights right now.',
   status: {
     onTime: 'On time',
     boarding: 'Boarding',
@@ -60,25 +64,26 @@ const en: Localized<FlightBoardCopy>['en'] = {
     baggage: 'Baggage at belt',
     cancelled: 'Cancelled',
   },
-  late: 'No update for {min} minutes, so these are scheduled times. Check with the airline before you leave.',
-  more: 'More flights',
-  details: 'Details',
+  late: 'No update for {min} minutes, so these are scheduled times.',
 }
 
 const ku: Localized<FlightBoardCopy>['ku'] = {
-  title: 'گەشتەکانی فڕۆکەخانەی بەغدا ئەمڕۆ',
-  airport: 'فڕۆکەخانەی نێودەوڵەتی بەغدا',
-  sample: 'گەشت و کاتی نموونەیی بۆ دیزاین',
-  updated: 'دوایین نوێکردنەوە',
+  title: 'فڕۆکەخانەی بەغدا',
+  sample: 'گەشت و نرخی نموونەیی بۆ دیزاین',
   now: 'کاتی بەغدا',
   tabs: { dep: 'ڕۆیشتن', arr: 'گەیشتن' },
-  cols: { time: 'کات', dep: 'بۆ', arr: 'لە', flight: 'گەشت', status: 'دۆخ' },
-  find: 'شار یان ژمارەی گەشت بدۆزەوە',
-  none: 'ئەمڕۆ گەشتێک بەو ناوە نەدۆزرایەوە.',
+  leaves: 'دەفڕێت دوای',
+  lands: 'دەگات دوای',
+  time: 'کات',
+  gate: 'دەروازە',
+  terminal: 'هۆڵ',
   was: 'پێشتر',
-  scheduled: 'خشتەکراو',
-  expected: 'چاوەڕوانکراو',
-  terminal: 'هۆڵی {n}',
+  am: 'پ.ن',
+  pm: 'د.ن',
+  hour: 'کاتژمێر',
+  minute: { one: 'خولەک', two: 'خولەک', few: 'خولەک', many: 'خولەک' },
+  fare: 'لە {price}',
+  none: 'ئێستا هیچ گەشتێک نییە.',
   status: {
     onTime: 'لە کاتی خۆیدا',
     boarding: 'سواربوون ئێستا',
@@ -89,9 +94,7 @@ const ku: Localized<FlightBoardCopy>['ku'] = {
     baggage: 'وەرگرتنی جانتا',
     cancelled: 'هەڵوەشێنراوە',
   },
-  late: 'بۆ {min} خولەک نوێکردنەوە نەهاتووە، بۆیە ئەم کاتانە بەپێی خشتەن. پێش ڕۆیشتن لە کۆمپانیای فڕین دڵنیابەرەوە.',
-  more: 'گەشتی زیاتر',
-  details: 'وردەکاری',
+  late: 'بۆ {min} خولەک نوێکردنەوە نەهاتووە، بۆیە کاتەکان بەپێی خشتەن.',
 }
 
 export const flightBoard: Localized<FlightBoardCopy> = { ar, en, ku }
