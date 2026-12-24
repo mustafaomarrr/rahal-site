@@ -280,11 +280,11 @@ const howTo = {
   @media (min-width: 48rem) { .phases { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .phase { display: flex; align-items: flex-start; gap: 0.75rem; block-size: 100%; padding-block: 0.875rem; border-block-start: 2px solid var(--color-forest); }
   @media (max-width: 47.99rem) { li + li > .phase { border-block-start: 1px solid var(--color-grey-200); } }
-  .ins-card { display: grid; gap: 2rem; }
+  .ins-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   @media (min-width: 64rem) { .ins-card { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 3.5rem; } }
   .m-panel { margin-block-start: 1.25rem; }
-  :global(html.js) .m-panel.is-active, :global(html:not(.js)) .m-panel { display: grid; gap: 1.5rem; }
-  @media (min-width: 40rem) { .m-panel { grid-template-columns: minmax(0, 1fr) 9rem; align-items: start; } }
+  :global(html.js) .m-panel.is-active, :global(html:not(.js)) .m-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  @media (min-width: 40rem) { :global(html.js) .m-panel.is-active, :global(html:not(.js)) .m-panel { grid-template-columns: minmax(0, 1fr) 9rem; align-items: start; } }
   .m-panel :global(.shot) { display: none; aspect-ratio: 9 / 19; inline-size: 9rem; border-radius: 1.5rem; }
   @media (min-width: 40rem) { .m-panel :global(.shot) { display: grid; } }
 </style>
