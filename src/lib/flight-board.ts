@@ -57,10 +57,11 @@ export function rowHtml(f: FlightRow, ctx: BoardCtx, icon: (name: IconName, cls?
   // Leaving Baghdad: what you'd book for that city next. Landing here: the times are what matter.
   const links = f.kind === 'dep' ? (ctx.links[f.place] ?? []) : []
   const id = `fb-${f.kind}-${i}`
+  // A moved time prints both: the new one (shown) and the scheduled one (.fb-plan), which shows instead when the feed is late.
   return `<li${hidden ? ' hidden' : ''} class="fb-row${f.status === 'cancelled' ? ' is-cancelled' : ''}" data-words="${esc(rowWords(f, ctx))}">
   <details class="fb-item">
     <summary class="fb-sum" aria-describedby="${id}-st">
-      <span class="fb-when"><span class="fb-clock">${esc(shown.clock)}</span><span class="fb-half">${esc(shown.half)}</span>${exp ? `<s class="fb-was"><span class="sr-only">${esc(c.was)} </span>${esc(sched.clock)}</s>` : ''}</span>
+      <span class="fb-when${exp ? ' has-exp' : ''}"><span class="fb-clock">${esc(shown.clock)}</span><span class="fb-half">${esc(shown.half)}</span>${exp ? `<s class="fb-was"><span class="sr-only">${esc(c.was)} </span>${esc(sched.clock)}</s><span class="fb-plan"><span class="fb-clock">${esc(sched.clock)}</span><span class="fb-half">${esc(sched.half)}</span></span>` : ''}</span>
       <span class="fb-city">${esc(city)} <bdi class="fb-code">${esc(f.place)}</bdi></span>
       <span class="fb-flight">${logo ? `<img src="${esc(logo)}" alt="" width="24" height="24" loading="lazy" decoding="async" class="fb-logo">` : '<span class="fb-logo" aria-hidden="true"></span>'}<span class="fb-airline">${esc(airline)}</span><bdi class="fb-num">${esc(f.code)}</bdi></span>
       <span class="fb-status is-${look.tone}" id="${id}-st">${icon(look.icon, 'size-4')}<span>${esc(c.status[f.status])}</span></span>

@@ -199,6 +199,11 @@ const clientIcons = [...new Set([...Object.values(STATUS_LOOK).map((s) => s.icon
 
   /* Feed late: no status words (they may be wrong), times as scheduled. */
   :global([data-board].is-late) .fb-panel :global(.fb-status) { visibility: hidden; }
+  .fb-panel :global(.fb-plan) { display: none; }
+  :global([data-board].is-late) .fb-panel :global(.has-exp > .fb-clock),
+  :global([data-board].is-late) .fb-panel :global(.has-exp > .fb-half),
+  :global([data-board].is-late) .fb-panel :global(.has-exp > .fb-was) { display: none; }
+  :global([data-board].is-late) .fb-panel :global(.fb-plan) { display: contents; }
 
   @media (min-width: 48rem) {
     .fb-head, .fb-panel :global(.fb-sum) { grid-template-columns: 7rem minmax(0, 1.1fr) minmax(0, 1fr) 10rem 1.5rem; grid-template-areas: 'when city flight status chev'; column-gap: 1.5rem; }
