@@ -103,10 +103,10 @@ export async function mountHotelMap(o: Opts): Promise<HotelMap | null> {
     return null
   }
 
-  // Labels in the page language.
+  // Names in the page language. Road number signs keep their number: a street name doesn't fit in one.
   const field = nameField(o.lang)
   for (const layer of map.getStyle().layers ?? []) {
-    if (layer.type === 'symbol' && layer.layout?.['text-field']) map.setLayoutProperty(layer.id, 'text-field', field)
+    if (layer.type === 'symbol' && JSON.stringify(layer.layout?.['text-field'] ?? '').includes('name')) map.setLayoutProperty(layer.id, 'text-field', field)
   }
 
   // The flat map's pins become map markers.
@@ -129,7 +129,7 @@ export async function mountHotelMap(o: Opts): Promise<HotelMap | null> {
       const pts = ids.map((i) => where.get(i)).filter(Boolean) as [number, number][]
       if (!pts.length) return
       const b = pts.reduce((acc, pt) => acc.extend(pt), new LngLatBounds(pts[0], pts[0]))
-      map.fitBounds(b, { padding: padding(), maxZoom: 15, duration: animate && !o.reduce ? 600 : 0 })
+      map.fitBounds(b, { padding: padding(), maxZoom: o.inPage ? 14.5 : 15, duration: animate && !o.reduce ? 600 : 0 })
     },
     focus(id) {
       const pt = where.get(id)

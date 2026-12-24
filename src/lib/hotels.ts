@@ -61,8 +61,8 @@ export type HotelWords = {
 /** One hotel as the results page shows it. Built once for Istanbul, and again in the browser for any other city. */
 export function hotelCard(h: Hotel, locale: Locale, w: HotelWords) {
   const num = (n: number) => formatNumber(n, locale)
-  const metro = h.metro && `${placeName(h.metro, locale)} · ${num(nearby(h).metro!)} ${w.km}`
-  const distance = `${num(h.km)} ${w.fromCentre}`
+  const metro = h.metro && `${placeName(h.metro, locale)} · ${num(nearby(h).metro!)}\u00a0${w.km}`
+  const distance = `${num(h.km)}\u00a0${w.fromCentre}`
   const r = w.rows
   return {
     h,
