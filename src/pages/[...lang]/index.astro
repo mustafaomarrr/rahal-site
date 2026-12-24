@@ -33,8 +33,6 @@ import AppBlock from '../../components/astro/sections/AppBlock.astro'
 import TeamBlock from '../../components/astro/sections/TeamBlock.astro'
 import NewsletterBlock from '../../components/astro/sections/NewsletterBlock.astro'
 import WhereToGo from '../../components/astro/sections/WhereToGo.astro'
-import FlightWidget from '../../components/astro/FlightWidget.astro'
-import { FLIGHT_BOARD } from '../../data/flight-board'
 import HomePersonal from '../../components/astro/sections/HomePersonal.astro'
 import HomeBanners from '../../components/astro/sections/HomeBanners.astro'
 import { Icon } from '../../components/ui/Icon'
@@ -126,10 +124,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
     </ul>
   </section>
   )}
-
-  <!-- 04b · Baghdad airport widget: after ideas of where to go, what is leaving Baghdad next, with a button to that
-       city's flights (sample flights; on/off and feed: src/data/flight-board.ts) -->
-  {FLIGHT_BOARD.on && <div class="container-x pb-12 lg:pb-16" data-reveal><FlightWidget locale={locale} /></div>}
 
   <!-- 05 · Hotels by city (Booking, Airbnb): each card opens that city's hotels; the price is that page's lowest -->
   <section class="pb-12 lg:pb-20" aria-labelledby="hotels-title" data-row>
