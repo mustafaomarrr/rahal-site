@@ -738,7 +738,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .extra:hover { background: var(--color-grey-50); }
   .extra:focus-visible { outline-offset: -3px; }
   .extra > :global(.line-icon) { grid-row: 1 / span 2; width: 2.25rem; height: 2.25rem; }
-  .extra-end { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; gap: 1.25rem; }
+  .extra > span { grid-column: 2; }
+  .extra > .extra-end { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; gap: 1.25rem; }
   .tog { display: inline-flex; align-items: center; justify-content: center; min-width: 6rem; min-height: 2.75rem; padding-inline: 1rem; border: 1.5px solid var(--color-forest); border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 700; transition: background-color 0.2s, color 0.2s; }
   .tog > span { display: inline-flex; align-items: center; gap: 0.3rem; }
   .tog .on { display: none; }
@@ -747,7 +748,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .extra[aria-pressed='true'] .tog .off { display: none; }
   @media (max-width: 39.99rem) {
     .extra { align-items: start; }
-    .extra-end { grid-column: 2 / -1; grid-row: 3; justify-content: space-between; margin-top: 0.6rem; }
+    .extra > .extra-end { grid-column: 2 / -1; grid-row: 3; justify-content: space-between; margin-top: 0.6rem; }
   }
 
   /* Methods */

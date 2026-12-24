@@ -26,8 +26,10 @@ import site from '../../data/site.json'
 interface Props {
   locale: Locale
   path: string
+  /** Checkout: only help, legal links and the copyright, so nothing pulls people out of paying. */
+  compact?: boolean
 }
-const { locale, path } = Astro.props
+const { locale, path, compact = false } = Astro.props
 const t = pick(ui, locale, 'ui')
 const f = pick(footer, locale, 'footer')
 const k = pick(account, locale, 'account').checkout
@@ -45,7 +47,7 @@ const stores = [
 ---
 
 {
-  FOOTER_SHOW.appStrip && (
+  !compact && FOOTER_SHOW.appStrip && (
     <aside class="app-strip bg-mint text-forest" aria-labelledby="ft-app-title">
       <div class="container-x flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between md:gap-8">
         <div class="flex min-w-0 items-center gap-4">
@@ -79,100 +81,117 @@ const stores = [
   )
 }
 
-<footer class="surface-forest cv-auto pb-[max(2rem,env(safe-area-inset-bottom))] pt-12 lg:pt-14" data-footer>
-  <div class="container-x">
-    <div class="flex flex-col gap-6 border-b border-line-dark pb-8 lg:flex-row lg:items-end lg:justify-between lg:pb-10">
-      <div class="max-w-md">
-        <a href={L('/')} aria-label={t.a11y.home} class="inline-block text-volt"><Logo className="h-10 w-24" /></a>
-        <p class="mt-4 text-lead text-soft">{t.footer.tagline}</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        {iata && (
-          <span class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-paper px-4 text-small font-bold text-forest">
-            <Image src={iata} alt="" width={44} height={22} class="h-5 w-auto" />
-            {t.footer.iata}
-          </span>
-        )}
-        <span class="inline-flex min-h-12 items-center rounded-pill border border-line-dark px-4 text-small font-medium">{t.footer.partOf}</span>
-      </div>
-    </div>
-
-    <div class="cols py-4 md:py-10">
-      {columns.map((c) => (
-        <details class="col" open data-col>
-          <summary class="col-head">
-            <h2 class="text-small font-bold text-volt">{c.title}</h2>
-            <Icon name="chevronDown" className="col-chev size-5" />
-          </summary>
-          <ul class="col-list">
-            {c.links.map((l) => (
-              <li><a href={l.href} class="ft-link">{l.label}</a></li>
-            ))}
-          </ul>
-        </details>
-      ))}
-      <div class="contact">
-        <h2 class="text-small font-bold text-volt">{t.footer.contactTitle}</h2>
-        <ul class="mt-3">
-          <li class="flex min-h-11 items-center gap-2"><Icon name="place" className="size-5 shrink-0 text-volt" />{t.footer.city}</li>
-          <li><a href={CONTACT.phone.href} class="ft-link gap-2"><Icon name="phone" className="size-5 shrink-0 text-volt" /><bdi dir="ltr">{CONTACT.phone.label}</bdi></a></li>
-          <li><a href={CONTACT.email.href} class="ft-link gap-2"><Icon name="mail" className="size-5 shrink-0 text-volt" /><bdi dir="ltr" class="min-w-0 break-all">{CONTACT.email.label}</bdi></a></li>
-          <li><a href={whatsappLink()} class="ft-link gap-2" rel="noopener" target="_blank"><Icon name="whatsapp" className="size-5 shrink-0 text-volt" /><bdi dir="ltr">WhatsApp</bdi></a></li>
-        </ul>
-        {FOOTER_SHOW.socials && (
-          <ul class="mt-4 flex flex-wrap gap-2" aria-label={f.follow}>
-            {SOCIALS.map((s) => (
-              <li>
-                <a href={s.href} aria-label={s.label} rel="noopener" target="_blank" class="social grid size-12 place-items-center rounded-full border border-line-dark">
-                  <Icon name={s.id} className="size-5" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-
-    {
-      FOOTER_SHOW.payments && pays.length > 0 && (
-        <div class="border-t border-line-dark py-6">
-          <h2 class="text-small font-bold text-volt">{f.pay}</h2>
-          <ul class="mt-3 flex flex-wrap gap-2">
-            {pays.map((m) => (
-              <li class="pay" title={m.line}>
-                <LineIcon name={m.icon} class="size-5" />
-                <bdi>{m.name}</bdi>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )
-    }
-
-    <div class="flex flex-col gap-5 border-t border-line-dark pt-6 lg:flex-row lg:items-center lg:justify-between">
-      <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
-        <ul class="flex flex-wrap gap-2" aria-label={f.language}>
-          {LOCALES.map((l) => (
-            <li>
-              <a href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} data-lang-link class:list={['chip', l === locale && 'is-active']} aria-current={l === locale ? 'true' : undefined}>
-                <Icon name="globe" className="size-4" />
-                {LOCALE_META[l].label}
-              </a>
-            </li>
+{
+  compact ? (
+    <footer class="border-t border-line pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 text-small text-ink-60" data-footer>
+      <div class="container-x flex flex-col gap-x-6 gap-y-1 lg:flex-row lg:items-center lg:justify-between">
+        <ul class="flex flex-wrap items-center gap-x-6">
+          <li><a href={CONTACT.phone.href} class="ft-link gap-2"><Icon name="phone" className="size-5 shrink-0" /><bdi dir="ltr">{CONTACT.phone.label}</bdi></a></li>
+          <li><a href={whatsappLink()} class="ft-link gap-2" rel="noopener" target="_blank"><Icon name="whatsapp" className="size-5 shrink-0" /><bdi dir="ltr">WhatsApp</bdi></a></li>
+          {legal.filter((l) => !l.href.endsWith('.xml') && !l.href.includes('sitemap')).map((l) => (
+            <li><a href={l.href} class="ft-link">{l.label}</a></li>
           ))}
         </ul>
-        <nav aria-label={f.legal}>
-          <ul class="flex flex-wrap gap-x-5">
-            {legal.map((l) => (
-              <li><a href={l.href} class="ft-link text-small">{l.label}</a></li>
-            ))}
-          </ul>
-        </nav>
+        <p>{t.footer.copyright}</p>
       </div>
-      <p class="text-small text-soft">{t.footer.copyright}</p>
-    </div>
-  </div>
-</footer>
+    </footer>
+  ) : (
+    <footer class="surface-forest cv-auto pb-[max(2rem,env(safe-area-inset-bottom))] pt-12 lg:pt-14" data-footer>
+      <div class="container-x">
+        <div class="flex flex-col gap-6 border-b border-line-dark pb-8 lg:flex-row lg:items-end lg:justify-between lg:pb-10">
+          <div class="max-w-md">
+            <a href={L('/')} aria-label={t.a11y.home} class="inline-block text-volt"><Logo className="h-10 w-24" /></a>
+            <p class="mt-4 text-lead text-soft">{t.footer.tagline}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            {iata && (
+              <span class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-paper px-4 text-small font-bold text-forest">
+                <Image src={iata} alt="" width={44} height={22} class="h-5 w-auto" />
+                {t.footer.iata}
+              </span>
+            )}
+            <span class="inline-flex min-h-12 items-center rounded-pill border border-line-dark px-4 text-small font-medium">{t.footer.partOf}</span>
+          </div>
+        </div>
+
+        <div class="cols py-4 md:py-10">
+          {columns.map((c) => (
+            <details class="col" open data-col>
+              <summary class="col-head">
+                <h2 class="text-small font-bold text-volt">{c.title}</h2>
+                <Icon name="chevronDown" className="col-chev size-5" />
+              </summary>
+              <ul class="col-list">
+                {c.links.map((l) => (
+                  <li><a href={l.href} class="ft-link">{l.label}</a></li>
+                ))}
+              </ul>
+            </details>
+          ))}
+          <div class="contact">
+            <h2 class="text-small font-bold text-volt">{t.footer.contactTitle}</h2>
+            <ul class="mt-3">
+              <li class="flex min-h-11 items-center gap-2"><Icon name="place" className="size-5 shrink-0 text-volt" />{t.footer.city}</li>
+              <li><a href={CONTACT.phone.href} class="ft-link gap-2"><Icon name="phone" className="size-5 shrink-0 text-volt" /><bdi dir="ltr">{CONTACT.phone.label}</bdi></a></li>
+              <li><a href={CONTACT.email.href} class="ft-link gap-2"><Icon name="mail" className="size-5 shrink-0 text-volt" /><bdi dir="ltr" class="min-w-0 break-all">{CONTACT.email.label}</bdi></a></li>
+              <li><a href={whatsappLink()} class="ft-link gap-2" rel="noopener" target="_blank"><Icon name="whatsapp" className="size-5 shrink-0 text-volt" /><bdi dir="ltr">WhatsApp</bdi></a></li>
+            </ul>
+            {FOOTER_SHOW.socials && (
+              <ul class="mt-4 flex flex-wrap gap-2" aria-label={f.follow}>
+                {SOCIALS.map((s) => (
+                  <li>
+                    <a href={s.href} aria-label={s.label} rel="noopener" target="_blank" class="social grid size-12 place-items-center rounded-full border border-line-dark">
+                      <Icon name={s.id} className="size-5" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        {
+          FOOTER_SHOW.payments && pays.length > 0 && (
+            <div class="border-t border-line-dark py-6">
+              <h2 class="text-small font-bold text-volt">{f.pay}</h2>
+              <ul class="mt-3 flex flex-wrap gap-2">
+                {pays.map((m) => (
+                  <li class="pay" title={m.line}>
+                    <LineIcon name={m.icon} class="size-5" />
+                    <bdi>{m.name}</bdi>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        <div class="flex flex-col gap-5 border-t border-line-dark pt-6 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
+            <ul class="flex flex-wrap gap-2" aria-label={f.language}>
+              {LOCALES.map((l) => (
+                <li>
+                  <a href={localePath(l, path)} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} data-lang-link class:list={['chip', l === locale && 'is-active']} aria-current={l === locale ? 'true' : undefined}>
+                    <Icon name="globe" className="size-4" />
+                    {LOCALE_META[l].label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <nav aria-label={f.legal}>
+              <ul class="flex flex-wrap gap-x-5">
+                {legal.map((l) => (
+                  <li><a href={l.href} class="ft-link text-small">{l.label}</a></li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+          <p class="text-small text-soft">{t.footer.copyright}</p>
+        </div>
+      </div>
+    </footer>
+  )
+}
 
 <style>
   /* Store buttons: flat paper pills on the mint strip, 48px+ tall. */

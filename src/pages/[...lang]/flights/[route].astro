@@ -13,7 +13,8 @@ import RowHead from '../../../components/astro/RowHead.astro'
 import Faq from '../../../components/astro/Faq.astro'
 import DealAlert from '../../../components/astro/sections/DealAlert.astro'
 import { Icon } from '../../../components/ui/Icon'
-import { LOCALES, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { formatNumber, LOCALES, localePath, pick, tr, type Locale } from '../../../lib/i18n'
+import { routeFromPrice } from '../../../lib/city-price'
 import { routePages, cityName, type RoutePage } from '../../../lib/route-pages'
 import { ROUTE_PAGES } from '../../../data/route-pages'
 import { routePagesCopy } from '../../../i18n/pages/route-pages'
@@ -41,6 +42,8 @@ const from = cityName(r.from, locale)
 const to = cityName(r.to, locale)
 const guide = guides.find((g) => g.slug === r.guide)
 const country = guide ? tr(guide.country, locale) : ''
+/** Lowest sample fare on a route; the browser script keeps it on today's price. */
+const routePrice = (a: string, b: string) => t.routes.price.replace('—', formatNumber(routeFromPrice(`${a}-${b}`), locale))
 const countryOf = (slug: string) => tr(guides.find((g) => g.slug === slug)?.country, locale)
 const fill = (s: string) => s.replaceAll('{from}', from).replaceAll('{to}', to).replaceAll('{country}', country)
 
@@ -75,7 +78,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
         </div>
         <div class="rounded-card bg-grey-50 p-5">
           <dt class="text-small text-soft">{c.facts.price}</dt>
-          <dd class="mt-1 text-h2 font-bold">{t.routes.price}</dd>
+          <dd class="mt-1 text-h2 font-bold" data-city-price={`${r.from}-${r.to}`}>{routePrice(r.from, r.to)}</dd>
         </div>
         <div class="rounded-card bg-grey-50 p-5">
           <dt class="text-small text-soft">{c.facts.pay}</dt>
@@ -154,7 +157,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
         <ul class="row-track mt-5" data-track data-reveal="stagger">
           {others.map((o) => (
             <li class="row-item">
-              <Card href={L(o.path)} title={cityName(o.to, locale)} line={countryOf(o.guide)} price={t.routes.price} tag={`${o.from} – ${o.to}`} photo={cityPhoto(o.to)} imageLabel={t.image} />
+              <Card href={L(o.path)} title={cityName(o.to, locale)} line={countryOf(o.guide)} price={routePrice(o.from, o.to)} priceCity={`${o.from}-${o.to}`} tag={`${o.from} – ${o.to}`} photo={cityPhoto(o.to)} imageLabel={t.image} />
             </li>
           ))}
         </ul>
@@ -190,4 +193,5 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
 
 <script>
   import '../../../scripts/rows'
+  import '../../../scripts/city-prices'
 </script>

@@ -5,6 +5,7 @@
  * search, a viewed page or a picked city), so first-time visitors see a clean homepage. Nothing leaves the browser.
  * Settings: src/data/home-personal.ts. Copy: src/i18n/pages/home-personal.ts. Script: src/scripts/home-personal.ts.
  */
+import { routeFromPrice } from '../../../lib/city-price'
 import RowHead from '../RowHead.astro'
 import { Icon } from '../../ui/Icon'
 import { formatNumber, localePath, pick, type Locale } from '../../../lib/i18n'
@@ -32,7 +33,7 @@ const origins = exploreOrigins.map((o) => ({
   name: placeName(o.code, locale),
   title: t.popular.title.replace('{city}', placeName(o.code, locale)),
   dests: exploreDests
-    .map((d) => ({ ...d, price: Math.round((d.fare * o.factor) / 1000) * 1000, isDirect: d.direct.includes(o.code) }))
+    .map((d) => ({ ...d, price: routeFromPrice(`${o.code}-${d.code}`), isDirect: d.direct.includes(o.code) }))
     .sort((a, b) => Number(b.isDirect) - Number(a.isDirect) || a.price - b.price)
     .slice(0, HOME_PERSONAL.popularCount),
 }))
@@ -86,7 +87,7 @@ const cfg = {
                       <span class="block truncate font-bold">{placeName(d.code, locale)}</span>
                       <span class="block truncate text-small text-soft">{[country(d.code), d.isDirect ? t.popular.direct : t.popular.stop].filter(Boolean).join(' · ')}</span>
                     </span>
-                    <span class="pop-price">{t.popular.from.replace('{price}', money(d.price))}</span>
+                    <span class="pop-price" data-city-price={`${o.code}-${d.code}`}>{t.popular.from.replace('{price}', money(d.price))}</span>
                   </a>
                 </li>
               ))}

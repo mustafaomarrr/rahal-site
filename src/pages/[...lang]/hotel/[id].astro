@@ -51,7 +51,6 @@ const word = hotel.score >= 9 ? s.hotels.rating[0] : hotel.score >= 8 ? s.hotels
 const near = nearbyKm(hotel)
 const rooms = sampleRooms.map((r) => ({ ...r, price: roomPrice(hotel, r), free: hotel.free && r.id !== 'twin', bf: hotel.bf || r.id === 'family' }))
 const amenIcon = { wifi: 'signal', pool: 'park', parking: 'pin', food: 'food', family: 'family', gym: 'person' } as const
-const groupIcon = { room: 'hotel', services: 'headset', access: 'person' } as const
 
 /** Place names for every code, from the one list in src/data/places.ts. */
 const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
@@ -198,7 +197,7 @@ const cfg = {
               {amenityGroups.map((g) => (
                 <div>
                   <h3 class="h4">{h.groups[g.id]}</h3>
-                  <ul class="amen">{g.items.map((k) => <li><Icon name={groupIcon[g.id]} className="size-5" />{h.items[k]}</li>)}</ul>
+                  <ul class="amen">{g.items.map((k) => <li><Icon name="check" className="size-5" />{h.items[k]}</li>)}</ul>
                 </div>
               ))}
             </div>
@@ -341,9 +340,9 @@ const cfg = {
   .h3 { font-size: var(--text-h3); font-weight: 700; line-height: 1.4; }
   .h4 { font-weight: 700; margin-bottom: 0.6rem; }
 
-  .hl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 0.5rem; margin-top: 1rem; }
-  .hl-i { display: flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding-inline: 0.85rem; border-radius: var(--radius-chip); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; }
-  .hl-i.is-good { background: var(--color-mint); font-weight: 700; }
+  .hl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 0.25rem 1rem; margin-top: 1rem; }
+  .hl-i { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: var(--text-small); font-weight: 500; }
+  .hl-i.is-good { font-weight: 700; }
 
   /* ── Rooms ──────────────────────────────────────────── */
   .rooms { display: grid; gap: 0.85rem; margin-top: 1.25rem; container-type: inline-size; }

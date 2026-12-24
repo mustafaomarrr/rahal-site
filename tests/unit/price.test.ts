@@ -3,7 +3,7 @@ import { roomPrice, sampleRooms } from '../../src/data/detail-sample'
 import { promoCodes } from '../../src/data/promo-codes'
 import { OFFERS } from '../../src/data/offers'
 import { sampleHotels } from '../../src/data/search-sample'
-import { dayFactor, round1000 } from '../../src/lib/day-price'
+import { CHEAPEST_FLIGHT, dayFactor, round1000, routeFactor } from '../../src/lib/day-price'
 import { roomNight, ticketTotal } from '../../src/lib/price'
 import { findPromo, promoOff } from '../../src/lib/promo'
 import { freeCancelBy, hotelPeople, tripPeople } from '../../src/lib/trip-rules'
@@ -57,5 +57,14 @@ describe('trip rules', () => {
     const now = new Date(2027, 0, 10, 18)
     expect(freeCancelBy(new Date(2027, 0, 12), 2, now)?.getDate()).toBe(10)
     expect(freeCancelBy(new Date(2027, 0, 11), 2, now)).toBe(null)
+  })
+})
+
+describe('route prices', () => {
+  it('keeps one price level per route, whichever page asks', () => {
+    const day = new Date(2027, 0, 14)
+    expect(routeFactor('BGW', 'IST') * CHEAPEST_FLIGHT).toBeCloseTo(420_000)
+    expect(routeFactor('IST', 'BGW')).toBeCloseTo(routeFactor('BGW', 'IST'))
+    expect(dayFactor(day, 'BGW-KUL')).toBeGreaterThan(dayFactor(day, 'BGW-IST'))
   })
 })

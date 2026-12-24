@@ -5,7 +5,7 @@
  * Filters are kept in the address (?from=&when=&max=&direct=1&visa=1), so a search can be shared.
  * Laptops (64rem and up) also get the map from explore-map.ts, loaded only there.
  */
-import { dayFactor, isoDay, round1000 } from '../lib/day-price'
+import { CHEAPEST_FLIGHT, dayFactor, isoDay, round1000 } from '../lib/day-price'
 import { dateLocale } from '../lib/date-locale'
 import { announcer, fmt } from './detail-common'
 import type { ExploreMap } from './explore-map'
@@ -136,7 +136,7 @@ export function initExplore() {
     r.price = Infinity
     for (const out of days) {
       const back = new Date(out.getFullYear(), out.getMonth(), out.getDate() + nights)
-      const p = round1000(r.fare * origin.factor * ((dayFactor(out, seed) + dayFactor(back, seed)) / 2))
+      const p = round1000(CHEAPEST_FLIGHT * ((dayFactor(out, seed) + dayFactor(back, seed)) / 2))
       if (p < r.price) Object.assign(r, { price: p, out, back })
     }
   }

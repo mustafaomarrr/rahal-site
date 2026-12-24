@@ -142,7 +142,7 @@ const fontCss = hasFont
     <main id="main" tabindex="-1" class="focus:outline-none">
       <slot />
     </main>
-    <Footer locale={locale} path={path} />
+    <Footer locale={locale} path={path} compact={pageId === 'checkout'} />
     <BottomNav locale={locale} path={path} />
     <HandoffSheet locale={locale} />
     <script>
