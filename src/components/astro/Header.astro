@@ -13,6 +13,7 @@ import { superQiLink } from '../../lib/handoff'
 import { ui } from '../../i18n/ui'
 import { bookings } from '../../i18n/pages/bookings'
 import { accountArea } from '../../i18n/pages/account-area'
+import { airport } from '../../i18n/pages/airport'
 
 interface Props {
   locale: Locale
@@ -33,10 +34,11 @@ const services = [
   { href: '/services/esim', label: t.nav.esim, desc: t.nav.servicesDesc.esim, icon: 'sim' as const },
   { href: '/visa', label: t.nav.visa, desc: t.nav.servicesDesc.visa, icon: 'stamp' as const },
 ]
-/** One "Travel guide" menu: the guide and the blog. */
+/** One "Travel guide" menu: the guide, the blog and Baghdad airport's live flights. */
 const guide = [
   { href: '/travel-guide', label: t.nav.guide, desc: t.nav.guideDesc.guide, icon: 'globe' as const },
   { href: '/blog', label: t.nav.blog, desc: t.nav.guideDesc.blog, icon: 'chat' as const },
+  { href: '/flights/baghdad-airport', ...pick(airport, locale, 'airport').menu, icon: 'landing' as const },
 ]
 const nav = [
   { href: '/help', label: t.nav.help },

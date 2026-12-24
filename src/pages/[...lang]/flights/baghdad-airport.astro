@@ -1,0 +1,201 @@
+---
+/**
+ * /flights/baghdad-airport: Baghdad airport's departures and arrivals, live. Only what a traveler (or whoever is
+ * picking one up) needs: expected time, city, airline and flight number, status, and when it was last updated.
+ *
+ * Put together from Schiphol's and Heathrow's flight pages (time first, city big, one plain list, search on top) and
+ * KAYAK's flight tracker (airline logo beside the number). It has its own page, as on Trip.com and KAYAK, so people
+ * can search for it, save it and send it; ways in: the flights page and the header menu.
+ *
+ * Flights: /api/airport-flights (airport/feed.js), fetched by src/scripts/airport.ts every minute.
+ * Names: src/data/airport-names.ts. Copy: src/i18n/pages/airport.ts.
+ * Links can open it ready: ?show=arr for arrivals, ?q=RJ814 for one flight.
+ */
+import { getImage } from 'astro:assets'
+import Base from '../../../layouts/Base.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import { Icon } from '../../../components/ui/Icon'
+import { localeParams, numberLocale, pick, type Locale } from '../../../lib/i18n'
+import { liveImage } from '../../../lib/images'
+import { places, say } from '../../../data/places'
+import { AIRPORT_AIRLINES, AIRPORT_CITIES, CITY_BY_NAME } from '../../../data/airport-names'
+import { airport } from '../../../i18n/pages/airport'
+import { flightBoard } from '../../../i18n/pages/flight-board'
+import { ui } from '../../../i18n/ui'
+import site from '../../../data/site.json'
+
+export const getStaticPaths = localeParams
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(airport, locale, 'airport')
+const half = pick(flightBoard, locale, 'flight-board')
+const u = pick(ui, locale, 'ui')
+const bgw = places.find((p) => p.code === 'BGW')!
+
+// code → [name in this language, every name (to search in)]
+const all = (n: { ar: string; en?: string; ku?: string }, also: string[] = []) => [n.ar, n.en, n.ku, ...also].filter(Boolean).join(' ')
+const cities: Record<string, [string, string]> = {}
+for (const p of places) if (p.kind !== 'esim') cities[p.code] = [say(p.name, locale), `${p.code} ${all(p.name, p.also)}`]
+for (const [code, n] of Object.entries(AIRPORT_CITIES)) cities[code] = [n[locale], `${code} ${all(n)}`]
+const airlines: Record<string, [string, string, string]> = {}
+for (const [code, n] of Object.entries(AIRPORT_AIRLINES)) {
+  const img = n.logo && liveImage(site.partners.airlines.find((a) => a.id === n.logo)?.image)
+  airlines[code] = [n[locale], all(n), img ? (await getImage({ src: img, width: 96, height: 96, format: 'webp' })).src : '']
+}
+const setup = {
+  t: { live: t.live, updated: t.updated, tomorrow: t.tomorrow, none: t.none, noMatch: t.noMatch, late: t.late, down: t.down, moved: t.moved, status: t.status, am: half.am, pm: half.pm },
+  date: numberLocale[locale], cities, byName: CITY_BY_NAME, airlines,
+}
+const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as const
+---
+
+<Base locale={locale} path="/flights/baghdad-airport" pageId="airport" title={t.meta.title} description={t.meta.description}>
+  <div class="ap container-x" data-airport data-show="dep">
+    <Breadcrumbs locale={locale} items={[{ label: u.nav.flights, href: '/services/flights' }, { label: t.crumb }]} />
+
+    <header class="ap-head">
+      <div class="ap-name">
+        <h1>{say(bgw.line, locale)}</h1>
+        <p class="ap-live" role="status" data-ap-live><span>{t.loading}</span></p>
+      </div>
+      <div class="ap-clock">
+        <p class="ap-now"><span class="sr-only">{t.clock}: </span><time data-ap-now>&nbsp;</time></p>
+        <p class="ap-date" data-ap-date>&nbsp;</p>
+      </div>
+    </header>
+
+    <div class="ap-bar">
+      <div class="ap-tabs" role="group" aria-label={say(bgw.line, locale)}>
+        {tabs.map(([kind, label, icon]) => <button type="button" data-ap-tab={kind} aria-pressed={kind === 'dep' ? 'true' : 'false'}><Icon name={icon} className="size-6" />{label}</button>)}
+      </div>
+      <form class="ap-search" role="search" data-ap-form>
+        <Icon name="search" className="size-5" />
+        <input type="search" name="q" placeholder={t.search.label} aria-label={t.search.label} autocomplete="off" enterkeyhint="search" data-ap-q />
+        <button type="button" hidden aria-label={t.search.clear} data-ap-clear><Icon name="close" className="size-5" /></button>
+      </form>
+    </div>
+
+    <div class="ap-cols" aria-hidden="true">
+      <span>{t.cols.time}</span>
+      <span><span data-for="dep">{t.cols.dep}</span><span data-for="arr">{t.cols.arr}</span></span>
+      <span>{t.cols.flight}</span>
+      <span>{t.cols.status}</span>
+    </div>
+    <ol class="ap-list" data-ap-list aria-busy="true">
+      {Array.from({ length: 8 }, () => <li class="ap-row ap-wait" aria-hidden="true"><i /><i /><i /><i /></li>)}
+    </ol>
+    <p class="ap-empty" data-ap-empty hidden></p>
+    <button type="button" class="btn btn-grey ap-more" data-ap-more hidden>{t.more}</button>
+    <p class="ap-note">{t.note}</p>
+    <script is:inline type="application/json" data-ap-setup set:html={JSON.stringify(setup).replace(/</g, '\\u003c')} />
+  </div>
+</Base>
+
+<script>
+  import '../../../scripts/airport'
+</script>
+
+<style is:global>
+  .ap { padding-block: 0.5rem 4rem; color: var(--color-forest); }
+  .ap p { margin: 0; }
+  .ap-now, .ap-time, .ap-live { font-variant-numeric: tabular-nums; }
+
+  .ap-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; padding-block: 0.75rem 1.25rem; }
+  .ap-head h1 { font-size: clamp(1.625rem, 1.1rem + 2.3vw, 3rem); line-height: 1.3; font-weight: 700; text-wrap: balance; }
+  .ap-live { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; margin-top: 0.25rem; min-height: 1.75rem; color: var(--color-ink-60); }
+  .ap-live b { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--color-forest); }
+  .ap-live b::before { content: ''; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--color-volt-600); }
+  .ap-live.is-late { font-weight: 700; color: var(--color-warning-fg); }
+  .ap-clock { flex: none; text-align: end; white-space: nowrap; }
+  .ap-now { font-size: clamp(1.75rem, 1rem + 3.4vw, 4rem); line-height: 1.1; font-weight: 700; }
+  .ap-now small { font-size: 0.4em; font-weight: 500; }
+  .ap-date { margin-top: 0.375rem; color: var(--color-ink-60); }
+
+  /* Tabs and search stay in reach while the list scrolls. */
+  .ap-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 0 2rem; background: var(--color-paper); border-bottom: 2px solid var(--color-forest); }
+  .ap-tabs { display: flex; gap: 2.5rem; }
+  .ap-tabs button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; min-height: 4rem; font-size: var(--text-h2); font-weight: 500; color: var(--color-ink-60); -webkit-tap-highlight-color: transparent; transition: color 0.2s; }
+  .ap-tabs button::after { content: ''; position: absolute; inset-inline: 0; bottom: -2px; height: 6px; background: var(--color-volt); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
+  .ap-tabs button:hover, .ap-tabs button[aria-pressed='true'] { color: var(--color-forest); }
+  .ap-tabs button[aria-pressed='true'] { font-weight: 700; }
+  .ap-tabs button[aria-pressed='true']::after { transform: none; }
+  .ap-search { display: flex; align-items: center; gap: 0.625rem; width: min(22rem, 40%); min-height: 3rem; padding-inline: 0.875rem 0.25rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-chip); transition: border-color 0.2s; }
+  .ap-search:focus-within { border-color: var(--color-forest); }
+  .ap-search input { flex: 1; min-width: 0; min-height: 2.875rem; background: none; border: 0; outline: 0; font-size: 1rem; }
+  .ap-search input::placeholder { color: var(--color-ink-60); opacity: 1; }
+  .ap-search input::-webkit-search-cancel-button { display: none; }
+  .ap-search button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+  .ap-search button[hidden] { display: none; }
+
+  .ap-cols, .ap-row { display: grid; grid-template-columns: 9.5rem minmax(0, 1.1fr) minmax(0, 1.2fr) 10.5rem; column-gap: 1.5rem; align-items: center; }
+  .ap-cols { padding-block: 0.875rem 0.5rem; font-size: var(--text-small); color: var(--color-ink-60); }
+  .ap[data-show='dep'] [data-for='arr'], .ap[data-show='arr'] [data-for='dep'] { display: none; }
+
+  .ap-list { margin: 0; padding: 0; list-style: none; }
+  .ap-row { min-height: 5rem; padding-block: 0.625rem; border-bottom: 1px solid var(--color-grey-200); }
+  .ap-day { padding-block: 1.5rem 0.5rem; border-bottom: 1px solid var(--color-grey-200); font-weight: 700; }
+  .ap-time { font-size: 1.75rem; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+  .ap-time small { font-size: 0.5625em; font-weight: 500; color: var(--color-ink-60); }
+  .ap-time em { display: block; font-size: var(--text-small); line-height: 1.5; font-style: normal; font-weight: 500; color: var(--color-warning-fg); }
+  .ap-city { font-size: 1.5rem; line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
+  .ap-flight { display: flex; align-items: center; gap: 0.875rem; min-width: 0; }
+  .ap-logo { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--radius-field); font-weight: 700; }
+  .ap-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .ap-logo.is-code { background: var(--color-grey-100); }
+  .ap-id { min-width: 0; line-height: 1.5; }
+  .ap-id bdi { display: block; font-size: 1.125rem; font-weight: 700; }
+  .ap-id span { display: block; font-size: var(--text-small); color: var(--color-ink-60); }
+  .ap-status { font-weight: 700; line-height: 1.5; }
+  .ap-status.is-calm { font-weight: 500; color: var(--color-ink-60); }
+  .ap-status.is-go { color: var(--color-success-fg); }
+  .ap-status.is-warn { color: var(--color-warning-fg); }
+  .ap-status.is-stop { color: var(--color-danger-fg); }
+  .ap-row.is-off .ap-time, .ap-row.is-off .ap-city { color: var(--color-ink-60); }
+  .ap-row.is-off .ap-time { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+  .ap-wait i { height: 1.5rem; width: 70%; border-radius: 0.375rem; background: var(--color-grey-100); }
+  .ap-empty { padding-block: 3rem; font-size: var(--text-lead); text-align: center; }
+  .ap-more { display: flex; margin: 1.5rem auto 0; min-width: 12rem; }
+  .ap-more[hidden] { display: none; }
+  .ap-note { padding-top: 1.5rem; font-size: var(--text-small); color: var(--color-ink-60); }
+  html:not(.js) .ap-live, html:not(.js) .ap-list, html:not(.js) .ap-bar, html:not(.js) .ap-cols { display: none; }
+
+  @media (max-width: 63.99rem) {
+    .ap-cols, .ap-row { grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1.2fr) 7.5rem; column-gap: 1rem; }
+    .ap-tabs { gap: 1.75rem; }
+    .ap-tabs button { font-size: var(--text-h3); }
+    .ap-city { font-size: 1.25rem; }
+    .ap-time { font-size: 1.5rem; }
+  }
+  /* Phones: time | city with the flight under it | status. */
+  @media (max-width: 43.99rem) {
+    .ap-head { align-items: flex-start; padding-bottom: 0.5rem; }
+    .ap-live { font-size: var(--text-small); }
+    .ap-date { font-size: var(--text-small); }
+    .ap-bar { flex-direction: column; align-items: stretch; border-bottom: 0; padding-bottom: 0.75rem; }
+    .ap-tabs { gap: 0; border-bottom: 2px solid var(--color-forest); }
+    .ap-tabs button { flex: 1; min-height: 3.5rem; }
+    .ap-search { width: 100%; margin-top: 0.75rem; }
+    .ap-cols { display: none; }
+    .ap-row { grid-template-columns: 4.75rem minmax(0, 1fr) auto; grid-template-areas: 'time city status' 'time flight flight'; column-gap: 0.75rem; row-gap: 0.125rem; padding-block: 0.875rem; }
+    .ap-row > :nth-child(1) { grid-area: time; align-self: start; }
+    .ap-row > :nth-child(2) { grid-area: city; }
+    .ap-row > :nth-child(3) { grid-area: flight; }
+    .ap-row > :nth-child(4) { grid-area: status; }
+    .ap-time { line-height: 1.6875rem; font-size: 1.25rem; }
+    .ap-time em { font-size: var(--text-micro); }
+    .ap-city { font-size: 1.1875rem; }
+    .ap-status { font-size: var(--text-small); text-align: end; max-width: 8.5rem; }
+    .ap-logo { width: 1.75rem; height: 1.75rem; border-radius: 0.375rem; font-size: 0.6875rem; }
+    .ap-flight { gap: 0.5rem; }
+    .ap-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
+    .ap-id bdi { font-size: var(--text-small); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ap-list.is-in > li { animation: ap-in 0.32s var(--ease-out-rahal) both; animation-delay: calc(min(var(--i), 8) * 0.03s); }
+    @keyframes ap-in { from { opacity: 0; transform: translateY(8px); } }
+    /* Something on this flight just changed. */
+    .ap-row.is-new { animation: ap-new 2.4s ease-out; }
+    @keyframes ap-new { 0%, 40% { background: var(--color-mint); } 100% { background: transparent; } }
+  }
+</style>

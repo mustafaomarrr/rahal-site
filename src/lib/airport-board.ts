@@ -1,0 +1,55 @@
+/** Baghdad airport's live flights: the rules behind /flights/baghdad-airport (script: src/scripts/airport.ts). */
+import { toLatinDigits } from './digits'
+
+export type Kind = 'dep' | 'arr'
+/** What airport/feed.js sends. */
+export type FeedStatus = 'scheduled' | 'checkIn' | 'boarding' | 'gateClosed' | 'departed' | 'onTheWay' | 'approaching' | 'landed' | 'delayed' | 'cancelled' | 'diverted'
+export type ShownStatus = FeedStatus | 'noUpdate'
+export interface Flight { no: string; airline: string; airlineName: string; place: string; placeName: string; at: number; moved?: true; status: FeedStatus }
+export interface FeedSide { updatedAt: number; flights: Flight[] }
+export interface Feed { airport: string; dep: FeedSide | null; arr: FeedSide | null }
+
+const MIN = 60_000
+/** Older than this and the page stops saying "live" and stops showing statuses. */
+export const LIVE_MIN = 15
+export const isLive = (updatedAt: number, now: number) => now - updatedAt < LIVE_MIN * MIN
+
+/** A flight whose time has passed while the source still says "scheduled": we don't know, and we say that. */
+export const shownStatus = (f: Flight, now: number): ShownStatus => (f.status === 'scheduled' && now - f.at > 5 * MIN ? 'noUpdate' : f.status)
+
+export const STATUS_TONE: Record<ShownStatus, 'calm' | 'go' | 'warn' | 'stop'> = {
+  scheduled: 'calm', noUpdate: 'calm', checkIn: 'go', boarding: 'go', gateClosed: 'warn', departed: 'go', onTheWay: 'go', approaching: 'go', landed: 'go', delayed: 'warn', cancelled: 'stop', diverted: 'stop',
+}
+
+/** Flights stay an hour after their time, then leave the list. */
+export const upcoming = (flights: Flight[], now: number) => flights.filter((f) => f.at > now - 60 * MIN)
+
+/** Baghdad is UTC+3 all year, so no zone data is needed. */
+export const baghdad = (ms: number) => new Date(ms + 180 * MIN)
+export const dayOf = (ms: number) => Math.floor((ms + 180 * MIN) / 86_400_000)
+/** → ["3:25", true when it is after noon] */
+export function clock(ms: number): [string, boolean] {
+  const d = baghdad(ms)
+  const h = d.getUTCHours()
+  return [`${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')}`, h >= 12]
+}
+
+/** Same letters however people type them: Arabic hamzas, taa marbuta, alef maqsura, Kurdish/Persian yeh and kaf, any digits. */
+export const plain = (s: string) =>
+  toLatinDigits(s.toLowerCase())
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىیي]/g, 'ي').replace(/ک/g, 'ك')
+    .replace(/[\s\-_.،,]+/g, ' ')
+    .trim()
+
+/** Matches a flight number with or without its space ("ia601", "IA 601", "601"), a city or an airline. */
+export function matches(f: Flight, query: string, names: string): boolean {
+  const q = plain(query)
+  if (!q) return true
+  const no = plain(f.no)
+  if (no.replace(/ /g, '').startsWith(q.replace(/ /g, '')) || no.split(' ').some((p) => p.startsWith(q))) return true
+  const hay = ` ${plain(names)}`
+  // Words are looked for from their start; the Arabic article can be left out ("شارقة" finds "الشارقة").
+  return q.split(' ').every((w) => hay.includes(` ${w}`) || hay.includes(` ال${w}`))
+}
