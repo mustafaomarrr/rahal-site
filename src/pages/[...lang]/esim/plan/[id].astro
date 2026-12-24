@@ -211,11 +211,12 @@ const buy = `kind=esim&plan=${i + 1}`
   .group[hidden] { display: none; }
   .opt { display: flex; align-items: center; gap: 0.9rem; min-height: 4.5rem; padding-block: 0.75rem; border-bottom: 1px solid var(--color-line); cursor: pointer; }
   .dot { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 99px; border: 2px solid var(--color-grey-500); transition: border-width 0.12s; }
+  .opt:last-child { border-bottom: 0; }
   .opt:hover .dot { border-color: var(--color-forest); }
   .opt:has(:checked) .dot { border-color: var(--color-forest); border-width: 0.45rem; }
   .opt:has(:focus-visible), .len-o:has(:focus-visible) { outline: 3px solid var(--color-forest); outline-offset: 2px; border-radius: var(--radius-field); }
   .opt-p { flex: none; text-align: end; font-variant-numeric: tabular-nums; }
-  .inst { margin-top: 0.9rem; font-size: var(--text-small); color: var(--color-ink-60); }
+  .inst { margin-top: 0.5rem; font-size: var(--text-small); color: var(--color-ink-60); }
 
   /* The phone check sits in the page as a plain row. */
   .sec :global(.esim-prompt.plain) { padding: 0; border: 0; border-radius: 0; font-size: var(--text-body); }

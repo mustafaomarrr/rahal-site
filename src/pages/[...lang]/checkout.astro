@@ -132,6 +132,7 @@ const picks: Picks = {
     unlimited: s.esim.unlimited,
     days: { one: s.esim.daysOne ?? s.esim.days, few: s.esim.daysFew ?? s.esim.days, many: s.esim.days },
     ...d.checkout,
+    yourPlan: s.v2.esim.yourPlan,
     visa: pick(ui, locale, 'ui').nav.visa,
     lead1: k.travellers.lead1,
     travellerN: k.travellers.adult,
@@ -530,7 +531,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         <header class="mx-auto max-w-[40rem] text-center">
           <span class="badge-icon big mx-auto"><LineIcon name="done" class="size-12" /></span>
           <h2 class="mt-6 text-display font-bold" tabindex="-1" aria-describedby="done-ref-lbl done-ref" data-done-title>{cf.title}</h2>
-          <p class="mt-2 text-lead text-ink-60">{cf.lead} <bdi class="font-bold text-forest" data-done-phone>+964 770 123 4567</bdi></p>
+          <p class="mt-2 text-lead text-ink-60">{cf.lead} <bdi class="whitespace-nowrap font-bold text-forest" data-done-phone>+964 770 123 4567</bdi></p>
           <div class="ref-pill mt-6">
             <span id="done-ref-lbl" class="text-small text-ink-60">{cf.ref}</span>
             <span id="done-ref" class="font-mono text-h3 font-semibold" dir="ltr" data-done-ref>RH-7Q4K2M</span>
@@ -542,7 +543,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         <div class="done-grid mx-auto mt-8">
           <div class="grid min-w-0 content-start gap-5">
             <section class="done-card" aria-labelledby="h-done-trip">
-              <h3 id="h-done-trip" class="text-small font-medium text-ink-60">{cf.trip}</h3>
+              <h3 id="h-done-trip" class="text-small font-medium text-ink-60" data-yours>{cf.trip}</h3>
               <div class="mt-3 flex items-start gap-3">
                 <span class="inline-flex" data-done-ico="flight"><LineIcon name="flight" class="size-8" /></span>
                 <span class="inline-flex" data-done-ico="hotel" hidden><LineIcon name="hotel" class="size-8" /></span>
@@ -598,7 +599,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
             <dl class="rc-list mt-4">
               <div><dt>{cf.issued}</dt><dd data-rc-issued>…</dd></div>
               <div><dt>{cf.method}</dt><dd data-rc-method>…</dd></div>
-              <div><dt>{cf.trip}</dt><dd data-rc-trip>…</dd></div>
+              <div><dt data-yours>{cf.trip}</dt><dd data-rc-trip>…</dd></div>
             </dl>
             <dl class="rc-list rc-rows mt-4" data-rc-rows></dl>
             <p class="rc-total"><span>{cf.total}</span><span class="tabular-nums" data-rc-total>…</span></p>
@@ -619,6 +620,9 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 </Base>
 
 <style is:global>
+  /* Nothing competes with paying: the app strip above the footer stays off this page. */
+  body:has(.co) .app-strip { display: none; }
+
   /* The eSIM phone check shows only while the trip has an eSIM: as an extra, or as its own item. */
   .co .esim-need { display: none; padding: 0; border: 0; border-radius: 0; }
   .co .esim-need .esim-prompt-ico { inline-size: 1.5rem; background: none; }
@@ -663,6 +667,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
   .item-head > .min-w-0 { flex: 1 1 10rem; }
   .item-head > .price { margin-inline-start: auto; }
+  /* An eSIM's name is short: its price stays beside it on phones. */
+  [data-item='esim'] .item-head { flex-wrap: nowrap; }
+  [data-item='esim'] .item-head > .min-w-0 { flex-basis: 0; }
+  .ico :global(img) { width: 2.25rem; height: 2.25rem; border-radius: 999px; object-fit: cover; }
   .signin-text { flex: 1 1 12rem; min-width: 0; }
   .ico { display: grid; place-items: center; flex-shrink: 0; }
   .price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -810,17 +818,18 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .esim-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
   .done-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
   .rc-list { display: grid; gap: 0.5rem; font-size: var(--text-small); }
-  .rc-list > div { display: flex; justify-content: space-between; gap: 1rem; }
-  .rc-list dt { color: var(--color-ink-60); flex-shrink: 0; max-width: 45%; }
-  .rc-list dd { min-width: 0; text-align: end; font-weight: 500; overflow-wrap: anywhere; }
+  /* The price and instalment rows are built by the script, so they carry no scope attribute: reach them with :global. */
+  .rc-list > :global(div) { display: flex; justify-content: space-between; gap: 1rem; }
+  .rc-list :global(dt) { color: var(--color-ink-60); flex-shrink: 0; max-width: 45%; }
+  .rc-list :global(dd) { min-width: 0; text-align: end; font-weight: 500; overflow-wrap: anywhere; }
   .rc-rows { padding-top: 1rem; border-top: 1px dashed var(--color-grey-300); }
-  .rc-rows dt { flex-shrink: 1; max-width: none; }
-  .rc-rows dd { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .rc-rows :global(dt) { flex-shrink: 1; max-width: none; }
+  .rc-rows :global(dd) { flex-shrink: 0; font-variant-numeric: tabular-nums; }
   .rc-total { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); font-size: var(--text-h3); font-weight: 700; }
   .rc-plan { display: grid; font-size: var(--text-small); }
-  .rc-plan li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.625rem; border-bottom: 1px solid var(--color-grey-100); }
-  .rc-plan li:last-child { border-bottom: 0; }
-  .rc-plan small { display: block; color: var(--color-ink-60); font-size: var(--text-micro); }
+  .rc-plan :global(li) { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.625rem; border-bottom: 1px solid var(--color-grey-100); }
+  .rc-plan :global(li:last-child) { border-bottom: 0; }
+  .rc-plan :global(small) { display: block; color: var(--color-ink-60); font-size: var(--text-micro); }
 
   @media (prefers-reduced-motion: reduce) { .step-panel:not([hidden]), .gw-view:not([hidden]) { animation: none; } .sum { transition: none; } }
 </style>
