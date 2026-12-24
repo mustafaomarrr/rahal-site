@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>measuring</title></head><body><pre id="r">running</pre><script>
+// ?s=<path>&k=<times slower>&w=390
+const q=new URLSearchParams(location.search);
+const run=async(src,slow,W)=>{const f=document.createElement('iframe');f.width=W;f.height=W<700?660:760;f.style.border=0;document.body.prepend(f);f.src=src;await new Promise(r=>f.onload=r);const w=f.contentWindow,d=w.document;const raf=w.requestAnimationFrame.bind(w);let js=[];
+w.requestAnimationFrame=cb=>raf(t=>{const a=performance.now();cb(t);const c=performance.now()-a;js.push(c);const e=performance.now()+c*(slow-1);while(performance.now()<e);});
+const rec=(ms,fn)=>new Promise(r=>{js=[];const a=[];let L=performance.now();const t0=L;const s=n=>{a.push(n-L);L=n;fn(n-t0);n-t0<ms?raf(s):(a.shift(),a.sort((x,y)=>x-y),r({fps:Math.round(1000/(a.reduce((x,y)=>x+y)/a.length)),p95:Math.round(a[Math.floor(a.length*.95)]),max:Math.round(a.at(-1)),jsPerFrame:js.length?+(js.reduce((x,y)=>x+y)/js.length).toFixed(1):0}))};raf(s)});
+await new Promise(r=>setTimeout(r,7500));const scroll=await rec(3000,t=>w.scrollTo(0,150*(1-Math.cos(t/400))));w.scrollTo(0,0);
+const out={src,slow,W,scroll};const st=d.querySelector('[data-gg-stage]');if(!d.querySelector('[data-gg-flat]')){st.setPointerCapture=()=>{};const b=st.getBoundingClientRect();const ev=(n,x)=>st.dispatchEvent(new w.PointerEvent(n,{bubbles:true,pointerId:1,pointerType:'touch',clientX:b.left+x,clientY:b.top+300}));ev('pointerdown',150);out.drag=await rec(2500,t=>ev('pointermove',150+90*Math.sin(t/400)));ev('pointerup',150)}
+f.remove();return out};
+(async()=>{const o=[];for(const s of q.get('s').split(','))o.push(await run(s,+(q.get('k')||1),+(q.get('w')||390)));document.getElementById('r').textContent=o.map(x=>JSON.stringify(x)).join('\n')+'\nDONE vis '+document.visibilityState})()
+</script></body></html>
