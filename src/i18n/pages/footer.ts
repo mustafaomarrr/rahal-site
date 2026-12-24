@@ -4,20 +4,16 @@
  */
 import { bookingsName } from '../../data/bookings-name'
 import type { Localized } from '../../lib/i18n'
-import type { FooterColumn, FooterLabel } from '../../data/footer'
+import type { FooterLabel } from '../../data/footer'
 
 export interface FooterCopy {
-  columns: Record<FooterColumn['id'], string>
   links: Record<FooterLabel, string>
-  app: { title: string; lead: string; get: string; appStore: string; googlePlay: string; soon: string }
-  pay: string
-  language: string
-  legal: string
+  /** The company's name for the last line, from the copyright line on rahal.net. */
+  rights: string
   follow: string
 }
 
 const ar: FooterCopy = {
-  columns: { book: 'احجز', esim: 'eSIM', help: 'المساعدة', company: 'الشركة' },
   links: {
     flights: 'طيران', hotels: 'فنادق', visa: 'التأشيرات', instalments: 'الدفع بالأقساط', offers: 'العروض', guide: 'دليل السفر', explore: 'استكشف كل الوجهات',
     esimPlans: 'باقات eSIM', esimBuy: 'اشترِ eSIM حسب البلد', esimCountries: 'البلدان المشمولة', esimCheck: 'تأكد إذا تلفونك يدعم eSIM',
@@ -25,15 +21,11 @@ const ar: FooterCopy = {
     about: 'من نحن', maktab: 'مكتب رحّال', careers: 'الوظائف', blog: 'المدونة',
     privacy: 'سياسة الخصوصية', sitemap: 'خريطة الموقع',
   },
-  app: { title: 'رحّال داخل تطبيق SuperQi', lead: 'احجز وادفع وفعّل الـ eSIM من نفس التطبيق.', get: 'حمّل SuperQi من', appStore: 'App Store', googlePlay: 'Google Play', soon: 'الرابط قريبًا' },
-  pay: 'طرق الدفع',
-  language: 'اللغة',
-  legal: 'روابط قانونية',
+  rights: '© 2026 رحّال للسياحة والسفر',
   follow: 'تابعنا',
 }
 
 const en: FooterCopy = {
-  columns: { book: 'Book', esim: 'eSIM', help: 'Help', company: 'Company' },
   links: {
     flights: 'Flights', hotels: 'Hotels', visa: 'Visas', instalments: 'Pay in instalments', offers: 'Offers', guide: 'Travel guide', explore: 'Explore everywhere',
     esimPlans: 'eSIM plans', esimBuy: 'Buy an eSIM by country', esimCountries: 'Countries covered', esimCheck: 'Check if your phone supports eSIM',
@@ -41,16 +33,12 @@ const en: FooterCopy = {
     about: 'About us', maktab: 'Maktab Rahal', careers: 'Careers', blog: 'Blog',
     privacy: 'Privacy policy', sitemap: 'Sitemap',
   },
-  app: { title: 'Rahal lives inside the SuperQi app', lead: 'Book, pay and set up your eSIM in one app.', get: 'Get SuperQi on', appStore: 'App Store', googlePlay: 'Google Play', soon: 'Link coming soon' },
-  pay: 'Ways to pay',
-  language: 'Language',
-  legal: 'Legal',
+  rights: '© 2026 Rahal Tourism & Travel',
   follow: 'Follow us',
 }
 
 /* DRAFT SORANI – needs review by the Rahal team. */
 const ku: FooterCopy = {
-  columns: { book: 'حجز', esim: 'eSIM', help: 'یارمەتی', company: 'کۆمپانیا' },
   links: {
     flights: 'فڕین', hotels: 'هوتێل', visa: 'ڤیزا', instalments: 'پارەدان بە قیست', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', explore: 'هەموو شوێنەکان بگەڕێ',
     esimPlans: 'پاکێجەکانی eSIM', esimBuy: 'eSIM بەپێی وڵات بکڕە', esimCountries: 'وڵاتە داپۆشراوەکان', esimCheck: 'بزانە مۆبایلەکەت eSIM پشتگیری دەکات',
@@ -58,10 +46,7 @@ const ku: FooterCopy = {
     about: 'دەربارەمان', maktab: 'مەکتەبی ڕەحاڵ', careers: 'هەلی کار', blog: 'بلۆگ',
     privacy: 'سیاسەتی تایبەتمەندی', sitemap: 'نەخشەی ماڵپەڕ',
   },
-  app: { title: 'ڕەحاڵ لەناو ئەپی SuperQi ـدایە', lead: 'حجز بکە، پارە بدە و eSIM ـەکەت لە یەک ئەپدا دابمەزرێنە.', get: 'SuperQi دابەزێنە لە', appStore: 'App Store', googlePlay: 'Google Play', soon: 'بەستەرەکە بەم زووانە' },
-  pay: 'ڕێگاکانی پارەدان',
-  language: 'زمان',
-  legal: 'یاسایی',
+  rights: '© 2026 ڕەحاڵ بۆ گەشت و گوزار',
   follow: 'فۆڵۆمان بکە',
 }
 

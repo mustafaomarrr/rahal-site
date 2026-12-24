@@ -13,6 +13,7 @@ import { Icon, type IconName } from '../../components/ui/Icon'
 import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
 import { company } from '../../i18n/pages/company'
 import { ui } from '../../i18n/ui'
+import { footer } from '../../i18n/pages/footer'
 import { ORG_ID, WEBSITE_ID, absUrl, inLang } from '../../lib/seo'
 
 export const getStaticPaths = localeParams
@@ -50,6 +51,7 @@ const join = [
       <div data-reveal>
         <h2 id="summary-title" class="text-h2 font-bold lg:text-h1">{t.summary.title}</h2>
         <p class="mt-4 max-w-[62ch] text-lead text-soft"><bdi>{t.summary.body}</bdi></p>
+        <a href={L('/facts')} class="link-u mt-3 inline-flex min-h-12 items-center font-medium">{pick(footer, locale, 'footer').links.facts}</a>
       </div>
       <dl class="divide-y divide-grey-200 rounded-block bg-grey-50 px-5 lg:px-6" data-reveal>
         {

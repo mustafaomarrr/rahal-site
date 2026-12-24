@@ -1,28 +1,16 @@
 ---
 /**
- * Site footer v2 (Airbnb / Booking level).
- * - A compact SuperQi strip on mint above it: Rahal lives in the SuperQi app, with the store links from rahal.net.
- * - Link columns (Book, eSIM, Help, Company) from src/data/footer.ts; on phones each column is an accordion
- *   (<details>), on tablets and laptops they're plain open columns (the script keeps them open there).
- * - Contact, socials, IATA and SuperQi badges, the ways to pay (src/data/payments.ts), language switch and
- *   legal links. Words: src/i18n/pages/footer.ts and src/i18n/ui.ts.
+ * Site footer v5 (Dec 24 2026): two quiet rows. The logo, as small as in the header, and six links; under them the
+ * company's name and four icons. On phones the icons sit beside the logo and the links stand in two columns.
+ * Links: src/data/footer.ts. Words: src/i18n/pages/footer.ts. The checkout gets the one-line `compact` version.
  */
-import { Image } from 'astro:assets'
-import { Logo } from '../ui/Logo'
 import { Icon } from '../ui/Icon'
-import LineIcon from './LineIcon.astro'
-import type { LineIconName } from '../../lib/line-icons'
-import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../../lib/i18n'
-import { switchPath } from '../../lib/esim-country-pages'
+import { Logo } from '../ui/Logo'
+import { localePath, pick, type Locale } from '../../lib/i18n'
 import { ui } from '../../i18n/ui'
 import { footer } from '../../i18n/pages/footer'
-import { account } from '../../i18n/pages/account'
 import { CONTACT, SOCIALS, whatsappLink } from '../../lib/site'
-import { liveImage } from '../../lib/images'
-import { APP_LINKS, FOOTER_COLUMNS, FOOTER_LEGAL, FOOTER_SHOW, type FooterLink } from '../../data/footer'
-import { paymentMethods } from '../../data/payments'
-import { methodLine, methodName } from '../../data/glossary'
-import site from '../../data/site.json'
+import { FOOTER_LINKS } from '../../data/footer'
 
 interface Props {
   locale: Locale
@@ -30,57 +18,12 @@ interface Props {
   /** Checkout: only help, legal links and the copyright, so nothing pulls people out of paying. */
   compact?: boolean
 }
-const { locale, path, compact = false } = Astro.props
+const { locale, compact = false } = Astro.props
 const t = pick(ui, locale, 'ui')
 const f = pick(footer, locale, 'footer')
-const k = pick(account, locale, 'account').checkout
-/** Site paths get the language prefix; full links and files like /sitemap.xml stay as they are. */
-const L = (p: string) => (p.startsWith('http') || /\.\w+$/.test(p) ? p : localePath(locale, p))
-const on = (l: FooterLink) => l.on !== false
-const iata = liveImage(site.iata)
-const columns = FOOTER_COLUMNS.filter((c) => c.on !== false).map((c) => ({ id: c.id, title: f.columns[c.id], links: c.links.filter(on).map((l) => ({ href: L(l.href), label: f.links[l.label] })) }))
-const legal = FOOTER_LEGAL.filter(on).map((l) => ({ href: L(l.href), label: f.links[l.label] }))
-const pays = paymentMethods(k.pay.methods).map((m) => ({ ...m, icon: m.icon as LineIconName, name: methodName(m.id, locale), line: methodLine(m.id, locale) }))
-const stores = [
-  { id: 'appStore', href: APP_LINKS.appStore, label: f.app.appStore },
-  { id: 'googlePlay', href: APP_LINKS.googlePlay, label: f.app.googlePlay },
-]
+const links = FOOTER_LINKS.filter((l) => l.on !== false).map((l) => ({ id: l.label, href: l.href.startsWith('http') ? l.href : localePath(locale, l.href), label: f.links[l.label] }))
+const icons = [{ id: 'whatsapp' as const, label: 'WhatsApp', href: whatsappLink() }, ...SOCIALS]
 ---
-
-{
-  !compact && FOOTER_SHOW.appStrip && (
-    <aside class="app-strip bg-mint text-forest" aria-labelledby="ft-app-title">
-      <div class="container-x flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between md:gap-8">
-        <div class="flex min-w-0 items-center gap-4">
-          <span class="grid size-12 shrink-0 place-items-center rounded-card bg-forest text-volt" aria-hidden="true">
-            <Icon name="smartphone" className="size-6" />
-          </span>
-          <div class="min-w-0">
-            <p id="ft-app-title" class="font-bold">{f.app.title}</p>
-            <p class="text-small text-forest/70">{f.app.lead}</p>
-          </div>
-        </div>
-        <ul class="flex flex-wrap gap-2" aria-label={f.app.get}>
-          {stores.map((s) => (
-            <li class="min-w-0 flex-1 sm:flex-none">
-              {s.href ? (
-                <a href={s.href} rel="noopener" target="_blank" class="store">
-                  <span class="text-micro text-forest/70">{f.app.get}</span>
-                  <bdi dir="ltr" class="font-bold">{s.label}</bdi>
-                </a>
-              ) : (
-                <span class="store is-soon" aria-disabled="true">
-                  <span class="text-micro">{f.app.soon}</span>
-                  <bdi dir="ltr" class="font-bold">{s.label}</bdi>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </aside>
-  )
-}
 
 {
   compact ? (
@@ -89,7 +32,7 @@ const stores = [
         <ul class="flex flex-wrap items-center gap-x-6">
           <li><a href={CONTACT.phone.href} class="ft-link gap-2"><Icon name="phone" className="size-5 shrink-0" /><bdi dir="ltr">{CONTACT.phone.label}</bdi></a></li>
           <li><a href={whatsappLink()} class="ft-link gap-2" rel="noopener" target="_blank"><Icon name="whatsapp" className="size-5 shrink-0" /><bdi dir="ltr">WhatsApp</bdi></a></li>
-          {legal.filter((l) => !l.href.endsWith('.xml') && !l.href.includes('sitemap')).map((l) => (
+          {links.filter((l) => l.id === 'privacy').map((l) => (
             <li><a href={l.href} class="ft-link">{l.label}</a></li>
           ))}
         </ul>
@@ -97,161 +40,56 @@ const stores = [
       </div>
     </footer>
   ) : (
-    <footer class="surface-forest cv-auto pb-[max(2rem,env(safe-area-inset-bottom))] pt-12 lg:pt-14" style="--cv: 1233px; --cv-m: 1213px; --cv-l: 800px" data-footer>
-      <div class="container-x">
-        <div class="flex flex-col gap-6 border-b border-line-dark pb-8 lg:flex-row lg:items-end lg:justify-between lg:pb-10">
-          <div class="max-w-md">
-            <a href={L('/')} aria-label={t.a11y.home} class="inline-block text-volt"><Logo className="h-10 w-24" /></a>
-            <p class="mt-4 text-lead text-soft">{t.footer.tagline}</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            {iata && (
-              <span class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-paper px-4 text-small font-bold text-forest">
-                <Image src={iata} alt="" width={44} height={22} class="h-5 w-auto" />
-                {t.footer.iata}
-              </span>
-            )}
-            <span class="inline-flex min-h-12 items-center rounded-pill border border-line-dark px-4 text-small font-medium">{t.footer.partOf}</span>
-          </div>
-        </div>
-
-        <div class="cols py-4 md:py-10">
-          {columns.map((c) => (
-            <details class="col" open data-col>
-              <summary class="col-head">
-                <h2 class="text-small font-bold text-volt">{c.title}</h2>
-                <Icon name="chevronDown" className="col-chev size-5" />
-              </summary>
-              <ul class="col-list">
-                {c.links.map((l) => (
-                  <li><a href={l.href} class="ft-link">{l.label}</a></li>
-                ))}
-              </ul>
-            </details>
+    <footer class="ft surface-forest cv-auto" style="--cv: 280px; --cv-m: 180px; --cv-l: 180px" data-footer>
+      <div class="container-x ft-in">
+        <a href={localePath(locale, '/')} aria-label={t.a11y.home} class="ft-logo"><Logo className="h-7 w-16" /></a>
+        <ul class="ft-links">
+          {links.map((l) => (
+            <li><a href={l.href} class="ft-link">{l.label}</a></li>
           ))}
-          <div class="contact">
-            <h2 class="text-small font-bold text-volt">{t.footer.contactTitle}</h2>
-            <ul class="mt-3">
-              <li class="flex min-h-11 items-center gap-2"><Icon name="place" className="size-5 shrink-0 text-volt" />{t.footer.city}</li>
-              <li><a href={CONTACT.phone.href} class="ft-link gap-2"><Icon name="phone" className="size-5 shrink-0 text-volt" /><bdi dir="ltr">{CONTACT.phone.label}</bdi></a></li>
-              <li><a href={CONTACT.email.href} class="ft-link gap-2"><Icon name="mail" className="size-5 shrink-0 text-volt" /><bdi dir="ltr" class="min-w-0 break-all">{CONTACT.email.label}</bdi></a></li>
-              <li><a href={whatsappLink()} class="ft-link gap-2" rel="noopener" target="_blank"><Icon name="whatsapp" className="size-5 shrink-0 text-volt" /><bdi dir="ltr">WhatsApp</bdi></a></li>
-            </ul>
-            {FOOTER_SHOW.socials && (
-              <ul class="mt-4 flex flex-wrap gap-2" aria-label={f.follow}>
-                {SOCIALS.map((s) => (
-                  <li>
-                    <a href={s.href} aria-label={s.label} rel="noopener" target="_blank" class="social grid size-12 place-items-center rounded-full border border-line-dark">
-                      <Icon name={s.id} className="size-5" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-
-        {
-          FOOTER_SHOW.payments && pays.length > 0 && (
-            <div class="border-t border-line-dark py-6">
-              <h2 class="text-small font-bold text-volt">{f.pay}</h2>
-              <ul class="mt-3 flex flex-wrap gap-2">
-                {pays.map((m) => (
-                  <li class="pay" title={m.line}>
-                    <LineIcon name={m.icon} class="size-5" />
-                    <bdi>{m.name}</bdi>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-        }
-
-        <div class="flex flex-col gap-5 border-t border-line-dark pt-6 lg:flex-row lg:items-center lg:justify-between">
-          <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
-            <ul class="flex flex-wrap gap-2" aria-label={f.language}>
-              {LOCALES.map((l) => (
-                <li>
-                  <a href={localePath(l, switchPath(l, path))} lang={LOCALE_META[l].htmlLang} hreflang={LOCALE_META[l].hreflang} data-lang-link class:list={['chip', l === locale && 'is-active']} aria-current={l === locale ? 'true' : undefined}>
-                    <Icon name="globe" className="size-4" />
-                    {LOCALE_META[l].label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <nav aria-label={f.legal}>
-              <ul class="flex flex-wrap gap-x-5">
-                {legal.map((l) => (
-                  <li><a href={l.href} class="ft-link text-small">{l.label}</a></li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-          <p class="text-small text-soft">{t.footer.copyright}</p>
-        </div>
+        </ul>
+        <p class="ft-rights">{f.rights}</p>
+        <ul class="ft-icons" aria-label={f.follow}>
+          {icons.map((s) => (
+            <li><a href={s.href} aria-label={s.label} rel="noopener" target="_blank"><Icon name={s.id} className="size-5" /></a></li>
+          ))}
+        </ul>
       </div>
     </footer>
   )
 }
 
 <style>
-  /* Store buttons: flat paper pills on the mint strip, 48px+ tall. */
-  .store { display: flex; min-height: 3.25rem; flex-direction: column; justify-content: center; padding: 0.375rem 1.25rem; border-radius: 1rem; background: var(--color-paper); color: var(--color-forest); line-height: 1.25; border: 1px solid var(--color-grey-200); transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  a.store:hover { background: var(--color-grey-50); }
-  a.store:active { transform: scale(0.97); }
-  a.store:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  .store.is-soon { background: transparent; border-style: dashed; border-color: color-mix(in srgb, var(--color-forest) 35%, transparent); color: color-mix(in srgb, var(--color-forest) 70%, transparent); }
+  .ft-link { display: flex; min-height: 2.75rem; align-items: center; color: inherit; line-height: 1.4; }
 
-  /* Columns: one stack of accordions on phones; a grid of open columns from tablets up. */
-  .cols { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .col { border-bottom: 1px solid var(--color-line-dark); }
-  .col-head { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; }
-  .col-head::-webkit-details-marker { display: none; }
-  .col-head:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; border-radius: 0.5rem; }
-  .col-head :global(.col-chev) { color: var(--color-volt); transition: transform 0.2s var(--ease-out-rahal); }
-  .col[open] .col-head :global(.col-chev) { transform: rotate(180deg); }
-  .col-list { padding-bottom: 0.75rem; }
-  .contact { padding-block: 1.5rem 0.5rem; min-width: 0; }
+  .ft { --ft-quiet: color-mix(in srgb, var(--color-mint) 68%, var(--color-forest)); padding-block: 1.75rem max(0.5rem, env(safe-area-inset-bottom)); }
+  /* The room the floating phone bar takes under the page carries the footer's own green, not a white strip. The one
+     pixel closes the seam some screens draw between the two. */
+  .ft ~ :global(.tabbar-space) { box-sizing: content-box; margin-top: -1px; padding-top: 1px; background: var(--color-forest); }
+  /* Pages with their own buy or book bar have no menu bar: the last line stays above that bar too. */
+  @media (max-width: 63.99rem) { .ft:not(:has(~ :global(.tabbar-space))) { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); } }
+
+  .ft-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .ft-logo { display: inline-flex; min-height: 3rem; align-items: center; justify-self: start; color: var(--color-volt); }
+  .ft-links { grid-area: 2 / 1 / auto / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; margin-block: 0.75rem; font-weight: 500; }
+  /* May run past its column: the icons keep to the far end of the row. */
+  .ft-rights { grid-area: 3 / 1; padding-block: 0.5rem; white-space: nowrap; font-size: var(--text-small); color: var(--ft-quiet); }
+  .ft-icons { grid-area: 1 / 2; display: flex; justify-self: end; margin-inline-end: -0.875rem; color: var(--ft-quiet); }
+  .ft-icons a { display: grid; width: 3rem; height: 3rem; place-items: center; transition: color 0.2s; }
+
+  .ft a:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; border-radius: 0.375rem; }
+  @media (hover: hover) {
+    .ft-link:hover { text-decoration: underline; text-underline-offset: 5px; }
+    .ft-icons a:hover { color: var(--color-paper); }
+  }
+
   @media (min-width: 48rem) {
-    .cols { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1.5rem; row-gap: 2rem; }
-    .col { border-bottom: 0; min-width: 0; }
-    .col-head { min-height: 0; cursor: default; pointer-events: none; }
-    .col-head :global(.col-chev) { display: none; }
-    .col-list { margin-top: 0.75rem; padding-bottom: 0; }
-    .contact { grid-column: 1 / -1; padding: 0; }
+    .ft { padding-block: 2.5rem 1.5rem; }
+    .ft-in { row-gap: 1.25rem; }
+    .ft-links { grid-area: 1 / 2; display: flex; column-gap: clamp(1.25rem, 2.6vw, 2.25rem); margin-block: 0; white-space: nowrap; }
+    .ft-rights { grid-area: 2 / 1; }
+    .ft-icons { grid-area: 2 / 2; }
   }
-  @media (min-width: 80rem) {
-    .cols { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr); }
-    .contact { grid-column: auto; }
-  }
-  .ft-link { display: flex; min-height: 2.75rem; align-items: center; color: inherit; }
-  .ft-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .ft-link:focus-visible, .social:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; border-radius: 0.375rem; }
-  .social { transition: background-color 0.2s, color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .social:hover { background: var(--color-volt); color: var(--color-forest); }
-  .social:active { transform: scale(0.94); }
 
-  /* Ways to pay: flat white name tiles with the method's line icon (logo files can replace them later). */
-  .pay { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.5rem; padding-inline: 0.875rem; border-radius: 0.75rem; background: var(--color-paper); color: var(--color-forest); font-size: var(--text-small); font-weight: 700; max-width: 100%; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .store, .social, .col-head :global(.col-chev) { transition: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .ft-icons a { transition: none; } }
 </style>
-
-<script>
-  // Phones: columns start closed (accordions). Tablets and laptops: always open, the summary is just a heading.
-  const wide = window.matchMedia('(min-width: 48rem)')
-  const cols = [...document.querySelectorAll<HTMLDetailsElement>('[data-footer] [data-col]')]
-  const sync = () => {
-    for (const d of cols) {
-      d.open = wide.matches
-      const s = d.querySelector('summary')
-      if (wide.matches) s?.setAttribute('tabindex', '-1')
-      else s?.removeAttribute('tabindex')
-    }
-  }
-  sync()
-  wide.addEventListener('change', sync)
-  for (const d of cols) d.querySelector('summary')?.addEventListener('click', (e) => wide.matches && e.preventDefault())
-</script>
