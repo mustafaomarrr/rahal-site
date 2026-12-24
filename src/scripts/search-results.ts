@@ -824,11 +824,11 @@ export function initSearchResults() {
       behind = []
     }
   }
-  const minisHeight = () => mapBox?.style.setProperty('--minis-h', `${minis?.offsetHeight ?? 0}px`)
+  // Measured whenever the card row appears or changes: the map credit sits right above it.
+  if (minis && mapBox) new ResizeObserver(() => minis.offsetHeight && mapBox.style.setProperty('--minis-h', `${minis.offsetHeight}px`)).observe(minis)
   const lock = () => {
     document.documentElement.classList.toggle('map-lock', isFull())
     modal(isFull())
-    requestAnimationFrame(minisHeight)
   }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab' || !isFull() || !mapBox || root.querySelector('[data-filters].is-open')) return
