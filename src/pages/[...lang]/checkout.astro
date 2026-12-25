@@ -442,6 +442,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               {payPath && <a href={L(payPath)} target="_blank" rel="noopener" class="trust-link"><Icon name="lock" className="size-4" />{tp.nav.paymentMethods}<span class="sr-only"> ({tp.newTab})</span></a>}
             </div>
           </div>
+          {/* Phones say it before the pay button too; laptops say it with the two sample answers. */}
+          <div class="lg:hidden"><p class="note mt-4"><Icon name="info" className="size-4" />{c.demo}</p></div>
           <div class="max-lg:hidden"><p class="note mt-4"><Icon name="info" className="size-4" /><span>{c.demo} <button type="button" class="link font-bold" data-gw-approve>{k.gateway.approved}</button> · <button type="button" class="link font-bold" data-gw-refuse>{k.gateway.declined}</button></span></p></div>
         </section>
 
@@ -623,7 +625,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
 <style is:global>
   /* The eSIM phone check shows only while the trip has an eSIM: as an extra, or as its own item. */
-  .co .esim-need { display: none; padding: 0; border: 0; border-radius: 0; }
+  .co .esim-need { display: none; padding: 1rem; border: 0; border-radius: 0; }
   .co .esim-need .esim-prompt-ico { inline-size: 1.5rem; background: none; }
   .co:has([data-extra='esim'][aria-pressed='true']) .esim-need,
   .co:has([data-item='esim']:not([hidden], .is-removed)) .esim-need { display: flex; }

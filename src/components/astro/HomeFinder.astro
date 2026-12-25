@@ -650,7 +650,8 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .scrim { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--color-forest) 45%, transparent); }
   .scrim:not([hidden]) { animation: fade-in 0.2s var(--ease-out-rahal); }
   .panel { position: relative; }
-  .panel.has-open { z-index: 55; }
+  /* On phones only the sheet itself rises above the dim layer; the form behind it dims with the page. */
+  @media (min-width: 64rem) { .panel.has-open { z-index: 55; } }
   :global(html.finder-lock) { overflow: hidden; }
   :global(html.finder-open) { overflow-x: hidden; }
   .pop :global(.text-soft) { color: color-mix(in srgb, var(--color-forest) 66%, transparent); }

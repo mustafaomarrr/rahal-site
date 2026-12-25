@@ -206,7 +206,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     if (!field.hasAttribute('data-next')) return close(true)
     const list = fieldsIn(formOf(field))
     const n = list[list.indexOf(field) + 1]
-    if (n) window.setTimeout(() => openField(n), reduce.matches ? 0 : 140)
+    // Dates that are already chosen don't open again after a city.
+    if (n && !(n.dataset.field === 'dates' && !n.classList.contains('is-empty'))) window.setTimeout(() => openField(n), reduce.matches ? 0 : 140)
     else close(true)
   }
 

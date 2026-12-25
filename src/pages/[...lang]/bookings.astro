@@ -202,7 +202,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
 
                         <ul class="meta">
                           {s.meta.map((m, k) => (
-                            <li><Icon name={META_ICONS[b.kind][k] ?? 'info'} className="size-4" /><span>{m}</span></li>
+                            <li><Icon name={META_ICONS[b.kind][k] ?? 'info'} className="size-4" /><bdi>{m}</bdi></li>
                           ))}
                         </ul>
 

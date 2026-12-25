@@ -16,6 +16,7 @@ import { formatNumber, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { starsLabel } from '../../lib/stars'
 import { searchCopy } from '../../i18n/pages/search'
 import { detailCopy } from '../../i18n/pages/detail'
+import { esimData } from '../../i18n/pages/esim-data'
 import { homeFinder } from '../../i18n/pages/home-finder'
 import { hotelCities } from '../../data/hotels'
 import { hotelName, hotelsIn, placeName } from '../../lib/hotels'
@@ -76,7 +77,7 @@ const cfg = {
   w: {
     nights: { one: s.hotels.night, other: s.hotels.nights },
     travellers: { one: f.flights.people.one, other: f.flights.people.many },
-    days: { one: s.esim.daysOne ?? s.esim.days, other: s.esim.days },
+    days: { one: s.esim.daysOne ?? s.esim.days, few: pick(esimData, locale, 'esim-data').days.few, other: s.esim.days },
     unlimited: s.esim.unlimited,
     light: w.light,
     direct: s.flights.direct,

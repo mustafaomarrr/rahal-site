@@ -26,7 +26,7 @@ type Cfg = {
   w: {
     nights: { one: string; other: string }
     travellers: { one: string; other: string }
-    days: { one: string; other: string }
+    days: { one: string; few?: string; other: string }
     unlimited: string
     light: string
     direct: string
@@ -51,7 +51,7 @@ export function initTripBundle() {
   const cfg = JSON.parse(root.dataset.trip!) as Cfg
   const f = fmt(cfg.intl, cfg.currency)
   const rules = new Intl.PluralRules(cfg.w.plural)
-  const word = (n: number, w: { one: string; other: string }) => `${f.num(n)} ${rules.select(n) === 'one' ? w.one : w.other}`
+  const word = (n: number, w: { one: string; few?: string; other: string }) => `${f.num(n)} ${rules.select(n) === 'one' ? w.one : (rules.select(n) === 'few' && w.few) || w.other}`
   const q = new URLSearchParams(location.search)
 
   /* ── The trip, from the URL ───────────────────────── */
