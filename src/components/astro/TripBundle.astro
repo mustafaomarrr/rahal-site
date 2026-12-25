@@ -193,8 +193,9 @@ const cfg = {
   .is-quiet .trip-sum { display: none; }
   .is-quiet .trip-head h2 { font-size: var(--text-body); }
   .is-quiet .trip-group { gap: 0.35rem; }
-  .is-quiet .trip-group + .trip-group { padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
-  .is-quiet .trip-gh { gap: 0.6rem; font-size: var(--text-small); font-weight: 500; }
+  .is-quiet .trip-gh { gap: 0.6rem; min-height: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-control); background: var(--color-tint); font-size: var(--text-small); }
+  /* One phrase: the city follows its words at a word's distance, not at the icon's. */
+  .is-quiet .trip-gh [data-trip-city] { margin-inline-start: -0.35rem; }
   .is-quiet .trip-opts { gap: 0; }
   .is-quiet .trip-opt { padding: 0.75rem 0; border: 0; border-radius: 0; background: none; }
   .is-quiet .trip-opt + .trip-opt { border-top: 1px solid var(--color-grey-200); }

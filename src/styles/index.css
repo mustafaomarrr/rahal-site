@@ -53,7 +53,7 @@
   --color-grey-500: #666B70;
   --color-grey-700: #535A5F;
   --color-page-top: #F1F8F4;
-  /* Dec 24, the quiet product look (Rahal Corporate): a picked row, day or filter sits on this tint, never on mint or
+  /* Dec 24, the quiet product look (Rahal Corporate): a picked row, day or filter sits on this tint, never on
      volt; form lines reach 3:1 on white. */
   --color-tint: #EDF7F1;
   --color-field: #8A938E;
@@ -232,6 +232,10 @@
   .tag-s.is-wait { border-color: var(--color-warning-line); background: var(--color-warning); color: var(--color-warning-fg); }
   .tag-s.is-info { border-color: var(--color-info-line); background: var(--color-info); color: var(--color-info-fg); }
   .tag-s.is-off { border-color: var(--color-grey-300); background: var(--color-grey-100); color: var(--color-grey-700); }
+  /* Mint where the Rahal app has it (Dec 25, Mostafa): what is picked, with a thin dark line; the strip that names a group;
+     small tags. Never a page or a whole card. Pages move over one at a time: add the page's root class here and its
+     --color-tint and "good" labels turn mint. When every page is in the list, --color-tint itself becomes mint. */
+  :is(.fr, .fr-search, .tk) { --color-tint: var(--color-mint); --color-success: var(--color-mint); --color-success-line: var(--color-mint); --color-success-fg: var(--color-forest); }
   /* Pages rebuilt in the quiet look, one at a time (flight results first): squarer buttons, prices with a small currency. */
   :is(.fr, .fr-search, .tk, .co) .btn { border-width: 1px; border-radius: var(--radius-control); }
   .co :is(.price, .rows dd, [data-total], [data-gw-amt], [data-done-paid], .rc-rows dd, .rc-total),

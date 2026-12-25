@@ -180,7 +180,7 @@ const cfg = {
 
       <!-- The price: beside the page on laptops, after the choices on phones -->
       <aside class="card sum" aria-labelledby="sum-h" data-sum>
-        <h2 id="sum-h">{t.breakdown}</h2>
+        <h2 id="sum-h"><Icon name="payments" className="size-6" />{t.breakdown}</h2>
         <p class="sum-t"><span data-sum-fare>…</span> · <span class="ltr-run" data-sum-trip>…</span></p>
         <dl class="sum-dl" data-sum-rows data-tax-label={t.taxes} data-bag-label={t.bags}></dl>
         <div class="sum-total">
@@ -257,14 +257,21 @@ const cfg = {
 
   /* ── Tickets: one under the other on phones, side by side when there is room, every rule on the same line ── */
   .fares { display: grid; gap: 0.9rem; padding-top: 0.25rem; }
-  .fare { position: relative; display: grid; align-content: start; padding: 1.1rem 1.25rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); cursor: pointer; transition: border-color 0.2s; }
+  .fare { position: relative; isolation: isolate; display: grid; align-content: start; padding: 1.1rem 1.25rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); cursor: pointer; transition: border-color 0.2s; }
   .fare:hover { border-color: var(--color-grey-500); }
-  .fare:has(input:checked) { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); }
+  .fare:has(input:checked) { border-color: var(--color-forest); }
+  /* The picked ticket's name and price stand on mint, up to the first line. */
+  .fare::before { content: ''; grid-area: 1 / 1 / 3 / 2; z-index: -1; margin: -1.1rem -1.25rem -0.85rem; border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0; background: var(--color-tint); opacity: 0; transition: opacity 0.2s; }
+  .fare-top { grid-area: 1 / 1; }
+  .fare-price { grid-area: 2 / 1; }
+  .fare:has(input:checked)::before { opacity: 1; }
+  .fare:has(input:checked) .fare-price + .rules { border-top-color: transparent; }
   .fare:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 3px; }
   .fare-top { display: flex; align-items: center; gap: 0.6rem; min-height: 1.75rem; }
   .fare-name { font-weight: 700; }
   /* On the card's edge, so the three names stay on one line */
-  .fare-top .tag-s { position: absolute; top: 0; inset-inline-end: 1rem; translate: 0 -50%; }
+  .fare-top .tag-s { position: absolute; top: 0; inset-inline-end: 1rem; translate: 0 -50%; border-color: color-mix(in srgb, var(--color-forest) 25%, var(--color-mint)); transition: border-color 0.2s; }
+  .fare:has(input:checked) .tag-s { border-color: var(--color-forest); }
   /* The ring from the Rahal app */
   .pick-ring { display: grid; flex: none; place-items: center; width: 1.375rem; height: 1.375rem; border: 2px solid var(--color-grey-500); border-radius: 99px; transition: border-color 0.2s; }
   .pick-ring::after { content: ''; width: 0.625rem; height: 0.625rem; border-radius: 99px; background: var(--color-forest); transform: scale(0); transition: transform 0.2s var(--ease-out-rahal); }
@@ -320,6 +327,9 @@ const cfg = {
 
   /* ── The price ──────────────────────────────────────── */
   @media (min-width: 64rem) { .sum { position: sticky; top: calc(var(--hdr) + 1.5rem); margin-top: clamp(1.25rem, 3vw, 2rem); } }
+  /* The card's name on a mint strip, as on the app's cards */
+  .sum { overflow: clip; }
+  .sum h2 { display: flex; align-items: center; gap: 0.625rem; min-height: 3.25rem; margin: -1.25rem -1.25rem 1rem; padding-inline: 1.25rem; background: var(--color-tint); }
   .sum-t { font-size: var(--text-small); color: var(--color-ink-60); }
   .sum-dl { display: grid; gap: 0.6rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); font-size: var(--text-small); }
   .sum-dl :global(div) { display: flex; justify-content: space-between; gap: 1rem; }
@@ -335,7 +345,7 @@ const cfg = {
   .bar-fixed b { font-size: var(--text-h3); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .bar-fixed .btn { flex: none; min-width: 9rem; }
   @media (min-width: 64rem) { .bar-fixed { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .fare, .pick-ring, .pick-ring::after, .stepper button span { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .fare, .fare::before, .pick-ring, .pick-ring::after, .stepper button span { transition: none; } }
 </style>
 
 <script>
