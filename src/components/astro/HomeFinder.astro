@@ -624,8 +624,9 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .cal :global(.cal-months) { display: grid; gap: 1.5rem; }
   @media (min-width: 64rem) { .cal :global(.cal-months) { grid-template-columns: 1fr 1fr; } }
   .cal :global(.cal-title) { font-weight: 700; text-align: center; margin-bottom: 0.5rem; }
-  .cal :global(.cal-grid) { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
-  .cal :global(.cal-wd) { font-size: 0.75rem; text-align: center; padding-block: 0.25rem; color: color-mix(in srgb, var(--color-forest) 60%, transparent); }
+  .cal :global(.cal-grid) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; }
+  .cal :global(.cal-wd) { font-size: var(--text-small); text-align: center; white-space: nowrap; padding-block: 0.25rem; color: color-mix(in srgb, var(--color-forest) 60%, transparent); }
+  @media (max-width: 22.5rem) { .cal :global(.cal-wd) { font-size: var(--text-micro); } }
   .cal :global(.cal-day) { position: relative; isolation: isolate; height: 2.75rem; font-weight: 500; font-variant-numeric: tabular-nums; border-radius: 0.75rem; transition: background-color 0.15s; }
   .cal :global(.cal-day:hover:not(:disabled):not(.is-start):not(.is-end):not(.in-range)) { background: var(--color-grey-100); }
   .cal :global(.cal-day:disabled) { color: color-mix(in srgb, var(--color-forest) 28%, transparent); }

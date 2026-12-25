@@ -23,7 +23,8 @@ const T = {
 
 const full = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', year: 'numeric' })
 const monthName = new Intl.DateTimeFormat(loc, { month: 'long' })
-const wdName = new Intl.DateTimeFormat(loc, { weekday: lang === 'en' ? 'short' : 'narrow' })
+/** What a screen reader says for a day: the same date with its day name, as the names above the days are only for the eye. */
+const spoken = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 const nf = new Intl.NumberFormat(`${loc.split('-u-')[0]}-u-nu-latn`, { useGrouping: false })
 const ws = weekStart(lang)
 const svg = (name: IconName, cls: string) =>
@@ -81,7 +82,7 @@ document.querySelectorAll<HTMLElement>('[data-date-field]').forEach((root, n) =>
     const first = new Date(y, m, 1, 12)
     const lead = leadCells(first, ws)
     const days = new Date(y, m + 1, 0).getDate()
-    const wd = weekdayNames(wdName, ws)
+    const wd = weekdayNames(lang)
     const prevOff = new Date(y, m, 0, 12) < min
     const nextOff = new Date(y, m + 1, 1, 12) > max
     let cells = ''
@@ -91,7 +92,7 @@ document.querySelectorAll<HTMLElement>('[data-date-field]').forEach((root, n) =>
       const off = date < min || date > max
       const isSel = sel && iso(sel) === iso(date)
       const isToday = iso(date) === iso(today)
-      cells += `<button type="button" class="dp-day${isSel ? ' is-sel' : ''}${isToday ? ' is-today' : ''}" data-d="${iso(date)}"${off ? ' disabled' : ''}${isSel ? ' aria-pressed="true"' : ''} aria-label="${full.format(date)}">${nf.format(d)}</button>`
+      cells += `<button type="button" class="dp-day${isSel ? ' is-sel' : ''}${isToday ? ' is-today' : ''}" data-d="${iso(date)}"${off ? ' disabled' : ''}${isSel ? ' aria-pressed="true"' : ''} aria-label="${spoken.format(date)}">${nf.format(d)}</button>`
     }
     const monthsOf = () => Array.from({ length: 12 }, (_, i) => ({ v: i, text: monthName.format(new Date(2024, i, 1, 12)), off: new Date(y, i + 1, 0, 12) < min || new Date(y, i, 1, 12) > max }))
     const yearsOf = () => Array.from({ length: max.getFullYear() - min.getFullYear() + 1 }, (_, i) => ({ v: min.getFullYear() + i, text: nf.format(min.getFullYear() + i), off: false }))
@@ -105,7 +106,7 @@ document.querySelectorAll<HTMLElement>('[data-date-field]').forEach((root, n) =>
         <button type="button" class="dp-arrow" data-nav="1" aria-label="${T.next}"${nextOff || mode !== 'days' ? ' disabled' : ''}>${svg('chevronBack', 'size-5 -scale-x-100 rtl:scale-x-100')}</button>
       </div>
       ${mode === 'days'
-        ? `<div class="dp-grid">${wd.map((w) => `<span class="dp-wd">${w}</span>`).join('')}${cells}</div>`
+        ? `<div class="dp-grid">${wd.map((w) => `<span class="dp-wd" aria-hidden="true">${w}</span>`).join('')}${cells}</div>`
         : `<div class="dp-pick is-${mode}" role="listbox" aria-label="${T[mode]}">${(mode === 'year' ? yearsOf() : monthsOf()).map((o) => `<button type="button" class="dp-opt" role="option" data-v="${o.v}" aria-selected="${o.v === now}" tabindex="${o.v === now ? 0 : -1}"${o.off ? ' disabled' : ''}>${o.text}</button>`).join('')}</div>`}
       <div class="dp-foot"><button type="button" class="dp-link" data-clear>${T.clear}</button><button type="button" class="dp-link" data-close>${T.close}</button></div>`
   }

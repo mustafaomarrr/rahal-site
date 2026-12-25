@@ -8,7 +8,7 @@
  * References: Expedia, Agoda (one row of days with prices), Google Flights and Almosafer (range on a calendar),
  * Norwegian (price under the day).
  */
-import { leadCells, pageWeekStart, weekColumn } from '../lib/calendar'
+import { dayName, leadCells, pageWeekStart, weekColumn, weekdayNames } from '../lib/calendar'
 import { dateLocale } from '../lib/date-locale'
 import { dayFactor, round1000 } from '../lib/day-price'
 import { listSep } from '../lib/sr-join'
@@ -72,9 +72,6 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
   const fFull = fmt({ weekday: 'long', day: 'numeric', month: 'long' })
   const fDay = fmt({ day: 'numeric', month: 'long' })
   const fMonth = fmt({ month: 'long', year: 'numeric' })
-  const fWd = fmt({ weekday: 'short' })
-  const fWdN = fmt({ weekday: 'narrow' })
-  const fWdS = fmt({ weekday: 'short' })
 
   /* ── Days are counted from today: 0 = today ── */
   const now = new Date()
@@ -83,6 +80,7 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
   const idx = (d: Date) => Math.round((d.getTime() - today.getTime()) / DAY)
   const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n))
   const ws = pageWeekStart()
+  const lang = document.documentElement.lang
   const week = (i: number) => i - weekColumn(day(i), ws)
   const FIRST_WEEK = week(0)
 
@@ -166,11 +164,7 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
     }
     return `<div class="tc-week" data-k="${w}">${h}</div>`
   }
-  const headsHtml = () => {
-    let h = ''
-    for (let c = 0; c < 7; c++) h += `<span>${(wide.matches ? fWd : fWdN).format(day(FIRST_WEEK + c))}</span>`
-    return `<div class="tc-heads" aria-hidden="true">${h}</div>`
-  }
+  const headsHtml = () => `<div class="tc-heads" aria-hidden="true">${weekdayNames(lang).map((w) => `<span>${w}</span>`).join('')}</div>`
   const navHtml = (n: 1 | -1, off: boolean) =>
     `<button type="button" class="tc-nav" data-nav="${n}" aria-label="${n < 0 ? o.labels.prevMonth : o.labels.nextMonth}"${off ? ' disabled' : ''}><svg class="tc-i" viewBox="0 0 16 16" aria-hidden="true"><path d="${n < 0 ? 'M10 3.5 5.5 8l4.5 4.5' : 'M6 3.5 10.5 8 6 12.5'}"/></svg></button>`
 
@@ -214,7 +208,7 @@ export function initTripCalendar(root: HTMLElement, o: TripCalendarOpts) {
       }
       const t = last + len() <= LAST ? fare(last, e == null ? null : last + len()) : null
       const days = g!.lastElementChild!
-      days.insertAdjacentHTML('beforeend', `<button type="button" class="tc-chip" data-i="${last}" aria-pressed="false"${t == null ? ' disabled' : ''}><b>${fWdS.format(day(last))} ${nf.format(day(last).getDate())}</b><small>${t == null ? '' : nf.format(t)}</small></button>`)
+      days.insertAdjacentHTML('beforeend', `<button type="button" class="tc-chip" data-i="${last}" aria-pressed="false"${t == null ? ' disabled' : ''}><b>${dayName(day(last), lang)} ${nf.format(day(last).getDate())}</b><small>${t == null ? '' : nf.format(t)}</small></button>`)
       label(days.lastElementChild as HTMLElement)
     }
   }

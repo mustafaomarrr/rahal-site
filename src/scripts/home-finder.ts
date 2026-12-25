@@ -313,7 +313,6 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
   const cal = new WeakMap<HTMLElement, Stay>()
   const fmtDay = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short' })
   const fmtMonth = new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric' })
-  const fmtWd = new Intl.DateTimeFormat(intl, { weekday: 'narrow' })
   const fmtFull = new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long' })
   /** "14 – 18 Jan" inside one month, "28 Jan – 3 Feb" across two. */
   const rangeLabel = (a: Date, b: Date) => `${a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? a.getDate() : fmtDay.format(a)} – ${fmtDay.format(b)}`
@@ -332,7 +331,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     for (let m = 0; m < months; m++) {
       const first = new Date(today.getFullYear(), today.getMonth() + st.offset + m, 1)
       html += `<div><p class="cal-title">${fmtMonth.format(first)}</p><div class="cal-grid" role="group" aria-label="${fmtMonth.format(first)}">`
-      for (const w of weekdayNames(fmtWd, WEEK_START)) html += `<span class="cal-wd" aria-hidden="true">${w}</span>`
+      for (const w of weekdayNames(document.documentElement.lang)) html += `<span class="cal-wd" aria-hidden="true">${w}</span>`
       const lead = leadCells(first, WEEK_START)
       for (let i = 0; i < lead; i++) html += '<span></span>'
       const days = monthDays(first)

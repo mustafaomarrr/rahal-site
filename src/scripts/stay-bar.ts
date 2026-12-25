@@ -54,8 +54,6 @@ export function initStayBar(root: HTMLElement, o: StayBarOpts) {
   const fmt = (opt: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, opt)
   const fDay = fmt({ day: 'numeric', month: 'long' })
   const fWd = fmt({ weekday: 'long' })
-  const fWdS = fmt({ weekday: 'short' })
-  const fWdN = fmt({ weekday: 'narrow' })
   const fMonth = fmt({ month: 'long', year: 'numeric' })
   const fFull = fmt({ weekday: 'long', day: 'numeric', month: 'long' })
   const text = (sel: string, s: string) => ($(sel).textContent = s)
@@ -107,7 +105,7 @@ export function initStayBar(root: HTMLElement, o: StayBarOpts) {
   /* ── The calendar ── */
   const navHtml = (n: 1 | -1) =>
     `<button type="button" class="sc-nav" data-nav="${n}" aria-label="${n < 0 ? words.prev : words.next}"${(n < 0 ? page === 0 : page >= MONTHS - 2) ? ' disabled' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${n < 0 ? 'M10 3.5 5.5 8l4.5 4.5' : 'M6 3.5 10.5 8 6 12.5'}"/></svg></button>`
-  const headsHtml = () => weekdayNames(wide.matches ? fWdS : fWdN, ws).map((w) => `<span>${w}</span>`).join('')
+  const headsHtml = () => weekdayNames(document.documentElement.lang).map((w) => `<span>${w}</span>`).join('')
 
   /** Outside the chosen stay: these days show a price. */
   const free = (d: Date) => d < a || (!!b && d > b)

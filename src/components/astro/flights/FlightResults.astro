@@ -566,6 +566,8 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
   /* Three days and a half on a phone, so it is clear that the row goes on; a whole week from tablets up. */
   .tc-group > div { display: grid; grid-auto-flow: column; grid-auto-columns: max(5rem, 100cqi / 3.5); }
   @media (min-width: 48rem) { .tc-group > div { grid-auto-columns: calc(100cqi / 7); } }
+  /* Kurdish day names are the longest (چوارشەممە). */
+  :lang(ckb) .tc-group > div { grid-auto-columns: max(6.5rem, 100cqi / 7); }
   .tc-group p { padding-top: 0.5rem; font-size: var(--text-micro); line-height: 1.4; color: var(--soft); }
   .tc-group p span { position: sticky; inset-inline-start: 0; display: inline-block; padding-inline: 1rem; white-space: nowrap; }
   .tc-group + .tc-group { border-inline-start: 1px solid var(--color-grey-200); }
@@ -610,7 +612,8 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
   .tc-legend { font-size: var(--text-micro); color: var(--soft); }
   .tc-way { justify-self: end; min-height: 2.75rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 0.35em; }
   .tc-heads, .tc-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .tc-heads { font-size: var(--text-micro); line-height: 2rem; color: var(--soft); text-align: center; }
+  .tc-heads { font-size: var(--text-small); line-height: 2rem; color: var(--soft); text-align: center; white-space: nowrap; }
+  @media (max-width: 22.5rem) { .tc-heads { font-size: var(--text-micro); } }
   .tc-week { position: relative; isolation: isolate; height: var(--row); }
   .tc-band { position: absolute; z-index: -2; top: calc(var(--at) - 1.125rem); height: 2.25rem; background: var(--color-tint); }
   .tc { --bleed: 0rem; }

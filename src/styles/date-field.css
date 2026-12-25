@@ -31,7 +31,7 @@
 .dp-opt:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .dp-sel svg { transition: none; } }
 .dp-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; }
-.dp-wd { font-size: 0.75rem; text-align: center; padding-block: 0.25rem; color: color-mix(in srgb, var(--color-forest) 60%, transparent); }
+.dp-wd { font-size: var(--text-small); text-align: center; white-space: nowrap; padding-block: 0.25rem; color: color-mix(in srgb, var(--color-forest) 60%, transparent); }
 .dp-day { height: 2.5rem; border-radius: 0.75rem; font-weight: 500; font-variant-numeric: tabular-nums; transition: background-color 0.15s; }
 .dp-day:hover:not(:disabled) { background: var(--color-grey-100); }
 .dp-day:disabled { color: color-mix(in srgb, var(--color-forest) 25%, transparent); cursor: default; }
@@ -41,5 +41,7 @@
 .dp-foot { display: flex; justify-content: space-between; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--color-grey-200); }
 .dp-link { min-height: 2.5rem; padding-inline: 0.75rem; border-radius: 999px; font-weight: 500; font-size: 0.875rem; }
 .dp-link:hover { background: var(--color-grey-100); }
-/* The narrowest phones: "September" still fits whole. */
-@media (max-width: 22.5rem) { .dp-panel { padding: 0.75rem; } .dp-head { gap: 0; } .dp-arrow { width: 2.25rem; } .dp-sel { font-size: 1rem; } .dp-pick.is-month .dp-opt { font-size: 0.875rem; } }
+/* Phones: the days use some of the panel's edge, so the seven day names stand apart. */
+@media (max-width: 39.99rem) { .dp-grid { margin-inline: -0.5rem; } }
+/* The narrowest phones: "September" and the day names still fit whole. */
+@media (max-width: 22.5rem) { .dp-panel { inset-inline: -0.5rem; padding: 0.75rem; } .dp-wd { font-size: 0.6875rem; } .dp-head { gap: 0; } .dp-arrow { width: 2.25rem; } .dp-sel { font-size: 1rem; } .dp-pick.is-month .dp-opt { font-size: 0.875rem; } }
