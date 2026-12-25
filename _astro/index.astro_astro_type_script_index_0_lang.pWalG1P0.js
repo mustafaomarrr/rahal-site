@@ -1,4 +1,4 @@
-import{n as e}from"./i18n.CZ66O_OS.js";import"./trips.Dv-PoWQc.js";import"./rows.Zy0WBiW4.js";import"./reveal.DwJd7dSP.js";var t=document.querySelector(`[data-gg]`);t&&i(t);var n=`#version 300 es
+import{n as e}from"./i18n.Ci2kLcWL.js";import"./trips.DK8Xrg3r.js";import"./rows.Zy0WBiW4.js";import"./reveal.DwJd7dSP.js";var t=document.querySelector(`[data-gg]`);t&&i(t);var n=`#version 300 es
 in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`,r=`#version 300 es
 precision highp float;
 uniform sampler2D tex;
