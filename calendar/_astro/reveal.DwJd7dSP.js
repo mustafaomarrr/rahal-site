@@ -1,1 +1,0 @@
-var e=document.querySelectorAll(`[data-reveal]`);if(`IntersectionObserver`in window&&e.length){let t=new IntersectionObserver(e=>{for(let n of e)n.isIntersecting&&(n.target.classList.add(`is-in`),t.unobserve(n.target))},{threshold:0});e.forEach(e=>t.observe(e))}else e.forEach(e=>e.classList.add(`is-in`));document.addEventListener(`touchstart`,()=>{},{passive:!0});
