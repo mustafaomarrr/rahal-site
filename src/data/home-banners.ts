@@ -111,7 +111,7 @@ export const homeBanners: HomeBanner[] = [
   },
   {
     id: 'hello27',
-    on: true,
+    on: false, // The offer has ended (December plan, Dec 16 2026). Off also moves it to ended on the offers page and stops its code at checkout.
     link: '/offers#offer-hello27',
     offer: 'hello27',
     alt: { ar: 'ودّع 2026 بسفرة متنسي: خصم لحد 35 ألف بكود HELLO27', en: 'End 2026 somewhere new: up to 35K IQD off with code HELLO27', ku: 'داشکانی تا 35 هەزار دینار بە کۆدی HELLO27' },

@@ -49,7 +49,7 @@ describe('promo codes', () => {
   it('every code of a running offer works, and RAHAL', () => {
     for (const c of OFFERS.filter((o) => o.running).flatMap((o) => o.codes)) expect(findPromo(promoCodes, ` ${c.toLowerCase()} `, OFFERS.find((o) => o.codes.includes(c))?.from ?? '2026-12-24')).toBe(c)
     expect(findPromo(promoCodes, 'rahal', '2026-12-24')).toBe('RAHAL')
-    expect(findPromo(promoCodes, 'HELLO٢٧', '2026-12-24')).toBe('HELLO27')
+    expect(findPromo(promoCodes, 'AHLAN٣١', '2026-12-24')).toBe('AHLAN31')
   })
   it('unknown, empty and out-of-date codes do not', () => {
     for (const c of ['', 'NOPE', 'MC50', 'constructor', 'toString']) expect(findPromo(promoCodes, c, '2026-12-24')).toBe(null)
