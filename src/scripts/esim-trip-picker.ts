@@ -4,7 +4,9 @@
  * Words, prices and links come from the page (#trip-data); every name shown is from our own data, escaped anyway.
  */
 import { compareTrip, type TripData, type TripOption } from '../lib/esim-trip'
+import { formatPageNumber } from '../lib/i18n'
 import { fold } from '../lib/search'
+import { sure } from './sure'
 
 type Words = Record<string, string>
 type Payload = {
@@ -173,7 +175,8 @@ if (root && raw) {
     ;(next ?? q).focus()
   })
 
-  clearAll.addEventListener('click', () => {
+  clearAll.addEventListener('click', async () => {
+    if (!(await sure('countries', { fill: { n: formatPageNumber(picked.length) } }))) return
     setPicked([])
     q.focus()
   })

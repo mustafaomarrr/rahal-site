@@ -351,7 +351,7 @@ const jsonLd = [
               <img src="data:," alt="" width="48" height="48" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="size-12 shrink-0 rounded-chip bg-mint object-cover" data-photo />
               <span class="min-w-0"><span class="block truncate font-bold" data-name></span><span class="block truncate text-small text-soft" data-line></span></span>
             </a>
-            <button type="button" class="grid size-12 shrink-0 place-items-center rounded-full hover:bg-grey-100" data-remove data-label={g.trips.remove}><Icon name="close" className="size-4" /></button>
+            <button type="button" class="grid size-12 shrink-0 place-items-center rounded-full hover:bg-grey-100" data-remove data-label={g.trips.remove} data-removed={g.trips.removed} data-undo={g.trips.undo}><Icon name="close" className="size-4" /></button>
           </li>
         </template>
       </div>

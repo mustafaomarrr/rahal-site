@@ -174,6 +174,7 @@ const sections = [
 </style>
 
 <script>
+  import { sure } from '../../scripts/sure'
   import { clearAll, fresh, load, loadTravellers, phone, save, signOut } from '../../scripts/account-store'
 
   const root = document.querySelector<HTMLElement>('[data-acct]')
@@ -230,7 +231,8 @@ const sections = [
       $<HTMLElement>('[data-who-signin]').focus()
       document.dispatchEvent(new CustomEvent('account:change'))
     })
-    $('[data-clear]').addEventListener('click', () => {
+    $('[data-clear]').addEventListener('click', async () => {
+      if (!(await sure('data'))) return
       clearAll()
       data = fresh()
       syncCount()

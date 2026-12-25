@@ -1,0 +1,26 @@
+/* The question before something is removed (src/scripts/sure.ts). Flat, like the site's cards; the red is only on its button. */
+.sure { width: calc(100% - 2.5rem); max-width: 25rem; height: fit-content; margin: auto; padding: 0; border: 0; border-radius: var(--radius-sheet); background: var(--color-paper); color: var(--color-forest); opacity: 0; transform: translateY(0.75rem); transition: opacity 0.16s, transform 0.16s, display 0.16s allow-discrete, overlay 0.16s allow-discrete; }
+.sure::backdrop { background: color-mix(in srgb, var(--color-forest) 55%, transparent); opacity: 0; transition: opacity 0.16s, display 0.16s allow-discrete, overlay 0.16s allow-discrete; }
+.sure[open] { opacity: 1; transform: none; transition-duration: 0.28s; transition-timing-function: var(--ease-out-rahal); }
+.sure[open]::backdrop { opacity: 1; }
+@starting-style {
+  .sure[open] { opacity: 0; transform: translateY(0.75rem); }
+  .sure[open]::backdrop { opacity: 0; }
+}
+.sure-in { user-select: none; display: grid; gap: 0.375rem; padding: 1.5rem 1.25rem 1.25rem; outline: none; }
+.sure-t { font-size: var(--text-h3); font-weight: 700; line-height: 1.4; }
+.sure-l { color: var(--color-ink-60); line-height: 1.6; }
+.sure-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); }
+.sure-i { display: grid; flex: none; place-items: center; }
+.sure-i :is(img, svg) { width: 1.75rem; height: 1.75rem; object-fit: contain; }
+.sure-n { min-width: 0; flex: 1; }
+.sure-name { font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.sure-sub { color: var(--color-ink-60); font-size: var(--text-small); }
+.sure-price { flex: none; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sure-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.125rem; }
+.sure-foot .btn { padding-inline: 0.75rem; border-radius: var(--radius-control); }
+/* The red of the remove button in Rahal's own app. */
+.sure-yes { background: #de370c; color: var(--color-paper); }
+@media (hover: hover) { .sure-yes:hover { background: #c63009; } }
+@media (max-width: 22rem) { .sure-foot { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .sure, .sure[open], .sure::backdrop { transform: none; transition: none; } }

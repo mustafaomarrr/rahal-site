@@ -208,6 +208,7 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
   import { cleanPassport, notLatin } from '../../lib/names'
   import { MAX_SAVED, type SavedTraveller } from '../../data/account'
   import { work } from '../../scripts/loader'
+  import { sure } from '../../scripts/sure'
 
   const root = document.querySelector<HTMLElement>('[data-tv]')
   if (root) {
@@ -331,14 +332,16 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
     }
 
     /** Takes someone off the list, with Undo in the note. */
-    const drop = (t: SavedTraveller) => {
+    const drop = async (t: SavedTraveller) => {
+      if (!(await sure('traveller', { fill: { name: fullName(t) } }))) return false
       const before = people
       commit(people.filter((x) => x !== t))
       say(w.removed.replace('{name}', fullName(t)), before)
+      return true
     }
 
     root.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => open()))
-    list.addEventListener('click', (e) => {
+    list.addEventListener('click', async (e) => {
       const at = e.target as Element
       const li = at.closest<HTMLElement>('[data-id]')
       const t = people.find((x) => x.id === li?.dataset.id)
@@ -349,8 +352,10 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
         return
       }
       closeMenu()
-      if (at.closest('[data-delete]')) { drop(t); undoBtn.focus() }
-      else if (at.closest('[data-edit]')) open(t)
+      if (at.closest('[data-delete]')) {
+        if (await drop(t)) undoBtn.focus()
+        else focusOn(t.id)
+      } else if (at.closest('[data-edit]')) open(t)
     })
     $('[data-close]').addEventListener('click', () => sheet.close())
     // After a removal the keyboard lands on Undo.
@@ -378,11 +383,10 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
         say(w.saved.replace('{name}', fullName(t)))
       })
     })
-    $('[data-remove]').addEventListener('click', () => {
+    $('[data-remove]').addEventListener('click', async () => {
       const t = people.find((x) => x.id === editing)
       if (!t) return
-      drop(t)
-      sheet.close()
+      if (await drop(t)) sheet.close()
     })
     undoBtn.addEventListener('click', () => {
       if (!undo) return

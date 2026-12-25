@@ -8,6 +8,7 @@ import { flies, planLeg } from '../lib/route-legs'
 import { dayFactor } from '../lib/day-price'
 import { roomNight, ticketTotal } from '../lib/price'
 import { starsLabel } from '../lib/stars'
+import { sure } from './sure'
 import { carryQuery, fmt, readTrip, round1000, tripFactor } from './detail-common'
 
 type Plan = { gb: number; days: number; price: number }
@@ -169,8 +170,13 @@ export function initTripBundle() {
   }
 
   for (const o of opts) {
-    o.btn.addEventListener('click', () => {
+    o.btn.addEventListener('click', async () => {
       const on = picked.get(o.kind) === o
+      if (on) {
+        const text = (sel: string) => o.el.querySelector(sel)?.textContent
+        const icon = o.el.closest('[data-trip-group]')?.querySelector('.trip-gh > :first-child')
+        if (!(await sure(o.kind, { icon, name: o.name, sub: text('[data-opt-sub]'), price: text('[data-opt-price]') }))) return
+      }
       if (on) picked.delete(o.kind)
       else picked.set(o.kind, o)
       const total = render()

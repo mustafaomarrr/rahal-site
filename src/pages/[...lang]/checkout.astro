@@ -907,6 +907,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import { initSavedTravellers } from '../../scripts/checkout-saved'
   import { dateLocale } from '../../lib/date-locale'
   import { work } from '../../scripts/loader'
+  import { sure } from '../../scripts/sure'
   type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; visa: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; payNow: string; next: string; promoOk: string; promoBad: string; promos: Record<string, PromoCode>; bad: Record<Problem, string>; ages: Record<TravellerType, string>; check: string; ways: Record<string, string>; months: string; perMonth: string }
   const root = document.querySelector<HTMLElement>('[data-co]')
   if (root) {
@@ -1050,9 +1051,12 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     // Forms, extras, title and confirmation follow what is left; so do the step names and their count.
     let refreshSaved = () => {}
     const refit = () => { live = order?.refit(state); paintSteps(); refreshSaved() }
-    $$<HTMLButtonElement>('[data-remove]').forEach((b) => b.addEventListener('click', () => {
+    $$<HTMLButtonElement>('[data-remove]').forEach((b) => b.addEventListener('click', async () => {
       const id = b.dataset.remove as 'flight' | 'hotel' | 'esim' | 'visa'
       const item = $(`[data-item="${id}"]`)
+      const text = (sel: string) => item.querySelector(sel)?.textContent
+      const others = (['flight', 'hotel', 'esim', 'visa'] as const).some((x) => x !== id && state[x])
+      if (!(await sure(id, { icon: item.querySelector('.ico > *'), name: text('.item-title > :first-child'), sub: text('.item-title + p'), price: text('.price'), last: !others }))) return
       state[id] = false
       item.classList.add('is-removed')
       // An add-on from "Complete your trip" leaves the page address too, so a reload or Back doesn't bring it back.
@@ -1068,6 +1072,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       address(null)
       refit()
       const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement
+      node.querySelector('span')!.prepend(`\u2068${text('.item-title > :first-child')?.trim()}\u2069: `)
       item.append(node)
       node.querySelector<HTMLButtonElement>('[data-undo]')!.addEventListener('click', () => {
         state[id] = true

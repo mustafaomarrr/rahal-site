@@ -7,6 +7,7 @@
  *  [data-trips-count]        shows the number saved.
  *  dialog[data-trips]        side panel: [data-trips-list] filled from script[data-trips-data] (slug → name, href,
  *                            line), [data-trips-empty] shown when nothing is saved.
+ *                            Its x takes a place off at once and leaves Undo in its row until the panel is opened again.
  *  [data-trips-open]         opens the panel; [data-trips-close] or a click on the backdrop closes it.
  */
 import { formatPageNumber } from '../lib/i18n'
@@ -96,7 +97,33 @@ document.addEventListener('click', (e) => {
   }
   const rm = t.closest<HTMLButtonElement>('[data-remove]')
   if (rm && rm.dataset.remove) {
-    toggle(rm.dataset.remove)
+    const slug = rm.dataset.remove
+    const at = trips.indexOf(slug)
+    const { removed = '', undo = '' } = rm.dataset
+    toggle(slug)
+    const list = dialog?.querySelector<HTMLElement>('[data-trips-list]')
+    if (!list) return
+    const gone = document.createElement('li')
+    gone.className = 'flex min-h-16 items-center justify-between gap-3 rounded-chip bg-grey-50 ps-4'
+    const text = document.createElement('span')
+    text.className = 'min-w-0 text-soft'
+    text.setAttribute('role', 'status')
+    text.textContent = `${data[slug]?.name ?? ''}: ${removed}`
+    const back = document.createElement('button')
+    back.type = 'button'
+    back.className = 'min-h-12 shrink-0 px-4 font-bold underline underline-offset-4'
+    back.textContent = undo
+    back.addEventListener('click', () => {
+      trips.splice(at, 0, slug)
+      write(trips)
+      sync()
+      list.querySelector<HTMLElement>(`[data-remove="${CSS.escape(slug)}"]`)?.focus()
+    })
+    gone.append(text, back)
+    list.insertBefore(gone, list.children[at] ?? null)
+    const empty = dialog?.querySelector<HTMLElement>('[data-trips-empty]')
+    if (empty) empty.hidden = true
+    back.focus()
     return
   }
   if (t.closest('[data-trips-open]') && dialog) {
