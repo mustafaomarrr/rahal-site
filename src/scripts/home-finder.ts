@@ -789,11 +789,11 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     }
   }
 
-  // The results page moved the trip (its row of days): the dates here follow, so the next search starts from them.
+  // The results page has other dates than the fields (its row of days, or none picked yet): the dates here follow, so the next search starts from them.
   document.addEventListener('finder:dates', (e) => {
     const { start, end } = (e as CustomEvent<{ start: Date; end: Date | null }>).detail
-    const pop = root.querySelector<HTMLElement>('#pop-fdates')
-    const field = root.querySelector<HTMLButtonElement>('#fld-fdates')
+    const pop = activeForm()?.querySelector<HTMLElement>('.pop-dates')
+    const field = activeForm()?.querySelector<HTMLButtonElement>('[data-field="dates"]')
     if (!pop || !field) return
     const radio = formOf(pop).querySelector<HTMLInputElement>(`[data-trip][value="${end ? 'round' : 'oneway'}"]`)
     if (radio) radio.checked = true

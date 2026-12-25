@@ -16,7 +16,7 @@
  *   picture), so moving between them only changes the words and the open tab. `compact` = a longer headline, set smaller.
  * - look="plain" (homepage, Dec 24 2026): no photo. The headline, then the services and their fields
  *   in one white card on a light page, the way Rahal Corporate's home opens. Service pages keep the photo band.
- * - look="bar" (flight results): the card alone, with the fields of one service, so a search can be changed in place.
+ * - look="bar" (flight and hotel results): the card alone, with the fields of one service, so a search can be changed in place.
  * Behaviour: src/scripts/home-finder.ts. Tabs: src/scripts/tabs.ts.
  */
 import { getImage } from 'astro:assets'
@@ -55,7 +55,7 @@ interface Props {
   quick?: boolean
   /** Plain look only: the soft picture behind the headline and the card (src/data/home.ts, HERO_PHOTO). */
   photo?: string | null
-  /** Flights only: airport codes to fill in From and To (route pages). Unknown codes are ignored. */
+  /** Airport codes to fill in From and To (route pages, flight results); hotel results use `to` for the city. Unknown codes are ignored. */
   from?: string
   to?: string
 }
@@ -95,6 +95,8 @@ const intl = locale === 'ar' ? 'ar-IQ-u-nu-latn' : locale === 'ku' ? 'ckb-IQ-u-n
 // Route pages fill in From and To (flights tab), with names from src/data/places.ts.
 const fromOpt = fromCode ? placesFor('airport', locale).find((o) => o.code === fromCode) : undefined
 const toOpt = toCode ? placesFor('city', locale).find((o) => o.code === toCode) : undefined
+/** The hotel results page opens with its city in the first field. */
+const destOpt = bar && start === 'hotels' ? toOpt : undefined
 
 const services = [
   { id: 'flights', icon: 'plane', label: t.search.tabs.flights },
@@ -235,11 +237,11 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
         {has('hotels') && <form id="svc-hotels" {...panelProps('hotels')} action={L('/search/hotels')} method="get" class:list={['panel mt-4', start === 'hotels' && 'is-active']} data-form>
           <div class="frame" data-fields="3">
             <div class="cell">
-              <button type="button" class="field is-empty" data-field="place" data-next="dates" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-dest" id="fld-dest">
+              <button type="button" class:list={['field', !destOpt && 'is-empty']} data-field="place" data-next="dates" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-dest" id="fld-dest">
                 <Icon name="place" className="field-icon" />
-                <span class="field-text"><span class="field-label">{f.hotels.dest.label}</span><span class="field-value" data-display data-hint={f.hotels.dest.hint}>{f.hotels.dest.hint}</span></span>
+                <span class="field-text"><span class="field-label">{f.hotels.dest.label}</span><span class="field-value" data-display data-hint={f.hotels.dest.hint}>{destOpt?.city ?? f.hotels.dest.hint}</span></span>
               </button>
-              <input type="hidden" name="dest" value="" data-input />
+              <input type="hidden" name="dest" value={destOpt?.code ?? ''} data-input />
             </div>
             <div class="cell">
               <button type="button" class="field is-empty" data-field="dates" data-next="people" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-hdates" id="fld-hdates">

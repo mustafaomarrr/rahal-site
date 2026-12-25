@@ -55,7 +55,6 @@ export type HotelWords = {
   fromCentre: string
   km: string
   nearestMetro: string
-  rows: { stars: string; distance: string; cancel: string; cancelFree: string; cancelFee: string; breakfast: string; yes: string; no: string }
 }
 
 /** One hotel as the results page shows it. Built once for Istanbul, and again in the browser for any other city. */
@@ -63,22 +62,17 @@ export function hotelCard(h: Hotel, locale: Locale, w: HotelWords) {
   const num = (n: number) => formatNumber(n, locale)
   const metro = h.metro && `${placeName(h.metro, locale)} · ${num(nearby(h).metro!)}\u00a0${w.km}`
   const distance = `${num(h.km)}\u00a0${w.fromCentre}`
-  const r = w.rows
   return {
     h,
     name: hotelName(h, locale),
     place: h.area ? `${placeName(h.area, locale)} · ${distance}` : distance,
     metro: metro ? `${w.nearestMetro}: ${metro}` : '',
+    kmText: `${num(h.km)}\u00a0${w.km}`,
+    // Both names and the area, so a hotel is found however its name is typed.
+    hay: [h.name.ar, h.name.en, h.area?.ar, h.area?.en].filter(Boolean).join(' '),
     opts: [h.free && 'free', h.bf && 'bf'].filter(Boolean).join(' '),
     // Recommended: a fair price for its class, close to the centre.
     rec: Math.round((h.price / (h.stars ?? 3.5)) * (1 + h.km / 8)),
-    cmp: [
-      ...(h.stars ? [[r.stars, num(h.stars)]] : []),
-      [r.distance, `${num(h.km)} ${w.km}`],
-      ...(metro ? [[w.nearestMetro, metro]] : []),
-      [r.cancel, h.free ? r.cancelFree : r.cancelFee],
-      [r.breakfast, h.bf ? r.yes : r.no],
-    ],
   }
 }
 export type HotelCard = ReturnType<typeof hotelCard>

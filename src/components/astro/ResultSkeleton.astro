@@ -33,10 +33,10 @@ const rows = Array.from({ length: count }, (_, i) => i)
   {
     service === 'hotels' &&
       rows.map(() => (
-        <div class="sk-hotel">
+        <div class="sk-card sk-hotel">
           <div class="skeleton sk-photo" />
-          <div class="space-y-2.5 pt-1"><div class="skeleton h-5 w-3/5" /><div class="skeleton h-3 w-20" /><div class="skeleton h-3 w-2/5" /></div>
-          <div class="sk-h-foot"><div class="space-y-2"><div class="skeleton h-6 w-28" /><div class="skeleton h-3 w-36" /></div><div class="skeleton sk-pick" /></div>
+          <div class="sk-h-body"><div class="skeleton h-5 w-3/5" /><div class="skeleton h-3 w-20" /><div class="skeleton h-3 w-2/5" /></div>
+          <div class="sk-h-foot"><div class="skeleton h-7 w-28" /><div class="skeleton sk-pick" /></div>
         </div>
       ))
   }
@@ -74,16 +74,18 @@ const rows = Array.from({ length: count }, (_, i) => i)
     .sk-price .sk-pick { width: 100%; }
   }
 
-  /* Hotel (HotelRow.astro): photo on top, or beside the text next to the map */
-  .sk-hotel { display: grid; gap: 0.75rem 1.25rem; padding-bottom: 1.15rem; min-width: 0; }
-  .sk-photo { aspect-ratio: 16 / 9; border-radius: var(--radius-card); }
-  .sk-h-foot { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
-  @container (min-width: 38rem) and (max-width: 59.99rem) {
-    .sk-hotel { grid-template-columns: 15.5rem minmax(0, 1fr) auto; }
-    .sk-photo { aspect-ratio: auto; min-height: 12.5rem; }
-    .sk-h-foot { flex-direction: column; justify-content: end; }
+  /* Hotel (HotelRow.astro): photo to the card's edge; the price under it all, or behind a line on wide cards */
+  .sk-hotel { display: grid; grid-template-columns: 7.75rem minmax(0, 1fr); }
+  .sk-photo { min-height: 9rem; border-radius: 0; }
+  .sk-h-body { display: grid; align-content: center; gap: 0.7rem; padding: 1rem; }
+  .sk-h-foot { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1rem; border-top: 1px solid var(--color-grey-200); }
+  @container (min-width: 40rem) {
+    .sk-hotel { grid-template-columns: 14rem minmax(0, 1fr) 12.5rem; }
+    .sk-photo { min-height: 12rem; }
+    .sk-h-foot { display: grid; grid-column: auto; align-content: center; justify-items: center; margin-block: 1rem; padding: 0 1.25rem; border-top: 0; border-inline-start: 1px solid var(--color-grey-200); }
+    .sk-h-foot .sk-pick { width: 100%; }
   }
-  @container (min-width: 60rem) { .sk-list:has(.sk-hotel) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
+  @container (min-width: 60rem) { .sk-hotel { grid-template-columns: 19rem minmax(0, 1fr) 15rem; } }
 
   /* eSIM plan */
   .sk-plan { display: grid; gap: 0.9rem; align-content: start; min-height: 15rem; padding: 1.25rem; }

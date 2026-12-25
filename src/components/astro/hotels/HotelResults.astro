@@ -1,0 +1,305 @@
+---
+/**
+ * Hotel results, Dec 25 2026: rebuilt to match flight results, one page on its own.
+ *  - Rahal Corporate: the search stays on the page as one white card; each hotel is one white card with its photo on one
+ *    side and the price behind a hairline; a hotel can be found by name.
+ *  - Rahal's app: the price on the card is the total for the stay, with taxes in it. Every price on this page counts the
+ *    same way (cards, filter, sort, map).
+ *  - Mobbin: the map beside the list, with the prices on it (Tripadvisor, Kiwi, Booking.com); on phones the search in one
+ *    line that opens to edit (Trip.com, Agoda).
+ * Built with Istanbul's hotels; src/scripts/hotel-city.ts refills the data-h-* parts for the city in the address.
+ * Behaviour: src/scripts/search-results.ts and hotel-map.ts. Shared styles: src/styles/results.css.
+ */
+import HomeFinder from '../HomeFinder.astro'
+import ServiceIcon from '../ServiceIcon.astro'
+import SitePhoto from '../SitePhoto.astro'
+import ResultSkeleton from '../ResultSkeleton.astro'
+import ResultStates from '../ResultStates.astro'
+import Pager from '../Pager.astro'
+import HotelRow from './HotelRow.astro'
+import { Icon } from '../../ui/Icon'
+import { hotelGallery } from '../../../data/photos'
+import { flatSpots, hotelCard, hotelsIn, type HotelWords } from '../../../lib/hotels'
+import { roomNight } from '../../../lib/price'
+import { starsLabel } from '../../../lib/stars'
+import { formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
+import { detailCopy } from '../../../i18n/pages/detail'
+import { homeFinder } from '../../../i18n/pages/home-finder'
+import { searchCopy } from '../../../i18n/pages/search'
+import '../../../styles/results.css'
+
+interface Props {
+  locale: Locale
+  names: Record<string, string>
+  resultWord: (n: number) => string
+  words: HotelWords
+  /** What the script needs (search-results.ts). */
+  cfg: object
+}
+const { locale, names, resultWord, words, cfg } = Astro.props
+const t = pick(searchCopy, locale, 'search')
+const v = t.v2
+const f = pick(homeFinder, locale, 'home-finder')
+const upTo = pick(detailCopy, locale, 'detail').hotel.upTo
+const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
+const money = (n: number) => `${num(n)} ${t.currency}`
+const compact = (n: number) => new Intl.NumberFormat(numberLocale[locale], { notation: 'compact', maximumSignificantDigits: 3 }).format(n)
+const listSep = locale === 'en' ? ', ' : '، '
+
+const hotels = hotelsIn('IST')
+  .map((h) => hotelCard(h, locale, words))
+  .sort((a, b) => a.rec - b.rec)
+  .map((c) => ({ ...c, i: c.h.slot, all: roomNight(c.h.price, 1, c.h.tax) }))
+const spots = flatSpots(hotels.map((x) => x.h))
+const by = (k: (x: (typeof hotels)[number]) => number) => [...hotels].sort((a, b) => k(a) - k(b))[0]!
+const sorts = [['rec', t.hotels.sort.rec, hotels[0]!], ['cheap', t.hotels.sort.cheap, by((x) => x.all)], ['near', t.hotels.sort.near, by((x) => x.h.km)]] as const
+const prices = hotels.map((x) => x.all)
+const pMin = Math.min(...prices)
+const pMax = Math.max(...prices)
+const starsOf = (n: number) => v.hotels.chips.five.replace('5', num(n))
+/** One row of small buttons on laptops; the same groups stack in a sheet on phones and tablets. */
+const filters = [['price', v.flights.price], ['stars', t.hotels.stars], ['km', t.hotels.distance], ['opts', t.hotels.options]] as const
+const quick = [['opts:free', v.hotels.chips.free], ['opts:bf', v.hotels.chips.bf], ['stars:5', v.hotels.chips.five]] as const
+---
+
+<!-- The search. Laptops: the card itself. Phones: the stay in one line, which opens the card. -->
+<div class="container-x rs-search">
+  <button type="button" class="trip-line" aria-expanded="false" aria-controls="rs-finder" data-trip-line>
+    <span class="tl-text">
+      <span class="tl-route" data-city>{names.IST}</span>
+      <span class="tl-meta"><span data-meta-dates>…</span> · <span data-meta-people>…</span></span>
+    </span>
+    <span class="sr-only">{t.edit}</span>
+    <Icon name="pencil" className="size-5 shrink-0" />
+  </button>
+  <div id="rs-finder" class="rs-finder"><HomeFinder locale={locale} service="hotels" look="bar" to="IST" quick={false} /></div>
+</div>
+
+<div class="rs container-x" data-search={JSON.stringify(cfg)}>
+  {/* Laptops: the map is open beside the hotels from the first paint, unless the visitor closed it.
+      Another city than the built one: its hotels stay unseen until they are in (hotel-city.ts). */}
+  <script is:inline>(function () { const r = document.currentScript.parentElement; if (matchMedia('(min-width: 80rem)').matches && !/[?&]view=list/.test(location.search)) r.classList.add('is-map'); if (/[?&]dest=(?!IST)/.test(location.search)) r.classList.add('is-swap') })()</script>
+  <div class="scrim" data-scrim hidden></div>
+  <section class="rs-main">
+    <p class="sr-only" role="status" data-announce></p>
+    <div class="rs-head">
+      <ServiceIcon name="hotels" class="rs-i" />
+      <div class="h-title">
+        <h1 data-head>{t.hotels.in} {names.IST}</h1>
+        <p class="rs-count" tabindex="-1" data-count-line><b data-count>{num(hotels.length)}</b> <span data-count-word>{resultWord(hotels.length)}</span> · {v.hotels.sample}</p>
+      </div>
+      <aside class="filters" id="filters" aria-label={t.filters} data-filters>
+        <div class="filters-head">
+          <p id="filters-title"><Icon name="tune" className="size-5" />{t.filters}</p>
+          <button type="button" class="link-btn" data-clear data-clear-inline hidden>{t.clear}</button>
+          <button type="button" class="sheet-x" aria-label={f.close} data-close-filters><Icon name="close" className="size-5" /></button>
+        </div>
+        <form class="filters-body" data-filter-form onsubmit="return false">
+          <button type="button" class="link-btn fp-clear" data-clear data-clear-inline hidden>{t.clear}</button>
+          <label class="h-find">
+            <Icon name="search" className="size-4" />
+            <input type="search" placeholder={t.hotels.name} aria-label={t.hotels.name} autocomplete="off" enterkeyhint="search" data-name-find />
+          </label>
+          {filters.map(([id, label]) => (
+            <div class="fp" data-pop>
+              <button type="button" class="pill fp-btn" aria-expanded="false" aria-controls={`fp-${id}`} data-pop-btn>
+                <span data-pill={id} data-label={label}>{label}</span><Icon name="chevronDown" className="size-4 fp-i" />
+              </button>
+              <div class="fp-panel" id={`fp-${id}`}>
+                {id === 'price' ? (
+                  <fieldset class="group">
+                    <legend>{label} <span class="h-stay" data-stay-label></span></legend>
+                    <p class="amount" data-range-out>{money(pMax)}</p>
+                    <div class="range2" data-range-box>
+                      <i aria-hidden="true"></i>
+                      <input type="range" min={pMin} max={pMax} step={250} value={pMin} data-range-lo aria-label={t.priceFrom} />
+                      <input type="range" min={pMin} max={pMax} step={250} value={pMax} data-range aria-label={t.priceTo} />
+                    </div>
+                    <p class="ends" aria-hidden="true"><span data-range-min>{num(pMin)}</span><span data-range-max>{num(pMax)}</span></p>
+                  </fieldset>
+                ) : (
+                  <fieldset class="group" data-group={id} data-any={id === 'opts' ? '' : undefined} data-max={id === 'km' ? '' : undefined}>
+                    <legend>{label}</legend>
+                    {id === 'stars' && [5, 4, 3].map((n) => (
+                      <label class="check"><input type="checkbox" value={n} data-name={starsOf(n)} /><span class="st" role="img" aria-label={starsOf(n)}>{Array.from({ length: n }, () => <Icon name="star" className="size-4" />)}</span><span class="opt" data-opt></span></label>
+                    ))}
+                    {id === 'km' && [1, 3, 5].map((n) => (
+                      <label class="check"><input type="checkbox" value={n} data-name={`${upTo} ${num(n)} ${v.hotels.km}`} /><span>{upTo} {num(n)} {words.km}</span><span class="opt" data-opt></span></label>
+                    ))}
+                    {id === 'opts' && ([['free', t.hotels.free], ['bf', t.hotels.breakfast]] as const).map(([k, name]) => (
+                      <label class="check"><input type="checkbox" value={k} /><span>{name}</span><span class="opt" data-opt></span></label>
+                    ))}
+                  </fieldset>
+                )}
+              </div>
+            </div>
+          ))}
+          <button type="button" class="pill h-mapb" aria-pressed="false" data-map-switch><Icon name="place" className="size-4" />{v.hotels.map}</button>
+        </form>
+        <div class="filters-foot">
+          <button type="button" class="btn btn-forest btn-block" data-close-filters><span>{t.show} (<span data-count>{num(hotels.length)}</span>)</span></button>
+        </div>
+      </aside>
+    </div>
+
+    <span class="bar-mark" data-fbar-mark aria-hidden="true"></span>
+    <div class="bar" data-fbar>
+      <button type="button" class="pill flt" aria-controls="filters" aria-expanded="false" data-open-filters>
+        <Icon name="tune" className="size-5" /><span class="flt-t">{t.filters}</span><span class="badge" data-active hidden></span>
+      </button>
+      <div class="sort" data-pop>
+        <button type="button" class="pill" aria-expanded="false" aria-controls="rs-sort" data-pop-btn>
+          <Icon name="swapVertical" className="size-4" /><span data-sort-current>{t.hotels.sort.rec}</span><Icon name="chevronDown" className="size-4 sort-i" />
+        </button>
+        <div class="sort-panel" id="rs-sort" role="group" aria-label={t.hotels.title}>
+          {sorts.map(([k, label, x], i) => (
+            <button type="button" class="srt" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="srt-t font-bold">{label}</span>
+              <span class="srt-v"><span class="srt-p" data-sort-price={k}>{money(x.all)}</span><span class="srt-d" data-sort-dur>{x.kmText}</span></span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="chips" role="group" aria-label={v.flights.quick} data-drag>
+        <button type="button" class="pill chip-q" aria-pressed="false" data-map-switch><Icon name="place" className="size-4" />{v.hotels.map}</button>
+        {quick.map(([k, label]) => <button type="button" class="pill chip-q" data-chip={k} aria-pressed="false">{label}</button>)}
+      </div>
+    </div>
+
+    <ResultStates locale={locale} service="hotels" part="top" />
+    <div class="h-wrap">
+      <div class="results" data-results>
+        <ResultSkeleton service="hotels" />
+        <ol class="list" data-list>
+          {hotels.map((x) => <HotelRow locale={locale} card={x} />)}
+        </ol>
+        <Pager locale={locale} name="results" />
+        <ResultStates locale={locale} service="hotels" />
+      </div>
+
+      <div class="map" data-map role="region" aria-label={v.hotels.map}>
+        <div class="map-bar">
+          <button type="button" class="map-b" data-map-back aria-label={v.hotels.backToList}><Icon name="arrowBack" className="size-5" /></button>
+          <p class="map-count"><b data-count>{num(hotels.length)}</b> <span data-count-word>{resultWord(hotels.length)}</span></p>
+          <button type="button" class="map-b" aria-controls="filters" aria-expanded="false" data-open-filters aria-label={t.filters}><Icon name="tune" className="size-5" /><span class="badge" data-active hidden></span></button>
+        </div>
+        <svg class="map-art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="300" class="m-land" />
+          <path d="M0 214 C70 190 120 236 190 222 S320 168 400 188 V300 H0Z" class="m-water" />
+          <path d="M0 120 H400 M0 64 H400 M130 0 V300 M260 0 V300 M40 0 L360 300 M330 0 L60 300" class="m-road" />
+          <path d="M0 160 C120 150 210 96 400 110" class="m-main" />
+        </svg>
+        <p class="map-note">{v.hotels.mapNote}</p>
+        {hotels.map((x, n) => (
+          <button type="button" class="pin" data-pin={x.i} data-at={JSON.stringify(x.h.at)} style={`left:${spots[n]!.x}%;top:${spots[n]!.y}%`} data-name={x.name} aria-label={`${x.name}${listSep}${money(x.all)}`}><bdi data-pin-price={x.i}>{compact(x.all)}</bdi></button>
+        ))}
+        <ul class="minis" data-minis aria-label={v.hotels.mapCards}>
+          {hotels.map((x) => (
+            <li class="mini" data-mini={x.i}>
+              <SitePhoto photo={hotelGallery(x.i)[0]!} alt="" sizes="5.5rem" widths={[120, 240, 360]} class="mini-ph" />
+              <div class="mini-b">
+                <p class="mini-n" data-h-name>{x.name}</p>
+                <p class="st" role="img" aria-label={starsLabel(locale, x.h.stars ?? 0)} data-h-stars hidden={!x.h.stars}>{Array.from({ length: 5 }, (_, n) => <span hidden={n >= (x.h.stars ?? 0)}><Icon name="star" className="size-3" /></span>)}</p>
+                <p class="mini-p"><b data-mini-price={x.i}>{money(x.all)}</b> <span data-stay-label></span></p>
+              </div>
+              <a href={L(`/hotel/${x.h.n}`)} class="mini-link" data-detail data-h-say={t.select} aria-label={`${t.select} ${x.name}`}></a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    {/* Names and places come from OpenStreetMap, whose licence asks for this line. */}
+    <p class="osm"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
+  </section>
+</div>
+
+<style>
+  .h-title { display: grid; min-width: 0; }
+  .st { display: inline-flex; gap: 0.1rem; }
+  .st[hidden], .st [hidden] { display: none; }
+  .h-stay { margin-inline-start: 0.35rem; font-weight: 400; color: var(--color-ink-60); }
+
+  /* Find a hotel by its name: in the row on laptops, first in the sheet on phones. */
+  .h-find { display: flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding-inline: 0.9rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-control); background: var(--color-paper); transition: border-color 0.2s; }
+  .h-find:hover, .h-find:focus-within { border-color: var(--color-forest); }
+  .h-find:has(input:not(:placeholder-shown)) { border-color: var(--color-forest); background: var(--color-tint); }
+  .h-find :global(svg) { flex: none; color: var(--color-grey-700); }
+  .h-find input { width: 100%; min-width: 0; background: none; font-size: 1rem; outline: none; }
+  .h-find input::placeholder { color: var(--color-ink-60); opacity: 1; }
+  .h-find input::-webkit-search-cancel-button { appearance: none; }
+  .h-mapb[aria-pressed='true'] { border-color: var(--color-forest); background: var(--color-tint); font-weight: 700; }
+  @media (max-width: 63.99rem) {
+    .h-find { margin-block: 0.75rem 0.25rem; margin-inline: 0.05rem; }
+    .h-mapb { display: none; }
+    .h-title { display: contents; }
+    .osm { order: 3; }
+  }
+  @media (min-width: 64rem) {
+    .h-find { min-height: 2.75rem; width: 10.5rem; }
+    .h-find input { font-size: var(--text-small); }
+    .h-mapb { cursor: pointer; }
+    .h-mapb:hover { border-color: var(--color-forest); }
+  }
+  /* The narrowest phones: the filter button is its icon, so the map button beside the sort is still in view. */
+  @media (max-width: 23.5rem) {
+    .flt-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .sort > .pill > :global(svg:first-child) { display: none; }
+  }
+  .osm { margin-top: 1rem; font-size: var(--text-micro); color: var(--color-ink-60); }
+  .osm a { text-decoration: underline; text-underline-offset: 0.25em; }
+
+  /* ── The map ─────────────────────────────────────────── */
+  /* Laptops: beside the list and staying in view. Tablets: above the list. Phones: the whole screen, a row of cards at the bottom. */
+  .h-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1.25rem; }
+  .is-swap :is([data-list], .map > *, .rs-count) { visibility: hidden; }
+  .results.is-loading ~ .map .pin { visibility: hidden; }
+  .map { position: relative; display: none; overflow: hidden; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-grey-100); }
+  .is-map .map { display: block; order: -1; }
+  .map :global(.map-gl) { position: absolute; inset: 0; }
+  .map :global(.maplibregl-map) { font: inherit; }
+  .map :global(.maplibregl-ctrl-attrib) { font-size: 0.6875rem; }
+  .map-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .m-land { fill: var(--color-grey-100); }
+  .m-water { fill: var(--color-grey-200); }
+  .m-road, .m-main { fill: none; stroke: var(--color-paper); stroke-width: 5; }
+  .m-main { stroke-width: 10; }
+  /* The live map shows each hotel where it really is, so only the flat stand-in is marked as a sample. */
+  .map-note { position: absolute; z-index: 2; top: 0.75rem; inset-inline-start: 0.75rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-tag); background: var(--color-paper); font-size: var(--text-micro); }
+  .map:global(.has-gl) :is(.map-art, .map-note) { display: none; }
+  .pin { position: absolute; translate: -50% -50%; min-height: 2rem; padding-inline: 0.6rem; border: 1px solid var(--color-forest); border-radius: 0.5rem; background: var(--color-paper); font-size: var(--text-small); font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+  .pin::before { content: ''; position: absolute; inset: -0.5rem; }
+  .pin[hidden] { display: none; }
+  .pin:hover, .pin:global(.is-hot), .pin:global(.is-on) { z-index: 2; background: var(--color-forest); color: var(--color-paper); }
+  .map:global(.has-gl) .pin { translate: none; }
+  .map-bar, .minis { display: none; }
+  @media (min-width: 48rem) { .is-map .map { height: clamp(22rem, 50vh, 30rem); margin-top: 0.75rem; } }
+  @media (min-width: 80rem) {
+    .is-map .h-wrap { grid-template-columns: minmax(0, 1fr) 26rem; align-items: start; }
+    .is-map .map { order: 0; position: sticky; top: calc(var(--hdr) + 1rem); height: calc(100dvh - var(--hdr) - 2rem); min-height: 26rem; max-height: 48rem; }
+  }
+  @media (max-width: 47.99rem) {
+    :global(html.map-lock) { overflow: hidden; }
+    .is-map .map { position: fixed; inset: 0; z-index: 50; height: 100dvh; border: 0; border-radius: 0; }
+    .map-bar { position: absolute; z-index: 3; inset-inline: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: max(0.75rem, env(safe-area-inset-top)) 1.25rem 0.75rem; pointer-events: none; }
+    .map-bar > * { pointer-events: auto; border: 1px solid var(--color-grey-200); border-radius: var(--radius-control); background: var(--color-paper); }
+    .map-note { top: 4.75rem; inset-inline-start: 1.25rem; }
+    .map-b { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; }
+    .map-b .badge { position: absolute; top: -0.35rem; inset-inline-end: -0.35rem; }
+    .map-count { padding: 0.5rem 0.9rem; font-size: var(--text-small); }
+    /* The row's height is set by the script (--minis-h), so the map's credit always sits above it. */
+    .is-map .map :global(:is(.maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right)) { bottom: var(--minis-h, 9rem); }
+    .minis { position: absolute; z-index: 3; inset-inline: 0; bottom: 0; display: flex; gap: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0.75rem 1.25rem max(1rem, env(safe-area-inset-bottom)); scroll-padding-inline: 1.25rem; }
+    .minis::-webkit-scrollbar { display: none; }
+    .mini { position: relative; display: flex; flex: none; width: min(19rem, 82vw); overflow: hidden; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); scroll-snap-align: center; transition: border-color 0.2s; }
+    .mini[hidden] { display: none; }
+    .mini:global(.is-on) { border-color: var(--color-forest); }
+    .mini :global(.mini-ph) { flex: none; width: 6rem; min-height: 6.5rem; object-fit: cover; }
+    .mini-b { display: grid; flex: 1; align-content: center; gap: 0.2rem; min-width: 0; padding: 0.75rem 1rem; }
+    .mini-n { overflow: hidden; font-size: var(--text-small); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-p { font-size: var(--text-micro); color: var(--color-ink-60); }
+    .mini-p b { font-size: 1rem; color: var(--color-forest); }
+    .mini-link { position: absolute; inset: 0; border-radius: inherit; }
+    .mini-link:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -3px; }
+  }
+</style>

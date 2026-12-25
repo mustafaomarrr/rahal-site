@@ -239,10 +239,10 @@
      --color-tint and "good" labels turn mint. When every page is in the list, --color-tint itself becomes mint. */
   :is(.fr, .fr-search, .tk) { --color-tint: var(--color-mint); --color-success: var(--color-mint); --color-success-line: var(--color-mint); --color-success-fg: var(--color-forest); }
   /* Pages rebuilt in the quiet look, one at a time (flight results first): squarer buttons, prices with a small currency. */
-  :is(.fr, .fr-search, .tk, .co) .btn { border-width: 1px; border-radius: var(--radius-control); }
+  :is(.fr, .fr-search, .rs, .rs-search, .tk, .co) .btn { border-width: 1px; border-radius: var(--radius-control); }
   .co :is(.price, .rows dd, [data-total], [data-gw-amt], [data-done-paid], .rc-rows dd, .rc-total),
   .tk :is([data-fare-add], [data-fare-price], [data-total], [data-sum-rows] dd, [data-opt-price], [data-trip-total]),
-  .fr :is(.price, .srt-p, .fare-p, [data-money='one'], [data-money='total']) { font-family: var(--font-price); }
+  :is(.fr, .rs) :is(.price, .srt-p, .fare-p, [data-money='one'], [data-money='total']) { font-family: var(--font-price); }
   .link-u { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 }
 

@@ -38,7 +38,7 @@ export function showCity(root: HTMLElement, city: string, locale: Locale, words:
     fill(row, i)
     const c = cards[i]
     if (!c) continue
-    Object.assign(row.dataset, { base: c.h.price, tax: c.h.tax, km: c.h.km, rec: c.rec, stars: c.h.stars ?? '', opts: c.opts, cmpName: c.name, cmp: JSON.stringify(c.cmp) })
+    Object.assign(row.dataset, { base: c.h.price, tax: c.h.tax, km: c.h.km, rec: c.rec, stars: c.h.stars ?? '', opts: c.opts, hay: c.hay, durLabel: c.kmText })
   }
   parts('data-mini').forEach((el) => fill(el, Number(el.dataset.mini)))
   for (const pin of parts('data-pin')) {

@@ -3,24 +3,16 @@
  * Search results v2 (flights, hotels, eSIM), Dec 17 2026.
  * The homepage finder sends its fields as URL params; the summary reads them back client-side (static site).
  * Results are sample data from src/data/search-sample.ts until the booking API is connected.
- * Patterns (Mobbin): Kiwi + Expedia date strip and price calendar, Kiwi/Booking outbound + return legs per card,
- * Kayak/Navan price graph in the price filter, Tripadvisor/Kayak hotel list + map with price pins,
- * Klook eSIM builder (pick days and data, the best plan is picked for you, sticky price card).
+ * Pattern (Mobbin): Klook eSIM builder (pick days and data, the best plan is picked for you, sticky price card).
  * Flights, Dec 24 2026: a page of their own, src/components/astro/flights/FlightResults.astro.
- * Hotels, Dec 24 2026: rebuilt after Tripadvisor (web): the stay is one field in the summary
- * (StayBar.astro), filters are the same pills, hotels are rows without boxes (HotelRow.astro) beside a map that follows them.
+ * Hotels, Dec 25 2026: the same, src/components/astro/hotels/HotelResults.astro.
  * Layout is fluid: container queries shape each card by the room it has, not by the screen size.
  */
-import Pager from '../../../components/astro/Pager.astro'
 import Base from '../../../layouts/Base.astro'
-import SitePhoto from '../../../components/astro/SitePhoto.astro'
-import { hotelGallery } from '../../../data/photos'
-import StayBar from '../../../components/astro/hotels/StayBar.astro'
-import HotelRow from '../../../components/astro/hotels/HotelRow.astro'
-import { starsLabel } from '../../../lib/stars'
 import ResultSkeleton from '../../../components/astro/ResultSkeleton.astro'
 import ResultStates from '../../../components/astro/ResultStates.astro'
 import FlightResults from '../../../components/astro/flights/FlightResults.astro'
+import HotelResults from '../../../components/astro/hotels/HotelResults.astro'
 import { Icon } from '../../../components/ui/Icon'
 import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { searchCopy } from '../../../i18n/pages/search'
@@ -28,9 +20,9 @@ import { homeFinder } from '../../../i18n/pages/home-finder'
 import { places, say } from '../../../data/places'
 import { esimCodes, esimName } from '../../../data/esim-destinations'
 import { regionCounts } from '../../../lib/esim-regions'
-import { flatSpots, hotelCard, hotelsIn, type HotelWords } from '../../../lib/hotels'
-import { roomNight } from '../../../lib/price'
+import type { HotelWords } from '../../../lib/hotels'
 import { detailCopy } from '../../../i18n/pages/detail'
+import { hotelPolicy } from '../../../data/detail-sample'
 import { sampleFlights, samplePlans, esimPlans, esimDataSteps, esimMaxDays } from '../../../data/search-sample'
 import EsimCheckSheet from '../../../components/astro/EsimCheckSheet.astro'
 import EsimPhoneCheck from '../../../components/astro/EsimPhoneCheck.astro'
@@ -63,51 +55,16 @@ const names: Record<string, string> = {
   ...(service === 'esim' ? Object.fromEntries(esimCodes().map((c) => [c, esimName(c, locale)])) : {}),
 }
 
-const by = <T,>(arr: T[], k: (x: T) => number) => [...arr].sort((a, b) => k(a) - k(b))[0]
-
-/** Filter pills on laptops; the same groups stack in the bottom sheet on phones and tablets. */
-const hotelPills = [
-  { id: 'price', label: v.flights.price },
-  { id: 'stars', label: t.hotels.stars },
-  { id: 'km', label: t.compare.rows.distance },
-  { id: 'opts', label: t.hotels.options },
-] as const
-
 /* ── Hotels ──────────────────────────────────────────── */
-const listSep = locale === 'en' ? ', ' : '، '
 const nearWords = pick(detailCopy, locale, 'detail').hotel
-const kmWord = v.hotels.km.split(' ')[0]!
-const hotelWords: HotelWords = { fromCentre: v.hotels.km, km: kmWord, nearestMetro: nearWords.nearby.find((n) => n.k === 'metro')!.label, rows: t.compare.rows }
-/** Real hotels (src/lib/hotels.ts). The page is built with Istanbul's; hotel-city.ts brings in any other city's. */
-const hotelCards = hotelsIn('IST').map((h) => hotelCard(h, locale, hotelWords))
-const hotels = [...hotelCards].sort((a, b) => a.rec - b.rec).map((c) => ({ ...c, i: c.h.slot, km: c.h.km, all: roomNight(c.h.price, 1, c.h.tax) }))
-const spots = flatSpots(hotels.map((x) => x.h))
-const cheapH = by(hotels, (x) => x.all)
-const recH = hotels[0]!
-const nearH = by(hotels, (x) => x.km)
-const hotelSorts = [['rec', t.hotels.sort.rec, recH], ['cheap', t.hotels.sort.cheap, cheapH], ['near', t.hotels.sort.near, nearH]] as const
-/** Flight and eSIM prices are samples; the hotels are real, so their note says what isn't. */
-const sampleNote = service === 'hotels' ? v.hotels.sample : t.sample
-const compact = (n: number) => new Intl.NumberFormat(numberLocale[locale], { notation: 'compact', maximumFractionDigits: 0 }).format(n)
+const hotelWords: HotelWords = { fromCentre: v.hotels.km, km: v.hotels.km.split(' ')[0]!, nearestMetro: nearWords.nearby.find((n) => n.k === 'metro')!.label }
 
 /* ── eSIM ────────────────────────────────────────────── */
 /** Plans for one country show first; a region's show when the address asks for it (search-results.ts keeps the right ones). */
-const plans = esimPlans.map((x, i) => {
-  const r = t.compare.rows
-  const cmp = [
-    [r.data, x.gb === 0 ? t.esim.unlimited : `${num(x.gb)} GB`],
-    [r.validity, `${num(x.days)} ${dayWord(x.days)}`],
-    [r.perGb, x.gb === 0 ? '—' : money(Math.round(x.price / x.gb / 50) * 50)],
-  ]
-  return { ...x, i, dataScore: x.gb === 0 ? 999 : x.gb, cmp, label: x.gb === 0 ? `${t.esim.unlimited} · ${num(x.days)} ${dayWord(x.days)}` : `${num(x.gb)} GB · ${num(x.days)} ${dayWord(x.days)}` }
-})
+const plans = esimPlans.map((x, i) => ({ ...x, i, dataScore: x.gb === 0 ? 999 : x.gb }))
 
-/* ── Price filter: its two ends ───────────────────────── */
-const prices = service === 'hotels' ? hotels.map((x) => x.all) : plans.map((x) => x.price)
-const pMin = Math.min(...prices)
-const pMax = Math.max(...prices)
 const titles: Record<Service, string> = { flights: t.flights.title, hotels: t.hotels.title, esim: t.esim.title }
-const count = service === 'hotels' ? hotels.length : samplePlans.length
+const count = samplePlans.length
 const dates =
   service === 'flights'
     ? { a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, done: v.dates.done, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth }
@@ -131,50 +88,42 @@ const cfg = {
   esimFor: t.esim.for,
   covers: service === 'esim' ? regionCounts(locale) : undefined,
   currency: t.currency,
-  base: service === 'flights' ? Math.min(...sampleFlights.map((x) => x.price)) : cheapH.all,
+  base: service === 'flights' ? Math.min(...sampleFlights.map((x) => x.price)) : 0,
   dates,
   unlimited: t.esim.unlimited,
-  hotelWords: service === 'hotels' ? { ...hotelWords, rows: Object.fromEntries((['stars', 'distance', 'cancel', 'cancelFree', 'cancelFee', 'breakfast', 'yes', 'no'] as const).map((k) => [k, t.compare.rows[k]])) } : undefined,
-  cmp: { ...t.compare, price: t.compare.rows.price, perNight: t.pricing.perNight, total: t.pricing.total, perPerson: t.flights.perPerson, select: t.select },
+  hotelWords: service === 'hotels' ? hotelWords : undefined,
+  freeDays: hotelPolicy.freeCancelDays,
   legs: service === 'flights' ? { h: t.flights.h, m: t.flights.m, direct: t.flights.direct, stop: t.flights.stop, layover: v.flights.layover, tags: v.flights.tags } : undefined,
   mapUi: { ...v.hotels.mapUi, title: v.hotels.map },
-  listSep,
+  listSep: locale === 'en' ? ', ' : '، ',
 }
 ---
 
 <Base locale={locale} path={`/search/${service}`} pageId={`search-${service}`} title={titles[service]} noindex>
   {service === 'flights' ? (
     <div class="bg-grey-50 pb-24"><FlightResults locale={locale} names={names} resultWord={resultWord} cfg={cfg} /></div>
+  ) : service === 'hotels' ? (
+    <div class="bg-grey-50 pb-24"><HotelResults locale={locale} names={names} resultWord={resultWord} words={hotelWords} cfg={cfg} /></div>
   ) : (
-  <div class:list={['results-page bg-grey-50 pb-24', `is-${service}`, service !== 'esim' && 'is-pills']} data-search={JSON.stringify(cfg)}>
-    {/* Laptops: the map is open beside the hotels from the first paint, unless the visitor turned it off.
-        Another city than the built one: its hotels stay unseen until they are in (hotel-city.ts). */}
-    {service === 'hotels' && <script is:inline>(function () { const r = document.currentScript.parentElement; if (matchMedia('(min-width: 80rem)').matches && !/[?&]view=list/.test(location.search)) r.classList.add('is-map'); if (/[?&]dest=(?!IST)/.test(location.search)) r.classList.add('is-swap') })()</script>}
+  <div class="results-page is-esim bg-grey-50 pb-24" data-search={JSON.stringify(cfg)}>
     <!-- Summary of the search (filled from the URL). -->
     <div class="sum-bar">
       <div class="container-x summary">
         <a href={L('/')} class="sum-btn" aria-label={t.back}><Icon name="chevronBack" className="size-5" /></a>
         <div class="min-w-0 flex-1">
           <h1 class="sum-title font-bold">
-            {service === 'hotels' ? (
-              <span data-head class="sum-place">{t.hotels.in} {names.IST}</span>
-            ) : (
-              <span data-head class="sum-place">{t.esim.for} {names.TR}</span>
-            )}
+            <span data-head class="sum-place">{t.esim.for} {names.TR}</span>
           </h1>
-          {service === 'esim' && <p class="text-small text-soft" data-covers hidden />}
+          <p class="text-small text-soft" data-covers hidden />
         </div>
-        {service === 'hotels' && <StayBar locale={locale} />}
-        <a href={L(service === 'esim' ? '/services/esim/destinations' : `/services/${service}`)} class="btn btn-grey btn-sm sum-edit" data-edit={service === 'esim' ? undefined : ''}><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
+        <a href={L('/services/esim/destinations')} class="btn btn-grey btn-sm sum-edit"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
       </div>
     </div>
 
     <div class="container-x page-in">
-      {service === 'esim' && <p class="sample"><Icon name="info" className="size-4" />{t.sample}</p>}
+      <p class="sample"><Icon name="info" className="size-4" />{t.sample}</p>
 
-      {
-        service === 'esim' ? (
-          /* ── eSIM: builder + plans + price card ───────────── */
+          <!-- Builder, plans, price card -->
           <div class="es-layout">
             <div class="min-w-0">
               <EsimPhoneCheck locale={locale} text={pick(esimCheck, locale, 'esim-check').sheet.results} class="mb-5" />
@@ -221,7 +170,7 @@ const cfg = {
                 <ResultSkeleton service="esim" />
                 <ol class="plans" data-list>
                   {plans.map((x) => (
-                    <li class="card-r plan" data-item data-region={x.region} hidden={!!x.region} data-i={x.i} data-price={x.price} data-cmp-name={x.label} data-cmp={JSON.stringify(x.cmp)} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2" style={`view-transition-name: r${x.i}`}>
+                    <li class="card-r plan" data-item data-region={x.region} hidden={!!x.region} data-i={x.i} data-price={x.price} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2" style={`view-transition-name: r${x.i}`}>
                       <span class="best-tag"><Icon name="sealCheck" className="size-4" />{v.esim.best}</span>
                       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                         <p class="plan-gb">{x.gb === 0 ? t.esim.unlimited : <bdi>{num(x.gb)} GB</bdi>}</p>
@@ -237,7 +186,6 @@ const cfg = {
                         <p class="price">{money(x.price)}</p>
                         <a href={L(`/esim/plan/${x.i + 1}`)} class="btn btn-grey btn-sm plan-buy" data-detail>{t.esim.buy}</a>
                       </div>
-                      <label class="cmp-check"><input type="checkbox" data-compare={x.i} aria-label={`${t.compare.add} ${x.label}`} /><span aria-hidden="true">{t.compare.add}</span></label>
                     </li>
                   ))}
                 </ol>
@@ -273,192 +221,6 @@ const cfg = {
             </div>
             <EsimCheckSheet locale={locale} />
           </div>
-        ) : (
-          /* ── Hotels: filters + results ─────────────────────── */
-          <div class="layout">
-            <div class="scrim" data-scrim hidden />
-            <section class="min-w-0">
-              <p class="sr-only" role="status" data-announce></p>
-              <span class="fbar-mark" data-fbar-mark aria-hidden="true" />
-              <div class="fbar" data-fbar>
-                <aside class="filters f-pills" id="filters" aria-label={t.filters} data-filters>
-                  <div class="filters-head">
-                    <p class="text-h3 font-bold" id="filters-title">{t.filters}</p>
-                    <button type="button" class="link-btn" data-clear>{t.clear}</button>
-                    <button type="button" class="sheet-x" aria-label={f.close} data-close-filters><Icon name="close" className="size-5" /></button>
-                  </div>
-                  <form class="filters-body" data-filter-form onsubmit="return false">
-                    {hotelPills.map((p) => (
-                      <div class="fp" data-pop>
-                        <button type="button" class="fp-btn" aria-expanded="false" aria-controls={`fp-${p.id}`} data-pop-btn>
-                          <span data-pill={p.id} data-label={p.label}>{p.label}</span><Icon name="chevronDown" className="fp-i size-4" />
-                        </button>
-                        <div class="fp-panel" id={`fp-${p.id}`} data-pop-panel>
-                          {p.id === 'price' ? (
-                            <fieldset class="group">
-                              <legend>{t.priceTo}</legend>
-                              <p class="fp-amount" data-range-out>{money(pMax)}</p>
-                              <input type="range" class="range" min={pMin} max={pMax} step={250} value={pMax} data-range aria-label={t.priceTo} />
-                              <p class="fp-ends" aria-hidden="true"><span data-range-min>{num(pMin)}</span><span data-range-max>{num(pMax)}</span></p>
-                              {service === 'hotels' && (
-                                <div class="pmode" role="group" aria-label={t.pricing.modeLabel}>
-                                  <p class="pmode-t">{t.pricing.modeLabel}</p>
-                                  <div class="pmode-b">
-                                    <button type="button" data-pmode="night" aria-pressed="true">{t.pricing.perNight}</button>
-                                    <button type="button" data-pmode="total" aria-pressed="false">{t.pricing.total}</button>
-                                  </div>
-                                </div>
-                              )}
-                            </fieldset>
-                          ) : (
-                            <fieldset class="group" data-group={p.id} data-any={p.id === 'opts' ? '' : undefined} data-max={p.id === 'km' ? '' : undefined}>
-                              <legend>{p.label}</legend>
-                              {p.id === 'stars' && [5, 4, 3].map((n) => (
-                                <label class="check"><input type="checkbox" value={n} data-name={v.hotels.chips.five.replace('5', num(n))} /><span class="st" role="img" aria-label={v.hotels.chips.five.replace('5', num(n))}>{Array.from({ length: n }, () => <Icon name="star" className="size-4" />)}</span><span class="opt" data-opt /></label>
-                              ))}
-                              {p.id === 'km' && [1, 3, 5].map((n) => (
-                                <label class="check"><input type="checkbox" value={n} data-name={`${nearWords.upTo} ${num(n)} ${v.hotels.km}`} /><span>{nearWords.upTo} {num(n)} {kmWord}</span><span class="opt" data-opt /></label>
-                              ))}
-                              {p.id === 'opts' && ([['free', t.hotels.free], ['bf', t.hotels.breakfast]] as const).map(([k, label]) => (
-                                <label class="check"><input type="checkbox" value={k} /><span>{label}</span><span class="opt" data-opt /></label>
-                              ))}
-                            </fieldset>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                    <button type="button" class="link-btn fp-clear" data-clear data-clear-inline hidden>{t.clear}</button>
-                  </form>
-                  <div class="filters-foot">
-                    <button type="button" class="btn btn-forest btn-block" data-close-filters><span>{t.show} (<span data-count>{num(count)}</span>)</span></button>
-                  </div>
-                </aside>
-                <div class="fp fp-sort" data-pop>
-                  <button type="button" class="fp-btn" aria-expanded="false" aria-controls="fp-sort" data-pop-btn>
-                    <Icon name="swapVertical" className="size-4" /><span data-sort-current>{t.hotels.sort.rec}</span><Icon name="chevronDown" className="fp-i size-4" />
-                  </button>
-                  <div class="fp-panel" id="fp-sort" data-pop-panel role="group" aria-label={titles[service]}>
-                    {hotelSorts.map(([k, label, x], i) => (
-                      <button type="button" class="srt" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>
-                        <span class="font-bold">{label}</span>
-                        <span class="srt-p"><span class="text-micro text-soft font-normal">{t.pricing.perNight}</span> <span data-sort-price={k}>{money(x.all)}</span></span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {/* Phones and tablets: one-tap filters beside the sort; on laptops the pills already show every filter. */}
-                <div class="qchips" role="group" aria-label={v.flights.quick} data-drag>
-                  {([['opts:free', v.hotels.chips.free], ['opts:bf', v.hotels.chips.bf], ['stars:5', v.hotels.chips.five]] as const).map(([k, label]) => (
-                    <button type="button" class="qchip" data-chip={k} aria-pressed="false"><Icon name="check" className="qchip-i size-4" />{label}</button>
-                  ))}
-                </div>
-                {/* Far down the list: the same filter button (and map, hotels on phones) at the end of this bar, once the one by the count has scrolled away. */}
-                <div class="fbar-go">
-                  {service === 'hotels' && (
-                    <button type="button" class="flt flt-i flt-map" data-view="map" aria-pressed="false" aria-label={v.hotels.map}><Icon name="place" className="size-5" /></button>
-                  )}
-                  <button type="button" class="flt flt-i" aria-controls="filters" aria-expanded="false" data-open-filters><span class="sr-only">{t.filters}</span><Icon name="tune" className="size-5" /><span class="badge" data-active hidden /></button>
-                </div>
-              </div>
-              {/* The count and the sample note; at the end the filter button (phones and tablets) and the map (a button on phones, a switch from tablets up). */}
-                <div class="f-head h-head" data-count-head>
-                  <div class="h-n">
-                    <h2 class="f-count" tabindex="-1" data-count-line><span data-count>{num(count)}</span> <span data-count-word>{resultWord(count)}</span></h2>
-                    <p class="text-micro text-soft">{sampleNote}. <a href="https://www.openstreetmap.org/copyright" class="osm" target="_blank" rel="noopener">© OpenStreetMap</a></p>
-                  </div>
-                  <div class="h-acts">
-                    <button type="button" class="flt flt-map" data-view="map" aria-pressed="false"><Icon name="place" className="size-5" />{v.hotels.map}</button>
-                    <button type="button" class="flt" aria-controls="filters" aria-expanded="false" data-open-filters>
-                      <Icon name="tune" className="size-5" />{t.filters}<span class="badge" data-active hidden />
-                    </button>
-                    <button type="button" role="switch" aria-checked="false" class="msw" data-map-switch>
-                      <Icon name="place" className="size-4" /><span>{v.hotels.map}</span><span class="msw-t" aria-hidden="true"><i /></span>
-                    </button>
-                  </div>
-                </div>
-
-              <ResultStates locale={locale} service={service} part="top" />
-              <div class="h-wrap">
-                <div class="results min-w-0" data-results>
-                  <ResultSkeleton service={service} />
-
-                  {
-                    service === 'hotels' && (
-                      <ol class="list" data-list>
-                        {hotels.map((x) => <HotelRow locale={locale} card={x} />)}
-                      </ol>
-                    )
-                  }
-                  {service === 'hotels' && <Pager locale={locale} name="results" />}
-                  <ResultStates locale={locale} service={service} />
-                </div>
-
-                {
-                  service === 'hotels' && (
-                    <div class="map" data-map role="region" aria-label={v.hotels.map}>
-                      <div class="map-bar">
-                        <button type="button" class="map-round" data-map-back aria-label={v.hotels.backToList}><Icon name="arrowBack" className="size-5" /></button>
-                        <p class="map-count"><span data-count class="font-bold">{num(hotels.length)}</span> <span data-count-word>{resultWord(hotels.length)}</span></p>
-                        <button type="button" class="map-round map-filters" aria-controls="filters" aria-expanded="false" data-open-filters aria-label={t.filters}>
-                          <Icon name="tune" className="size-5" /><span class="badge" data-active hidden />
-                        </button>
-                      </div>
-                      <svg class="map-art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                        <rect width="400" height="300" class="m-land" />
-                        <path d="M0 214 C70 190 120 236 190 222 S320 168 400 188 V300 H0Z" class="m-water" />
-                        <rect x="38" y="36" width="70" height="46" rx="8" class="m-park" />
-                        <rect x="262" y="58" width="92" height="40" rx="8" class="m-park" />
-                        <path d="M0 120 H400 M0 64 H400 M130 0 V300 M260 0 V300 M40 0 L360 300 M330 0 L60 300" class="m-road" />
-                        <path d="M0 160 C120 150 210 96 400 110" class="m-main" />
-                      </svg>
-                      <p class="map-note"><Icon name="info" className="size-4" />{v.hotels.mapNote}</p>
-                      {hotels.map((x, n) => (
-                        <button type="button" class="pin" data-pin={x.i} data-at={JSON.stringify(x.h.at)} style={`left:${spots[n]!.x}%;top:${spots[n]!.y}%`} data-name={x.name} aria-label={`${x.name}${listSep}${money(x.all)}`}>
-                          <bdi data-pin-price={x.i}>{compact(x.all)}</bdi>
-                        </button>
-                      ))}
-                      <ul class="minis" data-minis aria-label={v.hotels.mapCards}>
-                        {hotels.map((x) => (
-                          <li class="mini" data-mini={x.i}>
-                            <SitePhoto photo={hotelGallery(x.i)[0]!} alt="" sizes="5.5rem" widths={[120, 240, 360]} class="mini-ph" />
-                            <div class="mini-body">
-                              <p class="mini-st" role="img" aria-label={starsLabel(locale, x.h.stars ?? 0)} data-h-stars hidden={!x.h.stars}>{Array.from({ length: 5 }, (_, n) => <span hidden={n >= (x.h.stars ?? 0)}><Icon name="star" className="size-3" /></span>)}</p>
-                              <p class="mini-name" data-h-name>{x.name}</p>
-                              <p class="mini-at text-micro text-soft" data-h-place>{x.place}</p>
-                              <p class="mini-foot"><span class="font-bold" data-mini-price={x.i}>{money(x.all)}</span> <span class="text-micro text-soft pm-n">/ {t.hotels.night}</span><span class="text-micro text-soft pm-t">{t.hotels.total} · <span data-nights-label>…</span></span></p>
-                            </div>
-                            <a href={L(`/hotel/${x.h.n}`)} class="mini-link" data-detail data-h-say={t.select} aria-label={`${t.select} ${x.name}`} />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )
-                }
-              </div>
-              <div class="cmp-tray" data-cmp-tray hidden role="region" aria-label={t.compare.tray}>
-                <div class="cmp-top">
-                  <p class="cmp-count"><span data-cmp-n>{num(0)}</span> {t.compare.of} {num(3)} {t.compare.chosen}</p>
-                  <button type="button" class="link-btn" data-cmp-clear>{t.compare.clear}</button>
-                </div>
-                <ul class="cmp-chips" data-cmp-chips />
-                <p class="cmp-hint" data-cmp-hint>{t.compare.needTwo}</p>
-                <button type="button" class="btn btn-primary btn-sm cmp-go" data-cmp-open aria-haspopup="dialog" aria-controls="cmp-panel" disabled>{t.compare.open}<Icon name="chevron" className="size-4" /></button>
-              </div>
-              <div class="cmp-layer" data-cmp-layer hidden>
-                <div class="cmp-scrim" data-cmp-close aria-hidden="true" />
-                <div class="cmp-panel" id="cmp-panel" role="dialog" aria-modal="true" aria-labelledby="cmp-title" tabindex="-1" data-cmp-panel>
-                  <div class="cmp-head">
-                    <p class="text-h3 font-bold" id="cmp-title">{t.compare.title}</p>
-                    <button type="button" class="cmp-x" data-cmp-close aria-label={t.compare.close}><Icon name="close" className="size-5" /></button>
-                  </div>
-                  <div class="cmp-body" data-cmp-body role="region" aria-labelledby="cmp-title" tabindex="0" />
-                  <p class="cmp-note text-micro text-soft">{sampleNote}</p>
-                </div>
-              </div>
-            </section>
-          </div>
-        )
-      }
     </div>
   </div>
   )}
@@ -477,57 +239,11 @@ const cfg = {
   .sum-btn { display: grid; flex: none; width: 3rem; height: 3rem; place-items: center; border-radius: 99px; background: var(--color-grey-100); transition: background-color 0.2s; }
   .sum-btn:hover { background: var(--color-grey-200); }
   .sum-title { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: clamp(var(--text-body), 1rem + 0.9vw, var(--text-h2)); line-height: 1.3; }
-  /* Chips wrap to a second line on small phones, so the trip type never hides off screen. */
-  .sum-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
-  .meta { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; min-height: 2rem; padding-inline: 0.7rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 500; white-space: nowrap; }
-  @media (min-width: 48rem) { .meta { font-size: var(--text-small); min-height: 2.25rem; padding-inline: 0.85rem; } }
   .sum-edit { flex: none; }
   @media (max-width: 39.99rem) { .sum-edit { width: 3rem; padding: 0; } .sum-edit-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
   .sample { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; color: var(--color-grey-700); }
 
-  /* ── Layout: filters + results ───────────────────────── */
-  .filters { align-self: start; }
-  .filters-head { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1rem; }
-  .filters-head > p { flex: 1; }
-  .link-btn { display: inline-flex; align-items: center; gap: 0.3rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; color: var(--color-grey-700); min-height: 3rem; }
-  .filters-body { display: grid; gap: 0.75rem; }
-  .group { border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); padding: 1rem 1.1rem 1.1rem; display: grid; gap: 0.25rem; }
-  .group legend { float: inline-start; width: 100%; font-weight: 700; margin-bottom: 0.6rem; }
-  .check { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; cursor: pointer; border-radius: 0.6rem; padding-inline: 0.4rem; margin-inline: -0.4rem; transition: background-color 0.2s; }
-  .check:hover { background: var(--color-grey-50); }
-  .check input { appearance: none; width: 1.35rem; height: 1.35rem; border-radius: 0.4rem; border: 2px solid var(--color-grey-300); background: var(--color-paper); display: grid; place-items: center; flex: none; transition: background-color 0.15s, border-color 0.15s; }
-  .check input:checked { background: var(--color-forest); border-color: var(--color-forest); }
-  .check input:checked::after { content: ""; width: 0.4rem; height: 0.7rem; border: solid var(--color-paper); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
-  .tog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
-  .tog-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tog { position: relative; cursor: pointer; }
-  .tog input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .tog span { display: flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 3rem; padding-inline: 0.5rem; border-radius: var(--radius-chip); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; text-align: center; transition: background-color 0.2s, color 0.2s; }
-  .tog:hover span { background: var(--color-grey-200); }
-  .tog input:checked + span { background: var(--color-forest); color: var(--color-paper); }
-  .tog input:focus-visible + span, .check input:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  .range { width: 100%; accent-color: var(--color-forest); height: 1.75rem; margin-top: -0.2rem; }
-  .sheet-x { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-grey-100); }
-  .badge { min-width: 1.4rem; height: 1.4rem; padding-inline: 0.3rem; border-radius: 99px; background: var(--color-forest); color: var(--color-paper); font-size: var(--text-micro); display: inline-grid; place-items: center; }
-  .scrim { display: none; }
-  .filters-foot { display: none; }
-
-  @media (max-width: 63.99rem) {
-    .filters { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; max-height: 88dvh; width: 100%; display: flex; flex-direction: column; margin-inline: auto; background: var(--color-paper); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; padding: 1.25rem 1.25rem 0; transform: translateY(105%); visibility: hidden; transition: transform 0.4s var(--ease-out-rahal), visibility 0s 0.4s; }
-    .filters.is-open { transform: none; visibility: visible; transition: transform 0.45s var(--ease-out-rahal); }
-    .filters-body { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 1rem; gap: 0; }
-    .check { margin-inline: 0; padding-inline: 0; }
-    /* One plain sheet: a hairline between the filters, no box around each. */
-    .group { padding: 1.25rem 0; border: 0; border-radius: 0; background: none; }
-    .fp ~ .fp .group { border-top: 1px solid var(--color-grey-200); }
-    .filters-foot { display: block; padding: 0.75rem 0 max(1rem, env(safe-area-inset-bottom)); background: var(--color-paper); }
-    .scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 55; background: var(--color-shade); }
-  }
-  /* Tablets: the sheet sits in the middle as a card, not edge to edge. */
-  @media (min-width: 40rem) and (max-width: 63.99rem) { .filters { max-width: 36rem; } }
-  @media (min-width: 64rem) { .sheet-x { display: none !important; } }
-
-  /* ── Sort, view, chips ───────────────────────────────── */
+  /* ── Sort ───────────────────────────────── */
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
   .seg { display: inline-flex; gap: 0.25rem; padding: 0.3rem; border-radius: var(--radius-pill); background: var(--color-grey-200); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .seg::-webkit-scrollbar { display: none; }
@@ -535,293 +251,21 @@ const cfg = {
   .seg-btn:hover { background: var(--color-grey-100); }
   .seg-btn[aria-pressed="true"] { background: var(--color-paper); font-weight: 700; }
   @media (max-width: 30rem) { .seg { display: flex; width: 100%; } .seg-btn { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; white-space: normal; line-height: 1.2; } }
-  .qchips { display: flex; flex: 1; min-width: 0; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.1rem; }
-  .qchips::-webkit-scrollbar { display: none; }
-  .qchip { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; min-height: 2.75rem; padding-inline: 1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-300); font-size: var(--text-small); font-weight: 500; white-space: nowrap; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
-  .qchip:hover { border-color: var(--color-forest); }
-  .qchip :global(.qchip-i) { display: none; }
-  .qchip[aria-pressed="true"] { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-paper); }
-  .qchip[aria-pressed="true"] :global(.qchip-i) { display: block; }
-  /* The filter button sits in the page beside the count (phones and tablets); laptops show every filter in the bar. */
-  .flt { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding-inline: 1.1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-forest); font-size: var(--text-small); font-weight: 700; white-space: nowrap; touch-action: manipulation; transition: background-color 0.12s; }
-  .flt:active { background: var(--color-grey-100); }
-  .flt:has(.badge:not([hidden])) { background: var(--color-mint); }
-  .flt-i { min-width: 3rem; padding-inline: 0.75rem; }
-  .fbar-go { display: none; flex: none; gap: 0.5rem; }
-  .h-acts { display: flex; flex: none; align-items: center; gap: 0.5rem; }
-  @media (min-width: 48rem) { .h-acts { gap: 1.25rem; } }
-  @media (min-width: 48rem) { .flt-map { display: none; } }
-  @media (max-width: 63.99rem) { .fbar.is-past .fbar-go { display: flex; animation: flt-in 0.2s var(--ease-out-rahal); } }
-  @media (min-width: 64rem) { .flt { display: none; } }
-  @keyframes flt-in { from { opacity: 0; } }
   .count { margin-top: 0.85rem; font-size: var(--text-small); color: var(--color-ink-60); }
 
   /* ── Results + skeleton ──────────────────────────────── */
   .results { margin-top: 0.85rem; container-type: inline-size; }
-  .list { display: grid; gap: 0.85rem; }
   .card-r { position: relative; background: var(--color-paper); border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); transition: border-color 0.2s; animation: results-rise 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--n, 0) * 45ms); }
   .card-r:hover { border-color: var(--color-grey-300); }
   .card-r[hidden] { display: none; }
-  .card-r.is-flash { animation: flash 1.2s var(--ease-out-rahal); }
   @keyframes results-rise { from { opacity: 0; transform: translateY(10px); } }
-  @keyframes flash { 0%, 40% { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); } }
-  @media (prefers-reduced-motion: reduce) { .card-r, .card-r.is-flash { animation: none; } }
-  .results.is-loading .list, .results.is-loading .plans { display: none; }
-  .results.is-loading .pin { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { .card-r { animation: none; } }
+  .results.is-loading .plans { display: none; }
   .results:not(.is-loading) :global(.sk-list), .results.is-loading :global([data-empty]), .results.is-loading :global([data-error]) { display: none; }
-  .results.is-failed .list, .results.is-failed .plans { display: none; }
+  .results.is-failed .plans { display: none; }
   .count:focus { outline: none; }
   .price { font-size: var(--text-h3); font-weight: 700; white-space: nowrap; }
 
-
-  /* ── Flights: filter pills, sort, one line above the list ── */
-  .is-pills .sum-edit { min-height: 3rem; }
-  .is-pills .page-in { padding-block-start: clamp(1rem, 2vw, 1.5rem); }
-  /* Stays under the site header while the results scroll. */
-  .fbar { position: sticky; z-index: 30; top: var(--hdr); display: flex; align-items: center; gap: 0.5rem; margin-block: -0.6rem; padding-block: 0.6rem; background: var(--color-grey-50); view-transition-name: fbar; transition: z-index 0s 0.45s; }
-  /* The filter sheet lives in this bar on phones: lift it over the dark layer while the sheet is open, and until it has slid away. */
-  .fbar:has(> .filters.is-open) { z-index: 60; transition: z-index 0s; }
-  .fbar-mark { position: absolute; }
-  /* A line under it only while flights slide beneath. */
-  .fbar::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--color-grey-300); opacity: 0; transition: opacity 0.2s; }
-  .fbar.is-stuck::after { opacity: 1; }
-  .opt { display: flex; align-items: baseline; gap: 0.5rem; margin-inline-start: auto; font-size: var(--text-micro); color: var(--color-ink-60); white-space: nowrap; }
-  .opt :global(b) { min-width: 5.4rem; text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-forest); }
-  .check:has(input:disabled), .tog:has(input:disabled) { cursor: not-allowed; opacity: 0.45; }
-  .is-pills .tog span::after { content: attr(data-n); font-size: var(--text-micro); font-weight: 400; opacity: 0.8; }
-  .is-pills .qchip:disabled { opacity: 0.45; cursor: not-allowed; }
-  @keyframes fp-in { from { opacity: 0; transform: translateY(-6px); } }
-  .fp.is-open > .fp-panel { animation: fp-in 0.2s var(--ease-out-rahal); }
-  .fp { position: relative; flex: none; }
-  .fp-btn { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 3rem; padding-inline: 1rem 0.8rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-300); font-size: var(--text-small); font-weight: 500; white-space: nowrap; transition: background-color 0.2s, border-color 0.2s; }
-  .fp-btn:hover, .fp-btn[aria-expanded="true"] { border-color: var(--color-forest); }
-  .fp-btn.is-on { background: var(--color-mint); border-color: var(--color-forest); font-weight: 700; }
-  .fp-btn :global(.fp-i) { transition: transform 0.2s var(--ease-out-rahal); }
-  .fp-btn[aria-expanded="true"] :global(.fp-i) { transform: rotate(180deg); }
-  .fp-sort > .fp-panel { position: absolute; z-index: 30; inset-block-start: calc(100% + 0.5rem); inset-inline-start: 0; width: min(19rem, calc(100vw - 2.5rem)); padding: 0.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-300); display: none; }
-  .fp-sort.is-open > .fp-panel { display: grid; }
-  .srt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 3.5rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-chip); text-align: start; transition: background-color 0.2s; }
-  .srt > :first-child { grid-row: span 2; }
-  .srt > :not(:first-child) { text-align: end; }
-  .srt > :nth-child(2):last-child { grid-row: span 2; }
-  .srt:hover { background: var(--color-grey-100); }
-  .srt[aria-pressed="true"] { background: var(--color-mint); }
-  .srt-p { font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
-  .f-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1.25rem; }
-  .f-count { font-size: var(--text-h3); font-weight: 700; line-height: 1.4; }
-  .f-count:focus { outline: none; }
-  @media (max-width: 63.99rem) {
-    .f-pills .fp-btn, .fp-clear { display: none; }
-    .is-pills .qchip { min-height: 3rem; }
-    /* The chip row runs to the screen edge, so a cut chip reads as "more this way". */
-    .fbar { margin-inline: -1.25rem; padding-inline-start: 1.25rem; }
-    .fbar .qchips { padding-inline-end: 1.25rem; }
-    .fbar.is-past { padding-inline-end: 1.25rem; }
-    .fbar.is-past .qchips { padding-inline-end: 0; }
-    /* In the sheet the panels are plain sections. */
-    .f-pills .fp.is-open > .fp-panel { animation: none; }
-  }
-  @media (min-width: 64rem) {
-    .fbar .qchips, .f-pills .filters-head { display: none; }
-    .f-pills { position: static; flex: 1; min-width: 0; max-height: none; overflow: visible; }
-    .f-pills .filters-body { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-    .f-pills .fp-panel { position: absolute; z-index: 30; inset-block-start: calc(100% + 0.5rem); inset-inline-start: 0; width: 21rem; max-height: min(32rem, 70dvh); overflow-y: auto; padding: 0.75rem 1rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-300); display: none; }
-    .f-pills .fp.is-open > .fp-panel { display: block; }
-    .f-pills .group { border: 0; padding: 0; border-radius: 0; }
-    .fp-sort > .fp-panel { inset-inline: auto 0; }
-    .fp-clear { padding-inline: 0.5rem; }
-  }
-
-  /* ── Price filter: one amount, one line, one handle ──── */
-  .fp-amount { font-size: var(--text-h2); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
-  .is-pills .range { --w: 1.5rem; --fill: calc(var(--p, 1) * (100% - var(--w)) + var(--w) / 2); appearance: none; display: block; height: 3rem; margin: 0; border-radius: 0.5rem; cursor: pointer; touch-action: pan-y; background: linear-gradient(to right, var(--color-forest) var(--fill), var(--color-grey-300) var(--fill)) center / 100% 2px no-repeat; }
-  .is-pills .range:dir(rtl) { background-image: linear-gradient(to left, var(--color-forest) var(--fill), var(--color-grey-300) var(--fill)); }
-  .is-pills .range::-webkit-slider-thumb { appearance: none; width: var(--w); height: 2rem; border: 0; border-radius: 0.65rem; background: var(--color-forest); outline: 3px solid var(--color-paper); }
-  .is-pills .range::-moz-range-thumb { width: var(--w); height: 2rem; border: 0; border-radius: 0.65rem; background: var(--color-forest); outline: 3px solid var(--color-paper); }
-  .is-pills .range:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  .fp-ends { display: flex; justify-content: space-between; font-size: var(--text-micro); color: var(--color-ink-60); font-variant-numeric: tabular-nums; }
-
-  /* ── Hotels: one white page, rows without boxes ──────── */
-  .is-hotels { background: var(--color-paper); }
-  .is-hotels .sum-bar { position: relative; z-index: 31; border-bottom: 0; }
-  /* The dates or guests sheet on phones opens from this bar: lift it over the header and the menu bar. */
-  :global(html.stay-lock) .is-hotels .sum-bar { z-index: 90; }
-  /* Laptops: the place, the stay and Edit on one line. Under that the stay takes its own line, full width. */
-  .is-hotels .summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
-  .is-hotels .summary > :global(.stay) { grid-row: 2; grid-column: 1 / -1; }
-  @media (min-width: 64rem) {
-    .is-hotels .summary { grid-template-columns: auto minmax(0, 1fr) auto auto; padding-bottom: 0.6rem; }
-    .is-hotels .summary > :global(.stay) { grid-row: auto; grid-column: auto; }
-  }
-  .is-hotels .page-in { padding-block-start: 0.6rem; }
-  .is-hotels .fbar { background: var(--color-paper); }
-  .is-hotels .fbar::after { background: var(--color-grey-200); }
-  .is-hotels .list { gap: 0; }
-  /* Laptops without the map: the photos carry the page, three in a row (two on narrow ones). */
-  @container (min-width: 60rem) { .is-hotels .list { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); column-gap: 1.5rem; } }
-  .is-hotels .results { margin-top: 0.75rem; }
-  .st { display: inline-flex; gap: 0.1rem; }
-  .h-head { min-height: 3rem; margin-top: 0.75rem; }
-  @media (max-width: 47.99rem) { .h-head { min-height: 0; margin-top: 0.6rem; } .is-hotels .results { margin-top: 0.5rem; } .is-hotels .summary { gap: 0.5rem 0.75rem; padding-bottom: 0.35rem; } .is-hotels .page-in { padding-block-start: 0.5rem; } }
-  .h-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; min-width: 0; }
-  .h-head .f-count { font-size: var(--text-body); }
-  /* Phones: the count beside its two buttons, the sample note on the line under them. In the bar the chips step aside for the map. */
-  @media (max-width: 47.99rem) {
-    .h-head { flex-wrap: wrap; gap: 0.35rem 0.75rem; }
-    .h-n { display: contents; }
-    .h-n > p { order: 1; width: 100%; }
-    .h-head .f-count { white-space: nowrap; }
-    .is-hotels .fbar.is-past { justify-content: space-between; }
-    .is-hotels .fbar.is-past .qchips { display: none; }
-  }
-  @media (max-width: 23.5rem) {
-    .h-head { column-gap: 0.4rem; }
-    .h-acts { gap: 0.35rem; }
-    .h-acts .flt { padding-inline: 0.8rem; gap: 0.35rem; }
-    .h-acts .flt :global(svg) { display: none; }
-    .is-hotels .fbar.is-past .fp-sort .fp-btn > :global(svg:first-child) { display: none; }
-  }
-  /* The map switch, from tablets up. Phones have a map button in the same line. */
-  .msw { display: none; align-items: center; gap: 0.5rem; min-height: 3rem; font-size: var(--text-small); font-weight: 700; }
-  @media (min-width: 48rem) { .msw { display: inline-flex; } }
-  .msw-t { position: relative; width: 2.85rem; height: 1.7rem; margin-inline-start: 0.1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 2px solid var(--color-grey-500); transition: background-color 0.2s, border-color 0.2s; }
-  .msw-t i { position: absolute; inset-block: 0; inset-inline-start: 0.25rem; margin-block: auto; width: 0.85rem; height: 0.85rem; border-radius: 99px; background: var(--color-grey-500); transition: transform 0.2s var(--ease-out-rahal), background-color 0.2s; }
-  .msw[aria-checked="true"] .msw-t { background: var(--color-forest); border-color: var(--color-forest); }
-  .msw[aria-checked="true"] .msw-t i { background: var(--color-paper); transform: translateX(1.1rem) scale(1.3); }
-  :global([dir="rtl"]) .msw[aria-checked="true"] .msw-t i { transform: translateX(-1.1rem) scale(1.3); }
-  /* Per night or whole stay, inside the price filter. */
-  .pmode { display: grid; gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.9rem; border-top: 1px solid var(--color-grey-200); }
-  .pmode-t { font-weight: 700; }
-  .pmode-b { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--color-grey-300); border-radius: var(--radius-chip); overflow: hidden; }
-  .pmode-b button { min-height: 3rem; padding-inline: 0.5rem; font-size: var(--text-small); font-weight: 500; transition: background-color 0.2s; }
-  .pmode-b button + button { border-inline-start: 1px solid var(--color-grey-300); }
-  .pmode-b button[aria-pressed="true"] { background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
-  .pmode-b button:focus-visible { outline-offset: -4px; }
-  .pmode-b button[aria-pressed="true"]:focus-visible { outline-color: var(--color-volt); }
-
-  /* ── Hotel map view ──────────────────────────────────── */
-  /* Phones: the map opens full screen with a top bar and a card row at the bottom.
-     Tablets: map above the list, tall. Laptops (80rem+): list and map side by side, map sticky. */
-  .h-wrap { display: grid; gap: 1rem; }
-  .map { display: none; position: relative; overflow: hidden; border-radius: var(--radius-card); border: 1px solid var(--color-grey-200); background: var(--color-grey-100); }
-  .osm { white-space: nowrap; text-decoration: underline; text-underline-offset: 0.25em; }
-  .is-swap [data-list], .is-swap .map > *, .is-swap [data-count-line] { visibility: hidden; }
-  .is-map .map { display: block; order: -1; }
-  .map :global(.map-gl) { position: absolute; inset: 0; }
-  .map :global(.maplibregl-map) { font: inherit; }
-  .map :global(.maplibregl-ctrl-attrib) { font-size: 0.6875rem; }
-  .has-gl .map-art { display: none; }
-  /* The live map shows each hotel where it really is, so only the flat stand-in is marked as a sample. */
-  .has-gl .map-note { display: none; }
-  .map-bar, .minis { display: none; }
-  @media (max-width: 47.99rem) {
-    .is-map .map { position: fixed; inset: 0; z-index: 50; height: 100dvh; border: 0; border-radius: 0; }
-    :global(html.map-lock) { overflow: hidden; }
-    .map-bar { position: absolute; z-index: 3; inset-inline: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem 0.75rem; pointer-events: none; }
-    .map-bar > * { pointer-events: auto; }
-    .map-round { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-paper); border: 1px solid var(--color-grey-200); transition: scale 0.12s; }
-    .map-round:active { scale: 0.94; }
-    .map-round .badge { position: absolute; top: -0.2rem; inset-inline-end: -0.2rem; }
-    .map-count { padding: 0.55rem 1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-grey-200); font-size: var(--text-small); }
-    /* The card row's height is set by the script (--minis-h), so the map credit (an OpenStreetMap licence
-       requirement) and the note always sit above it. */
-    .is-map .map :global(.maplibregl-ctrl-bottom-left), .is-map .map :global(.maplibregl-ctrl-bottom-right) { bottom: var(--minis-h, 9rem); }
-    .is-map .map .map-note { top: auto; bottom: calc(var(--minis-h, 9rem) + 2.5rem); }
-    .minis { position: absolute; z-index: 3; inset-inline: 0; bottom: 0; display: flex; gap: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom)); scroll-padding-inline: 1rem; }
-    .minis::-webkit-scrollbar { display: none; }
-    .mini { position: relative; display: flex; flex: none; width: min(19rem, 82vw); gap: 0.75rem; padding: 0.6rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); scroll-snap-align: center; transition: border-color 0.2s; }
-    .mini[hidden] { display: none; }
-    .mini.is-on { border-color: var(--color-forest); }
-    .mini :global(.mini-ph) { width: 5.5rem; flex: none; border-radius: calc(var(--radius-card) - 0.4rem); min-height: 6rem; }
-    .mini-body { display: grid; align-content: start; gap: 0.15rem; min-width: 0; }
-    .mini-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mini-st { display: flex; gap: 0.1rem; }
-    .mini-st[hidden], .mini-st [hidden] { display: none; }
-    .mini-at { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mini-foot { margin-top: 0.3rem; }
-    .mini-link { position: absolute; inset: 0; border-radius: inherit; }
-    .mini-link:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
-  }
-  @media (min-width: 48rem) {
-    .is-map .map { height: clamp(22rem, 58vh, 34rem); margin-top: 0.85rem; }
-  }
-  @media (min-width: 80rem) {
-    .is-map .h-wrap { grid-template-columns: minmax(0, 1fr) 29.5rem; gap: 1.75rem; align-items: start; }
-    /* Under the filter bar. */
-    .is-map .map { order: 0; position: sticky; top: calc(var(--hdr) + 5rem); height: calc(100dvh - var(--hdr) - 6rem); min-height: 26rem; margin-top: 0.75rem; }
-  }
-  .map-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .m-land { fill: var(--color-grey-100); }
-  .m-water { fill: var(--color-grey-200); }
-  .m-park { fill: var(--color-mint); }
-  .m-road { stroke: var(--color-paper); stroke-width: 5; fill: none; }
-  .m-main { stroke: var(--color-paper); stroke-width: 10; fill: none; }
-  .map-note { position: absolute; z-index: 2; top: 0.75rem; inset-inline-start: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); font-size: var(--text-micro); font-weight: 500; }
-  .pin { position: absolute; translate: -50% -50%; min-height: 2.25rem; padding-inline: 0.7rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1px solid var(--color-forest); font-size: var(--text-small); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, color 0.2s, scale 0.2s var(--ease-out-rahal); }
-  .pin::before { content: ""; position: absolute; inset: -0.4rem; }
-  .pin[hidden] { display: none; }
-  .pin:hover, .pin.is-hot, .pin.is-on { background: var(--color-forest); color: var(--color-paper); z-index: 2; scale: 1.08; }
-  .has-gl .pin { translate: none; }
-
-  /* ── Honest prices (per night / whole stay, fare includes) ── */
-  .pm-t { display: none; }
-  :global(.is-total) .pm-t { display: revert; }
-  :global(.is-total) .pm-n { display: none; }
-  /* ── Compare (tick up to 3, see them side by side) ── */
-  .cmp-check { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 3rem; padding-inline: 0.25rem; font-size: var(--text-small); font-weight: 500; cursor: pointer; }
-  .cmp-check input { width: 1.15rem; height: 1.15rem; accent-color: var(--color-forest); }
-  .plan .cmp-check { margin-top: 0.25rem; }
-  .cmp-tray { position: fixed; z-index: 45; inset-inline: 0; bottom: max(0.75rem, calc(var(--tabbar-h, 0px) + 0.75rem), env(safe-area-inset-bottom)); margin-inline: auto; width: min(44rem, calc(100% - 1.5rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1.5px solid var(--color-forest); animation: cmp-in 0.32s var(--ease-out-rahal); }
-  .cmp-tray[hidden] { display: none; }
-  @keyframes cmp-in { from { translate: 0 1rem; opacity: 0; } }
-  .cmp-top { display: flex; align-items: center; gap: 0.75rem; grid-column: 1 / -1; }
-  .cmp-count { font-weight: 700; }
-  .cmp-top .link-btn { margin-inline-start: auto; }
-  .cmp-chips { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; min-width: 0; }
-  .cmp-chips:empty { display: none; }
-  .cmp-chip { display: inline-flex; flex: none; align-items: center; gap: 0.15rem; max-width: 12rem; min-height: 3rem; padding-inline-start: 0.85rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-small); font-weight: 500; }
-  .cmp-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cmp-chip button { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 99px; }
-  .cmp-chip button:hover { background: var(--color-grey-200); }
-  .cmp-hint { grid-column: 1; color: var(--color-ink-60); font-size: var(--text-micro); }
-  .cmp-hint[hidden] { display: none; }
-  .cmp-go { grid-column: 2; grid-row: 2 / span 2; min-height: 3rem; }
-  .cmp-go:disabled { opacity: 0.45; cursor: not-allowed; }
-  @media (max-width: 63.99rem) { :global(.is-esim) .cmp-tray { bottom: calc(5.25rem + env(safe-area-inset-bottom)); } }
-  @media (max-width: 30rem) { .cmp-tray { grid-template-columns: minmax(0, 1fr); } .cmp-go { grid-column: 1; grid-row: auto; width: 100%; } }
-
-  .cmp-layer { position: fixed; inset: 0; z-index: 80; color: var(--color-forest); }
-  .cmp-layer[hidden] { display: none; }
-  .cmp-scrim { position: absolute; inset: 0; background: var(--color-shade); animation: cmp-fade 0.32s; }
-  @keyframes cmp-fade { from { opacity: 0; } }
-  .cmp-panel { position: absolute; inset-inline: 0; bottom: 0; display: flex; flex-direction: column; max-height: 88dvh; background: var(--color-paper); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; padding-bottom: env(safe-area-inset-bottom); outline: none; animation: cmp-up 0.4s var(--ease-out-rahal); }
-  @keyframes cmp-up { from { translate: 0 100%; } }
-  @media (min-width: 64rem) {
-    .cmp-panel { inset-block: 0; inset-inline: auto 0; width: min(60rem, 76vw); max-height: none; border-radius: 0; animation-name: cmp-side; }
-    :global([dir="rtl"]) .cmp-panel { inset-inline: auto 0; }
-    @keyframes cmp-side { from { translate: 100% 0; } }
-    :global([dir="rtl"]) .cmp-panel { animation-name: cmp-side-rtl; }
-    @keyframes cmp-side-rtl { from { translate: -100% 0; } }
-  }
-  .cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 3vw, 1.5rem); border-bottom: 1px solid var(--color-grey-200); }
-  .cmp-x { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 99px; background: var(--color-grey-100); }
-  .cmp-body { overflow: auto; overscroll-behavior: contain; padding: 0 clamp(0.5rem, 2vw, 1rem) 1rem; }
-  .cmp-body:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; }
-  .cmp-note { padding: 0.5rem clamp(1rem, 3vw, 1.5rem) 1rem; }
-  .cmp-body :global(table) { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-small); }
-  .cmp-body :global(th), .cmp-body :global(td) { padding: 0.8rem 0.75rem; text-align: start; vertical-align: top; border-bottom: 1px solid var(--color-grey-200); min-width: 9.5rem; }
-  .cmp-body :global(thead th) { position: sticky; top: 0; z-index: 1; background: var(--color-paper); padding-top: 1rem; }
-  .cmp-body :global(tbody th) { position: sticky; inset-inline-start: 0; background: var(--color-grey-50); color: var(--color-ink-60); font-weight: 500; min-width: 7rem; width: 7rem; }
-  .cmp-body :global(.c-corner) { position: sticky; inset-inline-start: 0; z-index: 2; background: var(--color-paper); min-width: 7rem; }
-  .cmp-body :global(.c-name) { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; font-weight: 700; }
-  .cmp-body :global(.c-rm) { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; margin-block: -0.75rem; border-radius: 99px; color: var(--color-ink-60); }
-  .cmp-body :global(.c-rm:hover) { background: var(--color-grey-100); }
-  .cmp-body :global(.c-price) { font-size: var(--text-body); font-weight: 700; }
-  .cmp-body :global(.c-best) { display: inline-block; margin-inline-start: 0.4rem; padding: 0.1rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-micro); font-weight: 700; }
-  .cmp-body :global(.c-go) { width: 100%; min-height: 3rem; }
-  @media (prefers-reduced-motion: reduce) { .cmp-tray, .cmp-scrim, .cmp-panel { animation: none; } }
-  :global(html.cmp-lock) { overflow: hidden; }
-  .has-cmp { padding-bottom: 14rem; }
 
   /* ── eSIM ────────────────────────────────────────────── */
   .es-layout { display: grid; gap: 1.5rem 2rem; margin-top: 1rem; }
