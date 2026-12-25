@@ -421,10 +421,10 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
     .bar { position: sticky; z-index: 30; top: var(--hdr); display: flex; align-items: center; gap: 0.5rem; margin-inline: -1.25rem; padding: 0.6rem 0 0.6rem; padding-inline-start: 1.25rem; background: var(--color-grey-50); }
     .bar::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--color-grey-300); opacity: 0; transition: opacity 0.2s; }
     .bar.is-stuck::after { opacity: 1; }
-    .sort { position: relative; flex: none; }
+    .sort { flex: none; }
     /* One answer is always picked, so its button always looks picked (the app's first chip). */
     .sort > .pill { border-color: var(--color-forest); background: var(--color-tint); }
-    .sort-panel { position: absolute; z-index: 30; inset-block-start: calc(100% + 0.5rem); inset-inline-start: 0; display: none; width: 18rem; padding: 0.35rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-card); background: var(--color-paper); }
+    .sort-panel { position: absolute; z-index: 30; inset-block-start: calc(100% - 0.1rem); inset-inline-start: 1.25rem; display: none; width: 18rem; padding: 0.35rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-card); background: var(--color-paper); }
     .sort.is-open > .sort-panel { display: grid; }
     .sort :global(.sort-i) { transition: transform 0.2s var(--ease-out-rahal); }
     .sort.is-open :global(.sort-i) { transform: rotate(180deg); }
