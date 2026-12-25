@@ -848,7 +848,7 @@ export async function initSearchResults() {
   // tablets get it above the list; laptops have it open beside the list. If it can't load, the flat sample map stays.
   const mapBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-map-switch]')]
   const pressMap = () => mapBtns.forEach((b) => b.setAttribute('aria-pressed', String(isMap())))
-  const mapBox = root.querySelector<HTMLElement>('[data-map]')
+  const mapBox = root.classList.contains('no-map') ? null : root.querySelector<HTMLElement>('[data-map]')
   const minis = root.querySelector<HTMLElement>('[data-minis]')
   const phone = matchMedia('(max-width: 47.99rem)')
   const isMap = () => root.classList.contains('is-map')
@@ -1027,6 +1027,7 @@ export async function initSearchResults() {
   }
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-show-pin]')) {
     b.addEventListener('click', () => {
+      if (!mapBox) return
       const i = b.dataset.showPin!
       if (!isMap()) setView('map')
       markOn(i)

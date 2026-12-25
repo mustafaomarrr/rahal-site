@@ -96,9 +96,9 @@ const photos = hotelGallery(x.slot).slice(0, 4)
   .hp::before { content: ''; position: absolute; inset: -0.6rem -0.5rem; }
   .hp :global(svg) { flex: none; margin-top: 0.1rem; }
   .ha { display: none; }
-  .hk { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; font-size: var(--text-micro); line-height: 1.6; }
+  .hk { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: var(--text-micro); line-height: 1.6; }
   .hk li { display: inline-flex; align-items: center; gap: 0.3rem; }
-  .hk .is-good { font-weight: 500; color: var(--color-success-fg); }
+  .hk .is-good { padding: 0.1rem 0.5rem; border-radius: var(--radius-tag); background: var(--color-success); font-weight: 500; color: var(--color-success-fg); }
 
   /* What the stay costs, behind a hairline */
   .hc { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.75rem; padding: 0.7rem 1rem 0.85rem; border-top: 1px solid var(--color-grey-200); }

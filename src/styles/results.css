@@ -3,6 +3,8 @@
  * on one line, filters as a row of small buttons (a sheet on phones), sort, and a list of white cards.
  * The markup is in HotelResults.astro. Behaviour: src/scripts/search-results.ts.
  */
+/* Picked things and small tags are Rahal's mint here, as on flight results. */
+.rs, .rs-search { --color-tint: var(--color-mint); --color-success: var(--color-mint); --color-success-line: var(--color-mint); --color-success-fg: var(--color-forest); }
 .rs-search { padding-top: 0.75rem; }
 .rs { padding-block: 0.75rem 0; }
 .rs .rs-main { min-width: 0; }
@@ -126,6 +128,7 @@
   .rs .bar::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--color-grey-300); opacity: 0; transition: opacity 0.2s; }
   .rs .bar.is-stuck::after { opacity: 1; }
   .rs .sort { flex: none; }
+  .rs .sort > .pill { border-color: var(--color-forest); background: var(--color-tint); }
   /* Hangs from the bar, not from its button: the button moves when the filter count shows. */
   .rs .sort-panel { position: absolute; z-index: 30; inset-block-start: calc(100% - 0.1rem); inset-inline-start: 1.25rem; display: none; width: 18rem; padding: 0.35rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-card); background: var(--color-paper); }
   .rs .sort.is-open > .sort-panel { display: grid; }
@@ -144,7 +147,7 @@
   .rs .srt { display: grid; gap: 0.1rem; padding: 0.75rem 1.25rem 0.85rem; cursor: pointer; }
   .rs .srt + .srt { border-inline-start: 1px solid var(--color-grey-200); }
   .rs .srt::after { content: ''; position: absolute; inset-inline: 1.25rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--color-forest); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
-  .rs .srt[aria-pressed='true'] { background: var(--color-page-top); }
+  .rs .srt[aria-pressed='true'] { background: var(--color-tint); }
   .rs .srt[aria-pressed='true']::after { transform: none; }
   .rs .srt[aria-pressed='false']:hover { background: var(--color-grey-50); }
   .rs .srt[aria-pressed='false'] .srt-t { font-weight: 500; }

@@ -78,8 +78,9 @@ const quick = [['opts:free', v.hotels.chips.free], ['opts:bf', v.hotels.chips.bf
 
 <div class="rs container-x" data-search={JSON.stringify(cfg)}>
   {/* Laptops: the map is open beside the hotels from the first paint, unless the visitor closed it.
+      A browser that can't draw the live map (WebGL off) gets the list alone, with no map button.
       Another city than the built one: its hotels stay unseen until they are in (hotel-city.ts). */}
-  <script is:inline>(function () { const r = document.currentScript.parentElement; if (matchMedia('(min-width: 80rem)').matches && !/[?&]view=list/.test(location.search)) r.classList.add('is-map'); if (/[?&]dest=(?!IST)/.test(location.search)) r.classList.add('is-swap') })()</script>
+  <script is:inline>(function () { const r = document.currentScript.parentElement; if (!document.createElement('canvas').getContext('webgl2')) r.classList.add('no-map'); else if (matchMedia('(min-width: 80rem)').matches && !/[?&]view=list/.test(location.search)) r.classList.add('is-map'); if (/[?&]dest=(?!IST)/.test(location.search)) r.classList.add('is-swap') })()</script>
   <div class="scrim" data-scrim hidden></div>
   <section class="rs-main">
     <p class="sr-only" role="status" data-announce></p>
@@ -254,6 +255,8 @@ const quick = [['opts:free', v.hotels.chips.free], ['opts:bf', v.hotels.chips.bf
   .h-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1.25rem; }
   .is-swap :is([data-list], .map > *, .rs-count) { visibility: hidden; }
   .results.is-loading ~ .map .pin { visibility: hidden; }
+  .no-map [data-map-switch] { display: none; }
+  .no-map :global([data-show-pin]) { pointer-events: none; }
   .map { position: relative; display: none; overflow: hidden; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-grey-100); }
   .is-map .map { display: block; order: -1; }
   .map :global(.map-gl) { position: absolute; inset: 0; }
