@@ -7,6 +7,8 @@
  *    (Agoda, Trip.com).
  * Behaviour: src/scripts/search-results.ts, started by the page (sort, filters, prices), flight-legs.ts (times for the route in the address),
  * trip-calendar.ts (the row of days and the months). The search card is HomeFinder's own bar.
+ * Dec 25: mint (#E5FFE4) where Rahal's app has it: what is picked (with a thin dark line), the strip that names a group,
+ * small tags and airport codes. Never a page or card background; the picked ends of a trip and the buttons stay dark green.
  */
 import { Image } from 'astro:assets'
 import { monthlyPart, SHOWN_MONTHS } from '../../../lib/aqsati'
@@ -292,6 +294,8 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
 </div>
 
 <style>
+  /* Mint as in the app, tried on this page first: the shared tint and the "good" label turn mint here only. */
+  .fr, .fr-search { --color-tint: var(--color-mint); --color-success: var(--color-mint); --color-success-line: var(--color-mint); --color-success-fg: var(--color-forest); }
   .ltr-run { unicode-bidi: isolate; }
   .fr-search { padding-top: 0.75rem; }
   .fr { padding-block: 0.75rem 0; }
@@ -418,6 +422,8 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
     .bar::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--color-grey-300); opacity: 0; transition: opacity 0.2s; }
     .bar.is-stuck::after { opacity: 1; }
     .sort { position: relative; flex: none; }
+    /* One answer is always picked, so its button always looks picked (the app's first chip). */
+    .sort > .pill { border-color: var(--color-forest); background: var(--color-tint); }
     .sort-panel { position: absolute; z-index: 30; inset-block-start: calc(100% + 0.5rem); inset-inline-start: 0; display: none; width: 18rem; padding: 0.35rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-card); background: var(--color-paper); }
     .sort.is-open > .sort-panel { display: grid; }
     .sort :global(.sort-i) { transition: transform 0.2s var(--ease-out-rahal); }
@@ -435,7 +441,7 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
     .srt { display: grid; gap: 0.1rem; padding: 0.75rem 1.25rem 0.85rem; cursor: pointer; }
     .srt + .srt { border-inline-start: 1px solid var(--color-grey-200); }
     .srt::after { content: ''; position: absolute; inset-inline: 1.25rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--color-forest); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
-    .srt[aria-pressed='true'] { background: var(--color-page-top); }
+    .srt[aria-pressed='true'] { background: var(--color-tint); }
     .srt[aria-pressed='true']::after { transform: none; }
     .srt[aria-pressed='false']:hover { background: var(--color-grey-50); }
     .srt[aria-pressed='false'] .srt-t { font-weight: 500; }
@@ -515,7 +521,7 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
   .f-in { min-height: 0; overflow: hidden; padding-inline: 1rem; }
   .tls { display: grid; gap: 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--color-grey-200); }
   .tl { display: grid; align-content: start; gap: 0.85rem; min-width: 0; }
-  .tl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.5rem; }
+  .tl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.5rem; min-height: 2.75rem; padding: 0.4rem 0.875rem; border-radius: var(--radius-control); background: var(--color-tint); }
   .tl-date { font-size: var(--text-small); color: var(--color-ink-60); }
   .tl-list li { position: relative; padding-inline-start: 5.75rem; font-size: var(--text-small); line-height: 1.6; }
   .tl-list li::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 4.25rem; width: 1px; background: var(--color-grey-300); }
@@ -578,6 +584,7 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
   .tc-chip b { font-weight: 500; }
   .tc-chip small { font-size: var(--text-micro); color: var(--soft); }
   .tc-chip::after { content: ''; position: absolute; inset-inline: 0.75rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--ink); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
+  .tc-chip[aria-pressed='true'] { background: var(--color-tint); }
   .tc-chip[aria-pressed='true'] b { font-weight: 700; }
   .tc-chip[aria-pressed='true'] small { color: var(--ink); font-weight: 700; }
   .tc-chip[aria-pressed='true']::after { transform: none; }
@@ -586,6 +593,11 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
   .tc-chip:focus-visible, .tc-all:focus-visible, .tc-turn:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: var(--radius-control); }
   @media (hover: hover) { .tc-chip:not(:disabled, [aria-pressed='true']):hover, .tc:not(.is-open) .tc-all:hover { background: var(--color-grey-50); } }
   @media (max-width: 47.99rem) { .tc:not(.is-open) .tc-all { width: 3.25rem; padding: 0; } .tc:not(.is-open) .tc-all span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+  /* The search card's panels: airport codes, the days between two dates and the picked class. */
+  .fr-finder .opt .opt-code.opt-code { padding: 0.2rem 0.5rem; border-radius: var(--radius-tag); background: var(--color-mint); color: var(--color-forest); }
+  .fr-finder .cal .cal-grid .cal-day.in-range, .fr-finder .cal .cal-grid .cal-day.has-range::before { background: var(--color-mint); }
+  .fr-finder .pop-people .chip[aria-pressed='true'], .fr-finder .pop-people button.chip[aria-pressed='true']:hover { border-color: var(--color-forest); background: var(--color-mint); }
 
   /* Open: whole months */
   .tc.is-open { padding: 1rem; column-gap: 1rem; }
