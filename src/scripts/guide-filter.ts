@@ -9,6 +9,7 @@ type Key = 'region' | 'style' | 'season' | 'ease'
 type State = Record<Key, string> & { q: string }
 
 import { formatPageNumber } from '../lib/i18n'
+import { createPager } from './pager'
 const root = document.querySelector<HTMLElement>('[data-browse]')
 
 if (root) {
@@ -23,9 +24,8 @@ if (root) {
   const sheetChips = [...(sheet?.querySelectorAll<HTMLButtonElement>('[data-s-chip]') ?? [])]
   const sheetRegion = sheet?.querySelector<HTMLSelectElement>('[data-s-region]')
   const sheetCount = sheet?.querySelector<HTMLElement>('[data-s-count]')
-  const more = document.querySelector<HTMLButtonElement>('[data-f-more]')
+  const pager = createPager(root.querySelector<HTMLElement>('[data-pager]')!, { size: 12, top: items[0]?.parentElement })
   const badge = document.querySelector<HTMLElement>('[data-f-active]')
-  let open = false
   const nf = { format: (n: number) => formatPageNumber(n) }
   const norm = (s: string) => s.toLocaleLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim()
 
@@ -43,23 +43,17 @@ if (root) {
     )
   }
 
-  // With no filter or search, the first 12 show and the rest wait behind "Show all".
-  const isDefault = (s: State) => !s.q.trim() && s.region === 'all' && s.style === 'all' && s.season === 'all' && s.ease === 'all'
-
   function render(animate = true) {
     let n = 0
-    let folded = 0
-    const fold = !open && isDefault(state)
     const shown: string[] = []
+    const cards: HTMLElement[] = []
     for (const it of items) {
       const ok = matches(it, state)
       it.hidden = !ok
-      const f = ok && fold && it.hasAttribute('data-more')
-      it.classList.toggle('is-folded', f)
-      if (f) folded++
       if (!ok) continue
       n++
       shown.push(it.dataset.slug ?? '')
+      cards.push(it)
       if (animate) {
         it.classList.remove('is-shown')
         void it.offsetWidth
@@ -68,7 +62,8 @@ if (root) {
       }
     }
     if (count) count.textContent = nf.format(n)
-    if (more) more.hidden = folded === 0
+    // Twelve on a page; a new filter or search starts on page 1. The globe still gets every match.
+    pager.show(cards)
     const active = (['region', 'season', 'ease'] as Key[]).filter((k) => state[k] !== 'all').length
     if (badge) {
       badge.hidden = active === 0
@@ -93,10 +88,6 @@ if (root) {
     if (key === 'region' && was !== value) turn(value)
   }
 
-  more?.addEventListener('click', () => {
-    open = true
-    render()
-  })
   for (const s of selects) s.addEventListener('change', () => set(s.dataset.f as Key, s.value))
   for (const c of chips) c.addEventListener('click', () => set(c.dataset.fChip as Key, c.dataset.value ?? 'all'))
   q?.addEventListener('input', () => {

@@ -10,6 +10,7 @@
  * Dec 25: mint (#E5FFE4) where Rahal's app has it: what is picked (with a thin dark line), the strip that names a group,
  * small tags and airport codes. Never a page or card background; the picked ends of a trip and the buttons stay dark green.
  */
+import Pager from '../Pager.astro'
 import { Image } from 'astro:assets'
 import { monthlyPart, SHOWN_MONTHS } from '../../../lib/aqsati'
 import { payOn } from '../../../data/payments'
@@ -288,6 +289,7 @@ const quick = [['stops:0', v.flights.chips.direct], ['slot:morning', v.flights.c
           </li>
         ))}
       </ol>
+      <Pager locale={locale} name="results" />
       <ResultStates locale={locale} service="flights" />
     </div>
   </section>

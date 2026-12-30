@@ -11,6 +11,7 @@
  * (StayBar.astro), filters are the same pills, hotels are rows without boxes (HotelRow.astro) beside a map that follows them.
  * Layout is fluid: container queries shape each card by the room it has, not by the screen size.
  */
+import Pager from '../../../components/astro/Pager.astro'
 import Base from '../../../layouts/Base.astro'
 import SitePhoto from '../../../components/astro/SitePhoto.astro'
 import { hotelGallery } from '../../../data/photos'
@@ -388,6 +389,7 @@ const cfg = {
                       </ol>
                     )
                   }
+                  {service === 'hotels' && <Pager locale={locale} name="results" />}
                   <ResultStates locale={locale} service={service} />
                 </div>
 

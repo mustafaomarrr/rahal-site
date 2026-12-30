@@ -583,6 +583,8 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   @media (min-width: 64rem) {
     /* Placed and sized by the script on the bar's own grid lines; the padding is the field's, so text sits under text. */
     .pop { position: absolute; z-index: 60; bottom: auto; inset-inline: auto; max-height: none; overflow: visible; padding: 1.25rem; border-radius: 1.5rem; width: 26rem; }
+    /* The list scrolls inside its panel, so the panel always fits under the search bar. */
+    .pop-list { max-height: max(12rem, min(24rem, 100dvh - 23rem)); margin-inline: -0.5rem; padding-inline: 0.5rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
     .pop:not([hidden]) { animation: pop-in 0.18s var(--ease-out-rahal); transform-origin: top center; }
   }
   .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
@@ -680,6 +682,8 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .cal :global(.cal-arrow:hover:not(:disabled)) { background: var(--color-grey-100); }
   .cal :global(.cal-arrow:disabled) { opacity: 0.25; }
   .cal :global(.cal-title) { line-height: 2rem; }
+  /* Short laptop screens: a tighter calendar, so its button stays on the screen. */
+  @media (min-width: 64rem) and (max-height: 45rem) { .cal :global(.cal-day) { height: 2.25rem; } }
 
   /* Recent searches: one row that swipes, in line with the page. White chips with a grey line, the place first and the
      dates softer. A chip is never so wide that the next one can't show at the edge. */

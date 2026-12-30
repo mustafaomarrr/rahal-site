@@ -1,0 +1,23 @@
+<svg viewBox="0 0 360 240" fill="none" aria-hidden="true" focusable="false">
+  <!-- Control tower: its lamp (.lamp) is lit only while the flights are live -->
+  <path fill="#003e2b" d="M44 240 52 104h40l8 136Z"/>
+  <path fill="#0b6b49" d="M72 104h20l8 136H72Z"/>
+  <path fill="#003e2b" d="M30 92h84l-10 18a8 8 0 0 1-7 4H47a8 8 0 0 1-7-4Z"/>
+  <path fill="#fff" d="M20 52h104l-10 40H30Z"/>
+  <path fill="#2fae74" d="M36 60h20v24H42Zm28 0h16v24H64Zm24 0h20l-6 24H88Z"/>
+  <rect width="116" height="12" x="14" y="42" fill="#003e2b" rx="6"/>
+  <path stroke="#003e2b" stroke-width="5" d="M72 44V24"/>
+  <circle class="lamp" cx="72" cy="16" r="9" fill="#9fdcb9"/>
+  <path fill="#003e2b" d="M64 206a8 8 0 0 1 16 0v34H64Z"/>
+  <!-- A plane waiting beside it, no airline's mark on it -->
+  <path stroke="#003e2b" stroke-width="6" d="M208 204v24m100-26v26"/>
+  <circle cx="208" cy="229" r="11" fill="#003e2b"/><circle cx="208" cy="229" r="4" fill="#9fdcb9"/>
+  <circle cx="308" cy="229" r="11" fill="#003e2b"/><circle cx="308" cy="229" r="4" fill="#9fdcb9"/>
+  <path fill="#2fae74" d="M148 150 134 88a6 6 0 0 1 6-7h18a12 12 0 0 1 10 5l42 64Z"/>
+  <path fill="#fff" d="M142 148h160c30 0 52 18 52 36 0 14-14 22-32 22H206c-32 0-56-18-64-58Z"/>
+  <path fill="#74ffa2" d="M151 180h203c1 16-13 26-32 26H206c-24 0-44-9-55-26Z"/>
+  <path fill="#003e2b" d="M312 156c14 3 26 9 34 18h-30a6 6 0 0 1-6-6v-10c0-1 1-2 2-2Z"/>
+  <path fill="#003e2b" d="M186 158h10v12h-10zm20 0h10v12h-10zm20 0h10v12h-10zm20 0h10v12h-10zm20 0h10v12h-10z"/>
+  <rect width="42" height="18" x="222" y="200" fill="#0b6b49" rx="9"/>
+  <path fill="#003e2b" d="M218 184h54l-62 30a10 10 0 0 1-8 0l-12-5a3 3 0 0 1 0-5Z"/>
+</svg>

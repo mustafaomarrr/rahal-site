@@ -4,6 +4,7 @@
  * One thing at a time: the root's data-view says what shows under the field (start = brands, list, answer).
  * Pick → answer card; the input keeps the model name and ?phone= is written to the URL for sharing.
  */
+import { createPager } from './pager'
 import { NOT_PHONE, brandFromQuery, collapse, prepare, search } from '../lib/esim-match'
 import { ESIM_PHONE_KEY } from '../lib/esim-phone'
 import { formatPageNumber } from '../lib/i18n'
@@ -27,7 +28,6 @@ type Payload = {
     another: string
     source: string
     notFound: { title: string; body: string; brand: string }
-    more: string
     detect: { iphone: string; ipad: string; android: string; confirm: string; iphoneList: string }
     empty: string
     done: string
@@ -95,7 +95,7 @@ function init(root: HTMLElement) {
   const listHead = $<HTMLElement>('[data-esim-listhead]')
   const listName = $<HTMLElement>('[data-esim-listname]')
   const back = $<HTMLButtonElement>('[data-esim-back]')
-  const more = $<HTMLButtonElement>('[data-esim-more]')
+  const pager = createPager($<HTMLElement>('[data-pager]'), { size: BRAND_LIMIT, top: data.sheet ? null : results, onPage: () => brand && showBrand(brand, true) })
   const answer = $<HTMLElement>('[data-esim-answer]')
   const brandButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-esim-brand]')]
   const detect = $<HTMLElement>('[data-esim-detect]')
@@ -109,7 +109,6 @@ function init(root: HTMLElement) {
   let shown: Device[] = []
   let active = -1
   let brand: string | null = null
-  let expanded = false
   /** Where focus is in the options: 'input' (combobox, aria-activedescendant) or 'list' (brand list, real focus). */
   let mode: 'input' | 'list' = 'input'
   let lastSaid = ''
@@ -152,7 +151,7 @@ function init(root: HTMLElement) {
     } else input.removeAttribute('aria-activedescendant')
   }
 
-  function renderList(items: Device[], moreCount = 0) {
+  function renderList(items: Device[], total = 0, samePage = false) {
     shown = items
     list.replaceChildren()
     items.forEach((d, i) => {
@@ -173,8 +172,7 @@ function init(root: HTMLElement) {
     listHead.hidden = !brand
     if (brand) listName.textContent = brandLabel(brand)
     input.setAttribute('aria-expanded', String(items.length > 0))
-    more.hidden = moreCount === 0
-    if (moreCount && brand) more.textContent = fill(t.more, { brand: brandLabel(brand) })
+    pager.count(total, samePage)
     setActive(-1)
     setView()
   }
@@ -189,7 +187,6 @@ function init(root: HTMLElement) {
 
   function setBrand(b: string | null) {
     brand = b
-    expanded = false
   }
 
   /** From a brand's models back to all brands, with focus on the brand they came from. */
@@ -200,12 +197,12 @@ function init(root: HTMLElement) {
     from?.focus()
   }
 
-  function showBrand(b: string) {
+  function showBrand(b: string, samePage = false) {
     // Phones first, newest on top; the brand's tablets and watches after them
     const other = (d: Device) => Number(NOT_PHONE.test(d.model))
     const all = devices.filter((d) => d.brand === b).sort((x, y) => other(x) - other(y) || y.year - x.year)
-    const cut = expanded ? all : all.slice(0, BRAND_LIMIT)
-    renderList(cut, all.length - cut.length)
+    const from = samePage ? pager.from : 0
+    renderList(all.slice(from, from + BRAND_LIMIT), all.length, samePage)
   }
 
   function runSearch() {
@@ -417,16 +414,6 @@ function init(root: HTMLElement) {
   })
   clear.addEventListener('click', reset)
   back.addEventListener('click', toBrands)
-  more.addEventListener('click', () => {
-    expanded = true
-    const from = shown.length
-    if (!brand) return
-    mode = 'list'
-    showBrand(brand)
-    // Move focus to the first new model before the button goes away
-    setActive(Math.min(from, shown.length - 1))
-    more.hidden = true
-  })
   for (const c of brandButtons) {
     c.addEventListener('click', (e) => whenReady(() => {
       const b = c.dataset.esimBrand!

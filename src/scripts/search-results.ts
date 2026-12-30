@@ -5,6 +5,7 @@
  * map view, and the eSIM plan builder. Motion: results show at once (no skeleton), cards rise in,
  * re-sorting uses a view transition when the browser has one; all off with reduced motion.
  */
+import { createPager } from './pager'
 import { waitIn } from './loader'
 import { slide } from './scroll'
 import { monthlyPart, SHOWN_MONTHS } from '../lib/aqsati'
@@ -184,13 +185,18 @@ export async function initSearchResults() {
   const results = root.querySelector<HTMLElement>('[data-results]')!
   const list = root.querySelector<HTMLElement>('[data-list]')!
   const items = () => [...list.querySelectorAll<HTMLElement>('[data-item]')]
-  const stagger = () =>
-    items()
-      .filter((el) => !el.hidden)
+  // Page numbers under the flights and hotels. A new sort or filter starts on page 1.
+  const pagerNav = root.querySelector<HTMLElement>('[data-pager]')
+  const pager = pagerNav && createPager(pagerNav, { size: 5, top: list, onPage: () => stagger(true) })
+  const stagger = (samePage = false) => {
+    const on = items().filter((el) => !el.hidden)
+    pager?.show(on, samePage)
+    on.filter((el) => !el.classList.contains('is-off-page'))
       .forEach((el, n) => {
         el.style.setProperty('--n', String(n))
         el.classList.toggle('is-first', n === 0)
       })
+  }
   const loadingNote = root.querySelector<HTMLElement>('[data-loading-note]')
   const errorBox = root.querySelector<HTMLElement>('[data-error]')
   const errorLead = root.querySelector<HTMLElement>('[data-error-lead]')
@@ -1029,6 +1035,7 @@ export async function initSearchResults() {
       if (isFull()) return showMini(i)
       const card = list.querySelector<HTMLElement>(`[data-item][data-i="${i}"]`)
       if (!card) return
+      pager?.reveal(card)
       card.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
       flash(card)
     })
@@ -1135,6 +1142,7 @@ export async function initSearchResults() {
     price: (card) => (cfg.service === 'hotels' ? shownPrice(card) : Number(card.dataset.price)),
     show: (card) => {
       if (isMap() && phone.matches) setView('list')
+      pager?.reveal(card)
       card.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
       flash(card)
     },

@@ -1,0 +1,37 @@
+---
+/**
+ * Page numbers under a long list: ‹ 1 2 3 … 8 ›. The site's one way through a list that doesn't fit (Dec 30 2026); it
+ * replaces every "show all". Hidden while the list fits on one page, and without JavaScript, where the whole list shows.
+ * Behaviour: src/scripts/pager.ts (createPager). `name` finds it: document.querySelector('[data-pager="name"]').
+ */
+import { pick, type Locale } from '../../lib/i18n'
+import IconPaths from './IconPaths.astro'
+import { pager } from '../../i18n/pages/pager'
+
+interface Props { locale: Locale; name: string; class?: string }
+const { locale, name, class: cls } = Astro.props
+const t = pick(pager, locale, 'pager')
+---
+
+<nav class:list={['pager', cls]} data-pager={name} data-prev={t.prev} data-next={t.next} data-page={t.page} data-at={t.at} aria-label={t.label} hidden>
+  <ul data-pager-list></ul>
+  <p class="sr-only" role="status" data-pager-say></p>
+</nav>
+<IconPaths names={['chevronBack', 'chevron']} />
+
+<style is:global>
+  .pager { margin-top: 2rem; }
+  .pager[hidden], .is-off-page { display: none !important; }
+  .pager ul { display: flex; align-items: center; justify-content: center; gap: 0.25rem; }
+  .pager :is(button, .gap) { display: grid; place-items: center; min-width: 2.75rem; height: 2.75rem; border-radius: var(--radius-control); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pager .gap { color: var(--color-ink-60); }
+  .pager button { transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .pager button:not([aria-current]):hover { background: var(--color-grey-100); }
+  .pager button:active { transform: scale(0.95); }
+  .pager button[aria-current] { background: var(--color-tint); }
+  .pager button:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .pager .step { border: 1px solid var(--color-grey-200); border-radius: 50%; }
+  .pager .step:disabled { opacity: 0.35; pointer-events: none; }
+  .pager li:first-child { margin-inline-end: 0.25rem; }
+  .pager li:last-child { margin-inline-start: 0.25rem; }
+</style>

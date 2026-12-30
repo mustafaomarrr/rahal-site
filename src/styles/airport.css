@@ -1,156 +1,194 @@
-/* The airports' live board (components/astro/sections/AirportWidget.astro). */
-.ap { padding-block: 0.5rem 4rem; color: var(--color-forest); }
-.ap p { margin: 0; }
-.ap-now, .ap-time, .ap-live { font-variant-numeric: tabular-nums; }
+/* Iraq's airports, live (components/astro/sections/AirportWidget.astro): a departures hall. On mint, two signs hang from
+   the ceiling: the airports, and under them the board. Times are split-flap tiles. Flat colour only. */
+.ap { --tile: color-mix(in srgb, var(--color-mint) 20%, var(--color-forest)); --fallen: color-mix(in srgb, var(--color-mint) 9%, var(--color-forest)); --soft: color-mix(in srgb, var(--color-mint) 78%, var(--color-forest)); --rod: 0.375rem; --row: 5rem; overflow: hidden; background: var(--color-mint); color: var(--color-forest); }
+.ap button { -webkit-tap-highlight-color: transparent; }
+.ap-hall { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; padding-block: 2.5rem; }
 
-/* The airports: one line of names, the open one in forest. Scrolls sideways where they don't fit. */
-.ap-ports { display: flex; gap: 0.375rem; margin-inline: -1.25rem; padding-inline: 1.25rem; overflow-x: auto; scrollbar-width: none; }
-.ap-ports a { flex: none; display: grid; place-items: center; min-height: 3rem; padding-inline: 1.125rem; border-radius: var(--radius-chip); font-weight: 700; color: var(--color-ink-60); transition: background-color 0.2s, color 0.2s; }
-.ap-ports a:hover { background: var(--color-grey-100); color: var(--color-forest); }
-.ap-ports a[aria-current] { background: var(--color-forest); color: var(--color-paper); }
+/* ── What this is ── */
+.ap-intro { padding-bottom: 1.5rem; }
+.ap-intro h2 { font-size: var(--text-h1); line-height: 1.3; font-weight: 700; text-wrap: balance; }
+.ap-lead { margin-top: 0.25rem; line-height: 1.65; text-wrap: balance; }
+.ap-live { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; margin-top: 0.875rem; min-height: 2rem; }
+.ap-badge { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2rem; padding-inline: 0.75rem 0.875rem; border-radius: var(--radius-pill); background: var(--color-paper); font-weight: 700; }
+.ap-badge i { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--color-field); }
+.ap[data-state='live'] .ap-badge { background: var(--color-volt); }
+.ap[data-state='live'] .ap-badge i { background: var(--color-forest); }
+.ap:is([data-state='late'], [data-state='down']) .ap-badge { background: var(--color-warning); color: var(--color-warning-fg); }
+.ap:is([data-state='late'], [data-state='down']) .ap-badge i { border-radius: 0; height: 0.1875rem; background: currentColor; }
+/* Its line is kept while the first flights are on their way. */
+.ap:not([data-state='live']) .ap-auto { display: none; }
+.ap-line { flex-basis: 100%; min-height: 1.6em; font-size: var(--text-small); line-height: 1.6; color: var(--color-ink-60); }
+/* The plane faces the board. */
+.ap-art { align-self: end; width: 8.5rem; }
+.ap-art svg { display: block; width: 100%; height: auto; }
+[dir='rtl'] .ap-art svg { transform: scaleX(-1); }
+.ap[data-state='live'] .lamp { fill: var(--color-volt); }
 
-.ap-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; padding-block: 0.75rem 1.25rem; }
-.ap-head h1 { font-size: clamp(1.625rem, 1.1rem + 2.3vw, 3rem); line-height: 1.3; font-weight: 700; text-wrap: balance; }
-/* Live: a dot, and round it a thin ring that fills until the page asks for the flights again. */
-.ap-state { display: flex; align-items: center; gap: 0.625rem; margin-top: 0.375rem; min-height: 1.75rem; }
-.ap-live { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; color: var(--color-ink-60); }
-.ap-live b { color: var(--color-forest); }
-.ap-live.is-now span:nth-child(2)::after { content: '·'; margin-inline-start: 0.5rem; }
-.ap-beat { flex: none; width: 1.25rem; height: 1.25rem; transform: rotate(-90deg); }
-.ap-beat:not(:has(+ .is-now)) { display: none; }
-.ap-beat circle { fill: none; stroke: var(--color-grey-200); stroke-width: 2; }
-.ap-beat .ap-turn { stroke: var(--color-volt-600); stroke-dasharray: 1; stroke-dashoffset: 1; }
-.ap-beat .ap-dot { fill: var(--color-volt-600); stroke: none; }
-.ap-live.is-late { color: var(--color-warning-fg); }
-.ap-live.is-late span:first-child { font-weight: 700; }
-.ap-clock { flex: none; text-align: end; white-space: nowrap; }
-.ap-now { font-size: clamp(1.75rem, 1rem + 3.4vw, 4rem); line-height: 1.1; font-weight: 700; }
-.ap-now small { font-size: 0.4em; font-weight: 500; }
-.ap-date { margin-top: 0.375rem; color: var(--color-ink-60); }
+/* ── The two signs ── */
+.ap-signs { grid-column: 1 / -1; min-width: 0; color: var(--color-paper); }
+.ap-ports { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.375rem; padding: 0.375rem; border-radius: var(--radius-card); background: var(--color-forest); }
+.ap-ports button { display: flex; align-items: baseline; justify-content: center; gap: 0.625rem; min-height: 3rem; padding-block: 0.5rem; border-radius: 0.625rem; font-size: var(--text-h3); font-weight: 700; color: var(--color-mint); transition: background-color 0.2s, color 0.2s; }
+.ap-ports bdi { font-size: var(--text-small); font-weight: 500; }
+.ap-ports button[aria-pressed='true'] { background: var(--color-mint); color: var(--color-forest); }
+.ap-board { position: relative; margin-top: 0.875rem; padding: 0.875rem 1rem 1rem; border-radius: var(--radius-block); background: var(--color-forest); }
+/* What they hang from: two rods between the signs, and (wide screens) two more up to the ceiling. */
+.ap-board::before, .ap-ports::before { content: ''; position: absolute; inset-inline: 2.5rem; bottom: 100%; height: 0.875rem; border-inline: var(--rod) solid var(--color-forest); }
+.ap-ports::before { display: none; }
 
-/* Tabs and search stay in reach while the list scrolls. */
-.ap-bar { position: sticky; top: var(--hdr); z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 0 2rem; background: var(--color-paper); border-bottom: 2px solid var(--color-forest); }
-.ap-tabs { display: flex; gap: 2.5rem; }
-.ap-tabs button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; min-height: 4rem; font-size: var(--text-h2); font-weight: 500; color: var(--color-ink-60); -webkit-tap-highlight-color: transparent; transition: color 0.2s; }
-.ap-tabs button::after { content: ''; position: absolute; inset-inline: 0; bottom: -2px; height: 6px; background: var(--color-volt); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
-.ap-tabs button:hover, .ap-tabs button[aria-pressed='true'] { color: var(--color-forest); }
-.ap-tabs button[aria-pressed='true'] { font-weight: 700; }
+.ap-clock { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.ap-clock p { font-size: var(--text-small); color: var(--soft); }
+.ap-now { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1.625rem; font-weight: 700; }
+.ap-now small { min-width: 1em; font-size: 1rem; font-weight: 500; }
+.ap-tabs { display: grid; grid-template-columns: 1fr 1fr; margin-top: 0.5rem; border-bottom: 1px solid var(--color-line-dark); }
+.ap-tabs button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.25rem; font-size: var(--text-h3); font-weight: 500; color: var(--soft); transition: color 0.2s; }
+.ap-tabs button::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 4px; background: var(--color-volt); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
+.ap-tabs button[aria-pressed='true'] { font-weight: 700; color: var(--color-paper); }
 .ap-tabs button[aria-pressed='true']::after { transform: none; }
-.ap-search { display: flex; align-items: center; gap: 0.625rem; width: min(22rem, 40%); min-height: 3rem; padding-inline: 0.875rem 0.25rem; border: 1.5px solid var(--color-grey-300); border-radius: var(--radius-chip); transition: border-color 0.2s; }
-.ap-search:focus-within { border-color: var(--color-forest); }
-.ap-search input { flex: 1; min-width: 0; min-height: 2.875rem; background: none; border: 0; outline: 0; font-size: 1rem; }
-.ap-search input::placeholder { color: var(--color-ink-60); opacity: 1; }
-.ap-search input::-webkit-search-cancel-button { display: none; }
-.ap-search button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
-.ap-search button[hidden] { display: none; }
 
-.ap-cols, .ap-row { display: grid; grid-template-columns: minmax(0, 1.3fr) 9.5rem minmax(0, 1.1fr) 10rem; column-gap: 1.5rem; align-items: center; }
-.ap-cols { padding-block: 0.875rem 0.5rem; font-size: var(--text-small); color: var(--color-ink-60); }
+/* Split-flap tiles in two flat tones: the lower half is the flap that has already fallen. */
+.ap-flaps { display: inline-flex; gap: 0.0833em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ap-flaps i { position: relative; display: grid; place-items: center; width: 0.95em; height: 1.45em; overflow: hidden; border-radius: 0.17em; background: var(--tile); font-style: normal; }
+.ap-flaps i::before { content: ''; position: absolute; inset: 50% 0 0; background: var(--fallen); }
+.ap-flaps i.is-sep { width: 0.32em; background: none; }
+.ap-flaps i.is-sep::before { display: none; }
+.ap-flaps b { position: relative; font-weight: 700; }
+
+/* ── The flights ── */
+.ap-cols { display: none; }
 .ap[data-show='dep'] [data-for='arr'], .ap[data-show='arr'] [data-for='dep'] { display: none; }
-
-.ap-list { margin: 0; padding: 0; list-style: none; }
-.ap-row { position: relative; min-height: 5rem; padding-block: 0.625rem; border-bottom: 1px solid var(--color-grey-200); }
-.ap-day { padding-block: 1.5rem 0.5rem; border-bottom: 1px solid var(--color-grey-200); font-weight: 700; }
-.ap-time { font-size: 1.5rem; line-height: 1.2; font-weight: 700; white-space: nowrap; }
-.ap-time small { font-size: 0.5625em; font-weight: 500; color: var(--color-ink-60); }
-.ap-time s { margin-inline-end: 0.25rem; font-size: 0.5625em; font-weight: 500; color: var(--color-ink-60); }
-/* Two times in a row are drawn left to right in Arabic too, so the gap goes on the other side. */
-[dir='rtl'] .ap-time s { margin-inline: 0.375rem 0; }
-.ap-time em { display: block; font-size: var(--text-small); line-height: 1.5; font-style: normal; font-weight: 500; color: var(--color-warning-fg); }
-.ap-city { display: flex; align-items: center; gap: 1rem; min-width: 0; font-size: 1.75rem; line-height: 1.35; font-weight: 700; }
-.ap-city span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.ap-flag { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; overflow: hidden; background: var(--color-grey-100); box-shadow: inset 0 0 0 1px var(--color-grey-200); }
+/* Room for five flights, so nothing under them moves. */
+.ap-stage { display: grid; min-height: calc(var(--row) * 5 + 0.5rem); }
+.ap-list { align-self: start; margin: 0; padding: 0; list-style: none; transition: opacity 0.2s; }
+.ap-list[hidden] { display: none; }
+.ap-list[aria-busy='true'] { opacity: 0.45; }
+/* Phones: city with the flight under it | time with the status under it. */
+.ap-row { position: relative; display: grid; grid-template-columns: 2.5rem minmax(6.5rem, 1fr) auto; grid-template-areas: 'flag city time' 'flag flight status'; align-content: center; align-items: center; gap: 0.25rem 0.75rem; min-height: var(--row); padding-block: 0.625rem; border-bottom: 1px solid var(--color-line-dark); }
+.ap-row:last-child { border-bottom-color: transparent; }
+.ap-time { grid-area: time; justify-self: end; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 0.375rem; font-size: 1.125rem; font-weight: 700; }
+.ap-hour { display: inline-flex; align-items: center; gap: 0.375rem; }
+.ap-time small { min-width: 0.875em; font-size: var(--text-small); font-weight: 500; }
+.ap-time em { order: -1; font-size: var(--text-micro); font-style: normal; font-weight: 500; color: var(--soft); white-space: nowrap; }
+.ap-time .is-moved { color: var(--color-warning); }
+.ap-city { display: contents; }
+.ap-city > span:last-child { grid-area: city; min-width: 0; overflow-wrap: break-word; font-size: 1.25rem; line-height: 1.35; font-weight: 700; }
+.ap-flag { grid-area: flag; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; overflow: hidden; border-radius: 50%; background: var(--tile); }
 .ap-flag img { width: 100%; height: 100%; object-fit: cover; }
-.ap-flight { display: flex; align-items: center; gap: 0.875rem; min-width: 0; }
-.ap-logo { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-field); font-size: 0.75rem; font-weight: 700; }
+.ap-flight { grid-area: flight; display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.ap-logo { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; overflow: hidden; border-radius: 50%; background: var(--color-paper); color: var(--color-forest); font-size: 0.6875rem; font-weight: 700; }
 .ap-logo img { width: 100%; height: 100%; object-fit: contain; }
-.ap-logo.is-code { border-radius: 50%; background: var(--color-grey-100); }
-.ap-id { min-width: 0; line-height: 1.5; }
-.ap-id bdi { display: table; font-size: 1rem; font-weight: 700; }
-.ap-id span { display: block; font-size: var(--text-small); color: var(--color-ink-60); }
-.ap-status { font-weight: 700; line-height: 1.5; }
-.ap-status.is-calm { font-weight: 500; color: var(--color-ink-60); }
-.ap-status.is-go { color: var(--color-success-fg); }
-.ap-status.is-warn { color: var(--color-warning-fg); }
-.ap-status.is-stop { color: var(--color-danger-fg); }
-.ap-row.is-off .ap-time, .ap-row.is-off .ap-city span { color: var(--color-ink-60); }
-.ap-row.is-off .ap-time { text-decoration: line-through; text-decoration-thickness: 2px; }
+.ap-id { min-width: 0; font-size: var(--text-small); line-height: 1.5; }
+.ap-id bdi { font-weight: 700; white-space: nowrap; }
+.ap-id span { color: var(--soft); }
+.ap-status { grid-area: status; display: grid; justify-items: end; gap: 0.125rem; font-size: var(--text-small); line-height: 1.5; text-align: end; }
+.ap-status p { font-weight: 700; }
+.ap-status .is-calm { font-weight: 500; color: var(--soft); }
+.ap-status .is-go { color: var(--color-volt); }
+.ap-status :is(.is-warn, .is-stop) { padding-inline: 0.5rem; border-radius: var(--radius-tag); }
+.ap-status .is-warn { background: var(--color-warning); color: var(--color-warning-fg); }
+.ap-status .is-stop { background: var(--color-danger); color: var(--color-danger-fg); }
+.ap-row.is-off :is(.ap-time, .ap-city > span:last-child) { text-decoration: line-through; color: var(--soft); }
 
-/* Something on this flight just changed: a line in the colour of the open tab, for a few seconds. */
+/* The next one to leave or land: a mint strip across the board. */
+.ap-row.is-next { margin-inline: -0.5rem; padding: 0.375rem 0.5rem; border-bottom-color: transparent; border-radius: var(--radius-card); background: var(--color-mint); color: var(--color-forest); }
+.is-next :is(.ap-id span, .is-calm, .ap-time em) { color: var(--color-ink-60); }
+.is-next .is-go { color: var(--color-success-fg); }
+.is-next .ap-flaps i { background: var(--color-forest-700); color: var(--color-paper); }
+.is-next .ap-flaps i::before { background: var(--color-forest); }
+.is-next .ap-flaps i.is-sep { background: none; color: inherit; }
+.is-next .ap-flag { background: var(--color-paper); }
+
+/* Something on this flight just changed: a volt line for a few seconds. */
 .ap-row.is-new::after { content: ''; position: absolute; inset-inline: 0; bottom: -2px; height: 3px; background: var(--color-volt); transform-origin: left; }
 [dir='rtl'] .ap-row.is-new::after { transform-origin: right; }
 
-.ap-wait i { height: 1.5rem; width: 70%; border-radius: 0.375rem; background: var(--color-grey-100); }
-/* No live source for this airport: only the message. */
-.ap.is-none .ap-bar, .ap.is-none .ap-cols, .ap.is-none .ap-list, .ap.is-none .ap-state, .ap.is-none .ap-note { display: none; }
-.ap-empty { padding-block: 3rem; font-size: var(--text-lead); text-align: center; }
-.ap-more { display: flex; margin: 1.5rem auto 0; min-width: 12rem; }
-.ap-more[hidden] { display: none; }
-.ap-note { padding-top: 1.5rem; font-size: var(--text-small); color: var(--color-ink-60); }
-html:not(.js) .ap-state, html:not(.js) .ap-list, html:not(.js) .ap-bar, html:not(.js) .ap-cols { display: none; }
+.ap-wait i { height: 1.25rem; width: 60%; border-radius: var(--radius-tag); background: var(--tile); }
+.ap-wait i:nth-child(1) { grid-area: flag; width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+.ap-wait i:nth-child(2) { grid-area: city; }
+.ap-wait i:nth-child(3) { grid-area: time; width: 5rem; }
+.ap-wait i:nth-child(4) { grid-area: flight; width: 40%; }
+/* No flights to show: blank tiles, as on a board with nothing on it, and one sentence. */
+.ap-empty { place-self: center; display: grid; justify-items: center; gap: 1.5rem; padding: 1rem; text-align: center; }
+.ap-empty .ap-flaps { font-size: 3rem; color: var(--soft); }
+.ap-empty p { max-width: 20em; font-size: var(--text-h2); line-height: 1.6; font-weight: 700; text-wrap: balance; }
+.ap-board:has(.ap-empty:not([hidden])) .ap-cols { visibility: hidden; }
+.ap-empty[hidden] { display: none; }
 
-@media (max-width: 63.99rem) {
-  .ap-cols, .ap-row { grid-template-columns: minmax(0, 1.2fr) 7rem minmax(0, 1.1fr) 7.5rem; column-gap: 1rem; }
-  .ap-tabs { gap: 1.75rem; }
-  .ap-tabs button { font-size: var(--text-h3); }
-  .ap-city { font-size: 1.375rem; gap: 0.75rem; }
-  .ap-flag { width: 2.25rem; height: 2.25rem; }
-  .ap-time { font-size: 1.25rem; }
+/* The shared page numbers, on the board. Their room stays when there is only one page. */
+.ap-pages { min-height: 2.75rem; margin-top: 0.75rem; }
+.ap .pager { margin: 0; }
+.ap .pager .gap { color: var(--soft); }
+.ap .pager button:not([aria-current]):hover { background: var(--tile); }
+.ap .pager button[aria-current] { background: var(--color-mint); color: var(--color-forest); }
+.ap .pager .step { border-color: color-mix(in srgb, var(--color-mint) 45%, var(--color-forest)); }
+.ap :is(.ap-board, .ap-ports) button:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; }
+.ap .ap-ports button[aria-pressed='true']:focus-visible { outline-color: var(--color-forest); outline-offset: -4px; }
+
+/* Nothing to show without a script. */
+html:not(.js) .ap { display: none; }
+
+@media (hover: hover) {
+  .ap-ports button:not([aria-pressed='true']):hover { background: var(--tile); }
+  .ap-tabs button:hover { color: var(--color-paper); }
 }
-/* Phones: time | city with the flight under it | status. */
+
+/* Tablets and up: one line per flight. Time | city | flight | status. */
+@media (min-width: 44rem) {
+  .ap { --row: 4.5rem; --cols: 8.75rem minmax(0, 1.15fr) minmax(0, 1fr) minmax(8.5rem, auto); }
+  .ap-hall { column-gap: 2rem; padding-block: 3rem; }
+  .ap-art { width: 15rem; }
+  .ap-ports button { font-size: var(--text-h2); }
+  .ap-board { padding: 1rem 1.75rem 1.25rem; }
+  .ap-bar { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 1.5rem; border-bottom: 1px solid var(--color-line-dark); }
+  .ap-tabs { display: flex; gap: 2rem; margin: 0; border: 0; }
+  .ap-tabs button { min-height: 5rem; }
+  .ap-now { font-size: 2.375rem; }
+  .ap-cols, .ap-row { grid-template-columns: var(--cols); grid-template-areas: none; column-gap: 1.25rem; }
+  .ap-cols { display: grid; padding-block: 0.75rem 0.25rem; font-size: var(--text-small); color: var(--soft); }
+  .ap-row > *, .ap-wait i:nth-child(n) { grid-area: auto; }
+  .ap-time { justify-self: start; justify-content: flex-start; font-size: 1.5rem; }
+  .ap-time em { order: 0; flex-basis: 100%; padding-top: 0.125rem; }
+  .ap-city { display: flex; align-items: center; gap: 0.875rem; min-width: 0; }
+  .ap-city > span:last-child { font-size: 1.5rem; }
+  .ap-flight { gap: 0.75rem; }
+  .ap-logo { width: 2.25rem; height: 2.25rem; font-size: 0.75rem; }
+  .ap-id :is(bdi, span) { display: block; }
+  .ap-id bdi { display: table; font-size: 1rem; }
+  .ap-status { justify-items: start; font-size: 1rem; text-align: start; }
+  .ap-row.is-next { margin-inline: -1rem; padding: 0.375rem 1rem; }
+  .ap-wait i:nth-child(1) { width: 7rem; height: 2.125rem; border-radius: var(--radius-tag); }
+  .ap-wait i:nth-child(4) { width: 70%; }
+}
+/* Phones: an airline's logo says its name; the name stays for screen readers and for airlines without a logo. */
 @media (max-width: 43.99rem) {
-  /* The airport's name, the clock with the date beside it, then live: a line each. */
-  .ap-head { display: grid; gap: 0.25rem; padding-block: 0.75rem; }
-  .ap-name { display: contents; }
-  .ap-clock { order: 1; display: flex; align-items: baseline; gap: 0.625rem; }
-  .ap-state { order: 2; margin: 0; font-size: var(--text-small); }
-  .ap-now { font-size: 1.625rem; }
-  .ap-date { margin-top: 0; font-size: var(--text-small); }
-  /* Only the two tabs stay under the site header; the search scrolls away with the page, so the list keeps the screen. */
-  .ap-bar { display: contents; }
-  .ap-tabs { position: sticky; top: var(--hdr); z-index: 10; gap: 0; background: var(--color-paper); border-bottom: 2px solid var(--color-forest); }
-  .ap-tabs button { flex: 1; min-height: 3.5rem; }
-  .ap-search { width: 100%; margin-block: 0.75rem; }
-  .ap-cols { display: none; }
-  .ap-row { grid-template-columns: 2.75rem minmax(0, 1fr) auto; grid-template-areas: 'flag city time' 'flag flight status'; column-gap: 0.75rem; row-gap: 0; min-height: 4.75rem; padding-block: 0.75rem; }
-  .ap-city { display: contents; }
-  .ap-city span:last-child { grid-area: city; font-size: 1.25rem; line-height: 1.5; }
-  .ap-flag { grid-area: flag; width: 2.75rem; height: 2.75rem; }
-  .ap-row > .ap-time { grid-area: time; text-align: end; font-size: 1.125rem; line-height: 1.6; }
-  .ap-row > .ap-flight { grid-area: flight; }
-  .ap-row > .ap-status { grid-area: status; }
-  .ap-time small, .ap-time s { font-size: var(--text-micro); }
-  .ap-time em { font-size: var(--text-micro); }
-  .ap-status { font-size: var(--text-small); text-align: end; }
-  .ap-logo { display: none; }
-  .ap-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
-  .ap-id bdi { display: inline; font-size: var(--text-small); }
-  .ap-ports a { padding-inline: 0.875rem; }
-  .ap-wait i:nth-child(1) { grid-row: 1 / 3; width: 2.75rem; height: 2.75rem; border-radius: 50%; }
-  .ap-wait i:nth-child(4) { display: none; }
+  .ap-auto { display: none; }
+  .ap-logo.is-code { display: none; }
+  .ap-logo:not(.is-code) + .ap-id span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-/* A phone held sideways has no room for a second bar. */
-@media (max-height: 30rem) { .ap-bar, .ap-tabs { position: static; } }
+/* Wide screens: the words and the airfield stand beside the signs, which hang from the top of the hall. */
+@media (min-width: 75rem) {
+  .ap-hall { grid-template-columns: minmax(0, 1fr) 52rem; grid-template-rows: auto 1fr; column-gap: 3rem; padding-block: 4.5rem 0; }
+  .ap-intro { padding: 0.5rem 0 2rem; }
+  .ap-intro h2 { max-width: 5em; font-size: 3.5rem; line-height: 1.2; }
+  .ap-lead { margin-top: 1.25rem; font-size: var(--text-lead); }
+  .ap-live { margin-top: 1.5rem; }
+  .ap-art { width: 100%; grid-column: 1; }
+  .ap-signs { grid-column: 2; grid-row: 1 / 3; padding-bottom: 4rem; }
+  .ap-ports::before { display: block; height: 4.5rem; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .ap-list.is-in > li { animation: ap-in 0.32s var(--ease-out-rahal) both; animation-delay: calc(min(var(--i), 8) * 0.03s); }
-  @keyframes ap-in { from { opacity: 0; transform: translateY(8px); } }
+  .ap-flaps b { animation: ap-flap 0.32s var(--ease-out-rahal) both; }
+  @keyframes ap-flap { from { transform: scaleY(0); } }
+  .ap-list:not(.is-in) .ap-flaps b { animation: none; }
+  .ap-list.is-in > li { animation: ap-in 0.24s ease-out both; }
+  .ap-list.is-in > li, .ap-list.is-in .ap-flaps b { animation-delay: calc(var(--i) * 0.05s); }
+  @keyframes ap-in { from { opacity: 0; } }
   .ap-row.is-new::after { animation: ap-line 8s var(--ease-out-rahal) both; }
   @keyframes ap-line { from { transform: scaleX(0); } 9%, 88% { transform: none; opacity: 1; } to { opacity: 0; } }
-  .is-new-time .ap-time, .is-new-status .ap-status { animation: ap-roll 0.5s var(--ease-out-rahal) both; }
+  .ap-list .is-new-time .ap-flaps b { animation: ap-flap 0.5s var(--ease-out-rahal) both; }
+  .is-new-status .ap-status { animation: ap-roll 0.5s var(--ease-out-rahal) both; }
   @keyframes ap-roll { from { opacity: 0; transform: translateY(0.75em); } }
-  .ap-beat:has(+ .is-beat) .ap-turn { animation: ap-turn 60s linear both; }
-  @keyframes ap-turn { to { stroke-dashoffset: 0; } }
+  .ap[data-state='live'] :is(.ap-badge i, .lamp) { animation: ap-beat 2s ease-in-out infinite; }
+  @keyframes ap-beat { 50% { opacity: 0.35; } }
 }
-
-/* On the homepage: a part of the page, so nothing in it sticks to the top. */
-.ap.is-widget { padding-block: 0; }
-.is-widget .ap-head { align-items: center; padding-block: 0 0.75rem; }
-.is-widget .ap-head h2 { font-size: var(--text-h2); font-weight: 700; line-height: 1.35; }
-.is-widget .ap-ports { margin: 0; padding: 0; }
-.is-widget .ap-ports button { flex: none; min-height: 3rem; padding-inline: 1.125rem; border-radius: var(--radius-chip); font-weight: 700; color: var(--color-ink-60); transition: background-color 0.2s, color 0.2s; }
-.is-widget .ap-ports button[aria-pressed='true'] { background: var(--color-mint); color: var(--color-forest); }
-.is-widget :is(.ap-bar, .ap-tabs) { position: static; }
-@media (min-width: 64rem) { .is-widget .ap-head h2 { font-size: var(--text-h1); } }
-@media (max-width: 43.99rem) { .is-widget .ap-head { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; } .is-widget .ap-name { display: block; } }
-.is-widget .ap-list[aria-busy='true'] { opacity: 0.6; }

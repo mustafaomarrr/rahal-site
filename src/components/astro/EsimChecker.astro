@@ -11,6 +11,7 @@
  * - Without JS: the brands and the "check on the phone itself" tips still show; the search stays hidden.
  * - ?phone=<model> opens a result directly (shareable).
  */
+import Pager from './Pager.astro'
 import { Icon } from '../ui/Icon'
 import '../../styles/esim.css'
 import { formatNumber, localePath, pick, type Locale } from '../../lib/i18n'
@@ -51,7 +52,7 @@ const payload = {
   notes: t.notes,
   t: {
     status: t.status, verdict: t.verdict, sure: t.sure, cta: t.cta, noAdvice: t.noAdvice, another: t.another,
-    source: t.source, notFound: t.notFound, more: t.more, detect: t.detect, empty: t.empty, done: t.sheet.done, live: t.live,
+    source: t.source, notFound: t.notFound, detect: t.detect, empty: t.empty, done: t.sheet.done, live: t.live,
   },
   plansHref: L(plansHref),
   /** Install guide per phone brand (brands without their own guide get "other Android"). */
@@ -113,7 +114,7 @@ const uid = sheet ? `${locale}-sheet` : locale
       </div>
       <p class="sr-only" id={`esim-results-label-${uid}`}>{t.results}</p>
       <ul id={`esim-list-${uid}`} role="listbox" aria-labelledby={`esim-results-label-${uid}`} class="esim-rows" data-esim-list></ul>
-      <button type="button" class="es-link mt-1" hidden data-esim-more></button>
+      <Pager locale={locale} name="phones" class="mt-5" />
     </div>
 
     <!-- Answer -->

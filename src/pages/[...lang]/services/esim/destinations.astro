@@ -7,6 +7,7 @@
  * Data: src/data/esim-destinations.ts (countries from countries.ts, names from places.ts or the browser).
  * Words: src/i18n/pages/esim-destinations.ts. Sample coverage; Rahal's real list is still owed (Q33).
  */
+import Pager from '../../../../components/astro/Pager.astro'
 import Base from '../../../../layouts/Base.astro'
 import PageHero from '../../../../components/astro/PageHero.astro'
 import { Icon } from '../../../../components/ui/Icon'
@@ -33,7 +34,6 @@ const lineFor = (code: string) => {
 
 const countries = esimCountries(locale)
 const popular = POPULAR.map((code) => ({ code, name: esimName(code, locale), flag: flag(code), line: t.local }))
-const FIRST = 24
 const regions = REGIONS.map((r) => {
   const codes = countriesOf(r)
   return { ...r, codes, label: say(r.name, locale), sub: say(r.line, locale), names: codes.map((c) => esimName(c, locale)).sort((a, b) => new Intl.Collator(locale === 'ku' ? 'ckb' : locale).compare(sortKey(a), sortKey(b))) }
@@ -118,6 +118,7 @@ const itemList = {
             ))
           }
         </ul>
+        <Pager locale={locale} name="found" />
         <div class="dst-empty" hidden data-dst-empty>
           <div>
             <h2 class="font-bold">{t.empty.title}</h2>
@@ -166,8 +167,8 @@ const itemList = {
           </h2>
           <ul class="dst-grid dst-all mt-4" data-dst-all>
             {
-              countries.map((c, i) => (
-                <li class:list={[i >= FIRST && 'dst-more']}>
+              countries.map((c) => (
+                <li>
                   <a href={go(c.code)} class="dst-row">
                     <span class="dst-flag" aria-hidden="true"><img src={c.flag} alt="" width="40" height="40" loading="lazy" decoding="async" /></span>
                     <span class="min-w-0 flex-1">
@@ -180,9 +181,7 @@ const itemList = {
               ))
             }
           </ul>
-          <button type="button" class="btn btn-outline mt-6 w-full sm:w-auto" hidden data-dst-show-all>
-            {t.showAll.replace('{n}', num(countries.length))}
-          </button>
+          <Pager locale={locale} name="countries" />
         </div>
 
         <!-- Regions -->
@@ -264,7 +263,6 @@ const itemList = {
     transition: border-color 0.2s;
   }
   .dst-row:hover { border-block-end-color: var(--color-forest); }
-  :global(html.js) .dst-all:not(.is-open) .dst-more { display: none; }
 
   .dst-empty { max-inline-size: 40rem; padding-block: 1rem; }
 

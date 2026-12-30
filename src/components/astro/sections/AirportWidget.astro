@@ -1,15 +1,18 @@
 ---
 /**
- * Homepage: Iraq's airports, live (Dec 30 2026; it was a page of its own per airport, /flights/baghdad-airport …, which
- * now lead here). Who leaves and who lands, five flights, and "show all" for the rest. Two airports send live flights
- * today, so two are offered: add a code to AIRPORTS when airport/feed.js has a source for it.
+ * Homepage: Iraq's airports, live, as the board that hangs in a departures hall (Dec 30 2026). Two signs hang from the
+ * ceiling, one under the other: which airport, then its board with the clock, who leaves or lands, five flights a page.
+ * Two airports send live flights today, so two are offered: add a code to AIRPORTS when airport/feed.js has a source for it.
  *
  * Flights: /api/airport-flights?airport=EBL (airport/feed.js), every minute while the page is in view, and only once the
- * widget is near the screen (src/scripts/airport.ts). Names: src/data/airport-names.ts. Copy: src/i18n/pages/airport.ts.
+ * board is near the screen (src/scripts/airport.ts). Look: src/styles/airport.css. Names: src/data/airport-names.ts.
+ * Copy: src/i18n/pages/airport.ts.
  */
 import { getImage } from 'astro:assets'
 import '../../../styles/airport.css'
+import airfield from '../../../assets/airport/airfield.svg?raw'
 import IconPaths from '../IconPaths.astro'
+import Pager from '../Pager.astro'
 import { Icon } from '../../ui/Icon'
 import { numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { liveImage } from '../../../lib/images'
@@ -26,63 +29,76 @@ const t = pick(airportCopy, locale, 'airport')
 const half = pick(flightBoard, locale, 'flight-board')
 const airports = AIRPORTS.map((c) => ({ code: c, name: say(places.find((p) => p.code === c)!.name, locale) }))
 
-// code → [name in this language, '', its country's flag]
-const cities: Record<string, [string, string, string]> = {}
+// code → [name in this language, its country's flag]
+const cities: Record<string, [string, string]> = {}
 const byName: Record<string, string> = {}
 for (const p of places) {
   if (p.kind === 'esim') continue
-  cities[p.code] = [say(p.name, locale), '', p.country ? flag(p.country) : '']
+  cities[p.code] = [say(p.name, locale), p.country ? flag(p.country) : '']
   if (p.name.en) byName[p.name.en] = p.code
 }
 for (const [c, n] of Object.entries(AIRPORT_CITIES)) {
-  cities[c] = [n[locale], '', flag(n.country)]
+  cities[c] = [n[locale], flag(n.country)]
   byName[n.en] ??= c
 }
 Object.assign(byName, CITY_BY_NAME)
-const airlines: Record<string, [string, string, string]> = {}
+const airlines: Record<string, [string, string]> = {}
 for (const [c, n] of Object.entries(AIRPORT_AIRLINES)) {
   const img = n.logo && liveImage(site.partners.airlines.find((a) => a.id === n.logo)?.image)
-  airlines[c] = [n[locale], '', img ? (await getImage({ src: img, width: 96, height: 96, format: 'webp' })).src : '']
+  airlines[c] = [n[locale], img ? (await getImage({ src: img, width: 96, height: 96, format: 'webp' })).src : '']
 }
 const setup = {
   airport: AIRPORTS[0],
-  t: { live: t.live, auto: t.auto, updated: t.updated, ago: t.ago, tomorrow: t.tomorrow, none: t.none, late: t.late, down: t.down, off: Object.fromEntries(airports.map((a) => [a.code, t.off.replace('{city}', a.name)])), moved: t.moved, was: t.was, status: t.status, am: half.am, pm: half.pm },
+  t: { live: t.live, paused: t.paused, loading: t.loading, updated: t.updated, ago: t.ago, left: t.left, tomorrow: t.tomorrow, none: t.none, late: t.late, down: t.down, off: Object.fromEntries(airports.map((a) => [a.code, t.off.replace('{city}', a.name)])), moved: t.moved, was: t.was, status: t.status, am: half.am, pm: half.pm },
   date: numberLocale[locale], cities, byName, airlines,
 }
 const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as const
 ---
 
-<section id="airports" class="scroll-mt-20 border-t border-line py-10 lg:py-16" aria-labelledby="airports-title">
-  <div class="ap is-widget container-x" data-airport data-show="dep">
-    <div class="ap-head">
-      <div class="ap-name">
-        <h2 id="airports-title">{t.menu.label}</h2>
-        <div class="ap-state">
-          <svg class="ap-beat" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" /><circle class="ap-turn" cx="10" cy="10" r="8.5" pathLength="1" /><circle class="ap-dot" cx="10" cy="10" r="4" /></svg>
-          <p class="ap-live" data-ap-live><span>{t.loading}</span></p>
-        </div>
-        <p class="sr-only" role="status" data-ap-say></p>
-        <p hidden><time data-ap-now></time><span data-ap-date></span></p>
+<section id="airports" class="ap scroll-mt-(--hdr)" aria-labelledby="airports-title" data-airport data-show="dep" data-state="wait">
+  <div class="ap-hall container-x">
+    <div class="ap-intro">
+      <h2 id="airports-title">{t.title}</h2>
+      <p class="ap-lead">{t.lead}</p>
+      <div class="ap-live">
+        <p class="ap-badge"><i aria-hidden="true"></i><span data-ap-badge>{t.loading}</span></p>
+        <p class="ap-line"><span class="ap-auto">{t.auto} · </span><span data-ap-line></span></p>
       </div>
+      <p class="sr-only" role="status" data-ap-say></p>
+    </div>
+    <div class="ap-art" aria-hidden="true" set:html={airfield} />
+
+    <div class="ap-signs">
       <div class="ap-ports" role="group" aria-label={t.airports}>
-        {airports.map((a, i) => <button type="button" data-ap-port={a.code} aria-pressed={i === 0 ? 'true' : 'false'}>{a.name}</button>)}
+        {airports.map((a, i) => <button type="button" data-ap-port={a.code} aria-pressed={i === 0 ? 'true' : 'false'}>{a.name}<bdi dir="ltr" aria-hidden="true">{a.code}</bdi></button>)}
+      </div>
+
+      <div class="ap-board">
+        <div class="ap-bar">
+          <div class="ap-clock">
+            <p>{t.clock}</p>
+            <time class="ap-now" data-ap-now><span class="sr-only" data-ap-now-text></span><span class="ap-flaps" dir="ltr" aria-hidden="true" data-ap-now-flaps><i></i><i class="is-sep">:</i><i></i><i></i></span><small data-ap-now-half></small></time>
+          </div>
+          <div class="ap-tabs" role="group" aria-labelledby="airports-title">
+            {tabs.map(([kind, label, icon]) => <button type="button" data-ap-tab={kind} aria-pressed={kind === 'dep' ? 'true' : 'false'}><Icon name={icon} className="size-6" />{label}</button>)}
+          </div>
+        </div>
+
+        <div class="ap-cols" aria-hidden="true">
+          <span>{t.cols.time}</span><span data-for="dep">{t.cols.dep}</span><span data-for="arr">{t.cols.arr}</span><span>{t.cols.flight}</span><span>{t.cols.status}</span>
+        </div>
+        <div class="ap-stage">
+          <ol class="ap-list" data-ap-list aria-busy="true">
+            {Array.from({ length: 5 }, () => <li class="ap-row ap-wait" aria-hidden="true"><i /><i /><i /><i /></li>)}
+          </ol>
+          <div class="ap-empty" data-ap-empty hidden><span class="ap-flaps" dir="ltr" aria-hidden="true"><i>–</i><i>–</i><i class="is-sep">:</i><i>–</i><i>–</i></span><p data-ap-empty-text></p></div>
+        </div>
+        <div class="ap-pages"><Pager locale={locale} name="airport" /></div>
       </div>
     </div>
-
-    <div class="ap-bar">
-      <div class="ap-tabs" role="group" aria-labelledby="airports-title">
-        {tabs.map(([kind, label, icon]) => <button type="button" data-ap-tab={kind} aria-pressed={kind === 'dep' ? 'true' : 'false'}><Icon name={icon} className="size-6" />{label}</button>)}
-      </div>
-    </div>
-
-    <ol class="ap-list" data-ap-list aria-busy="true">
-      {Array.from({ length: 5 }, () => <li class="ap-row ap-wait" aria-hidden="true"><i /><i /><i /><i /></li>)}
-    </ol>
-    <p class="ap-empty" data-ap-empty hidden></p>
-    <button type="button" class="btn btn-grey ap-more" data-ap-more hidden>{t.more}</button>
-    <IconPaths names={['place']} />
-    <script is:inline type="application/json" data-ap-setup set:html={JSON.stringify(setup).replace(/</g, '\\u003c')} />
   </div>
+  <IconPaths names={['place']} />
+  <script is:inline type="application/json" data-ap-setup set:html={JSON.stringify(setup).replace(/</g, '\\u003c')} />
 </section>
 
 <script>

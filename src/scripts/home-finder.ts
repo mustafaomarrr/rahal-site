@@ -117,6 +117,16 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     pop.style.top = `${fr.bottom - form.getBoundingClientRect().top + 8}px`
   }
 
+  /** Laptops: when the panel would end below the screen, the page moves up just enough, and never past the search bar. */
+  const bring = () => {
+    if (!open || !desktop.matches) return
+    const below = open.pop.getBoundingClientRect().bottom + 16 - window.innerHeight
+    if (below <= 0) return
+    const head = document.querySelector('header')?.getBoundingClientRect().height ?? 0
+    const room = open.field.closest<HTMLElement>('.frame')!.getBoundingClientRect().top - head - 12
+    if (room > 0) window.scrollBy({ top: Math.min(below, room), behavior: reduce.matches ? 'auto' : 'smooth' })
+  }
+
   /* ── Motion: exits run at about 70% of the entry, then the element hides; skipped under reduced motion ── */
   const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)'
   const EASE_IN = 'cubic-bezier(0.4, 0, 1, 1)'
@@ -200,6 +210,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
     place()
     const first = desktop.matches ? pop.querySelector<HTMLElement>('[data-filter], [data-option], [data-trip]:checked, .cal-day:not(:disabled), [data-dec]') : pop.querySelector<HTMLElement>('[data-close]')
     first?.focus({ preventScroll: true })
+    bring()
   }
 
   const next = (field: HTMLButtonElement) => {

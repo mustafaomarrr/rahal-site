@@ -8,6 +8,7 @@
  * Without JavaScript the filter is hidden and every post shows. Data: src/data/blog.ts and src/lib/blog.ts.
  */
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import Pager from '../../../components/astro/Pager.astro'
 import PostItem from './_PostItem.astro'
 import Select from '../../../components/astro/Select.astro'
 import { Icon } from '../../../components/ui/Icon'
@@ -94,6 +95,7 @@ const forms = t.blog.results
       ))
     }
   </ul>
+  <Pager locale={locale} name="blog" />
 </section>
 
 <style>

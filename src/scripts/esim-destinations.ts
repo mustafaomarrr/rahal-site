@@ -1,8 +1,9 @@
 /**
  * eSIM destinations page: search across every country and bundle (Arabic, English, Kurdish, aliases),
- * the "show all countries" button and ?tab= / ?q= deep links.
+ * 24 to a page, and ?tab= / ?q= deep links.
  */
 import { fold, score } from '../lib/search'
+import { createPager } from './pager'
 
 const form = document.querySelector<HTMLFormElement>('[data-dst-form]')
 const input = document.querySelector<HTMLInputElement>('[data-dst-q]')
@@ -13,13 +14,14 @@ const countEl = document.querySelector<HTMLElement>('[data-dst-count]')
 const empty = document.querySelector<HTMLElement>('[data-dst-empty]')
 const rows = [...document.querySelectorAll<HTMLLIElement>('[data-dst-list] > li')]
 const all = document.querySelector<HTMLElement>('[data-dst-all]')
-const showAll = document.querySelector<HTMLButtonElement>('[data-dst-show-all]')
+const pagerOf = (name: string) => document.querySelector<HTMLElement>(`[data-pager="${name}"]`)!
 
 if (form && input && results && browse && countEl && empty) {
   const lang = document.documentElement.lang || 'ar'
   const nf = new Intl.NumberFormat(`${lang === 'ckb' ? 'ckb' : lang}-u-nu-latn`)
   // Count wording comes from the page ("{n} results").
   const template = (n: number) => (countEl.dataset.tpl ?? '{n}').replace('{n}', nf.format(n))
+  const found = createPager(pagerOf('found'), { size: 24, top: results })
   const hay = rows.map((li) => (li.dataset.hay ?? '').split('|'))
   const isRegion = rows.map((li) => li.hasAttribute('data-region'))
   // Screen readers hear a short count once typing pauses, and "not found" once, not on every key
@@ -61,6 +63,7 @@ if (form && input && results && browse && countEl && empty) {
       x.li.hidden = false
       x.li.style.order = String(k)
     })
+    found.show(ranked.map((x) => x.li))
     results.hidden = false
     browse.hidden = true
     empty.hidden = ranked.length > 0
@@ -97,14 +100,6 @@ if (form && input && results && browse && countEl && empty) {
   if (tab) document.querySelector<HTMLButtonElement>(`[data-dst-tab="${CSS.escape(tab)}"]`)?.click()
 }
 
-if (all && showAll) {
-  showAll.hidden = false
-  showAll.addEventListener('click', () => {
-    const firstHidden = all.querySelector<HTMLElement>('.dst-more a')
-    all.classList.add('is-open')
-    showAll.hidden = true
-    firstHidden?.focus()
-  })
-}
+if (all) createPager(pagerOf('countries'), { size: 24, top: all }).show([...all.children] as HTMLElement[])
 
 export {}
