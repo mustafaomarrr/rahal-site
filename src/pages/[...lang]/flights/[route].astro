@@ -7,6 +7,7 @@
  */
 import Base from '../../../layouts/Base.astro'
 import HomeFinder from '../../../components/astro/HomeFinder.astro'
+import { HERO_PHOTO } from '../../../data/home'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Card from '../../../components/astro/Card.astro'
 import RowHead from '../../../components/astro/RowHead.astro'
@@ -60,8 +61,8 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
 ---
 
 <Base locale={locale} path={r.path} pageId="flights" title={title} description={description} jsonLd={jsonLd} noindex={!r.index} share={{ kind: 'route', guide: r.guide, place: to }}>
-  <HomeFinder locale={locale} service="flights" compact title={heading} sub={fill(c.hero.lead)} from={r.from} to={r.to}>
-    <Breadcrumbs slot="crumbs" locale={locale} ld={r.index} items={[{ label: u.nav.flights, href: '/services/flights' }, { label: heading }]} />
+  <HomeFinder locale={locale} service="flights" compact look="plain" photo={HERO_PHOTO} title={heading} sub={fill(c.hero.lead)} from={r.from} to={r.to}>
+    <Breadcrumbs slot="crumbs" locale={locale} show={false} ld={r.index} items={[{ label: u.nav.flights, href: '/services/flights' }, { label: heading }]} />
   </HomeFinder>
 
   <!-- Route facts -->

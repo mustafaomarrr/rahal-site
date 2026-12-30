@@ -39,6 +39,8 @@ import TeamBlock from '../../components/astro/sections/TeamBlock.astro'
 import NewsletterBlock from '../../components/astro/sections/NewsletterBlock.astro'
 import WhereToGo from '../../components/astro/sections/WhereToGo.astro'
 import HomePersonal from '../../components/astro/sections/HomePersonal.astro'
+import AirportWidget from '../../components/astro/sections/AirportWidget.astro'
+import HomeTeam from '../../components/astro/sections/HomeTeam.astro'
 import HomeBanners from '../../components/astro/sections/HomeBanners.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatDate, formatNumber, localeParams, localePath, pick, tr, type Locale } from '../../lib/i18n'
@@ -342,6 +344,12 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'R
 
   <!-- Popular flights from Baghdad: links to the route pages (src/data/popular-routes.ts) -->
   {HOME_SECTIONS.routes && <PopularRoutes locale={locale} />}
+
+  <!-- 15b · Iraq's airports, live: who leaves and who lands -->
+  {HOME_SECTIONS.airports && <AirportWidget locale={locale} />}
+
+  <!-- 15c · Maktab Rahal and careers: two banners -->
+  {HOME_SECTIONS.teamBanners && <HomeTeam locale={locale} />}
 
   <!-- 16 · Before you pay: the questions that hold people back (help page data, unchanged), and a person on WhatsApp -->
   <section class="border-t border-line py-10 lg:py-16 cv-auto" style="--cv: 430px; --cv-l: 300px" aria-labelledby="faq-title">

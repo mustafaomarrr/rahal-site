@@ -12,6 +12,8 @@
  * - every field opens a panel (popover on laptops, bottom sheet on phones) with popular picks, a two-month
  *   range calendar or steppers, and the page dims behind it; picking a value moves on to the next field;
  * - popular chips under the frame; the offers row follows.
+ * - Dec 30 2026: the service pages, the route pages and the 404 use the homepage's top too (look="plain" with the same
+ *   picture), so moving between them only changes the words and the open tab. `compact` = a longer headline, set smaller.
  * - look="plain" (homepage, Dec 24 2026): no photo. The headline, then the services and their fields
  *   in one white card on a light page, the way Rahal Corporate's home opens. Service pages keep the photo band.
  * - look="bar" (flight results): the card alone, with the fields of one service, so a search can be changed in place.
@@ -117,8 +119,8 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
     {!plain && <Photo src="live/misc/mountain-hero.webp" alt="" widths={[640, 1024, 1600]} sizes="100vw" priority class="hero-photo" imgClass="absolute inset-0 size-full object-cover" />}
     {!plain && <div class="hero-veil" aria-hidden="true"></div>}
     <div class:list={[bar ? 'relative' : 'container-x relative', bar ? '' : plain ? (scene ? 'pb-10 lg:pb-24' : 'pt-6 pb-6 lg:pt-16 lg:pb-16') : ['pb-0', compact ? 'pt-4 lg:pt-8' : 'pt-10 lg:pt-24']]}>
-      {Astro.slots.has('crumbs') && <div class="crumbs mb-2"><slot name="crumbs" /></div>}
-      {!bar && <div class:list={scene ? 'words' : ['max-w-[44rem]', plain && 'mx-auto text-center']}>
+      {Astro.slots.has('crumbs') && <div class:list={['crumbs', scene ? 'has-[nav,p]:pt-2' : 'mb-2']}><slot name="crumbs" /></div>}
+      {!bar && <div class:list={scene ? ['words', compact && 'is-long'] : ['max-w-[44rem]', plain && 'mx-auto text-center']}>
         <h1 id="home-title" class:list={['font-bold', !plain && 'text-paper', scene ? '' : plain ? 'text-[1.625rem] leading-[1.35] sm:text-h1 lg:text-[3rem] lg:leading-[1.2]' : compact ? 'text-[1.75rem] leading-[1.3] sm:text-h1 lg:text-[3rem] lg:leading-[1.2]' : 'text-[2rem] leading-[1.25] sm:text-h1 lg:text-[3.75rem] lg:leading-[1.15]']}>
           {title ?? `${t.heading.lead} ${t.heading.accent}`}
         </h1>
@@ -375,7 +377,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   </div>
 
   <!-- Under the frame, on white: quick picks for the open service -->
-  {quick && <div class="container-x quick flex items-center gap-2 overflow-x-auto pt-16 pb-8 sm:flex-wrap sm:overflow-visible lg:pt-[4.5rem] lg:pb-10">
+  {quick && <div class:list={['container-x quick flex items-center gap-2 overflow-x-auto pb-8 sm:flex-wrap sm:overflow-visible lg:pb-10', scene ? 'pt-6 lg:pt-8' : 'pt-16 lg:pt-[4.5rem]']}>
     <span class="me-1 text-small font-bold text-soft">{f.quick}</span>
     {cities.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="flights" data-quick="fld-to" data-value={o.code} data-label={`${o.city} (${o.code})`}>{o.city}</button>)}
     {cities.filter((o) => o.popular).map((o) => <button type="button" class="chip quick-chip" data-for="hotels" data-quick="fld-dest" data-value={o.code} data-label={o.city}>{o.city}</button>)}
@@ -407,6 +409,8 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   /* Hero: a real Rahal travel photo under a flat forest veil (one solid layer, no gradient) so the white
      headline stays readable; the band runs taller on laptops so the photo reads as a place. */
   .hero { position: relative; }
+  /* The header lies on the picture (Header.astro), so the words start below it. */
+  .has-scene .hero { padding-top: var(--hdr); }
   /* No isolation here: the popovers inside must stack above the page scrim, which sits outside the hero.
      Photo, veil and content paint in DOM order instead. */
   .hero :global(.hero-photo) { position: absolute; inset: 0; margin: 0; }
@@ -415,6 +419,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .hero h1, .hero p { text-wrap: balance; }
   .crumbs :global(a), .crumbs :global(span), .crumbs :global(svg) { color: color-mix(in srgb, var(--color-paper) 85%, transparent); }
   .crumbs :global([aria-current]) { color: var(--color-paper); }
+  .is-plain .crumbs :global(:is(a, span, svg)) { color: var(--color-forest); }
   .svc [data-tab-pill] { background: var(--color-paper); }
   .svc-tab { color: color-mix(in srgb, var(--color-mint) 85%, transparent); transition: color 0.2s; }
   .svc-tab:hover { color: var(--color-paper); }
@@ -431,11 +436,16 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .words h1 { font-size: clamp(2rem, 10.2vw, 3.25rem); line-height: 1.2; }
   /* English is almost twice as long: two lines at every size, clear of the plane in the picture. */
   .words h1:lang(en) { max-width: 11em; margin-inline: auto; }
+  /* Service pages: whole sentences, so a step smaller. */
+  .words.is-long h1 { max-width: 22em; margin-inline: auto; font-size: clamp(1.625rem, 7.2vw, 2.5rem); line-height: 1.3; }
   .words p { max-width: 54rem; margin: 0.5rem auto 0; font-size: clamp(1rem, 4.6vw, 1.375rem); line-height: 1.5; }
   @media (min-width: 40rem) { .words { --gap: clamp(1.5rem, 6svh, 4rem); } }
   @media (min-width: 64rem) {
     .words { --gap: clamp(2rem, 8.5svh, 5.5rem); }
     .words h1 { font-size: clamp(3.25rem, 4.6vw, 4.25rem); line-height: 1.15; }
+    /* Small enough to stay clear of the plane in the picture; the space above puts the card where the homepage has it. */
+    .words.is-long { padding-top: calc(var(--gap) + 1.5rem); }
+    .words.is-long h1 { font-size: clamp(2.25rem, 2.8vw, 2.75rem); line-height: 1.3; }
     .words p { margin-top: 0.75rem; font-size: clamp(1.25rem, 1.7vw, 1.5rem); }
   }
   /* A phone held sideways: the search matters more than the size of the words. */
@@ -444,7 +454,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0.5rem 0.5rem 0; border-bottom: 1px solid var(--color-grey-200); }
   .card-tab { position: relative; display: flex; min-width: 0; min-height: 5.5rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; border-radius: 1rem 1rem 0 0; color: var(--color-forest); font-size: var(--text-small); font-weight: 500; line-height: 1.5; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 0.2s; }
   .card-tab::after { content: ''; position: absolute; inset-inline: 0.75rem; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--color-forest); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
-  .card-tab[aria-selected='true'] { background: var(--color-page-top); font-weight: 700; }
+  .card-tab[aria-selected='true'] { background: var(--color-tint); font-weight: 700; }
   .card-tab[aria-selected='true']::after { transform: none; }
   .card-tab:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -4px; }
   @media (hover: hover) { .card-tab[aria-selected='false']:hover { background: var(--color-grey-50); } }

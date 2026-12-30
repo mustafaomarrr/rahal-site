@@ -1,5 +1,6 @@
 /**
- * An airport's flights, live (/flights/baghdad-airport, /flights/erbil-airport …).
+ * Iraq's airports, live: the homepage's widget (components/astro/sections/AirportWidget.astro).
+ * - Starts when it is about to be seen, so the homepage itself loads nothing for it.
  * - Asks /api/airport-flights?airport=… every minute while the page is in view, and again as soon as the tab comes back.
  *   The ring beside "live" fills until the next ask, and "last update … minutes ago" counts by itself.
  * - "Live" and the time of the last update show only for flights that really are fresh. When the source is late the
@@ -7,13 +8,13 @@
  * - An airport nobody sends us live flights for says so, with nothing in the list.
  * - A flight whose time or status just changed: the new word or time rolls in, over a volt line that stays a few seconds.
  */
-import { STATUS_TONE, ago, clock, dayOf, isLive, matches, shownStatus, upcoming, type Ago, type Feed, type Flight, type Kind, type ShownStatus } from '../lib/airport-board'
+import { STATUS_TONE, ago, clock, dayOf, isLive, shownStatus, upcoming, type Ago, type Feed, type Flight, type Kind, type ShownStatus } from '../lib/airport-board'
 import { iconSvg } from '../lib/icon-client'
 import { dateLocale } from '../lib/date-locale'
 
 interface Setup {
   airport: string
-  t: { live: string; auto: string; updated: string; ago: Ago; tomorrow: string; none: string; noMatch: string; late: string; down: string; off: string; moved: string; was: string; am: string; pm: string; status: Record<ShownStatus, string> }
+  t: { live: string; auto: string; updated: string; ago: Ago; tomorrow: string; none: string; late: string; down: string; off: Record<string, string>; moved: string; was: string; am: string; pm: string; status: Record<ShownStatus, string> }
   date: string
   cities: Record<string, [name: string, hay: string, flag: string]>
   byName: Record<string, string>
@@ -24,18 +25,19 @@ const EVERY = 60_000
 /** A changed flight keeps its line this long. */
 const MARK = 8_000
 /** Flights shown before "show all". */
-const FIRST = 12
+const FIRST = 5
 
 const root = document.querySelector<HTMLElement>('[data-airport]')
 if (root) {
   const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-ap-${name}]`)!
-  const { airport, t, date, cities, byName, airlines } = JSON.parse($('setup').textContent || '{}') as Setup
-  const list = $('list'), live = $('live'), empty = $('empty'), more = $('more'), q = $<HTMLInputElement>('q'), clear = $('clear')
+  const setup = JSON.parse($('setup').textContent || '{}') as Setup
+  let airport = setup.airport
+  const { t, date, cities, byName, airlines } = setup
+  const list = $('list'), live = $('live'), empty = $('empty'), more = $('more')
   const time = $<HTMLTimeElement>('now')
-  const params = new URLSearchParams(location.search)
   const dates = new Intl.DateTimeFormat(dateLocale(date), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Baghdad' })
 
-  let kind: Kind = params.get('show') === 'arr' ? 'arr' : 'dep'
+  let kind: Kind = 'dep'
   let feed: Feed | null = null
   let failed = false
   let all = false
@@ -123,7 +125,7 @@ if (root) {
     root.classList.toggle('is-none', off)
     if (off) {
       empty.hidden = false
-      empty.textContent = t.off
+      empty.textContent = t.off[airport]
       more.hidden = true
       return
     }
@@ -133,17 +135,15 @@ if (root) {
     if (!side && !failed && !feed) return
     line(now)
 
-    const query = q.value
-    clear.hidden = !query
-    const rows = side ? upcoming(side.flights, now).filter((f) => matches(f, query, `${placeOf(f)[1]} ${lineOf(f)[1]}`)) : []
-    const shown = all || query ? rows : rows.slice(0, FIRST)
+    const rows = side ? upcoming(side.flights, now) : []
+    const shown = all ? rows : rows.slice(0, FIRST)
     more.hidden = shown.length === rows.length
     empty.hidden = !side || rows.length > 0
-    empty.textContent = query ? t.noMatch : t.none
+    empty.textContent = t.none
     list.setAttribute('aria-busy', 'false')
 
     // Rebuilt only when something on it changed, so the page stays still in between.
-    const key = JSON.stringify([kind, isNow, shown.map((f) => [f.no, f.at, isNow ? shownStatus(f, now) : ''])])
+    const key = JSON.stringify([airport, kind, isNow, shown.map((f) => [f.no, f.at, isNow ? shownStatus(f, now) : ''])])
     if (key === drawn && !enter) return
     drawn = key
     let day = dayOf(now)
@@ -173,29 +173,26 @@ if (root) {
   const show = (next: Kind) => {
     kind = next
     root.dataset.show = kind
-    // Another airport opens on the same side.
-    root.querySelectorAll<HTMLAnchorElement>('[data-ap-port]').forEach((a) => { a.search = kind === 'arr' ? '?show=arr' : '' })
     root.querySelectorAll('[data-ap-tab]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.apTab === kind)))
   }
-  /** The address follows the view, so it can be sent to whoever is waiting at the airport. */
-  const remember = () => {
-    const url = new URL(location.href)
-    if (kind === 'arr') url.searchParams.set('show', 'arr')
-    else url.searchParams.delete('show')
-    if (q.value.trim()) url.searchParams.set('q', q.value.trim())
-    else url.searchParams.delete('q')
-    history.replaceState(history.state, '', url)
-  }
-
   root.querySelectorAll<HTMLElement>('[data-ap-tab]').forEach((b) => b.addEventListener('click', () => {
     show(b.dataset.apTab as Kind)
     all = false
     draw(true)
-    remember()
   }))
-  q.addEventListener('input', () => { draw(); remember() })
-  clear.addEventListener('click', () => { q.value = ''; draw(); remember(); q.focus() })
-  $('form').addEventListener('submit', (e) => { e.preventDefault(); q.blur() })
+  const ports = [...root.querySelectorAll<HTMLElement>('[data-ap-port]')]
+  ports.forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.apPort === airport) return
+    airport = b.dataset.apPort!
+    ports.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    feed = null
+    failed = false
+    all = false
+    drawn = ''
+    seen.clear()
+    list.setAttribute('aria-busy', 'true')
+    void load()
+  }))
   more.addEventListener('click', () => {
     const at = list.children.length
     all = true
@@ -210,16 +207,19 @@ if (root) {
   const load = async (again = false) => {
     if (!again) last = Date.now()
     const first = !feed
+    const asked = airport
     try {
       const res = await fetch(`/api/airport-flights?airport=${airport}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(20_000) })
       if (!res.ok) throw new Error(String(res.status))
       const got = (await res.json()) as Feed
+      if (asked !== airport) return // another airport was picked meanwhile
       // One side can be missing for a moment: keep the copy already here, with its own time.
       feed = { ...got, dep: got.dep ?? feed?.dep ?? null, arr: got.arr ?? feed?.arr ?? null }
       failed = false
       // The shared copy had run out and a new one is being fetched right now: take that instead of waiting a minute.
       if (!again && res.headers.get('x-vercel-cache') === 'STALE') window.setTimeout(() => void load(true), 4_000)
     } catch {
+      if (asked !== airport) return
       failed = true
     }
     draw(first)
@@ -231,17 +231,22 @@ if (root) {
     live.classList.add('is-beat')
   }
 
-  q.value = params.get('q') ?? ''
   show(kind)
-  root.querySelector('[data-ap-port][aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
-  draw()
-  void load()
+  let started = false
+  const near = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return
+    near.disconnect()
+    started = true
+    draw()
+    void load()
+  }, { rootMargin: '400px 0px' })
+  near.observe(root)
   window.setInterval(() => { if (feed && feed.error !== 'no_source' && document.visibilityState === 'visible') line(Date.now()) }, 5_000)
   // The clock turns with the minute.
-  const tick = () => { draw(); window.setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50) }
+  const tick = () => { if (started) draw(); window.setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50) }
   window.setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50)
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') return
+    if (!started || document.visibilityState !== 'visible') return
     draw()
     if (Date.now() - last > 10_000) void load()
     else later(EVERY - (Date.now() - last))

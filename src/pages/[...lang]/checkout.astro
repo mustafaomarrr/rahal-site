@@ -903,7 +903,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import { findPromo, promoOff } from '../../lib/promo'
   import { sampleTraveller } from '../../lib/sample-traveller'
   import type { PromoCode } from '../../data/promo-codes'
-  import { resumeDraft } from '../../scripts/checkout-draft'
+  import { keepForm, resumeDraft } from '../../scripts/checkout-draft'
   import { initSavedTravellers } from '../../scripts/checkout-saved'
   import { dateLocale } from '../../lib/date-locale'
   import { work } from '../../scripts/loader'
@@ -1036,6 +1036,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       else closeGateway()
     })
     let booked = false
+    let forgetForm: (() => void) | undefined
     window.addEventListener('popstate', () => {
       if (booked) return
       if (!gw.hidden) { hideGateway(); return } // Back from the payment page closes it, nothing beneath it moves
@@ -1519,6 +1520,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       showGateway('proc')
       paying = window.setTimeout(() => {
         booked = true
+        forgetForm?.()
         gw.hidden = true
         ;[$('[data-chrome]'), $('.co-grid')].forEach((el) => (el.hidden = true))
         // The number typed at checkout, which a signed-in one only pre-fills.
@@ -1555,6 +1557,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     // A draft from My bookings reopens at the step it was saved at (never past details still missing), with its
     // travellers filled in.
     const draftStep = resumeDraft(root, cfg.steps, total(), money)
+    // Any other visit: a refresh brings back what was typed for this trip.
+    if (!new URLSearchParams(location.search).has('draft')) forgetForm = keepForm(root)
     if (draftStep > 0) go(travellersOk() ? draftStep : Math.min(draftStep, formStep), { focus: false })
   }
 </script>

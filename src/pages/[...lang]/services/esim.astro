@@ -6,6 +6,7 @@
  */
 import Base from '../../../layouts/Base.astro'
 import HomeFinder from '../../../components/astro/HomeFinder.astro'
+import { HERO_PHOTO } from '../../../data/home'
 import StickyFind from '../../../components/astro/StickyFind.astro'
 import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
 import Placeholder from '../../../components/astro/Placeholder.astro'
@@ -39,8 +40,8 @@ const faqItems = [...faq.filter((q) => q.category === 'esim').map((q) => ({ q: t
 ---
 
 <Base locale={locale} path="/services/esim" pageId={page} title={t.meta.title} description={t.meta.description} jsonLd={jsonLd} share={{ kind: 'esim' }}>
-  <HomeFinder locale={locale} service="esim" compact title={t.hero.title} sub={t.hero.lead}>
-    <Breadcrumbs slot="crumbs" locale={locale} items={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim }]} />
+  <HomeFinder locale={locale} service="esim" compact look="plain" photo={HERO_PHOTO} title={t.hero.title} sub={t.hero.lead}>
+    <Breadcrumbs slot="crumbs" locale={locale} show={false} items={[{ label: u.nav.services, href: '/services' }, { label: u.nav.esim }]} />
   </HomeFinder>
 
   <!-- Short answer (GEO): what an eSIM is and how Rahal eSIM works, in a few self-contained sentences -->

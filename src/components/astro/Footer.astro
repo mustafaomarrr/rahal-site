@@ -1,16 +1,18 @@
 ---
 /**
- * Site footer v6 (Dec 24 2026), after Rahal Corporate's: one quiet line on white. The small logo and the company's name
- * on one side, three links on the other; on phones the links stand under the name. Links: src/data/footer.ts. Words:
- * src/i18n/pages/footer.ts. The checkout gets the `compact` version, with the phone and WhatsApp for help while paying.
+ * Site footer v7 (Dec 30 2026), after rahal.net's own, on mint: the logo with its line and the social pages,
+ * then services, quick links and contacts in columns, then the company line. No newsletter (the form sends nothing yet).
+ * Phones: the two link lists stand side by side. Links: src/data/footer.ts. Words: src/i18n/pages/footer.ts and ui.ts.
+ * The checkout gets the `compact` version, with the phone and WhatsApp for help while paying.
  */
 import { Icon } from '../ui/Icon'
 import { Logo } from '../ui/Logo'
 import { localePath, pick, type Locale } from '../../lib/i18n'
 import { ui } from '../../i18n/ui'
 import { footer } from '../../i18n/pages/footer'
-import { CONTACT, whatsappLink } from '../../lib/site'
-import { FOOTER_LINKS } from '../../data/footer'
+import { CONTACT, SOCIALS, whatsappLink } from '../../lib/site'
+
+import { FOOTER_LINKS, type FooterLink } from '../../data/footer'
 
 interface Props {
   locale: Locale
@@ -21,7 +23,9 @@ interface Props {
 const { locale, compact = false } = Astro.props
 const t = pick(ui, locale, 'ui')
 const f = pick(footer, locale, 'footer')
-const links = FOOTER_LINKS.filter((l) => l.on !== false).map((l) => ({ id: l.label, href: l.href.startsWith('http') ? l.href : localePath(locale, l.href), label: f.links[l.label] }))
+const list = (l: FooterLink[]) => l.filter((x) => x.on !== false).map((x) => ({ id: x.label, href: x.href.startsWith('http') ? x.href : localePath(locale, x.href), label: f.links[x.label] }))
+const groups = [{ title: t.footer.servicesTitle, links: list(FOOTER_LINKS.services) }, { title: t.footer.quickLinks, links: list(FOOTER_LINKS.quick) }]
+const links = list(FOOTER_LINKS.legal)
 ---
 
 {
@@ -41,31 +45,68 @@ const links = FOOTER_LINKS.filter((l) => l.on !== false).map((l) => ({ id: l.lab
   ) : (
     <footer class="ft" data-footer>
       <div class="container-x ft-in">
-        <a href={localePath(locale, '/')} aria-label={t.a11y.home} class="ft-logo"><Logo className="h-6 w-14" /></a>
-        <p class="ft-rights">{f.rights}</p>
-        <ul class="ft-links">
-          {links.map((l) => (
-            <li><a href={l.href} class="ft-link">{l.label}</a></li>
-          ))}
-        </ul>
+        <div class="ft-brand">
+          <a href={localePath(locale, '/')} aria-label={t.a11y.home} class="ft-logo"><Logo className="h-8 w-18" /></a>
+          <p>{t.footer.tagline}</p>
+          <ul class="ft-social" aria-label={f.follow}>
+            {SOCIALS.map((s) => (
+              <li><a href={s.href} aria-label={s.label} rel="noopener" target="_blank"><Icon name={s.id} className="size-6" /></a></li>
+            ))}
+          </ul>
+        </div>
+        {groups.map((g) => (
+          <nav aria-label={g.title}>
+            <h2>{g.title}</h2>
+            <ul>{g.links.map((l) => <li><a href={l.href} class="ft-link">{l.label}</a></li>)}</ul>
+          </nav>
+        ))}
+        <div class="ft-contact">
+          <h2>{t.footer.contactTitle}</h2>
+          <ul>
+            <li><a href={CONTACT.phone.href} class="ft-link"><Icon name="phone" className="size-5 shrink-0" /><bdi dir="ltr">{CONTACT.phone.label}</bdi></a></li>
+            <li><a href={whatsappLink()} class="ft-link" rel="noopener" target="_blank"><Icon name="whatsapp" className="size-5 shrink-0" /><bdi dir="ltr">WhatsApp</bdi></a></li>
+            <li><a href={CONTACT.email.href} class="ft-link"><Icon name="mail" className="size-5 shrink-0" /><bdi dir="ltr">{CONTACT.email.label}</bdi></a></li>
+            <li><span class="ft-link"><Icon name="place" className="size-5 shrink-0" />{t.footer.city}</span></li>
+          </ul>
+        </div>
+        <div class="ft-last">
+          <p>{t.footer.copyright}</p>
+          <ul>{links.map((l) => <li><a href={l.href} class="ft-link">{l.label}</a></li>)}</ul>
+        </div>
       </div>
     </footer>
   )
 }
 
 <style>
-  .ft-link { display: flex; min-height: 3rem; align-items: center; color: inherit; line-height: 1.4; }
+  .ft-link { display: flex; min-height: 3rem; align-items: center; gap: 0.5rem; color: inherit; line-height: 1.4; }
 
-  .ft { border-top: 1px solid var(--color-grey-200); background: var(--color-paper); padding-block: 0.75rem max(0.5rem, env(safe-area-inset-bottom)); color: var(--color-grey-700); font-size: var(--text-small); }
+  .ft { background: var(--color-mint); color: var(--color-forest); padding-block: 2.5rem max(0.5rem, env(safe-area-inset-bottom)); font-size: 0.9375rem; }
   /* Pages with their own buy or book bar have no menu bar: the last line stays above that bar too. */
   @media (max-width: 63.99rem) { .ft:not(:has(~ :global(.tabbar-space))) { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); } }
+  /* The phone's menu bar floats over the end of the page, which stays the footer's mint. */
+  .ft ~ :global(.tabbar-space) { background: var(--color-mint); }
 
-  .ft-in { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
-  .ft-logo { display: inline-flex; min-height: 3rem; align-items: center; color: var(--color-forest); }
-  .ft-links { display: flex; flex-basis: 100%; flex-wrap: wrap; column-gap: clamp(0.875rem, 4.5vw, 1.5rem); }
+  .ft-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+  .ft-in > * { min-width: 0; }
+  .ft-brand, .ft-contact, .ft-last { grid-column: 1 / -1; }
+  .ft h2 { margin-bottom: 0.25rem; font-size: 1rem; font-weight: 700; }
+  .ft .ft-link, .ft-brand p, .ft-last p { color: color-mix(in srgb, var(--color-forest) 82%, var(--color-mint)); }
+  .ft-logo { display: inline-flex; min-height: 3rem; align-items: center; }
+  .ft-brand p { max-width: 20rem; line-height: 1.7; }
+  .ft-social { display: flex; margin: 0.5rem 0 0; margin-inline-start: -0.75rem; }
+  .ft-social a { display: grid; width: 3rem; height: 3rem; place-items: center; }
+  .ft-contact ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); }
+  .ft-last { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1.5rem; padding-block: 0.75rem; border-top: 1px solid color-mix(in srgb, var(--color-forest) 18%, var(--color-mint)); font-size: var(--text-small); line-height: 1.6; }
+  .ft-last ul { display: flex; gap: 1.5rem; }
   .ft a:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; border-radius: 0.375rem; }
-  @media (hover: hover) { .ft-link:hover { color: var(--color-forest); text-decoration: underline; text-underline-offset: 5px; } }
+  @media (hover: hover) { .ft a.ft-link:hover, .ft-social a:hover { color: var(--color-forest); } .ft a.ft-link:hover { text-decoration: underline; text-underline-offset: 5px; } }
 
-  @media (min-width: 48rem) { .ft-links { flex-basis: auto; margin-inline-start: auto; } }
-  @media (min-width: 64rem) { .ft { padding-block: 0.75rem; } }
+  @media (min-width: 64rem) {
+    .ft { padding-block: 3.5rem 0.5rem; }
+    .ft-in { grid-template-columns: 1.5fr 1fr 1fr 1.1fr; gap: 2.5rem 2rem; }
+    .ft-brand, .ft-contact { grid-column: auto; }
+    .ft-contact ul { grid-template-columns: 1fr; }
+    .ft-in .ft-link { min-height: 2.5rem; }
+  }
 </style>

@@ -44,6 +44,8 @@ const note = plain(body.updated) || t.visa.note
 const dir = fallback && locale === 'en' ? 'rtl' : undefined
 const guideSlug = visaGuide[page.slug]
 const cards = visaCards(locale)
+// The trail ends in the country, not in the whole headline, which wraps to two lines on a phone.
+const crumb = cards.find((x) => x.slug === page.slug)?.name ?? title
 const offer = visaOffer(page.slug, locale)
 const more = cards.filter((v) => v.slug !== page.slug)
 const path = `/visa/${page.slug}`
@@ -51,7 +53,7 @@ const jsonLd = [articleLd({ locale, path, headline: title, description: lead, la
 ---
 
 <Base locale={locale} path={path} pageId={`visa_${page.slug}`} title={title} description={lead} locales={bodyLocales(page)} jsonLd={jsonLd} ogType="article">
-  <PageHero locale={locale} crumbs={[{ label: u.nav.visa, href: '/visa' }, { label: title }]} eyebrow={u.nav.visa} title={title} lead={lead} media={false} />
+  <PageHero locale={locale} crumbs={[{ label: u.nav.visa, href: '/visa' }, { label: crumb }]} eyebrow={u.nav.visa} title={title} lead={lead} media={false} />
 
   <Article locale={locale} headings={headings} cover={cards.find((v) => v.slug === page.slug)?.photo} coverLabel={t.article.cover}>
     <p class="mt-6 flex items-start gap-3 rounded-chip bg-grey-50 px-4 py-3 text-small" dir={dir}>

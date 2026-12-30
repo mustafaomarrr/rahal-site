@@ -57,7 +57,7 @@ const uid = `fw-${Astro.url.pathname.length}-${Math.round(Math.random() * 1e6).t
 <section
   class:list={['fw', cls]}
   aria-labelledby={uid}
-  data-flights
+  data-flight-board
   data-show="dep"
   data-feed={feed ?? ''}
   data-stale={FLIGHT_BOARD.staleAfterMin}
@@ -67,7 +67,7 @@ const uid = `fw-${Astro.url.pathname.length}-${Math.round(Math.random() * 1e6).t
     <h2 id={uid} class="fw-title">{t.title}</h2>
     <p class="fw-now"><span class="sr-only">{t.now}: </span><time data-fw-now></time></p>
     <p class="fw-note" data-fw-note>{FLIGHT_BOARD.sample ? t.sample : ''}</p>
-    <a class="fw-all" href={localePath(locale, '/flights/baghdad-airport')}>{pick(airportCopy, locale, 'airport').link}<Icon name="arrowForward" className="size-5" /></a>
+    <a class="fw-all" href={`${localePath(locale, '/')}#airports`}>{pick(airportCopy, locale, 'airport').link}<Icon name="arrowForward" className="size-5" /></a>
   </header>
   <div class="fw-kinds" role="group" aria-labelledby={uid}>
     {sides.map((s) => <button type="button" data-kind={s.kind} aria-pressed={s.kind === 'dep' ? 'true' : 'false'}><Icon name={s.icon} className="size-5" />{s.label}</button>)}

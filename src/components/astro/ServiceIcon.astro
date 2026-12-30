@@ -3,14 +3,20 @@
  * A service's icon: Rahal's own art, the set Rahal Corporate uses (its originals, in src/assets/services/). The drawings are
  * untouched; only the eSIM file's viewBox sits 1.5 units higher, because its top signal line was cut off.
  * Shown as pictures, so each is downloaded once and kept for every page. Decorative: the service's name is always beside it.
+ * The header's menus also need icons that set does not have (home, offers, careers …): src/assets/menu/, drawn for this site
+ * in the same way (Dec 30 2026): a #225041 outline, white inside, #87D0B7 and #CDE9C7 fills, on a 34-unit square.
  * The same set also has airport transfer, lounge and trip, ready for when the site sells them. Line icons: src/lib/icons.ts.
  */
-const files = import.meta.glob<string>('../../assets/services/*.svg', { eager: true, query: '?url', import: 'default' })
+const files = {
+  ...import.meta.glob<string>('../../assets/services/*.svg', { eager: true, query: '?url&no-inline', import: 'default' }),
+  ...import.meta.glob<string>('../../assets/menu/*.svg', { eager: true, query: '?url&no-inline', import: 'default' }),
+}
 
-type ServiceIconName = 'flights' | 'hotels' | 'esim' | 'visa'
+export type ServiceIconName = 'flights' | 'hotels' | 'esim' | 'visa' | MenuIconName
+type MenuIconName = 'home' | 'bookings' | 'offers' | 'guide' | 'blog' | 'about' | 'why' | 'careers' | 'maktab' | 'superqi' | 'help'
 interface Props { name: ServiceIconName; class?: string; lazy?: boolean }
 const { name, class: cls = 'size-10', lazy = false } = Astro.props
-const src = files[`../../assets/services/${name}.svg`]
+const src = files[`../../assets/services/${name}.svg`] ?? files[`../../assets/menu/${name}.svg`]
 ---
 
 <img src={src} alt="" width="40" height="40" class:list={['shrink-0', cls]} loading={lazy ? 'lazy' : undefined} decoding="async" draggable="false" />

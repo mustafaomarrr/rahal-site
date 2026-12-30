@@ -15,7 +15,6 @@
  * [data-gg-body] and [data-gg-close], one template[data-gg-tpl] per city.
  */
 const root = document.querySelector<HTMLElement>('[data-gg]')
-if (root) init(root)
 
 const VERT = `#version 300 es
 in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`
@@ -567,3 +566,6 @@ function init(root: HTMLElement) {
 }
 
 export {}
+
+// Last, so everything above is ready (the shaders are constants).
+if (root) init(root)

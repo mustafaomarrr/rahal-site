@@ -6,6 +6,7 @@
 /**
  * Homepage sections that can be switched off here (true = shown):
  *  - whereToGo: "Where to go in {month}" guides row (src/data/where-to-go.ts). Off = the fixed destinations row below.
+ *  - airports: Iraq's airports, live (AirportWidget.astro) · teamBanners: Maktab Rahal and careers (HomeTeam.astro), both Dec 30
  *  - app: the Rahal in SuperQi app block (QR frame and store buttons, links to /app).
  *  - trustStrip: the four facts under the search (IATA, SuperQi, 0% fees, dinar; src/data/trust-strip.ts).
  * Off since Dec 24 to keep the homepage short; each has a page of its own or lives in the footer:
@@ -20,6 +21,8 @@
  */
 export const HOME_SECTIONS = {
   whereToGo: true,
+  airports: true,
+  teamBanners: true,
   app: false,
   quickPlaces: false,
   hotels: false,

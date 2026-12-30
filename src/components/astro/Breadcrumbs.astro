@@ -15,8 +15,10 @@ interface Props {
   items: { label: string; href?: string }[]
   tone?: 'light' | 'dark'
   ld?: boolean
+  /** false = only the data for search engines (the services' top, which is the homepage's; the header marks the page). */
+  show?: boolean
 }
-const { locale, items, tone = 'light', ld: withLd = true } = Astro.props
+const { locale, items, tone = 'light', ld: withLd = true, show = true } = Astro.props
 const t = pick(ui, locale, 'ui')
 const all = [{ label: t.nav.home, href: '/' }, ...items]
 // The current page (last crumb, no href) gets its own URL so every ListItem has an item.
@@ -28,7 +30,7 @@ const ld = {
 }
 ---
 
-<nav aria-label={t.a11y.breadcrumb} class="text-small">
+{show && <nav aria-label={t.a11y.breadcrumb} class="text-small">
   <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
     {
       all.map((it, i) => (
@@ -47,5 +49,5 @@ const ld = {
       ))
     }
   </ol>
-</nav>
+</nav>}
 {withLd && <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}

@@ -73,8 +73,14 @@ export function followTabs(nav: HTMLElement | null) {
   if (!nav) return
   const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
   const map = new Map(links.map((a) => [a.getAttribute('href')!.slice(1), a]))
+  const first = document.getElementById(links[0]?.getAttribute('href')!.slice(1) ?? '')
   const io = new IntersectionObserver(
     (entries) => {
+      // Back above the first section (a jump to the top of the page): no tab is lit, as when the page opened.
+      if (first && first.getBoundingClientRect().top > innerHeight * 0.4) {
+        links.forEach((a) => a.removeAttribute('aria-current'))
+        return
+      }
       for (const e of entries) {
         if (!e.isIntersecting) continue
         links.forEach((a) => a.removeAttribute('aria-current'))

@@ -13,7 +13,7 @@ import { iconSvg } from '../lib/icon-client'
 
 interface Setup { ctx: BoardCtx; sample: SampleFlight[]; late: string; none: string }
 
-for (const root of document.querySelectorAll<HTMLElement>('[data-flights]')) {
+for (const root of document.querySelectorAll<HTMLElement>('[data-flight-board]')) {
   const $ = (name: string) => root.querySelector<HTMLElement>(`[data-fw-${name}]`)!
   const { ctx, sample, late: lateText, none } = JSON.parse($('ctx').textContent || '{}') as Setup
   const note = $('note')

@@ -5,8 +5,8 @@
  * rebuilt yet, so the CTA goes to /help#contact-us) → FAQ. Copy: live maktab-rahal page via company.ts.
  */
 import Base from '../../layouts/Base.astro'
+import oranges from '../../assets/team/oranges.svg?url&no-inline'
 import PageHero from '../../components/astro/PageHero.astro'
-import { PAGE_PHOTOS } from '../../data/photos'
 import Faq from '../../components/astro/Faq.astro'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { localeParams, localePath, pick, type Locale } from '../../lib/i18n'
@@ -23,7 +23,8 @@ const getIcons: IconName[] = ['search', 'globe', 'star', 'person', 'check', 'clo
 ---
 
 <Base locale={locale} path="/maktab-rahal" pageId="maktab" title={t.meta.title} description={t.meta.description}>
-  <PageHero locale={locale} crumbs={[{ label: u.nav.about, href: '/about' }, { label: u.nav.maktab }]} title={u.nav.maktab} lead={t.lead} photo={PAGE_PHOTOS.maktab} mediaLabel={c.ph.office}>
+  <PageHero locale={locale} crumbs={[{ label: u.nav.about, href: '/about' }, { label: u.nav.maktab }]} title={u.nav.maktab} lead={t.lead} media={false}>
+    <div slot="media" class="relative aspect-[16/11] overflow-hidden rounded-block bg-forest"><img src={oranges} alt="" width="420" height="360" class="absolute inset-0 size-full object-contain object-[right_top]" /></div>
     <a href="#apply" class="btn btn-forest">{t.applyCta}</a>
   </PageHero>
 

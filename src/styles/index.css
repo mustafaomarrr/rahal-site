@@ -55,7 +55,9 @@
   --color-page-top: #F1F8F4;
   /* Dec 24, the quiet product look (Rahal Corporate): a picked row, day or filter sits on this tint, never on
      volt; form lines reach 3:1 on white. */
-  --color-tint: #EDF7F1;
+  /* Dec 30 2026: mint is the colour of what is picked, on every page (was #EDF7F1). Forest = text and the main button,
+     volt = one small accent, mint = picked things and the footer, white = the page. */
+  --color-tint: var(--color-mint);
   --color-field: #8A938E;
   /* Status colours from Rahal Corporate, always with a text label. */
   --color-success: oklch(0.95 0.052 163.051);

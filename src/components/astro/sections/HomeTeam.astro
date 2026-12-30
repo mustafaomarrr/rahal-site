@@ -1,0 +1,64 @@
+---
+/**
+ * Homepage: Maktab Rahal and careers as two banners, from the design team's 3D prototype (Dec 30 2026). Its drawings as they are:
+ * the branch of oranges is Maktab Rahal's sign (also its icon in the menus and the picture on its page), the badge is
+ * the careers'. The orange is used for these two only. Each banner is one link.
+ */
+import oranges from '../../../assets/team/oranges.svg?url&no-inline'
+import badge from '../../../assets/team/badge.svg?url&no-inline'
+import { localePath, pick, type Locale } from '../../../lib/i18n'
+import { ui } from '../../../i18n/ui'
+import { company } from '../../../i18n/pages/company'
+import { homeTeam } from '../../../i18n/pages/home-team'
+
+const { locale } = Astro.props as { locale: Locale }
+const { nav } = pick(ui, locale, 'ui')
+const c = pick(company, locale, 'company').careers
+const t = pick(homeTeam, locale, 'home-team')
+const banners = [
+  { id: 'maktab', href: '/maktab-rahal', art: oranges, h: 360, title: nav.maktab, line: t.maktab, cta: c.maktab.cta },
+  { id: 'careers', href: '/careers', art: badge, h: 392, title: nav.careers, line: t.careers, cta: c.rolesCta },
+]
+---
+
+<section class="py-10 lg:py-16" aria-labelledby="team-banners-title">
+  <div class="container-x">
+    <h2 id="team-banners-title" class="text-h2 font-bold lg:text-h1" data-reveal>{t.title}</h2>
+    <ul class="duo" data-reveal="stagger">
+      {banners.map((b) => (
+        <li>
+          <a href={localePath(locale, b.href)} class:list={['banner', `is-${b.id}`]}>
+            <img src={b.art} alt="" width="420" height={b.h} loading="lazy" decoding="async" class="art" />
+            <h3>{b.title}</h3>
+            <p>{b.line}</p>
+            <span class="go">{b.cta}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .duo { display: grid; gap: 1rem; margin-top: 1.25rem; }
+  .duo > li { display: grid; }
+  .banner { --orange: #ffa53b; position: relative; display: flex; flex-direction: column; align-items: flex-start; overflow: hidden; padding: 12.5rem 1.5rem 1.5rem; border-radius: 1.5rem; transition: transform 0.12s var(--ease-out-rahal); }
+  .banner:active { transform: scale(0.99); }
+  .is-maktab { background: var(--color-forest); color: var(--color-paper); }
+  .is-careers { background: var(--orange); color: #2b1700; }
+  /* The branch grows in from the right edge in every language; the badge hangs on the far side of the words. */
+  .art { position: absolute; top: 0; width: 15rem; height: auto; transition: transform 0.5s var(--ease-out-rahal); }
+  .is-maktab .art { right: 0; transform-origin: 80% 0; }
+  .is-careers .art { inset-inline-end: 0; transform-origin: 50% 0; }
+  h3 { font-size: 1.75rem; font-weight: 700; line-height: 1.35; }
+  p { max-width: 27em; margin-top: 0.25rem; line-height: 1.7; }
+  .go { display: inline-flex; min-height: 3rem; align-items: center; margin-top: auto; padding-inline: 1.5rem; border-radius: var(--radius-pill); font-weight: 700; }
+  p + .go { transform: none; }
+  p { margin-bottom: 1.25rem; }
+  .is-maktab .go { background: var(--orange); color: #2b1700; }
+  .is-careers .go { background: var(--color-forest); color: var(--color-paper); }
+  .banner:focus-visible { outline: 3px solid var(--color-forest); outline-offset: 3px; }
+  @media (min-width: 48rem) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2rem; } }
+  @media (min-width: 64rem) { .banner { padding: 15rem 2.25rem 2.25rem; } .art { width: 19rem; } h3 { font-size: 2.5rem; } p { font-size: 1.125rem; } }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .banner:hover .art { transform: rotate(-3deg) scale(1.03); } }
+</style>

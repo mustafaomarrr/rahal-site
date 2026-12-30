@@ -1,0 +1,90 @@
+---
+/**
+ * Homepage: Iraq's airports, live (Dec 30 2026; it was a page of its own per airport, /flights/baghdad-airport …, which
+ * now lead here). Who leaves and who lands, five flights, and "show all" for the rest. Two airports send live flights
+ * today, so two are offered: add a code to AIRPORTS when airport/feed.js has a source for it.
+ *
+ * Flights: /api/airport-flights?airport=EBL (airport/feed.js), every minute while the page is in view, and only once the
+ * widget is near the screen (src/scripts/airport.ts). Names: src/data/airport-names.ts. Copy: src/i18n/pages/airport.ts.
+ */
+import { getImage } from 'astro:assets'
+import '../../../styles/airport.css'
+import IconPaths from '../IconPaths.astro'
+import { Icon } from '../../ui/Icon'
+import { numberLocale, pick, type Locale } from '../../../lib/i18n'
+import { liveImage } from '../../../lib/images'
+import { flag } from '../../../data/esim-destinations'
+import { places, say } from '../../../data/places'
+import { AIRPORT_AIRLINES, AIRPORT_CITIES, CITY_BY_NAME } from '../../../data/airport-names'
+import { airport as airportCopy } from '../../../i18n/pages/airport'
+import { flightBoard } from '../../../i18n/pages/flight-board'
+import site from '../../../data/site.json'
+
+const AIRPORTS = ['BGW', 'EBL']
+const { locale } = Astro.props as { locale: Locale }
+const t = pick(airportCopy, locale, 'airport')
+const half = pick(flightBoard, locale, 'flight-board')
+const airports = AIRPORTS.map((c) => ({ code: c, name: say(places.find((p) => p.code === c)!.name, locale) }))
+
+// code → [name in this language, '', its country's flag]
+const cities: Record<string, [string, string, string]> = {}
+const byName: Record<string, string> = {}
+for (const p of places) {
+  if (p.kind === 'esim') continue
+  cities[p.code] = [say(p.name, locale), '', p.country ? flag(p.country) : '']
+  if (p.name.en) byName[p.name.en] = p.code
+}
+for (const [c, n] of Object.entries(AIRPORT_CITIES)) {
+  cities[c] = [n[locale], '', flag(n.country)]
+  byName[n.en] ??= c
+}
+Object.assign(byName, CITY_BY_NAME)
+const airlines: Record<string, [string, string, string]> = {}
+for (const [c, n] of Object.entries(AIRPORT_AIRLINES)) {
+  const img = n.logo && liveImage(site.partners.airlines.find((a) => a.id === n.logo)?.image)
+  airlines[c] = [n[locale], '', img ? (await getImage({ src: img, width: 96, height: 96, format: 'webp' })).src : '']
+}
+const setup = {
+  airport: AIRPORTS[0],
+  t: { live: t.live, auto: t.auto, updated: t.updated, ago: t.ago, tomorrow: t.tomorrow, none: t.none, late: t.late, down: t.down, off: Object.fromEntries(airports.map((a) => [a.code, t.off.replace('{city}', a.name)])), moved: t.moved, was: t.was, status: t.status, am: half.am, pm: half.pm },
+  date: numberLocale[locale], cities, byName, airlines,
+}
+const tabs = [['dep', t.tabs.dep, 'takeoff'], ['arr', t.tabs.arr, 'landing']] as const
+---
+
+<section id="airports" class="scroll-mt-20 border-t border-line py-10 lg:py-16" aria-labelledby="airports-title">
+  <div class="ap is-widget container-x" data-airport data-show="dep">
+    <div class="ap-head">
+      <div class="ap-name">
+        <h2 id="airports-title">{t.menu.label}</h2>
+        <div class="ap-state">
+          <svg class="ap-beat" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" /><circle class="ap-turn" cx="10" cy="10" r="8.5" pathLength="1" /><circle class="ap-dot" cx="10" cy="10" r="4" /></svg>
+          <p class="ap-live" data-ap-live><span>{t.loading}</span></p>
+        </div>
+        <p class="sr-only" role="status" data-ap-say></p>
+        <p hidden><time data-ap-now></time><span data-ap-date></span></p>
+      </div>
+      <div class="ap-ports" role="group" aria-label={t.airports}>
+        {airports.map((a, i) => <button type="button" data-ap-port={a.code} aria-pressed={i === 0 ? 'true' : 'false'}>{a.name}</button>)}
+      </div>
+    </div>
+
+    <div class="ap-bar">
+      <div class="ap-tabs" role="group" aria-labelledby="airports-title">
+        {tabs.map(([kind, label, icon]) => <button type="button" data-ap-tab={kind} aria-pressed={kind === 'dep' ? 'true' : 'false'}><Icon name={icon} className="size-6" />{label}</button>)}
+      </div>
+    </div>
+
+    <ol class="ap-list" data-ap-list aria-busy="true">
+      {Array.from({ length: 5 }, () => <li class="ap-row ap-wait" aria-hidden="true"><i /><i /><i /><i /></li>)}
+    </ol>
+    <p class="ap-empty" data-ap-empty hidden></p>
+    <button type="button" class="btn btn-grey ap-more" data-ap-more hidden>{t.more}</button>
+    <IconPaths names={['place']} />
+    <script is:inline type="application/json" data-ap-setup set:html={JSON.stringify(setup).replace(/</g, '\\u003c')} />
+  </div>
+</section>
+
+<script>
+  import '../../../scripts/airport'
+</script>

@@ -24,6 +24,16 @@
   ],
   "redirects": [
     {
+      "source": "/flights/:airport(baghdad|erbil|najaf|basra|sulaymaniyah)-airport",
+      "destination": "/#airports",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|ku)/flights/:airport(baghdad|erbil|najaf|basra|sulaymaniyah)-airport",
+      "destination": "/:lang#airports",
+      "permanent": true
+    },
+    {
       "source": "/blog/:slug(qatar-visa-from-iraq|jordan-visa-from-iraq|uae-visa-from-iraq|uk-visa-from-iraq|lebanon-visa-from-iraq|tunisia-visa-from-iraq|usa-visa-from-iraq|bali-visa-iraq|2026-vfs)",
       "destination": "/visa/:slug",
       "permanent": true

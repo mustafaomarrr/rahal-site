@@ -8,6 +8,7 @@
  */
 import Base from '../../layouts/Base.astro'
 import HomeFinder from './HomeFinder.astro'
+import { HERO_PHOTO } from '../../data/home'
 import { Icon } from '../ui/Icon'
 import { LOCALES, localePath, pick, type Locale } from '../../lib/i18n'
 import { company } from '../../i18n/pages/company'
@@ -36,8 +37,8 @@ const RESTORE = `(function(){try{var p=sessionStorage.getItem('rahal-404');if(p)
 
 <Base locale={locale} path="/" pageId="404" title={t.title} noindex>
   <script is:inline set:html={locale === 'ar' ? SEND : RESTORE} />
-  <HomeFinder locale={locale} compact title={t.headline} sub={t.lead}>
-    <p slot="crumbs" class="text-small font-bold text-paper/80"><bdi dir="ltr" class="tabular-nums">404</bdi></p>
+  <HomeFinder locale={locale} compact look="plain" photo={HERO_PHOTO} title={t.headline} sub={t.lead}>
+    <p slot="crumbs" class="text-small font-bold"><bdi dir="ltr" class="tabular-nums">404</bdi></p>
   </HomeFinder>
 
   <section class="pb-12 pt-4 lg:pb-16">
