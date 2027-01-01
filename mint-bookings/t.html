@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Check</title><style>body{margin:0;padding:10px;display:flex;gap:14px;background:#e4e9e7;align-items:start}iframe{border:0;flex:none;background:#fff}#o{position:fixed;bottom:0;left:0;background:#fff;font:12px monospace;z-index:9}</style></head><body><script>
+const q=new URLSearchParams(location.search),w=+q.get('w')||390,h=+q.get('h')||820,L=(q.get('l')||'ar').split(','),W=m=>new Promise(r=>setTimeout(r,m)),out=[]
+const o=document.createElement('pre');o.id='o';if(q.has('o'))document.body.append(o)
+const run=async(f,s)=>{{const c=f.contentDocument.createElement('style');c.textContent='html{scrollbar-width:none!important;scrollbar-gutter:auto!important}';f.contentDocument.head.append(c)}const d=f.contentDocument,v=f.contentWindow,$=x=>d.querySelector(x),A=x=>[...d.querySelectorAll(x)],to=(e,p=80)=>v.scrollTo({top:e.getBoundingClientRect().top+v.scrollY-p,behavior:'instant'})
+const vis=e=>e&&e.offsetParent!==null||e&&e.getClientRects().length
+const next=()=>A('[data-next]').find(vis)?.click()
+for(const k of s.split('-')){
+if(['flight','hotel','esim','visa'].includes(k)){$(`[data-kind-tab=${k}]`).click();await W(500)}
+if(['past','requests','drafts'].includes(k)){const m=$('[data-list]');m.value=k;m.dispatchEvent(new Event('change',{bubbles:true}));await W(500)}
+if(k=='open'){A('[data-manage-open]').find(vis).click();await W(600)}
+if(['receipt','change','cancel'].includes(k)){$(`dialog [data-m-go=${k}]`).click();await W(400)}
+if(k=='why'){A('dialog [name=why]')[1].click();await W(200)}
+if(k=='down'){v.scrollTo({top:620,behavior:'instant'})}
+}
+d.activeElement?.blur();await W(200);const e=d.documentElement;out.push(`${f.name} ${e.scrollWidth}/${e.clientWidth}`+(e.scrollWidth>e.clientWidth?' OVER '+A('body *').filter(x=>vis(x)&&(x.getBoundingClientRect().right>e.clientWidth+1||x.getBoundingClientRect().left<-1)).slice(0,5).map(x=>x.className||x.tagName).join('|'):''));o.textContent=out.join('\n')}
+for(const l of L)for(const s of (q.get('s')||'top').split(',')){const f=document.createElement('iframe');f.name=l+':'+s;f.width=w;f.height=h;f.src=l+'.html?'+s;f.onload=async()=>{f.onload=null;await W(1200);try{f.contentWindow.sessionStorage.removeItem('rahal-demo-form');await run(f,s)}catch(e){out.push(f.name+' ERR '+e.message);o.textContent=out.join('\n')}};document.body.append(f)}
+</script></body></html>
