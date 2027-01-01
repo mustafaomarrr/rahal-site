@@ -938,7 +938,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   import type { PromoCode } from '../../data/promo-codes'
   import { keepForm, resumeDraft } from '../../scripts/checkout-draft'
   import { initSavedTravellers } from '../../scripts/checkout-saved'
-  import { dateLocale } from '../../lib/date-locale'
+  import { longDate } from '../../lib/date-locale'
   import { work } from '../../scripts/loader'
   import { sure } from '../../scripts/sure'
   type Cfg = { locale: string; currency: string; flight: number; hotel: number; esim: number; visa: number; extras: Record<string, number>; extraBase: Record<string, { price: number; per: boolean }>; steps: string[]; pay: string; payNow: string; next: string; promoOk: string; promoBad: string; promos: Record<string, PromoCode>; bad: Record<Problem, string>; ages: Record<TravellerType, string>; check: string; ways: Record<string, string>; months: string; perMonth: string }
@@ -1404,7 +1404,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     type CF = { ref: string; copied: string; calendarDone: string; shareCopied: string; shareFail: string; copyFail: string; nth: string; today: string; cal: { out: string; back: string; stay: string }; months: string; brand: string; home: string }
     const done = $('[data-done]')
     const cf = JSON.parse(done.dataset.cf!) as CF
-    const longDay = new Intl.DateTimeFormat(dateLocale(cfg.locale), { day: 'numeric', month: 'long', year: 'numeric' })
+    const longDay = longDate(cfg.locale)
     let doneRef = ''
     const plain = (sel: string) => (root.querySelector(sel)?.textContent ?? '').replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim()
     const tripLine = () => [plain('[data-done-name]'), plain('[data-done-route]'), plain('[data-done-dates]')].filter(Boolean).join(' · ')
@@ -1414,7 +1414,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     /** Aqsati: the first payment is what the gateway took today; the rest spread evenly and add up to the total (src/lib/aqsati.ts). */
     const fillReceipt = (ref: string, plan: number[]) => {
       $('[data-rc-ref]').textContent = ref
-      $('[data-rc-issued]').textContent = longDay.format(new Date())
+      $('[data-rc-issued]').textContent = longDay(new Date())
       const name = cfg.ways[state.method]
       $('[data-rc-method]').textContent = plan.length ? `${name} · ${nf.format(plan.length)} ${cf.months}` : name
       // Read from the page as it stands, so "5 GB" keeps its place inside Arabic.
@@ -1435,7 +1435,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         const when = new Date()
         when.setMonth(when.getMonth() + i)
         const lbl = document.createElement('span')
-        lbl.append(cf.nth.replace('{n}', nf.format(i + 1)), Object.assign(document.createElement('small'), { textContent: i === 0 ? cf.today : longDay.format(when) }))
+        lbl.append(cf.nth.replace('{n}', nf.format(i + 1)), Object.assign(document.createElement('small'), { textContent: i === 0 ? cf.today : longDay(when) }))
         li.append(lbl, Object.assign(document.createElement('span'), { textContent: money(amt), className: 'font-medium tabular-nums' }))
         return li
       }))
