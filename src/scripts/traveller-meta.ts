@@ -1,4 +1,4 @@
-/** How a saved traveller is shown: one plain row, on the travellers page and in checkout's picker. */
+/** How a saved traveller is shown: a card on the travellers page, one plain row in checkout's picker. */
 import type { SavedTraveller } from '../data/account'
 import { ageOn, typeOf, type TravellerType } from '../lib/checks'
 import { parseDay } from '../lib/day-price'
@@ -7,10 +7,11 @@ type Words = { types: Record<TravellerType, string>; w: { expired: string } }
 
 const over = (t: SavedTraveller, now: Date) => { const ends = t.expiry ? parseDay(t.expiry) : null; return !!t.passport && !!ends && ends <= now }
 
-/** The line under the name: adult, child or infant today, the birth date, and a passport that ran out. */
+/** Adult, child or infant today (the word, and which icon goes beside the name), the birth date, and a passport that ran out. */
 export function travellerMeta(t: SavedTraveller, { types, w }: Words, now = new Date()) {
   const born = parseDay(t.dob)
-  return { type: born ? types[typeOf(ageOn(born, now))] : '', born: t.dob.replaceAll('-', '/'), bad: over(t, now) ? w.expired : '' }
+  const kind: TravellerType = born ? typeOf(ageOn(born, now)) : 'adult'
+  return { kind, type: born ? types[kind] : '', born: t.dob.replaceAll('-', '/'), bad: over(t, now) ? w.expired : '' }
 }
 
 /** One row, as in Rahal's app: the name, then "adult • 1990/04/12". */

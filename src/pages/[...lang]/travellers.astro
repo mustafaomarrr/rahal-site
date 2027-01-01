@@ -1,8 +1,8 @@
 ---
 /**
- * Saved travellers, after Rahal's own mini app (Dec 25 2026): one plain list in a white card, the name with "adult • birth
- * date" under it, a menu of three dots on each row (edit, delete) and the button that adds someone under the card. Nobody
- * saved yet: the app's drawing, a line and one button. Add and edit open the same form; checkout picks from this list
+ * Saved travellers, after Rahal's own mini app (Jan 1 2027): a card for each person. The mint strip on top holds the name,
+ * adult, child or infant with its icon, and a menu of three dots (edit, delete); birth date, nationality and passport end
+ * are below. The button that adds someone closes the list. Nobody saved yet: the app's drawing, a line and one button. Add and edit open the same form; checkout picks from this list
  * (src/scripts/checkout-saved.ts).
  * Demo only: it starts with made-up people, keeps changes in this tab's sessionStorage (src/scripts/account-store.ts)
  * and sends nothing. The list needs JS.
@@ -12,6 +12,7 @@ import '../../styles/form-card.css'
 import Base from '../../layouts/Base.astro'
 import IconPaths from '../../components/astro/IconPaths.astro'
 import Select from '../../components/astro/Select.astro'
+import ServiceIcon from '../../components/astro/ServiceIcon.astro'
 import { Icon } from '../../components/ui/Icon'
 import { formatNumber, localeParams, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { account } from '../../i18n/pages/account'
@@ -28,9 +29,12 @@ const f = pick(account, locale, 'account').checkout.travellers
 const close = pick(ui, locale, 'ui').a11y.close
 const natName = Object.fromEntries(NATIONALITIES.map((c) => [c, countries[c][locale]]))
 const cfg = {
+  nat: natName,
+  flags: Object.fromEntries(NATIONALITIES.map((c) => [c, flag(c)])),
+  none: t.noPassport,
   intl: numberLocale[locale],
   types: t.types,
-  w: { options: t.options, expired: t.expired, formAdd: t.formAdd, formEdit: t.formEdit, saved: t.saved, removed: t.removed },
+  w: { options: t.options, expired: t.passOver, formAdd: t.formAdd, formEdit: t.formEdit, saved: t.saved, removed: t.removed },
   bad: { required: f.required, name: t.badName, passport: f.badPassport, expiry: t.badExpiry, age: t.badDob },
 }
 const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }, { id: 'last', label: f.last, icon: 'users', hint: t.typeLast }] as const
@@ -51,7 +55,7 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
 
         <div data-some hidden>
           <ul class="rows" data-list></ul>
-          <button type="button" class="more" data-add data-another><Icon name="userPlus" className="size-6" />{t.addMore}</button>
+          <button type="button" class="more" data-add data-another><span class="tile"><Icon name="userPlus" className="size-6" /></span>{t.addMore}</button>
           <p class="mt-5 text-center text-small text-ink-60" data-full hidden>{t.full.replace('{n}', formatNumber(MAX_SAVED, locale))}</p>
         </div>
         <p class="demo">{t.demo}</p>
@@ -66,12 +70,22 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
 
     <template data-row-tpl>
       <li class="row">
-        <button type="button" class="who" data-edit><bdi dir="ltr" class="name" data-name></bdi><span class="meta" data-meta></span></button>
-        <button type="button" class="dots" data-dots aria-haspopup="menu" aria-expanded="false"><Icon name="dotsVertical" className="size-6" /></button>
-        <div class="menu" role="menu" data-menu hidden>
-          <button type="button" role="menuitem" tabindex="-1" data-edit><Icon name="pencil" className="size-5" />{t.checkout.edit}</button>
-          <button type="button" role="menuitem" tabindex="-1" class="del" data-delete><Icon name="trash" className="size-5" />{t.del}</button>
+        <div class="top">
+          <button type="button" class="who" data-edit>
+            <Icon name="person" className="k k-adult" /><Icon name="balloon" className="k k-child" /><Icon name="stroller" className="k k-infant" />
+            <span class="min-w-0"><bdi dir="ltr" class="name" data-name></bdi><span class="meta" data-kind-name></span></span>
+          </button>
+          <button type="button" class="dots" data-dots aria-haspopup="menu" aria-expanded="false"><Icon name="dotsVertical" className="size-6" /></button>
+          <div class="menu" role="menu" data-menu hidden>
+            <button type="button" role="menuitem" tabindex="-1" data-edit><Icon name="pencil" className="size-5" />{t.checkout.edit}</button>
+            <button type="button" role="menuitem" tabindex="-1" class="del" data-delete><Icon name="trash" className="size-5" />{t.del}</button>
+          </div>
         </div>
+        <dl class="facts">
+          <div><dt><Icon name="calendar" className="size-5" />{t.born}</dt><dd data-born></dd></div>
+          <div><dt><img width="20" height="20" alt="" data-flag />{f.nationality}</dt><dd data-nat-name></dd></div>
+          <div><dt><Icon name="idCard" className="size-5" />{t.passEnds}</dt><dd data-pass-ends></dd></div>
+        </dl>
       </li>
     </template>
 
@@ -84,7 +98,7 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
         </div>
         <div class="sheet-body" data-body>
           <section class="fc" aria-labelledby="tv-me">
-            <div class="fc-top"><h3 id="tv-me">{t.groupMe}</h3><p id="tv-name-hint">{f.lead}</p></div>
+            <div class="fc-top"><Icon name="userCircle" className="fc-art" /><div><h3 id="tv-me">{t.groupMe}</h3><p id="tv-name-hint">{f.lead}</p></div></div>
             <div class="fc-rings" role="radiogroup" aria-label={f.title1}>
               <label><input type="radio" name="title" value="mr" checked /><span>{f.mr}</span></label>
               <label><input type="radio" name="title" value="mrs" /><span>{f.mrs}</span></label>
@@ -112,7 +126,7 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
             </div>
           </section>
           <section class="fc" aria-labelledby="tv-pass">
-            <div class="fc-top"><h3 id="tv-pass">{t.groupPass}</h3><p id="tv-passport-hint">{t.passportHint}</p></div>
+            <div class="fc-top"><ServiceIcon name="visa" class="fc-art" /><div><h3 id="tv-pass">{t.groupPass}</h3><p id="tv-passport-hint">{t.passportHint}</p></div></div>
             <div class="fc-rows">
               <div class="fc-f">
                 <Icon name="idCard" className="fc-i" />
@@ -143,25 +157,34 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
   /* Soft corners, as on the ticket page. */
   .tv .btn { border-radius: var(--radius-control); }
   /* White cards with a thin line on a light page, as on flight results and the ticket page. */
-  .rows { margin-top: 1.25rem; padding-inline: 1rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
-  .row { position: relative; display: flex; align-items: center; gap: 0.5rem; }
-  .row + .row { border-top: 1px solid var(--color-grey-200); }
-  .who { flex: 1; min-width: 0; padding-block: 1rem; text-align: start; }
+  .rows { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
+  .row, .more { border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
+  /* The mint strip with its icon, as on the cards of Rahal's app */
+  .top { position: relative; display: flex; align-items: center; border-bottom: 1px solid var(--color-grey-200); border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0; background: var(--color-mint); }
+  .who { display: flex; flex: 1; min-width: 0; min-height: 4.25rem; align-items: center; gap: 0.875rem; padding-block: 0.5rem; padding-inline-start: 1rem; text-align: start; }
+  .who :global(.k) { width: 1.5rem; height: 1.5rem; flex: none; }
+  .row:not([data-kind='adult']) :global(.k-adult), .row:not([data-kind='child']) :global(.k-child), .row:not([data-kind='infant']) :global(.k-infant) { display: none; }
   .name { display: block; overflow-wrap: anywhere; font-size: var(--text-body); line-height: 1.5; font-weight: 500; }
   :global([dir='rtl']) .name { text-align: right; }
-  .meta { display: block; margin-top: 0.125rem; color: var(--color-grey-700); font-size: var(--text-small); line-height: 1.6; font-variant-numeric: tabular-nums; }
-  .meta :global(i) { margin-inline: 0.375rem; color: var(--color-field); font-style: normal; }
-  .meta :global(b) { font-weight: 500; color: var(--color-danger-fg); }
-  .dots { display: grid; width: 3rem; height: 3rem; flex: none; place-items: center; margin-inline-end: -0.75rem; border-radius: var(--radius-pill); transition: background-color 0.2s; }
-  .dots[aria-expanded='true'] { background: var(--color-grey-100); }
-  @media (hover: hover) { .dots:hover, .menu button:hover { background: var(--color-grey-100); } .who:hover .name { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; } }
-  .who:focus-visible, .dots:focus-visible { outline-offset: -2px; }
-  .menu { position: absolute; z-index: 5; top: calc(50% + 1.625rem); inset-inline-end: 0; min-width: 11rem; padding: 0.375rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-card); background: var(--color-paper); scroll-margin-block: calc(var(--hdr) + 0.5rem) calc(var(--tabbar-h, 0px) + 1rem); animation: arrive 0.2s var(--ease-out-rahal); }
+  .meta { display: block; color: var(--color-grey-700); font-size: var(--text-small); line-height: 1.6; }
+  .dots { display: grid; width: 3rem; height: 3rem; flex: none; place-items: center; margin-inline-end: 0.25rem; border-radius: var(--radius-control); transition: background-color 0.2s; }
+  .dots[aria-expanded='true'] { background: var(--color-paper); }
+  @media (hover: hover) { .dots:hover { background: var(--color-paper); } .menu button:hover { background: var(--color-grey-100); } .who:hover .name, .more:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; } }
+  .who:focus-visible, .dots:focus-visible, .more:focus-visible, .menu button:focus-visible { outline-offset: -2px; }
+  .menu { position: absolute; z-index: 5; top: calc(100% - 0.5rem); inset-inline-end: 0.5rem; min-width: 11rem; padding: 0.375rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-card); background: var(--color-paper); scroll-margin-block: calc(var(--hdr) + 0.5rem) calc(var(--tabbar-h, 0px) + 1rem); animation: arrive 0.2s var(--ease-out-rahal); }
   .menu button { display: flex; width: 100%; min-height: 3rem; align-items: center; gap: 0.75rem; padding-inline: 0.875rem; border-radius: var(--radius-control); font-size: var(--text-small); font-weight: 500; text-align: start; }
-  .menu button:focus-visible { outline-offset: -2px; }
   .menu .del { color: var(--color-danger-fg); }
-  .more { display: flex; width: fit-content; min-height: 3rem; align-items: center; gap: 0.625rem; margin: 0.75rem auto 0; padding-inline: 1.25rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 700; transition: background-color 0.2s; }
-  @media (hover: hover) { .more:hover { background: var(--color-grey-200); } }
+  .facts { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 0.5rem; padding: 0.875rem 1rem; }
+  /* The values sit on one line, also when a label beside them takes two. */
+  .facts div { display: grid; min-width: 0; grid-template-rows: 1fr auto; }
+  .facts dt { display: grid; align-content: start; justify-items: start; gap: 0.375rem; font-size: var(--text-micro); line-height: 1.5; color: var(--color-ink-60); }
+  .facts dt :global(svg) { color: var(--color-forest); }
+  .facts img { width: 1.25rem; height: 1.25rem; border-radius: var(--radius-pill); object-fit: cover; }
+  .facts dd { font-size: var(--text-small); line-height: 1.6; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .facts .is-over { color: var(--color-danger-fg); }
+  .more { display: flex; width: 100%; align-items: center; gap: 0.875rem; margin-top: 0.75rem; padding: 0.5rem 1rem; text-align: start; font-size: var(--text-small); font-weight: 700; }
+  .more[hidden] { display: none; }
+  .tile { display: grid; width: 3rem; height: 3rem; flex: none; place-items: center; border-radius: var(--radius-control); background: var(--color-mint); }
   .none { display: flex; flex-direction: column; align-items: center; padding-top: 1.75rem; text-align: center; }
   .none img { width: min(14.5rem, 62vw); height: auto; }
   .demo { margin-top: 2.5rem; text-align: center; text-wrap: balance; font-size: var(--text-micro); line-height: 1.6; color: var(--color-ink-60); }
@@ -175,7 +198,7 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
   .remove { display: flex; width: fit-content; min-height: 3rem; align-items: center; gap: 0.5rem; margin-inline: auto; padding-inline: 1rem; border-radius: var(--radius-control); font-size: var(--text-small); font-weight: 500; color: var(--color-danger-fg); transition: background-color 0.2s; }
   .remove[hidden] { display: none; }
   @media (hover: hover) { .remove:hover { background: var(--color-grey-200); } }
-  @media (min-width: 64rem) { .rows { padding-inline: 1.5rem; } .who { padding-block: 1.25rem; } .toast { bottom: 2rem; } }
+  @media (min-width: 64rem) { .toast { bottom: 2rem; } }
 
   .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: none; height: calc(100dvh - 2.5rem); max-height: none; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-paper); color: var(--color-forest); }
   .sheet::backdrop { background: var(--color-shade); }
@@ -203,7 +226,7 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
 <script>
   import '../../scripts/date-field'
   import { loadTravellers, newId, putTraveller, readTraveller, saveTravellers } from '../../scripts/account-store'
-  import { fillRow } from '../../scripts/traveller-meta'
+  import { travellerMeta } from '../../scripts/traveller-meta'
   import { savedProblem, type Problem, type SavedField, type TravellerType } from '../../lib/checks'
   import { cleanPassport, notLatin } from '../../lib/names'
   import { MAX_SAVED, type SavedTraveller } from '../../data/account'
@@ -213,7 +236,7 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
   const root = document.querySelector<HTMLElement>('[data-tv]')
   if (root) {
     type Words = Record<'options' | 'expired' | 'formAdd' | 'formEdit' | 'saved' | 'removed', string>
-    const cfg = JSON.parse(root.dataset.tv!) as { intl: string; types: Record<TravellerType, string>; w: Words; bad: Partial<Record<Problem, string>> }
+    const cfg = JSON.parse(root.dataset.tv!) as { intl: string; types: Record<TravellerType, string>; nat: Record<SavedTraveller['nat'], string>; flags: Record<SavedTraveller['nat'], string>; none: string; w: Words; bad: Partial<Record<Problem, string>> }
     const w = cfg.w
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!
     const list = $('[data-list]')
@@ -253,7 +276,16 @@ const text = [{ id: 'first', label: f.first, icon: 'person', hint: t.typeFirst }
         const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement
         li.dataset.id = t.id
         li.classList.toggle('is-new', t.id === fresh)
-        fillRow(li, t, cfg)
+        const m = travellerMeta(t, cfg)
+        const put = (at: string, text: string) => { li.querySelector(at)!.textContent = text }
+        li.dataset.kind = m.kind
+        put('[data-name]', `${t.first} ${t.last}`)
+        put('[data-kind-name]', m.type)
+        put('[data-born]', m.born)
+        put('[data-nat-name]', cfg.nat[t.nat])
+        put('[data-pass-ends]', m.bad || (t.passport && t.expiry ? t.expiry.replaceAll('-', '/') : cfg.none))
+        li.querySelector('[data-pass-ends]')!.classList.toggle('is-over', !!m.bad)
+        li.querySelector<HTMLImageElement>('[data-flag]')!.src = cfg.flags[t.nat]
         li.querySelector('[data-dots]')!.setAttribute('aria-label', w.options.replace('{name}', fullName(t)))
         return li
       }))

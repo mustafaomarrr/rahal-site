@@ -47,8 +47,8 @@ describe('the saved list', () => {
     expect(putTraveller(full, t)).toBeNull()
   })
   it('says who they are today', () => {
-    expect(travellerMeta(SAMPLE_TRAVELLERS[0], words, now)).toEqual({ type: 'Adult', born: SAMPLE_TRAVELLERS[0].dob.replaceAll('-', '/'), bad: '' })
-    expect(travellerMeta({ ...SAMPLE_TRAVELLERS[2], passport: undefined, expiry: undefined }, words, now)).toMatchObject({ type: 'Child', bad: '' })
+    expect(travellerMeta(SAMPLE_TRAVELLERS[0], words, now)).toEqual({ kind: 'adult', type: 'Adult', born: SAMPLE_TRAVELLERS[0].dob.replaceAll('-', '/'), bad: '' })
+    expect(travellerMeta({ ...SAMPLE_TRAVELLERS[2], passport: undefined, expiry: undefined }, words, now)).toMatchObject({ kind: 'child', type: 'Child', bad: '' })
     expect(travellerMeta({ ...SAMPLE_TRAVELLERS[0], expiry: '2026-01-01' }, words, now).bad).toBe('Expired')
   })
   it('sorts ages into airline types', () => {
