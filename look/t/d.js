@@ -3,7 +3,7 @@ for(const k of s.split('-')){
  if(k==='edit')$('[data-stay-open]').click();
  if(k==='cal'){$('[data-stay-open]').click();await W(400);$('#fld-hdates').click()}
  if(k==='ppl'){$('[data-stay-open]').click();await W(400);$('#fld-hpeople').click()}
- if(k==='r3')$('[data-room=deluxe]').click();
+ if(k==='r3')$('[data-room-id=deluxe]').click();
  if(k==='add')document.querySelectorAll('[data-opt-btn]').forEach((b,i)=>i&&b.click());
  if(k==='photos')$('[data-g-item="2"]').click();
  if(k==='rooms')scrollTo(0,$('#rooms').getBoundingClientRect().top+scrollY-90);
