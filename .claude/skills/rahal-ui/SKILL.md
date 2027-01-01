@@ -1,98 +1,106 @@
 ---
 name: rahal-ui
-description: Rahal website (rahal.net) UI/UX rules: flat brand tokens, Arabic RTL, mobile-first 390px, the motion system (Motion + GSAP + Lottie) and a review checklist. Use for any layout, component, interaction or animation work on the Rahal site.
+description: UI and UX rules for the Rahal website (rahal.net), covering colours, soft-corner buttons, icons, Arabic right-to-left, phone-first layout, motion, booking and payment patterns, and a list of ideas already refused. Use for any layout, component, style, icon, copy or animation work on the Rahal site.
 ---
 
 # Rahal UI/UX
 
-The site's job is to explain Rahal, earn trust, and **hand visitors off to Rahal inside the SuperQi app**. Design every screen around that one path. Motion and interaction exist to make that path clear and pleasant, not to decorate it.
+Rules as decided up to 1 January 2027. They win over `PRODUCT.md`, `README.md`, `docs/`, `design/`, and the general advice in the `impeccable` and `emil-design-eng` skills. The designer's newest word wins over this file.
 
-## 1. Brand (non-negotiable)
+**The look:** an established travel company, calm and minimal, with Rahal's own touch. Improve the site, don't redesign it. Visitors are adults of all ages, many booking online for the first time, so the next step is always obvious.
+
+**Copy the new pages, not the old ones.** The look to follow is in flight results, the ticket page, checkout and travellers (`src/components/astro/flights/FlightResults.astro`, `src/pages/[...lang]/flight/[id].astro`, `checkout.astro`, `travellers.astro`). Hotels, eSIM, offers, travel guide, about and account still have the old round buttons and bright green picks: never take a style from them.
+
+## 1. Colour
+Tokens are in `src/styles/index.css`. Use them, never raw hex.
+
 | Token | Hex | Use |
 |---|---|---|
-| `forest` | #003E2B | text on light, dark sections, primary outlines |
-| `volt` | #00FF99 | flat accent fills: primary buttons, active states, small highlights |
-| `mint` | #E5FFE4 | soft surfaces, cards, hero background |
-| `paper` | #FFFFFF | page background |
-| `ink-60` | forest at 72% (name kept; 60% failed AA contrast) | secondary text |
-| `line` | forest at 14% | borders, dividers, inactive indicators |
+| `forest` | #003E2B | text, and the main button |
+| `mint` | #E5FFE4 | whatever is picked (row, day, filter, tab), the strip that names a group, small tags, the footer |
+| `volt` | #00FF99 | small accents only; the main button only when it sits on forest. Never text on white |
+| `paper` | #FFFFFF | the page and its cards |
+| `ink-60` | forest at 72% | secondary text (lighter fails contrast) |
+| `grey-50` to `grey-300` | | quiet surfaces, thin lines, borders |
 
-- **Flat only.** No gradients, glows, neon pulses, drop shadows, bevels, glassmorphism, 3D or sticker badges. Show depth with colour blocks and spacing, not shadows.
-- Volt is never text on white (contrast). Use volt as a fill, with forest text on top.
-- Radius: cards `rounded-card` (20px), buttons and pills `rounded-pill`.
-- Font: Graphik Arabic. Weights 400, 500, 700 only.
+- Mint means "picked". Don't put it on a button that isn't picked, and use `--color-tint` for it. A picked thing also gets a thin forest line or bold text, so colour is never the only sign.
+- Dark green was overused. For a coloured area, think mint first.
+- Orange belongs to Maktab Rahal and careers only.
+- Status colours (`success`, `warning`, `info`, `danger`) always come with words.
+- **Flat only:** no gradients, glow, shadows, bevels or glass. Depth comes from thin lines, white on grey, and space. (The phone's floating bar is the one exception: it is the Rahal app's own.)
 
-## 2. Arabic and RTL
-- `<html dir="rtl" lang="ar">` is already set. Use **logical utilities only**: `ms-/me-`, `ps-/pe-`, `start-/end-`, `border-s/e`, `rounded-s/e`, `text-start/end`. Never `ml-/mr-/pl-/pr-/left-/right-/text-left/text-right`.
-- **Mirror directional icons** (arrows, chevrons, back, progress) with `rtl:-scale-x-100`. Do NOT mirror logos, checkmarks, play, clocks, phone or brand marks.
-- Latin runs inside Arabic (eSIM, BGW, URLs, codes, phone numbers) go in `<bdi>` or `.ltr` so they don't scramble the line. For strings from `site.ts`, render them through `<Bidi text={…} />`, which does this automatically and keeps sentence punctuation in the Arabic flow.
-- **Never split Arabic into letters** for animation (letters are joined). Split by words only (`SplitWords`).
-- No `letter-spacing` and no italics on Arabic text.
-- Body ≥ 16px with line-height ≥ 1.6; headings line-height 1.25–1.4. Arabic needs more vertical room than Latin.
-- Numbers come from `config.numberLocale` through `Intl.NumberFormat`. Use `tabular-nums` for anything that counts.
-- Horizontal "forward" is right → left. In motion use `fwd(px)` from `lib/motion.ts` (negative x in RTL). The next card in a carousel sits to the **left**.
-- In RTL, `scrollLeft` is negative in Chromium. Track carousel position with IntersectionObserver, not scrollLeft math.
+## 2. Shape, type, buttons
+- **Buttons have soft corners:** `--radius-control` (12px), a 1px border, at least 48px tall. Never pills. The default `.btn` is still a pill, so a page being rebuilt joins the `:is(.fr, .fr-search, .tk, .co) .btn` list in `index.css`.
+- One main button per view: forest with white words. The rest are outline or grey. The same button looks the same on every row.
+- Other corners: fields 8px, small labels 6px, cards 16px, sheets 24px (`--radius-field`, `-tag`, `-card`, `-sheet`).
+- Font: Graphik Arabic, weights 400, 500, 700. Booking pages use `--text-title` for the page title, 16px for text, 14px and 12px for details. A page's text is never bigger than the homepage's.
+- Prices use `--font-price` (small currency) and `tabular-nums`.
+- Parts of one kind match: same width, same alignment, same icon style.
 
-## 3. Mobile-first (390px)
-- Side gutters `px-5` (20px). Max content width `max-w-screen-sm`.
-- Touch targets ≥ 48×48px (`min-h-12`, `size-12`).
-- The primary CTA goes in the thumb zone: full-width buttons in the lower half of the screen, and on long pages a sticky bottom CTA is allowed.
-- Respect safe areas: `pb-[max(1.5rem,env(safe-area-inset-bottom))]` on bottom-fixed UI.
-- No hover-only interactions. Everything must work by tap. Hover is a bonus on desktop.
-- Inputs need font-size ≥ 16px (stops iOS zoom), a visible label, and an Arabic error message next to the field.
-- Use swipeable rows (scroll-snap) instead of stacking many cards. Always show a peek of the next card and a position indicator.
+## 3. Icons and pictures
+- Order: Rahal's own SVGs (`src/assets/services/`, `src/lib/app-bar-icons.ts`), then Phosphor (`src/lib/icons.ts`, `line-icons.ts`). **Never draw an icon.** `src/assets/menu/` was drawn for the header's menus; don't add to it.
+- Never mix coloured and plain icons in one list.
+- Real photos only. Homepage banners are one size, 2400 × 1200 (see `src/data/home-banners.ts`).
 
-## 4. Motion system
-Tokens live in `src/lib/motion.ts`. Never hard-code durations or easings.
+## 4. Arabic and right-to-left
+- Arabic first, then English (`/en`, left to right) and Kurdish Sorani (`/ku`). Every text exists in all three.
+- Logical utilities only: `ms- me- ps- pe- start- end- text-start text-end`. Never left or right.
+- Mirror directional icons (arrows, chevrons, back), never logos, checkmarks, clocks or phones. `<Icon>` does it by itself.
+- Latin runs inside Arabic (eSIM, BGW, codes, phone numbers) go in `<bdi>` or `.ltr`.
+- Never split Arabic words into letters. No letter-spacing, no italics.
+- Body line-height 1.6 or more, headings 1.25 to 1.4.
+- Accept Arabic and Persian digits in every field (`src/lib/digits.ts`).
+- Calendar days are full names, Saturday to Friday.
 
-| Token | Value | For |
-|---|---|---|
-| `duration.instant` | 0.12s | press feedback, toggles |
-| `duration.fast` | 0.2s | hovers, small state changes |
-| `duration.base` | 0.32s | most enters and exits |
-| `duration.slow` | 0.5s | section reveals, sheets |
-| `duration.story` | 0.8s | scroll-story beats (UI maximum) |
-| `ease.out` | (0.22, 1, 0.36, 1) | things arriving |
-| `ease.inOut` | (0.65, 0, 0.35, 1) | things moving between places |
-| `spring.press` | stiff | buttons, cards on tap |
-| `spring.sheet` | damped | sheets, drawers, drag release |
-| `offset` | 8 / 16 / 28px | reveal distances: motion should whisper |
-| `stagger` | 0.04 / 0.07 / 0.12s | sibling delays |
-| `gsapEase` | `power4.out` / `power2.inOut` | the same two curves for GSAP (no plugin) |
-| `press` | 0.96 / 0.98 / 0.92 | tap scale for buttons / cards / icon buttons |
-| `exit(d)` | 70% of `d` | exit duration |
-| `parallax.max`, `dismiss` | 60px; 100px or 500px/s | parallax cap; sheet drag-to-close |
+## 5. Phone first (390px)
+- `.container-x` gives the side space: 20px on phones, 40px on laptops, 1280px at most.
+- Touch targets 48 × 48px. 44px only for small repeated controls such as page numbers.
+- The main button is in thumb reach. Nothing works by hover alone. Respect the safe area at the bottom.
+- Fields: text 16px or more (stops iOS zoom), a visible label, the error in words next to the field.
+- Nothing scrolls sideways except a row made for it, which shows a peek of the next card and where you are.
+- A list that opens over the page fits the screen and scrolls inside, on a short laptop too.
+- WCAG 2.2 AA: keyboard, visible focus, screen reader names, focus returned when a sheet closes.
 
-**Which tool:**
-- **Motion**: anything a user does or a component state change: tap, open and close, tabs (`layoutId`), drag, sheets, enter and exit (`AnimatePresence`), in-view reveals.
-- **GSAP + ScrollTrigger**: anything driven by scroll position: progress lines, scrubbed timelines, pinned storytelling. Always inside `useGSAP` with a `scope`, and always set up with `gsap.matchMedia()` so reduced motion gets a static final state.
-- **Lottie**: illustration that can't be built with CSS or SVG (an airplane path, eSIM activation, a success tick). Flat brand colours only, ≤ 150 KB, lazy-loaded.
+## 6. Patterns
+- **Header:** always in view while the page scrolls. Its height is `--hdr`; whatever sticks under it uses that. Languages show as AR, EN, KU.
+- **Homepage:** short. Sections are switched in `src/data/home.ts`; add one only when asked. Service pages open with the homepage's top: picture, headline, search card.
+- **Footer:** mint, few clear columns, no payment logos, no giant wordmark.
+- **Long lists:** page numbers (`Pager.astro`), never "show all".
+- **Loading:** every search shows the whole-logo loader; a button that works shows the thin ring (`src/scripts/loader.ts`). Waiting content is flat grey blocks, no shimmer.
+- **Removing something:** ask first with the "are you sure" box (`src/scripts/sure.ts`).
+- **Bookings page:** حجوزاتي, "My bookings". Plain and small, no big tabs.
+- **Hotels:** ratings are drawn as stars, never circles. No guest scores until there is a real source.
+- **Payment:** SuperQi only, in full or in instalments (`src/data/payments.ts`). No card form, no other wallets.
+- **Rahal has no app of its own:** say "Rahal in SuperQi", never "download the Rahal app".
+- **Pop-up:** blog pages only, after scrolling, small and easy to close.
+- **Truth:** every made-up price carries أسعار تجريبية (`samplePrices` in `src/i18n/ui.ts`). Never call sample data live. No invented numbers, reviews or partners.
 
-**Rules:**
-1. Every animation has a job: **feedback** (I tapped it), **orientation** (where did this come from), **continuity** (same thing, new state) or **story** (one beat per section). If it has no job, delete it.
-2. Animate `transform` and `opacity` only (`clip-path` is OK for reveals). Never animate width, height, top or left on large elements.
-3. Exits are faster than entries (~70% of the duration). Enter with `ease.out`.
-4. **One hero moment per screen.** Everything else is quiet.
-5. Nothing loops forever except loading indicators. No autoplay carousels. No attention-seeking pulses.
-6. Parallax ≤ 60px, and only on decorative layers. No 3D or WebGL scenes (they're off-brand and heavy).
-7. The handoff path (CTA → sheet → SuperQi) must feel instant: press feedback within 100ms and the sheet opens on a spring. No long intros in front of it.
-8. **Reduced motion**: `<MotionConfig reducedMotion="user">` wraps the app; GSAP uses `matchMedia`. Content must be fully readable with motion off.
-9. Lenis is off by default. Don't enable it without real-device testing in the SuperQi webview.
+## 7. Motion
+Plain CSS and small scripts. Motion, GSAP, Lottie and Lenis are in `package.json`, but no page uses them; `references/motion-recipes.md` is from that older version, so don't follow it.
 
-Patterns and copy-paste code: `references/motion-recipes.md`.
+| For | Time |
+|---|---|
+| Press: buttons shrink to 0.96, cards to 0.98 | 0.12s |
+| Colour, hover, small changes | 0.2s |
+| Lists, windows and sheets opening | 0.2 to 0.4s, closing faster |
+| Sections appearing (`data-reveal`): 12px and a fade, 50ms apart | 0.3s |
 
-## 5. UX patterns for Rahal
-- **Handoff sheet** (`HandoffSheet`): before leaving for SuperQi, say plainly what happens next. One primary action and one way back. Drag down or tap outside to close; Esc on desktop.
-- **Trust before asking**: what Rahal is, which services (eSIM included), how it works in 3 steps, then the CTA. Use only real proof from the team: no fake reviews or numbers.
-- **Header**: hides on scroll down and returns on scroll up; the full-screen menu opens with staggered links.
-- **Empty or loading**: flat mint skeleton blocks, no shimmer gradients.
-- **Copy** lives in `src/content/site.ts` and comes from the live site or the team.
+- Curve: `--ease-out-rahal` for things arriving, `--ease-in-out-rahal` for things moving between places.
+- Every movement has a job: feedback, where something came from, or what changed. Otherwise delete it.
+- Animate `transform` and `opacity` only. Nothing loops except loading. Rows never move by themselves.
+- Scrolling stays the phone's own: nothing slows it or takes it over.
+- Heavy things (maps) load only when needed. With reduced motion everything is still there and readable.
 
-## 6. Review checklist (run before saying "done")
-1. `npm run shot` and `REDUCED=1 npm run shot`, then read the PNGs: layout at 390px, no overflow, no console errors.
-2. RTL: logical classes only, icons mirrored correctly, Latin isolated, no letter-split Arabic.
-3. Brand: tokens only; no gradient, shadow or glow; volt only as a fill.
-4. Touch: targets ≥ 48px, CTA in the thumb zone, nothing hover-only.
-5. Motion: tokens used, transform/opacity only, one hero moment, reduced motion works.
-6. Content: nothing invented; placeholders still marked ✎.
-7. `npm run typecheck && npm run build` pass; bundle stays under budget.
+## 8. Tried and refused: don't bring back
+- A 3D homepage; a drawn homepage top with landmarks; a flat map in place of the travel guide's globe.
+- In the header: a big menu panel with photos, a grey boxed header, airports, "الشركة" as a menu name, "من نحن" as a menu's title, the blog inside the travel guide menu.
+- A separate airports page; a plain table for the airports board.
+- "Show all" buttons; price tracking (تابع الأسعار); flights, hotels and eSIM tabs in the phone's bottom bar.
+- The whole Rahal logo as a button's loader.
+
+## 9. Before saying "done"
+1. Look at it yourself at 390, 768, 1024, 1280 and 1440, in Arabic, English and Kurdish (longer words break first), and once with reduced motion.
+2. Colours from tokens, mint only on picked things, soft corners, no shadow or gradient, no drawn icon.
+3. Right-to-left correct, no sideways scroll, no console errors, touch targets and keyboard work.
+4. Nothing invented, samples marked, all three languages written.
+5. The checks in `CLAUDE.md` pass.
