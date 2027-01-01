@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>wait</title><style>body{margin:0;font:12px monospace}pre{margin:8px;white-space:pre-wrap}</style></head><body><div id="h" aria-hidden="true"></div><pre id="r">loading</pre><script>
+const q=new URLSearchParams(location.search),l=q.get('l')||'',B='/rahal-site/upgrade/',ws=(q.get('w')||'390,1280').split(',').map(Number),Z=+(q.get('z')||.5);
+const root=document.getElementById('h').attachShadow({mode:'closed'});root.innerHTML='<style>#g{display:flex;gap:12px}iframe{border:0;zoom:'+Z+'}</style><div id=g></div>';const G=root.getElementById('g');
+const sleep=m=>new Promise(r=>setTimeout(r,m));const all=[];
+async function run(w,kind){const log=[];const f=document.createElement('iframe');f.width=w;f.height=w<700?844:820;G.append(f);
+ const D=()=>f.contentDocument,W=()=>f.contentWindow;const errs=[];let last=null;
+ const hook=setInterval(()=>{try{if(W()!==null&&D()!==last){last=D();W().addEventListener('error',e=>e.message&&errs.push(e.message.slice(0,80)))}}catch{}},5);
+ const vis=e=>e&&e.getClientRects().length&&W().getComputedStyle(e).visibility!='hidden';
+ const until=async(fn,what,ms=12000)=>{const t=Date.now();while(Date.now()-t<ms){let r;try{r=fn()}catch{}if(r)return r;await sleep(80)}throw Error('no '+what)};
+ const pick=(s,t)=>[...D().querySelectorAll(s)].find(e=>vis(e)&&(!t||t(e)));
+ const click=async(s,t,what)=>{const e=await until(()=>pick(s,t),what||s);e.click();await sleep(350);return e};
+ const at=()=>W().location.pathname.replace(B,'')+W().location.search;
+ const path=p=>until(()=>W().location.pathname.includes(p)&&D().readyState=='complete','page '+p,15000);
+ const total=()=>[...D().querySelectorAll('[data-total],.sum [data-total],.tot b')].filter(vis).map(e=>e.textContent.trim())[0];
+ try{f.src=B+(l||'index.html');await until(()=>D().readyState=='complete'&&D().querySelector('[data-finder]'),'home');await sleep(900);
+  if(kind=='flight'||kind=='hotel'){
+   if(kind=='hotel')await click('[role=tab]',e=>/hotel|فنادق|هوتێل/i.test(e.textContent),'hotel tab');
+   const F=kind=='flight'?['#fld-to','#pop-to','#fld-fdates','#pop-fdates']:['#fld-dest','#pop-dest','#fld-hdates','#pop-hdates'];
+   if(!vis(D().querySelector(F[1])))await click(F[0]);await sleep(500);
+   const p=D().querySelector(F[1]+' .pop-list')||D().querySelector(F[1]);const pr=D().querySelector(F[1]).getBoundingClientRect();log.push('list panel '+Math.round(pr.top)+'-'+Math.round(pr.bottom)+' of '+W().innerHeight+(pr.bottom>W().innerHeight+1?' TALL':''));
+   await click(F[1]+' [data-option]',e=>(e.dataset.value||'')=='DXB','Dubai');await sleep(500);
+   if(!vis(D().querySelector(F[3])))await click(F[2]);
+   const c=D().querySelector(F[3]).getBoundingClientRect();log.push('calendar '+Math.round(c.top)+'-'+Math.round(c.bottom)+(c.bottom>W().innerHeight+1?' TALL':''));
+   const days=()=>[...D().querySelectorAll(F[3]+' .cal-day:not(:disabled)')].filter(vis);await until(()=>days().length>10,'days');days()[12].click();await sleep(300);days()[17].click();await sleep(300);
+   const dn=pick(F[3]+' [data-done]');if(dn){dn.click();await sleep(400)}
+   const open=pick('.pop:not([hidden]) [data-done]');if(open){open.click();await sleep(300)}
+   await click('button.go',null,'search button');await path('search/');await until(()=>pick(kind=='flight'?'.f-pick':'[data-item] a[href*="/hotel/"]'),'results');await sleep(900);
+   log.push('results '+at()+' n='+[...D().querySelectorAll('[data-item]')].filter(vis).length+' pager='+[...D().querySelectorAll('.pager button')].filter(vis).length);
+   const pg=pick('.pager button:not([aria-current]):not(.step)');if(pg){const a=pick('[data-item]').innerText.slice(0,40);pg.click();await sleep(900);const b=pick('[data-item]').innerText.slice(0,40);log.push('page 2 '+(a!=b?'ok':'SAME')+' scroll='+Math.round(pick('[data-item]').getBoundingClientRect().top))}
+   const go=pick(kind=='flight'?'.f-pick':'[data-item] a[href*="/hotel/"]');go.click();await path(kind=='flight'?'/flight/':'/hotel/');await sleep(1000);log.push('details '+at());
+   await click('[data-go],a[href*="checkout"]',null,'continue');await path('checkout');
+  }else{f.src=B+(l?l+'/':'')+'checkout?esim=TR-4';await path('checkout')}
+  await until(()=>total(),'total');await sleep(900);log.push('checkout '+at()+' total '+total());
+  for(let i=0;i<3&&!pick('[data-trav-set]:not([hidden]) [data-k=first]')&&!pick('#cphone');i++)await click('[data-next]',null,'next');
+  const set=(e,v)=>{e.value=v;e.dispatchEvent(new (W().Event)('input',{bubbles:true}));e.dispatchEvent(new (W().Event)('change',{bubbles:true}))};
+  const nx=await until(()=>pick('[data-next]'),'next');nx.click();await sleep(400);log.push('empty form: errors '+[...D().querySelectorAll('.ferr')].filter(vis).length);
+  const fill=()=>{const v={first:'ALI',last:'TEST',passport:'A1234567',phone:'7701234567',email:'name@example.com'};for(const k in v)for(const e of D().querySelectorAll('[data-k='+k+']'))if(vis(e))set(e,v[k]);for(const e of D().querySelectorAll('[data-k=dob],[data-k=expiry]'))if(vis(e))e.dispatchEvent(new (W().CustomEvent)('date:set',{detail:e.dataset.k=='dob'?'1990-04-12':'2031-05-20',bubbles:true}))};
+  fill();await sleep(700);
+  W().location.reload();await sleep(700);await until(()=>D().readyState=='complete'&&total(),'reload');await sleep(900);
+  for(let i=0;i<3&&!pick('#cphone');i++)await click('[data-next]',null,'next');
+  const g=k=>{const e=D().querySelector('[data-k='+k+']');return e?(e.value?'kept':'empty'):'-'};log.push('after refresh: first '+g('first')+', dob '+g('dob')+', passport '+g('passport')+', phone '+(D().querySelector('#cphone').value?'kept':'empty')+', email '+g('email'));
+  fill();await sleep(400);await click('[data-next]',null,'to pay');await sleep(700);log.push('pay '+at()+W().location.hash+' total '+total()+' methods: '+[...D().querySelectorAll('[data-pay] .seg label, [data-pay] [role=radio]')].filter(vis).map(e=>e.innerText.replace(/\s+/g,' ').trim().slice(0,30)).join(' | '));
+  if(q.get('stop')=='pay')throw Error('stop');
+  if(!pick('[data-gw-approve]')){await click('[data-next]',null,'pay')}
+  await sleep(400);await click('[data-gw-approve]',null,'approve');await until(()=>pick('[data-done-ref]'),'confirmation',15000);await sleep(600);
+  log.push('CONFIRMED '+pick('[data-done-ref]').textContent+' '+(pick('[data-done-paid]')?.textContent||'').trim()+' sw='+D().documentElement.scrollWidth);
+ }catch(e){log.push('STOP '+e.message+' at '+(()=>{try{return at()+W().location.hash}catch{return '?'}})())}
+ clearInterval(hook);if(errs.length)log.push('ERR '+[...new Set(errs)].join(' | '));all.push((l||'ar')+' '+kind+' '+w+': '+log.join('\n   '))}
+(async()=>{const k=(q.get('k')||'flight,hotel').split(',');for(const x of k){G.replaceChildren();for(const w of ws)await run(w,x);}document.getElementById('r').textContent=all.join('\n');document.title='ready'})()
+</script></body></html>
