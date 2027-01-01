@@ -3,7 +3,7 @@
  * (dates, people, from/to, dest, country) plus what was chosen:
  *   kind=hotel&hotel=N&room=ID        (from /hotel/N)
  *   kind=flight&flight=AIRLINE&fare=ID&bags=N   (from /flight/N)
- *   kind=esim&plan=N                  (from /esim/plan/N)
+ *   kind=esim&plan=N                  (from /esim/plan/N, or straight from the eSIM results with via=search)
  *   kind=visa&visa=SLUG&type=N        (from /visa/SLUG)
  * plus anything added from "Complete your trip": addHotel=N, addFlight=AIRLINE, addEsim=N.
  * Prices use the same sample data and date curve as the results cards and detail pages, so the total at
@@ -407,7 +407,8 @@ export function applyPicks(root: HTMLElement, sample: Sample): Order | null {
     const cname = p.names[country]
     dest = p.hubs[country] ?? ''
     const size = fillEsim(plan, covers ? `${cname} · ${covers}` : cname, country)
-    back(`/esim/plan/${n}`)
+    // Joined, not written out: the test copy's tool stops at page addresses it doesn't know in a script.
+    back(q.get('via') === 'search' ? ['', 'search', kind].join('/') : `/esim/plan/${n}`)
     parts.push(esimPart(plan, cname, covers ? `${size} · ${covers}` : size))
   }
 

@@ -1,0 +1,241 @@
+---
+/**
+ * eSIM results, Jan 2 2027: two questions and one button. How many days, then one list with a plan per data size; the
+ * picked plan's price and the button stay in view (a bar on phones, a card beside the list on laptops) and go to checkout.
+ *  - Airalo: country, phone check, then plain rows with the size on one side and the price on the other.
+ *  - Klook: the plans follow the length of the trip, so nobody compares plans that are too short.
+ *  - N26: one tap picks a row, the button at the bottom buys it.
+ * It replaces 30 day tiles, 6 data tiles and 10 more plan cards. Picked = mint with a forest line, as on the flight pages.
+ * Behaviour: src/scripts/esim-results.ts. Which plans show: src/lib/esim-pick.ts. Shared styles: src/styles/results.css.
+ */
+import EsimCheckSheet from '../EsimCheckSheet.astro'
+import EsimPhoneCheck from '../EsimPhoneCheck.astro'
+import ResultSkeleton from '../ResultSkeleton.astro'
+import ResultStates from '../ResultStates.astro'
+import { Icon } from '../../ui/Icon'
+import { esimFacts } from '../../../data/detail-sample'
+import { esimPlaceNames, flag } from '../../../data/esim-destinations'
+import { esimPlans } from '../../../data/search-sample'
+import { esimCheck } from '../../../i18n/pages/esim-check'
+import { esimData } from '../../../i18n/pages/esim-data'
+import { esimPage } from '../../../i18n/pages/esim-page'
+import { detailCopy } from '../../../i18n/pages/detail'
+import { searchCopy } from '../../../i18n/pages/search'
+import { ui } from '../../../i18n/ui'
+import { lengthsOf, plansFor } from '../../../lib/esim-pick'
+import { regionCounts } from '../../../lib/esim-regions'
+import { formatNumber, localePath, pick, type Locale } from '../../../lib/i18n'
+import '../../../styles/results.css'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+/** Every country and bundle an eSIM is sold for, by code. */
+const names = esimPlaceNames(locale)
+const t = pick(searchCopy, locale, 'search')
+const v = t.v2.esim
+const d = pick(detailCopy, locale, 'detail')
+const L = (p: string) => localePath(locale, p)
+const num = (n: number) => formatNumber(n, locale)
+const rules = new Intl.PluralRules(locale === 'ku' ? 'ar' : locale)
+const daysText = (n: number) => {
+  const r = rules.select(n)
+  return `${num(n)} ${r === 'one' ? t.esim.daysOne : r === 'few' ? t.esim.daysFew : t.esim.days}`
+}
+const gbText = (gb: number) => (gb === 0 ? t.esim.unlimited : `\u2068${num(gb)} GB\u2069`)
+
+// The page is built for Turkey and a week, with 3 GB picked; the script swaps in what the address asks for.
+const START = { days: 7, gb: 3 }
+const all = esimPlans.map((p, i) => ({ ...p, id: i + 1, label: `${gbText(p.gb)} · ${daysText(p.days)}`, money: `${num(p.price)} ${t.currency}` }))
+const first = plansFor(all.filter((p) => !p.region), START.days)
+const on = first.find((p) => p.gb === START.gb)!
+/** Smallest first, unlimited last; the script hides what the trip doesn't need, so the order never changes. */
+const plans = [...all].sort((a, b) => (a.gb || 999) - (b.gb || 999) || a.days - b.days)
+const facts = [
+  { icon: 'signal', text: d.esim.speed, latin: esimFacts.speed },
+  { icon: 'smartphone', text: d.esim.hotspot },
+  { icon: 'qr', text: d.esim.qr },
+  { icon: 'clock', text: d.esim.instant },
+  { icon: 'calendarCheck', text: d.esim.keepNumber },
+] as const
+const buy = `${L('/checkout')}?country=TR&kind=esim&plan=${on.id}`
+const countries = L('/services/esim/destinations')
+const cfg = { names, covers: regionCounts(locale), title: t.esim.for }
+---
+
+<div class="es" data-esim-results={JSON.stringify(cfg)}>
+  <!-- Phones: the country in one line, which opens the list of countries -->
+  <div class="container-x rs-search">
+    <a href={countries} class="trip-line">
+      <img src={flag('TR')} alt="" width="40" height="40" class="flag" data-flag decoding="async" />
+      <span class="flag" data-globe hidden aria-hidden="true"><Icon name="globe" className="size-7" /></span>
+      <span class="tl-text">
+        <span class="tl-route" data-country>{names.TR}</span>
+        <span class="tl-meta" data-covers data-keep>{t.esim.title}</span>
+      </span>
+      <span class="sr-only">{t.edit}</span>
+      <Icon name="pencil" className="size-5 shrink-0" />
+    </a>
+  </div>
+
+  <div class="rs container-x">
+    <div class="rs-head">
+      <img src={flag('TR')} alt="" width="48" height="48" class="flag" data-flag decoding="async" />
+      <span class="flag" data-globe hidden aria-hidden="true"><Icon name="globe" className="size-8" /></span>
+      <div class="min-w-0">
+        <h1 data-head>{t.esim.for} {names.TR}</h1>
+        <p class="rs-count" data-covers hidden></p>
+      </div>
+      <a href={countries} class="btn btn-sm change">{t.edit}</a>
+    </div>
+
+    <div class="es-grid">
+      <div class="es-main">
+        <EsimPhoneCheck locale={locale} text={pick(esimCheck, locale, 'esim-check').sheet.results} class="phone" />
+
+        <section class="ask when-plans">
+          <h2 id="es-days">{v.howLong}</h2>
+          <div class="lens" role="radiogroup" aria-labelledby="es-days">
+            {lengthsOf(all).map((n) => (
+              <label class="len"><input type="radio" name="len" value={n} checked={n === START.days} autocomplete="off" data-len class="sr-only" /><span>{d.hotel.upTo} {daysText(n)}</span></label>
+            ))}
+          </div>
+        </section>
+
+        <section class="ask">
+          <div class="ask-h when-plans"><h2 id="es-gb">{v.howMuch}</h2><p class="sample">{pick(ui, locale, 'ui').samplePrices}</p></div>
+          <ResultStates locale={locale} service="esim" part="top" />
+          <div class="results" data-results>
+            <ResultSkeleton service="esim" />
+            <div class="plans when-plans" role="radiogroup" aria-labelledby="es-gb">
+              {plans.map((p) => (
+                <label class="plan" data-plan={p.region} hidden={!first.includes(p)}>
+                  <input type="radio" name="plan" value={p.id} checked={p === on} autocomplete="off" data-gb={p.gb} data-days={p.days} data-price={p.price} data-label={p.label} data-money={p.money} class="sr-only" />
+                  <span class="dot" aria-hidden="true"></span>
+                  <span class="p-what">
+                    <span class="p-top"><b>{gbText(p.gb)}</b><span>{daysText(p.days)}</span></span>
+                    <span class="p-hint">{v.hints[p.gb as keyof typeof v.hints]}</span>
+                  </span>
+                  <span class="price">{p.money}</span>
+                </label>
+              ))}
+            </div>
+            <ResultStates locale={locale} service="esim" />
+          </div>
+          <a href={L('/services/esim/data')} class="link when-plans" data-calc><Icon name="question" className="size-5" />{pick(esimData, locale, 'esim-data').link}</a>
+        </section>
+
+        <section class="get when-plans" aria-labelledby="es-get">
+          <h2 id="es-get">{d.esim.included}</h2>
+          <ul>
+            {facts.map((x) => <li><Icon name={x.icon} className="size-5 shrink-0" /><span>{x.text}{'latin' in x && <> <bdi>{x.latin}</bdi></>}</span></li>)}
+          </ul>
+          <a href={`${L(`/esim/plan/${on.id}`)}?country=TR#how-h`} class="link" data-how>{pick(esimPage, locale, 'esim-page').how.title}</a>
+        </section>
+      </div>
+
+      <aside class="sum when-plans" aria-labelledby="es-sum">
+        <h2 id="es-sum">{v.yourPlan}</h2>
+        <p class="sum-what"><b data-country>{names.TR}</b><span data-sum-label>{on.label}</span></p>
+        <p class="sum-price"><span>{v.price}</span><b class="price" data-sum-price>{on.money}</b></p>
+        <a href={buy} class="btn btn-primary btn-block" data-buy>{t.esim.buy}</a>
+      </aside>
+    </div>
+
+    <div class="buy-bar when-plans">
+      <p class="min-w-0"><span class="bar-what" data-sum-label>{on.label}</span><b class="price" data-sum-price>{on.money}</b></p>
+      <a href={buy} class="btn btn-primary" data-buy>{t.esim.buy}</a>
+    </div>
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </div>
+  <EsimCheckSheet locale={locale} />
+</div>
+
+<style>
+  .es { padding-bottom: 2rem; }
+  .es.no-plans .when-plans { display: none; }
+  .flag { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 99px; object-fit: cover; }
+  img.flag { outline: 1px solid var(--color-grey-200); outline-offset: -1px; } /* white flags keep an edge */
+  span.flag { display: grid; place-items: center; }
+  h2 { font-weight: 700; line-height: 1.5; }
+
+  .rs-head .flag { width: 3rem; height: 3rem; }
+  .change { margin-inline-start: auto; border-color: var(--color-grey-300); background: var(--color-paper); min-height: 3rem; }
+  .change:hover { background: var(--color-grey-50); }
+  @media (max-width: 63.99rem) { .rs-head > .flag, .rs-head .rs-count, .rs-head .change { display: none; } .rs .rs-head { margin: 0; gap: 0; } }
+
+  .es-grid { display: grid; gap: 1.5rem 2rem; }
+  .es-main { display: grid; gap: 1.5rem; min-width: 0; }
+  @media (min-width: 64rem) { .es-grid { grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; margin-top: 1rem; } }
+
+  .es-main :global(.phone) { flex-wrap: nowrap; gap: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); line-height: 1.5; }
+  .es-main :global(.phone .btn) { min-height: 3rem; padding-inline: 0.85rem; border-color: var(--color-grey-300); }
+
+  .ask { display: grid; gap: 0.75rem; min-width: 0; }
+  .ask-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; }
+  .sample { font-size: var(--text-small); color: var(--color-ink-60); }
+
+  /* A picked answer: mint, a thin forest line and bold words. */
+  .lens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .len { cursor: pointer; }
+  .len span { display: grid; place-items: center; min-height: 3rem; padding-inline: 0.25rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-control); background: var(--color-paper); text-align: center; line-height: 1.3; transition: background-color 0.2s, border-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .len:active span { transform: scale(0.96); }
+  .len:hover span { border-color: var(--color-forest); }
+  .len input:checked + span { border-color: var(--color-forest); background: var(--color-tint); font-weight: 700; }
+  .len input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+
+  .rs .results { order: 0; margin: 0; }
+  .plans { display: grid; gap: 0.5rem; }
+  .results.is-loading .plans, .results:not(.is-loading) :global(.sk-list) { display: none; }
+  .plan { display: flex; align-items: center; gap: 0.85rem; min-height: 4.5rem; padding: 0.7rem 1rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); cursor: pointer; transition: background-color 0.2s, border-color 0.2s, transform 0.12s var(--ease-out-rahal); animation: es-in 0.2s var(--ease-out-rahal); }
+  .plan:active { transform: scale(0.98); }
+  .plan:hover { border-color: var(--color-field); }
+  .plan:has(:checked) { border-color: var(--color-forest); background: var(--color-tint); }
+  .plan:has(:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .dot { flex: none; width: 1.375rem; height: 1.375rem; border: 1.5px solid var(--color-field); border-radius: 99px; background: var(--color-paper); transition: border-width 0.12s; }
+  .plan:has(:checked) .dot { border: 0.42rem solid var(--color-forest); }
+  .p-what { display: grid; flex: 1; min-width: 0; }
+  .p-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; line-height: 1.5; }
+  .p-top b { font-size: var(--text-h3); }
+  .p-hint { font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-60); }
+  .price { flex: none; font-size: var(--text-h3); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @keyframes es-in { from { opacity: 0; } }
+
+  /* English words are longer: on phones they get a little less size here, so nothing breaks to a second line. */
+  @media (max-width: 29.99rem) {
+    :global(:lang(en)) .len span { padding-inline: 0; font-size: var(--text-small); }
+    .plan { gap: 0.7rem; }
+    .p-top { column-gap: 0.45rem; }
+    :global(:lang(en)) .es-main :global(.esim-prompt-ico) { display: none; }
+  }
+
+  .link { display: inline-flex; justify-self: start; align-items: center; gap: 0.5rem; min-height: 3rem; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+  .link:hover { text-decoration-thickness: 2px; }
+
+  .get { padding-top: 1.5rem; border-top: 1px solid var(--color-grey-200); }
+  .get ul { display: grid; gap: 0.75rem 1.5rem; margin-block: 0.85rem 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .get li { display: flex; align-items: center; gap: 0.75rem; }
+
+  .sum { display: none; }
+  .sum .btn { margin-top: 0.25rem; }
+  @media (min-width: 64rem) { .sum { position: sticky; top: calc(var(--hdr) + 1.5rem); display: grid; gap: 1rem; padding: 1.5rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); } }
+  .sum h2 { font-size: var(--text-h3); }
+  .sum-what { display: grid; }
+  .sum-what span { color: var(--color-ink-60); }
+  .sum-price { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
+  .sum-price .price { font-size: var(--text-h2); }
+
+  .buy-bar { position: fixed; z-index: 40; inset-inline: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-grey-200); background: var(--color-paper); }
+  .buy-bar p { display: grid; line-height: 1.5; }
+  .bar-what { font-size: var(--text-small); white-space: nowrap; color: var(--color-ink-60); }
+  .buy-bar p { flex: none; }
+  .buy-bar .btn { flex: 0 1 14rem; }
+  @media (min-width: 64rem) { .buy-bar { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .plan { animation: none; } .plan, .len span, .dot { transition: none; } .plan:active, .len:active span { transform: none; } }
+</style>
+
+<script>
+  import { initEsimResults } from '../../../scripts/esim-results'
+  initEsimResults()
+</script>

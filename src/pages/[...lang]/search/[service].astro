@@ -3,31 +3,22 @@
  * Search results v2 (flights, hotels, eSIM), Dec 17 2026.
  * The homepage finder sends its fields as URL params; the summary reads them back client-side (static site).
  * Results are sample data from src/data/search-sample.ts until the booking API is connected.
- * Pattern (Mobbin): Klook eSIM builder (pick days and data, the best plan is picked for you, sticky price card).
  * Flights, Dec 24 2026: a page of their own, src/components/astro/flights/FlightResults.astro.
  * Hotels, Dec 25 2026: the same, src/components/astro/hotels/HotelResults.astro.
- * Layout is fluid: container queries shape each card by the room it has, not by the screen size.
+ * eSIM, Jan 2 2027: the same, src/components/astro/esim/EsimResults.astro, with its own small script.
  */
 import Base from '../../../layouts/Base.astro'
-import ResultSkeleton from '../../../components/astro/ResultSkeleton.astro'
-import ResultStates from '../../../components/astro/ResultStates.astro'
 import FlightResults from '../../../components/astro/flights/FlightResults.astro'
 import HotelResults from '../../../components/astro/hotels/HotelResults.astro'
-import { Icon } from '../../../components/ui/Icon'
-import { LOCALES, formatNumber, localePath, numberLocale, pick, type Locale } from '../../../lib/i18n'
+import EsimResults from '../../../components/astro/esim/EsimResults.astro'
+import { LOCALES, numberLocale, pick, type Locale } from '../../../lib/i18n'
 import { searchCopy } from '../../../i18n/pages/search'
 import { homeFinder } from '../../../i18n/pages/home-finder'
 import { places, say } from '../../../data/places'
-import { esimCodes, esimName } from '../../../data/esim-destinations'
-import { regionCounts } from '../../../lib/esim-regions'
 import type { HotelWords } from '../../../lib/hotels'
 import { detailCopy } from '../../../i18n/pages/detail'
 import { hotelPolicy } from '../../../data/detail-sample'
-import { sampleFlights, samplePlans, esimPlans, esimDataSteps, esimMaxDays } from '../../../data/search-sample'
-import EsimCheckSheet from '../../../components/astro/EsimCheckSheet.astro'
-import EsimPhoneCheck from '../../../components/astro/EsimPhoneCheck.astro'
-import { esimCheck } from '../../../i18n/pages/esim-check'
-import { esimData } from '../../../i18n/pages/esim-data'
+import { sampleFlights } from '../../../data/search-sample'
 
 type Service = 'flights' | 'hotels' | 'esim'
 export function getStaticPaths() {
@@ -39,32 +30,19 @@ const { locale, service } = Astro.props as { locale: Locale; service: Service }
 const t = pick(searchCopy, locale, 'search')
 const v = t.v2
 const f = pick(homeFinder, locale, 'home-finder')
-const L = (p: string) => localePath(locale, p)
-const num = (n: number) => formatNumber(n, locale)
 // Kurdish search copy still falls back to the Arabic words, so count them with Arabic plural rules.
 const pluralTag = locale === 'ku' ? 'ar' : locale
 const rules = new Intl.PluralRules(pluralTag)
-const dayWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (t.esim.daysOne ?? t.esim.days) : r === 'few' ? (t.esim.daysFew ?? t.esim.days) : t.esim.days }
 const resultWord = (n: number) => { const r = rules.select(n); return r === 'one' ? (t.resultsOne ?? t.results) : r === 'few' ? (t.resultsFew ?? t.results) : t.results }
-const money = (n: number) => `${num(n)} ${t.currency}`
 
 // City and country names for the codes the finder sends.
-// On the eSIM page that is every country and bundle on the destinations page (?country=FR, ?country=EU).
-const names: Record<string, string> = {
-  ...Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)])),
-  ...(service === 'esim' ? Object.fromEntries(esimCodes().map((c) => [c, esimName(c, locale)])) : {}),
-}
+const names: Record<string, string> = Object.fromEntries(places.map((p) => [p.code, say(p.name, locale)]))
 
 /* ── Hotels ──────────────────────────────────────────── */
 const nearWords = pick(detailCopy, locale, 'detail').hotel
 const hotelWords: HotelWords = { fromCentre: v.hotels.km, km: v.hotels.km.split(' ')[0]!, nearestMetro: nearWords.nearby.find((n) => n.k === 'metro')!.label }
 
-/* ── eSIM ────────────────────────────────────────────── */
-/** Plans for one country show first; a region's show when the address asks for it (search-results.ts keeps the right ones). */
-const plans = esimPlans.map((x, i) => ({ ...x, i, dataScore: x.gb === 0 ? 999 : x.gb }))
-
 const titles: Record<Service, string> = { flights: t.flights.title, hotels: t.hotels.title, esim: t.esim.title }
-const count = samplePlans.length
 const dates =
   service === 'flights'
     ? { a: v.dates.depart, b: v.dates.ret, pickB: v.dates.pickReturn, done: v.dates.done, round: t.flights.round, oneway: t.flights.oneway, cheapest: v.dates.cheapest, prevMonth: v.dates.prevMonth, nextMonth: v.dates.nextMonth }
@@ -85,12 +63,9 @@ const cfg = {
   plural: pluralTag,
   resultWords: { one: t.resultsOne ?? t.results, few: t.resultsFew ?? t.results, other: t.results },
   hotelsIn: t.hotels.in,
-  esimFor: t.esim.for,
-  covers: service === 'esim' ? regionCounts(locale) : undefined,
   currency: t.currency,
   base: service === 'flights' ? Math.min(...sampleFlights.map((x) => x.price)) : 0,
   dates,
-  unlimited: t.esim.unlimited,
   hotelWords: service === 'hotels' ? hotelWords : undefined,
   freeDays: hotelPolicy.freeCancelDays,
   legs: service === 'flights' ? { h: t.flights.h, m: t.flights.m, direct: t.flights.direct, stop: t.flights.stop, layover: v.flights.layover, tags: v.flights.tags } : undefined,
@@ -105,235 +80,17 @@ const cfg = {
   ) : service === 'hotels' ? (
     <div class="bg-grey-50 pb-24"><HotelResults locale={locale} names={names} resultWord={resultWord} words={hotelWords} cfg={cfg} /></div>
   ) : (
-  <div class="results-page is-esim bg-grey-50 pb-24" data-search={JSON.stringify(cfg)}>
-    <!-- Summary of the search (filled from the URL). -->
-    <div class="sum-bar">
-      <div class="container-x summary">
-        <a href={L('/')} class="sum-btn" aria-label={t.back}><Icon name="chevronBack" className="size-5" /></a>
-        <div class="min-w-0 flex-1">
-          <h1 class="sum-title font-bold">
-            <span data-head class="sum-place">{t.esim.for} {names.TR}</span>
-          </h1>
-          <p class="text-small text-soft" data-covers hidden />
-        </div>
-        <a href={L('/services/esim/destinations')} class="btn btn-grey btn-sm sum-edit"><Icon name="search" className="size-5" /><span class="sum-edit-t">{t.edit}</span></a>
-      </div>
-    </div>
-
-    <div class="container-x page-in">
-      <p class="sample"><Icon name="info" className="size-4" />{t.sample}</p>
-
-          <!-- Builder, plans, price card -->
-          <div class="es-layout">
-            <div class="min-w-0">
-              <EsimPhoneCheck locale={locale} text={pick(esimCheck, locale, 'esim-check').sheet.results} class="mb-5" />
-              <section class="builder" aria-label={t.esim.title}>
-                <div class="b-step">
-                  <h2 class="b-q"><span class="b-n">1</span>{v.esim.howLong}</h2>
-                  <div class="es-days" role="group" aria-label={v.esim.howLong} data-drag>
-                    {Array.from({ length: esimMaxDays }, (_, d) => (
-                      <button type="button" class="es-day" data-esim-day={d + 1} aria-pressed="false">
-                        <span class="es-day-n">{num(d + 1)}</span>
-                        <span class="es-day-w">{dayWord(d + 1)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div class="b-step">
-                  <h2 class="b-q"><span class="b-n">2</span>{v.esim.howMuch}</h2>
-                  <a href={L('/services/esim/data')} class="calc-link" data-esim-calc-link>
-                    <Icon name="question" className="size-4" />{pick(esimData, locale, 'esim-data').link}
-                  </a>
-                  <div class="es-gbs" role="group" aria-label={v.esim.howMuch}>
-                    {esimDataSteps.map((g) => (
-                      <button type="button" class="es-gb" data-esim-gb={g} aria-pressed="false">
-                        <span class="es-gb-n">{g === 0 ? t.esim.unlimited : <bdi>{num(g)} GB</bdi>}</span>
-                        <span class="es-gb-h">{v.esim.hints[g]}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </section>
-
-              <div class="toolbar">
-                <div class="seg" role="group" aria-label={t.esim.title}>
-                  {([['fit', t.esim.sort.fit], ['cheap', t.esim.sort.cheap], ['data', t.esim.sort.data]] as const).map(([k, label], i) => (
-                    <button type="button" class="seg-btn" data-sort={k} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>
-                  ))}
-                </div>
-                <p class="count" tabindex="-1" data-count-line><span data-count class="font-bold text-forest">{num(count)}</span> <span data-count-word>{resultWord(count)}</span></p>
-              </div>
-              <p class="nofit" data-nofit hidden><Icon name="info" className="size-5 shrink-0" />{v.esim.noFit}</p>
-
-              <ResultStates locale={locale} service="esim" part="top" />
-              <div class="results" data-results>
-                <ResultSkeleton service="esim" />
-                <ol class="plans" data-list>
-                  {plans.map((x) => (
-                    <li class="card-r plan" data-item data-region={x.region} hidden={!!x.region} data-i={x.i} data-price={x.price} data-gb={x.gb} data-data={x.dataScore} data-days={x.days} data-fit="2" style={`view-transition-name: r${x.i}`}>
-                      <span class="best-tag"><Icon name="sealCheck" className="size-4" />{v.esim.best}</span>
-                      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                        <p class="plan-gb">{x.gb === 0 ? t.esim.unlimited : <bdi>{num(x.gb)} GB</bdi>}</p>
-                        <span class="fits" data-fits hidden><Icon name="check" className="size-4" />{t.esim.fits}</span>
-                      </div>
-                      <p class="plan-days"><Icon name="calendar" className="size-4" />{num(x.days)} {dayWord(x.days)}</p>
-                      <ul class="plan-facts">
-                        <li><Icon name="signal" className="size-4" /><span class="ltr-run">{t.esim.speed}</span></li>
-                        <li><Icon name="smartphone" className="size-4" />{t.esim.hotspot}</li>
-                        <li><Icon name="qr" className="size-4" />{v.esim.qr}</li>
-                      </ul>
-                      <div class="plan-foot">
-                        <p class="price">{money(x.price)}</p>
-                        <a href={L(`/esim/plan/${x.i + 1}`)} class="btn btn-grey btn-sm plan-buy" data-detail>{t.esim.buy}</a>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-                <ResultStates locale={locale} service="esim" />
-              </div>
-            </div>
-
-            <aside class="es-sum" data-summary aria-live="polite">
-              <p class="text-small text-soft">{v.esim.yourPlan}</p>
-              <p class="es-sum-c"><Icon name="globe" className="size-5" /><span data-country>{names.TR}</span></p>
-              <dl class="es-sum-dl">
-                <div><dt>{t.esim.data}</dt><dd data-sum-gb>…</dd></div>
-                <div><dt>{t.esim.validity}</dt><dd data-sum-days>…</dd></div>
-                <div><dt>{v.esim.covers}</dt><dd data-need>…</dd></div>
-              </dl>
-              <div class="es-sum-price">
-                <p class="text-small text-soft">{v.esim.price}</p>
-                <p class="price-xl" data-sum-price>…</p>
-              </div>
-              <a href={L('/esim/plan/1')} class="btn btn-primary btn-block" data-detail data-best-plan>{t.esim.buy}<Icon name="chevron" className="size-4" /></a>
-              <ul class="es-sum-facts">
-                <li><Icon name="qr" className="size-4" />{v.esim.qr}</li>
-                <li><Icon name="clock" className="size-4" />{v.esim.instant}</li>
-              </ul>
-              <p class="es-sum-none">{v.esim.noFit}</p>
-            </aside>
-            <div class="es-bar" data-summary>
-              <div class="min-w-0">
-                <p class="text-micro text-soft truncate"><span data-sum-gb>…</span> · <span data-sum-days>…</span></p>
-                <p class="font-bold" data-sum-price>…</p>
-              </div>
-              <a href={L('/esim/plan/1')} class="btn btn-primary" data-detail data-best-plan>{t.esim.buy}</a>
-            </div>
-            <EsimCheckSheet locale={locale} />
-          </div>
-    </div>
-  </div>
+    <div class="bg-grey-50 pb-24"><EsimResults locale={locale} /></div>
   )}
 </Base>
 
 <style>
-  /* Route title wraps to a second line on small phones instead of cutting the city names. */
-  .sum-title { flex-wrap: wrap; }
-  .sum-place { min-width: 0; overflow-wrap: anywhere; }
-  .ltr-run { unicode-bidi: isolate; }
-  .page-in { padding-block-start: clamp(1rem, 2.5vw, 2rem); }
-
-  /* ── Summary bar ─────────────────────────────────────── */
-  .sum-bar { background: var(--color-paper); border-bottom: 1px solid var(--color-grey-200); }
-  .summary { display: flex; align-items: center; gap: clamp(0.6rem, 2vw, 1.5rem); padding-block: clamp(0.65rem, 1.6vw, 1.4rem); }
-  .sum-btn { display: grid; flex: none; width: 3rem; height: 3rem; place-items: center; border-radius: 99px; background: var(--color-grey-100); transition: background-color 0.2s; }
-  .sum-btn:hover { background: var(--color-grey-200); }
-  .sum-title { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: clamp(var(--text-body), 1rem + 0.9vw, var(--text-h2)); line-height: 1.3; }
-  .sum-edit { flex: none; }
-  @media (max-width: 39.99rem) { .sum-edit { width: 3rem; padding: 0; } .sum-edit-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
-  .sample { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; color: var(--color-grey-700); }
-
-  /* ── Sort ───────────────────────────────── */
-  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
-  .seg { display: inline-flex; gap: 0.25rem; padding: 0.3rem; border-radius: var(--radius-pill); background: var(--color-grey-200); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .seg::-webkit-scrollbar { display: none; }
-  .seg-btn { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; padding-inline: 1rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
-  .seg-btn:hover { background: var(--color-grey-100); }
-  .seg-btn[aria-pressed="true"] { background: var(--color-paper); font-weight: 700; }
-  @media (max-width: 30rem) { .seg { display: flex; width: 100%; } .seg-btn { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; white-space: normal; line-height: 1.2; } }
-  .count { margin-top: 0.85rem; font-size: var(--text-small); color: var(--color-ink-60); }
-
-  /* ── Results + skeleton ──────────────────────────────── */
-  .results { margin-top: 0.85rem; container-type: inline-size; }
-  .card-r { position: relative; background: var(--color-paper); border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); transition: border-color 0.2s; animation: results-rise 0.42s var(--ease-out-rahal) both; animation-delay: calc(var(--n, 0) * 45ms); }
-  .card-r:hover { border-color: var(--color-grey-300); }
-  .card-r[hidden] { display: none; }
-  @keyframes results-rise { from { opacity: 0; transform: translateY(10px); } }
-  @media (prefers-reduced-motion: reduce) { .card-r { animation: none; } }
-  .results.is-loading .plans { display: none; }
-  .results:not(.is-loading) :global(.sk-list), .results.is-loading :global([data-empty]), .results.is-loading :global([data-error]) { display: none; }
-  .results.is-failed .plans { display: none; }
-  .count:focus { outline: none; }
-  .price { font-size: var(--text-h3); font-weight: 700; white-space: nowrap; }
-
-
-  /* ── eSIM ────────────────────────────────────────────── */
-  .es-layout { display: grid; gap: 1.5rem 2rem; margin-top: 1rem; }
-  @media (min-width: 64rem) { .es-layout { grid-template-columns: minmax(0, 1fr) clamp(17rem, 26vw, 21rem); align-items: start; } }
-  .builder { display: grid; gap: 1.25rem; padding: clamp(1rem, 2.5vw, 1.5rem); border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
-  .b-step { display: grid; gap: 0.75rem; min-width: 0; }
-  .b-q { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: var(--text-body); }
-  .calc-link { justify-self: start; display: inline-flex; align-items: center; gap: 0.375rem; min-block-size: 2.75rem; margin-block-start: 0.125rem; font-size: var(--text-small); font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
-  .calc-link:hover { text-decoration-thickness: 2px; }
-  .b-n { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 99px; background: var(--color-forest); color: var(--color-paper); font-size: var(--text-micro); }
-  .es-days { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.1rem; }
-  .es-days::-webkit-scrollbar { display: none; }
-  .es-day { display: grid; flex: none; place-items: center; gap: 0; width: 3.5rem; min-height: 3.6rem; border-radius: var(--radius-chip); background: var(--color-grey-100); transition: background-color 0.2s, color 0.2s; }
-  .es-day:hover { background: var(--color-grey-200); }
-  .es-day-n { font-weight: 700; line-height: 1.1; }
-  .es-day-w { font-size: var(--text-micro); color: var(--color-ink-60); }
-  .es-day[aria-pressed="true"] { background: var(--color-forest); color: var(--color-paper); }
-  .es-day[aria-pressed="true"] .es-day-w { color: var(--color-mint); }
-  .es-gbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 0.5rem; }
-  .es-gb { display: grid; gap: 0.1rem; min-height: 3.75rem; padding: 0.6rem 0.85rem; border-radius: var(--radius-chip); background: var(--color-paper); border: 1.5px solid var(--color-grey-200); text-align: start; transition: border-color 0.2s, background-color 0.2s; }
-  .es-gb:hover { border-color: var(--color-grey-300); }
-  .es-gb-n { font-weight: 700; }
-  .es-gb-h { font-size: var(--text-micro); color: var(--color-ink-60); }
-  .es-gb[aria-pressed="true"] { border-color: var(--color-forest); background: var(--color-grey-50); box-shadow: inset 0 0 0 1px var(--color-forest); }
-  .es-layout .toolbar { margin-top: 1.5rem; }
-  .es-layout .count { margin-top: 0; }
-  .nofit { display: flex; gap: 0.5rem; margin-top: 1rem; padding: 0.85rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-200); font-size: var(--text-small); font-weight: 500; }
-  .nofit[hidden] { display: none; }
-  .plans { display: grid; gap: 0.85rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
-  .plan { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; min-height: 15rem; }
-  .plan[data-fit="2"] { background: var(--color-grey-50); }
-  .plan[data-fit="2"] .plan-gb, .plan[data-fit="2"] .price { color: var(--color-ink-60); }
-  .plan.is-best { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); padding-top: 1.75rem; }
-  .best-tag { display: none; position: absolute; top: 0; inset-inline-start: 1rem; translate: 0 -50%; align-items: center; gap: 0.3rem; padding: 0.2rem 0.65rem; border-radius: var(--radius-pill); background: var(--color-volt); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
-  .plan.is-best .best-tag { display: inline-flex; }
-  .plan.is-best .plan-buy { background: var(--color-forest); color: var(--color-paper); }
-  .plans { padding-top: 0.6rem; }
-  .plan-gb { font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem); font-weight: 700; line-height: 1.15; white-space: nowrap; }
-  .plan-days { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; }
-  .fits { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.6rem; border-radius: var(--radius-pill); background: var(--color-mint); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
-  .fits[hidden] { display: none !important; }
-  .plan-facts { display: grid; gap: 0.4rem; font-size: var(--text-small); color: var(--color-grey-700); }
-  .plan-facts li { display: flex; align-items: center; gap: 0.45rem; }
-  .plan-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: auto; padding-top: 0.9rem; border-top: 1px solid var(--color-grey-200); }
-  .es-sum { display: none; }
-  @media (min-width: 64rem) {
-    .es-sum { position: sticky; top: 6rem; display: grid; gap: 1rem; padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
-  }
-  .es-sum-c { display: flex; align-items: center; gap: 0.5rem; font-size: var(--text-h3); font-weight: 700; margin-top: -0.6rem; }
-  .es-sum-dl { display: grid; gap: 0.5rem; padding-block: 1rem; border-block: 1px solid var(--color-grey-200); font-size: var(--text-small); }
-  .es-sum-dl > div { display: flex; justify-content: space-between; gap: 1rem; }
-  .es-sum-dl dt { color: var(--color-ink-60); }
-  .es-sum-dl dd { font-weight: 700; text-align: end; }
-  .price-xl { font-size: var(--text-h2); font-weight: 700; line-height: 1.2; }
-  .es-sum-facts { display: grid; gap: 0.4rem; font-size: var(--text-small); color: var(--color-grey-700); }
-  .es-sum-facts li { display: flex; align-items: center; gap: 0.45rem; }
-  .es-sum-none { display: none; font-size: var(--text-small); font-weight: 500; }
-  .es-sum.is-empty > :not(.es-sum-none, .text-small:first-child, .es-sum-c) { display: none; }
-  .es-sum.is-empty .es-sum-none { display: block; }
-  .es-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem max(1.25rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-grey-200); transition: translate 0.32s var(--ease-out-rahal); }
-  .es-bar.is-empty { translate: 0 110%; }
-  @media (min-width: 64rem) { .es-bar { display: none; } }
-  .is-esim { padding-bottom: 7rem; }
-
   ::view-transition-group(*) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 </style>
 
-<script>
-  import { initSearchResults } from '../../../scripts/search-results'
-  initSearchResults()
-</script>
+{service !== 'esim' && (
+  <script>
+    import { initSearchResults } from '../../../scripts/search-results'
+    initSearchResults()
+  </script>
+)}

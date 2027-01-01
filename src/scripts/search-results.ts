@@ -22,7 +22,7 @@ import { localeOfLang } from '../lib/i18n'
 import { listSep } from '../lib/sr-join'
 
 type Cfg = {
-  service: 'flights' | 'hotels' | 'esim'
+  service: 'flights' | 'hotels'
   intl: string
   names: Record<string, string>
   classes: string[]
@@ -33,17 +33,14 @@ type Cfg = {
   round: string
   oneway: string
   nightWords: { one: string; few: string; other: string }
+  /** Hotels: "free to cancel until N days before". */
   dayWords: { one: string; few: string; other: string }
   plural: string
   resultWords: { one: string; few: string; other: string }
   hotelsIn: string
-  esimFor: string
-  /** eSIM: region code -> how many countries its plans cover, in words. */
-  covers?: Record<string, string>
   currency: string
   base: number
   dates?: DatesLabels
-  unlimited: string
   /** Hotels: words for the cards of a city other than the built one (hotel-city.ts). */
   hotelWords?: HotelWords
   /** Hotels: the last day to cancel for free is this many days before check-in. */
@@ -116,7 +113,6 @@ export async function initSearchResults() {
   const from = q.get('from') || 'BGW'
   const to = q.get('to') || 'IST'
   const dest = q.get('dest') || 'IST'
-  const country = q.get('country') || 'TR'
   const seed = cfg.service === 'flights' ? `${from}-${to}` : dest
   let rooms = 1
   if (cfg.hotelWords) {
@@ -161,30 +157,12 @@ export async function initSearchResults() {
     rooms = n
     const guests = adults + children
     set('[data-meta-people]', `${nf.format(guests)} ${guests === 1 ? cfg.one : cfg.many} · ${roomsText(rooms)}`)
-  } else {
-    set('[data-head]', `${cfg.esimFor} ${name(country)}`)
-    set('[data-country]', name(country))
-    // Keep only the plans of the place asked for: a region's own, else the ones for a single country.
-    const covers = cfg.covers?.[country]
-    const cards = [...root.querySelectorAll<HTMLElement>('[data-list] > [data-item]')]
-    cards.forEach((el) => {
-      if (el.dataset.region === (covers ? country : '')) el.hidden = false
-      else el.remove()
-    })
-    const n = root.querySelectorAll('[data-list] > [data-item]').length
-    set('[data-count]', nf.format(n))
-    set('[data-count-word]', plural(n, cfg.resultWords))
-    if (covers) {
-      const line = root.querySelector<HTMLElement>('[data-covers]')!
-      line.textContent = covers
-      line.hidden = false
-    }
   }
   /** Flight and hotel results keep the search card on the page: its dates follow the trip (home-finder.ts listens). */
   const tellFinder = () => {
-    if (cfg.service !== 'esim') document.dispatchEvent(new CustomEvent('finder:dates', { detail: { start, end: oneway ? null : end } }))
+    document.dispatchEvent(new CustomEvent('finder:dates', { detail: { start, end: oneway ? null : end } }))
   }
-  if (cfg.service !== 'esim') renderDates()
+  renderDates()
   tellFinder()
 
   /* ── Results, skeleton and prices ─────────────────── */
@@ -247,7 +225,6 @@ export async function initSearchResults() {
     if (forced === 'loading') return
     if (forced === 'error' || !navigator.onLine) return showError(!navigator.onLine)
     setLoading(false)
-    if (!form) esimEmpty()
     after?.()
     stagger()
     loaded = true
@@ -268,7 +245,7 @@ export async function initSearchResults() {
     results.classList.remove('is-failed')
     if (errorBox) errorBox.hidden = true
     if (alertBox) alertBox.textContent = ''
-    reload(() => (form ? apply() : esimEmpty()))
+    reload(apply)
   }
   root.querySelector('[data-retry]')?.addEventListener('click', () => {
     focusNext = true
@@ -371,7 +348,6 @@ export async function initSearchResults() {
 
   /** Move every card's price with the demo price curve for the picked dates. */
   const reprice = () => {
-    if (cfg.service === 'esim') return
     const f = cfg.service === 'flights' && end && !oneway ? (dayFactor(start, seed) + dayFactor(end, seed)) / 2 : dayFactor(start, seed)
     let max = 0
     let min = Infinity
@@ -453,12 +429,6 @@ export async function initSearchResults() {
     empty.querySelectorAll<HTMLElement>('[data-empty-title], [data-empty-lead]').forEach((el) => (el.textContent = (kind === 'empty' ? el.dataset.emptyText : el.dataset.filteredText) ?? ''))
     empty.querySelectorAll<HTMLElement>('[data-if-filtered]').forEach((el) => (el.hidden = kind !== 'filtered'))
     renderNearby()
-  }
-  /** eSIM has no filters: only a forced empty (no plans for the place) hides the plans. */
-  const esimEmpty = () => {
-    const none = forced === 'empty'
-    items().forEach((el) => (el.hidden = none))
-    showEmpty(none)
   }
   /** Two days either side of the trip start; picking one moves the date strip, like tapping it there. */
   let pickDay: ((d: Date) => void) | undefined
@@ -1037,69 +1007,6 @@ export async function initSearchResults() {
     })
   }
 
-  /* ── eSIM plan builder ────────────────────────────── */
-  if (cfg.service === 'esim') {
-    let need = Math.min(30, Math.max(1, Number(q.get('days')) || 7))
-    let want = q.has('gb') ? Number(q.get('gb')) : 3
-    const dayBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-esim-day]')]
-    const gbBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-esim-gb]')]
-    const noFit = root.querySelector<HTMLElement>('[data-nofit]')
-    const pick = () => {
-      dayBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.esimDay) === need)))
-      gbBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.esimGb) === want)))
-      set('[data-need]', `${nf.format(need)} ${plural(need, cfg.dayWords)}`)
-      let best: HTMLElement | undefined
-      for (const el of items()) {
-        const days = Number(el.dataset.days)
-        const gb = Number(el.dataset.gb)
-        const covers = days >= need
-        const enough = want === 0 ? gb === 0 : gb === 0 || gb >= want
-        el.dataset.fit = String(covers && enough ? 0 : covers ? 1 : 2)
-        el.querySelector<HTMLElement>('[data-fits]')!.hidden = !covers
-        el.classList.remove('is-best')
-        if (covers && enough && (!best || Number(el.dataset.price) < Number(best.dataset.price))) best = el
-      }
-      best?.classList.add('is-best')
-      if (noFit) noFit.hidden = !!best
-      root.querySelectorAll<HTMLElement>('[data-summary]').forEach((s) => s.classList.toggle('is-empty', !best))
-      if (best) {
-        const gb = Number(best.dataset.gb)
-        const days = Number(best.dataset.days)
-        set('[data-sum-gb]', gb === 0 ? cfg.unlimited : `\u2066${nf.format(gb)} GB\u2069`)
-        set('[data-sum-days]', `${nf.format(days)} ${plural(days, cfg.dayWords)}`)
-        set('[data-sum-price]', money(Number(best.dataset.price)))
-        const n = Number(best.dataset.i) + 1
-        root.querySelectorAll<HTMLAnchorElement>('a[data-best-plan]').forEach((a) => (a.href = a.href.replace(/\/esim\/plan\/\d+/, `/esim/plan/${n}`)))
-      }
-      q.set('days', String(need))
-      q.set('gb', String(want))
-      saveUrl()
-      root.querySelectorAll<HTMLAnchorElement>('[data-esim-calc-link]').forEach((a) => (a.search = `?country=${encodeURIComponent(country)}&days=${need}`))
-      if (sortKey === 'fit') sortBy('fit')
-    }
-    dayBtns.forEach((b) =>
-      b.addEventListener('click', () => {
-        need = Number(b.dataset.esimDay)
-        pick()
-      }),
-    )
-    gbBtns.forEach((b) =>
-      b.addEventListener('click', () => {
-        want = Number(b.dataset.esimGb)
-        pick()
-      }),
-    )
-    sortKey = 'fit'
-    pick()
-    const on = dayBtns.find((b) => b.getAttribute('aria-pressed') === 'true')
-    if (on) {
-      const row = on.parentElement!
-      const rr = row.getBoundingClientRect()
-      const br = on.getBoundingClientRect()
-      row.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2) })
-    }
-  }
-
   sortBy(sortBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.sort ?? '', false)
   stagger()
 
@@ -1107,7 +1014,7 @@ export async function initSearchResults() {
   if (forced === 'loading') setLoading(true)
   else finish()
 
-  /* Detail links (hotel, flight fare step, eSIM plan) carry the current search on, so the detail page shows
+  /* Detail links (hotel, flight fare step) carry the current search on, so the detail page shows
      the same dates, travellers and prices. The URL changes as filters move, so read it when the link is used. */
   const carry = (e: Event) => {
     const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[data-detail]')
