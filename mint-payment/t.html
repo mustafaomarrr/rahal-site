@@ -1,11 +1,12 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Check</title><style>body{margin:0;padding:10px;display:flex;gap:14px;background:#e4e9e7;align-items:start}iframe{border:0;flex:none;background:#fff}#o{position:fixed;bottom:0;left:0;background:#fff;font:12px monospace;z-index:9}</style></head><body><script>
 const q=new URLSearchParams(location.search),w=+q.get('w')||390,h=+q.get('h')||820,L=(q.get('l')||'ar').split(','),W=m=>new Promise(r=>setTimeout(r,m)),out=[]
 const o=document.createElement('pre');o.id='o';if(q.has('o'))document.body.append(o)
-const run=async(f,s)=>{const d=f.contentDocument,v=f.contentWindow,$=x=>d.querySelector(x),A=x=>[...d.querySelectorAll(x)],to=(e,p=80)=>v.scrollTo({top:e.getBoundingClientRect().top+v.scrollY-p,behavior:'instant'})
+const run=async(f,s)=>{{const c=f.contentDocument.createElement('style');c.textContent='html{scrollbar-width:none!important;scrollbar-gutter:auto!important}';f.contentDocument.head.append(c)}const d=f.contentDocument,v=f.contentWindow,$=x=>d.querySelector(x),A=x=>[...d.querySelectorAll(x)],to=(e,p=80)=>v.scrollTo({top:e.getBoundingClientRect().top+v.scrollY-p,behavior:'instant'})
 const vis=e=>e&&e.offsetParent!==null||e&&e.getClientRects().length
 const next=()=>A('[data-next]').find(vis)?.click()
 for(const k of s.split('-')){
 if(k=='legend')to($('[data-trav-set] legend'),90)
+if(k=='saved'){A('[data-saved-list] .pick').slice(0,2).forEach(b=>b.click());await W(500);to($('#h-saved'),90)}
 if(k=='contact')to(A('.card-box legend').filter(vis).at(-1),90)
 if(k=='fill'){$('[data-sample]').click();await W(500)}
 if(k=='extra'){$('.fold summary').click();await W(300);const x=A('[data-extra]').filter(vis);x[0].click();await W(300);to($('.fold'),90)}
