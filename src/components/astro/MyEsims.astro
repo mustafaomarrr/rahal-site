@@ -47,7 +47,7 @@ const fill = (tpl: string, vars: Record<string, string>) => parts(tpl, vars).map
 
 const STATUS: Record<MyEsimStatus, { cls: string; icon: IconName }> = {
   notInstalled: { cls: '', icon: 'qr' },
-  active: { cls: '', icon: 'signal' },
+  active: { cls: 'is-good', icon: 'signal' },
   expired: { cls: 'text-soft', icon: 'history' },
 }
 
@@ -208,7 +208,7 @@ const lowOne = LOW_DATA_REMINDER ? list.find((e) => e.low) : undefined
 <style>
   .me-remind { display: flex; align-items: flex-start; gap: 0.75rem; padding-block: 1.25rem; border-block: 1px solid var(--color-grey-200); }
   .me-remind[hidden] { display: none; }
-  .me-x { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex-shrink: 0; margin-block-start: -0.5rem; margin-inline-end: -0.5rem; border-radius: var(--radius-pill); transition: background-color 0.2s; }
+  .me-x { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex-shrink: 0; margin-block-start: -0.5rem; margin-inline-end: -0.5rem; border-radius: var(--radius-control); transition: background-color 0.2s; }
   .me-x:hover { background: color-mix(in srgb, var(--color-forest) 8%, transparent); }
 
   .me-card { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); scroll-margin-block: 6rem; }
@@ -218,6 +218,7 @@ const lowOne = LOW_DATA_REMINDER ? list.find((e) => e.low) : undefined
   @media (min-width: 40rem) { .me-card { padding: 1.5rem; } }
   .me-flag { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; flex-shrink: 0; border-radius: var(--radius-pill); border: 1px solid var(--color-grey-200); object-fit: cover; background: var(--color-grey-50); }
   .me-status { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
+  .me-status.is-good { min-height: 1.75rem; padding-inline: 0.5rem; border-radius: var(--radius-tag); background: var(--color-tint); font-size: var(--text-micro); }
 
   .me-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem 2rem; margin-top: 1.25rem; }
   .me-stat { min-width: 0; }

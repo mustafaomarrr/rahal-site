@@ -22,7 +22,7 @@ import { account } from '../../i18n/pages/account'
 import { bookings } from '../../i18n/pages/bookings'
 import { myEsims } from '../../i18n/pages/my-esims'
 import { MY_ESIMS } from '../../data/my-esims'
-import { dateLocale } from '../../lib/date-locale'
+import { longDate } from '../../lib/date-locale'
 import { detailCopy } from '../../i18n/pages/detail'
 import { ui } from '../../i18n/ui'
 import { homeFinder } from '../../i18n/pages/home-finder'
@@ -62,8 +62,8 @@ type Booking = {
 const KIND_ICON: Record<Kind, IconName> = { flight: 'plane', hotel: 'hotel', esim: 'sim', visa: 'stamp' }
 const META_ICONS: Record<Kind, IconName[]> = { flight: ['calendar', 'plane', 'person'], hotel: ['calendar', 'hotel'], esim: ['signal', 'clock'], visa: ['stamp'] }
 const STATUS: Record<Status, { cls: string; icon: IconName }> = {
-  issued: { cls: 'bg-success text-success-fg', icon: 'ticket' },
-  confirmed: { cls: 'bg-info text-info-fg', icon: 'checkCircle' },
+  issued: { cls: 'is-good', icon: 'ticket' },
+  confirmed: { cls: 'is-good', icon: 'checkCircle' },
   pending: { cls: 'bg-warning text-warning-fg', icon: 'clock' },
   cancelled: { cls: 'bg-danger text-danger-fg', icon: 'xCircle' },
   draft: { cls: 'bg-policy text-policy-fg', icon: 'history' },
@@ -99,14 +99,14 @@ const EMPTY: Record<Kind, { href: string; cta: string; icon: IconName }> = {
 }
 const aqsatiLine = (a: { paid: number; of: number }) => t.aqsati.replace('{paid}', num(a.paid)).replace('{of}', num(a.of))
 const m = { ...t.manage, noRefund: pick(detailCopy, locale, 'detail').hotel.cancelNo }
-const longDate = new Intl.DateTimeFormat(dateLocale(numberLocale[locale]), { day: 'numeric', month: 'long', year: 'numeric' })
-const fmt: Fmt = { money, num, date: (iso) => { const [y, mo, d] = iso.split('-').map(Number); return longDate.format(new Date(y, mo - 1, d)) } }
+const day = longDate(numberLocale[locale])
+const fmt: Fmt = { money, num, date: (iso) => { const [y, mo, d] = iso.split('-').map(Number); return day(new Date(y, mo - 1, d)) } }
 const manageJson = (tab: BookingList, b: Booking) => {
   const s = t.samples[b.id]
   return JSON.stringify(manageData({ ...b, tab, title: s.title, sub: s.sub, method: b.method ? methodName(b.method, locale) : '', aqsati: b.aqsati ? aqsatiLine(b.aqsati) : '' }, m, fmt))
 }
 /** What the browser needs to build the same view for the booking just made at checkout. */
-const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocale: dateLocale(numberLocale[locale]), currency: t.currency, refLabel: t.ref }
+const manageJs = { m, title: t.title, numLocale: numberLocale[locale], currency: t.currency, refLabel: t.ref }
 ---
 
 <Base locale={locale} path="/bookings" pageId="bookings" title={t.title} noindex>
@@ -175,7 +175,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
                         </div>
                         <div class="text-end">
                           <p class="text-micro text-ink-60">{t.price}</p>
-                          <p class="font-bold tabular-nums" data-just-price></p>
+                          <p class="amt" data-just-price></p>
                         </div>
                       </div>
                       <button type="button" class="view" data-manage-open data-just-manage aria-haspopup="dialog"><span>{m.open}</span><Icon name="arrowForward" className="size-5" /></button>
@@ -227,7 +227,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
                           </div>
                           <div class="text-end">
                             <p class="text-micro text-ink-60">{t.price}</p>
-                            <p class="font-bold tabular-nums">{money(b.price)}</p>
+                            <p class="amt">{money(b.price)}</p>
                           </div>
                         </div>
 
@@ -406,23 +406,22 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
   .bk :global(.pick:hover > :is(select, .rs-btn, .rs-arrow)) { color: var(--color-forest); }
   .bk :global(.pick > .rs-arrow) { inset-inline-end: 0; color: var(--color-ink-60); }
 
-  /* Which kind: small icons and words on one line, the chosen one underlined. */
-  .kinds { display: flex; gap: 0.875rem; border-bottom: 1px solid var(--color-grey-200); overflow-x: auto; scrollbar-width: none; }
+  /* Which kind: small icons and words on one line; the chosen one is a mint chip with a thin dark line, as in the app. */
+  .kinds { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; }
   .kinds::-webkit-scrollbar { display: none; }
-  .kind { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.3rem; min-height: 3rem; font-size: 0.875rem; font-weight: 500; color: var(--color-ink-60); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.2s; }
-  .kind::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--color-forest); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
-  .kind:hover, .kind[aria-pressed='true'] { color: var(--color-forest); }
-  .kind[aria-pressed='true']::after { transform: none; }
-  .kind:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; }
+  .kind { flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding-inline: 0.875rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-control); background: var(--color-paper); font-size: var(--text-small); font-weight: 500; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, border-color 0.2s; }
+  .kind:hover { border-color: var(--color-grey-500); }
+  .kind[aria-pressed='true'] { border-color: var(--color-forest); background: var(--color-tint); font-weight: 700; }
+  .kind:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -3px; }
   .kind :global(.kind-ico) { width: 1.125rem; height: 1.125rem; }
-  @media (max-width: 27rem) { .kinds { justify-content: space-between; gap: 0.75rem; } }
-  @media (max-width: 22.49rem) { .kind :global(.kind-ico) { display: none; } }
-  @media (min-width: 40rem) {
-    .kinds { gap: 2.25rem; }
-    .kind { gap: 0.5rem; font-size: 1rem; }
-    .kind :global(.kind-ico) { width: 1.375rem; height: 1.375rem; }
+  /* Phones: all five stay in sight, so only the chosen one is drawn as a chip. */
+  @media (max-width: 27rem) {
+    .kinds { justify-content: space-between; gap: 0; margin-inline: -0.25rem; }
+    .kind { gap: 0.25rem; padding-inline: 0.5rem; font-size: 0.875rem; }
+    .kind:not([aria-pressed='true']) { border-color: transparent; background: none; }
+    .kind :global(.kind-ico) { width: 1rem; height: 1rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .kind::after { transition: none; } }
+  @media (max-width: 22.49rem) { .kind :global(.kind-ico) { display: none; } }
 
   .panel[hidden] { display: none; }
   .panel:not([hidden]) { animation: bookings-rise 0.32s var(--ease-out-rahal); }
@@ -430,19 +429,21 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
   @keyframes bookings-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   /* Booking card */
-  .just-note { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.1rem; border-radius: var(--radius-chip); background: var(--color-mint); font-weight: 500; }
+  .just-note { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.1rem; border-radius: var(--radius-chip); background: var(--color-tint); font-weight: 500; }
   .just-note[hidden] { display: none; }
   .bcard.is-new { border-color: var(--color-forest); }
   .bcard { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   @media (min-width: 40rem) { .bcard { padding: 1.5rem; } }
   .ico { display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 0.9rem; background: var(--color-grey-50); }
   .route { letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
-  .status { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; min-height: 1.75rem; padding-inline: 0.6rem; border-radius: var(--radius-pill); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+  .status { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; min-height: 1.75rem; padding-inline: 0.5rem; border-radius: var(--radius-tag); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+  .status.is-good { background: var(--color-tint); }
+  .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
   .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: 1rem; font-size: var(--text-small); color: var(--color-grey-700); }
   .meta li { display: inline-flex; align-items: center; gap: 0.4rem; }
   .meta :global(svg) { color: var(--color-ink-60); }
-  .aq { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-mint); --li-accent: var(--color-paper); }
-  .aq-bar { display: block; height: 0.375rem; margin-top: 0.6rem; border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
+  .aq { margin-top: 1rem; }
+  .aq-bar { display: block; height: 0.375rem; margin-top: 0.6rem; border-radius: var(--radius-pill); background: var(--color-grey-200); overflow: hidden; }
   .aq-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--color-forest); }
 
   .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
@@ -453,22 +454,22 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
     .bcard .status, .foot > .text-end { margin-inline-start: auto; }
   }
   .ref { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
-  .copy { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 3rem; min-height: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 700; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .copy { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 3rem; min-height: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-control); background: var(--color-grey-100); font-size: var(--text-micro); font-weight: 700; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
   .copy:hover { background: var(--color-grey-200); }
   .copy:active { transform: scale(0.96); }
   .copy:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   .copy .i-done { display: none; }
-  .copy.is-copied { background: var(--color-mint); }
+  .copy.is-copied { background: var(--color-tint); }
   .copy.is-copied .i-copy { display: none; }
   .copy.is-copied .i-done { display: inline-flex; }
 
-  .view { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3rem; margin-top: 1rem; padding-inline: 1.25rem; border-radius: var(--radius-pill); border: 1.5px solid var(--color-grey-200); font-weight: 700; font-size: var(--text-small); transition: border-color 0.2s, background-color 0.2s; }
+  .view { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3rem; margin-top: 1rem; padding-inline: 1rem; border-radius: var(--radius-control); border: 1px solid var(--color-grey-300); font-weight: 700; font-size: var(--text-small); transition: border-color 0.2s, background-color 0.2s; }
   .view:hover { border-color: var(--color-forest); background: var(--color-grey-50); }
   .view:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
   .empty { padding: 2.5rem 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); text-align: center; }
   .empty[hidden], .empty .btn[hidden] { display: none; }
-  .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-mint); --li-accent: var(--color-paper); }
+  .badge-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: var(--color-tint); --li-accent: var(--color-paper); }
 
   .note { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--text-micro); color: var(--color-grey-700); }
   .note :global(svg) { margin-top: 0.15rem; flex-shrink: 0; }
@@ -480,11 +481,11 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
   .manage::backdrop { background: rgb(0 62 43 / 0.45); }
   @media (min-width: 40rem) { .manage { max-width: 36rem; margin: auto; border-radius: var(--radius-card); } }
   @keyframes sheet-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
-  .m-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--color-grey-200); }
+  .m-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: var(--color-tint); }
   .m-body { overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
   @media (min-width: 40rem) { .m-head { padding-inline: 1.5rem; } .m-body { padding: 1.5rem; } }
-  .m-x, .m-back { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 3rem; min-height: 3rem; border-radius: var(--radius-pill); font-weight: 700; font-size: var(--text-small); }
-  .m-x { background: var(--color-grey-100); flex-shrink: 0; }
+  .m-x, .m-back { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 3rem; min-height: 3rem; border-radius: var(--radius-control); font-weight: 700; font-size: var(--text-small); }
+  .m-x { background: var(--color-paper); flex-shrink: 0; }
   .m-back { padding-inline: 0.75rem; margin-inline-start: -0.75rem; }
   .m-x:hover, .m-back:hover { background: var(--color-grey-200); }
   .m-x:focus-visible, .m-back:focus-visible, .manage [tabindex='-1']:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
@@ -510,9 +511,9 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
   .field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 1px; border-color: var(--color-forest); }
   .field input[aria-invalid='true'] { border-color: var(--color-danger-fg); }
   .m-fee { padding: 0.75rem 1rem; border-radius: var(--radius-chip); background: var(--color-grey-50); font-size: var(--text-small); }
-  .m-refund { padding: 1rem 1.25rem; border-radius: var(--radius-chip); background: var(--color-mint); }
+  .m-refund { padding: 1rem 1.25rem; border-radius: var(--radius-chip); background: var(--color-grey-50); }
   .radio { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding-inline: 1rem; border-radius: var(--radius-chip); border: 1.5px solid var(--color-grey-500); cursor: pointer; }
-  .radio:has(input:checked) { border-color: var(--color-forest); background: var(--color-grey-50); }
+  .radio:has(input:checked) { border-color: var(--color-forest); background: var(--color-tint); font-weight: 500; }
   .radio input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-forest); }
   .m-err { font-size: var(--text-small); font-weight: 500; color: var(--color-danger-fg); }
   .m-err:empty { display: none; }
@@ -683,6 +684,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
 </script>
 
 <script>
+  import { longDate } from '../../lib/date-locale'
   // Manage booking: fills the one dialog from the card's data-manage and switches between its views.
   // Demo only: requests add a card to the Requests tab; nothing is sent or saved.
   import { buildIcs, downloadIcs } from '../../lib/ics'
@@ -694,7 +696,7 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
   const found = document.querySelector<HTMLDialogElement>('[data-manage-dialog]')
   if (root && found) {
     const dlg: HTMLDialogElement = found
-    type JS = { m: ManageCopy; numLocale: string; dateLocale: string; currency: string; refLabel: string }
+    type JS = { m: ManageCopy; numLocale: string; currency: string; refLabel: string }
     const js = JSON.parse(root.dataset.manageJs ?? '{}') as JS
     const $ = <T extends HTMLElement = HTMLElement>(sel: string) => dlg.querySelector<T>(sel)!
     const $$ = <T extends HTMLElement = HTMLElement>(sel: string) => [...dlg.querySelectorAll<T>(sel)]
@@ -805,11 +807,11 @@ const manageJs = { m, title: t.title, numLocale: numberLocale[locale], dateLocal
       const fare = (['light', 'standard', 'flex'] as FareId[]).find((x) => x === q.get('f')) ?? 'standard'
       const pax = Math.min(9, Math.max(1, Math.floor(Number(q.get('x'))) || 1))
       const nf = new Intl.NumberFormat(js.numLocale)
-      const df = new Intl.DateTimeFormat(js.dateLocale, { day: 'numeric', month: 'long', year: 'numeric' })
+      const fullDate = longDate(js.numLocale)
       return manageData(
         { kind, price, fare, pax, refundable: q.get('rf') !== '0', nights, start, end: end ?? null, ref: text('[data-just-ref]'), title: text('[data-just-title]'), sub: text('[data-just-kind]'), tab: 'current', status: kind === 'flight' ? 'issued' : 'confirmed', booked: iso(new Date()) },
         js.m,
-        { money: (n) => `${nf.format(n)} ${js.currency}`, num: (n) => nf.format(n), date: (s) => df.format(day(s)) },
+        { money: (n) => `${nf.format(n)} ${js.currency}`, num: (n) => nf.format(n), date: (s) => fullDate(day(s)) },
       )
     }
 
