@@ -1,24 +1,26 @@
 /**
- * Hotel detail page (/hotel/[id]). Reads the trip from the URL, re-prices the rooms for those dates the same
- * way the results cards do, lets you pick a room (booking card on laptops, price bar on phones), and carries
- * everything on to checkout. Gallery: swipe counter on phones, "All photos" dialog from tablets up.
+ * Hotel page (/hotel/[id]). Reads the trip from the URL and prices the rooms for those dates the way the results cards do.
+ * One room is always picked (the cheapest that holds everyone), so there is one total on the page: the room, plus what is
+ * added under "Complete your trip". The dates and guests open above the rooms and bring this same hotel back with new prices.
  */
-import { announcer, carryQuery, fmt, followTabs, readTrip, saveShare, setText, tripBase, tripFactor } from './detail-common'
+import { announcer, carryQuery, fmt, readTrip, saveShare, setText, tripBase, tripFactor } from './detail-common'
 import { roomNight } from '../lib/price'
-import { waitIn } from './loader'
 import { freeCancelBy } from '../lib/trip-rules'
+import { dateLocale } from '../lib/date-locale'
+import { waitIn } from './loader'
 
 type Cfg = {
   intl: string
   currency: string
-  nights: { one: string; other: string }
+  /** Arabic: 1 and 11+ take the singular, 3 to 10 the plural. */
+  nights: { one: string; other: string; many: string }
   guests: { one: string; many: string; room: string; rooms: string }
   photoOf: string
   hotel: number
   /** Taxes and fees, % of the room price: every price on the page includes them, like the results card. */
   tax: number
   freeDays: number
-  cancelNo: string
+  cheapest: string
   city: string
   /** Labels inside the live map. */
   mapUi: { title: string; marker: string; credit: string; feedback: string }
@@ -30,86 +32,126 @@ export function initHotelDetail() {
   const cfg = JSON.parse(root.dataset.hotel!) as Cfg
   const q = new URLSearchParams(location.search)
   const f = fmt(cfg.intl, cfg.currency)
-  const trip = readTrip(q, 'hotels')
-  const factor = tripFactor(trip, cfg.city, 'hotels')
-  const nightsWord = trip.nights === 1 ? cfg.nights.one : cfg.nights.other
-  const guests = trip.adults + trip.children
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
+  const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)
 
-  setText(root, '[data-dates]', f.range(trip.start, trip.end))
+  /* ── The stay, from the address ─────────────────────── */
+  const trip = readTrip(q, 'hotels')
+  const end = trip.end!
+  const factor = tripFactor(trip, cfg.city, 'hotels')
+  const guests = trip.adults + trip.children
+  const nights = `${f.num(trip.nights)} ${trip.nights === 1 ? cfg.nights.one : trip.nights > 10 ? cfg.nights.many : cfg.nights.other}`
+  const date = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(dateLocale(cfg.intl), o)
+  const day = date({ weekday: 'long', day: 'numeric', month: 'long' })
+  setText(root, '[data-dates]', date({ day: 'numeric', month: 'long' }).formatRange(trip.start, end))
+  setText(root, '[data-day-in]', day.format(trip.start))
+  setText(root, '[data-day-out]', day.format(end))
   setText(root, '[data-guests]', `${f.num(guests)} ${guests === 1 ? cfg.guests.one : cfg.guests.many} · ${f.num(trip.rooms)} ${trip.rooms === 1 ? cfg.guests.room : cfg.guests.rooms}`)
-  setText(root, '[data-nights-label]', `${f.num(trip.nights)} ${nightsWord}`)
-  // Free cancellation: the same window and wording as checkout (check-in minus hotelPolicy.freeCancelDays). When that
-  // day has passed, nothing on the page promises it: the rooms take the non-refundable tag the twin room always has.
+  setText(root, '[data-nights-label]', nights)
+
+  // Free cancellation: the same window and wording as checkout. When that day has passed, no room promises it.
   const freeBy = freeCancelBy(trip.start, cfg.freeDays)
-  const freeEl = root.querySelector<HTMLElement>('[data-free-until]')
-  if (freeEl) freeEl.textContent = freeBy ? freeEl.dataset.freeUntil!.replace('{date}', f.day(freeBy)) : cfg.cancelNo
-  if (!freeBy) {
-    const noTag = root.querySelector('[data-room][data-free="false"] .tag')
-    if (noTag) root.querySelectorAll('[data-room][data-free="true"] .tag.is-good').forEach((el) => el.replaceWith(noTag.cloneNode(true)))
-    root.querySelector('.hl-i.is-good')?.remove()
-  }
+  const freeText = (text: string) => text.replace('{date}', date({ day: 'numeric', month: 'long' }).format(freeBy!))
 
   /* ── Rooms: prices for these dates ──────────────────── */
-  const rooms = [...root.querySelectorAll<HTMLElement>('[data-room]')]
-  const night = (el: HTMLElement) => roomNight(Number(el.dataset.base), factor, cfg.tax)
-  const stay = (el: HTMLElement) => night(el) * trip.nights * trip.rooms
+  const rooms = [...root.querySelectorAll<HTMLElement>('[data-room-id]')]
+  const input = (el: HTMLElement) => el.querySelector<HTMLInputElement>('input')!
+  const stay = (el: HTMLElement) => roomNight(Number(el.dataset.base), factor, cfg.tax) * trip.nights * trip.rooms
+  const inRoom = Math.ceil(guests / trip.rooms)
+  const fits = rooms.filter((el) => Number(el.dataset.holds) >= inRoom)
+  // More people than any room here holds: every room stays open, nobody is stuck.
+  const open = fits.length ? fits : rooms
+  const low = Math.min(...open.map(stay))
   for (const el of rooms) {
-    setText(el, '[data-money="night"]', f.money(night(el)))
-    setText(el, '[data-money="stay"]', f.money(stay(el)))
+    const on = open.includes(el)
+    input(el).disabled = !on
+    el.querySelector<HTMLElement>('[data-small]')!.hidden = on
+    setText(el, '[data-money]', f.money(stay(el)))
+    const more = stay(el) - low
+    setText(el, '[data-more]', !on ? '' : more ? `\u2066+${f.num(more)}\u2069 ${cfg.currency}` : cfg.cheapest)
+    const free = el.querySelector<HTMLElement>('[data-free-tag]')
+    if (free && !freeBy) {
+      free.remove()
+      el.dataset.free = 'false'
+      el.querySelector<HTMLElement>('[data-no-refund]')!.hidden = false
+    } else if (free) setText(free, '[data-free-until]', freeText(free.querySelector<HTMLElement>('[data-free-until]')!.dataset.freeUntil!))
   }
-  const cheapest = Math.min(...rooms.map(night))
-  setText(root, '[data-from-price]', f.money(cheapest))
-  setText(root, '[data-bar-price]', f.money(cheapest))
-  setText(root, '[data-total]', f.money(cheapest * trip.nights * trip.rooms))
-  setText(root, '[data-inst]', `${f.parts} × ${f.monthly(cheapest * trip.nights * trip.rooms)}`)
-  tripBase(cheapest * trip.nights * trip.rooms)
 
-  /* ── Pick a room ────────────────────────────────────── */
-  const goLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-book-go]')]
-  let picked: HTMLElement | null = null
+  /* ── One total: the room, and what "Complete your trip" adds ── */
+  const rows = $('[data-sum-rows]')!
+  const rule = $('[data-rule]')!
   const say = announcer(root)
-  const totalWord = root.querySelector<HTMLElement>('[data-live]')?.dataset.label ?? ''
-  const pick = (el: HTMLElement, speak = true) => {
-    picked = el
-    rooms.forEach((r) => {
-      r.classList.toggle('is-on', r === el)
-      r.querySelector('[data-pick]')?.setAttribute('aria-pressed', String(r === el))
-    })
-    const total = stay(el)
-    setText(root, '[data-room-name]', el.dataset.name ?? '')
-    setText(root, '[data-room-name-bar]', `${el.dataset.name} · ${f.num(trip.nights)} ${nightsWord}`)
-    setText(root, '[data-bar-price]', f.money(total))
+  const row = (label: string, value: string, sub = '') => {
+    const div = document.createElement('div')
+    const dt = document.createElement('dt')
+    dt.textContent = label
+    if (sub) dt.append(Object.assign(document.createElement('small'), { textContent: sub }))
+    div.append(dt, Object.assign(document.createElement('dd'), { textContent: value }))
+    return div
+  }
+  let added: { name: string; price: number }[] = []
+  let picked = open.find((el) => el.dataset.roomId === q.get('room')) ?? open.find((el) => stay(el) === low)!
+  const paint = () => {
+    const total = stay(picked) + added.reduce((n, x) => n + x.price, 0)
+    rows.replaceChildren(row(`${picked.dataset.name}${trip.rooms > 1 ? ` × ${f.num(trip.rooms)}` : ''}`, f.money(stay(picked)), `${nights} · ${rows.dataset.tax}`), ...added.map((x) => row(x.name, f.money(x.price))))
     setText(root, '[data-total]', f.money(total))
     setText(root, '[data-inst]', `${f.parts} × ${f.monthly(total)}`)
-    if (speak) say(`${el.dataset.name} · ${totalWord} ${f.money(total)}`)
-    goLinks.forEach((a) => {
-      const label = a.querySelector<HTMLElement>('[data-go-label]')
-      if (label) label.textContent = label.dataset.book ?? ''
-      a.dataset.carry = `kind=hotel&hotel=${cfg.hotel}&dest=${cfg.city}&room=${el.dataset.room}`
-    })
-    carryQuery(root)
-    tripBase(total)
+    return total
   }
-  rooms.forEach((el) => el.querySelector('[data-pick]')?.addEventListener('click', () => pick(el)))
-  // Until a room is picked, the book buttons take you to the rooms instead of checkout.
-  goLinks.forEach((a) =>
-    a.addEventListener('click', (e) => {
-      if (picked) return
-      e.preventDefault()
-      const sec = document.getElementById('rooms')
-      sec?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-      sec?.querySelector<HTMLElement>('[data-pick]')?.focus({ preventScroll: true })
-    }),
-  )
-  const want = q.get('room')
-  const pre = want && rooms.find((r) => r.dataset.room === want)
-  if (pre) pick(pre, false)
-  carryQuery(root)
+  document.addEventListener('trip:picks', (e) => {
+    added = (e as CustomEvent<typeof added>).detail
+    paint()
+  })
+  const choose = (el: HTMLElement, speak = true) => {
+    picked = el
+    input(el).checked = true
+    const name = el.dataset.name ?? ''
+    const free = el.dataset.free === 'true' && !!freeBy
+    setText(root, '[data-room-name]', name)
+    rule.textContent = free ? freeText(rule.dataset.free!) : rule.dataset.no!
+    const now = new URLSearchParams(location.search)
+    now.set('room', el.dataset.roomId!)
+    history.replaceState(history.state, '', `${location.pathname}?${now}`)
+    root.querySelectorAll<HTMLAnchorElement>('[data-go]').forEach((a) => (a.dataset.carry = `kind=hotel&hotel=${cfg.hotel}&dest=${cfg.city}`))
+    carryQuery(root)
+    tripBase(stay(el))
+    const total = paint()
+    if (speak) say(`${name} · ${$('[data-live]')?.dataset.label ?? ''} ${f.money(total)}`)
+  }
+  rooms.forEach((el) => input(el).addEventListener('change', () => choose(el)))
+  choose(picked, false)
 
-  /* ── Gallery counter (phones) + all photos dialog ───── */
-  const track = root.querySelector<HTMLElement>('[data-g-track]')
+  /* ── Dates and guests, above the rooms ──────────────── */
+  const edit = $('[data-stay-edit]')!
+  const opener = $<HTMLButtonElement>('[data-stay-open]')!
+  const form = edit.querySelector<HTMLFormElement>('[data-form]')!
+  form.querySelector('.go span')!.textContent = edit.dataset.update!
+  const toggle = (on: boolean) => {
+    edit.hidden = !on
+    opener.setAttribute('aria-expanded', String(on))
+    // The fields start from the dates on this page, also when the address had none.
+    if (on) document.dispatchEvent(new CustomEvent('finder:dates', { detail: { start: trip.start, end } }))
+  }
+  opener.addEventListener('click', () => toggle(!!edit.hidden))
+  $('[data-stay-change]')?.addEventListener('click', (e) => {
+    e.preventDefault()
+    toggle(true)
+    document.getElementById('rooms')?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })
+    edit.querySelector<HTMLElement>('[data-field="dates"]')?.focus({ preventScroll: true })
+  })
+  // The finder would go to the results; here the same hotel opens again for the new stay.
+  form.addEventListener('submit', (e) => {
+    if (e.defaultPrevented) return
+    e.preventDefault()
+    const next = new URLSearchParams(location.search)
+    for (const [k, v] of new FormData(form)) if (k !== 'dest' && typeof v === 'string' && v) next.set(k, v)
+    location.assign(`${location.pathname}?${next}`)
+  })
+
+  /* ── Photos: a counter on phones, all of them in one window ── */
+  const track = $('[data-g-track]')
   const items = [...root.querySelectorAll<HTMLElement>('[data-g-item]')]
-  const count = root.querySelector<HTMLElement>('[data-g-n]')
+  const count = $('[data-g-n]')
   if (track && count) {
     const io = new IntersectionObserver(
       (es) => es.forEach((e) => e.isIntersecting && (count.textContent = `${f.num(items.indexOf(e.target as HTMLElement) + 1)} ${cfg.photoOf} ${f.num(items.length)}`)),
@@ -117,24 +159,25 @@ export function initHotelDetail() {
     )
     items.forEach((el) => io.observe(el))
   }
-  const dlg = root.querySelector<HTMLDialogElement>('[data-photos]')
-  const openPhotos = () => dlg?.showModal()
-  root.querySelector('[data-photos-open]')?.addEventListener('click', openPhotos)
-  // Tablet/laptop grid: any photo opens the full set.
-  items.forEach((el) => el.addEventListener('click', () => matchMedia('(min-width: 48rem)').matches && openPhotos()))
-  root.querySelector('[data-photos-close]')?.addEventListener('click', () => dlg?.close())
-  dlg?.addEventListener('click', (e) => e.target === dlg && dlg.close())
+  const dlg = $<HTMLDialogElement>('[data-photos]')!
+  const showPhotos = (n = 0) => {
+    dlg.showModal()
+    dlg.querySelectorAll<HTMLElement>('.p-ph')[n]?.scrollIntoView({ block: n ? 'center' : 'end' })
+  }
+  $('[data-photos-open]')?.addEventListener('click', () => showPhotos())
+  items.forEach((el, n) => el.addEventListener('click', () => showPhotos(n)))
+  $('[data-photos-close]')?.addEventListener('click', () => dlg.close())
 
   /* ── Map: the real one, where the hotel is. Loads when it is about to be seen; without it the distances stay. ── */
-  const map = root.querySelector<HTMLElement>('[data-map]')
-  if (map) {
+  const map = $('[data-map]')
+  if (map && !map.closest('.no-map')) {
     const io = new IntersectionObserver(
       async ([e]) => {
         if (!e.isIntersecting) return
         io.disconnect()
         const done = waitIn(map)
         const gl = await import('./hotel-map')
-          .then(({ mountHotelMap }) => mountHotelMap({ box: map, pins: [...map.querySelectorAll<HTMLElement>('[data-pin]')], lang: document.documentElement.lang || 'ar', ui: cfg.mapUi, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, pad: () => ({ top: 0, bottom: 0 }), inPage: true }))
+          .then(({ mountHotelMap }) => mountHotelMap({ box: map, pins: [...map.querySelectorAll<HTMLElement>('[data-pin]')], lang: document.documentElement.lang || 'ar', ui: cfg.mapUi, reduce: calm.matches, pad: () => ({ top: 0, bottom: 0 }), inPage: true }))
           .catch(() => null)
         done()
         if (gl) gl.fit(['0'], false)
@@ -145,6 +188,5 @@ export function initHotelDetail() {
     io.observe(map)
   }
 
-  followTabs(root.querySelector('[data-tabs]'))
   saveShare(root)
 }

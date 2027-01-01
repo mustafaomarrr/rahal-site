@@ -12,6 +12,7 @@ import { Icon } from '../ui/Icon'
 import { payOn } from '../../data/payments'
 import hotelIcon from '../../assets/app/hotel.svg'
 import esimIcon from '../../assets/app/esim.svg'
+import flightIcon from '../../assets/services/flights.svg'
 import { formatNumber, numberLocale, pick, type Locale } from '../../lib/i18n'
 import { starsLabel } from '../../lib/stars'
 import { searchCopy } from '../../i18n/pages/search'
@@ -91,7 +92,7 @@ const cfg = {
 }
 ---
 
-<section class:list={['trip', page === 'esim' && 'is-plain', page === 'flight' && 'is-quiet', cls]} aria-labelledby="trip-h" data-trip={JSON.stringify(cfg)} hidden>
+<section class:list={['trip', page === 'esim' && 'is-plain', page !== 'esim' && 'is-quiet', cls]} aria-labelledby="trip-h" data-trip={JSON.stringify(cfg)} hidden>
   <div class="trip-head">
     <h2 id="trip-h" class="text-h3 font-bold">{w.title}</h2>
     <p class="text-small text-soft">{w.lead}</p>
@@ -101,8 +102,8 @@ const cfg = {
     groups.map((g) => (
       <div class="trip-group" role="group" aria-labelledby={`trip-g-${g.kind}`} data-trip-group={g.kind}>
         <p class="trip-gh" id={`trip-g-${g.kind}`}>
-          {page === 'flight'
-            ? <img src={(g.kind === 'hotel' ? hotelIcon : esimIcon).src} alt="" width="28" height="28" />
+          {page !== 'esim'
+            ? <img src={{ hotel: hotelIcon, flight: flightIcon, esim: esimIcon }[g.kind].src} alt="" width="28" height="28" />
             : <Icon name={g.kind === 'hotel' ? 'hotel' : g.kind === 'flight' ? 'plane' : 'sim'} className="size-5" />}
           {g.head} <span data-trip-city>…</span>
         </p>
@@ -187,7 +188,7 @@ const cfg = {
   .trip-inst { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: var(--text-small); color: var(--color-grey-700); }
   .trip-note { display: flex; align-items: center; gap: 0.35rem; }
   .ltr-run { unicode-bidi: isolate; }
-  /* On the ticket page (Dec 25, the Rahal app's service icons): rows split by lines inside the card, quiet buttons. */
+  /* On the ticket page and the hotel page (the Rahal app's service icons): rows split by lines inside the card, quiet buttons. */
   .is-quiet { padding: 1.25rem; }
   /* What is added goes into the page's own price, so there is one total only. */
   .is-quiet .trip-sum { display: none; }
