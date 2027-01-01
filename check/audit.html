@@ -4,7 +4,7 @@ const P=(q.get('p')||'|about|services/flights|services/hotels|services/esim|visa
 const jobs=[];for(const p of P)for(const w of ws)jobs.push([p,w]);const out=[];const t0=Date.now();
 const sleep=m=>new Promise(r=>setTimeout(r,m));
 async function one([p,w],i){const f=document.createElement('iframe');f.width=w;f.height=w<700?844:800;f.style.width=w+'px';const errs=[];
- const path=(l?(p?l+'/'+p:l):(p||'index.html'));f.src=B+path;document.body.append(f);
+ const path=(l?(p?l+'/'+p:l):(p||'index.html'));f.src=B+path;(window.SR||=(()=>{const d=document.createElement('div');d.setAttribute('aria-hidden','true');document.body.append(d);const r=d.attachShadow({mode:'closed'});r.innerHTML='<style>iframe{position:fixed;left:-9999px;top:0;border:0}</style>';return r})()).append(f);
  let hooked=0;const iv=setInterval(()=>{try{const W=f.contentWindow;if(!hooked&&W.location.href!='about:blank'){hooked=1;W.addEventListener('error',e=>{if(e.message)errs.push(e.message.slice(0,90))});W.addEventListener('unhandledrejection',e=>errs.push('rej '+String(e.reason).slice(0,90)))}}catch{}},4);
  await Promise.race([new Promise(r=>f.onload=r),sleep(15000)]);clearInterval(iv);await sleep(900);
  try{const W=f.contentWindow,D=f.contentDocument,V=D.documentElement.clientWidth,R=e=>e.getBoundingClientRect(),o=[];
