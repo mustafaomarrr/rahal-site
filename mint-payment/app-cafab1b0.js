@@ -19,8 +19,8 @@ var __exportAll = (all, flags) => {
 };
 // out/_astro/loader.nE8ME1zK.js
 var e$17 = `0 0 53.2489 23.2594`;
-var t$17 = `M23.2472 0V7.34095C23.6665 16.1777 33.8825 11.9712 38.7289 9.85277C40.6312 9.02275 42.4729 8.07594 44.3492 7.18967C44.3794 7.03832 44.3276 7.09884 44.2671 7.06858C43.8304 6.84377 43.3419 6.67949 42.8965 6.43738C42.0838 5.99208 41.3661 5.39115 40.4755 5.08419C37.3455 4.00769 35.3654 5.87536 34.1203 8.54282L30.973 9.19562C31.3837 5.88832 33.9474 2.42969 37.2201 1.5045C39.0661 0.981387 41.1413 1.48289 42.8101 2.3389C46.3768 4.16333 47.4187 5.26577 51.8112 5.07555C52.0922 5.06257 52.4857 4.95449 52.7537 4.95449C52.8315 4.95449 52.9266 4.96746 52.9525 5.05393C53.0174 5.27874 51.1108 8.75469 50.9465 9.28644L50.8558 9.37292C49.8398 9.37292 48.8195 9.41612 47.8165 9.57609C44.5999 10.0862 41.7725 11.889 38.85 13.2249C36.0312 14.5133 32.7412 15.9572 29.6846 16.4977C24.9117 17.3364 20.3895 14.9283 20.1258 9.76629V0H23.2472Z`;
-var n$20 = `M18.1198 1.49012e-08C18.1588 2.07086 18.0679 4.15036 18.1198 6.22122C18.163 8.02832 18.3706 9.68852 18.1717 11.5172C17.5189 17.6087 13.3123 22.0229 6.95276 21.6338C4.57496 21.4868 2.86725 20.5961 1.48812 18.6723C-2.44607 13.1817 1.94639 5.45599 8.51782 5.54246L8.02064 9.08327C6.31292 9.44642 4.56631 10.0473 3.76217 11.7204C2.08906 15.2007 5.43962 18.0627 8.77717 17.6174C10.2341 17.4229 12.3526 16.636 13.3513 15.5293C15.0589 13.64 14.7217 12.0879 14.7044 9.75767C14.6828 6.50655 14.726 3.25112 14.7044 1.49012e-08H18.1241H18.1198Z`;
+var t$18 = `M23.2472 0V7.34095C23.6665 16.1777 33.8825 11.9712 38.7289 9.85277C40.6312 9.02275 42.4729 8.07594 44.3492 7.18967C44.3794 7.03832 44.3276 7.09884 44.2671 7.06858C43.8304 6.84377 43.3419 6.67949 42.8965 6.43738C42.0838 5.99208 41.3661 5.39115 40.4755 5.08419C37.3455 4.00769 35.3654 5.87536 34.1203 8.54282L30.973 9.19562C31.3837 5.88832 33.9474 2.42969 37.2201 1.5045C39.0661 0.981387 41.1413 1.48289 42.8101 2.3389C46.3768 4.16333 47.4187 5.26577 51.8112 5.07555C52.0922 5.06257 52.4857 4.95449 52.7537 4.95449C52.8315 4.95449 52.9266 4.96746 52.9525 5.05393C53.0174 5.27874 51.1108 8.75469 50.9465 9.28644L50.8558 9.37292C49.8398 9.37292 48.8195 9.41612 47.8165 9.57609C44.5999 10.0862 41.7725 11.889 38.85 13.2249C36.0312 14.5133 32.7412 15.9572 29.6846 16.4977C24.9117 17.3364 20.3895 14.9283 20.1258 9.76629V0H23.2472Z`;
+var n$21 = `M18.1198 1.49012e-08C18.1588 2.07086 18.0679 4.15036 18.1198 6.22122C18.163 8.02832 18.3706 9.68852 18.1717 11.5172C17.5189 17.6087 13.3123 22.0229 6.95276 21.6338C4.57496 21.4868 2.86725 20.5961 1.48812 18.6723C-2.44607 13.1817 1.94639 5.45599 8.51782 5.54246L8.02064 9.08327C6.31292 9.44642 4.56631 10.0473 3.76217 11.7204C2.08906 15.2007 5.43962 18.0627 8.77717 17.6174C10.2341 17.4229 12.3526 16.636 13.3513 15.5293C15.0589 13.64 14.7217 12.0879 14.7044 9.75767C14.6828 6.50655 14.726 3.25112 14.7044 1.49012e-08H18.1241H18.1198Z`;
 var r$18 = `M19.1011 21.1236C18.8764 20.9377 18.0333 20.2979 18.0722 20.0255L20.2728 16.3291C21.051 17.3148 22.1102 18.2876 23.3121 18.7112C27.9726 20.367 35.4778 17.4488 39.853 15.5725C43.1689 14.1458 48.7373 11.0028 52.3213 11.6297C52.477 11.6556 53.2076 11.8286 53.2465 11.9453C53.32 12.1614 51.6556 15.4082 51.4826 15.8924C50.4796 15.8492 49.4593 15.78 48.478 16.0049C44.0812 17.0208 39.84 19.5629 35.5859 21.089C30.6011 22.8746 23.6233 24.8978 19.1055 21.128L19.1011 21.1236Z`;
 var i$17 = {
 	loop: `M53.6 7.1C48.6 7.3 46 5.9 43.4 4.5C41.6 3.5 40.2 3 38.6 3C35.2 3 33.2 5.8 32.3 10.2`,
@@ -29,9 +29,9 @@ var i$17 = {
 	lam: `M16.4 -.6V10.6C16.4 13 15.9 14.7 14.6 16.2C13 18 10.6 19.7 7.9 19.7C4.4 19.7 1.7 16.9 1.7 13.6C1.7 10 4.6 7.7 8.9 7.2`
 };
 var a$19 = (e, t) => `<g clip-path="url(#rl-${t})"><path class="rl-run rl-${e}" d="${i$17[e]}"/></g>`;
-var o$13 = `<clipPath id="rl-ha"><path d="${t$17}"/></clipPath><clipPath id="rl-lam"><path d="${n$20}"/></clipPath><clipPath id="rl-road"><path d="${r$18}"/></clipPath>`;
+var o$13 = `<clipPath id="rl-ha"><path d="${t$18}"/></clipPath><clipPath id="rl-lam"><path d="${n$21}"/></clipPath><clipPath id="rl-road"><path d="${r$18}"/></clipPath>`;
 var s$14 = `rahal-search-began`;
-var c$12 = `<svg viewBox="${e$17}" fill="none" aria-hidden="true" focusable="false"><path class="rl-track" d="${t$17}${n$20}${r$18}"/>${a$19(`road`, `road`)}${a$19(`loop`, `ha`)}${a$19(`base`, `ha`)}${a$19(`lam`, `lam`)}</svg>`;
+var c$12 = `<svg viewBox="${e$17}" fill="none" aria-hidden="true" focusable="false"><path class="rl-track" d="${t$18}${n$21}${r$18}"/>${a$19(`road`, `road`)}${a$19(`loop`, `ha`)}${a$19(`base`, `ha`)}${a$19(`lam`, `lam`)}</svg>`;
 var l$11 = 150;
 var u$11 = 300;
 var d$8 = 500;
@@ -166,29 +166,29 @@ addEventListener(`click`, (e) => {
 });
 // out/_astro/icon-client.BeSGpShc.js
 var e$16 = null;
-var t$16 = () => e$16 || (e$16 = {}, document.querySelectorAll(`script[data-icon-paths]`).forEach((t) => {
+var t$17 = () => e$16 || (e$16 = {}, document.querySelectorAll(`script[data-icon-paths]`).forEach((t) => {
 	try {
 		Object.assign(e$16, JSON.parse(t.textContent || `{}`));
 	} catch {}
 }), e$16);
-function n$19(e, n = `size-5`) {
-	let r = t$16()[e];
+function n$20(e, n = `size-5`) {
+	let r = t$17()[e];
 	return r ? `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false" class="${n} shrink-0${r[1] ? ` rtl:-scale-x-100` : ``}"><path d="${r[0]}"/></svg>` : ``;
 }
-var r$17 = (e) => t$16()[e]?.[0] ?? ``;
+var r$17 = (e) => t$17()[e]?.[0] ?? ``;
 // out/_astro/search.B3j4I9R-.js
 var e$15 = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
-function t$15(t) {
+function t$16(t) {
 	return t.toLowerCase().normalize(`NFKD`).replace(/[\u0300-\u036f]/g, ``).replace(e$15, ``).replace(/[أإآٱ]/g, `ا`).replace(/ة/g, `ه`).replace(/[ىی]/g, `ي`).replace(/[ك]/g, `ک`).replace(/ؤ/g, `و`).replace(/ئ/g, `ي`).replace(/[^\p{L}\p{N}]+/gu, ` `).trim();
 }
 // out/_astro/Select.astro_astro_type_script_index_0_lang.05l1XGAR.js
-function n$18(e, n) {
-	let r = t$15(n);
+function n$19(e, n) {
+	let r = t$16(n);
 	if (!r) return e;
 	let i = /* @__PURE__ */ new Set(), a = [];
 	for (let n of e) {
 		if (i.has(n.value)) continue;
-		let e = t$15(n.name), o = e.replace(/^ال(?=\S{2})/, ``), s = ` ${e} ${t$15(n.note ?? ``)} ${t$15(n.hay)}`, c = e.startsWith(r) || o.startsWith(r) ? 0 : s.includes(` ${r}`) ? 1 : s.includes(r) ? 2 : -1;
+		let e = t$16(n.name), o = e.replace(/^ال(?=\S{2})/, ``), s = ` ${e} ${t$16(n.note ?? ``)} ${t$16(n.hay)}`, c = e.startsWith(r) || o.startsWith(r) ? 0 : s.includes(` ${r}`) ? 1 : s.includes(r) ? 2 : -1;
 		c < 0 || (i.add(n.value), a.push({
 			row: n,
 			rank: c
@@ -246,7 +246,7 @@ for (let l of document.querySelectorAll(`[data-rs]`)) {
 		})), l = o.some((e) => e.flag), m = s$13(`dialog`, `rs-pop`);
 		m.setAttribute(`aria-label`, g);
 		let h = s$13(`div`, `rs-in`), _ = s$13(`div`, `rs-head`), v = s$13(`button`, `rs-x`);
-		v.type = `button`, v.setAttribute(`aria-label`, d.close), v.innerHTML = n$19(`close`), _.append(s$13(`p`, `rs-title`, g), v);
+		v.type = `button`, v.setAttribute(`aria-label`, d.close), v.innerHTML = n$20(`close`), _.append(s$13(`p`, `rs-title`, g), v);
 		let y = s$13(`div`, `rs-list`);
 		y.id = `${f}-list`, y.tabIndex = -1, y.setAttribute(`role`, `listbox`), y.setAttribute(`aria-label`, g);
 		let b = s$13(`p`, `rs-none`);
@@ -270,7 +270,7 @@ for (let l of document.querySelectorAll(`[data-rs]`)) {
 			for (let t of [y, x]) e ? t?.setAttribute(`aria-activedescendant`, e.id) : t?.removeAttribute(`aria-activedescendant`);
 			e?.classList.add(`is-on`), e && t && e.scrollIntoView({ block: t });
 		}, T = (t) => {
-			let r = n$18(o, t), i = [], a = null, p = ``;
+			let r = n$19(o, t), i = [], a = null, p = ``;
 			for (let n of r) {
 				let r = s$13(`div`, `rs-opt`);
 				r.id = `${f}-o${n.index}`, r.dataset.i = String(n.index);
@@ -280,7 +280,7 @@ for (let l of document.querySelectorAll(`[data-rs]`)) {
 					if (n.flag) {
 						let e = c$11(n.flag);
 						e.loading = `lazy`, t.append(e);
-					} else t.innerHTML = n$19(`globe`);
+					} else t.innerHTML = n$20(`globe`);
 					r.append(t);
 				}
 				if (r.append(s$13(`span`, `rs-name`, n.name)), n.note) {
@@ -288,7 +288,7 @@ for (let l of document.querySelectorAll(`[data-rs]`)) {
 					e.dir = `ltr`, r.append(e);
 				}
 				let d = s$13(`span`, `rs-tick`);
-				if (o && (d.innerHTML = n$19(`check`)), r.append(d), n.group && !t) {
+				if (o && (d.innerHTML = n$20(`check`)), r.append(d), n.group && !t) {
 					if (n.group !== p || !a) {
 						a = s$13(`div`), a.setAttribute(`role`, `group`), a.setAttribute(`aria-label`, n.group);
 						let e = s$13(`div`, `rs-group`, n.group);
@@ -366,7 +366,7 @@ for (let l of document.querySelectorAll(`[data-rs]`)) {
 			else if (!a && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
 				if (e.preventDefault(), x) return x.focus(), x.value += e.key, T(x.value);
 				N += e.key, clearTimeout(P), P = window.setTimeout(() => N = ``, 600);
-				let r = t$15(N), i = n.find((e) => t$15(e.querySelector(`.rs-name`).textContent).startsWith(r));
+				let r = t$16(N), i = n.find((e) => t$16(e.querySelector(`.rs-name`).textContent).startsWith(r));
 				i && (m.classList.add(`is-keys`), w(i));
 			}
 		}), T(``), p.setAttribute(`aria-expanded`, `true`), m.showModal(), O(), E(), !i$16.matches && x && (m.style.height = `${m.offsetHeight}px`), w(C().find((e) => e.getAttribute(`aria-selected`) === `true`) ?? C()[0], `center`), (x && i$16.matches ? x : y).focus({ preventScroll: !0 }), D?.addEventListener(`resize`, O), D?.addEventListener(`scroll`, O), i$16.addEventListener(`change`, j), addEventListener(`resize`, E);
@@ -377,27 +377,27 @@ for (let l of document.querySelectorAll(`[data-rs]`)) {
 }
 // out/_astro/i18n.Ci2kLcWL.js
 var e$14 = /* @__PURE__ */ new Map();
-function t$14(n, r, i, a, o) {
+function t$15(n, r, i, a, o) {
 	if (r == null || r === ``) {
 		if (i !== `ar` && (typeof n == `string` ? n.length > 0 : n !== void 0 && typeof n != `object`)) {
 			let t = `${i}:${a}`;
 			e$14.has(t) || e$14.set(t, /* @__PURE__ */ new Set()), e$14.get(t).add(o);
 		}
-		return Array.isArray(n) || n && typeof n == `object` ? t$14(n, {}, i, a, o) : n;
+		return Array.isArray(n) || n && typeof n == `object` ? t$15(n, {}, i, a, o) : n;
 	}
 	if (Array.isArray(n)) {
 		let e = Array.isArray(r) ? r : [];
-		return n.map((n, r) => t$14(n, e[r], i, a, `${o}[${r}]`));
+		return n.map((n, r) => t$15(n, e[r], i, a, `${o}[${r}]`));
 	}
 	if (n && typeof n == `object`) {
 		let e = {};
-		for (let [s, c] of Object.entries(n)) e[s] = t$14(c, r[s], i, a, o ? `${o}.${s}` : s);
+		for (let [s, c] of Object.entries(n)) e[s] = t$15(c, r[s], i, a, o ? `${o}.${s}` : s);
 		return e;
 	}
 	return r;
 }
-function n$17(e, n, r = `copy`) {
-	return n === `ar` ? e.ar : t$14(e.ar, e[n], n, r, ``);
+function n$18(e, n, r = `copy`) {
+	return n === `ar` ? e.ar : t$15(e.ar, e[n], n, r, ``);
 }
 var r$15 = {
 	ar: `ar-IQ-u-nu-latn`,
@@ -408,7 +408,7 @@ var i$15 = (e, t, n) => new Intl.NumberFormat(r$15[t], n).format(e);
 var a$17 = (e) => e.startsWith(`en`) ? `en` : e.startsWith(`ckb`) || e.startsWith(`ku`) ? `ku` : `ar`;
 var o$11 = (e, t) => i$15(e, a$17(document.documentElement.lang || `ar`), t);
 // out/_astro/pager.D2Gfq-yD.js
-var n$16 = (e, t, n = 7) => {
+var n$17 = (e, t, n = 7) => {
 	if (t <= n) return Array.from({ length: t }, (e, t) => t + 1);
 	let r = n - 4;
 	return e <= r + 1 ? [
@@ -435,9 +435,9 @@ function r$14(r, { size: i, top: a, onPage: o }) {
 		u = Math.min(Math.max(1, u), p());
 		let a = p();
 		if (r.hidden = a < 2, f?.forEach((e, t) => e.classList.toggle(`is-off-page`, t < (u - 1) * i || t >= u * i)), r.hidden) return s.replaceChildren();
-		let o = h(u - 1, r.dataset.prev, n$19(`chevronBack`, `size-5`), `step`), c = h(u + 1, r.dataset.next, n$19(`chevron`, `size-5`), `step`);
+		let o = h(u - 1, r.dataset.prev, n$20(`chevronBack`, `size-5`), `step`), c = h(u + 1, r.dataset.next, n$20(`chevron`, `size-5`), `step`);
 		o.dataset.step = `prev`, c.dataset.step = `next`;
-		let d = n$16(u, a, l.matches ? 5 : 7).map((t) => {
+		let d = n$17(u, a, l.matches ? 5 : 7).map((t) => {
 			if (!t) {
 				let e = document.createElement(`span`);
 				return e.className = `gap`, e.textContent = `…`, e.setAttribute(`aria-hidden`, `true`), e;
@@ -931,14 +931,14 @@ function C$2(i) {
 }
 // out/_astro/EsimCheckSheet.astro_astro_type_script_index_0_lang.Cv57JJ6D.js
 var e$12 = document.querySelector(`[data-esim-sheet]`);
-function t$13() {
+function t$14() {
 	try {
 		return JSON.parse(sessionStorage.getItem(`rahal:esim-phone`) ?? `null`);
 	} catch {
 		return null;
 	}
 }
-function n$15(e) {
+function n$16(e) {
 	if (e) for (let t of document.querySelectorAll(`[data-esim-prompt]`)) {
 		let n = JSON.parse(t.dataset.esimPrompt ?? `{}`), r = t.querySelector(`[data-esim-prompt-res]`), i = t.querySelector(`[data-esim-prompt-text]`);
 		if (!r || !i) continue;
@@ -960,18 +960,18 @@ if (e$12) {
 	}), e$12.addEventListener(`cancel`, (t) => {
 		let n = Number(e$12.querySelector(`[data-esim-check]`)?.dataset.escAt ?? 0);
 		Date.now() - n < 150 && t.preventDefault();
-	}), e$12.addEventListener(`close`, () => t?.focus({ preventScroll: !0 })), document.addEventListener(`esim:checked`, (e) => n$15(e.detail));
+	}), e$12.addEventListener(`close`, () => t?.focus({ preventScroll: !0 })), document.addEventListener(`esim:checked`, (e) => n$16(e.detail));
 }
-n$15(t$13());
+n$16(t$14());
 // out/_astro/preload-helper.C_TS3VOc.js
 var e$11 = (function() {
 	let e = typeof document < `u` && document.createElement(`link`).relList;
 	return e && e.supports && e.supports(`modulepreload`) ? `modulepreload` : `preload`;
 })();
-var t$12 = function(e) {
+var t$13 = function(e) {
 	return `./` + e;
 };
-var n$14 = {};
+var n$15 = {};
 var r$13 = {};
 var i$13 = function(e) {
 	return e.pathname.endsWith(`.css`);
@@ -1007,9 +1007,9 @@ var o$9 = function(o, s, c) {
 			return import.meta.resolve ? new URL(import.meta.resolve(e)) : new URL(e, import.meta.url);
 		}
 		l = f(s.map((s) => {
-			s = t$12(s, c);
+			s = t$13(s, c);
 			let l = p(s), u = i$13(l);
-			return a$15(n$14, l.href, () => {
+			return a$15(n$15, l.href, () => {
 				if (o === void 0) {
 					o = {
 						all: /* @__PURE__ */ new Set(),
@@ -1151,7 +1151,7 @@ function R(e, t, a = 1, o = 40, s = -1, c = !0) {
 		if (d >= o) throw RangeError(`Data too long`);
 	}
 	for (let e of [
-		n$13,
+		n$14,
 		r$12,
 		i$12
 	]) c && f <= P$1(d, e) * 8 && (t = e);
@@ -1203,16 +1203,16 @@ function H(e, t = {}) {
 	}
 	return c += `<rect fill="${V(i)}" width="${s}" height="${o}"/>`, c += `<path fill="${V(a)}" d="${l.join(``)}"/>`, c += `</svg>`, c;
 }
-var e$10, t$11, n$13, r$12, i$12, a$14, o$8, s$11, c$9, l$9, u$9, d$6, f$4, p$4, m$2, h$3, g$3, _$2, b$1, x$1, S$1, C$1;
+var e$10, t$12, n$14, r$12, i$12, a$14, o$8, s$11, c$9, l$9, u$9, d$6, f$4, p$4, m$2, h$3, g$3, _$2, b$1, x$1, S$1, C$1;
 var init_dist_BJrmHKyY = __esmMin((() => {
 	e$10 = ((e) => (e[e.Border = -1] = `Border`, e[e.Data = 0] = `Data`, e[e.Function = 1] = `Function`, e[e.Position = 2] = `Position`, e[e.Timing = 3] = `Timing`, e[e.Alignment = 4] = `Alignment`, e))(e$10 || {});
-	t$11 = [0, 1];
-	n$13 = [1, 0];
+	t$12 = [0, 1];
+	n$14 = [1, 0];
 	r$12 = [2, 3];
 	i$12 = [3, 2];
 	a$14 = {
-		L: t$11,
-		M: n$13,
+		L: t$12,
+		M: n$14,
 		Q: r$12,
 		H: i$12
 	};
@@ -1785,7 +1785,7 @@ var init_dist_BJrmHKyY = __esmMin((() => {
 	];
 }));
 // out/_astro/HandoffSheet.astro_astro_type_script_index_0_lang.BoDlzDqZ.js
-var n$12 = `https://link.qi.iq/app/3488020199034012/h5/`;
+var n$13 = `https://link.qi.iq/app/3488020199034012/h5/`;
 var r$11 = {
 	appstore: `https://apps.apple.com/iq/app/superqi/id6450545056`,
 	playstore: `https://play.google.com/store/apps/details?id=iq.qicard.qipay.prod`
@@ -1803,7 +1803,7 @@ function a$13({ page: e, placement: t, locale: n, detail: r }) {
 	].filter(Boolean).map((e) => i$11(String(e))).filter(Boolean).join(`_`);
 }
 function o$7(e) {
-	return n$12 + encodeURIComponent(`/index.html?utm_source=${a$13(e)}`);
+	return n$13 + encodeURIComponent(`/index.html?utm_source=${a$13(e)}`);
 }
 function s$10(e, t) {
 	let n = a$13({
@@ -1825,7 +1825,7 @@ if (l$8) {
 		"'": `&#39;`
 	})[e]), w = (e) => C(e).replace(/([A-Za-z0-9][A-Za-z0-9 .+/@-]*[A-Za-z0-9]|[A-Za-z0-9])/g, `<bdi dir="ltr">$1</bdi>`);
 	function T(t) {
-		let n = (e, t = !1) => e ? `<div class="min-w-0 ${t ? `text-end` : ``}">${e.code ? `<bdi dir="ltr" class="block text-h1 font-bold leading-none">${C(e.code)}</bdi>` : ``}<span class="block truncate ${e.code ? `text-small text-mint/80` : `text-h2 font-bold`}">${w(e.name)}</span></div>` : ``, r = t.from && t.to ? `<span class="flex min-w-6 flex-1 items-center gap-1 text-volt" aria-hidden="true"><span class="h-0 flex-1 border-t-2 border-dotted border-volt/70"></span>${n$19(`plane`, `size-5 rotate-90 rtl:-rotate-90`)}<span class="h-0 flex-1 border-t-2 border-dotted border-volt/70"></span></span>` : ``, i = t.lines.map((t) => `<li class="inline-flex items-center gap-1.5">${n$19(t.icon, `size-4 text-volt`)}<span>${w(t.text)}</span></li>`).join(``), a = [
+		let n = (e, t = !1) => e ? `<div class="min-w-0 ${t ? `text-end` : ``}">${e.code ? `<bdi dir="ltr" class="block text-h1 font-bold leading-none">${C(e.code)}</bdi>` : ``}<span class="block truncate ${e.code ? `text-small text-mint/80` : `text-h2 font-bold`}">${w(e.name)}</span></div>` : ``, r = t.from && t.to ? `<span class="flex min-w-6 flex-1 items-center gap-1 text-volt" aria-hidden="true"><span class="h-0 flex-1 border-t-2 border-dotted border-volt/70"></span>${n$20(`plane`, `size-5 rotate-90 rtl:-rotate-90`)}<span class="h-0 flex-1 border-t-2 border-dotted border-volt/70"></span></span>` : ``, i = t.lines.map((t) => `<li class="inline-flex items-center gap-1.5">${n$20(t.icon, `size-4 text-volt`)}<span>${w(t.text)}</span></li>`).join(``), a = [
 			3,
 			1,
 			2,
@@ -1839,12 +1839,12 @@ if (l$8) {
       <div class="min-w-0 flex-1 p-4"><p class="text-micro font-medium text-volt">${C(t.label)}</p>
       ${t.from || t.to ? `<div class="mt-2 flex items-center gap-3">${n(t.from)}${r}${n(t.to, !!t.from)}</div>` : ``}
       <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-small">${i}</ul></div>
-      <div class="ticket-stub flex shrink-0 flex-col items-center justify-center gap-3 rounded-e-card border-s-2 border-dashed border-forest/30 bg-volt text-forest" style="width:var(--stub)" aria-hidden="true">${n$19(o, `size-7`)}<span class="flex h-10 items-end gap-[3px]">${a}</span></div></div>`;
+      <div class="ticket-stub flex shrink-0 flex-col items-center justify-center gap-3 rounded-e-card border-s-2 border-dashed border-forest/30 bg-volt text-forest" style="width:var(--stub)" aria-hidden="true">${n$20(o, `size-7`)}<span class="flex h-10 items-end gap-[3px]">${a}</span></div></div>`;
 	}
 	function E(t, n) {
 		return `<div class="rounded-card bg-mint p-4">${n ? `<p class="mb-1 font-bold">${C(n)}</p>` : ``}
       <div class="flex items-center justify-between gap-3"><bdi dir="ltr" class="text-h1 font-bold">${C(t)}</bdi>
-      <button type="button" class="btn btn-forest btn-sm" data-copy-code="${C(t)}" aria-live="polite">${n$19(`copy`, `size-4`)}<span>${C(l$8.dataset.copy || ``)}</span></button></div></div>`;
+      <button type="button" class="btn btn-forest btn-sm" data-copy-code="${C(t)}" aria-live="polite">${n$20(`copy`, `size-4`)}<span>${C(l$8.dataset.copy || ``)}</span></button></div></div>`;
 	}
 	function D(e, t = []) {
 		return `<div class="rounded-card bg-mint p-4"><p class="font-bold">${w(e)}</p>${t.map((e) => `<p class="mt-1 text-small text-soft">${w(e)}</p>`).join(``)}</div>`;
@@ -1944,18 +1944,18 @@ if (`IntersectionObserver` in window && e$9.length) {
 document.addEventListener(`touchstart`, () => {}, { passive: !0 });
 // out/_astro/scroll.BwfEGXsh.js
 var e$8 = document.documentElement;
-var t$10 = 0;
-var n$11 = () => {
-	clearTimeout(t$10), e$8.classList.remove(`glide`);
+var t$11 = 0;
+var n$12 = () => {
+	clearTimeout(t$11), e$8.classList.remove(`glide`);
 };
 var r$10 = () => {
-	e$8.classList.add(`glide`), clearTimeout(t$10), t$10 = window.setTimeout(n$11, 1500);
+	e$8.classList.add(`glide`), clearTimeout(t$11), t$11 = window.setTimeout(n$12, 1500);
 };
 addEventListener(`click`, (e) => {
 	let t = e.target.closest?.(`a[href*="#"]`);
 	!t || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || t.origin !== location.origin || t.pathname !== location.pathname || t.search !== location.search || t.hash.length < 2 || r$10();
 }), addEventListener(`scrollend`, (e) => {
-	e.target === document && n$11();
+	e.target === document && n$12();
 }), addEventListener(`click`, (e) => {
 	let t = e.target.closest?.(`.tabbar a[href], #site-header a[href]`);
 	!t || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || t.origin !== location.origin || t.pathname !== location.pathname || t.search || t.hash || t.matches(`[data-lang-link], .btn`) || (e.preventDefault(), r$10(), scrollTo({ top: 0 }));
@@ -2040,19 +2040,19 @@ if (u$8 && d$5 && u$8.offsetHeight > innerHeight * 1.5) {
 }
 // out/_astro/Base.astro_astro_type_script_index_0_lang.C71klpR3.js
 var e$7 = `input, textarea, select, [contenteditable], [data-no-drag], .stage-btn`;
-var t$9 = (e) => {
+var t$10 = (e) => {
 	let t = getComputedStyle(e);
 	return (t.overflowX === `auto` || t.overflowX === `scroll`) && e.scrollWidth > e.clientWidth + 2 && !e.querySelector(`table`);
 };
-var n$10 = (e) => {
+var n$11 = (e) => {
 	for (let n = e; n && n !== document.body; n = n.parentElement) {
 		if (n.hasAttribute(`data-no-drag`) || n.hasAttribute(`data-promo-stage`)) return null;
-		if (t$9(n)) return n;
+		if (t$10(n)) return n;
 	}
 	return null;
 };
 var r$9 = () => {
-	let e = [...document.querySelectorAll(`.row-track, [data-days], .days, .chips, [data-drag]`)], n = e.map((e) => t$9(e) && !e.hasAttribute(`data-promo-stage`));
+	let e = [...document.querySelectorAll(`.row-track, [data-days], .days, .chips, [data-drag]`)], n = e.map((e) => t$10(e) && !e.hasAttribute(`data-promo-stage`));
 	e.forEach((e, t) => e.classList.toggle(`can-drag`, n[t]));
 };
 var i$9 = 0;
@@ -2069,7 +2069,7 @@ document.addEventListener(`pointerdown`, (t) => {
 	if (t.pointerType !== `mouse` || t.button !== 0) return;
 	let r = t.target;
 	if (r.closest(e$7)) return;
-	let i = n$10(r);
+	let i = n$11(r);
 	i && (o$5 = {
 		el: i,
 		id: t.pointerId,
@@ -2121,7 +2121,7 @@ var u$7 = (e) => {
 document.addEventListener(`pointerup`, u$7), document.addEventListener(`pointercancel`, u$7), document.addEventListener(`click`, (e) => {
 	s$8 && (e.preventDefault(), e.stopPropagation());
 }, !0), document.addEventListener(`dragstart`, (e) => {
-	n$10(e.target) && e.preventDefault();
+	n$11(e.target) && e.preventDefault();
 });
 // out/_astro/aqsati.Dz3alnNF.js
 var e$6 = [
@@ -2129,10 +2129,10 @@ var e$6 = [
 	5,
 	10
 ];
-var t$8 = e$6[0];
-var n$9 = Math.max(...e$6);
+var t$9 = e$6[0];
+var n$10 = Math.max(...e$6);
 var r$8 = (e) => Math.ceil(e / 250) * 250;
-var i$8 = (e, n = t$8) => Math.min(e, r$8(e / n));
+var i$8 = (e, n = t$9) => Math.min(e, r$8(e / n));
 function a$10(e, t) {
 	let n = [], i = e;
 	for (let e = 0; e < t; e++) {
@@ -2141,10 +2141,33 @@ function a$10(e, t) {
 	}
 	return n;
 }
-// out/_astro/date-locale.BBl62TqE.js
+// out/_astro/date-locale.Ckt5HgcX.js
 function e$5(e) {
 	let t = e.split(`-u-`)[0], n = t.split(`-`)[0];
 	return `${new Intl.DateTimeFormat(t).resolvedOptions().locale.split(`-`)[0] === n ? t : n === `ckb` ? `ar-IQ` : t}-u-nu-latn-ca-gregory`;
+}
+var t$8 = [
+	`کانوونی دووەم`,
+	`شوبات`,
+	`ئازار`,
+	`نیسان`,
+	`ئایار`,
+	`حوزەیران`,
+	`تەمووز`,
+	`ئاب`,
+	`ئەیلوول`,
+	`تشرینی یەکەم`,
+	`تشرینی دووەم`,
+	`کانوونی یەکەم`
+];
+function n$9(n) {
+	if (n.startsWith(`ckb`)) return (e) => `${e.getDate()}ی ${t$8[e.getMonth()]}ی ${e.getFullYear()}`;
+	let r = new Intl.DateTimeFormat(e$5(n), {
+		day: `numeric`,
+		month: `long`,
+		year: `numeric`
+	});
+	return (e) => r.format(e);
 }
 // out/_astro/calendar.D2XYsoRe.js
 var e$4 = {
@@ -2881,7 +2904,7 @@ function u$5(t, u, d) {
 	return null;
 }
 var d$3 = (e) => e < 2 ? `infant` : e < 12 ? `child` : `adult`;
-// out/_astro/traveller-meta.BptEzWEy.js
+// out/_astro/traveller-meta.B3jOJ1oR.js
 var c$3 = (document.documentElement.lang || `ar`).split(`-`)[0];
 var l$3 = e$5(c$3 === `en` ? `en-GB` : c$3 === `ckb` || c$3 === `ku` ? `ckb-IQ` : `ar-IQ`);
 var u$4 = {
@@ -3039,9 +3062,10 @@ var x = (e, t) => {
 	return !!e.passport && !!n && n <= t;
 };
 function S(e, { types: t, w: n }, r = /* @__PURE__ */ new Date()) {
-	let i = u$6(e.dob);
+	let i = u$6(e.dob), c = i ? d$3(s$4(i, r)) : `adult`;
 	return {
-		type: i ? t[d$3(s$4(i, r))] : ``,
+		kind: c,
+		type: i ? t[c] : ``,
 		born: e.dob.replaceAll(`-`, `/`),
 		bad: x(e, r) ? n.expired : ``
 	};
@@ -4457,7 +4481,7 @@ function r$4(e, t, n = /* @__PURE__ */ new Date()) {
 	let r = new Date(e.getFullYear(), e.getMonth(), e.getDate() - t);
 	return r < new Date(n.getFullYear(), n.getMonth(), n.getDate()) ? null : r;
 }
-// out/_astro/detail-common.BqoGSXPb.js
+// out/_astro/detail-common.ClJlsfLe.js
 var s$2 = 864e5;
 function c$1(e, t) {
 	let n = /* @__PURE__ */ new Date();
@@ -4494,7 +4518,7 @@ function u$2(r, i) {
 		num: (e) => a.format(e),
 		money: (e) => `${a.format(e)} ${i}`,
 		monthly: (t) => a.format(i$8(t)),
-		parts: a.format(t$8),
+		parts: a.format(t$9),
 		day: (e) => s.format(e),
 		range: (e, t) => t ? s.formatRange(e, t) : s.format(e)
 	};
@@ -5006,7 +5030,7 @@ var i = (e, t, n) => {
 	return r.className = t, n !== void 0 && (r.textContent = n), r;
 };
 function a(a, o = {}) {
-	let s = n$17(n, a$17(document.documentElement.lang || `ar`), `sure`), c = s[a], l = (e) => Object.entries(o.fill ?? {}).reduce((e, [t, n]) => e.replace(`{${t}}`, `\u2068${n}\u2069`), e), u = i(`dialog`, `sure`);
+	let s = n$18(n, a$17(document.documentElement.lang || `ar`), `sure`), c = s[a], l = (e) => Object.entries(o.fill ?? {}).reduce((e, [t, n]) => e.replace(`{${t}}`, `\u2068${n}\u2069`), e), u = i(`dialog`, `sure`);
 	u.setAttribute(`role`, `alertdialog`);
 	let d = i(`div`, `sure-in`);
 	d.tabIndex = -1;
@@ -5034,7 +5058,7 @@ function a(a, o = {}) {
 		}, { once: !0 }), u.showModal(), d.focus({ preventScroll: !0 });
 	});
 }
-// out/_astro/checkout.astro_astro_type_script_index_0_lang.4xHMz9Bc.js
+// out/_astro/checkout.astro_astro_type_script_index_0_lang.DKxHPSEz.js
 var M = {
 	hotel: `addHotel`,
 	flight: `addFlight`,
@@ -5663,7 +5687,7 @@ if (L) {
 		e && e.replaceWith(document.importNode(e.content, !0));
 	}, b = () => {
 		let t = h();
-		y(t), s(`[data-total]`).forEach((e) => e.textContent = a$21(t)), s(`[data-monthly]`).forEach((r) => r.textContent = a$21(i$8(t, n$9))), s(`[data-plan-now]`).forEach((n) => n.textContent = a$21(i$8(t, l.plan))), o(`[data-scan-amt]`).textContent = a$21(l.method === `aqsati` ? i$8(t, l.plan) : t), o(`[data-row="flight"]`).hidden = !l.flight, o(`[data-row="hotel"]`).hidden = !l.hotel, o(`[data-row="esim"]`).hidden = !l.esim, o(`[data-row="visa"]`).hidden = !l.visa;
+		y(t), s(`[data-total]`).forEach((e) => e.textContent = a$21(t)), s(`[data-monthly]`).forEach((r) => r.textContent = a$21(i$8(t, n$10))), s(`[data-plan-now]`).forEach((n) => n.textContent = a$21(i$8(t, l.plan))), o(`[data-scan-amt]`).textContent = a$21(l.method === `aqsati` ? i$8(t, l.plan) : t), o(`[data-row="flight"]`).hidden = !l.flight, o(`[data-row="hotel"]`).hidden = !l.hotel, o(`[data-row="esim"]`).hidden = !l.esim, o(`[data-row="visa"]`).hidden = !l.visa;
 		let i = f();
 		Object.keys(r.extras).forEach((e) => o(`[data-row="x-${e}"]`).hidden = !i.includes(e)), s(`[data-extra]`).forEach((e) => e.setAttribute(`aria-pressed`, String(i.includes(e.dataset.extra)))), o(`[data-row="promo"]`).hidden = !l.promo, o(`[data-promo-code]`).textContent = l.promo, o(`[data-promo-off]`).textContent = `− ${a$21(m())}`;
 		let c = l.step === r.steps.length - 1 ? l.method === `aqsati` ? `${r.pay} ${a$21(i$8(t, l.plan))}` : r.payNow : r.next, u = d();
@@ -5879,18 +5903,14 @@ if (L) {
 	s(`[data-gw-cancel]`).forEach((e) => e.addEventListener(`click`, je)), s(`[data-gw-approve]`).forEach((e) => e.addEventListener(`click`, () => b$3(e.classList.contains(`btn`) ? e : null, Ve))), s(`[data-gw-refuse]`).forEach((e) => e.addEventListener(`click`, () => {
 		clearInterval(X), ke(`refused`);
 	})), o(`[data-gw-retry]`).addEventListener(`click`, () => be() ? Ae() : Te(!1));
-	let Me = o(`[data-done]`), Z = JSON.parse(Me.dataset.cf), Ne = new Intl.DateTimeFormat(e$5(r.locale), {
-		day: `numeric`,
-		month: `long`,
-		year: `numeric`
-	}), Pe = ``, Q = (e) => (L.querySelector(e)?.textContent ?? ``).replace(/[\u2066-\u2069]/g, ``).replace(/\s+/g, ` `).trim(), Fe = () => [
+	let Me = o(`[data-done]`), Z = JSON.parse(Me.dataset.cf), Ne = n$9(r.locale), Pe = ``, Q = (e) => (L.querySelector(e)?.textContent ?? ``).replace(/[\u2066-\u2069]/g, ``).replace(/\s+/g, ` `).trim(), Fe = () => [
 		Q(`[data-done-name]`),
 		Q(`[data-done-route]`),
 		Q(`[data-done-dates]`)
 	].filter(Boolean).join(` · `), Ie = o(`[data-done-msg]`), Le = (e) => {
 		Ie.textContent = ``, window.setTimeout(() => Ie.textContent = e, 50);
 	}, Re = (e, t) => {
-		o(`[data-rc-ref]`).textContent = e, o(`[data-rc-issued]`).textContent = Ne.format(/* @__PURE__ */ new Date());
+		o(`[data-rc-ref]`).textContent = e, o(`[data-rc-issued]`).textContent = Ne(/* @__PURE__ */ new Date());
 		let n = r.ways[l.method];
 		o(`[data-rc-method]`).textContent = t.length ? `${n} · ${i.format(t.length)} ${Z.months}` : n, o(`[data-rc-trip]`).textContent = [
 			`[data-done-name]`,
@@ -5903,7 +5923,7 @@ if (L) {
 			let n = document.createElement(`li`), r = /* @__PURE__ */ new Date();
 			r.setMonth(r.getMonth() + t);
 			let o = document.createElement(`span`);
-			return o.append(Z.nth.replace(`{n}`, i.format(t + 1)), Object.assign(document.createElement(`small`), { textContent: t === 0 ? Z.today : Ne.format(r) })), n.append(o, Object.assign(document.createElement(`span`), {
+			return o.append(Z.nth.replace(`{n}`, i.format(t + 1)), Object.assign(document.createElement(`small`), { textContent: t === 0 ? Z.today : Ne(r) })), n.append(o, Object.assign(document.createElement(`span`), {
 				textContent: a$21(e),
 				className: `font-medium tabular-nums`
 			})), n;
