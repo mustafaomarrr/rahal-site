@@ -477,9 +477,9 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
       <!-- Summary: sticky on laptop, a sheet on phones -->
       <aside class="sum" id="co-sum" data-sum aria-labelledby="h-sum">
         <div class="sum-in">
-          <div class="flex items-center justify-between gap-3">
-            <h2 id="h-sum" class="text-h3 font-bold">{k.summary}</h2>
-            <button type="button" class="grid size-11 place-items-center rounded-full bg-grey-100 lg:hidden" data-sum-close aria-label={pick(ui, locale, 'ui').a11y.close}><Icon name="close" className="size-5" /></button>
+          <div class="sum-top">
+            <h2 id="h-sum" class="flex items-center gap-2.5 font-bold"><Icon name="payments" className="size-6" />{k.summary}</h2>
+            <button type="button" class="grid size-11 place-items-center rounded-full bg-paper lg:hidden" data-sum-close aria-label={pick(ui, locale, 'ui').a11y.close}><Icon name="close" className="size-5" /></button>
           </div>
           <div class="glance mt-4">
             <span class="glance-photo" data-h-photo data-sum-photo><WebPhoto id={hotelGallery(SAMPLE_HOTEL.slot)[0]?.id ?? ''} alt="" sizes="5rem" widths={[120, 240, 360]} class="size-full" /></span>
@@ -591,7 +591,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
           <!-- Receipt: also the only thing printed (see the print styles) -->
           <section class="done-card receipt" aria-labelledby="h-receipt" data-receipt>
-            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            <div class="rc-top">
               <div>
                 <p class="text-small font-bold text-ink-60">{brand}</p>
                 <h3 id="h-receipt" class="text-h3 font-bold">{cf.receipt}</h3>
@@ -681,7 +681,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .track { position: relative; flex: 1; height: 1px; background: var(--color-grey-300); display: flex; justify-content: space-between; align-items: center; }
   .dot2 { width: 0.375rem; height: 0.375rem; border-radius: 999px; background: var(--color-forest); }
   .item-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
-  .added { color: var(--color-ink-60); font-size: var(--text-small); }
+  .added { padding: 0.1rem 0.45rem; border-radius: var(--radius-tag); background: var(--color-tint); font-size: var(--text-micro); font-weight: 500; }
   .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
   .rm:hover { background: var(--color-grey-100); }
   .item.is-removed > :not(.removed) { display: none; }
@@ -712,8 +712,14 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
   .card-box { padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
   @media (min-width: 40rem) { .card-box { padding: 1.5rem; } }
-  .card-box legend { float: left; width: 100%; }
+  /* The card's name on a mint strip, as on the app's cards (Dec 25, Mostafa). The card itself can't clip: its lists and
+     calendar open past its edge. */
+  .card-box { --pad: 1.25rem; }
+  @media (min-width: 40rem) { .card-box { --pad: 1.5rem; } }
+  .card-box legend { float: left; width: calc(100% + 2 * var(--pad)); min-height: 3.25rem; margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 1rem; padding-inline: var(--pad); border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0; background: var(--color-tint); }
   .card-box legend + * { clear: both; }
+  /* The strip already leaves room under itself. */
+  .card-box .seg { margin-top: 0; }
   .form-grid { display: grid; gap: 1rem; }
   @media (min-width: 40rem) { .form-grid { grid-template-columns: 1fr 1fr; } }
   .tick { display: grid; width: 1.5rem; height: 1.5rem; flex-shrink: 0; place-items: center; border: 1px solid var(--color-field); border-radius: 0.4rem; color: transparent; transition: background-color 0.2s, color 0.2s; }
@@ -722,9 +728,10 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .keep input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
   .keep input:focus-visible + .tick { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   /* Saved travellers: the same plain list as their own page (travellers.astro), with a tick for who is going. */
-  .saved { padding-inline: 1.25rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
+  .saved { overflow: clip; padding-inline: 1.25rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
   .saved > :global(li + li) { border-top: 1px solid var(--color-grey-200); }
-  .pick { display: flex; width: 100%; align-items: center; gap: 1rem; padding-block: 0.875rem; text-align: start; }
+  .pick { display: flex; width: calc(100% + 2.5rem); align-items: center; gap: 1rem; margin-inline: -1.25rem; padding: 0.875rem 1.25rem; text-align: start; transition: background-color 0.2s; }
+  .pick[aria-checked='true'] { background: var(--color-tint); }
   .pick-name { display: block; overflow-wrap: anywhere; font-weight: 500; line-height: 1.5; }
   :global([dir='rtl']) .pick-name { text-align: right; }
   .pick-meta { display: block; font-size: var(--text-small); line-height: 1.6; color: var(--color-grey-700); font-variant-numeric: tabular-nums; }
@@ -736,7 +743,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .pick:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; border-radius: var(--radius-chip); }
   @media (hover: hover) { .pick:not([aria-disabled='true']):hover .tick { border-color: var(--color-forest); } }
   /* A form filled from a saved traveller folds to one line until something in it needs a look. */
-  .folded { display: none; align-items: center; gap: 1rem; padding-top: 0.9rem; }
+  .folded { display: none; align-items: center; gap: 1rem; }
   .is-folded > .folded { display: flex; }
   .is-folded > :not(legend, .folded) { display: none; }
   .seg { display: inline-grid; grid-auto-flow: column; gap: 0.5rem; }
@@ -758,7 +765,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .tog { display: inline-flex; align-items: center; justify-content: center; min-width: 6rem; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-control); font-size: var(--text-small); font-weight: 500; transition: background-color 0.2s, color 0.2s; }
   .tog > span { display: inline-flex; align-items: center; gap: 0.3rem; }
   .tog .on { display: none; }
-  .extra[aria-pressed='true'] .tog { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-paper); }
+  .extra[aria-pressed='true'] .tog { border-color: var(--color-forest); background: var(--color-tint); }
   .extra[aria-pressed='true'] .tog .on { display: inline-flex; }
   .extra[aria-pressed='true'] .tog .off { display: none; }
   @media (max-width: 39.99rem) {
@@ -767,35 +774,40 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   }
 
   /* Methods */
-  .ways { margin-top: 1.25rem; border-top: 1px solid var(--color-grey-200); }
-  .method { position: relative; display: flex; align-items: center; gap: 0.875rem; min-height: 5rem; padding-block: 0.9rem; cursor: pointer; }
+  /* Like the tickets: the picked way has a thin dark line, and its name and amount stand on mint. */
+  .ways { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
+  .way { overflow: clip; border: 1px solid var(--color-grey-200); border-radius: var(--radius-control); transition: border-color 0.2s; }
+  .way:hover { border-color: var(--color-grey-500); }
+  .way:has([name='method']:checked) { border-color: var(--color-forest); }
+  .method { position: relative; display: flex; align-items: center; gap: 0.875rem; min-height: 5rem; padding: 0.9rem 1rem; cursor: pointer; transition: background-color 0.2s; }
+  .method:has(input:checked) { background: var(--color-tint); }
   .way-amt { flex: none; text-align: end; font-variant-numeric: tabular-nums; }
   :is(.way-amt b, b.way-amt, [data-scan-amt], [data-monthly]) { font-family: var(--font-price); font-weight: 700; }
-  .way + .way { border-top: 1px solid var(--color-grey-200); }
   .method input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .method:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; border-radius: var(--radius-chip); }
+  .method:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: -4px; border-radius: var(--radius-chip); }
   .radio { width: 1.5rem; height: 1.5rem; flex-shrink: 0; border-radius: 999px; border: 1.5px solid var(--color-field); background: var(--color-paper); transition: border-width 0.16s var(--ease-out-rahal); }
   .method:has(input:checked) .radio { border: 7px solid var(--color-forest); }
-  .months { display: grid; gap: 0.875rem; padding-bottom: 1.25rem; }
+  .months { display: grid; gap: 0.875rem; padding: 1rem; }
   .months[hidden] { display: none; }
 
   /* Paying: what to do on one side, the code to scan on the other. */
   .pay { border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); overflow: hidden; }
-  .pay-say { padding: 1.5rem 1.25rem 0.25rem; }
+  .pay-say { padding: 1.5rem 1.25rem 1.25rem; }
   .pay-foot p { padding-block: 0.5rem; }
   .pay-foot .trust-link { font-weight: 500; }
   .pay-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; padding: 0.5rem 1.25rem; border-top: 1px solid var(--color-grey-200); font-size: var(--text-small); color: var(--color-ink-60); }
   @media (min-width: 64rem) {
     .pay-in { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; }
-    .pay-say { padding: 2rem 2rem 0.5rem; }
+    .pay-say { padding: 2rem; }
     .pay-foot { padding-inline: 2rem; }
     /* The code is the way to pay here, so the summary has no second button. */
     .sum.is-pay :is([data-next], .aq) { display: none; }
   }
   @media (max-width: 63.99rem) { .scan { display: none !important; } }
-  .scan { position: relative; display: grid; align-content: center; justify-items: center; gap: 1rem; padding: 2.5rem 1.5rem 1.75rem; border-inline-start: 1px solid var(--color-grey-200); background: var(--color-tint); }
-  .scan-code { width: 15rem; padding: 1.25rem; border-radius: var(--radius-card); background: var(--color-paper); transition: opacity 0.2s; }
-  .scan-code :global(svg) { display: block; width: 100%; height: auto; }
+  .scan { position: relative; display: grid; align-content: center; justify-items: center; gap: 1rem; padding: 2.5rem 1.5rem 1.75rem; border-inline-start: 1px solid var(--color-grey-200); }
+  /* The code stands in a mint frame; the code itself stays on white, so a camera reads it. */
+  .scan-code { width: 16rem; padding: 0.875rem; border-radius: var(--radius-card); background: var(--color-tint); transition: opacity 0.2s; }
+  .scan-code :global(svg) { display: block; width: 100%; height: auto; padding: 0.875rem; border-radius: var(--radius-chip); background: var(--color-paper); }
   .scan-left { display: flex; min-height: 3rem; align-items: center; gap: 0.6rem; font-size: var(--text-small); font-weight: 500; }
   .scan-left[hidden], .scan-old[hidden] { display: none; }
   .scan.is-old .scan-code { opacity: 0.12; }
@@ -814,7 +826,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .plan input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
   /* Summary */
-  .sum-in { padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .sum-in { overflow: clip; padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .sum-top { display: flex; min-height: 3.25rem; align-items: center; justify-content: space-between; gap: 0.75rem; margin: -1.5rem -1.5rem 0; padding: 0.25rem 1.5rem; background: var(--color-tint); }
   @media (min-width: 64rem) { .sum { position: sticky; top: 6rem; } }
   .rows { display: grid; gap: 0.6rem; font-size: var(--text-small); }
   .rows > div { display: flex; justify-content: space-between; gap: 1rem; }
@@ -855,7 +868,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .next { display: grid; gap: 0.75rem; font-size: var(--text-small); }
   .next li { display: flex; gap: 0.75rem; }
   .next .n { min-width: 0.9rem; flex-shrink: 0; font-weight: 700; }
-  .ref-pill { display: inline-flex; max-width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.875rem; }
+  .ref-pill { display: inline-flex; max-width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.875rem; padding: 0.25rem 1.25rem; border-radius: var(--radius-control); background: var(--color-tint); }
   .ref-copy { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.375rem; padding-inline: 0.5rem; border-radius: var(--radius-chip); font-size: var(--text-small); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; transition: transform 0.12s var(--ease-out-rahal); }
   .ref-copy:active, .acts .btn:active { transform: scale(0.97); }
   .done-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 66rem; }
@@ -865,6 +878,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .esim-check .btn { min-height: 3rem; }
   .esim-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding-top: 1.25rem; border-top: 1px solid var(--color-grey-200); }
   .done-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
+  .receipt { overflow: clip; }
+  .rc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin: -1.5rem -1.5rem 0; padding: 0.875rem 1.5rem; background: var(--color-tint); }
   .rc-list { display: grid; gap: 0.5rem; font-size: var(--text-small); }
   /* The price and instalment rows are built by the script, so they carry no scope attribute: reach them with :global. */
   .rc-list > :global(div) { display: flex; justify-content: space-between; gap: 1rem; }
@@ -889,6 +904,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     html.is-printing body > :not(#rahal-print) { display: none !important; }
     html.is-printing #rahal-print { display: block; padding: 0; color: #003e2b; background: #fff; }
     #rahal-print .receipt { max-width: 42rem; margin-inline: auto; border: 0; padding: 0; }
+    #rahal-print .rc-top { margin: 0; padding-inline: 0; }
     #rahal-print .rc-plan li { break-inside: avoid; }
   }
 </style>
