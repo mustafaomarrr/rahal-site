@@ -1,21 +1,18 @@
 ---
 /**
- * The IATA badge as on rahal.net: beside the logo on phones with a thin line between them, on the
- * far side on laptops, in one colour (the text's). Rahal is an
+ * The IATA badge as on rahal.net: beside the logo with a thin line between them, at every size (Jan 2 2027),
+ * smaller than the logo so the logo leads, in one colour (the text's). Rahal is an
  * IATA accredited agent (live alt text: "وكيل معتمد من IATA").
  */
 import raw from '../../assets/live/brand/iata.svg?raw'
 import { pick, type Locale } from '../../lib/i18n'
 import { ui } from '../../i18n/ui'
-/** line = the thin line towards the logo (phones); without it the badge stands alone (laptop, far side). */
-const { locale, line = true } = Astro.props as { locale: Locale; line?: boolean }
+const { locale } = Astro.props as { locale: Locale }
 const svg = raw.replace(/<\?xml[^>]*>/, '').replace(/ role="img"| aria-label="[^"]*"/g, '').replace('<svg', '<svg aria-hidden="true"').replace(/fill="#004E81"/gi, 'fill="currentColor"')
 ---
-<span class:list={['iata', line && 'has-line']} role="img" aria-label={pick(ui, locale, 'ui').footer.iata} set:html={svg} />
+<span class="iata" role="img" aria-label={pick(ui, locale, 'ui').footer.iata} set:html={svg} />
 
 <style>
-  .iata { display: inline-flex; flex: none; align-items: center; height: 1.75rem; color: var(--color-forest); }
-  .has-line { padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--color-grey-300); }
+  .iata { display: inline-flex; flex: none; align-items: center; height: 1.75rem; color: var(--color-forest); padding-inline-start: 0.75rem; border-inline-start: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
   .iata :global(svg) { width: auto; height: 1.5rem; }
-  @media (min-width: 80rem) { .iata { height: 2rem; } .iata :global(svg) { height: 1.75rem; } }
 </style>

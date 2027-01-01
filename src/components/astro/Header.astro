@@ -1,16 +1,18 @@
 ---
 /**
- * Site header v9 (Jan 1 2027): eight items in the middle, what people look for by name in the open (offers,
- * guide, blog, and "about us" right after home), the rest in two small menus (services; "discover Rahal": why, careers, Maktab, SuperQi) that look the same, so every part of the site is here and the header still reads at a glance (Expedia, Going). My bookings stands with sign-in.
+ * Site header v10 (Jan 2 2027), the calm one: three groups, as in Rahal Corporate's own header. At the start the logo with the
+ * IATA badge as one piece, then five links beside it; at the far side my bookings, the language and sign-in. The logo is the
+ * way home. Offers live in the blog's own tab and the footer; contact is the last row of "discover Rahal".
+ * The two small menus (services; discover Rahal) look the same.
  * - On the pages that open with the picture (homepage and services) it lies on the picture at the top of the page, with no
  *   box and no line, so header, words and search are one scene. Once the page scrolls it turns white (class is-top off).
  *   Every other page: white from the start. Without JS it is always white.
- * - The page you are on is marked as the open tab of the search card is: darker, with a short line under it.
+ * - The page you are on has the soft mint box, the same mark as in the menus, on my bookings and in Rahal Corporate.
  * - Laptop (lg): each menu is a few rows, an icon and a word (<details>, works without JS). All
  *   icons are the coloured kind (ServiceIcon.astro), here and in the phone menu: never coloured beside plain. Keep it that short: a big panel
  *   with places and photos was tried and was too much.
- * - Phone and tablet: the IATA badge beside the logo with a thin line between them, language + burger → native <dialog>
- *   full-screen menu (built-in focus trap, Esc, inert page behind).
+ * - Phone and tablet: the same logo and badge, language + burger → native <dialog>
+ *   full-screen menu (built-in focus trap, Esc, inert page behind), in the bar's order, short enough for one screen.
  * - Always in view: it stays at the top while the page scrolls. Its height is --hdr (index.css), and whatever sticks
  *   under it (filter bars, section tabs, booking cards) measures from that.
  * - Languages show as short codes (AR, EN, KU); screen readers hear the full name.
@@ -19,7 +21,6 @@ import { Logo } from '../ui/Logo'
 import IataMark from '../ui/IataMark.astro'
 import { Icon } from '../ui/Icon'
 import ServiceIcon, { type ServiceIconName } from './ServiceIcon.astro'
-import { SOCIALS } from '../../lib/site'
 import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../../lib/i18n'
 import { switchPath } from '../../lib/esim-country-pages'
 import { superQiLink } from '../../lib/handoff'
@@ -51,24 +52,18 @@ const services = [
   { href: '/services/esim', id: 'esim' as const },
   { href: '/visa', id: 'visa' as const },
 ]
-/** The guide and the blog (phone menu). */
-const guide: { href: string; label: string; desc: string; icon: ServiceIconName }[] = [
-  { href: '/travel-guide', label: t.nav.guide, desc: t.nav.guideDesc.guide, icon: 'guide' },
-  { href: '/blog', label: t.nav.blog, desc: t.nav.guideDesc.blog, icon: 'blog' },
-]
 type Row = { href: string; label: string; icon: ServiceIconName }
 const f = pick(footer, locale, 'footer').links
-/** Everything else about Rahal: the same four in the bar's menu and the phone menu. */
+/** Everything else about Rahal: the same rows in the bar's menu and the phone menu. */
 const discover: Row[] = [
   { href: '/why-rahal', label: f.whyRahal, icon: 'why' },
   { href: '/careers', label: t.nav.careers, icon: 'careers' },
   { href: '/maktab-rahal', label: t.nav.maktab, icon: 'maktab' },
   { href: '/app', label: f.app, icon: 'superqi' },
+  { href: '/help#contact-us', label: t.nav.contact, icon: 'help' },
 ]
 /** The bar, in order. `menu` opens a list; `on` = the page is in that part of the site. */
 const links: { label: string; on: boolean; href?: string; menu?: Row[] }[] = [
-  { label: t.nav.home, href: '/', on: path === '/' },
-  { label: t.nav.about, href: '/about', on: isCurrent('/about') },
   {
     label: t.nav.services, on: ['/services', '/visa', '/search', '/esim', '/flight', '/flights', '/hotel'].some((h) => isCurrent(h)),
     menu: [
@@ -78,26 +73,25 @@ const links: { label: string; on: boolean; href?: string; menu?: Row[] }[] = [
       { href: '/visa', label: t.nav.visa, icon: 'visa' },
     ],
   },
-  { label: t.nav.offers, href: '/offers', on: isCurrent('/offers') },
   { label: t.nav.guide, href: '/travel-guide', on: isCurrent('/travel-guide') || isCurrent('/explore') },
   { label: t.nav.blog, href: '/blog', on: isCurrent('/blog') },
+  { label: t.nav.about, href: '/about', on: isCurrent('/about') },
   {
     label: t.nav.discover, on: ['/why-rahal', '/careers', '/maktab-rahal', '/app', '/facts'].some((h) => isCurrent(h)),
     menu: discover,
   },
-  { label: t.nav.contact, href: '/help#contact-us', on: isCurrent('/help') },
 ]
 const cta = superQiLink({ page: pageId, placement: 'menu', locale })
 ---
 
 <header id="site-header" class="site-hdr sticky top-0 z-40">
-  <div class="container-x flex h-(--hdr) items-center gap-2 xl:gap-4">
+  <div class="container-x flex h-(--hdr) items-center gap-3 xl:gap-5">
     <a href={L('/')} aria-label={t.a11y.home} class="-ms-2 grid min-h-12 shrink-0 place-items-center px-2 text-forest">
       <Logo className="h-7 w-16 lg:h-8 lg:w-18" />
     </a>
-    <span class="lg:hidden"><IataMark locale={locale} /></span>
+    <IataMark locale={locale} />
 
-    <nav aria-label={t.brand} class="bar hidden min-w-0 items-center lg:flex">
+    <nav aria-label={t.brand} class="bar hidden min-w-0 items-center lg:flex xl:ms-2">
       {links.map((n) => n.menu ? (
         <details class="drop group relative" data-header-menu data-hover-menu>
           <summary class:list={['nav-link', n.on && 'is-on']}>
@@ -120,9 +114,8 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
       ))}
     </nav>
 
-    <div class="flex shrink-0 items-center gap-1 max-lg:ms-auto">
+    <div class="flex shrink-0 items-center gap-1 ms-auto">
       <a href={L('/bookings')} aria-current={isCurrent('/bookings') ? 'page' : undefined} class:list={['nav-link is-dark mine', isCurrent('/bookings') && 'is-on']}>{myBookings}</a>
-      <span class="me-2 hidden lg:inline-flex"><IataMark locale={locale} line={false} /></span>
       <details class="lang group relative" data-header-menu>
         <summary class="nav-link is-dark" aria-label={`${t.a11y.language}: ${LOCALE_META[locale].label} (${LOCALE_META[locale].short})`}>
           <Icon name="globe" className="size-5" />
@@ -160,8 +153,8 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
   <div class="flex h-full flex-col">
     <div class="shrink-0 border-b border-grey-200">
       <div class="container-x flex h-(--hdr) items-center justify-between">
-        <span class="flex items-center gap-3"><Logo className="h-7 w-16" /><IataMark locale={locale} /></span>
-        <button type="button" data-menu-close class="-me-3 grid size-12 place-items-center rounded-chip" aria-label={t.a11y.close}>
+        <span class="flex items-center gap-3"><a href={L('/')} aria-label={t.a11y.home} class="-ms-2 grid min-h-12 place-items-center px-2"><Logo className="h-7 w-16" /></a><IataMark locale={locale} /></span>
+        <button type="button" data-menu-close autofocus class="-me-3 grid size-12 place-items-center rounded-chip" aria-label={t.a11y.close}>
           <Icon name="close" />
         </button>
       </div>
@@ -176,25 +169,18 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
       </ul>
       <ul class="m-list">
         {[
-          { href: '/', label: t.nav.home, icon: 'home' as const },
-          { href: '/about', label: t.nav.about, icon: 'about' as const },
           { href: '/bookings', label: myBookings, icon: 'bookings' as const },
-          { href: '/offers', label: t.nav.offers, icon: 'offers' as const },
-          ...guide,
-          { href: '/help', label: t.nav.help, icon: 'help' as const },
+          { href: '/travel-guide', label: t.nav.guide, icon: 'guide' as const },
+          { href: '/blog', label: t.nav.blog, icon: 'blog' as const },
+          { href: '/about', label: t.nav.about, icon: 'about' as const },
         ].map((r) => (
           <li><a href={L(r.href)} aria-current={isCurrent(r.href) ? 'page' : undefined}><ServiceIcon name={r.icon} class="size-8" lazy /><span>{r.label}</span><Icon name="chevron" className="size-4 ms-auto" /></a></li>
         ))}
       </ul>
-      <h2 id="m-discover" class="mt-4 border-t border-grey-200 pt-5 font-bold">{t.nav.discover}</h2>
+      <h2 id="m-discover" class="mt-2 border-t border-grey-200 pt-4 font-bold">{t.nav.discover}</h2>
       <ul class="m-list" aria-labelledby="m-discover">
         {discover.map((r) => (
           <li><a href={L(r.href)} aria-current={isCurrent(r.href) ? 'page' : undefined}><ServiceIcon name={r.icon} class="size-8" lazy /><span>{r.label}</span><Icon name="chevron" className="size-4 ms-auto" /></a></li>
-        ))}
-      </ul>
-      <ul class="mt-4 flex gap-1" aria-label={pick(footer, locale, 'footer').follow}>
-        {SOCIALS.map((s) => (
-          <li><a href={s.href} aria-label={s.label} rel="noopener" target="_blank" class="grid size-12 place-items-center text-grey-700"><Icon name={s.id} className="size-6" /></a></li>
         ))}
       </ul>
     </nav>
@@ -218,17 +204,22 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
   :global(body:has(.finder.has-scene)) .site-hdr { margin-bottom: calc(-1px - var(--hdr)); }
   :global(body:has(.finder.has-scene)) .site-hdr.is-top { border-color: transparent; background: transparent; }
 
-  .bar { margin-inline: auto; }
+  /* The links start beside the logo and keep their own air: what is free stays free, between them and the far side. */
+  .bar { gap: 0.25rem; }
   .bar .nav-link { color: var(--color-forest); }
-  .bar .nav-link.is-on { background: none; font-weight: 700; }
-  .bar .nav-link.is-on::before { content: ''; position: absolute; bottom: -0.125rem; inset-inline: 0.75rem; height: 3px; border-radius: 3px; background: currentColor; }
-  /* Longer words in English and Kurdish: a little tighter, so all eight fit beside my bookings. */
-  @media (min-width: 80rem) { .bar:lang(en) .nav-link { padding-inline: 0.5rem; } .bar:lang(ckb) .nav-link { padding-inline: 0.5rem; font-size: 0.875rem; } .bar:is(:lang(en), :lang(ckb)) .nav-link.is-on::before { inset-inline: 0.5rem; } }
-  @media (max-width: 79.99rem) { .bar .nav-link { gap: 0.125rem; padding-inline: 0.375rem; font-size: 0.875rem; } .bar:lang(ckb) .nav-link { padding-inline: 0.25rem; font-size: 0.8125rem; } }
+  .bar .nav-link.is-on, .mine.is-on { font-weight: 700; }
+  @media (min-width: 80rem) { .bar .nav-link, .mine, .lang > .nav-link, .signin.in-bar { font-size: 1rem; } }
+  /* Small laptops: a little tighter. Kurdish has the longest words. */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .bar { gap: 0; }
+    .bar .nav-link { gap: 0.25rem; }
+    .bar:lang(ckb) .nav-link, .mine:lang(ckb) { padding-inline: 0.375rem; font-size: 0.875rem; }
+  }
   .nav-link.is-dark { color: var(--color-forest); }
   .nav-link.is-on { background: var(--hdr-on); color: var(--color-forest); }
   details[open] > .nav-link { background: var(--color-grey-100); color: var(--color-forest); }
-  .signin { position: relative; display: inline-flex; min-height: 2.5rem; align-items: center; justify-content: center; margin-inline-start: 0.5rem; padding-inline: 1rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-chip); color: var(--color-forest); font-size: 0.9375rem; font-weight: 500; line-height: 1.4; white-space: nowrap; transition: background-color 0.2s, border-color 0.2s; }
+  .signin { position: relative; display: inline-flex; min-height: 2.5rem; align-items: center; justify-content: center; margin-inline-start: 0.5rem; padding-inline: 1rem; border: 1px solid var(--color-grey-300); border-radius: var(--radius-chip); color: var(--color-forest); font-size: 0.9375rem; font-weight: 500; line-height: 1.4; white-space: nowrap; transition: background-color 0.2s, border-color 0.2s, scale 0.16s var(--ease-out-rahal); }
+  .signin:active { scale: 0.97; }
   .signin::after { content: ''; position: absolute; inset: -5px 0; }
   /* White, like the search card. On the picture it needs no line. */
   .signin.in-bar { background: var(--color-paper); }
@@ -238,8 +229,8 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
 
   /* Unlayered on purpose: these win over .nav-link and .signin above. */
   @media (max-width: 39.99rem) { .in-bar { display: none; } }
-  /* My bookings: no room for it before wide laptops. The footer and the phone bar have it too. */
-  @media (max-width: 79.99rem) { .mine { display: none; } }
+  /* My bookings: on phones and tablets it is in the bar at the bottom and in the menu. */
+  @media (max-width: 63.99rem) { .mine { display: none; } }
 
   .drop-panel { margin-top: 1.125rem; padding: 0.5rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); }
   /* Carries the pointer from the link to its list. */
@@ -257,7 +248,7 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
 
   .site-menu::backdrop { background: color-mix(in srgb, var(--color-forest) 40%, transparent); }
   .m-svc { display: flex; min-height: 5rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.375rem; border-radius: var(--radius-chip); font-size: var(--text-small); font-weight: 500; line-height: 1.4; text-align: center; }
-  .m-list a { display: flex; min-height: 3.5rem; align-items: center; gap: 0.875rem; padding-inline: 0.75rem; margin-inline: -0.75rem; border-radius: var(--radius-chip); font-weight: 500; }
+  .m-list a { display: flex; min-height: 3rem; align-items: center; gap: 0.875rem; padding-inline: 0.75rem; margin-inline: -0.75rem; border-radius: var(--radius-chip); font-weight: 500; }
   .m-list { padding-top: 0.5rem; }
   .m-list a > :global(svg) { color: var(--color-grey-700); }
   .m-list a[aria-current], .m-svc[aria-current] { background: var(--hdr-on); }
