@@ -3118,7 +3118,7 @@ var a$6 = {
 	child: .75,
 	infant: .1
 };
-// out/_astro/hotels.GHX2K27C.js
+// out/_astro/hotels.QlIPUAJO.js
 var r$5 = {
 	IST: {
 		centre: [28.9758, 41.0064],
@@ -5058,7 +5058,7 @@ function a(a, o = {}) {
 		}, { once: !0 }), u.showModal(), d.focus({ preventScroll: !0 });
 	});
 }
-// out/_astro/checkout.astro_astro_type_script_index_0_lang.DKxHPSEz.js
+// out/_astro/checkout.astro_astro_type_script_index_0_lang.E8FAhz4t.js
 var M = {
 	hotel: `addHotel`,
 	flight: `addFlight`,
