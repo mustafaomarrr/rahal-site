@@ -1,4 +1,0 @@
-// the board with a sample feed, only inside this check frame, to judge its look
-const now=Date.now(),M=6e4;const mk=(k)=>({updatedAt:now-2*M,liveMin:15,flights:Array.from({length:14},(_,i)=>({no:['IA 237','TK 803','FZ 216','QR 443','IA 119','ME 323'][i%6],airline:['IA','TK','FZ','QR','IA','ME'][i%6],airlineName:'',place:['IST','IST','DXB','DOH','DAM','BEY'][i%6],placeName:'',at:now+(25+i*37)*M,was:i==2?now+(25+i*37-20)*M:null,moved:i==2,status:i==4?'cancelled':'scheduled'}))});
-const of=window.fetch;window.fetch=(u,o)=>String(u).includes('/api/airport-flights')?Promise.resolve(new Response(JSON.stringify({dep:mk(),arr:mk()}),{headers:{'content-type':'application/json'}})):of(u,o);
-document.querySelector('[data-airport]').scrollIntoView();document.querySelectorAll('[data-ap-port]')[1].click();await new Promise(r=>setTimeout(r,1500));scrollBy(0,-60)
