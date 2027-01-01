@@ -28,6 +28,7 @@ async function run(w,kind){const log=[];const f=document.createElement('iframe')
    log.push('results '+at()+' n='+[...D().querySelectorAll('[data-item]')].filter(vis).length+' pager='+[...D().querySelectorAll('.pager button')].filter(vis).length);
    const pg=pick('.pager button:not([aria-current]):not(.step)');if(pg){const a=pick('[data-item]').innerText.slice(0,40);pg.click();await sleep(900);const b=pick('[data-item]').innerText.slice(0,40);log.push('page 2 '+(a!=b?'ok':'SAME')+' scroll='+Math.round(pick('[data-item]').getBoundingClientRect().top))}
    const go=pick(kind=='flight'?'.f-pick':'[data-item] a[href*="/hotel/"]');go.click();await path(kind=='flight'?'/flight/':'/hotel/');await sleep(1000);log.push('details '+at());
+   if(kind=='hotel'){await click('[data-room] button,[data-pick-room],[data-room-pick]',null,'room').catch(async()=>{await click('main button',e=>/select room|اختار الغرفة|اختر/i.test(e.textContent),'room')});await sleep(700)}
    await click('[data-go],a[href*="checkout"]',null,'continue');await path('checkout');
   }else{f.src=B+(l?l+'/':'')+'checkout?esim=TR-4';await path('checkout')}
   await until(()=>total(),'total');await sleep(900);log.push('checkout '+at()+' total '+total());
