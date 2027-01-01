@@ -1,4 +1,4 @@
-(async()=>{const $=s=>document.querySelector(s),W=m=>new Promise(r=>setTimeout(r,m)),s=new URLSearchParams(location.search).get('s')||'';
+const $=s=>document.querySelector(s),W=m=>new Promise(r=>setTimeout(r,m)),s=new URLSearchParams(location.search).get('s')||'';
 for(const k of s.split('-')){
  if(k==='edit')$('[data-stay-open]').click();
  if(k==='cal'){$('[data-stay-open]').click();await W(400);$('#fld-hdates').click()}
@@ -14,4 +14,3 @@ for(const k of s.split('-')){
  await W(600)
 }
 document.activeElement?.blur();
-})()
