@@ -9,6 +9,7 @@ for(const k of s.split('-')){
  if(k==='cheap')$('[data-sort=cheap]').click();
  if(k==='map')vis('[data-map-switch]').click();
  if(k==='line')vis('[data-trip-line]').click();
+ if(k==='p2'){scrollTo(0,99999);await W(300);[...document.querySelectorAll('.pager button')].find(b=>b.getAttribute('aria-label')?.match(/2|٢/))?.click();await W(900)}
  if(k==='low')scrollTo(0,700);
  if(k==='end')scrollTo(0,99999);
  if(k==='five')vis('[data-chip="stars:5"]')?.click();
