@@ -880,6 +880,11 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .next .n { min-width: 0.9rem; flex-shrink: 0; font-weight: 700; }
   .ref-pill { display: inline-flex; max-width: 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.625rem; padding: 0.25rem 0.875rem; border-radius: var(--radius-control); background: var(--color-tint); }
   @media (max-width: 24rem) { .ref-pill { padding-top: 0.75rem; } }
+  /* The English label is longer, so on phones the copy button always takes its own row, with even room above and below. */
+  @media (max-width: 27rem) {
+    :global([lang^='en']) .ref-pill { padding-top: 1rem; }
+    :global([lang^='en']) .ref-copy { flex-basis: 100%; justify-content: center; }
+  }
   @media (min-width: 40rem) { .ref-pill { column-gap: 0.875rem; padding-inline: 1.25rem; } }
   .ref-copy { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.375rem; padding-inline: 0.5rem; border-radius: var(--radius-chip); font-size: var(--text-small); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; transition: transform 0.12s var(--ease-out-rahal); }
   .ref-copy:active, .acts .btn:active { transform: scale(0.97); }
