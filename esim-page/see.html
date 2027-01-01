@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>loading</title><style>body{margin:0;background:#dfe3e1;font:13px sans-serif}#g{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}body.one #g{display:block}body.one{overflow:hidden}iframe{border:0;background:#fff;display:block;flex:none}pre{margin:8px;white-space:pre-wrap}</style></head><body><div id="g"></div><pre id="r"></pre><script>
+/* see.html?f=ar,en&q=country=TR&w=390&h=844&z=1&y=0&do=days15|gb20&one=1   see.html?test=1 */
+const q=new URLSearchParams(location.search),G=document.getElementById('g'),R=document.getElementById('r'),base=location.pathname.replace(/[^/]*$/,''),wait=t=>new Promise(r=>setTimeout(r,t))
+const url=(l,s)=>base+(l==='ar'?'':l+'/')+'search/esim'+(s?'?'+s:'')
+async function frame(l,s,w,h,z,slow){const f=document.createElement('iframe');f.width=w;f.height=h;if(z)f.style.zoom=z;G.append(f);await new Promise(r=>{f.onload=r;f.src=url(l,s)});const d=f.contentDocument;await d.fonts.ready;const c=d.createElement('style');c.textContent='::-webkit-scrollbar{display:none}html{scrollbar-width:none}';d.head.append(c);await wait(slow||350);return f}
+const act=(d,a)=>{for(const x of (a||'').split('.')){const m=/^(days|gb)(\d+)$/.exec(x);if(!m)continue;const i=m[1]==='days'?d.querySelector('[data-len][value="'+m[2]+'"]'):[...d.querySelectorAll('[data-plan]:not([hidden]) input')].find(i=>i.dataset.gb===m[2]);i.click()}}
+const vis=e=>e.getClientRects().length>0
+;(async()=>{try{
+ if(q.get('test')){const out=[];const errs=[];const T=(await Promise.all(['ar','en','ku'].map(async l=>{const o=[];for(const w of [360,390,768,1024,1280,1440])for(const s of ['','country=EU&days=10&gb=5']){const f=await frame(l,s,w,800,0,150),d=f.contentDocument,r=d.querySelector('[data-esim-results]')
+   const rows=[...d.querySelectorAll('[data-plan]')].filter(vis),hs=rows.map(e=>Math.round(e.getBoundingClientRect().height)),cut=[...r.querySelectorAll('a,span,b,p,h1,h2,label')].filter(vis).filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!/sr-only/.test(e.className)).map(e=>e.className||e.tagName)
+   const small=[...r.querySelectorAll('a,button,label')].filter(vis).filter(e=>e.getBoundingClientRect().height<47.5).map(e=>e.className)
+   const wrapped=[...r.querySelectorAll('.len span,.btn,.price')].filter(vis).filter(e=>{const g=d.createRange();g.selectNodeContents(e);return new Set([...g.getClientRects()].map(x=>Math.round(x.top/8))).size>1}).length
+   o.push([l,w,s?'EU':'TR','over',d.documentElement.scrollWidth-w,'rows',rows.length,'h',hs.join('/'),'cut',cut.join('+')||0,'small',small.join('+')||0,'wrapped',wrapped,'len',d.querySelector('[data-len]:checked').value,'buy',[...d.querySelectorAll('[data-buy]')].map(a=>a.getAttribute('href').replace(/^.*?checkout/,'')).join(' ')].join(' '));f.remove()}return o}))).flat()
+  R.textContent=T.join('\n');document.title='done';return}
+ if(q.get('one'))document.body.className='one'
+ for(const l of q.get('f').split(',')){const f=await frame(l,q.get('q')||'',+q.get('w')||390,+q.get('h')||844,+q.get('z')||1);act(f.contentDocument,q.get('do'));if(q.get('y'))f.contentWindow.scrollTo(0,+q.get('y'))}
+ await wait(700);document.title='done'}catch(e){R.textContent=e.stack}})()
+</script></body></html>
