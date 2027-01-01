@@ -1,0 +1,1 @@
+var e={on:!0,popular:!1,viewedMax:8,viewedKey:`rahal:viewed`,cityKey:`rahal:home-city`,popularCount:6},t={hotel:`hotel`,esim:`sim`};export{t as n,e as t};
