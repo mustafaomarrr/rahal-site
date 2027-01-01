@@ -822,6 +822,8 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .plan > span { display: grid; grid-auto-flow: column; justify-content: center; align-items: center; gap: 0.35rem; min-height: 3rem; border: 1px solid var(--color-field); border-radius: var(--radius-control); font-size: var(--text-small); cursor: pointer; }
   .plan b { font-size: var(--text-body); }
   @media (max-width: 22.5rem) { .plan > span { gap: 0.2rem; font-size: var(--text-micro); } .method { gap: 0.625rem; } }
+  /* "10 months" is the longest: smaller in English on phones, so it keeps room inside its edges. */
+  @media (max-width: 27rem) { :global([lang='en']) .plan > span { gap: 0.2rem; font-size: var(--text-micro); } :global([lang='en']) .plan b { font-size: var(--text-small); } }
   .plan input:checked + span { border-color: var(--color-forest); background: var(--color-tint); font-weight: 700; }
   .plan input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
