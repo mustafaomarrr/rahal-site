@@ -3,8 +3,6 @@
  * on one line, filters as a row of small buttons (a sheet on phones), sort, and a list of white cards.
  * The markup is in HotelResults.astro. Behaviour: src/scripts/search-results.ts.
  */
-/* Picked things and small tags are Rahal's mint here, as on flight results. */
-.rs, .rs-search { --color-tint: var(--color-mint); --color-success: var(--color-mint); --color-success-line: var(--color-mint); --color-success-fg: var(--color-forest); }
 .rs-search { padding-top: 0.75rem; }
 .rs { padding-block: 0.75rem 0; }
 .rs .rs-main { min-width: 0; }
