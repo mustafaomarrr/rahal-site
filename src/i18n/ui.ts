@@ -20,7 +20,7 @@ const ar = {
   samplePrices: 'أسعار تجريبية',
   nav: {
     home: 'الرئيسية', about: 'من نحن', services: 'خدماتنا', offers: 'العروض', guide: 'دليل السفر', blog: 'مدونة رحّال',
-    help: 'المساعدة', app: 'رحّال بـ SuperQi', contact: 'تواصل معنا', careers: 'الوظائف', maktab: 'مكتب رحّال', privacy: 'سياسة الخصوصية',
+    help: 'المساعدة', app: 'رحّال بـ SuperQi', contact: 'تواصل معنا', careers: 'الوظائف', maktab: 'مكتب رحّال', discover: 'اكتشف رحّال', privacy: 'سياسة الخصوصية',
     flights: 'حجز تذاكر الطيران', hotels: 'حجز فنادق', esim: 'رحّال eSIM', payments: 'الدفع والأقساط', visa: 'التأشيرات',
     servicesBlurb: 'رحلتك لا تبدأ في المطار. تبدأ حين تقرر أن تذهب.',
     // NEW MICROCOPY – review (services mega menu)
@@ -94,7 +94,7 @@ const en: Localized<UiCopy>['en'] = {
   samplePrices: 'Sample prices',
   nav: {
     home: 'Home', about: 'About Us', services: 'Services', offers: 'Offers', guide: 'Travel Guide', blog: 'Blog',
-    help: 'Help', app: 'Rahal in SuperQi', contact: 'Contact Us', careers: 'Careers', maktab: 'Maktab Rahal', privacy: 'Privacy Policy',
+    help: 'Help', app: 'Rahal in SuperQi', contact: 'Contact Us', careers: 'Careers', maktab: 'Maktab Rahal', discover: 'Discover Rahal', privacy: 'Privacy Policy',
     flights: 'Flights', hotels: 'Hotels', esim: 'Rahal eSIM', payments: 'Payments & instalments', visa: 'Visas',
     servicesBlurb: "Your trip doesn't start at the airport. It starts when you decide to go.",
     allServices: 'All services',
@@ -149,7 +149,7 @@ const ku: Localized<UiCopy>['ku'] = {
   samplePrices: 'نرخی نموونە', // DRAFT ku – team review
   nav: {
     home: 'سەرەتا', about: 'دەربارەمان', services: 'خزمەتگوزارییەکان', offers: 'ئۆفەرەکان', guide: 'ڕێبەری گەشت', blog: 'بلۆگی ڕەحاڵ',
-    help: 'یارمەتی', app: 'ڕەحاڵ لە SuperQi', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی ڕەحاڵ', privacy: 'سیاسەتی تایبەتمەندی',
+    help: 'یارمەتی', app: 'ڕەحاڵ لە SuperQi', contact: 'پەیوەندی', careers: 'هەلی کار', maktab: 'مەکتەبی ڕەحاڵ', discover: 'ڕەحاڵ بناسە', privacy: 'سیاسەتی تایبەتمەندی',
     flights: 'حجزکردنی بلیتی فڕۆکە', hotels: 'حجزکردنی هوتێل', esim: 'ڕەحاڵ eSIM', payments: 'پارەدان و قیست', visa: 'ڤیزا',
     allServices: 'هەموو خزمەتگوزارییەکان',
     // DRAFT SORANI – needs review by the Rahal team

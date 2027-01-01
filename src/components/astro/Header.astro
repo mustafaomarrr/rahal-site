@@ -1,7 +1,7 @@
 ---
 /**
- * Site header v8 (Dec 30 2026): seven items in the middle, what people look for by name in the open (offers,
- * guide, blog), the rest in two small menus that look the same, so every part of the site is here and the header still reads at a glance (Expedia, Going). My bookings stands with sign-in.
+ * Site header v9 (Jan 1 2027): eight items in the middle, what people look for by name in the open (offers,
+ * guide, blog, and "about us" right after home), the rest in two small menus (services; "discover Rahal": why, careers, Maktab, SuperQi) that look the same, so every part of the site is here and the header still reads at a glance (Expedia, Going). My bookings stands with sign-in.
  * - On the pages that open with the picture (homepage and services) it lies on the picture at the top of the page, with no
  *   box and no line, so header, words and search are one scene. Once the page scrolls it turns white (class is-top off).
  *   Every other page: white from the start. Without JS it is always white.
@@ -58,9 +58,17 @@ const guide: { href: string; label: string; desc: string; icon: ServiceIconName 
 ]
 type Row = { href: string; label: string; icon: ServiceIconName }
 const f = pick(footer, locale, 'footer').links
+/** Everything else about Rahal: the same four in the bar's menu and the phone menu. */
+const discover: Row[] = [
+  { href: '/why-rahal', label: f.whyRahal, icon: 'why' },
+  { href: '/careers', label: t.nav.careers, icon: 'careers' },
+  { href: '/maktab-rahal', label: t.nav.maktab, icon: 'maktab' },
+  { href: '/app', label: f.app, icon: 'superqi' },
+]
 /** The bar, in order. `menu` opens a list; `on` = the page is in that part of the site. */
 const links: { label: string; on: boolean; href?: string; menu?: Row[] }[] = [
   { label: t.nav.home, href: '/', on: path === '/' },
+  { label: t.nav.about, href: '/about', on: isCurrent('/about') },
   {
     label: t.nav.services, on: ['/services', '/visa', '/search', '/esim', '/flight', '/flights', '/hotel'].some((h) => isCurrent(h)),
     menu: [
@@ -74,14 +82,8 @@ const links: { label: string; on: boolean; href?: string; menu?: Row[] }[] = [
   { label: t.nav.guide, href: '/travel-guide', on: isCurrent('/travel-guide') || isCurrent('/explore') },
   { label: t.nav.blog, href: '/blog', on: isCurrent('/blog') },
   {
-    label: t.nav.about, on: ['/about', '/why-rahal', '/careers', '/maktab-rahal', '/app', '/facts'].some((h) => isCurrent(h)),
-    menu: [
-      { href: '/about', label: t.nav.about, icon: 'about' },
-      { href: '/why-rahal', label: f.whyRahal, icon: 'why' },
-      { href: '/careers', label: t.nav.careers, icon: 'careers' },
-      { href: '/maktab-rahal', label: t.nav.maktab, icon: 'maktab' },
-      { href: '/app', label: f.app, icon: 'superqi' },
-    ],
+    label: t.nav.discover, on: ['/why-rahal', '/careers', '/maktab-rahal', '/app', '/facts'].some((h) => isCurrent(h)),
+    menu: discover,
   },
   { label: t.nav.contact, href: '/help#contact-us', on: isCurrent('/help') },
 ]
@@ -175,14 +177,18 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
       <ul class="m-list">
         {[
           { href: '/', label: t.nav.home, icon: 'home' as const },
+          { href: '/about', label: t.nav.about, icon: 'about' as const },
           { href: '/bookings', label: myBookings, icon: 'bookings' as const },
           { href: '/offers', label: t.nav.offers, icon: 'offers' as const },
           ...guide,
           { href: '/help', label: t.nav.help, icon: 'help' as const },
-          { href: '/about', label: t.nav.about, icon: 'about' as const },
-          { href: '/careers', label: t.nav.careers, icon: 'careers' as const },
-          { href: '/maktab-rahal', label: t.nav.maktab, icon: 'maktab' as const },
         ].map((r) => (
+          <li><a href={L(r.href)} aria-current={isCurrent(r.href) ? 'page' : undefined}><ServiceIcon name={r.icon} class="size-8" lazy /><span>{r.label}</span><Icon name="chevron" className="size-4 ms-auto" /></a></li>
+        ))}
+      </ul>
+      <h2 id="m-discover" class="mt-4 border-t border-grey-200 pt-5 font-bold">{t.nav.discover}</h2>
+      <ul class="m-list" aria-labelledby="m-discover">
+        {discover.map((r) => (
           <li><a href={L(r.href)} aria-current={isCurrent(r.href) ? 'page' : undefined}><ServiceIcon name={r.icon} class="size-8" lazy /><span>{r.label}</span><Icon name="chevron" className="size-4 ms-auto" /></a></li>
         ))}
       </ul>
@@ -216,6 +222,8 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
   .bar .nav-link { color: var(--color-forest); }
   .bar .nav-link.is-on { background: none; font-weight: 700; }
   .bar .nav-link.is-on::before { content: ''; position: absolute; bottom: -0.125rem; inset-inline: 0.75rem; height: 3px; border-radius: 3px; background: currentColor; }
+  /* Longer words in English and Kurdish: a little tighter, so all eight fit beside my bookings. */
+  @media (min-width: 80rem) { .bar:lang(en) .nav-link { padding-inline: 0.5rem; } .bar:lang(ckb) .nav-link { padding-inline: 0.5rem; font-size: 0.875rem; } .bar:is(:lang(en), :lang(ckb)) .nav-link.is-on::before { inset-inline: 0.5rem; } }
   @media (max-width: 79.99rem) { .bar .nav-link { gap: 0.125rem; padding-inline: 0.375rem; font-size: 0.875rem; } .bar:lang(ckb) .nav-link { padding-inline: 0.25rem; font-size: 0.8125rem; } }
   .nav-link.is-dark { color: var(--color-forest); }
   .nav-link.is-on { background: var(--hdr-on); color: var(--color-forest); }
