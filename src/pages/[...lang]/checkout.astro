@@ -732,6 +732,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .saved > :global(li + li) { border-top: 1px solid var(--color-grey-200); }
   .pick { display: flex; width: calc(100% + 2.5rem); align-items: center; gap: 1rem; margin-inline: -1.25rem; padding: 0.875rem 1.25rem; text-align: start; transition: background-color 0.2s; }
   .pick[aria-checked='true'] { background: var(--color-tint); }
+  .saved > :global(li:has([aria-checked='true']) + li) { border-top-color: transparent; }
   .pick-name { display: block; overflow-wrap: anywhere; font-weight: 500; line-height: 1.5; }
   :global([dir='rtl']) .pick-name { text-align: right; }
   .pick-meta { display: block; font-size: var(--text-small); line-height: 1.6; color: var(--color-grey-700); font-variant-numeric: tabular-nums; }
@@ -821,9 +822,16 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .plan input { position: absolute; opacity: 0; inset: 0; }
   .plan > span { display: grid; grid-auto-flow: column; justify-content: center; align-items: center; gap: 0.35rem; min-height: 3rem; border: 1px solid var(--color-field); border-radius: var(--radius-control); font-size: var(--text-small); cursor: pointer; }
   .plan b { font-size: var(--text-body); }
-  @media (max-width: 22.5rem) { .plan > span { gap: 0.2rem; font-size: var(--text-micro); } .method { gap: 0.625rem; } }
+
   /* "10 months" is the longest: smaller in English on phones, so it keeps room inside its edges. */
   @media (max-width: 27rem) { :global([lang='en']) .plan > span { gap: 0.2rem; font-size: var(--text-micro); } :global([lang='en']) .plan b { font-size: var(--text-small); } }
+  /* The narrowest phones: less room around, and the number stands over its word. */
+  @media (max-width: 22.5rem) {
+    .pay-say { padding-inline: 1rem; }
+    .method { gap: 0.625rem; padding-inline: 0.75rem; }
+    .months { padding: 0.75rem; }
+    .plan > span { grid-auto-flow: row; gap: 0; align-content: center; justify-items: center; line-height: 1.35; font-size: var(--text-micro); }
+  }
   .plan input:checked + span { border-color: var(--color-forest); background: var(--color-tint); font-weight: 700; }
   .plan input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
