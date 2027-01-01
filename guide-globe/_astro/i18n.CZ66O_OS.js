@@ -1,1 +1,0 @@
-var e={ar:`ar-IQ-u-nu-latn`,en:`en-GB`,ku:`ckb-IQ-u-nu-latn`},t=(t,n,r)=>new Intl.NumberFormat(e[n],r).format(t),n=e=>e.startsWith(`en`)?`en`:e.startsWith(`ckb`)||e.startsWith(`ku`)?`ku`:`ar`,r=(e,r)=>t(e,n(document.documentElement.lang||`ar`),r);export{e as i,r as n,n as r,t};
