@@ -5,24 +5,25 @@ description: UI and UX rules for the Rahal website (rahal.net), covering colours
 
 # Rahal UI/UX
 
-Rules as decided up to 1 January 2027. They win over `PRODUCT.md`, `README.md`, `docs/`, `design/`, and the general advice in the `impeccable` and `emil-design-eng` skills. The designer's newest word wins over this file.
+Rules as decided up to 2 January 2027. They win over `PRODUCT.md`, `README.md`, `docs/`, `design/`, and the general advice in the `impeccable` and `emil-design-eng` skills. The designer's newest word wins over this file.
 
 **The look:** an established travel company, calm and minimal, with Rahal's own touch. Improve the site, don't redesign it. Visitors are adults of all ages, many booking online for the first time, so the next step is always obvious.
 
-**Copy the new pages, not the old ones.** The look to follow is in flight results, the ticket page, checkout and travellers (`src/components/astro/flights/FlightResults.astro`, `src/pages/[...lang]/flight/[id].astro`, `checkout.astro`, `travellers.astro`). Hotels, eSIM, offers, travel guide, about and account still have the old round buttons and bright green picks: never take a style from them.
+**One look on every page.** The best examples are flight results, the ticket page, the hotel page and checkout (`src/components/astro/flights/FlightResults.astro`, `src/pages/[...lang]/flight/[id].astro`, `hotel/[id].astro`, `checkout.astro`).
 
 ## 1. Colour
 Tokens are in `src/styles/index.css`. Use them, never raw hex.
 
 | Token | Hex | Use |
 |---|---|---|
-| `forest` | #003E2B | text, and the main button |
+| `forest` | #003E2B | text, the line on a picked thing, and every ordinary main button (`.btn-primary`, `.btn-forest`) |
 | `mint` | #E5FFE4 | whatever is picked (row, day, filter, tab), the strip that names a group, small tags, the footer |
-| `volt` | #00FF99 | small accents only; the main button only when it sits on forest. Never text on white |
+| `volt` | #00FF99 | **the next step:** the one button that moves the trip on (`.btn-go`). Nowhere else on a light page. Never text, a line or an icon on white (1.3 to 1) |
 | `paper` | #FFFFFF | the page and its cards |
 | `ink-60` | forest at 72% | secondary text (lighter fails contrast) |
 | `grey-50` to `grey-300` | | quiet surfaces, thin lines, borders |
 
+- **Volt is one button a page:** search, continue, buy, pay. Its words are forest and bold (9.1 to 1), and its words say what happens, because volt's own edge is faint on white. A button that repeats on every row ("Choose") stays forest, and so do help, sign in, copy and close. A page with no next step has no volt: numbers and round icon spots are mint. On dark areas (the airports board) volt may also be a live light or a number.
 - Mint means "picked". Don't put it on a button that isn't picked, and use `--color-tint` for it. A picked thing also gets a thin forest line or bold text, so colour is never the only sign.
 - Dark green was overused. For a coloured area, think mint first.
 - Orange belongs to Maktab Rahal and careers only.
@@ -30,15 +31,15 @@ Tokens are in `src/styles/index.css`. Use them, never raw hex.
 - **Flat only:** no gradients, glow, shadows, bevels or glass. Depth comes from thin lines, white on grey, and space. (The phone's floating bar is the one exception: it is the Rahal app's own.)
 
 ## 2. Shape, type, buttons
-- **Buttons have soft corners:** `--radius-control` (12px), a 1px border, at least 48px tall. Never pills. The default `.btn` is still a pill, so a page being rebuilt joins the `:is(.fr, .fr-search, .tk, .co) .btn` list in `index.css`.
-- One main button per view: forest with white words. The rest are outline or grey. The same button looks the same on every row.
+- **Buttons have soft corners:** `--radius-control` (12px), a 1px border, at least 48px tall. Never pills. Filters, tabs and chips have the same corner. Only round things are round: a photo of a person, a flag, an arrow or X button, a radio.
+- One main button per view: `.btn-go` when it moves the trip on, else forest with white words. The rest are outline or grey. The same button looks the same on every row.
 - Other corners: fields 8px, small labels 6px, cards 16px, sheets 24px (`--radius-field`, `-tag`, `-card`, `-sheet`).
 - Font: Graphik Arabic, weights 400, 500, 700. Booking pages use `--text-title` for the page title, 16px for text, 14px and 12px for details. A page's text is never bigger than the homepage's.
 - Prices use `--font-price` (small currency) and `tabular-nums`.
 - Parts of one kind match: same width, same alignment, same icon style.
 
 ## 3. Icons and pictures
-- Order: Rahal's own SVGs (`src/assets/services/`, `src/lib/app-bar-icons.ts`), then Phosphor (`src/lib/icons.ts`, `line-icons.ts`). **Never draw an icon.** `src/assets/menu/` was drawn for the header's menus; don't add to it.
+- Order: Rahal's own SVGs (`src/assets/services/`, `src/lib/app-bar-icons.ts`), then Phosphor (`src/lib/icons.ts`, `line-icons.ts`). **Never draw an icon.** Rahal's coloured service icons are for the four services (search tabs, the phone menu's squares); menus and lists use the Phosphor lines.
 - Never mix coloured and plain icons in one list.
 - Real photos only. Homepage banners are one size, 2400 × 1200 (see `src/data/home-banners.ts`).
 
@@ -100,7 +101,7 @@ Plain CSS and small scripts. Motion, GSAP, Lottie and Lenis are in `package.json
 
 ## 9. Before saying "done"
 1. Look at it yourself at 390, 768, 1024, 1280 and 1440, in Arabic, English and Kurdish (longer words break first), and once with reduced motion.
-2. Colours from tokens, mint only on picked things, soft corners, no shadow or gradient, no drawn icon.
+2. Colours from tokens, mint only on picked things and small spots, one volt button at most, soft corners, no shadow or gradient, no drawn icon.
 3. Right-to-left correct, no sideways scroll, no console errors, touch targets and keyboard work.
 4. Nothing invented, samples marked, all three languages written.
 5. The checks in `CLAUDE.md` pass.

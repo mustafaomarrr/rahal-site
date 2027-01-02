@@ -21,7 +21,7 @@ For anything people see, follow `.claude/skills/rahal-ui/SKILL.md`. It has the c
 5. If a fact or a text is missing, ask. Never fill the gap.
 
 ## Git
-- Newest work: `site-upgrade`. Each piece gets its own branch from it. No pull requests.
+- Newest work: `site-final`. Each piece gets its own branch from it. No pull requests.
 - Push, or join a piece into another branch, only after a clear yes each time. `main` is the live site and needs its own yes.
 - Never merge `gh-pages` or `github-copy-tool`: they switch the live site's builds off.
 - The repo is public: no people's names, internal messages, customer data, keys or original design exports in files or commits. Graphik Arabic is licensed, so don't copy its files anywhere else.
