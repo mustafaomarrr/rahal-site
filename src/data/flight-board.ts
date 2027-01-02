@@ -18,7 +18,7 @@
  *  - feed: address of the cached feed (null: no feed yet, sample flights only)
  *  - staleAfterMin: minutes after which the feed counts as late
  */
-export const FLIGHT_BOARD = { on: true, airport: 'BGW', max: 5, sample: true, feed: null as string | null, staleAfterMin: 30 }
+export const FLIGHT_BOARD = { on: false, airport: 'BGW', max: 5, sample: true, feed: null as string | null, staleAfterMin: 30 }
 
 /**
  * Where the landmark sits across each city's photo (0 = left edge, 1 = right edge), so a slim photo still shows it.

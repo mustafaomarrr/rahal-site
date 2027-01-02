@@ -21,7 +21,7 @@ const ar: FooterCopy = {
     about: 'من نحن', maktab: 'مكتب رحّال', careers: 'الوظائف', blog: 'المدونة',
     privacy: 'سياسة الخصوصية', sitemap: 'خريطة الموقع',
   },
-  rights: '© 2026 رحّال للسياحة والسفر',
+  rights: '© 2027 رحّال للسياحة والسفر',
   follow: 'تابعنا',
 }
 
@@ -33,7 +33,7 @@ const en: FooterCopy = {
     about: 'About us', maktab: 'Maktab Rahal', careers: 'Careers', blog: 'Blog',
     privacy: 'Privacy policy', sitemap: 'Sitemap',
   },
-  rights: '© 2026 Rahal Tourism & Travel',
+  rights: '© 2027 Rahal Tourism & Travel',
   follow: 'Follow us',
 }
 
@@ -46,7 +46,7 @@ const ku: FooterCopy = {
     about: 'دەربارەمان', maktab: 'مەکتەبی ڕەحاڵ', careers: 'هەلی کار', blog: 'بلۆگ',
     privacy: 'سیاسەتی تایبەتمەندی', sitemap: 'نەخشەی ماڵپەڕ',
   },
-  rights: '© 2026 ڕەحاڵ بۆ گەشت و گوزار',
+  rights: '© 2027 ڕەحاڵ بۆ گەشت و گوزار',
   follow: 'فۆڵۆمان بکە',
 }
 

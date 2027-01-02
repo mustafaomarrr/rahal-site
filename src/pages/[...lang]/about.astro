@@ -75,7 +75,7 @@ const join = [
         {t.story.body.map((p) => <p class="mt-4 max-w-[62ch] text-lead text-soft">{p}</p>)}
       </div>
       <figure class="rounded-block bg-grey-50 p-6 lg:p-8" data-reveal>
-        <span class="grid size-12 place-items-center rounded-full bg-volt" aria-hidden="true"><Icon name="globe" className="size-6" /></span>
+        <span class="grid size-12 place-items-center rounded-full bg-mint" aria-hidden="true"><Icon name="globe" className="size-6" /></span>
         <h3 class="mt-5 text-h3 font-bold">{t.story.nameTitle}</h3>
         <blockquote class="mt-2 text-soft">{t.story.name}</blockquote>
       </figure>
@@ -123,7 +123,7 @@ const join = [
     <div class="container-x">
       <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
         <h2 id="pillars-title" class="text-h2 font-bold lg:text-h1">{t.pillars.title}</h2>
-        <span class="inline-flex min-h-10 items-center gap-2 rounded-pill border border-grey-200 bg-paper px-4 text-small font-bold">
+        <span class="inline-flex min-h-10 items-center gap-2 rounded-tag border border-grey-200 bg-paper px-4 text-small font-bold">
           <Icon name="shield" className="size-5" /><bdi>{t.pillars.iata}</bdi>
         </span>
       </div>
@@ -160,7 +160,7 @@ const join = [
         {
           join.map((j) => (
             <li class="flex flex-col gap-5 rounded-block border border-grey-200 bg-paper p-6 sm:flex-row sm:items-center lg:p-8">
-              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-volt" aria-hidden="true">
+              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-mint" aria-hidden="true">
                 <Icon name={j.icon} className="size-6" />
               </span>
               <div class="min-w-0 flex-1">

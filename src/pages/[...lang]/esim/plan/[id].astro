@@ -181,7 +181,7 @@ const buy = `kind=esim&plan=${i + 1}`
           </dl>
           <div class="sum-total"><span>{d.total}</span><b data-plan-total>{money(plan.price)}</b></div>
           {payOn('aqsati') && <p class="inst">{s.instalments} <bdi>{num(SHOWN_MONTHS)} × <span data-plan-inst>{num(monthlyPart(plan.price))}</span></bdi> {s.perMonth}</p>}
-          <a href={L('/checkout')} class="btn btn-primary btn-block mt-5" data-buy data-carry={buy}>{t.buy}</a>
+          <a href={L('/checkout')} class="btn btn-go btn-block mt-5" data-buy data-carry={buy}>{t.buy}</a>
         </aside>
       </div>
     </div>
@@ -191,7 +191,7 @@ const buy = `kind=esim&plan=${i + 1}`
         <p class="text-micro text-soft truncate" data-plan-label><bdi>{gbText(plan.gb)}</bdi> · {daysText(plan.days)}</p>
         <p class="font-bold" data-plan-total>{money(plan.price)}</p>
       </div>
-      <a href={L('/checkout')} class="btn btn-primary" data-buy data-carry={buy}>{t.buy}</a>
+      <a href={L('/checkout')} class="btn btn-go" data-buy data-carry={buy}>{t.buy}</a>
     </div>
     <p class="sr-only" aria-live="polite" data-live></p>
   </div>

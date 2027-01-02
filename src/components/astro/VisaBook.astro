@@ -60,14 +60,14 @@ const href = `${localePath(locale, '/checkout')}?kind=visa&visa=${offer.slug}&ty
     <h2 id="visa-sum" class="text-h3 font-bold">{u.nav.visa} · {offer.name}</h2>
     <p class="mt-1 text-small text-soft"><span data-visa-type>{first.label}</span> · <span data-visa-people>1 {people.one}</span></p>
     <p class="mt-5 flex items-baseline justify-between gap-3 border-t border-line pt-4"><span class="font-bold">{d.total}</span><b class="text-h2 tabular-nums" data-visa-total>{money(first.price)}</b></p>
-    <a href={href} class="btn btn-primary btn-block mt-4" data-visa-go>{d.continue}</a>
+    <a href={href} class="btn btn-go btn-block mt-4" data-visa-go>{d.continue}</a>
   </section>
 )}
 
 {part === 'bar' && (
   <div class="visa-bar fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-paper px-5 pt-3 lg:hidden">
     <a href="#visa-choose" class="flex min-h-12 min-w-0 flex-col justify-center"><span class="block truncate text-micro text-soft"><span data-visa-type>{first.label}</span> · <span data-visa-people>1 {people.one}</span></span><b class="block tabular-nums" data-visa-total>{money(first.price)}</b></a>
-    <a href={href} class="btn btn-primary shrink-0" data-visa-go>{d.continue}</a>
+    <a href={href} class="btn btn-go shrink-0" data-visa-go>{d.continue}</a>
   </div>
 )}
 

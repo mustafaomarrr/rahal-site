@@ -130,11 +130,11 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
       </div>}
 
       <div class:list={[plain ? ['box', bar || scene ? '' : 'mt-5 lg:mt-9'] : 'flow-root mt-7 lg:mt-9']} data-tabs>
-        {!bar && <div role="tablist" aria-label={t.search.label} class:list={plain ? 'cards' : 'svc relative flex w-full rounded-pill bg-shade p-1 sm:inline-flex sm:w-auto'}>
+        {!bar && <div role="tablist" aria-label={t.search.label} class:list={plain ? 'cards' : 'svc relative flex w-full rounded-control bg-shade p-1 sm:inline-flex sm:w-auto'}>
           {!plain && <span data-tab-pill aria-hidden="true"></span>}
           {
             services.map((s) => (
-              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class:list={plain ? 'card-tab' : 'svc-tab relative z-[1] flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-pill px-1 text-micro font-bold sm:min-h-12 sm:flex-none sm:flex-row sm:gap-2 sm:px-5 sm:text-small'}>
+              <button type="button" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-${s.id}`} aria-selected={s.id === start ? 'true' : 'false'} tabindex={s.id === start ? 0 : -1} data-service-tab={s.id} class:list={plain ? 'card-tab' : 'svc-tab relative z-[1] flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control px-1 text-micro font-bold sm:min-h-12 sm:flex-none sm:flex-row sm:gap-2 sm:px-5 sm:text-small'}>
                 {plain ? <ServiceIcon name={s.id} class="size-11 lg:size-14" /> : <Icon name={s.icon} className="size-5" />}
                 {s.label}
               </button>
@@ -571,9 +571,12 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   }
   @media (prefers-reduced-motion: reduce) { .pair.is-swapping .field-value { animation: none !important; } .swap { transition: none; } }
 
-  /* Search button: forest block inside the white frame */
-  .go { display: inline-flex; min-height: 3.5rem; margin: 0.5rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1rem; border-radius: calc(var(--r) - 0.5rem); background: var(--color-forest); color: var(--color-paper); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .go:hover { background: var(--color-forest-700); }
+  /* Search button: the next step, so bright (index.css, .btn-go) */
+  .go { display: inline-flex; min-height: 3.5rem; margin: 0.5rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1rem; border-radius: calc(var(--r) - 0.5rem); background: var(--color-volt); color: var(--color-forest); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .go:hover { background: var(--color-volt-600); }
+  /* On a results page the next step is a row, so searching again is the quieter dark button. */
+  .is-bar .go { background: var(--color-forest); color: var(--color-paper); }
+  .is-bar .go:hover { background: var(--color-forest-700); }
   .go:active { transform: scale(0.97); }
   .go:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
 
@@ -597,7 +600,7 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   .pop-head.has-trip { align-items: flex-start; border-bottom: 1px solid var(--color-grey-200); margin-bottom: 1.25rem; }
   .trip { display: flex; gap: 1.75rem; }
   .trip-opt { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; font-weight: 500; white-space: nowrap; cursor: pointer; color: var(--color-ink-60); transition: color 0.2s; }
-  .trip-opt::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 4px; background: var(--color-volt); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
+  .trip-opt::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--color-forest); transform: scaleX(0); transition: transform 0.24s var(--ease-out-rahal); }
   .trip-opt:hover, .trip-opt:has(input:checked) { color: var(--color-forest); }
   .trip-opt:has(input:checked) { font-weight: 700; }
   .trip-opt:has(input:checked)::after { transform: none; }

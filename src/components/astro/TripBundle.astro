@@ -162,13 +162,13 @@ const cfg = {
   .trip-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 0.85rem; padding: 0.85rem; border-radius: calc(var(--radius-card) - 0.35rem); background: var(--color-grey-50); border: 1.5px solid var(--color-grey-200); transition: border-color 0.2s, background-color 0.2s; }
   .trip-opt.is-on { border-color: var(--color-forest); background: var(--color-paper); }
   .to-main { display: grid; gap: 0.2rem; min-width: 0; }
-  .to-tag { justify-self: start; padding: 0.15rem 0.55rem; border-radius: var(--radius-pill); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; }
+  .to-tag { justify-self: start; padding: 0.15rem 0.55rem; border-radius: var(--radius-tag); background: var(--color-grey-200); font-size: var(--text-micro); font-weight: 500; }
   .to-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; font-weight: 700; }
   .to-stars { display: inline-flex; gap: 0.05rem; color: var(--color-forest); }
   .to-stars[hidden], .to-stars [hidden] { display: none; }
   .to-side { text-align: end; }
   .to-price { font-weight: 700; white-space: nowrap; }
-  .to-btn { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 3rem; padding-inline: 1.1rem; border-radius: var(--radius-pill); background: var(--color-paper); border: 1.5px solid var(--color-forest); font-weight: 700; transition: background-color 0.2s, color 0.2s, scale 0.12s; }
+  .to-btn { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 3rem; padding-inline: 1.1rem; border-radius: var(--radius-control); background: var(--color-paper); border: 1.5px solid var(--color-forest); font-weight: 700; transition: background-color 0.2s, color 0.2s, scale 0.12s; }
   .to-btn:active { scale: 0.97; }
   .is-on .to-btn { background: var(--color-forest); color: var(--color-paper); }
   /* The icons come from a component, so they carry no scope attribute: reach them with :global. */

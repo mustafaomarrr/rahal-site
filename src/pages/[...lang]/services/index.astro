@@ -70,7 +70,7 @@ const services = [
         {
           h.how.steps.map((s, i) => (
             <li class="rounded-card bg-paper p-5 lg:p-6">
-              <span class="grid size-9 place-items-center rounded-full bg-volt text-small font-bold tabular-nums">{i + 1}</span>
+              <span class="grid size-9 place-items-center rounded-full bg-mint text-small font-bold tabular-nums">{i + 1}</span>
               <h3 class="mt-4 text-h3 font-bold">{s}</h3>
               <p class="mt-1 text-soft">{h.how.lines[i]}</p>
             </li>
@@ -100,6 +100,6 @@ const services = [
 <style>
   :global(main) { overflow-x: clip; }
   .go { transition: background-color 0.2s, transform 0.2s var(--ease-out-rahal); }
-  @media (hover: hover) { .card-link:hover .go { background: var(--color-volt); } }
+  @media (hover: hover) { .card-link:hover .go { background: var(--color-mint); } }
   @media (prefers-reduced-motion: reduce) { .go { transition: none; } }
 </style>

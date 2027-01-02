@@ -28,7 +28,7 @@ const t = pick(homeLayout, locale, 'home-layout')
     <form class="grid gap-2" data-newsletter data-thanks={t.newsletter.thanks} aria-labelledby="news-title" data-reveal>
       <label for="news-email" class="font-bold">{t.newsletter.label}</label>
       <div class="flex flex-col gap-3 sm:flex-row">
-        <input id="news-email" type="email" required autocomplete="email" inputmode="email" dir="ltr" placeholder={t.newsletter.placeholder} class="news-field min-h-12 w-full min-w-0 flex-1 rounded-pill border-2 border-grey-200 bg-paper px-5 text-body" />
+        <input id="news-email" type="email" required autocomplete="email" inputmode="email" dir="ltr" placeholder={t.newsletter.placeholder} class="news-field min-h-12 w-full min-w-0 flex-1 rounded-field border border-grey-200 bg-paper px-5 text-body" />
         <button type="submit" class="btn btn-primary shrink-0">{t.newsletter.cta}</button>
       </div>
       <p class="min-h-6 text-small font-bold" role="status" data-newsletter-done></p>

@@ -455,7 +455,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <p class="mt-1 text-ink-60">{k.gateway.appLead}</p>
               <p class="gw-amt"><span>{k.gateway.merchant}</span><b data-gw-amt>…</b></p>
               <p class="wait"><Loader small />{k.gateway.waiting} <bdi class="tabular-nums text-ink-60" data-gw-timer>9:59</bdi></p>
-              <button type="button" class="btn btn-forest btn-block" data-gw-approve>{k.gateway.openApp}</button>
+              <button type="button" class="btn btn-go btn-block" data-gw-approve>{k.gateway.openApp}</button>
               <button type="button" class="btn btn-block mt-2" data-gw-cancel>{k.gateway.cancel}</button>
               <p class="note mt-5"><Icon name="info" className="size-4" /><span>{c.demo} <button type="button" class="link font-bold" data-gw-approve>{k.gateway.approved}</button> · <button type="button" class="link font-bold" data-gw-refuse>{k.gateway.declined}</button></span></p>
             </div>
@@ -510,7 +510,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
               <p class="msg" data-promo-msg hidden role="status"></p>
             </form>
           </details>
-          <button type="button" class="btn btn-forest btn-block mt-5 max-lg:hidden" data-next aria-describedby="trip-empty">{k.next}</button>
+          <button type="button" class="btn btn-go btn-block mt-5 max-lg:hidden" data-next aria-describedby="trip-empty">{k.next}</button>
           <p class="mt-4 flex items-center gap-2 text-micro text-ink-60"><Icon name="lock" className="size-4" />{k.gateway.secure}</p>
         </div>
       </aside>
@@ -522,7 +522,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
         <span class="block text-micro text-ink-60">{k.total} <Icon name="chevronDown" className="inline size-4 rotate-180" /></span>
         <span class="block text-h3 font-bold tabular-nums" data-total>{money(sampleTotal)}</span>
       </button>
-      <button type="button" class="btn btn-forest flex-1" data-next aria-describedby="trip-empty">{k.next}</button>
+      <button type="button" class="btn btn-go flex-1" data-next aria-describedby="trip-empty">{k.next}</button>
     </div>
     <div class="scrim" data-scrim hidden aria-hidden="true"></div>
     <p class="sr-only" aria-live="polite" data-live data-label={k.total}></p>
@@ -684,11 +684,11 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .dot2 { width: 0.375rem; height: 0.375rem; border-radius: 999px; background: var(--color-forest); }
   .item-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
   .added { padding: 0.1rem 0.45rem; border-radius: var(--radius-tag); background: var(--color-tint); font-size: var(--text-micro); font-weight: 500; }
-  .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
+  .rm { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3rem; margin-top: 0.75rem; margin-inline-start: -0.5rem; padding-inline: 0.5rem; border-radius: var(--radius-control); font-size: var(--text-small); font-weight: 500; color: var(--color-grey-700); }
   .rm:hover { background: var(--color-grey-100); }
   .item.is-removed > :not(.removed) { display: none; }
   .removed { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: var(--text-small); color: var(--color-grey-700); }
-  .removed .link { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-pill); }
+  .removed .link { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 0.75rem; border-radius: var(--radius-control); }
   .removed .link:hover { background: var(--color-grey-100); }
   [data-next][aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
   /* Extras: a closed row that opens. */

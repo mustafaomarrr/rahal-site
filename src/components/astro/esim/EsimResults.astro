@@ -139,13 +139,13 @@ const cfg = { names, covers: regionCounts(locale), title: t.esim.for }
         <h2 id="es-sum">{v.yourPlan}</h2>
         <p class="sum-what"><b data-country>{names.TR}</b><span data-sum-label>{on.label}</span></p>
         <p class="sum-price"><span>{v.price}</span><b class="price" data-sum-price>{on.money}</b></p>
-        <a href={buy} class="btn btn-primary btn-block" data-buy>{t.esim.buy}</a>
+        <a href={buy} class="btn btn-go btn-block" data-buy>{t.esim.buy}</a>
       </aside>
     </div>
 
     <div class="buy-bar when-plans">
       <p class="min-w-0"><span class="bar-what" data-sum-label>{on.label}</span><b class="price" data-sum-price>{on.money}</b></p>
-      <a href={buy} class="btn btn-primary" data-buy>{t.esim.buy}</a>
+      <a href={buy} class="btn btn-go" data-buy>{t.esim.buy}</a>
     </div>
     <p class="sr-only" aria-live="polite" data-live></p>
   </div>

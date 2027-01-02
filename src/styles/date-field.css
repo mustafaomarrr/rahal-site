@@ -39,7 +39,7 @@
 .dp-day.is-sel { background: var(--color-forest); color: var(--color-paper); font-weight: 700; }
 .dp-day:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 1px; }
 .dp-foot { display: flex; justify-content: space-between; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--color-grey-200); }
-.dp-link { min-height: 2.5rem; padding-inline: 0.75rem; border-radius: 999px; font-weight: 500; font-size: 0.875rem; }
+.dp-link { min-height: 2.5rem; padding-inline: 0.75rem; border-radius: var(--radius-control); font-weight: 500; font-size: 0.875rem; }
 .dp-link:hover { background: var(--color-grey-100); }
 /* Phones: the days use some of the panel's edge, so the seven day names stand apart. */
 @media (max-width: 39.99rem) { .dp-grid { margin-inline: -0.5rem; } }

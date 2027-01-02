@@ -188,7 +188,7 @@ const cfg = {
           <b data-total>…</b>
         </div>
         {payOn('aqsati') && <p class="inst">{s.instalments} <bdi data-inst>…</bdi> {s.perMonth}</p>}
-        <a href={L('/checkout')} class="btn btn-primary btn-block" data-go data-carry>{d.continue}</a>
+        <a href={L('/checkout')} class="btn btn-go btn-block" data-go data-carry>{d.continue}</a>
       </aside>
     </div>
 
@@ -197,7 +197,7 @@ const cfg = {
         <p class="truncate" data-sum-fare>…</p>
         <b data-total>…</b>
       </div>
-      <a href={L('/checkout')} class="btn btn-primary" data-go data-carry>{d.continue}</a>
+      <a href={L('/checkout')} class="btn btn-go" data-go data-carry>{d.continue}</a>
     </div>
   </div>
 </Base>

@@ -8,9 +8,9 @@
  *   box and no line, so header, words and search are one scene. Once the page scrolls it turns white (class is-top off).
  *   Every other page: white from the start. Without JS it is always white.
  * - The page you are on has the soft mint box, the same mark as in the menus, on my bookings and in Rahal Corporate.
- * - Laptop (lg): each menu is a few rows, an icon and a word (<details>, works without JS). All
- *   icons are the coloured kind (ServiceIcon.astro), here and in the phone menu: never coloured beside plain. Keep it that short: a big panel
- *   with places and photos was tried and was too much.
+ * - Laptop (lg): each menu is a few rows, an icon and a word (<details>, works without JS). The
+ *   icons are the Phosphor lines (src/lib/icons.ts) in both menus and in the phone menu's rows; Rahal's coloured service
+ *   icons are only in the phone menu's four squares. Keep it that short: a big panel with places and photos was too much.
  * - Phone and tablet: the same logo and badge, language + burger → native <dialog>
  *   full-screen menu (built-in focus trap, Esc, inert page behind), in the bar's order, short enough for one screen.
  * - Always in view: it stays at the top while the page scrolls. Its height is --hdr (index.css), and whatever sticks
@@ -19,8 +19,9 @@
  */
 import { Logo } from '../ui/Logo'
 import IataMark from '../ui/IataMark.astro'
-import { Icon } from '../ui/Icon'
-import ServiceIcon, { type ServiceIconName } from './ServiceIcon.astro'
+import { Icon, type IconName } from '../ui/Icon'
+import { BOOKINGS_ICON } from '../../data/bookings-name'
+import ServiceIcon from './ServiceIcon.astro'
 import { LOCALES, LOCALE_META, localePath, pick, type Locale } from '../../lib/i18n'
 import { switchPath } from '../../lib/esim-country-pages'
 import { superQiLink } from '../../lib/handoff'
@@ -52,25 +53,25 @@ const services = [
   { href: '/services/esim', id: 'esim' as const },
   { href: '/visa', id: 'visa' as const },
 ]
-type Row = { href: string; label: string; icon: ServiceIconName }
+type Row = { href: string; label: string; icon: IconName }
 const f = pick(footer, locale, 'footer').links
 /** Everything else about Rahal: the same rows in the bar's menu and the phone menu. */
 const discover: Row[] = [
-  { href: '/why-rahal', label: f.whyRahal, icon: 'why' },
-  { href: '/careers', label: t.nav.careers, icon: 'careers' },
-  { href: '/maktab-rahal', label: t.nav.maktab, icon: 'maktab' },
-  { href: '/app', label: f.app, icon: 'superqi' },
-  { href: '/help#contact-us', label: t.nav.contact, icon: 'help' },
+  { href: '/why-rahal', label: f.whyRahal, icon: 'sealCheck' },
+  { href: '/careers', label: t.nav.careers, icon: 'suitcase' },
+  { href: '/maktab-rahal', label: t.nav.maktab, icon: 'users' },
+  { href: '/app', label: f.app, icon: 'smartphone' },
+  { href: '/help#contact-us', label: t.nav.contact, icon: 'chat' },
 ]
 /** The bar, in order. `menu` opens a list; `on` = the page is in that part of the site. */
 const links: { label: string; on: boolean; href?: string; menu?: Row[] }[] = [
   {
     label: t.nav.services, on: ['/services', '/visa', '/search', '/esim', '/flight', '/flights', '/hotel'].some((h) => isCurrent(h)),
     menu: [
-      { href: '/services/flights', label: tabs.flights, icon: 'flights' },
-      { href: '/services/hotels', label: tabs.hotels, icon: 'hotels' },
-      { href: '/services/esim', label: tabs.esim, icon: 'esim' },
-      { href: '/visa', label: t.nav.visa, icon: 'visa' },
+      { href: '/services/flights', label: tabs.flights, icon: 'plane' },
+      { href: '/services/hotels', label: tabs.hotels, icon: 'hotel' },
+      { href: '/services/esim', label: tabs.esim, icon: 'sim' },
+      { href: '/visa', label: t.nav.visa, icon: 'stamp' },
     ],
   },
   { label: t.nav.guide, href: '/travel-guide', on: isCurrent('/travel-guide') || isCurrent('/explore') },
@@ -102,7 +103,7 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
             {n.menu.map((m) => (
               <li>
                 <a href={L(m.href)} aria-current={isCurrent(m.href) ? 'page' : undefined} class="drop-row">
-                  <ServiceIcon name={m.icon} class="size-8" lazy />
+                  <Icon name={m.icon} className="size-6 shrink-0" />
                   <b>{m.label}</b>
                 </a>
               </li>
@@ -169,18 +170,18 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
       </ul>
       <ul class="m-list">
         {[
-          { href: '/bookings', label: myBookings, icon: 'bookings' as const },
-          { href: '/travel-guide', label: t.nav.guide, icon: 'guide' as const },
-          { href: '/blog', label: t.nav.blog, icon: 'blog' as const },
-          { href: '/about', label: t.nav.about, icon: 'about' as const },
+          { href: '/bookings', label: myBookings, icon: BOOKINGS_ICON },
+          { href: '/travel-guide', label: t.nav.guide, icon: 'globe' as const },
+          { href: '/blog', label: t.nav.blog, icon: 'newspaper' as const },
+          { href: '/about', label: t.nav.about, icon: 'info' as const },
         ].map((r) => (
-          <li><a href={L(r.href)} aria-current={isCurrent(r.href) ? 'page' : undefined}><ServiceIcon name={r.icon} class="size-8" lazy /><span>{r.label}</span><Icon name="chevron" className="size-4 ms-auto" /></a></li>
+          <li><a href={L(r.href)} aria-current={isCurrent(r.href) ? 'page' : undefined}><Icon name={r.icon} className="size-6 shrink-0" /><span>{r.label}</span><Icon name="chevron" className="size-4 ms-auto" /></a></li>
         ))}
       </ul>
       <h2 id="m-discover" class="mt-2 border-t border-grey-200 pt-4 font-bold">{t.nav.discover}</h2>
       <ul class="m-list" aria-labelledby="m-discover">
         {discover.map((r) => (
-          <li><a href={L(r.href)} aria-current={isCurrent(r.href) ? 'page' : undefined}><ServiceIcon name={r.icon} class="size-8" lazy /><span>{r.label}</span><Icon name="chevron" className="size-4 ms-auto" /></a></li>
+          <li><a href={L(r.href)} aria-current={isCurrent(r.href) ? 'page' : undefined}><Icon name={r.icon} className="size-6 shrink-0" /><span>{r.label}</span><Icon name="chevron" className="size-4 ms-auto" /></a></li>
         ))}
       </ul>
     </nav>
@@ -250,7 +251,7 @@ const cta = superQiLink({ page: pageId, placement: 'menu', locale })
   .m-svc { display: flex; min-height: 5rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.375rem; border-radius: var(--radius-chip); font-size: var(--text-small); font-weight: 500; line-height: 1.4; text-align: center; }
   .m-list a { display: flex; min-height: 3rem; align-items: center; gap: 0.875rem; padding-inline: 0.75rem; margin-inline: -0.75rem; border-radius: var(--radius-chip); font-weight: 500; }
   .m-list { padding-top: 0.5rem; }
-  .m-list a > :global(svg) { color: var(--color-grey-700); }
+  .m-list a > :global(svg:last-child) { color: var(--color-grey-700); }
   .m-list a[aria-current], .m-svc[aria-current] { background: var(--hdr-on); }
 
   @media (prefers-reduced-motion: no-preference) {

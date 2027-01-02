@@ -434,7 +434,7 @@ const shareText = `${g.hero.title}: ${place}`
   .timeline .step { position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; }
   .timeline .step::before { content: ''; position: absolute; inset-inline-start: 1.2rem; top: 2.6rem; bottom: 0.25rem; width: 2px; background: var(--color-grey-200); }
   .timeline .step:last-child::before { display: none; }
-  .timeline .dot { display: grid; place-items: center; size: 2.5rem; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--color-volt); font-weight: 700; }
+  .timeline .dot { display: grid; place-items: center; size: 2.5rem; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--color-mint); font-weight: 700; }
   .book-row { display: flex; min-height: 3.75rem; align-items: center; gap: 0.75rem; border-radius: var(--radius-card); padding: 0.6rem 0.75rem; transition: background-color 0.2s; }
   .book-row:hover { background: var(--color-grey-50); }
   .book-ico { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 999px; background: var(--color-grey-100); }
@@ -442,7 +442,7 @@ const shareText = `${g.hero.title}: ${place}`
   @media (min-width: 64rem) { .bookbar, .fopen { display: none; } }
   .barbtn { display: grid; min-width: 3.5rem; min-height: 3rem; justify-items: center; gap: 0.1rem; font-size: 0.75rem; font-weight: 500; }
   .rules :global(section), .ask :global(section) { margin-top: 0.75rem; }
-  :global(.btn[data-save-trip][aria-pressed='true']) { background: var(--color-forest); color: var(--color-volt); }
+  :global(.btn[data-save-trip][aria-pressed='true']) { background: var(--color-tint); border-color: var(--color-forest); color: var(--color-forest); }
   :global([data-save-trip] .h-on) { display: none; }
   :global([aria-pressed='true'] .h-on) { display: block; }
   :global([aria-pressed='true'] .h-off) { display: none; }

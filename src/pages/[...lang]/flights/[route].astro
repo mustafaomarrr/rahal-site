@@ -85,7 +85,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
           <dd class="mt-1 text-h2 font-bold">{c.facts.payValue}</dd>
         </div>
       </dl>
-      <a href={search} class="btn btn-primary mt-6 w-full sm:w-auto"><Icon name="search" className="size-5" />{c.facts.cta}</a>
+      <a href={search} class="btn btn-go mt-6 w-full sm:w-auto"><Icon name="search" className="size-5" />{c.facts.cta}</a>
     </div>
   </section>
 
@@ -99,7 +99,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
             {ready.map((x) => (
               <li>
                 <a href={x.href} rel={x.rel} class="tile flex h-full min-h-24 items-center gap-4 rounded-card border-2 border-transparent bg-paper p-5">
-                  <span class="grid size-12 shrink-0 place-items-center rounded-full bg-volt"><Icon name={x.icon} className="size-6" /></span>
+                  <span class="grid size-12 shrink-0 place-items-center rounded-full bg-mint"><Icon name={x.icon} className="size-6" /></span>
                   <span class="min-w-0 flex-1">
                     <span class="block font-bold">{x.title}</span>
                     <span class="mt-0.5 block text-small text-soft">{x.line}</span>
@@ -125,7 +125,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
         {
           t.how.steps.map((s, i) => (
             <li class="rounded-block border-2 border-grey-200 p-5">
-              <span class="grid size-9 place-items-center rounded-full bg-volt text-small font-bold tabular-nums">{i + 1}</span>
+              <span class="grid size-9 place-items-center rounded-full bg-mint text-small font-bold tabular-nums">{i + 1}</span>
               <h3 class="mt-4 text-h3 font-bold">{s.title}</h3>
               <p class="mt-1 text-small text-soft">{s.body}</p>
             </li>
@@ -139,7 +139,7 @@ const faqItems = faq.filter((q) => q.category === 'booking' || q.category === 'p
   <section class="pb-12 lg:pb-16" aria-labelledby="pay-title">
     <div class="container-x">
       <div class="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-block bg-grey-100 p-6 sm:p-8 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-10 lg:p-10" data-reveal>
-        <span class="grid size-14 place-items-center rounded-full bg-volt"><Icon name="payments" className="size-7" /></span>
+        <span class="grid size-14 place-items-center rounded-full bg-mint"><Icon name="payments" className="size-7" /></span>
         <div class="min-w-0">
           <h2 id="pay-title" class="text-h2 font-bold">{t.pay.title}</h2>
           <p class="mt-2 max-w-[52ch] text-soft">{t.pay.body}</p>

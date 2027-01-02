@@ -34,7 +34,7 @@ const index = helpIndex(locale, (slug) => localePath(locale, `/help/${slug}`))
         placeholder={c.search.placeholder}
         aria-describedby={`${id}-status`}
         aria-controls={`${id}-results`}
-        class="min-h-14 w-full rounded-pill border-2 border-grey-500 bg-paper ps-13 pe-15 text-body text-forest placeholder:text-soft focus:border-forest focus:outline-none"
+        class="min-h-14 w-full rounded-field border border-grey-500 bg-paper ps-13 pe-15 text-body text-forest placeholder:text-soft focus:border-forest focus:outline-none"
         data-help-input
       />
       <button type="button" class="absolute end-1 top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-grey-100 hover:bg-grey-200" aria-label={c.search.clear} data-help-clear>

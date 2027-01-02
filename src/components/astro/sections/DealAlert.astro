@@ -28,7 +28,7 @@ const id = 'deal-alert'
 <section class:list={['py-14 lg:py-20', cls]} aria-labelledby={`${id}-title`}>
   <div class="container-x grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16">
     <div data-reveal>
-      <span class="grid size-12 place-items-center rounded-full bg-volt"><Icon name="bell" className="size-6" /></span>
+      <span class="grid size-12 place-items-center rounded-full bg-mint"><Icon name="bell" className="size-6" /></span>
       <h2 id={`${id}-title`} class="mt-4 text-h2 font-bold lg:text-h1">{c.title}</h2>
       <p class="mt-2 max-w-[44ch] text-soft">{c.line}</p>
     </div>
@@ -48,7 +48,7 @@ const id = 'deal-alert'
       </fieldset>
       <div class="grid gap-2">
         <label for={`${id}-where`} class="font-bold">{c.where}</label>
-        <Select locale={locale} id={`${id}-where`} class="min-h-12 w-full rounded-pill border-2 border-grey-500 bg-paper ps-5 pe-12 text-body font-medium" data-where>
+        <Select locale={locale} id={`${id}-where`} class="min-h-12 w-full rounded-field border border-grey-500 bg-paper ps-5 pe-12 text-body font-medium" data-where>
           <option value="">{c.anywhere}</option>
           {cities.map((p) => <option value={p.code} data-flag={p.flag} data-hay={p.hay}>{p.city}</option>)}
         </Select>
@@ -56,7 +56,7 @@ const id = 'deal-alert'
       <div class="grid gap-2">
         <label for={`${id}-email`} class="font-bold">{c.email}</label>
         <div class="flex flex-col gap-3 sm:flex-row">
-          <input id={`${id}-email`} type="email" required aria-invalid="false" autocomplete="email" inputmode="email" dir="ltr" placeholder={c.placeholder} class="alert-field min-h-12 w-full min-w-0 flex-1 rounded-pill border-2 border-grey-500 bg-paper px-5 text-body" />
+          <input id={`${id}-email`} type="email" required aria-invalid="false" autocomplete="email" inputmode="email" dir="ltr" placeholder={c.placeholder} class="alert-field min-h-12 w-full min-w-0 flex-1 rounded-field border border-grey-500 bg-paper px-5 text-body" />
           <button type="submit" class="btn btn-primary shrink-0"><Icon name="bell" className="size-5" />{c.cta}</button>
         </div>
         <!-- Both regions are in the page from the start (empty), so screen readers announce what fills them. -->
@@ -64,7 +64,7 @@ const id = 'deal-alert'
       </div>
       <div role="status" class="-mt-5" data-alert-status>
         <div class="mt-5 flex items-start gap-3 rounded-card bg-grey-50 p-4 outline-offset-4" tabindex="-1" data-alert-done hidden>
-        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-volt"><Icon name="check" className="size-4" /></span>
+        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-mint"><Icon name="check" className="size-4" /></span>
         <span class="min-w-0">
           <span class="block font-bold">{c.done}</span>
           <span class="mt-0.5 block text-small" data-alert-summary></span>
