@@ -16,16 +16,25 @@ Tokens are in `src/styles/index.css`. Use them, never raw hex.
 
 | Token | Hex | Use |
 |---|---|---|
-| `forest` | #003E2B | text, the line on a picked thing, and every ordinary main button (`.btn-primary`, `.btn-forest`) |
-| `mint` | #E5FFE4 | whatever is picked (row, day, filter, tab), the strip that names a group, small tags, the footer |
-| `volt` | #00FF99 | **the next step:** the one button that moves the trip on (`.btn-go`). Nowhere else on a light page. Never text, a line or an icon on white (1.3 to 1) |
+| `forest` | #003E2B | text, every main button on white, and the one dark area of a booking page (`.pay-panel`) |
+| `volt` | #00FF99 | the brand's spark. **It only ever touches forest:** words on a forest button, or the button itself on a forest area. Never on white or mint, as a shape, text, line or icon (1.3 to 1) |
+| `mint` | #E5FFE4 | whatever is picked (row, day, filter, tab), small tags, the footer |
 | `paper` | #FFFFFF | the page and its cards |
 | `ink-60` | forest at 72% | secondary text (lighter fails contrast) |
 | `grey-50` to `grey-300` | | quiet surfaces, thin lines, borders |
 
-- **Volt is one button a page:** search, continue, buy, pay. Its words are forest and bold (9.1 to 1), and its words say what happens, because volt's own edge is faint on white. A button that repeats on every row ("Choose") stays forest, and so do help, sign in, copy and close. A page with no next step has no volt: numbers and round icon spots are mint. On dark areas (the airports board) volt may also be a live light or a number.
-- Mint means "picked". Don't put it on a button that isn't picked, and use `--color-tint` for it. A picked thing also gets a thin forest line or bold text, so colour is never the only sign.
-- Dark green was overused. For a coloured area, think mint first.
+- **How much of each,** counted on the flat colour of one screen, photos left out:
+
+| Page | White and light grey | Forest | Mint | Volt |
+|---|---|---|---|---|
+| Booking (ticket, hotel, eSIM plan, checkout) | 80 to 90% | 7 to 15% | 0 to 7% | 1 to 3% |
+| Results and lists | about 94% | 3% | 3% | only the words on buttons |
+| Homepage's first screen | 80 to 95% | 4 to 15% | 2 to 3% | only the words on buttons |
+
+  Measured from 20 screens of 7 brands (Tripadvisor, Careem, Wise, Booking, Going, Expensify, Klook): working pages are 93 to 99% light and the brightest colour stays near 1%.
+- **The main button is one pair, turned round.** On white: forest with volt words (`.btn-go`, `.btn-primary`, `.btn-forest`; 9.1 to 1). On forest: volt with forest words, which the CSS does by itself inside `.pay-panel`, `.surface-forest` and `.bg-forest`. Second buttons are outlined or grey.
+- **One dark area on a booking page:** the price with the button that moves the trip on (`.pay-panel`: a card on laptops, the bar at the bottom on phones). It turns the text, line and error colours round for what is inside. Don't add a second dark block to the same page.
+- Mint means "picked". Don't put it on a button that isn't picked, and use `--color-tint` for it. A picked thing also gets a thin forest line or bold text, so colour is never the only sign. No big mint panels.
 - Orange belongs to Maktab Rahal and careers only.
 - Status colours (`success`, `warning`, `info`, `danger`) always come with words.
 - **Flat only:** no gradients, glow, shadows, bevels or glass. Depth comes from thin lines, white on grey, and space. (The phone's floating bar is the one exception: it is the Rahal app's own.)
@@ -101,7 +110,7 @@ Plain CSS and small scripts. Motion, GSAP, Lottie and Lenis are in `package.json
 
 ## 9. Before saying "done"
 1. Look at it yourself at 390, 768, 1024, 1280 and 1440, in Arabic, English and Kurdish (longer words break first), and once with reduced motion.
-2. Colours from tokens, mint only on picked things and small spots, one volt button at most, soft corners, no shadow or gradient, no drawn icon.
+2. Colours from tokens, mint only on picked things and small spots, volt only where it touches forest, one dark area on a booking page, soft corners, no shadow or gradient, no drawn icon.
 3. Right-to-left correct, no sideways scroll, no console errors, touch targets and keyboard work.
 4. Nothing invented, samples marked, all three languages written.
 5. The checks in `CLAUDE.md` pass.

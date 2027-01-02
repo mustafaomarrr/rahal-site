@@ -217,7 +217,7 @@
   .btn-volt:hover { background: var(--color-volt-600); }
   /* The one dark area of a booking page: the price with the button that moves the trip on (a card on laptops, the bar at
      the bottom on phones). It turns the text, line and tint colours round, so what is inside needs no colours of its own. */
-  .pay-panel { --color-forest: #FFFFFF; --color-ink-60: color-mix(in srgb, #E5FFE4 78%, #003E2B); --color-grey-700: var(--color-ink-60); --color-grey-200: var(--color-line-dark); --color-line: var(--color-line-dark); --color-tint: var(--color-forest-900); background: var(--color-deep); color: #FFFFFF; }
+  .pay-panel { --color-forest: #FFFFFF; --color-ink-60: color-mix(in srgb, #E5FFE4 78%, #003E2B); --color-grey-700: var(--color-ink-60); --color-grey-200: var(--color-line-dark); --color-line: var(--color-line-dark); --color-tint: var(--color-forest-900); --color-danger-fg: var(--color-danger-line); background: var(--color-deep); color: #FFFFFF; }
   .pay-panel .text-soft { color: var(--color-ink-60); }
   .pay-panel :is(.btn, input, .bg-paper) { --color-forest: var(--color-deep); }
   .pay-panel :is(input, .bg-paper) { color: var(--color-deep); }
