@@ -56,7 +56,7 @@ const href = `${localePath(locale, '/checkout')}?kind=visa&visa=${offer.slug}&ty
 )}
 
 {part === 'sum' && (
-  <section class="hidden rounded-block border border-line p-6 lg:block" aria-labelledby="visa-sum">
+  <section class="pay-panel hidden rounded-card p-6 lg:block" aria-labelledby="visa-sum">
     <h2 id="visa-sum" class="text-h3 font-bold">{u.nav.visa} · {offer.name}</h2>
     <p class="mt-1 text-small text-soft"><span data-visa-type>{first.label}</span> · <span data-visa-people>1 {people.one}</span></p>
     <p class="mt-5 flex items-baseline justify-between gap-3 border-t border-line pt-4"><span class="font-bold">{d.total}</span><b class="text-h2 tabular-nums" data-visa-total>{money(first.price)}</b></p>
@@ -65,7 +65,7 @@ const href = `${localePath(locale, '/checkout')}?kind=visa&visa=${offer.slug}&ty
 )}
 
 {part === 'bar' && (
-  <div class="visa-bar fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-paper px-5 pt-3 lg:hidden">
+  <div class="visa-bar pay-panel fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 px-5 pt-3 lg:hidden">
     <a href="#visa-choose" class="flex min-h-12 min-w-0 flex-col justify-center"><span class="block truncate text-micro text-soft"><span data-visa-type>{first.label}</span> · <span data-visa-people>1 {people.one}</span></span><b class="block tabular-nums" data-visa-total>{money(first.price)}</b></a>
     <a href={href} class="btn btn-go shrink-0" data-visa-go>{d.continue}</a>
   </div>

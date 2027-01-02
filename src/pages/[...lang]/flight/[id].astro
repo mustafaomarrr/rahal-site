@@ -179,7 +179,7 @@ const cfg = {
       </div>
 
       <!-- The price: beside the page on laptops, after the choices on phones -->
-      <aside class="card sum" aria-labelledby="sum-h" data-sum>
+      <aside class="card sum pay-panel" aria-labelledby="sum-h" data-sum>
         <h2 id="sum-h"><Icon name="payments" className="size-6" />{t.breakdown}</h2>
         <p class="sum-t"><span data-sum-fare>…</span> · <span class="ltr-run" data-sum-trip>…</span></p>
         <dl class="sum-dl" data-sum-rows data-tax-label={t.taxes} data-bag-label={t.bags}></dl>
@@ -192,7 +192,7 @@ const cfg = {
       </aside>
     </div>
 
-    <div class="bar-fixed">
+    <div class="bar-fixed pay-panel">
       <div class="min-w-0">
         <p class="truncate" data-sum-fare>…</p>
         <b data-total>…</b>
@@ -328,7 +328,7 @@ const cfg = {
   /* ── The price ──────────────────────────────────────── */
   @media (min-width: 64rem) { .sum { position: sticky; top: calc(var(--hdr) + 1.5rem); margin-top: clamp(1.25rem, 3vw, 2rem); } }
   /* The card's name on a mint strip, as on the app's cards */
-  .sum { overflow: clip; }
+  .sum { overflow: clip; border-color: var(--color-deep); background: var(--color-deep); }
   .sum h2 { display: flex; align-items: center; gap: 0.625rem; min-height: 3.25rem; margin: -1.25rem -1.25rem 1rem; padding-inline: 1.25rem; background: var(--color-tint); }
   .sum-t { font-size: var(--text-small); color: var(--color-ink-60); }
   .sum-dl { display: grid; gap: 0.6rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); font-size: var(--text-small); }
@@ -340,7 +340,7 @@ const cfg = {
   .sum-total { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); font-weight: 700; }
   .sum-total b { font-size: var(--text-h2); line-height: 1.4; font-variant-numeric: tabular-nums; }
   .inst { margin-bottom: 1rem; font-size: var(--text-micro); color: var(--color-ink-60); text-align: end; }
-  .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-grey-200); background: var(--color-paper); }
+  .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); }
   .bar-fixed p { font-size: var(--text-micro); color: var(--color-ink-60); }
   .bar-fixed b { font-size: var(--text-h3); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .bar-fixed .btn { flex: none; min-width: 9rem; }

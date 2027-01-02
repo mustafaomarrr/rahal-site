@@ -135,7 +135,7 @@ const cfg = { names, covers: regionCounts(locale), title: t.esim.for }
         </section>
       </div>
 
-      <aside class="sum when-plans" aria-labelledby="es-sum">
+      <aside class="sum pay-panel when-plans" aria-labelledby="es-sum">
         <h2 id="es-sum">{v.yourPlan}</h2>
         <p class="sum-what"><b data-country>{names.TR}</b><span data-sum-label>{on.label}</span></p>
         <p class="sum-price"><span>{v.price}</span><b class="price" data-sum-price>{on.money}</b></p>
@@ -143,7 +143,7 @@ const cfg = { names, covers: regionCounts(locale), title: t.esim.for }
       </aside>
     </div>
 
-    <div class="buy-bar when-plans">
+    <div class="buy-bar pay-panel when-plans">
       <p class="min-w-0"><span class="bar-what" data-sum-label>{on.label}</span><b class="price" data-sum-price>{on.money}</b></p>
       <a href={buy} class="btn btn-go" data-buy>{t.esim.buy}</a>
     </div>
@@ -219,14 +219,14 @@ const cfg = { names, covers: regionCounts(locale), title: t.esim.for }
 
   .sum { display: none; }
   .sum .btn { margin-top: 0.25rem; }
-  @media (min-width: 64rem) { .sum { position: sticky; top: calc(var(--hdr) + 1.5rem); display: grid; gap: 1rem; padding: 1.5rem; border: 1px solid var(--color-grey-200); border-radius: var(--radius-card); background: var(--color-paper); } }
+  @media (min-width: 64rem) { .sum { position: sticky; top: calc(var(--hdr) + 1.5rem); display: grid; gap: 1rem; padding: 1.5rem; border-radius: var(--radius-card); } }
   .sum h2 { font-size: var(--text-h3); }
   .sum-what { display: grid; }
   .sum-what span { color: var(--color-ink-60); }
   .sum-price { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-grey-200); }
   .sum-price .price { font-size: var(--text-h2); }
 
-  .buy-bar { position: fixed; z-index: 40; inset-inline: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-grey-200); background: var(--color-paper); }
+  .buy-bar { position: fixed; z-index: 40; inset-inline: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); }
   .buy-bar p { display: grid; line-height: 1.5; }
   .bar-what { font-size: var(--text-small); white-space: nowrap; color: var(--color-ink-60); }
   .buy-bar p { flex: none; }

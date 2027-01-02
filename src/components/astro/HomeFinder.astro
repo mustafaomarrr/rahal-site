@@ -571,12 +571,9 @@ const SHOW_RECENT = `(function () { var b = document.currentScript && document.c
   }
   @media (prefers-reduced-motion: reduce) { .pair.is-swapping .field-value { animation: none !important; } .swap { transition: none; } }
 
-  /* Search button: the next step, so bright (index.css, .btn-go) */
-  .go { display: inline-flex; min-height: 3.5rem; margin: 0.5rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1rem; border-radius: calc(var(--r) - 0.5rem); background: var(--color-volt); color: var(--color-forest); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
-  .go:hover { background: var(--color-volt-600); }
-  /* On a results page the next step is a row, so searching again is the quieter dark button. */
-  .is-bar .go { background: var(--color-forest); color: var(--color-paper); }
-  .is-bar .go:hover { background: var(--color-forest-700); }
+  /* Search button: dark with bright words, like every main button (index.css) */
+  .go { display: inline-flex; min-height: 3.5rem; margin: 0.5rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1rem; border-radius: calc(var(--r) - 0.5rem); background: var(--color-forest); color: var(--color-volt); font-weight: 700; white-space: nowrap; transition: background-color 0.2s, transform 0.12s var(--ease-out-rahal); }
+  .go:hover { background: var(--color-forest-900); }
   .go:active { transform: scale(0.97); }
   .go:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
 

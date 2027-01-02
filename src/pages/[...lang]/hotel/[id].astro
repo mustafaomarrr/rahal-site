@@ -170,7 +170,7 @@ const cfg = {
       </div>
 
       <!-- The price: beside the page on laptops, after the choices on phones -->
-      <aside class="card sum" aria-labelledby="sum-h">
+      <aside class="card sum pay-panel" aria-labelledby="sum-h">
         <h2 id="sum-h"><Icon name="payments" className="size-6" />{d.flight.breakdown}</h2>
         <dl class="sum-stay">
           <div><dt>{h.checkIn}</dt><dd data-day-in>…</dd></div>
@@ -189,7 +189,7 @@ const cfg = {
     </div>
 
     <!-- Phones: the room and its total stay in view, with the way to payment -->
-    <div class="bar-fixed">
+    <div class="bar-fixed pay-panel">
       <div class="min-w-0">
         <p class="truncate" data-room-name>…</p>
         <b data-total>…</b>
@@ -359,7 +359,7 @@ const cfg = {
 
   /* ── The price, as on the ticket page ───────────────── */
   @media (min-width: 64rem) { .sum { position: sticky; top: calc(var(--hdr) + 1.5rem); margin-top: clamp(1.25rem, 3vw, 2rem); } }
-  .sum { overflow: clip; }
+  .sum { overflow: clip; border-color: var(--color-deep); background: var(--color-deep); }
   .sum h2 { display: flex; align-items: center; gap: 0.625rem; min-height: 3.25rem; margin: -1.25rem -1.25rem 1rem; padding-inline: 1.25rem; background: var(--color-tint); }
   .sum-stay { display: grid; grid-template-columns: 1fr 1fr; }
   .sum-stay > div + div { padding-inline-start: 1rem; border-inline-start: 1px solid var(--color-grey-200); }
@@ -377,7 +377,7 @@ const cfg = {
   .inst { font-size: var(--text-micro); color: var(--color-ink-60); text-align: end; }
   .sum .btn { margin-top: 1rem; }
   .sum-rule { margin-top: 0.75rem; font-size: var(--text-micro); line-height: 1.6; text-align: center; color: var(--color-ink-60); }
-  .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-grey-200); background: var(--color-paper); }
+  .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); }
   .bar-fixed p { font-size: var(--text-micro); color: var(--color-ink-60); }
   .bar-fixed b { font-size: var(--text-h3); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .bar-fixed .btn { flex: none; min-width: 9rem; }

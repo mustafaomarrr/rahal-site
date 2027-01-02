@@ -173,7 +173,7 @@ const buy = `kind=esim&plan=${i + 1}`
         </div>
 
         <!-- Laptop summary; phones and tablets have the bar at the bottom instead -->
-        <aside class="sum" aria-labelledby="sum-h">
+        <aside class="sum pay-panel" aria-labelledby="sum-h">
           <h2 id="sum-h" class="text-h3 font-bold">{s.v2.esim.yourPlan}</h2>
           <dl class="rows">
             <div><dt><span class="block font-medium text-forest" data-country>{place}</span>{covers && <span class="block">{covers.count}</span>}<span class="block" data-plan-label data-viewed-title><bdi>{gbText(plan.gb)}</bdi> · {daysText(plan.days)}</span></dt><dd data-plan-price>{money(plan.price)}</dd></div>
@@ -186,7 +186,7 @@ const buy = `kind=esim&plan=${i + 1}`
       </div>
     </div>
 
-    <div class="bar-fixed">
+    <div class="bar-fixed pay-panel">
       <div class="min-w-0">
         <p class="text-micro text-soft truncate" data-plan-label><bdi>{gbText(plan.gb)}</bdi> · {daysText(plan.days)}</p>
         <p class="font-bold" data-plan-total>{money(plan.price)}</p>
@@ -258,7 +258,7 @@ const buy = `kind=esim&plan=${i + 1}`
   .sum-total b { font-size: var(--text-h2); font-variant-numeric: tabular-nums; }
   .sum .inst { margin-top: 0.4rem; }
 
-  .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-line); }
+  .bar-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom)); }
   .bar-fixed .btn { flex: 0 1 14rem; }
   @media (min-width: 64rem) { .bar-fixed { display: none; } }
   @media (prefers-reduced-motion: reduce) { .len-o::after, .dot { transition: none; } }

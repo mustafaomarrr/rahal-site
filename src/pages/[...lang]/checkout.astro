@@ -478,7 +478,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
 
       <!-- Summary: sticky on laptop, a sheet on phones -->
       <aside class="sum" id="co-sum" data-sum aria-labelledby="h-sum">
-        <div class="sum-in">
+        <div class="sum-in pay-panel">
           <div class="sum-top">
             <h2 id="h-sum" class="flex items-center gap-2.5 font-bold"><Icon name="payments" className="size-6" />{k.summary}</h2>
             <button type="button" class="grid size-11 place-items-center rounded-full bg-paper lg:hidden" data-sum-close aria-label={pick(ui, locale, 'ui').a11y.close}><Icon name="close" className="size-5" /></button>
@@ -517,7 +517,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
     </div>
 
     <!-- Phone: total bar -->
-    <div class="mbar lg:hidden" data-mbar>
+    <div class="mbar pay-panel lg:hidden" data-mbar>
       <button type="button" class="min-w-0 text-start" data-sum-open aria-haspopup="dialog">
         <span class="block text-micro text-ink-60">{k.total} <Icon name="chevronDown" className="inline size-4 rotate-180" /></span>
         <span class="block text-h3 font-bold tabular-nums" data-total>{money(sampleTotal)}</span>
@@ -838,7 +838,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .plan input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 2px; }
 
   /* Summary */
-  .sum-in { overflow: clip; padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-paper); border: 1px solid var(--color-grey-200); }
+  .sum-in { overflow: clip; padding: 1.5rem; border-radius: var(--radius-card); }
   .sum-top { display: flex; min-height: 3.25rem; align-items: center; justify-content: space-between; gap: 0.75rem; margin: -1.5rem -1.5rem 0; padding: 0.25rem 1.5rem; background: var(--color-tint); }
   @media (min-width: 64rem) { .sum { position: sticky; top: 6rem; } }
   .rows { display: grid; gap: 0.6rem; font-size: var(--text-small); }
@@ -850,7 +850,7 @@ const esimGuide = pick(esimCheck, locale, 'esim-check').sheet.guide
   .aq { font-size: var(--text-small); }
 
   /* Phone: bottom bar + summary sheet */
-  .mbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-grey-200); }
+  .mbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); }
   .mbar[hidden] { display: none; }
   @media (min-width: 64rem) { .mbar { display: none; } }
   @media (max-width: 63.99rem) {

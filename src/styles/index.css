@@ -28,6 +28,8 @@
   /* Brand kit (Rahal-AI-Brand-Kit, 01_brand): only these four colours. Every other
      token below is a flat mix of them, never a new hue. */
   --color-forest: #003E2B;
+  /* The same dark green where it must stay dark inside .pay-panel, which turns --color-forest white. */
+  --color-deep: #003E2B;
   --color-volt: #00FF99;
   --color-mint: #E5FFE4;
   --color-paper: #FFFFFF;
@@ -185,7 +187,7 @@
   .prose-rahal h2 { font-size: var(--text-h1); line-height: 1.3; font-weight: 700; margin-top: 2.2em; }
   .prose-rahal h3 { font-size: var(--text-h2); font-weight: 700; margin-top: 1.8em; }
   .prose-rahal h4 { font-size: var(--text-h3); font-weight: 700; margin-top: 1.5em; }
-  .prose-rahal a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--color-volt-600); }
+  .prose-rahal a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--color-forest); }
   .prose-rahal ul, .prose-rahal ol { padding-inline-start: 1.4em; }
   .prose-rahal ul { list-style: disc; } .prose-rahal ol { list-style: decimal; }
   .prose-rahal li + li { margin-top: 0.4em; }
@@ -203,20 +205,23 @@
   /* Buttons shared by Astro and React. Weights 500/700 only. Outlines are real borders (no box-shadow). */
   .btn { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; border-radius: var(--radius-control); font-weight: 500; font-size: var(--text-body); line-height: 1.2; border: 1px solid transparent; transition: background-color 0.2s, color 0.2s, transform 0.12s var(--ease-out-rahal); text-decoration: none; cursor: pointer; }
   .btn:active { transform: scale(0.96); }
-  /* The ordinary main action is dark green (as in Rahal Corporate); on dark green it turns white so it still shows. */
-  .btn-primary { background: var(--color-forest); color: var(--color-paper); }
-  .btn-primary:hover { background: var(--color-forest-700); }
-  :is(.surface-forest, .bg-forest) .btn-primary { background: var(--color-paper); color: var(--color-forest); }
-  :is(.surface-forest, .bg-forest) .btn-primary:hover { background: var(--color-mint); }
-  /* Bright green has one job: the next step. One button a page, the one that moves the trip on (search, continue, pay).
-     Its words are forest (9.1 to 1). Buttons that repeat on every row, and everything else, stay forest, grey or outline. */
-  .btn-go { background: var(--color-volt); color: var(--color-forest); font-weight: 700; }
-  .btn-go:hover { background: var(--color-volt-600); }
+  /* One pair for every main button: dark green and bright green, which only ever touch each other (9.1 to 1).
+     On a light page the button is dark with bright words; on a dark area it is bright with dark words. */
+  :is(.btn-primary, .btn-forest, .btn-go) { background: var(--color-deep); color: var(--color-volt); }
+  :is(.btn-primary, .btn-forest, .btn-go):hover { background: var(--color-forest-900); }
+  :is(.surface-forest, .bg-forest, .pay-panel) :is(.btn-primary, .btn-forest, .btn-go) { background: var(--color-volt); color: var(--color-deep); }
+  :is(.surface-forest, .bg-forest, .pay-panel) :is(.btn-primary, .btn-forest, .btn-go):hover { background: var(--color-volt-600); }
+  .btn-go { font-weight: 700; }
   /* The homepage's picture banners, where the art behind can be dark. */
-  .btn-volt { background: var(--color-volt); color: var(--color-forest); }
+  .btn-volt { background: var(--color-volt); color: var(--color-deep); }
   .btn-volt:hover { background: var(--color-volt-600); }
-  .btn-forest { background: var(--color-forest); color: var(--color-paper); }
-  .btn-forest:hover { background: var(--color-forest-700); }
+  /* The one dark area of a booking page: the price with the button that moves the trip on (a card on laptops, the bar at
+     the bottom on phones). It turns the text, line and tint colours round, so what is inside needs no colours of its own. */
+  .pay-panel { --color-forest: #FFFFFF; --color-ink-60: color-mix(in srgb, #E5FFE4 78%, #003E2B); --color-grey-700: var(--color-ink-60); --color-grey-200: var(--color-line-dark); --color-line: var(--color-line-dark); --color-tint: var(--color-forest-900); background: var(--color-deep); color: #FFFFFF; }
+  .pay-panel .text-soft { color: var(--color-ink-60); }
+  .pay-panel :is(.btn, input, .bg-paper) { --color-forest: var(--color-deep); }
+  .pay-panel :is(input, .bg-paper) { color: var(--color-deep); }
+  .pay-panel :focus-visible { outline-color: #FFFFFF; }
   .btn-grey { background: var(--color-grey-100); color: var(--color-forest); }
   .btn-grey:hover { background: var(--color-grey-200); }
   .btn-outline { border-color: currentColor; background: transparent; }
