@@ -54,6 +54,8 @@ export function initFareStep() {
   setText(root, '[data-leg-date="out"]', f.day(trip.start))
   if (trip.end) setText(root, '[data-leg-date="back"]', f.day(trip.end))
   root.querySelectorAll<HTMLElement>('[data-leg="back"]').forEach((el) => (el.hidden = trip.oneway))
+  const bagLead = root.querySelector<HTMLElement>('[data-bag-lead]')
+  if (bagLead && trip.oneway) bagLead.textContent = bagLead.dataset.oneway ?? ''
   setText(root, '[data-sum-trip]', `${from} – ${to}`)
 
   /* ── Fares, bags and the breakdown ──────────────────── */

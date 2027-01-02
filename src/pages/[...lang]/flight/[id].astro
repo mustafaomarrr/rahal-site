@@ -165,7 +165,7 @@ const cfg = {
           <img src={bagChecked.src} alt="" width="40" height="40" class="bags-i" />
           <div class="min-w-0">
             <h2 id="bags-h">{t.extra} <span class="bags-p">{money(extraBag.price)}</span></h2>
-            <p>{t.extraLead.replace('{kg}', num(extraBag.kg))}</p>
+            <p data-bag-lead data-oneway={t.extraLeadOne.replace('{kg}', num(extraBag.kg))}>{t.extraLead.replace('{kg}', num(extraBag.kg))}</p>
           </div>
           <div class="stepper" role="group" aria-labelledby="bags-h">
             <button type="button" data-bag-step="-1" aria-label={t.remove}><span><Icon name="minus" className="size-5" /></span></button>
